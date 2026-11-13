@@ -1,11 +1,13 @@
 {
-    "name": "LiteFramework.Hosting",
+    "name": "LiteFramework",
     "rootNamespace": "LiteFramework",
     "references": [
-        "LiteFramework.Core",
-        "LiteFramework.Services",
-        "LiteFramework.Adapters",
-        "UniTask"
+        "LiteCodeGen.Runtime",
+        "DOTween.Modules",
+        "UniTask",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "YooAsset"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

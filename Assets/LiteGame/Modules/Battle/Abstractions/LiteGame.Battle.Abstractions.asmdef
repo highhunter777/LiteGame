@@ -3,7 +3,7 @@
     "rootNamespace": "LiteGame.Modules.Battle.Abstractions",
     "references": [
         "LiteGame.Core",
-        "LiteFramework.Core",
+        "LiteFramework",
         "LiteGame.Modules.Input",
         "LiteNet",
         "LiteSim",

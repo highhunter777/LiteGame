@@ -39,8 +39,8 @@
       ],
       "sources": [
         {
-          "path": "Packages/com.litegame.framework/Runtime/Hosting/LiteFramework.Hosting.asmdef",
-          "label": "引用 Core + Services + Adapters"
+          "path": "Packages/com.litegame.framework/Runtime/LiteFramework.asmdef",
+          "label": "框架单件 LiteFramework（四层目录之一）"
         },
         {
           "path": "Packages/com.litegame.framework/Runtime/Hosting/ClientHost.cs",
@@ -90,8 +90,8 @@
       ],
       "sources": [
         {
-          "path": "Packages/com.litegame.framework/Runtime/Adapters/LiteFramework.Adapters.asmdef",
-          "label": "引用 Core + Services"
+          "path": "Packages/com.litegame.framework/Runtime/LiteFramework.asmdef",
+          "label": "框架单件 LiteFramework（四层目录之一）"
         },
         {
           "path": "Packages/com.litegame.framework/Runtime/Adapters/Unity/AnimationBackends/AnimatorAnimationBackend.cs",
@@ -114,8 +114,8 @@
       ],
       "sources": [
         {
-          "path": "Packages/com.litegame.framework/Runtime/Services/LiteFramework.Services.asmdef",
-          "label": "只引 Core（+ 三方表现件）"
+          "path": "Packages/com.litegame.framework/Runtime/LiteFramework.asmdef",
+          "label": "框架单件 LiteFramework（四层目录之一）"
         },
         {
           "path": "Packages/com.litegame.framework/Runtime/Services/UI/ConfirmDialogRouter.cs",
@@ -138,8 +138,8 @@
       ],
       "sources": [
         {
-          "path": "Packages/com.litegame.framework/Runtime/Core/LiteFramework.Core.asmdef",
-          "label": "references=[] noEngine=true"
+          "path": "Packages/com.litegame.framework/Runtime/LiteFramework.asmdef",
+          "label": "框架单件 LiteFramework（Core 层：目录级零引擎守卫）"
         },
         {
           "path": "Packages/com.litegame.framework/Runtime/Core/DI/ServiceContainer.cs",
@@ -204,7 +204,7 @@
       "dot": "cyan",
       "title": "一条单向下行的依赖梯",
       "items": [
-        "Core：0 个 asmdef 引用、noEngineReferences=true —— 纯 C#，可与 dotnet csproj 双轨共编",
+        "Core：零引用、零引擎（框架合并为单程序集后由 L1 目录级守卫钉住）—— 纯 C#，与 LiteFramework.Core.csproj 双轨共编",
         "Services：只引 Core（外加 DOTween / UniTask / InputSystem / TextMeshPro 这些表现件），不认识适配器",
         "Adapters：引 Core + Services —— 它是“实现 Services 声明端口”的那一层，所以必须认识 Services",
         "Hosting：唯一同时引 Core + Services + Adapters 的地方（装配根、生命周期、恢复）"

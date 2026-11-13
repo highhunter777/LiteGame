@@ -17,16 +17,11 @@ namespace LiteFramework.Core.Tests
         {
             string root = RepoRoot();
 
-            // 《路线图》§4.2：框架四件都不得引用产品程序集（表现经 IBattleView 端口进入）。
-            // 四件分治后逐件断言——只钉其中一件会让其余三件静默失守。
-            foreach (string asmdef in new[]
-            {
-                "Packages/com.litegame.framework/Runtime/Core/LiteFramework.Core.asmdef",
-                "Packages/com.litegame.framework/Runtime/Services/LiteFramework.Services.asmdef",
-                "Packages/com.litegame.framework/Runtime/Adapters/LiteFramework.Adapters.asmdef",
-                "Packages/com.litegame.framework/Runtime/Hosting/LiteFramework.Hosting.asmdef",
-            })
-                AssertNoReferencePrefix(root, asmdef, "LiteGame.");
+            // 《路线图》§4.2：框架不得引用产品程序集（表现经 IBattleView 端口进入）。
+            // 框架四层（Core/Services/Adapters/Hosting）已合并为单程序集 LiteFramework——
+            // 断言单件即覆盖四层；层目录不再各自持有 asmdef。
+            AssertNoReferencePrefix(root,
+                "Packages/com.litegame.framework/Runtime/LiteFramework.asmdef", "LiteGame.");
 
             // §4.2/§3.6：LiteGame.App 的 release 依赖图不含开发装配层 / RoomServer.*
             // （本地传输经 ILocalTransportFactory，由 LiteGame.Dev 装配）

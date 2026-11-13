@@ -8,10 +8,7 @@
         "LiteGame.Modules.Input",
         "LiteGame.Modules.Camera",
         "LiteGame.Core",
-        "LiteFramework.Core",
-        "LiteFramework.Services",
-        "LiteFramework.Adapters",
-        "LiteFramework.Hosting"
+        "LiteFramework"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

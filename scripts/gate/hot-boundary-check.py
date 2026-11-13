@@ -4,8 +4,9 @@
 
 规则（热更与内容发布专项设计「AOT/hot 分界」/ 规范 02 §1.14）：
   AR3-1 分区表三类：
-        · AOT＝LiteFramework（含 Core/Services/Adapters/Hosting）+ LiteNet + Bootstrap
-          + LiteCodeGen.Runtime（被 LiteFramework.Services 编译期引用，只能是 AOT）；
+        · AOT＝LiteFramework（单程序集；内部 Core/Services/Adapters/Hosting 四层目录）
+          + LiteNet + Bootstrap
+          + LiteCodeGen.Runtime（被 LiteFramework 编译期引用，只能是 AOT）；
         · hot＝LiteGame（产品，含原 LiteGame.Core/Modules.*/Adapters.*/App）
           + LiteSim + LiteSync + Luban.Tables（表值可热更，显式登记）；
         · 不参与分区（非玩家侧）＝RoomServer*、MetaServer*、LiteTesting*、LiteCodeGen.Editor、
@@ -53,13 +54,10 @@ HYBRIDCLR_SETTINGS = "ProjectSettings/HybridCLRSettings.asset"
 # 待 HCLR P2 给出真实集合后只改这一块；判定逻辑不写死任何程序集名。
 PARTITION = {
     "aot": {
-        # 四件与合并后的单件同时列出：LiteFramework 收敛中两种形态都会出现。
+        # 框架运行时＝合并后的单件 LiteFramework（内部 Core/Services/Adapters/Hosting 四层目录）；
+        # 编辑器件 LiteFramework.Editor 另计。
         "assemblies": (
             "LiteFramework",
-            "LiteFramework.Core",
-            "LiteFramework.Services",
-            "LiteFramework.Adapters",
-            "LiteFramework.Hosting",
             "LiteFramework.Editor",
             "LiteNet",
             "LiteGame.Bootstrap",

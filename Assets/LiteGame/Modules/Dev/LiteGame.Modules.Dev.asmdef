@@ -2,9 +2,7 @@
     "name": "LiteGame.Modules.Dev",
     "rootNamespace": "LiteGame.Modules.Dev",
     "references": [
-        "LiteFramework.Core",
-        "LiteFramework.Services",
-        "LiteFramework.Hosting",
+        "LiteFramework",
         "LiteGame.Core",
         "LiteGame.Modules.Battle",
         "LiteGame.Modules.Input",

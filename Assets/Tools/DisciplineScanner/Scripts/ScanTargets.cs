@@ -49,7 +49,7 @@ namespace Tools.DisciplineScan
             LintRule.R9ModInSim,
         };
 
-        /// <summary>LiteFramework.Core：只守 R5（宏并集）；Core 合法使用 Dictionary，故不启 R4。</summary>
+        /// <summary>框架内核目录 Runtime/Core（LiteFramework 单件的 Core 层）：只守 R5（宏并集）；Core 合法使用 Dictionary，故不启 R4。</summary>
         public static readonly LintRule[] CoreRules =
         {
             LintRule.R5BareUnityEditor,
@@ -526,13 +526,11 @@ namespace Tools.DisciplineScan
         }
 
         /// <summary>
-        /// **客户端框架侧纯度**（《客户端总设计》§5.1）：`LiteFramework.*`（通用核心 + 适配器）整体不得引用 任何 `LiteGame.*` 程序集——产品面依赖框架。
+        /// **客户端框架侧纯度**（《客户端总设计》§5.1）：框架整体（单程序集 `LiteFramework`）不得引用 任何 `LiteGame.*` 程序集——产品面依赖框架。
         /// </summary>
         public static readonly string[] ClientFrameworkPurityAsmdefs =
         {
-            "Packages/com.litegame.framework/Runtime/Services/LiteFramework.Services.asmdef",
-            "Packages/com.litegame.framework/Runtime/Adapters/LiteFramework.Adapters.asmdef",
-            "Packages/com.litegame.framework/Runtime/Hosting/LiteFramework.Hosting.asmdef",
+            "Packages/com.litegame.framework/Runtime/LiteFramework.asmdef",
         };
 
         /// <summary>第一方代码根（注释卫生扫描范围；第三方与生成物不在内）。</summary>

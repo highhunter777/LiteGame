@@ -2,9 +2,7 @@
     "name": "LiteGame.Bootstrap",
     "rootNamespace": "LiteGame",
     "references": [
-        "LiteFramework.Core",
-        "LiteFramework.Hosting",
-        "LiteFramework.Services",
+        "LiteFramework",
         "UniTask"
     ],
     "includePlatforms": [],

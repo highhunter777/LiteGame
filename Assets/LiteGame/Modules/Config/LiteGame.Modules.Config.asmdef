@@ -4,9 +4,7 @@
     "references": [
         "UniTask",
         "LiteGame.Core",
-        "LiteFramework.Core",
-        "LiteFramework.Services",
-        "LiteFramework.Hosting",
+        "LiteFramework",
         "Luban.Tables",
         "LiteGame.SimConfig",
         "LiteSim",

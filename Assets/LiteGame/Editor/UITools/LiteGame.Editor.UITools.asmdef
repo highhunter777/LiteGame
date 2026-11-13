@@ -4,10 +4,7 @@
     "references": [
         "LiteGame.Modules.Config",
         "LiteGame.SimConfig",
-        "LiteFramework.Core",
-        "LiteFramework.Services",
-        "LiteFramework.Adapters",
-        "LiteFramework.Hosting",
+        "LiteFramework",
         "LiteFramework.Editor",
         "LiteCodeGen.Runtime",
         "LiteGame.Adapters.Dev",

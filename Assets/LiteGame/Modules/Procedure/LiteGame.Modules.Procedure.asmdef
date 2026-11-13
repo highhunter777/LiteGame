@@ -2,9 +2,7 @@
     "name": "LiteGame.Modules.Procedure",
     "rootNamespace": "LiteGame",
     "references": [
-        "LiteFramework.Core",
-        "LiteFramework.Services",
-        "LiteFramework.Hosting",
+        "LiteFramework",
         "LiteGame.Core",
         "LiteGame.Shared",
         "LiteGame.Modules.Camera",

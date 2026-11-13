@@ -2,10 +2,7 @@
     "name": "LiteGame.Editor.Core",
     "rootNamespace": "LiteGame",
     "references": [
-        "LiteFramework.Core",
-        "LiteFramework.Services",
-        "LiteFramework.Adapters",
-        "LiteFramework.Hosting",
+        "LiteFramework",
         "Unity.TextMeshPro"
     ],
     "includePlatforms": [
