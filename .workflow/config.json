@@ -26,15 +26,6 @@
       "timeout": 900
     },
     {
-      "name": "arch-check",
-      "cmd": [
-        "python",
-        "scripts/gate/arch-check.py",
-        "--check"
-      ],
-      "timeout": 120
-    },
-    {
       "name": "doc-lane",
       "cmd": [
         "python",

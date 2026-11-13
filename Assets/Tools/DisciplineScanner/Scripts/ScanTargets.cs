@@ -149,7 +149,15 @@ namespace Tools.DisciplineScan
         /// <summary>
         /// `Assets/LiteGame/` 下**允许存在的顶层目录**（《客户端总设计》§5 顶层分层）。
         /// </summary>
-        public static readonly string[] LiteGameTopLevelDirs = ScanTargetsGenerated.LiteGameTopLevelDirs;
+        public static readonly string[] LiteGameTopLevelDirs =
+        {
+            "Adapters",
+            "App",
+            "Bootstrap",
+            "Core",
+            "Editor",
+            "Modules",
+        };
 
         /// <summary>
         /// 校验 `Assets/LiteGame` 顶层目录全部已登记（未登记 = 逃出设计分层，见上）。
@@ -173,13 +181,40 @@ namespace Tools.DisciplineScan
         /// <summary>
         /// `Assets/` 下**允许存在的顶层目录**（组织级登记；口径＝《客户端架构重构演进路线图》§5.1）。
         /// </summary>
-        public static readonly string[] AssetsTopLevelDirs = ScanTargetsGenerated.AssetsTopLevelDirs;
+        public static readonly string[] AssetsTopLevelDirs =
+        {
+            "Animation",
+            "Animator",
+            "Art",
+            "FX",
+            "Map",
+            "Model",
+            "ThirdParty",
+            "GameData",
+            "Scenes",
+            "Settings",
+            "StreamingAssets",
+            "ShareResource",
+            "LiteCodeGen",
+            "LiteGame",
+            "LiteTesting",
+            "RoomServer",
+            "Tests",
+            "Tools",
+            "Resources",
+            "TextMesh Pro",
+        };
 
         /// <summary>
         /// 不参与 `Assets/` 顶层登记的**非版本化/瞬时面**：Unity 或工具自建、内容不入库
         /// （`.gitignore` 已有对应规则）。它们不是"逃出设计"，但也不构成合法结构位置。
         /// </summary>
-        public static readonly string[] AssetsTopLevelIgnored = ScanTargetsGenerated.AssetsTopLevelIgnored;
+        public static readonly string[] AssetsTopLevelIgnored =
+        {
+            "AgentScripts",
+            "Temp",
+            "Plugins",
+        };
 
         /// <summary>
         /// 校验 `Assets/` 顶层目录全部已登记（未登记 = 逃出组织分层，见上）。
@@ -201,17 +236,56 @@ namespace Tools.DisciplineScan
             return unregistered;
         }
 
-        /// <summary>
-        /// 默认扫描目标集合（由 arch/units.json 的 scanTargets 投影；规则集仍在本文件）。
-        /// </summary>
+        /// <summary>扫描根登记项：根路径（相对项目根）、规则集名、排除集名、是否含 Editor 子树。</summary>
+        private readonly struct ScanEntry
+        {
+            internal readonly string Root;
+            internal readonly string Rules;
+            internal readonly string Exclude;
+            internal readonly bool IncludeEditor;
+
+            internal ScanEntry(string root, string rules, string exclude, bool includeEditor)
+            {
+                Root = root;
+                Rules = rules;
+                Exclude = exclude;
+                IncludeEditor = includeEditor;
+            }
+        }
+
+        /// <summary>默认扫描根登记表（必须在 <see cref="Default"/> 之前——静态字段按声明顺序初始化）。</summary>
+        private static readonly ScanEntry[] DefaultEntries =
+        {
+            new ScanEntry("Packages/com.litegame.sim", "SimRules", "SimLayerExcludes", false),
+            new ScanEntry("Packages/com.litegame.net", "NetRules", null, false),
+            new ScanEntry("Packages/com.litegame.framework/Runtime/Core", "CoreRules", null, false),
+            new ScanEntry("Packages/com.litegame.framework/Runtime/Adapters/Unity", "UnityRules", null, false),
+            new ScanEntry("Packages/com.litegame.framework/Runtime/Services", "GameRules", null, false),
+            new ScanEntry("Packages/com.litegame.framework/Runtime/Hosting", "GameRules", null, false),
+            new ScanEntry("Packages/com.litegame.framework/Runtime/Adapters/YooAsset", "GameRules", null, false),
+            new ScanEntry("Packages/com.litegame.framework/Runtime/Adapters/InputSystem", "GameRules", null, false),
+            new ScanEntry("Packages/com.litegame.framework/Runtime/Adapters/Newtonsoft", "GameRules", null, false),
+            new ScanEntry("Packages/com.litegame.shared", "GameRules", null, false),
+            new ScanEntry("Assets/LiteGame", "GameRules", null, false),
+            new ScanEntry("Packages/com.litegame.framework/Runtime/Services/UI", "UILayerRules", null, false),
+            new ScanEntry("Assets/RoomServer/Core", "RuntimePurityRules", null, false),
+            new ScanEntry("Packages/com.litegame.sim", "ConfigPortRules", "ConfigPortExcludes", false),
+            new ScanEntry("Assets/RoomServer/Modules", "ConfigPortRules", null, false),
+            new ScanEntry("Server/RoomServer", "ConfigPortRules", null, false),
+            new ScanEntry("Server/MetaServer", "MetaPurityRules", "MetaHostExcludes", false),
+            new ScanEntry("Assets/LiteGame/Adapters/Dev/Projection", "ProjectionRules", null, false),
+            new ScanEntry("Assets/LiteGame/Editor/Gm", "ProjectionRules", null, true),
+        };
+
+        /// <summary>默认扫描目标集合（根 + 规则集 + 排除集；规则集与排除集定义都在本文件）。</summary>
         public static readonly ScanTarget[] Default = BuildDefault();
 
         private static ScanTarget[] BuildDefault()
         {
-            var result = new ScanTarget[ScanTargetsGenerated.Default.Length];
+            var result = new ScanTarget[DefaultEntries.Length];
             for (int i = 0; i < result.Length; i++)
             {
-                ScanTargetsGenerated.Entry entry = ScanTargetsGenerated.Default[i];
+                ScanEntry entry = DefaultEntries[i];
                 result[i] = new ScanTarget(entry.Root, ResolveRules(entry.Rules), ResolveExcludes(entry.Exclude), entry.IncludeEditor);
             }
             return result;

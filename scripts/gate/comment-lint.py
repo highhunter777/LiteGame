@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
-r"""Comment budget lint: XML doc blocks max 4 lines; plain block comments max 3 (type) / 2 (member).
+r"""Comment report: measures XML doc / plain block comment lengths and prints the distribution.
 
-Rules (AGENTS.md red line / 02-代码与修改规范 §1.4):
-  C1 XML doc block (consecutive /// lines, tags included) <= 4 lines.
-  C2 Plain block comment (// or /* */) attached to a declaration: type <= 3, member <= 2.
+This is a **report-only** tool. The line-count budget (XML ≤4, type ≤3, member ≤2) was
+abolished by the 2026-11-13 ruling: no gate ever failed on it, and the numbers are not a
+judgement surface. The script keeps its scan/statistics ability so the shape of existing
+comments stays observable; it always exits 0.
+
+Rules it still measures (no pass/fail):
+  C1 XML doc block (consecutive /// lines, tags included) — block length counted.
+  C2 Plain block comment (// or /* */) attached to a declaration — type vs member tagged.
      Inline comments inside a method body are not counted.
   C3 Exempt: generated (*.g.cs, *.Generated.cs, Generated/), vendored/third-party, obj/bin/.dotnet.
 
 Usage:
   python scripts/gate/comment-lint.py                  # incremental: working tree vs HEAD
-  python scripts/gate/comment-lint.py --all            # full inventory (report only)
-  python scripts/gate/comment-lint.py --all --strict   # full inventory, fail on violations
+  python scripts/gate/comment-lint.py --all            # full inventory
   python scripts/gate/comment-lint.py --base origin/main
   python scripts/gate/comment-lint.py --json out.json  # machine-readable list
 
-Exit: 0 pass; 1 violations (incremental mode or --strict).
+Exit: always 0 (report tool). Usage errors still exit 2 via argparse.
 """
 import argparse
 import json
@@ -25,7 +29,9 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from _common import repo_root  # noqa: E402
+from _common import configure_stdio, repo_root  # noqa: E402
+
+TOOL = 'quality/comment-lint'
 
 SCAN_ROOTS = ('Assets', 'Packages', 'Server', 'Tests')
 EXCLUDE = re.compile(
@@ -37,14 +43,8 @@ GENERATED = re.compile(r'/Generated/|\.g\.cs$|\.Generated\.cs$|\.Designer\.cs$',
 # 原始资源目录（非代码入库面）：只按 Assets 顶层锚定，避免误伤 Modules/Map 之类
 ASSET_RAW = re.compile(r'^Assets/(Animation|Animator|Art|FX|Map|Model|Plugins|Resources|ThirdParty|TextMesh Pro)/', re.IGNORECASE)
 
-XML_MAX = 4
-TYPE_MAX = 3
-MEMBER_MAX = 2
-
 TYPE_DECL = re.compile(r'\b(class|interface|struct|enum|record|delegate)\s+[A-Za-z_]')
 MEMBER_HINT = re.compile(r'\(|=>|\{\s*get\b')
-EXEMPT_TAG = re.compile(r'^///\s*</?(param|typeparam|returns|exception)\b')
-
 
 NOT_DECL = re.compile(r'^\s*(\[assembly|using\s|namespace\s|#|\}|$)')
 
@@ -65,6 +65,7 @@ def classify(next_line: str) -> str:
 
 
 def scan_file(path: Path):
+    """返回 [(起始行, 类别, 块长)]；只统计，不判定。"""
     try:
         lines = path.read_text(encoding='utf-8', errors='replace').splitlines()
     except OSError:
@@ -82,11 +83,7 @@ def scan_file(path: Path):
             if not attached(lines, j):
                 i = j
                 continue
-            # <param>/<returns>/<exception>/<typeparam> 各一行不计入正文预算（规范 02 §1.11）
-            counted = sum(1 for k in range(i, j)
-                          if not EXEMPT_TAG.match(lines[k].strip()))
-            if counted > XML_MAX:
-                out.append((i + 1, 'xml', counted, XML_MAX))
+            out.append((i + 1, 'xml', j - i))
             i = j
             continue
         if s.startswith('/*'):
@@ -94,28 +91,16 @@ def scan_file(path: Path):
             while j < n and '*/' not in lines[j]:
                 j += 1
             j = min(j + 1, n)
-            k = j
-            while k < n and not lines[k].strip():
-                k += 1
-            if k < n and attached(lines, j):
-                kind = classify(lines[k])
-                limit = TYPE_MAX if kind == 'type' else MEMBER_MAX
-                if (j - i) > limit:
-                    out.append((i + 1, kind, j - i, limit))
+            if attached(lines, j):
+                out.append((i + 1, classify(lines[min(j, n - 1)]), j - i))
             i = j
             continue
         if s.startswith('//'):
             j = i
             while j < n and lines[j].strip().startswith('//') and not lines[j].strip().startswith('///'):
                 j += 1
-            k = j
-            while k < n and not lines[k].strip():
-                k += 1
-            if k < n and attached(lines, j):
-                kind = classify(lines[k])
-                limit = TYPE_MAX if kind == 'type' else MEMBER_MAX
-                if (j - i) > limit:
-                    out.append((i + 1, kind, j - i, limit))
+            if attached(lines, j):
+                out.append((i + 1, classify(lines[min(j, n - 1)]), j - i))
             i = j
             continue
         i += 1
@@ -152,11 +137,10 @@ def changed_files(root: Path, base: str):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description='Comment length report (report-only, always exit 0)')
     ap.add_argument('--root', default=None)
     ap.add_argument('--all', action='store_true')
     ap.add_argument('--base', default='HEAD')
-    ap.add_argument('--strict', action='store_true')
     ap.add_argument('--json', default=None)
     ap.add_argument('--top', type=int, default=15)
     ap.add_argument('--max-print', type=int, default=40)
@@ -168,37 +152,42 @@ def main() -> int:
     if not args.all:
         changed = changed_files(root, args.base)
         if changed is None:
-            print('[quality/comment-lint] SKIP: git unavailable or bad base ' + args.base)
+            print(TOOL + ' SKIP: git unavailable or bad base ' + args.base)
             return 0
         targets = set(changed)
 
-    findings, scanned = [], 0
+    blocks, scanned = [], 0
     for p, rel in iter_files(root):
         if targets is not None and rel not in targets:
             continue
         scanned += 1
-        for line, kind, length, limit in scan_file(p):
-            findings.append(dict(file=rel, line=line, kind=kind, lines=length, limit=limit))
+        for line, kind, length in scan_file(p):
+            blocks.append(dict(file=rel, line=line, kind=kind, lines=length))
 
     if args.json:
-        Path(args.json).write_text(json.dumps(findings, ensure_ascii=False, indent=1), encoding='utf-8')
+        Path(args.json).write_text(json.dumps(blocks, ensure_ascii=False, indent=1), encoding='utf-8')
 
-    for f in findings[:args.max_print]:
-        print("[quality/comment-lint] FAIL: {file}:{line} {kind} {lines} > {limit} lines".format(**f))
-    if len(findings) > args.max_print:
-        print('[quality/comment-lint] ... %d more (use --json)' % (len(findings) - args.max_print))
+    # 按块长降序 —— 只是形状，不是判定
+    blocks.sort(key=lambda b: b['lines'], reverse=True)
+    for b in blocks[:args.max_print]:
+        print("[%s] %5s lines  %s:%s (%s)"
+              % (TOOL, b['lines'], b['file'], b['line'], b['kind']))
+    if len(blocks) > args.max_print:
+        print('[%s] ... %d more (use --json)' % (TOOL, len(blocks) - args.max_print))
 
-    if findings:
-        by_dir = Counter('/'.join(f['file'].split('/')[:3]) for f in findings)
-        for d, c in by_dir.most_common(args.top):
-            print('[quality/comment-lint]   %5d  %s' % (c, d))
+    kind_counts = Counter(b['kind'] for b in blocks)
+    length_hist = Counter(min(b['lines'], 10) for b in blocks)
+    by_dir = Counter('/'.join(b['file'].split('/')[:3]) for b in blocks)
+    for d, c in by_dir.most_common(args.top):
+        print('[%s]   %5d block(s)  %s' % (TOOL, c, d))
+    print('[%s] kinds: %s' % (TOOL, dict(sorted(kind_counts.items()))))
+    print('[%s] length histogram (10 = 10+ lines): %s'
+          % (TOOL, dict(sorted(length_hist.items()))))
 
     mode = 'all' if args.all else 'changed(vs %s)' % args.base
-    failed = bool(findings) and ((not args.all) or args.strict)
-    status = 'FAILED' if failed else ('REPORT' if args.all else 'OK')
-    print('[quality/comment-lint] %s: %d violation(s), %d file(s) scanned (%s)'
-          % (status, len(findings), scanned, mode))
-    return 1 if failed else 0
+    print('[%s] REPORT: %d comment block(s) measured, %d file(s) scanned (%s) '
+          '— 行数预算已废除，本脚本只报告不判定' % (TOOL, len(blocks), scanned, mode))
+    return 0
 
 
 if __name__ == '__main__':

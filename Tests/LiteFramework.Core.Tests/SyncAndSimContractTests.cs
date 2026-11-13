@@ -77,20 +77,27 @@ namespace LiteFramework.Core.Tests
                 + string.Join(" | ", offenders));
         }
 
-        // ---- UT-03：客户端 asmdef 允许表登记 LiteSync 并删除 LiteNet -> LiteSim ----
+        // ---- UT-03：LiteSync 独立 asmdef 登记，且 LiteNet 不得反向引 LiteSim ----
 
         [Fact]
         public void UT03_ClientAsmdefAllowlist_ContainsLiteSync()
         {
-            ArchModel model = ArchModel.Load(RepoRoot());
+            Assert.True(File.Exists(RepoPath("Packages/com.litegame.sync/LiteSync.asmdef")),
+                "缺少 Packages/com.litegame.sync/LiteSync.asmdef");
 
-            UnitEntry sync = model.Unit("LiteSync");
-            Assert.NotNull(sync);
-            Assert.Equal("Packages/com.litegame.sync/LiteSync.asmdef", sync.Asmdef);
+            using var syncDoc = JsonDocument.Parse(
+                File.ReadAllText(RepoPath("Packages/com.litegame.sync/LiteSync.asmdef")));
+            var syncRefs = new List<string>();
+            foreach (var item in syncDoc.RootElement.GetProperty("references").EnumerateArray())
+                syncRefs.Add(item.GetString());
+            Assert.Contains("LiteNet", syncRefs);
 
-            UnitEntry net = model.Unit("LiteNet");
-            Assert.NotNull(net);
-            Assert.DoesNotContain("LiteSim", net.References);
+            using var netDoc = JsonDocument.Parse(
+                File.ReadAllText(RepoPath("Packages/com.litegame.net/LiteNet.asmdef")));
+            var netRefs = new List<string>();
+            foreach (var item in netDoc.RootElement.GetProperty("references").EnumerateArray())
+                netRefs.Add(item.GetString());
+            Assert.DoesNotContain("LiteSim", netRefs);
         }
 
         // ---- UT-13：五个旧烘焙 .g.cs 全部退役 ----

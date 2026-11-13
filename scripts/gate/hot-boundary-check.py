@@ -23,18 +23,16 @@
   Docs/设计文档/客户端/内容/热更与内容发布专项设计.md 的「AOT/hot 分界」章节
   （该章节正在补齐；当前值按规范 02 §1.14 的文字裁决填写）。
   真实的 AOT/hot 集合要等 HCLR P2 给出。
-  因此本守卫**现阶段默认 warning 级**（有违规也退出 0，只打 WARN），
-  `--strict` 升为 error（退出 1）。
-  **待 HCLR P2 给出真实分区后：替换 PARTITION 的 assemblies/paths，删掉 --strict，
-  把默认行为改为 error（default-error），并同步规范 02 §1.14 的判据。**
+
+  本守卫**默认即 error**：有违规就退出 1（2026-11-13 裁定；`--strict` 开关的
+  warning 语义已删除）。当前实测 0 条违规，故不会立即变红。
 
 用法：
-  python scripts/gate/hot-boundary-check.py                # warning 级（退出 0）
-  python scripts/gate/hot-boundary-check.py --strict       # error 级（违规退出 1）
+  python scripts/gate/hot-boundary-check.py                # error 级（违规退出 1）
   python scripts/gate/hot-boundary-check.py --json         # 结构化输出到 stdout
   python scripts/gate/hot-boundary-check.py --project-path <repo>
 
-退出码：0 通过（warning 模式下有违规也是 0）；1 仅 --strict 下有违规。
+退出码：0 通过；1 有 AOT→hot 引用。
 """
 import argparse
 import json
@@ -45,7 +43,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from _common import EXIT_FAIL, EXIT_OK, configure_stdio, fail, info  # noqa: E402
+from _common import EXIT_OK, configure_stdio, fail, info  # noqa: E402
 
 TOOL = "quality/hot-boundary"
 HYBRIDCLR_SETTINGS = "ProjectSettings/HybridCLRSettings.asset"
@@ -125,7 +123,7 @@ PARTITION = {
         "Server/",
         "Tests/",
     ),
-    # 不参与扫描的随包第三方（与 dir-flat-lint / comment-lint 口径一致）。
+    # 不参与扫描的随包第三方（与 comment-lint 的口径一致）。
     "excludedRoots": (
         "Assets/ThirdParty/",
         "Packages/com.tuyoogame.yooasset/",
@@ -406,8 +404,6 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         description="AR3：AOT 程序集不得引用 hot 程序集（asmdef references + csproj ProjectReference）")
     parser.add_argument("--project-path", default=None, help="仓库根（默认脚本上两级）")
-    parser.add_argument("--strict", action="store_true",
-                        help="有违规即退出 1（默认 warning：只打 WARN，退出 0）")
     parser.add_argument("--json", action="store_true", help="结构化结果输出到 stdout")
     args = parser.parse_args(argv)
 
@@ -445,19 +441,14 @@ def main(argv=None) -> int:
     if violations:
         for item in violations:
             if item.get("reason"):
-                print(f"[{TOOL}] WARN: {item['from']}: {item['reason']}")
+                print(f"[{TOOL}] FAIL: {item['from']}: {item['reason']}")
             elif item["source"] == "asmdef":
-                print(f"[{TOOL}] WARN: asmdef {item['fromName']} ({item['from']}) "
+                print(f"[{TOOL}] FAIL: asmdef {item['fromName']} ({item['from']}) "
                       f"-> {item['to']} (hot)")
             else:
-                print(f"[{TOOL}] WARN: csproj {item['fromName']} ({item['from']}) "
+                print(f"[{TOOL}] FAIL: csproj {item['fromName']} ({item['from']}) "
                       f"-> {item['toName']} (hot)")
-        message = (f"{len(violations)} 条 AOT→hot 引用（AR3）；分区表待 HCLR P2 —— "
-                   f"默认 warning，--strict 升 error")
-        if args.strict:
-            return fail(TOOL, message)
-        print(f"[{TOOL}] WARN: {message}")
-        return EXIT_OK
+        return fail(TOOL, f"{len(violations)} 条 AOT→hot 引用（AR3）")
 
     info(TOOL, "OK: 无 AOT→hot 引用")
     return EXIT_OK

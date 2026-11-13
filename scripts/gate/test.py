@@ -252,9 +252,10 @@ def invoke_doc_lint(project, profile, results, run_id):
         try:
             run_or_raise([sys.executable, str(doc_lint), "--root", str(project)], "doc-lint", cwd=project)
             run_or_raise([sys.executable, str(toolchain), "docs", "--check"], "tool index check", cwd=project)
+            # comment-lint 已退化为报告工具（行数预算废除），调用保留但不参与退出码。
             base = os.environ.get("LITEGAME_COMMENT_BASE", "HEAD")
-            run_or_raise([sys.executable, str(comment_lint), "--root", str(project), "--base", base],
-                         "comment-lint", cwd=project)
+            subprocess.run([sys.executable, str(comment_lint), "--root", str(project), "--base", base],
+                           cwd=str(project))
         except RuntimeError as exc:
             write_summary(results, suite="Doc", profile=profile, status="fail", run_id=run_id, error=str(exc))
             raise
@@ -264,16 +265,17 @@ def invoke_doc_lint(project, profile, results, run_id):
             os.environ.pop("PYTHONIOENCODING", None)
         else:
             os.environ["PYTHONIOENCODING"] = previous
-    info("quality/test", "PASS: doc-lint + tool index + comment-lint completed.")
+    info("quality/test", "PASS: doc-lint + tool index check completed (comment-lint is report-only).")
 
 
-def invoke_dir_flat_lint(project, profile, results, run_id):
-    info("quality/dir-flat-lint", "=== dir-flat-lint ===")
-    script = project / "scripts" / "gate" / "dir-flat-lint.py"
+def invoke_namespace_path(project, profile, results, run_id):
+    """AR1 身份规则进 L1：默认棘轮模式（基线不动，只拦新增）。"""
+    info("quality/namespace-path", "=== namespace-path (AR1) ===")
+    script = project / "scripts" / "gate" / "namespace-path.py"
     if not script.is_file():
-        raise RuntimeError(f"dir-flat-lint script missing: {script}")
+        raise RuntimeError(f"namespace-path script missing: {script}")
     try:
-        run_or_raise([sys.executable, str(script), "--root", str(project)], "dir-flat-lint", cwd=project)
+        run_or_raise([sys.executable, str(script), "--root", str(project)], "namespace-path", cwd=project)
     except RuntimeError as exc:
         write_summary(results, suite="L1", profile=profile, status="fail", run_id=run_id, error=str(exc))
         raise
@@ -333,7 +335,7 @@ def main(argv=None):
 
     try:
         if args.suite in {"L1", "All"}:
-            invoke_dir_flat_lint(project, args.profile, results, run_id)
+            invoke_namespace_path(project, args.profile, results, run_id)
         if args.suite == "L1":
             invoke_dotnet_suite(
                 "L1",

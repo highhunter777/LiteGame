@@ -4,7 +4,7 @@
 
 用途（客户端架构重构演进路线图 §5.2 / 规范 02 §1.13-1.14 的验收代理）：
   --domain <目录>      打印一段可直接粘贴给「全新上下文子代理」的 brief：
-                       域目录、AR1/AR2 对该域的报错摘要、一句占位需求，
+                       域目录、AR1 对该域的报错摘要、一句占位需求，
                        并要求它只报告「触碰了哪些文件 / 是否需要追问」。
   --measure <a> <b>    跑 `git diff --name-only` 与 `git diff --numstat`，
                        报告区间内触碰的文件数与清单（<=2 文件 = 达标）。
@@ -47,7 +47,7 @@ def run(cmd, cwd):
 
 
 def guard_summary(root: Path, script: Path, rel_domain: str, kind: str):
-    """跑 AR1/AR2 的 --all --scope --json，抽摘要行 + 前几条具体报错文本。"""
+    """跑 AR1 的 --all --scope --json，抽摘要行 + 前几条具体报错文本。"""
     if not script.is_file():
         return [f"（守卫缺失：{script.name}）"]
     lines = []
@@ -65,21 +65,16 @@ def guard_summary(root: Path, script: Path, rel_domain: str, kind: str):
         except (OSError, json.JSONDecodeError):
             items = []
     for item in items[:6]:
-        if kind == "ar1":
-            if item.get("kind") == "namespace":
-                lines.append(f"FAIL: {item['file']} 期望 {item['expected']} "
-                             f"实际 {item['actual']}")
-            elif item.get("kind") == "no-namespace":
-                lines.append(f"FAIL: {item['file']} 无 namespace（期望 {item['expected']}）")
-            elif item.get("kind") == "dir-name":
-                lines.append(f"FAIL: {item['file']} 目录名 {item['actual']} 属技术层"
-                             "（应并回单元）")
-            else:
-                lines.append(f"FAIL: {item['file']} {item.get('actual', '')}")
+        if item.get("kind") == "namespace":
+            lines.append(f"FAIL: {item['file']} 期望 {item['expected']} "
+                         f"实际 {item['actual']}")
+        elif item.get("kind") == "no-namespace":
+            lines.append(f"FAIL: {item['file']} 无 namespace（期望 {item['expected']}）")
+        elif item.get("kind") == "dir-name":
+            lines.append(f"FAIL: {item['file']} 目录名 {item['actual']} 属技术层"
+                         "（应并回单元）")
         else:
-            lines.append(f"FAIL: {item['unit']} ({','.join(item['violations'])}) "
-                         f"files={item['files']} lines={item['lines']} "
-                         f"entry={item['entry']}")
+            lines.append(f"FAIL: {item['file']} {item.get('actual', '')}")
     if len(items) > 6:
         lines.append(f"... 共 {len(items)} 条（仅列前 6 条）")
     return lines[:16]
@@ -111,7 +106,6 @@ def dir_tree(root: Path, domain: Path, max_depth: int, max_lines: int):
 def emit_brief(root: Path, domain: Path, max_depth: int):
     rel = domain.relative_to(root).as_posix()
     ar1 = guard_summary(root, root / "scripts" / "gate" / "namespace-path.py", rel, "ar1")
-    ar2 = guard_summary(root, root / "scripts" / "gate" / "change-unit.py", rel, "ar2")
     head = run(["git", "rev-parse", "--short", "HEAD"], root)
     stamp = head.stdout.strip() or "unknown"
     brief = [
@@ -122,16 +116,14 @@ def emit_brief(root: Path, domain: Path, max_depth: int):
         "## 目录（" + str(max_depth) + " 层）",
         *dir_tree(root, domain, max_depth, 60),
         "",
-        "## 规则（AR1 路径=命名空间 / AR2 改动单元上限）",
+        "## 规则（AR1 路径=命名空间 / AR3 AOT 不引 hot）",
         "AR1：代码目录路径必须与命名空间逐段相等；Abstractions/SubModules/Impl/Interfaces 计入违规，"
         "Services/Core/Common/Utils 只报不计（存量）。",
-        "AR2：一个目录（=一个命名空间）≤5 个 .cs、总行 ≤600、入口文件唯一且与目录同名（`<目录>/<目录名>.cs`）。",
+        "AR3：AOT 程序集不得引用 hot 程序集（分区表见 scripts/gate/hot-boundary-check.py 的 PARTITION）。",
+        "预算类规则（改动单元 ≤5 文件 / ≤600 行、目录平铺、注释行数）已废除，不作为判据。",
         "",
         "### AR1 对该域的现状报错摘要",
         *ar1,
-        "",
-        "### AR2 对该域的现状报错摘要",
-        *ar2,
         "",
         "## 需求（占位——主代理替换成一句话）",
         "在这个域里完成：<一句话需求，例如“把 X 按钮的处理函数改名并保持行为不变”>。",

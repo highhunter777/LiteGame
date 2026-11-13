@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "_doc": "客户端根路径单源。2026-11-13 Next 子树已迁出工程（备份 E:\\unityProject\\LiteGameNext-Backup-20261113，tag next-before-moveout-20261113），改为旧树就地重构；因此不再有 nextRoot/nextRuntime/nextBootstrap/frameworkNextRoot/nextTests。finalRoot 即唯一客户端根。消费方：scripts/gate/{dir-flat-lint,namespace-path,change-unit}.py 的 Next 剪枝列表（本文件无 Next 项时为空，即旧树恢复受 AR1/AR2 约束）。",
+  "_doc": "客户端根路径单源。2026-11-13 Next 子树已迁出工程（备份 E:\\unityProject\\LiteGameNext-Backup-20261113，tag next-before-moveout-20261113），改为旧树就地重构；因此不再有 nextRoot/nextRuntime/nextBootstrap/frameworkNextRoot/nextTests。finalRoot 即唯一客户端根。消费方：scripts/gate/namespace-path.py（AR1 身份规则，唯一读者）。原 change-unit.py / dir-flat-lint.py 已于 2026-11-13 随「预算类门禁废除」裁决删除；本文件无 Next 项时，AR1 剪枝列表为空。",
   "finalRoot": "Assets/LiteGame",
   "sharedRoot": "Packages/com.litegame.shared"
 }

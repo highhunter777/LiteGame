@@ -808,7 +808,7 @@
       "kind": "gate",
       "plane": "external",
       "purpose": "dev",
-      "summary": "AR3：AOT 程序集不得引用 hot 程序集（三类分区，精确名优先前缀兜底）；默认 warning，--strict 升 error。",
+      "summary": "AR3：AOT 程序集不得引用 hot 程序集（三类分区，精确名优先前缀兜底）；默认即 error（有违规退出 1）。",
       "docs": "Docs/说明/10-测试与门禁.md",
       "command": ["python", "scripts/gate/hot-boundary-check.py"],
       "args": [
@@ -826,7 +826,7 @@
       "kind": "gate",
       "plane": "external",
       "purpose": "delivery",
-      "summary": "AR1：代码目录路径逐段等于命名空间（客户端 + 共享包 8 根）；默认对基线棘轮，--all 普查。",
+      "summary": "AR1：代码目录路径逐段等于命名空间（零例外，客户端 + 共享包 8 根）；已接入 L1，默认对基线棘轮、只拦新增，--all 普查。",
       "docs": "Docs/说明/10-测试与门禁.md",
       "command": ["python", "scripts/gate/namespace-path.py"],
       "args": [
@@ -841,57 +841,33 @@
       "order": 21
     },
     {
-      "id": "quality.change-unit",
-      "title": "AR2 改动单元上限",
+      "id": "quality.reference-graph",
+      "title": "引用图（只判跨目录引用）",
       "category": "quality",
-      "kind": "gate",
+      "kind": "cli",
       "plane": "external",
-      "purpose": "delivery",
-      "summary": "AR2：一个目录=一个改动单元，<=5 文件 / <=600 行 / 入口同名唯一；作用域与 AR1 同一 CODE_ROOTS。",
+      "purpose": "dev",
+      "summary": "扫描三个客户端代码根，建「目录 ↔ 命名空间 ↔ 被引用的命名空间」图，判定「A 功能目录是否引用另一个功能目录里的类型」（粒度见 FEATURE_ROOTS，实测 276 条目录对）；默认报告模式恒退出 0，--strict 才退出 1。未接入任何 lane。",
       "docs": "Docs/说明/10-测试与门禁.md",
-      "command": ["python", "scripts/gate/change-unit.py"],
+      "command": ["python", "scripts/gate/reference-graph.py"],
       "args": [
-        { "name": "all", "type": "bool", "description": "全量普查（报告模式，不红）" },
-        { "name": "strict", "type": "bool", "description": "配合 --all：有违规即红" },
-        { "name": "update-baseline", "type": "bool", "description": "按当前树收紧基线（只减不增）" },
-        { "name": "scope", "type": "string", "description": "只扫某个仓库相对子目录" },
-        { "name": "json", "type": "path", "description": "违规清单落盘路径" }
+        { "name": "all", "type": "bool", "description": "逐条列出每个跨目录引用" },
+        { "name": "strict", "type": "bool", "description": "有非 allowed 的跨目录引用即退出 1" },
+        { "name": "allow", "type": "string", "description": "允许的目录前缀（可逗号分隔、可重复传）" },
+        { "name": "json", "type": "path", "description": "边清单落盘路径" }
       ],
       "writes": ["none"],
       "destructive": false,
-      "order": 22
-    },
-    {
-      "id": "quality.arch-model",
-      "title": "架构单元模型生成/诊断（非守卫）",
-      "category": "quality",
-      "kind": "cli",
-      "plane": "external",
-      "purpose": "dev",
-      "summary": "从 arch/units.json 生成 ScanTargets.Generated.cs 与 module-tiers.json（--write）；--check 只读诊断。守卫见 AR1/AR2/AR3。",
-      "docs": "Docs/说明/10-测试与门禁.md",
-      "command": ["python", "scripts/gate/arch-check.py"],
-      "args": [
-        { "name": "write", "type": "bool", "description": "从模型重写两个投影（维护模式）" },
-        { "name": "check", "type": "bool", "description": "只读诊断（默认行为）" },
-        { "name": "project-path", "type": "path", "description": "工程根路径" }
-      ],
-      "writes": ["generated"],
-      "outputs": [
-        { "path": "Assets/Tools/DisciplineScanner/Scripts/ScanTargets.Generated.cs", "kind": "generated" },
-        { "path": "scripts/content/module-tiers.json", "kind": "generated" }
-      ],
-      "destructive": false,
-      "order": 23
+      "order": 24
     },
     {
       "id": "quality.coldstart-probe",
-      "title": "AR1/AR2 冷启动子代理探针",
+      "title": "AR1 冷启动子代理探针",
       "category": "quality",
       "kind": "cli",
       "plane": "external",
       "purpose": "dev",
-      "summary": "生成域级 brief 并量一次施工的触碰面（<=2 文件达标）；用于 AR1/AR2 验收代理。",
+      "summary": "生成域级 brief 并量一次施工的触碰面；用于 AR1 验收代理（AR2 预算已废除）。",
       "docs": "Docs/说明/10-测试与门禁.md",
       "command": ["python", "scripts/arch/coldstart-probe.py"],
       "args": [

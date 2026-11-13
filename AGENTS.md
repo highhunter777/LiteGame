@@ -13,7 +13,7 @@
 | 5 | [Docs/规范/07-审计与债登记.md](Docs/规范/07-审计与债登记.md) · [客户端登记](Docs/审计/客户端/登记/) · [服务端登记](Docs/审计/服务端/登记/) | 改文件前查该文件有没有已登记债；新代码禁止产生同型问题 |
 | 6 | [Docs/说明/README.md](Docs/说明/README.md)（先 01/02） | 项目是什么、怎么跑、数据怎么流、怎么分层 |
 | 7 | [Docs/设计文档/README.md](Docs/设计文档/README.md) | 目标架构裁决（与本文件/代码冲突时以设计文档为准） |
-| 8 | [客户端重写架构总设计](Docs/设计文档/架构/客户端重写架构总设计.md) | **客户端架构唯一现行裁决**（ClientApp/Feature/Page/PlatformService；一功能一目录、页面 PageSpec、无全局页面目录/生成链/DI 容器/17 段；原地 strangler 迁移）。旧《客户端架构重构演进路线图》v2.0、《客户端依赖注入专项设计》与框架/UI 总设计的客户端架构/运行时部分已被取代（见该文 §15.2） |
+| 8 | [客户端目标架构总设计](Docs/设计文档/架构/客户端目标架构总设计.md) | **客户端架构唯一现行裁决**（2026-11-13 起；单元划分/装配形态/程序集切分/接口取舍 + 唯一验收硬指标）。取代《客户端重写架构总设计》及其此前被其取代的《客户端架构重构演进路线图》v2.0、《客户端依赖注入专项设计》与框架/UI 总设计的客户端架构/运行时部分（旧文仅留追溯） |
 | 9 | [Docs/说明/14-代码地图与根目录.md](Docs/说明/14-代码地图与根目录.md) | 代码地图、根目录每个条目是什么 |
 | 10 | [Docs/说明/12-云侧部署与联机测试.md](Docs/说明/12-云侧部署与联机测试.md) | 云侧现行形态与"从改完代码到云上打完一局"的主线 |
 
@@ -21,17 +21,17 @@
 
 **代码规范**
 
-> **客户端架构例外（2026-11-12）**：`Assets/LiteGame/Next` 与 `Packages/com.litegame.framework/Next` 按[《客户端重写架构总设计》](Docs/设计文档/架构/客户端重写架构总设计.md)执行——不适用本文件的 ≤5 文件/≤600 行/路径=命名空间/17 段/UI 单写者/容器取件等旧条目；旧目录在 P3b 删除前仍按旧规则。架构类冲突以该总设计为准。
+> **客户端架构裁决（2026-11-13）**：客户端重构的目标形状以[《客户端目标架构总设计》](Docs/设计文档/架构/客户端目标架构总设计.md)为准；该文取代旧《客户端重写架构总设计》与本文件此前基于它的「客户端架构例外」条目（原 `Assets/LiteGame/Next` 与 `Packages/com.litegame.framework/Next` 已随迁出了结）。架构类冲突以该总设计为准；AOT/hot 分区、BuildHash 源集、资源入库、R11/R13、`Log` 门面与错误契约仍按本文件与[规范 02](Docs/规范/02-代码与修改规范.md) 执行。
 
 - 通用框架：面向通用性和扩展性的框架设计实现。
 - 单一职责：代码文件与类定义均保持单一职责。
-- 目录清晰：文件目录结构清晰、层次分明。一个改动单元（＝一个目录＝一个命名空间）≤5 个文件（计数口径见[规范 02](Docs/规范/02-代码与修改规范.md) §1.12）、总行数 ≤600，入口文件唯一且与目录同名、单元间 0 个跨单元接口；**路径 = 命名空间**（守卫 `scripts/gate/namespace-path.py` / `change-unit.py`，与规则同批落地；细则见 [规范 02](Docs/规范/02-代码与修改规范.md) §1.12/§1.13）。
+- 目录清晰：文件目录结构清晰、层次分明。**路径 = 命名空间**（逐段相等，零例外）：代码目录路径与命名空间路径必须逐段匹配，守卫 `scripts/gate/namespace-path.py`（已接入 L1，对基线棘轮只拦新增；细则见 [规范 02](Docs/规范/02-代码与修改规范.md) §1.13）。
 - 模块聚合：业务模块的代码文件与相关美术资源放在同一模块目录下，并在该目录内划分子目录管理。
 - 高内聚低耦合：功能模块按业务能力内聚，一个功能的实现不得拆散到多处；跨模块只经端口/契约通信——分层只表达能力归属（如平台适配），不得成为把同一功能切开分头实现的理由。
 - 命名统一：遵循统一的命名规范。
 - 消除重复：减少重复实现，优先复用。
 - 注释准确：代码注释仅描述现有设计与实现。
-- **注释预算**：XML 文档注释 ≤4 行（含 `<summary>`/`<param>` 标签行）；非 XML 块注释 类型 ≤3 行、成员 ≤2 行；设计理由/历史迁 `Docs/设计文档/`，代码只留结论与指针。守卫 `python scripts/gate/comment-lint.py`（增量），存量见[注释债登记](Docs/审计/客户端/登记/注释债.md)。
+- **注释**：注释只写结论与指针（做什么 + 调用方必须知道的约束），设计理由/历史迁 `Docs/`。行数预算已废除；`python scripts/gate/comment-lint.py` 退化为报告工具（只统计，永远退出 0），存量见[注释债登记](Docs/审计/客户端/登记/注释债.md)。
 - 架构一致：除 ECS 架构外，均遵循面向对象规范。
 - 开闭原则：对修改关闭，对扩展开放。
 - 禁止硬编码：避免硬编码，使用配置、常量或数据驱动。
@@ -75,9 +75,9 @@
 11. **类设计**：单一职责；>400 行多职责先给拆分方案；**文件边界由变化原因决定，允许 2~4 个强相关类型同文件**（「一类一文件」已废除，细则见 [规范 02](Docs/规范/02-代码与修改规范.md) §1.6）；禁 public 可变字段状态袋；禁哈希当身份键；事件回调上接口端口。
 12. **文档回写**：代码完成后回写设计文档/施工进度；修了审计登记条目回写"修复登记"表；新问题按格式追加登记。
 13. **真机验证必须模拟人类操作**：真机/Play 端到端验证必须走真实操作路径（真实指针/键盘模拟驱动界面与流程：入口 → 操作 → 副作用断言）；UI 面先"可点性自检"（交互控件射线命中）再模拟点击；禁以直调 API/桩调用冒充"操作过"——结论必须覆盖"可操作"，全绿 ≠ 可点（细则见 [规范 02](Docs/规范/02-代码与修改规范.md) §2.3）。
-14. **注释预算**：XML 文档注释 ≤4 行（含标签），非 XML 块注释 类型 ≤3、成员 ≤2；超限的设计说明迁设计文档，代码只留结论与指针。守卫 `python scripts/gate/comment-lint.py`（增量；PR 基线 `--base origin/main`），存量按[注释债登记](Docs/审计/客户端/登记/注释债.md)分批清、只减不增。
-15. **改动单元预算**：一个改动单元（＝一个目录＝一个命名空间）≤5 个文件（计数口径见[规范 02](Docs/规范/02-代码与修改规范.md) §1.12）、总行数 ≤600、入口文件唯一且与目录同名、单元间 0 个跨单元接口；**路径 = 命名空间**（逐段相等，零例外）；禁按技术层拆目录。细则见[规范 02](Docs/规范/02-代码与修改规范.md) §1.12/§1.13；守卫 `scripts/gate/namespace-path.py` / `change-unit.py`（与规则同批落地），存量平铺计数仍由 `python scripts/gate/dir-flat-lint.py` 棘轮，登记见[目录平铺债登记](Docs/审计/客户端/登记/目录平铺债.md)。
-16. **AOT/hot 唯一硬边界**：AOT 程序集不得引用 hot 程序集（三类分区——**AOT**＝`LiteFramework`（目标**一个程序集**，内部 `Core`/`Services`/`Adapters`/`Hosting` 四层目录与命名空间；编辑器件 `LiteFramework.Editor` 另计，不计入运行时程序集数；**阶段 4 程序集合并前，现仍为四件程序集**）＋ `LiteNet` ＋ `LiteGame.Bootstrap`（即引导程序集）＋ `LiteCodeGen.Runtime`（现役独立 AOT 件，目标被 `LiteFramework` 吸收）；**hot**＝`LiteGame`（目标吸收 `Luban.Tables`）＋ `LiteSim` ＋ `LiteSync` ＋ `Luban.Tables`（`Assets/GameData/Generated`）；**非玩家侧不参与分区**＝`RoomServer*`/`MetaServer*`/`LiteTesting*`/`LiteCodeGen.Editor`/`DisciplineScanner*`/`ReplayTool`/测试工程/`Unity.Pipeline*`/`MCPForUnity*`（**计数**：玩家侧运行时＝**6 + `Dev`**，`Dev` 不进发布包；编辑器程序件 `LiteFramework.Editor`/`LiteGame.Editor`/`LiteCodeGen.Editor` 不打包、不计入）。只检验 **AOT→hot**：AOT→非玩家侧、非玩家侧→任意都不报；`LiteGame.Adapters.Dev`→`RoomServer.*` 是设计允许的——Dev 承载本地服、不进发布包）；原「框架不得引产品」「模块不得引适配器」「Services 不得引 Adapters」等多条重叠边界作废。守卫 `python scripts/gate/hot-boundary-check.py`（细则见 [规范 02](Docs/规范/02-代码与修改规范.md) §1.14）。
+14. **注释只写结论与指针**（不做行数判定）：代码注释写「做什么 + 调用方必须知道的约束」，设计理由/历史迁 `Docs/`。**注释行数预算已废除（2026-11-13 裁决）**，`python scripts/gate/comment-lint.py` 退化为报告工具（只统计块长分布，永远退出 0，不再拦任何东西）；存量形状见[注释债登记](Docs/审计/客户端/登记/注释债.md)。
+15. **路径 = 命名空间**（身份规则，零例外）：代码目录路径与命名空间路径**逐段相等**，禁按技术层拆目录。细则见[规范 02](Docs/规范/02-代码与修改规范.md) §1.13；守卫 `scripts/gate/namespace-path.py`（**已接入 L1**，默认棘轮：基线 872 条不动、只拦新增）。**预算类判据已废除（2026-11-13 裁决）**：改动单元 ≤5 文件 / 总行数 ≤600 / 入口文件与目录同名 / 0 个跨单元接口、目录平铺计数——原 `change-unit.py`、`dir-flat-lint.py` 与两本基线均已删除，不再有任何预算门禁（存量登记见[目录平铺债登记](Docs/审计/客户端/登记/目录平铺债.md)）。
+16. **AOT/hot 唯一硬边界**：AOT 程序集不得引用 hot 程序集（三类分区——**AOT**＝`LiteFramework`（目标**一个程序集**，内部 `Core`/`Services`/`Adapters`/`Hosting` 四层目录与命名空间；编辑器件 `LiteFramework.Editor` 另计，不计入运行时程序集数；**阶段 4 程序集合并前，现仍为四件程序集**）＋ `LiteNet` ＋ `LiteGame.Bootstrap`（即引导程序集）＋ `LiteCodeGen.Runtime`（现役独立 AOT 件，目标被 `LiteFramework` 吸收）；**hot**＝`LiteGame`（目标吸收 `Luban.Tables`）＋ `LiteSim` ＋ `LiteSync` ＋ `Luban.Tables`（`Assets/GameData/Generated`）；**非玩家侧不参与分区**＝`RoomServer*`/`MetaServer*`/`LiteTesting*`/`LiteCodeGen.Editor`/`DisciplineScanner*`/`ReplayTool`/测试工程/`Unity.Pipeline*`/`MCPForUnity*`（**计数**：玩家侧运行时＝**6 + `Dev`**，`Dev` 不进发布包；编辑器程序件 `LiteFramework.Editor`/`LiteGame.Editor`/`LiteCodeGen.Editor` 不打包、不计入）。只检验 **AOT→hot**：AOT→非玩家侧、非玩家侧→任意都不报；`LiteGame.Adapters.Dev`→`RoomServer.*` 是设计允许的——Dev 承载本地服、不进发布包）；原「框架不得引产品」「模块不得引适配器」「Services 不得引 Adapters」等多条重叠边界作废。守卫 `python scripts/gate/hot-boundary-check.py`（**默认即 error：有违规退出 1**；`--strict` 开关已删。细则见 [规范 02](Docs/规范/02-代码与修改规范.md) §1.14）。
 
 ## Skill 索引（按任务触发，ZCode）
 
@@ -105,8 +105,9 @@ python scripts/toolchain.py open <tool-id>                  # 在编辑器 Hub �
 # 验证基线（白天代码批，一切改动的底线）
 python scripts/gate/test.py --suite L1 --profile PullRequest     # L1 纯逻辑（含纪律扫描/表守卫/BuildHash 守卫）
 python scripts/gate/l0-dep-scan.py                            # 依赖与秘密扫描
-python scripts/gate/comment-lint.py                           # 注释预算（增量；--all 全量普查）
-python scripts/gate/dir-flat-lint.py                          # 目录平铺预算（对基线棘轮；--all 普查）
+python scripts/gate/comment-lint.py                           # 注释块长报告（只统计，恒退出 0；--all 全量）
+python scripts/gate/namespace-path.py                         # AR1 路径=命名空间（对基线棘轮；已挂 L1）
+python scripts/gate/reference-graph.py                        # 引用图（只判跨目录引用；报告模式，未接入 lane）
 python scripts/codegen/toolbox.py                            # 生成器工具箱（build-hash/proto/luban/sync-code/refresh-hash 统一入口；形态见专项设计）
 python scripts/codegen/toolbox.py build-hash                     # ★ 共享源集/生成读码面/Meta 源集改动后必跑（一次写两常量；表值 .bytes 改动不必跑）
 python scripts/codegen/toolbox.py build-hash --check             # 复算比对两个常量（发布 Meta 前）
