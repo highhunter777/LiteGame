@@ -4,11 +4,8 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteGame.App.Composition;
 using LiteGame.Modules.Battle;
-using LiteGame.Modules.Composition;
 using LiteGame.Modules.Config;
 using LiteGame.Modules.Dev;
-using LiteGame.Modules.Input;
-using LiteGame.Modules.Map;
 using LiteGame.Modules.UI;
 using UnityEngine;
 using LiteGame.Modules.Meta;
@@ -24,7 +21,6 @@ namespace LiteGame
         private GameObject _hostObject;
         private AppComposition _appComposition;
         private CompositionRoot _composition;
-        private DeployBake _deployBake;
         private ServiceContainer _container;
         private StageMachine<ProcedureId, ProcedureArgs> _fsm;
 
@@ -36,9 +32,17 @@ namespace LiteGame
 
             // 组合根：适配器工厂 + 跨域装订（ComposeAfter）。
             _appComposition = new AppComposition();
-            _deployBake = new DeployBake();               // 包内烙入（内容/联机两段共用同一实例，只读一次）
             // 线性组合根（B1b）：从上往下读即启动顺序；未迁入的段仍走 AddSegment。
-            _composition = new CompositionRoot(_appComposition.CameraServiceFactory());
+            // 包内烙入读取件（内容/联机两链共用同一实例，只读一次）由组合根持有。
+            _composition = new CompositionRoot(
+                new DeployBake(),
+                _appComposition.ContentServiceFactory(),
+                _appComposition.SceneServiceFactory(),
+                _appComposition.ConfigHealthProbeFactory(),
+                _appComposition.CodeHealthProbeFactory(),
+                _appComposition.ConfigServiceFactory(),
+                _appComposition.IntentSourceFactory(),
+                _appComposition.CameraServiceFactory());
             host.CompositionRoot(_composition);
             RegisterSegments(host);
             // 全部模块成功后、装配面密封前做跨域装订（桥/模态/身份/输入拦截/开发装饰/帧驱动序/密封）。
@@ -79,22 +83,14 @@ namespace LiteGame
         }
 
         /// <summary>
-        /// 尚未迁入线性组合根的装配段（B1b 第 1~2 步：7 个叶子段已迁走，剩 10 段）。
-        /// 迁完一段就在此删一行——禁"两条路径并存"（<c>Log.Install</c>/<c>UIAnimationClock.Bind</c>/<c>SettingService.Load</c> 会跑两遍）。
+        /// 尚未迁入线性组合根的装配段（B1b 第 3~4 步：7 个叶子段 + Content/Timeline/Config/Map/Input 已迁走，剩 5 段）。
+        /// 迁完一段就在此删一行——禁"两条路径并存"（<c>Log.Install</c>/<c>UIAnimationClock.Bind</c>/<c>SettingService.Load</c>
+        /// 与 <c>ContentTrustAnchors.ApplyTo</c> 会跑两遍）。烙入读取件由组合根单实例持有（<see cref="CompositionRoot.DeployBake"/>）。
         /// </summary>
         private void RegisterSegments(ClientHost host)
         {
-            host.AddSegment(new ContentSegment(_deployBake,        // ⑤ 内容/场景/缓存租约（配置/程序集字节通道来源）
-                    _appComposition.ContentServiceFactory(),
-                    _appComposition.SceneServiceFactory(),
-                    _appComposition.ConfigHealthProbeFactory(),
-                    _appComposition.CodeHealthProbeFactory()))
-                .AddSegment(new TimelineSegment())               // ⑨ 世界时间轴（依赖 ⑧）
-                .AddSegment(new ConfigSegment(_appComposition.ConfigServiceFactory()))          // ⑪ 表投影数据源
-                .AddSegment(new MapSegment())                 // ⑫ 地图提供者（依赖 ⑪ 的表链）
-                .AddSegment(new UISegment(_appComposition.PageServicesFactory()))   // ⑬ UI 能力：服务/导航/反馈面（页面逻辑＝prefab 组件）
-                .AddSegment(new InputSegment(_appComposition.IntentSourceFactory()))            // ⑭ 输入服务（设备源由组合根注入）
-                .AddSegment(new MetaSegment(_deployBake))     // ⑮ 联机入口（部署快照 + 客户端 + 入口编排件）
+            host.AddSegment(new UISegment(_appComposition.PageServicesFactory()))   // ⑬ UI 能力：服务/导航/反馈面（页面逻辑＝prefab 组件）
+                .AddSegment(new MetaSegment(_composition.DeployBake))     // ⑮ 联机入口（部署快照 + 客户端 + 入口编排件）
                 .AddSegment(new BattleSegment(() => DevHooks.Diagnostics,
                     () => DevHooks.Current?.CreateBattleOverlay(),
                     new LiteFramework.Animation.AnimatorAnimationBackendFactory()))

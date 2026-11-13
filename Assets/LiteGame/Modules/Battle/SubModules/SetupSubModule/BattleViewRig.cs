@@ -245,7 +245,7 @@ namespace LiteGame.Modules.Battle.SubModules.SetupSubModule
         }
 
         /// <summary>
-        /// 输入接线（§3 输入三件）：**设备源已在装配根装好**（InputSegment）， 本件只处理"对局相机注入 + 把服务交给对局上下文 + 镜头落位"。
+        /// 输入接线（§3 输入三件）：**设备源已在装配根装好**（`CompositionRoot.BuildInput`）， 本件只处理"对局相机注入 + 把服务交给对局上下文 + 镜头落位"。
         /// </summary>
         private void AttachInputWiring()
         {

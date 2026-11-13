@@ -1,11 +1,10 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteGame;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using LiteFramework;
-using LiteGame.Modules.Composition;
 
 namespace LiteGame.Tests.EditMode
 {
@@ -234,7 +233,7 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void 空间探测_写探针回退_桌面给可用下界()
         {
-            // 生产装配（ContentSegment）用的是"DriveInfo → 写探针回退"链：桌面必须给出可用值 （精确值或写探针下界）。
+            // 生产装配（组合根 BuildContent）用的是"DriveInfo → 写探针回退"链：桌面必须给出可用值 （精确值或写探针下界）。
             var probe = new WriteProbeDiskSpaceProbe(ReleaseLayout.CandidateRootRelative,
                 probeCapBytes: 8L * 1024 * 1024, files: _files);
             long available = probe.GetAvailableBytes();

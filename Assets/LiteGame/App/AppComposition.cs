@@ -55,7 +55,7 @@ namespace LiteGame
         internal Func<ICameraService> CameraServiceFactory()
             => () => new CinemachineCameraService();
 
-        /// <summary>内容服务（YooAsset 适配器）：创建点只在本文件，ContentSegment 只认 IContentService。</summary>
+        /// <summary>内容服务（YooAsset 适配器）：创建点只在本文件，线性组合根只认 IContentService。</summary>
         internal Func<IFileStore, IContentService> ContentServiceFactory()
             => files => new YooAssetContentService(files);
 

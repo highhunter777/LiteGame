@@ -1,5 +1,4 @@
-﻿using NUnit.Framework;
-using LiteGame.Modules.Composition;
+using NUnit.Framework;
 
 namespace LiteGame.Tests.EditMode
 {

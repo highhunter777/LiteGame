@@ -47,7 +47,7 @@ namespace LiteFramework.Core.Tests
             string actions = File.ReadAllText(Path.Combine(root,
                 "Assets/LiteGame/Modules/Procedure/SubModules/RecoverySubModule/AppRecoveryActions.cs"));
             string content = File.ReadAllText(Path.Combine(root,
-                "Assets/LiteGame/Modules/Composition/Segments/Content/ContentSegment.cs"));
+                "Assets/LiteGame/App/Composition/CompositionRoot.cs"));
             string procedure = File.ReadAllText(Path.Combine(root,
                 "Assets/LiteGame/Modules/Procedure/ProcedureSegment.cs"));
 

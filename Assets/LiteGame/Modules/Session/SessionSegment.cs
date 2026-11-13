@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
@@ -18,10 +18,11 @@ namespace LiteGame
     {
         public string Name => "Session";
 
-        /// <summary>依赖的模块（供 Host DAG 校验）。平台基础设施/身份/开发会话已迁入线性组合根（B1b），不再是段。</summary>
+        /// <summary>依赖的模块（供 Host DAG 校验）。平台基础设施/身份/开发会话与内容/配置/地图
+        /// 已迁入线性组合根（B1b），不再是段。</summary>
         public System.Collections.Generic.IReadOnlyList<string> DependsOn => new[]
         {
-            "Content", "Config", "Map", "Meta", "Battle",
+            "Meta", "Battle",
         };
 
         public UniTask InitializeAsync(SegmentContext context, CancellationToken ct)

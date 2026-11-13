@@ -3,9 +3,9 @@
  "guard": "python scripts/gate/namespace-path.py",
  "generator": "python scripts/gate/namespace-path.py --update-baseline",
  "version": 1,
- "generatedAt": "2026-11-11T20:33:32+08:00",
- "gitHead": "0134fa72a127b469f4571a5da52d0dec908a9172",
- "dirty": false,
+ "generatedAt": "2026-11-13T22:28:39+08:00",
+ "gitHead": "36a4d1ca757b029056c684b8bc9d37ed4a7179af",
+ "dirty": true,
  "scope": [
   "Assets/LiteGame",
   "Assets/LiteCodeGen",
@@ -20,13 +20,13 @@
   "Services"
  ],
  "noIntentReportOnly": {
-  "Core": 123,
+  "Core": 120,
   "Services": 220
  },
  "counts": {
-  "filesScanned": 1153,
-  "total": 893,
-  "namespace": 842,
+  "filesScanned": 1122,
+  "total": 865,
+  "namespace": 814,
   "no-namespace": 15,
   "dir-name": 36,
   "path-segment": 0
@@ -1144,48 +1144,6 @@
   },
   {
    "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Composition/Segments/Content/ContentSegment.cs",
-   "expected": "LiteGame.Modules.Composition.Segments.Content",
-   "actual": "LiteGame.Modules.Composition"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Composition/Segments/Infrastructure/ClocksSegment.cs",
-   "expected": "LiteGame.Modules.Composition.Segments.Infrastructure",
-   "actual": "LiteGame.Modules.Composition"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Composition/Segments/Infrastructure/EventsSegment.cs",
-   "expected": "LiteGame.Modules.Composition.Segments.Infrastructure",
-   "actual": "LiteGame.Modules.Composition"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Composition/Segments/Infrastructure/PlatformInfrastructureSegment.cs",
-   "expected": "LiteGame.Modules.Composition.Segments.Infrastructure",
-   "actual": "LiteGame.Modules.Composition"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Composition/Segments/Infrastructure/TimelineSegment.cs",
-   "expected": "LiteGame.Modules.Composition.Segments.Infrastructure",
-   "actual": "LiteGame.Modules.Composition"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Composition/Segments/Session/DevSessionSegment.cs",
-   "expected": "LiteGame.Modules.Composition.Segments.Session",
-   "actual": "LiteGame.Modules.Composition"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Composition/Segments/Session/IdentitySegment.cs",
-   "expected": "LiteGame.Modules.Composition.Segments.Session",
-   "actual": "LiteGame.Modules.Composition"
-  },
-  {
-   "kind": "namespace",
    "file": "Assets/LiteGame/Modules/Config/Abstractions/ICandidateConfigSource.cs",
    "expected": "LiteGame.Modules.Config.Abstractions",
    "actual": "LiteGame.Modules.Config"
@@ -1246,30 +1204,6 @@
   },
   {
    "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Config/Table/BattleStrategyTableReader.cs",
-   "expected": "LiteGame.Modules.Config.Table",
-   "actual": "LiteGame.Modules.Config"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Config/Table/MapTableProjection.cs",
-   "expected": "LiteGame.Modules.Config.Table",
-   "actual": "LiteGame.Modules.Config"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Config/Table/SimConfigMapper.cs",
-   "expected": "LiteGame.Modules.Config.Table",
-   "actual": "LiteGame.Modules.Config"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Config/Table/TableLayout.cs",
-   "expected": "LiteGame.Modules.Config.Table",
-   "actual": "LiteGame.Modules.Config"
-  },
-  {
-   "kind": "namespace",
    "file": "Assets/LiteGame/Modules/Input/Abstractions/ILookDevice.cs",
    "expected": "LiteGame.Modules.Input.Abstractions",
    "actual": "LiteGame.Modules.Input"
@@ -1303,108 +1237,6 @@
    "file": "Assets/LiteGame/Modules/Map/Scenes/MapProvider.cs",
    "expected": "LiteGame.Modules.Map.Scenes",
    "actual": "LiteGame.Modules.Map"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Meta/Abstractions/Room/JoinTicketInfo.cs",
-   "expected": "LiteGame.Modules.Meta.Abstractions.Room",
-   "actual": "MetaWire"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Meta/WireSubModule/Core/MetaError.cs",
-   "expected": "LiteGame.Modules.Meta.WireSubModule.Core",
-   "actual": "MetaWire"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Meta/WireSubModule/Core/MetaWireEndpoints.cs",
-   "expected": "LiteGame.Modules.Meta.WireSubModule.Core",
-   "actual": "MetaWire"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Meta/WireSubModule/Core/MetaWireLimits.cs",
-   "expected": "LiteGame.Modules.Meta.WireSubModule.Core",
-   "actual": "MetaWire"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Meta/WireSubModule/Instance/InstanceRegisterRequest.cs",
-   "expected": "LiteGame.Modules.Meta.WireSubModule.Instance",
-   "actual": "MetaWire"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Meta/WireSubModule/Instance/InstanceRegisterResponse.cs",
-   "expected": "LiteGame.Modules.Meta.WireSubModule.Instance",
-   "actual": "MetaWire"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Meta/WireSubModule/Join/JoinTicketRequest.cs",
-   "expected": "LiteGame.Modules.Meta.WireSubModule.Join",
-   "actual": "MetaWire"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Meta/WireSubModule/Lobby/CreateRoomRequest.cs",
-   "expected": "LiteGame.Modules.Meta.WireSubModule.Lobby",
-   "actual": "MetaWire"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Meta/WireSubModule/Lobby/LobbyInstanceView.cs",
-   "expected": "LiteGame.Modules.Meta.WireSubModule.Lobby",
-   "actual": "MetaWire"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Meta/WireSubModule/Lobby/LobbyRoomEntry.cs",
-   "expected": "LiteGame.Modules.Meta.WireSubModule.Lobby",
-   "actual": "MetaWire"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Meta/WireSubModule/Lobby/RoomsResponse.cs",
-   "expected": "LiteGame.Modules.Meta.WireSubModule.Lobby",
-   "actual": "MetaWire"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Meta/WireSubModule/Login/GuestLoginInfo.cs",
-   "expected": "LiteGame.Modules.Meta.WireSubModule.Login",
-   "actual": "MetaWire"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Meta/WireSubModule/Login/GuestLoginRequest.cs",
-   "expected": "LiteGame.Modules.Meta.WireSubModule.Login",
-   "actual": "MetaWire"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Meta/WireSubModule/Match/MatchRecordInfo.cs",
-   "expected": "LiteGame.Modules.Meta.WireSubModule.Match",
-   "actual": "MetaWire"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Meta/WireSubModule/Match/MatchResultSubmission.cs",
-   "expected": "LiteGame.Modules.Meta.WireSubModule.Match",
-   "actual": "MetaWire"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Meta/WireSubModule/Match/MatchesResponse.cs",
-   "expected": "LiteGame.Modules.Meta.WireSubModule.Match",
-   "actual": "MetaWire"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Meta/WireSubModule/Match/PlayerResultEntry.cs",
-   "expected": "LiteGame.Modules.Meta.WireSubModule.Match",
-   "actual": "MetaWire"
   },
   {
    "kind": "namespace",

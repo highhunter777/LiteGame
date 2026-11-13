@@ -182,12 +182,12 @@ namespace Tools.DisciplineScan
             RegexOptions.Compiled);
 
         /// <summary>
-        /// R15 允许面＝平台差异的收敛点（构建 profile 是数据文件，不在代码扫描面）： ①`DeployBake` 读流平台化；②`InputSegment` 意图源按设备/平台选源。
+        /// R15 允许面＝平台差异的收敛点（构建 profile 是数据文件，不在代码扫描面）： ①`DeployBake` 读流平台化；②`BattleViewRig` 设备姿态落位。
+        /// 输入设备源装配已随迁移进线性组合根（`App/Composition/CompositionRoot.cs`），该件无 `#if` 平台分叉，不再占允许面。
         /// </summary>
         public static readonly string[] PlatformForkAllowedFiles =
         {
             "Assets/LiteGame/Modules/Config/DeploySubModule/DeployBake.cs",
-            "Assets/LiteGame/Modules/Input/InputSegment.cs",
             "Assets/LiteGame/Modules/Battle/SubModules/SetupSubModule/BattleViewRig.cs",
         };
 

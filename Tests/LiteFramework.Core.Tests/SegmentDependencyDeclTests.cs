@@ -37,6 +37,17 @@ namespace LiteFramework.Core.Tests
             "IdentityContext",
             "ICameraService",
             "IDevSession",
+            // 内容/配置/地图/输入/时间轴（B1b 第 3~4 步迁入）
+            "IContentService",
+            "ISceneService",
+            "IContentCacheMaintenance",
+            "ActivationTransactionStore",
+            "PatchRunner",
+            "AssetsHealthProbe",
+            "IConfigService",
+            "IMapProvider",
+            "IInputService",
+            "ITimelineRunner",
         };
 
         /// <summary>已知欠账（"消费方 -> 产出方"）：每条对应一处 DependsOn 缺失，修复后必须删除本行。

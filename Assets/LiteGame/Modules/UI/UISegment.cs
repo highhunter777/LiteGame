@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -30,8 +30,8 @@ namespace LiteGame.Modules.UI
 
         public string Name => "UI";
 
-        /// <summary>依赖的模块（供 Host DAG 校验）。时钟已迁入线性组合根（B1b），不再是段。</summary>
-        public IReadOnlyList<string> DependsOn => new[] { "Config", "Content" };
+        /// <summary>依赖的模块（供 Host DAG 校验）。时钟/内容/配置已迁入线性组合根（B1b），不再是段。</summary>
+        public IReadOnlyList<string> DependsOn => Array.Empty<string>();
 
         public async UniTask InitializeAsync(SegmentContext context, CancellationToken ct)
         {
