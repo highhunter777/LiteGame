@@ -200,10 +200,9 @@ namespace Tools.DisciplineScan
             ("YooAsset", new[]
             {
                 "Packages/com.litegame.framework/Runtime/Adapters/YooAsset/",
-                "Assets/LiteGame/Next/Runtime/Platform/Content/",
             }),
             // Unity.InputSystem：输入设备适配——框架侧设备源只认 Platform.Unity。
-            ("UnityEngine.InputSystem", new[] { "Packages/com.litegame.framework/Runtime/Adapters/InputSystem/", "Packages/com.litegame.framework/Runtime/Services/UI/Input/", "Assets/LiteGame/Adapters/Unity/InputSystem/", "Assets/LiteGame/Next/Runtime/Features/Battle/Input/" }),
+            ("UnityEngine.InputSystem", new[] { "Packages/com.litegame.framework/Runtime/Adapters/InputSystem/", "Packages/com.litegame.framework/Runtime/Services/UI/Input/", "Assets/LiteGame/Adapters/Unity/InputSystem/" }),
             // Cinemachine：相机适配（同上）——消费者只认 ICameraService 端口，不认识这个包
             ("Cinemachine", new[] { "Assets/LiteGame/Adapters/Unity/Cinemachine/" }),
             // DG.Tweening：UI 动效适配。**不在 Adapters 层**——它是 UI 框架（LiteFramework.UI）的
@@ -213,7 +212,6 @@ namespace Tools.DisciplineScan
             ("Newtonsoft", new[]
             {
                 "Packages/com.litegame.framework/Runtime/Adapters/Newtonsoft/",
-                "Assets/LiteGame/Next/Runtime/Platform/Meta/",
             }),
         };
 

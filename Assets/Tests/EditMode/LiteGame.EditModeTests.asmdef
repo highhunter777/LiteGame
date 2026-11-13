@@ -48,8 +48,6 @@
         "LiteGame.Modules.Map",
         "LiteGame.Modules.Dev",
         "LiteGame.Battle.Abstractions",
-        "LiteGameNext",
-        "LiteFrameworkNext",
         "UnityEngine.UI"
     ],
     "includePlatforms": [

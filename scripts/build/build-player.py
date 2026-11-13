@@ -209,7 +209,7 @@ def build_bundles_batchmode(project, profile):
     cmd = [
         str(unity_exe), "-batchmode", "-quit",
         "-projectPath", str(project),
-        "-executeMethod", "LiteGameNext.Editor.BundleBuildEntry.BuildWindows",
+        "-executeMethod", "LiteGame.EditorTools.BuiltinBundleBuildInvoker.RunStandaloneWindows64",
         "-logFile", str(log),
     ]
     info("build/player", "batchmode bundle build -> " + target)

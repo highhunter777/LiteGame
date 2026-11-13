@@ -34,12 +34,9 @@
         "LiteGame.Modules.Map",
         "LiteGame.Modules.Dev",
         "LiteGame.Battle.Abstractions",
-        "LiteGameNext",
-        "LiteFrameworkNext",
         "LiteNet",
         "RoomServer.Runtime",
-        "UnityEngine.UI",
-        "LiteGameNext.Bootstrap"
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

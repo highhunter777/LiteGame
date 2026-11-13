@@ -419,28 +419,6 @@
       "notes": "框架第三方/平台适配"
     },
     {
-      "id": "LiteFrameworkNext",
-      "assembly": "LiteFrameworkNext",
-      "path": "Packages/com.litegame.framework/Next",
-      "asmdef": "Packages/com.litegame.framework/Next/LiteFrameworkNext.asmdef",
-      "layer": "framework",
-      "rank": 15,
-      "owner": "framework",
-      "tier": [
-        "base"
-      ],
-      "collectGroups": [],
-      "tests": [
-        "editmode"
-      ],
-      "noEngine": false,
-      "defineConstraints": [],
-      "references": [
-        "UniTask"
-      ],
-      "notes": "迁移期 AOT 框架件（日志/生命周期/平台/热更契约；P3b2 合并回 LiteFramework）"
-    },
-    {
       "id": "LiteFramework.Hosting",
       "assembly": "LiteFramework.Hosting",
       "path": "Packages/com.litegame.framework/Runtime/Hosting",
@@ -489,29 +467,6 @@
         "UniTask"
       ],
       "notes": "AOT 进程壳：场景入口/入口装载/致命错误面"
-    },
-    {
-      "id": "LiteGameNext.Bootstrap",
-      "assembly": "LiteGameNext.Bootstrap",
-      "path": "Assets/LiteGame/Next/Bootstrap",
-      "asmdef": "Assets/LiteGame/Next/Bootstrap/LiteGameNext.Bootstrap.asmdef",
-      "layer": "shell",
-      "rank": 25,
-      "owner": "product",
-      "tier": [
-        "base"
-      ],
-      "collectGroups": [],
-      "tests": [
-        "editmode"
-      ],
-      "noEngine": false,
-      "defineConstraints": [],
-      "references": [
-        "LiteFrameworkNext",
-        "UniTask"
-      ],
-      "notes": "迁移期 AOT 引导件（BootNext.unity 入口；P3b2 合并回 LiteGame.Bootstrap）"
     },
     {
       "id": "LiteGame.Editor.Core",
@@ -1126,43 +1081,6 @@
       "notes": "应用壳：流程/页面流/恢复"
     },
     {
-      "id": "LiteGameNext",
-      "assembly": "LiteGameNext",
-      "path": "Assets/LiteGame/Next/Runtime",
-      "asmdef": "Assets/LiteGame/Next/Runtime/LiteGameNext.asmdef",
-      "layer": "app",
-      "rank": 65,
-      "owner": "product",
-      "tier": [
-        "base"
-      ],
-      "collectGroups": [
-        "NextPages"
-      ],
-      "tests": [
-        "editmode"
-      ],
-      "noEngine": false,
-      "defineConstraints": [],
-      "references": [
-        "LiteFrameworkNext",
-        "LiteGame.MetaWire",
-        "LiteNet",
-        "LiteSim",
-        "LiteSync",
-        "Unity.InputSystem",
-        "UniTask",
-        "UnityEngine.UI",
-        "Unity.TextMeshPro",
-        "Unity.Newtonsoft.Json",
-        "YooAsset",
-        "LiteGame.SimConfig",
-        "Luban.Runtime",
-        "Luban.Tables"
-      ],
-      "notes": "迁移期 hot 应用件（ClientApp/UiRuntime/Features；P3b2 合并回 LiteGame）"
-    },
-    {
       "id": "LiteGame.App",
       "assembly": "LiteGame.App",
       "path": "Assets/LiteGame/App",
@@ -1362,65 +1280,6 @@
         "LiteGame.Modules.Dev"
       ],
       "notes": "产品编辑器工具程序集"
-    },
-    {
-      "id": "LiteGameNext.Dev",
-      "assembly": "LiteGameNext.Dev",
-      "path": "Assets/LiteGame/Next/Dev",
-      "asmdef": "Assets/LiteGame/Next/Dev/LiteGameNext.Dev.asmdef",
-      "layer": "app",
-      "rank": 74,
-      "owner": "product",
-      "tier": [
-        "base"
-      ],
-      "collectGroups": [],
-      "tests": [
-        "editmode"
-      ],
-      "noEngine": false,
-      "defineConstraints": [
-        "UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG"
-      ],
-      "references": [
-        "LiteFrameworkNext",
-        "LiteGameNext",
-        "LiteGame.Core",
-        "LiteNet",
-        "LiteSim",
-        "LiteSync",
-        "LiteGame.Adapters.Dev",
-        "RoomServer.Runtime",
-        "UniTask",
-        "LiteGame.SimConfig",
-        "Luban.Tables"
-      ],
-      "notes": "迁移期开发面（本地服/GM 命令）；发布构建不引用，ClientApp 反射装载，缺件回退 NullDevHooks"
-    },
-    {
-      "id": "LiteGameNext.Editor",
-      "assembly": "LiteGameNext.Editor",
-      "path": "Assets/LiteGame/Next/Editor",
-      "asmdef": "Assets/LiteGame/Next/Editor/LiteGameNext.Editor.asmdef",
-      "layer": "editor",
-      "rank": 76,
-      "owner": "product",
-      "tier": [
-        "base"
-      ],
-      "collectGroups": [],
-      "tests": [
-        "editmode"
-      ],
-      "noEngine": false,
-      "defineConstraints": [],
-      "references": [
-        "LiteFrameworkNext",
-        "LiteGameNext",
-        "HybridCLR.Editor",
-        "UniTask"
-      ],
-      "notes": "迁移期编辑器工具（HybridCLR 批处理入口）；不打包，不进运行时分区"
     }
   ],
   "collectPathExceptions": {
@@ -1434,11 +1293,7 @@
     },
     "Fonts": {
       "owner": "LiteGame.Modules.UI",
-      "reason": "2026-11-12 S0：TMP 中文字体迁出旧树至 Assets/LiteGame/Next/Content/Fonts（重写客户端共享资源目录），GUID 保留、32 处资产引用不断；旧目录将在 P3b 删除"
-    },
-    "NextPages": {
-      "owner": "LiteGameNext",
-      "reason": "2026-11-12 S1：Next 子树功能页面/世界 prefab 内聚在 Features/*/Content/ 与 Platform/Ui/Content/，收集组根取 Assets/LiteGame/Next 通配，非单模块 Content 目录"
+      "reason": "2026-11-13 字体从 Assets/LiteGame/Next/Content/Fonts 迁到 Assets/ShareResource/Fonts（move_asset 保 GUID，32 处资产引用未断）。组归属仍为 UI 模块（它是 UI 文本的视觉单源），但路径落在共享资源目录，故按顶层例外登记。"
     }
   },
   "changeMatrix": [
@@ -1835,8 +1690,7 @@
       "Bootstrap",
       "Core",
       "Editor",
-      "Modules",
-      "Next"
+      "Modules"
     ]
   }
 }
