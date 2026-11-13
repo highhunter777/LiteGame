@@ -18,11 +18,11 @@ namespace LiteGame
     {
         public string Name => "Session";
 
-        /// <summary>依赖的模块（供 Host DAG 校验）。平台基础设施/身份/开发会话与内容/配置/地图
+        /// <summary>依赖的模块（供 Host DAG 校验）。平台基础设施/身份/开发会话与内容/配置/地图/联机入口
         /// 已迁入线性组合根（B1b），不再是段。</summary>
         public System.Collections.Generic.IReadOnlyList<string> DependsOn => new[]
         {
-            "Meta", "Battle",
+            "Battle",
         };
 
         public UniTask InitializeAsync(SegmentContext context, CancellationToken ct)

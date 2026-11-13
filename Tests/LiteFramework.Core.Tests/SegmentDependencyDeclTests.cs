@@ -48,6 +48,16 @@ namespace LiteFramework.Core.Tests
             "IMapProvider",
             "IInputService",
             "ITimelineRunner",
+            // UI/联机入口（B1b 第 3~4 步后半迁入）
+            "UIService",
+            "UINavigationController",
+            "FeedbackService",
+            "IPageDirectory",
+            "MetaEntryConfig",
+            "MetaLoginService",
+            "IAccountDomain",
+            "IMetaConfigFacts",
+            "IRoomTicketSource",
         };
 
         /// <summary>已知欠账（"消费方 -> 产出方"）：每条对应一处 DependsOn 缺失，修复后必须删除本行。

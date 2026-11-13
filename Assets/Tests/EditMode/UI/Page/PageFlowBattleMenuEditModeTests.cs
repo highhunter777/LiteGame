@@ -67,7 +67,7 @@ namespace LiteGame.Tests.EditMode
                 loadPrefab: (loc, ct) => UniTask.FromResult<IUIPrefabLease>(UIPrefabLeases.Unowned(FakePrefab())),
                 transitionStrategy: new InstantTransition());
             _nav = new UINavigationController(_ui);
-            _baselineBack = () => _nav.BackAsync();               // UISegment 同款基线装订
+            _baselineBack = () => _nav.BackAsync();               // 生产同款基线装订（组合根 BuildUIAsync）
             _ui.Focus.PlatformBack = _baselineBack;
 
             // PageFlow 只吃导航/UI/结算三个端口（页面数据已是强类型记录）

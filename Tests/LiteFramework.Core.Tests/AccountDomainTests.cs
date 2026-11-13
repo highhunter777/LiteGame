@@ -15,7 +15,7 @@ namespace LiteFramework.Core.Tests
 {
     /// <summary>
     /// 账号重入单点的顺序与去重（方案 A5 / N2）：Logout（软）→ await LeaveMatchAsync → Close（硬）→ ShowLogin。
-    /// 域开合的真生命周期在 EditMode 真实 MetaSegment/RootScope 装配验收，本文件只测顺序/去重/失败仍导航。
+    /// 域开合的真生命周期在 EditMode 真实 RootScope/AccountDomain 装配验收，本文件只测顺序/去重/失败仍导航。
     /// </summary>
     public sealed class AccountDomainTests
     {

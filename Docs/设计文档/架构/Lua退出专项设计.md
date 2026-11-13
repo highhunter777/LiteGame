@@ -69,7 +69,7 @@
 
 - **载体**：`Assets/LiteGame/Modules/UI/Pages/Screens/<域>/Page_<Name>Logic.cs`（域分组，单目录 ≤5 文件），类型 `public sealed class Page_<Name>Logic : PageLogicBase`；组件挂在对应 prefab 根（与 `Canvas` 同层）。`PageLogicBase` 继承框架 `UIBindBase`，只做两件事：把 `PageContext` 转成强类型端口、提供行表构造件的便捷入口。
 - **目录名受守卫约束**：业务域子目录不得取 `Logic`/`View`/`Presentation`/`Domain`（`DomainBoundaryTests.业务域子目录必须按职责命名` 拦），且单目录直接代码文件 ≤5（红线 15）——所以按页进子目录，不要平铺。
-- **解析**：`UIFormLogicBinder.Resolve` 收敛为"prefab 自带 → 可选的 `resolver`（仅测试用）→ `NullUIFormLogic`"，删除 `LuaPath` 分支；`UISegment` 给 `UIService` 传 `logicResolver: null`。
+- **解析**：`UIFormLogicBinder.Resolve` 收敛为"prefab 自带 → 可选的 `resolver`（仅测试用）→ `NullUIFormLogic`"，删除 `LuaPath` 分支；产品组合根 `BuildUIAsync` 给 `UIService` 传 `logicResolver: null`。
 - **API 面**：页面用的仍是`UIBindBase`/`UIBindIndex` 的受控 API（`GetControl`/`OnButtonClick`/`SetTextKey`/`SetVisible`/`SetList`/`SetDropdownValue`/`OnTabChanged`/`Pulse`…），与 33 个 `self.ui` 门面一一对应，**语义不降级**；区别只是编译期可查、可重构、可断点。
 - **模板页**（`Tmp_*`）与测试载具不挂逻辑组件，落 `NullUIFormLogic`——维持现行"无逻辑页可独立打开"的行为。
 

@@ -49,11 +49,8 @@ namespace LiteGame.Modules.Battle
         public string Name => "Battle";
 
         /// <summary>依赖的模块（供 Host DAG 校验）。平台基础设施/身份/相机/开发会话/设置/时钟
-        /// 与内容/配置/输入已迁入线性组合根（B1b），不再是段。</summary>
-        public System.Collections.Generic.IReadOnlyList<string> DependsOn => new[]
-        {
-            "UI",
-        };
+        /// 与内容/配置/输入/UI 已迁入线性组合根（B1b），不再是段。</summary>
+        public System.Collections.Generic.IReadOnlyList<string> DependsOn => System.Array.Empty<string>();
 
         public UniTask InitializeAsync(SegmentContext context, CancellationToken ct)
         {

@@ -12,7 +12,6 @@ using LiteTesting.Unity;
 using MetaWire;
 using NUnit.Framework;
 using UnityEngine.TestTools;
-using LiteGame.Modules.Meta;
 using LiteGame.Modules.Meta.Abstractions;
 using LiteGame.Modules.Meta.Abstractions.Account;
 using LiteGame.Modules.Meta.Abstractions.Room;
@@ -307,37 +306,6 @@ namespace LiteGame.Tests.EditMode
                 else Assert.Fail("MetaAccountSession 构造形参未识别：" + name);
             }
             return (MetaAccountSession)ctor.Invoke(args);
-        }
-
-        private sealed class EmptySegment : IClientSegment
-        {
-            public EmptySegment(string name) => Name = name;
-
-            public string Name { get; }
-
-            public UniTask InitializeAsync(SegmentContext context, CancellationToken ct) => UniTask.CompletedTask;
-
-            public UniTask ShutdownAsync(CancellationToken ct) => UniTask.CompletedTask;
-        }
-
-        private sealed class ProductSegment<T> : IClientSegment where T : class
-        {
-            public ProductSegment(string name, T product)
-            {
-                Name = name;
-                Product = product;
-            }
-
-            public string Name { get; }
-            public T Product { get; }
-
-            public UniTask InitializeAsync(SegmentContext context, CancellationToken ct)
-            {
-                context.Put(Product);
-                return UniTask.CompletedTask;
-            }
-
-            public UniTask ShutdownAsync(CancellationToken ct) => UniTask.CompletedTask;
         }
 
         // ---- 13 例装配重写：部署事实 + 每账户会话双对象 ----
@@ -758,32 +726,23 @@ namespace LiteGame.Tests.EditMode
         }
 
         [Test]
-        public void 真实MetaSegment装配_根容器登记账户域_ForceReleaseRoot释放()
+        public void 账户域登记根作用域_根作用域释放即关域()
         {
-            var host = new ClientHost();
-            host.AddSegment(new EmptySegment("PlatformInfrastructure"));
-            host.AddSegment(new ProductSegment<IdentityContext>("Identity", IdentityOf()));
-            host.AddSegment(new MetaSegment(new DeployBake(_ => null)));
+            // 联机入口已迁入线性组合根（B1b）：账户域在 BuildMeta 内建、登记进**根作用域**——
+            // 本用例钉住该形态依赖的唯一框架契约：根作用域释放 = 账户域被兜底关闭。
+            var rootScope = new ClientScope("Root");
+            var rootServices = new ServiceContainer();
+            var domain = new AccountDomain(rootScope, rootServices);
+            rootServices.RegisterInstance<IdentityContext>(IdentityOf());
+            rootScope.Register(domain);
 
-            Assert.DoesNotThrow(() => host.InitializeAsync().GetAwaiter().GetResult(), "MetaSegment 初始化不得抛");
-            try
-            {
-                Assert.IsNotNull(host.Product<IRoomTicketSource>(), "票据源门面必须由 MetaSegment 登记（流程只持稳定门面）");
-                Assert.IsNotNull(host.Product<IMetaConfigFacts>(), "部署事实端口必须由 MetaSegment 登记");
+            domain.Open(AccountId, AccessToken);
+            Assert.IsTrue(domain.IsOpen, "登录开域（前置）");
 
-                IAccountDomain domain = host.Product<IAccountDomain>();
-                Assert.IsNotNull(domain, "MetaSegment 必须在根容器登记 IAccountDomain（AC8 消费者/释放者）");
+            rootScope.Dispose();
+            Assert.IsFalse(domain.IsOpen, "根作用域释放必须关闭账户域（ForceReleaseRoot 兜底语义）");
 
-                domain.Open(AccountId, AccessToken);
-                Assert.IsTrue(domain.IsOpen, "登录开域（前置）");
-
-                host.ForceReleaseRoot();
-                Assert.IsFalse(domain.IsOpen, "ForceReleaseRoot 必须释放账户域（RootScope 兜底）");
-            }
-            finally
-            {
-                host.ForceReleaseRoot();
-            }
+            rootServices.Dispose();
         }
     }
 }

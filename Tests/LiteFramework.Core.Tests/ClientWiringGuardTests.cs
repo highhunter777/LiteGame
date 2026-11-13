@@ -63,6 +63,7 @@ namespace LiteFramework.Core.Tests
             string root = RepoRoot();
             string procedure = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Modules/Procedure/ProcedureSegment.cs"));
             string composition = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/App/AppComposition.cs"));
+            string linearRoot = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/App/Composition/CompositionRoot.cs"));
             string pageFlow = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Modules/Procedure/Flow/PageFlow.cs"));
             string flow = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Modules/Procedure/Flow/ProcedureFlow.cs"));
             string login = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Modules/Meta/Client/Account/MetaLoginService.cs"));
@@ -102,11 +103,12 @@ namespace LiteFramework.Core.Tests
             Assert.Matches(@"new\s+ProcedureFlow\s*\([^;]*?\b" + lifetimeVar + @"\b", procedure);
 
             // 页面流仍是登录落点单写者；组合根直接读取 IRoomFlow，不再有 BindMetaEntry 后绑定。
+            // （页面装配面与联机门面自 B1b 起由线性组合根后绑定阶段产出，故读线性组合根。）
             Assert.Contains(": ILoginSurface", pageFlow);
             Assert.Contains("ShowLogin(", pageFlow);
-            Assert.Contains("Require<IRoomFlow>()", composition);
+            Assert.Contains("Require<IRoomFlow>()", linearRoot);
             Assert.DoesNotContain("BindMetaEntry", composition);
-            Assert.Matches(@"new\s+MetaSession\s*\(\s*context\.Require<IAccountDomain>\(\)\s*,\s*context\.Require<MetaLoginService>\(\)", composition);
+            Assert.Matches(@"new\s+MetaSession\s*\(\s*context\.Require<IAccountDomain>\(\)\s*,\s*context\.Require<MetaLoginService>\(\)", linearRoot);
         }
 
         private static string RepoRoot()

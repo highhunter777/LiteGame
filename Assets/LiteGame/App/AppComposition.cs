@@ -7,17 +7,8 @@ using LiteGame.Modules.Camera;
 using LiteGame.Modules.Config;
 using LiteGame.Modules.Dev;
 using LiteGame.Modules.Input;
-using LiteGame.Modules.Map;
-using LiteGame.Modules.Settings;
 using LiteGame.Modules.UI;
-using LiteGame.Modules.UI.Pages;
 using LiteSim;
-
-using LiteSync.Client;
-using LiteGame.Modules.Meta.Abstractions;
-using LiteGame.Modules.Meta.Abstractions.Account;
-using LiteGame.Modules.Meta.Client.Account;
-using LiteGame.Modules.Meta.Client.Session;
 using LiteGame.Modules.Battle.Abstractions.View;
 namespace LiteGame
 {
@@ -28,8 +19,6 @@ namespace LiteGame
     {
         private IDisposable _devDecoration;      // 开发装配装饰句柄（GM/弱网/调试内核；null = 发布形态）
         private RoomBridge _roomSession;          // 房间会话门面（流程端口与页面读口 IRoomView 同实例）
-        private PageServices _pageServices;      // 页面装配面（UI 段经工厂延迟取件）
-        private ISettingsPagePort _settingsPort; // 设置页端口（ProductSettings 同实例）
 
         /// <summary>判定参数覆写实例（判定几何 13 列的调参面）：装配期创建一次，调参面板与编辑器导出器
         /// 共用同一实例（容器登记；编辑器 GM 经 <c>GMEditorResolve</c> 取件）。
@@ -84,6 +73,10 @@ namespace LiteGame
                 return room;
             };
 
+        /// <summary>页面房间读口来源（页面装配面在组合根后绑定阶段取件）：
+        /// <c>RoomBridge</c> 由流程段在初始化内创建，故只能延迟读。</summary>
+        internal IRoomView RoomView() => _roomSession;
+
         // ---- ② 组合根（ClientHost.ComposeRoot 驱动）----。
 
         /// <summary>跨域装订：模块全部成功后执行一次；登记资源进本窗口作用域（关闭时先于模块释放）。
@@ -93,8 +86,6 @@ namespace LiteGame
             if (context == null) throw new ArgumentNullException(nameof(context));
             context.Scope.Register(new DelegatedDisposable(DisposeComposition));
 
-            BindProductSettings(context);
-            BindPageServices(context);
             BindIdentity(context);
             BindModals(context);
             BindInputGate(context);
@@ -106,32 +97,6 @@ namespace LiteGame
             context.Services.Seal();                   // 装配面密封（最后一步；职责与旧 Container 末段一致）
 
             await UniTask.CompletedTask;               // 无异步步骤：签名保留"装配窗口内执行"的语义
-        }
-
-        /// <summary>页面装配面：域服务一律取域实现（组合根只负责装配，不做页面级映射）。</summary>
-        private void BindPageServices(SegmentContext context)
-        {
-            IConfigService config = context.Require<IConfigService>();
-            var meta = new MetaSession(context.Require<IAccountDomain>(), context.Require<MetaLoginService>(),
-                context.Require<IRoomFlow>(), () => config.Tables);
-            _pageServices = new PageServices(
-                context.Require<UINavigationController>(), context.Require<UIService>(),
-                context.Require<IConfirmDialog>(), meta, context.Require<IMapProvider>(),
-                _roomSession, _settingsPort);
-        }
-
-        /// <summary>页面装配面工厂（UI 段构造注入；延迟取件——首次页面打开时组合根已装订完毕）。</summary>
-        internal Func<object> PageServicesFactory() => () => _pageServices;
-
-        /// <summary>设置门面装订：构造即全量应用持久化值（启动生效点），容器取件面；同一实例即页面端口
-        /// （<see cref="ISettingsPagePort"/>）。视角偏好用设置段的**同一实例**（<c>LookPreferences</c>）。</summary>
-        private void BindProductSettings(SegmentContext context)
-        {
-            var settings = new ProductSettings(
-                context.Require<GameSettings>(), context.Require<SettingService>(),
-                context.Require<AudioService>(), context.Require<LookPreferences>());
-            context.Put(settings);
-            _settingsPort = settings;                                // 同一实例：设置页端口即设置门面
         }
 
         /// <summary>内容身份绑定（只此一次）：内容/配置装配完成后，身份上下文用同一份 Activation/Config 事实回答。

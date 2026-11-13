@@ -6,9 +6,7 @@ using LiteGame.App.Composition;
 using LiteGame.Modules.Battle;
 using LiteGame.Modules.Config;
 using LiteGame.Modules.Dev;
-using LiteGame.Modules.UI;
 using UnityEngine;
-using LiteGame.Modules.Meta;
 
 namespace LiteGame
 {
@@ -42,7 +40,8 @@ namespace LiteGame
                 _appComposition.CodeHealthProbeFactory(),
                 _appComposition.ConfigServiceFactory(),
                 _appComposition.IntentSourceFactory(),
-                _appComposition.CameraServiceFactory());
+                _appComposition.CameraServiceFactory(),
+                _appComposition.RoomView);
             host.CompositionRoot(_composition);
             RegisterSegments(host);
             // 全部模块成功后、装配面密封前做跨域装订（桥/模态/身份/输入拦截/开发装饰/帧驱动序/密封）。
@@ -83,15 +82,13 @@ namespace LiteGame
         }
 
         /// <summary>
-        /// 尚未迁入线性组合根的装配段（B1b 第 3~4 步：7 个叶子段 + Content/Timeline/Config/Map/Input 已迁走，剩 5 段）。
+        /// 尚未迁入线性组合根的装配段（B1b 第 3~4 步：UI/Meta 已迁走，剩 3 段）。
         /// 迁完一段就在此删一行——禁"两条路径并存"（<c>Log.Install</c>/<c>UIAnimationClock.Bind</c>/<c>SettingService.Load</c>
         /// 与 <c>ContentTrustAnchors.ApplyTo</c> 会跑两遍）。烙入读取件由组合根单实例持有（<see cref="CompositionRoot.DeployBake"/>）。
         /// </summary>
         private void RegisterSegments(ClientHost host)
         {
-            host.AddSegment(new UISegment(_appComposition.PageServicesFactory()))   // ⑬ UI 能力：服务/导航/反馈面（页面逻辑＝prefab 组件）
-                .AddSegment(new MetaSegment(_composition.DeployBake))     // ⑮ 联机入口（部署快照 + 客户端 + 入口编排件）
-                .AddSegment(new BattleSegment(() => DevHooks.Diagnostics,
+            host.AddSegment(new BattleSegment(() => DevHooks.Diagnostics,
                     () => DevHooks.Current?.CreateBattleOverlay(),
                     new LiteFramework.Animation.AnimatorAnimationBackendFactory()))
                                                                     // ⑯ 战斗域（表现内核 + 会话/对局工厂；诊断与动画后端由 App 注入）。

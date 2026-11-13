@@ -11,8 +11,16 @@ using LiteGame.Modules.Dev;
 using LiteGame.Modules.Dev.FallbacksSubModule;
 using LiteGame.Modules.Input;
 using LiteGame.Modules.Map;
+using LiteGame.Modules.Meta.Abstractions;
+using LiteGame.Modules.Meta.Abstractions.Account;
+using LiteGame.Modules.Meta.Client;
+using LiteGame.Modules.Meta.Client.Account;
+using LiteGame.Modules.Meta.Client.Session;
+using LiteGame.Modules.Meta.Config;
 using LiteGame.Modules.Settings;
 using LiteGame.Modules.Shared;
+using LiteGame.Modules.UI;
+using LiteGame.Modules.UI.Pages;
 using LiteNet;
 using UnityEngine;
 
@@ -27,9 +35,11 @@ namespace LiteGame.App.Composition
     /// 1) 平台基础设施最先——<c>FrameworkInfrastructure.Create</c> 内含 <c>Log.Install</c> 与结构化日志安装，是进程级静态副作用；
     /// 2) 时钟早于任何 UI 动效消费——<c>UIAnimationClock.Bind</c> 是静态绑定，必须先于 DOTween 轨驱动构造；
     /// 3) 设置最前段加载——<c>SettingService.Load</c> 是装配期磁盘 IO，必须早于 UI/音频服务构造；
-    /// 4) 内容早于配置/地图/输入——<c>IContentService</c> 是配置字节通道与租约来源（<c>ContentTrustAnchors.ApplyTo</c>
+    /// 4) 内容早于配置/地图/联机入口/输入/UI——<c>IContentService</c> 是配置字节通道与租约来源（<c>ContentTrustAnchors.ApplyTo</c>
     ///    是**一次**锚点登记副作用，不得在别处重放）；
-    /// 5) 输入最后——设备源要开发会话端口（<c>IDevSession</c>），且 <c>SetSource</c> 是装配期副作用。
+    /// 5) 联机入口早于输入/UI——部署快照与登录域是会话/页面装配面的上游；
+    /// 6) UI 最后——主题资产是**装配期异步装载**（租约），故 UI 单元是 <c>BuildAsync</c> 里唯一的 <c>await</c> 点。
+    /// 关闭序由 <c>_async</c>（逆序 await）+ <c>_sync</c>（逆序 Dispose）表达，与构造序相反。
     /// 装配不产生全局可变状态：本类只在进程内构造一次，装配完成后不再接受登记。
     /// </summary>
     internal sealed class CompositionRoot : IClientCompositionRoot
@@ -37,7 +47,8 @@ namespace LiteGame.App.Composition
         /// <summary>成功构造的同步资源（按构造顺序追加，释放时逆序；同引用只登记一次）。</summary>
         private readonly List<IDisposable> _sync = new List<IDisposable>();
 
-        /// <summary>异步关闭动作（按构造顺序追加，关闭时逆序 await；全部跑完才放同步资源）。</summary>
+        /// <summary>异步关闭动作（按构造顺序追加，关闭时逆序 await；全部跑完才放同步资源）。
+        /// **逆序语义**：后登记的先执行——需要"先 A 后 B"时必须**先登记 B、后登记 A**。</summary>
         private readonly List<Func<CancellationToken, UniTask>> _async = new List<Func<CancellationToken, UniTask>>();
 
         private readonly List<string> _steps = new List<string>();
@@ -49,15 +60,28 @@ namespace LiteGame.App.Composition
         private readonly Func<string, IFileStore, IHealthProbe> _codeHealthProbeFactory;
         private readonly Func<IContentService, IFileStore, ActivationTransactionStore, IConfigService> _configFactory;
         private readonly Func<IDevSession, IIntentSource> _intentSourceFactory;
+        private readonly Func<IRoomView> _roomView;
 
         private SettingService _settings;
         private ICameraService _camera;
         private GameObject _cameraHost;
         private ISceneService _scenes;
         private IIntentSource _inputSource;
+        private ConfirmDialogRouter _confirmRouter;
+        private UIService _uiService;
+        private UINavigationController _nav;
+        private DialogService _dialogs;
+        private FeedbackService _feedback;
+        private IDisposable _themeLease;
+        private UIThemeAsset _themeAsset;
+        private PageServices _pageServices;
+        private MetaEntryConfig _metaEntry;
+        private MetaLoginService _metaLogin;
+        private AccountDomain _accountDomain;
+        private IRoomTicketSource _roomTickets;
         private bool _disposed;
 
-        /// <param name="deployBake">包内烙入读取件（**单实例、只读一次**：内容链本轮用，联机链下轮用，不得各建一份）。</param>
+        /// <param name="deployBake">包内烙入读取件（**单实例、只读一次**：内容链本轮用，联机链同批用，不得各建一份）。</param>
         /// <param name="contentFactory">内容服务实现工厂（YooAsset 适配器由 AppComposition 构造——组合根只认端口）。</param>
         /// <param name="sceneFactory">场景句柄服务实现工厂（包句柄由内容服务持有）。</param>
         /// <param name="configHealthProbeFactory">候选配置语义探针工厂（进健康聚合）。</param>
@@ -65,6 +89,8 @@ namespace LiteGame.App.Composition
         /// <param name="configFactory">配置服务（表投影）工厂。</param>
         /// <param name="intentSourceFactory">意图设备源工厂（New Input System 适配器）。</param>
         /// <param name="createCamera">相机服务工厂（Cinemachine 适配器由 AppComposition 构造——组合根只认端口）。</param>
+        /// <param name="roomView">页面房间读口来源（<c>IRoomView</c> 由会话段装订的 <c>RoomBridge</c> 实现；
+        /// 装订在 ProcedureSegment 初始化内，故只能延迟取——<see cref="WireAsync"/> 时才调用）。</param>
         internal CompositionRoot(
             DeployBake deployBake,
             Func<IFileStore, IContentService> contentFactory,
@@ -73,7 +99,8 @@ namespace LiteGame.App.Composition
             Func<string, IFileStore, IHealthProbe> codeHealthProbeFactory,
             Func<IContentService, IFileStore, ActivationTransactionStore, IConfigService> configFactory,
             Func<IDevSession, IIntentSource> intentSourceFactory,
-            Func<ICameraService> createCamera)
+            Func<ICameraService> createCamera,
+            Func<IRoomView> roomView)
         {
             DeployBake = deployBake ?? throw new ArgumentNullException(nameof(deployBake));
             _contentFactory = contentFactory ?? throw new ArgumentNullException(nameof(contentFactory));
@@ -83,6 +110,7 @@ namespace LiteGame.App.Composition
             _configFactory = configFactory ?? throw new ArgumentNullException(nameof(configFactory));
             _intentSourceFactory = intentSourceFactory ?? throw new ArgumentNullException(nameof(intentSourceFactory));
             _createCamera = createCamera ?? throw new ArgumentNullException(nameof(createCamera));
+            _roomView = roomView ?? throw new ArgumentNullException(nameof(roomView));
         }
 
         /// <inheritdoc />
@@ -110,7 +138,7 @@ namespace LiteGame.App.Composition
 
         internal IDevSession DevSession { get; private set; }
 
-        /// <summary>包内烙入读取件（单实例；内容链本轮用，联机链下轮用）。</summary>
+        /// <summary>包内烙入读取件（单实例；内容链与联机链同批共用）。</summary>
         internal DeployBake DeployBake { get; }
 
         internal IContentService Content { get; private set; }
@@ -126,6 +154,30 @@ namespace LiteGame.App.Composition
         internal IMapProvider Map { get; private set; }
 
         internal IInputService Input { get; private set; }
+
+        internal IPageDirectory PageDirectory { get; private set; }
+
+        /// <summary>UI 能力（页面栈/层级组/转场；页面逻辑＝prefab 自带 C# 组件）。</summary>
+        internal UIService UI => _uiService;
+
+        /// <summary>产品导航单写者入口（页面开/关/Back 的唯一协调者）。</summary>
+        internal UINavigationController Nav => _nav;
+
+        internal DialogService Dialogs => _dialogs;
+
+        internal FeedbackService Feedback => _feedback;
+
+        /// <summary>页面装配面（<see cref="WireAsync"/> 才成型——它依赖 Meta/Battle/Procedure 的产物）。</summary>
+        internal PageServices Pages => _pageServices;
+
+        /// <summary>联机入口部署快照（单一实例；会话段消费同一份）。</summary>
+        internal MetaEntryConfig MetaEntry => _metaEntry;
+
+        internal MetaLoginService MetaLogin => _metaLogin;
+
+        internal AccountDomain Accounts => _accountDomain;
+
+        internal IRoomTicketSource RoomTickets => _roomTickets;
 
         // ---- 构造 ----
 
@@ -153,8 +205,9 @@ namespace LiteGame.App.Composition
                 BuildTimeline(context);
                 BuildConfig(context);
                 BuildMap(context);
+                BuildMeta(context);
                 BuildInput(context);
-                await UniTask.CompletedTask;
+                await BuildUIAsync(context, ct);                            // 主题资产装配期装载（唯一 await 点）
                 ct.ThrowIfCancellationRequested();
             }
             catch
@@ -168,9 +221,10 @@ namespace LiteGame.App.Composition
         public UniTask WireAsync(ClientContext context, CancellationToken ct)
         {
             if (context == null) throw new ArgumentNullException(nameof(context));
-            // 后绑定阶段。已迁入的单元都是叶子/单向依赖（无"后面才有的依赖"），故此处为空实现；
-            // 构造环在此落地：AccountDomain ← IAccountReentry（MetaSegment 建、ProcedureSegment 才有）、
-            // UISegment ↔ PageServices（AppComposition 装订）。一律设为只此一次的后绑定，未设时走降级实现。
+            // 后绑定阶段（全部装配段已初始化、装配面未密封）：构造环在此一次性接上。
+            _steps.Add("Wire");
+            WirePageServices(context);
+            WireAccountReentry(context);
             ct.ThrowIfCancellationRequested();
             return UniTask.CompletedTask;
         }
@@ -406,6 +460,112 @@ namespace LiteGame.App.Composition
             context.Put<IInputService>(service);
         }
 
+        /// <summary>⑬ UI 能力：页面目录 + <see cref="UIService"/>（页面逻辑＝prefab 自带 C# 组件）+ 导航/弹窗/反馈/提示。
+        /// 主题资产是**装配期装载**（异步 + 租约）：页面装配时零等待，租约在页面全关之后归还。
+        /// <c>pageContextProvider</c> 传闭包读本类字段 <see cref="_pageServices"/>——页面装配面在
+        /// <see cref="WireAsync"/> 才成型（它依赖 Meta/Battle/Procedure 的产物），首次页面打开远在其后。</summary>
+        private async UniTask BuildUIAsync(ClientContext context, CancellationToken ct)
+        {
+            _steps.Add("UI");
+            PageDirectory = UIPageDirectory.Instance;                       // 页面目录端口（生成物适配，无状态共享实例）
+            context.Put(PageDirectory);
+
+            _confirmRouter = new ConfirmDialogRouter();                     // 确认缝：本单元产口，反馈服务装配后绑定实现
+            context.Put(_confirmRouter);
+            context.Put<IConfirmDialog>(_confirmRouter);
+
+            Func<ILocalizationService> localeProvider = BuildLocaleProvider(Config);
+            Func<UIThemeAsset> themeProvider = await TryLoadThemeProviderAsync(Content, ct);   // 失败降级 null（页面保持烘焙值）
+            _uiService = new UIService(PageDirectory,
+                loadPrefab: (location, token) => LoadPrefabLeaseAsync(Content, location, token),
+                // 转场策略**必须显式传**（《客户端总设计》§5.1 逻辑边界）：UIService 默认为零动效 InstantTransition。
+                transitionStrategy: new FadeSlideTransition(),
+                localeProvider: localeProvider,                          // 页面索引 BindLocale 注入缝
+                themeProvider: themeProvider,                            // 主题注入缝（UIStyleRef/IThemeBound）
+                pageContextProvider: _ => _pageServices,                  // 页面上下文注入缝（WireAsync 后才有值）
+                showToast: text => (_feedback ?? throw new InvalidOperationException("反馈服务尚未装配")).ShowToast(text));
+            context.Put(_uiService);
+            _nav = new UINavigationController(_uiService);                   // 产品导航的单写者入口
+            _uiService.Focus.PlatformBack = () => _nav.BackAsync();          // 平台返回统一口径：ESC→协调者→导航器 Back 链
+            context.Put(_nav);
+
+            // UI 自持配套件：UI 时钟驱动（无资源，入容器只为帧序）+ 弹窗/反馈/提示。
+            // 弹窗/反馈由**本组合根**持有并释放（创建者即释放者；容器只作取件面）。
+            context.Put(new DotweenUIClockDriver(UIClock));
+            _dialogs = new DialogService(_uiService, nav: _nav);
+            context.Put(_dialogs);
+            Own(_dialogs);
+            _feedback = new FeedbackService(_uiService, _dialogs, _nav);
+            context.Put(_feedback);
+            Own(_feedback);
+            context.Put(new ToastTicker(() => _feedback.ToastHost));
+            _confirmRouter.Bind((title, message, okText, cancelText)
+                => _feedback.ConfirmAsync(title, message, okText, cancelText));
+
+            // 关闭序（_async 逆序执行 = 后登记的先跑）：先登记"解绑 + 主题租约归还"，后登记 UIService 关闭
+            // ⇒ 实际执行序 = 页面全关（ShutdownAsync）→ 解绑 + 租约归还。颠倒登记即"租约先于页面销毁"。
+            _async.Add(_ => { DisposeUIResources(); return UniTask.CompletedTask; });
+            _async.Add(_ => ShutdownUIServiceAsync());
+        }
+
+        /// <summary>⑭ 联机入口（局外业务）：部署快照 + 登录域 + 端口面（房间/登录/重入的上游）。
+        /// 账户域登记在**根作用域**（关服兜底释放），关闭期由 <c>_async</c> 先 <c>Close(Shutdown)</c>。</summary>
+        private void BuildMeta(ClientContext context)
+        {
+            _steps.Add("Meta");
+            _metaEntry = MetaDeployConfig.Load(Environment.GetCommandLineArgs(), DeployBake.ReadArgs());   // 单实例（会话段消费）
+            context.Put(_metaEntry);
+
+            MetaEntryConfig deploy = _metaEntry;
+            Func<string> accountDeviceId = string.IsNullOrEmpty(deploy.DeviceId)
+                ? (Func<string>)(() => SystemInfo.deviceUniqueIdentifier)
+                : () => deploy.DeviceId;
+            IMetaClient client = deploy.HasMeta
+                ? new UnityMetaClient(deploy.MetaUrl, deploy.TimeoutSeconds, context.Require<IJsonCodec>())
+                : null;
+            _metaLogin = new MetaLoginService(client, accountDeviceId, deploy.MetaUrl, context.Require<IdentityContext>());
+            context.Put(_metaLogin);
+            context.Put<IMetaConfigFacts>(_metaLogin);
+
+            // 构造参数按现状：容器仍在（双写中间态），故传 RootScope + Services；IAccountReentry 由
+            // 账户域自己 TryResolve（后绑定，见 <see cref="WireAccountReentry"/>）。
+            _accountDomain = new AccountDomain(context.RootScope, context.Services,
+                template: deploy.RoomTemplate, gmKey: deploy.RoomGmKey);
+            context.Put<IAccountDomain>(_accountDomain);
+            context.RootScope.Register(_accountDomain);                      // 根作用域登记（保留原语义）
+
+            _roomTickets = new AccountTicketSource(_accountDomain, _metaLogin);
+            context.Put<IRoomTicketSource>(_roomTickets);
+
+            _async.Add(_ => CloseAccountDomainAsync());
+        }
+
+        // ---- 后绑定（WireAsync 专用）----
+
+        /// <summary>页面装配面成环点：<see cref="UIService"/> 构造时 <c>pageContextProvider</c> 只捕获本类，
+        /// 页面打开时才读 <see cref="_pageServices"/>；本方法把环闭在此处（依赖 Meta/Battle/Procedure 的产物）。
+        /// 设置门面（<see cref="ProductSettings"/>）同点构造：构造即全量应用持久化值（启动生效点），
+        /// 同一实例即页面端口（<c>ISettingsPagePort</c>）。</summary>
+        private void WirePageServices(ClientContext context)
+        {
+            var settings = new ProductSettings(
+                context.Require<GameSettings>(), context.Require<SettingService>(),
+                context.Require<AudioService>(), context.Require<LookPreferences>());
+            context.Put(settings);
+
+            var meta = new MetaSession(context.Require<IAccountDomain>(), context.Require<MetaLoginService>(),
+                context.Require<IRoomFlow>(), () => Config.Tables);
+            _pageServices = new PageServices(_nav, _uiService, _confirmRouter, meta, Map, _roomView(), settings);
+        }
+
+        /// <summary>账户域重入后绑定钩子（下一批 B1c 接上）：<see cref="AccountDomain"/> 构造时
+        /// <c>IAccountReentry</c> 尚未产出（ProcedureSegment 才 Put），账户域用 <c>TryResolve</c> 取可选依赖。
+        /// 本批只保留位置与语义，不伪造依赖。</summary>
+        private void WireAccountReentry(ClientContext context)
+        {
+            // 空实现：下一批把 IAccountReentry 接上账户域（构造注入或域自己的后绑定口）。
+        }
+
         // ---- 关闭 ----
 
         /// <inheritdoc />
@@ -494,6 +654,36 @@ namespace LiteGame.App.Composition
             return Content != null ? Content.ShutdownAsync(ct) : UniTask.CompletedTask;
         }
 
+        /// <summary>UI 关闭（页面全关 + 缓存销毁 + 租约归零 + Root 销毁）；在解绑/主题租约归还**之前**跑。</summary>
+        private UniTask ShutdownUIServiceAsync()
+        {
+            UniTask shutdown = _uiService != null ? _uiService.ShutdownAsync() : UniTask.CompletedTask;
+            _uiService = null;
+            return shutdown;
+        }
+
+        /// <summary>UI 同步资源归还（在 <see cref="ShutdownUIServiceAsync"/> 之后跑）：确认缝解绑 + 主题资产租约归还。
+        /// 页面先销毁、主题引用后释放——主题资产是页面装配期的只读来源，不能先于页面拆。</summary>
+        private void DisposeUIResources()
+        {
+            _confirmRouter?.Unbind();                         // 确认缝解除绑定（不留指向已拆服务的委托）
+            _confirmRouter = null;
+            _nav = null;
+            _dialogs = null;                                  // 实例由本组合根 Own（逆序释放面在同步列表）
+            _feedback = null;
+            _themeLease?.Dispose();                           // 主题资产租约归还（引用计数递减）
+            _themeLease = null;
+            _themeAsset = null;
+            _pageServices = null;
+        }
+
+        /// <summary>账户域关闭（宿主关停）：<c>Close(Shutdown)</c> 硬释放域内会话与服务域。</summary>
+        private UniTask CloseAccountDomainAsync()
+        {
+            _accountDomain?.Close(AccountCloseReason.Shutdown);
+            return UniTask.CompletedTask;
+        }
+
         /// <summary>输入模块资源释放（顺序不可颠倒）：① 设备源 action map Disable + 资产销毁 →
         /// ② 服务引用/计数全清（关服语义）。</summary>
         private void DisposeInputResources()
@@ -528,6 +718,56 @@ namespace LiteGame.App.Composition
             _cameraHost = new GameObject("[MainCamera]");
             _cameraHost.AddComponent<UnityEngine.Camera>();
             _cameraHost.tag = "MainCamera";
+        }
+
+        // ---- UI 装配细节（装配点职责：主题装载 / 语言服务 / prefab 租约通道）----
+
+        /// <summary>主题资产一次装载：成功＝持租约到关闭、provider 返回缓存实例（页面装配时零等待）；
+        /// **失败降级 null**＝不注入，页面保持 prefab 烘焙值（样式非关键路径——Log.Warning 一次，不阻断 UI 起服）。</summary>
+        private async UniTask<Func<UIThemeAsset>> TryLoadThemeProviderAsync(IContentService content, CancellationToken ct)
+        {
+            try
+            {
+                var lease = await content.AcquireAsync<UIThemeAsset>(UIThemePaths.DefaultAssetPath, ct: ct);
+                _themeLease = lease;
+                _themeAsset = lease.Asset;
+                UIThemeAsset cached = _themeAsset;
+                return () => cached;
+            }
+            catch (Exception ex)
+            {
+                Log.Warning($"主题资产装载失败——UI 页面将保持 prefab 烘焙值（{UIThemePaths.DefaultAssetPath}）：{ex.Message}");
+                return null;
+            }
+        }
+
+        /// <summary>语言服务工厂（懒建 + 单实例——SetLocale 订阅者要求实例稳定）：tbltext 行经
+        /// <see cref="LTextCatalog"/> 投射为目录；缺 key 开发期显 <c>[key]</c>（发布期回退占位）。
+        /// 表未装载时访问 Tables 会抛——首次消费在 Show，Show 在 Preload 后。</summary>
+        private static Func<ILocalizationService> BuildLocaleProvider(IConfigService config)
+        {
+            ILocalizationService service = null;
+            return () =>
+            {
+                if (service == null)
+                {
+                    bool developmentMode = DevBuildFacts.IsDevelopment;
+                    var built = new LocalizationService(LTextCatalog.Build(config.Tables),
+                        LocalizationCatalog.SourceLocale, developmentMode);
+                    built.OnMissingKey = key => Log.Warning($"LText 缺 key:{key}", LogTag.LText);
+                    service = built;
+                }
+                return service;
+            };
+        }
+
+        /// <summary>prefab 租约通道：内容服务 Acquire → AssetLease 转 IUIPrefabLease——
+        /// UIService 不感知内容服务类型，只认可释放句柄（§3 资源适配边界）。</summary>
+        private static async UniTask<IUIPrefabLease> LoadPrefabLeaseAsync(
+            IContentService content, string location, CancellationToken ct)
+        {
+            var lease = await content.AcquireAsync<UnityEngine.GameObject>(location, ct: ct);
+            return new ContentPrefabLease(lease);
         }
     }
 }
