@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using LiteFramework.Hosting.Abstractions;
+
 namespace LiteFramework
 {
     /// <summary>客户端宿主：真正的启动与关闭持有者， MonoBehaviour 侧只留引导适配器（GameEntry）与平台事件桥（AppLifetime）。</summary>
@@ -14,6 +16,7 @@ namespace LiteFramework
         private ClientScope _rootScope;
         private ClientContext _context;
         private ComposeRootRunner _composeRoot;              // 组合根执行器（全部模块成功后、密封前一次）
+        private IClientCompositionRoot _linearRoot;          // 线性组合根（模块全部之前构造、全部之后关闭）
         private HostState _state;                            // Created/Initializing/Running/ShuttingDown/Closed
         private readonly ShutdownCoordinator _shutdown;
 
@@ -26,7 +29,8 @@ namespace LiteFramework
                 () => _composeRoot,
                 () => _context,
                 () => _segmentTrace,
-                SetState);
+                SetState,
+                () => _linearRoot);
         }
 
         /// <summary>模块初始化/关闭事件（诊断：模块名 + 阶段）。经 <see cref="SetSegmentTrace"/> 整钩设置， 订阅语义由使用方自理。</summary>
@@ -104,6 +108,25 @@ namespace LiteFramework
         /// <summary>订阅低内存通知（平台桥转发；响应策略归订阅者）。</summary>
         public ClientHost SubscribeLowMemory(Action handler) { _platform.SubscribeLowMemory(handler); return this; }
 
+        /// <summary>登记线性组合根（《客户端目标架构总设计》§2）：<see cref="IClientCompositionRoot.BuildAsync"/>
+        /// 在全部装配段初始化**之前**跑，<see cref="IClientCompositionRoot.WireAsync"/> 在跨域装订**之后**、
+        /// 密封**之前**跑，<see cref="IClientCompositionRoot.DisposeAsync"/> 在全部装配段关闭**之后**跑。
+        /// 必须早于启动登记（与 <see cref="AddSegment"/> 同口径）。</summary>
+        public ClientHost CompositionRoot(IClientCompositionRoot root)
+        {
+            if (root == null) throw new ArgumentNullException(nameof(root));
+            lock (_gate)
+            {
+                if (_state != HostState.Created) throw new InvalidOperationException($"组合根登记过晚：Host 已进入阶段 {_state}");
+                if (_linearRoot != null) throw new InvalidOperationException("组合根已登记（一对一）");
+                _linearRoot = root;
+            }
+            return this;
+        }
+
+        /// <summary>已登记的线性组合根（未登记 = null；引导适配器/诊断读口）。</summary>
+        public IClientCompositionRoot LinearCompositionRoot => _linearRoot;
+
         /// <summary>按 DependsOn 拓扑序初始化全部模块（同层按注册序稳定）。</summary>
         public async UniTask InitializeAsync(CancellationToken ct = default)
         {
@@ -128,8 +151,13 @@ namespace LiteFramework
 
             try
             {
+                if (_linearRoot != null)                        // 线性组合根：构造早于全部装配段
+                    await _linearRoot.BuildAsync(_context, ct);
+
                 await _segments.InitializeAsync(_context, _rootScope, SegmentTrace, ct,
                     () => _shutdown.IsShutdownRequested);
+                if (_linearRoot != null)                        // 后绑定：构造环在此一次性接上（密封前）
+                    await _linearRoot.WireAsync(_context, ct);
                 if (_composeRoot != null)                       // 组合根：全部模块成功后、密封前的跨域装订
                     await _composeRoot.RunAsync(_context, _rootScope, SegmentTrace, ct);
 
@@ -143,6 +171,7 @@ namespace LiteFramework
                 _context?.SealAssembly();                       // 失败/取消后同样是"装配已结束"
                 _shutdown.ReleaseComposeScope();
                 await _segments.RollbackAsync(SegmentTrace, _shutdown.AddFailure);
+                _shutdown.ReleaseLinearRoot();
                 _shutdown.DisposeRoot();
                 _shutdown.MarkClosed();
                 throw;

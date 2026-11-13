@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
@@ -18,8 +18,8 @@ namespace LiteGame.Modules.Config
 
         public string Name => "Config";
 
-        /// <summary>依赖的模块（与 GameEntry 注册序一致；供 Host DAG 校验）。</summary>
-        public System.Collections.Generic.IReadOnlyList<string> DependsOn => new[] { "Content", "PlatformInfrastructure" };
+        /// <summary>依赖的模块（供 Host DAG 校验）。平台基础设施已迁入线性组合根（B1b），不再是段。</summary>
+        public System.Collections.Generic.IReadOnlyList<string> DependsOn => new[] { "Content" };
 
         public UniTask InitializeAsync(SegmentContext context, CancellationToken ct)
         {

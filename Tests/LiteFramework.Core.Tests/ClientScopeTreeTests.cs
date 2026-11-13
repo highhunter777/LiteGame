@@ -130,5 +130,26 @@ namespace LiteFramework.Tests
 
             Assert.Equal(0, scope.OwnedCount);                    // 泄漏断言：释放后登记数归零
         }
+
+        /// <summary>同一实例登记两次（多个类型键/多个消费者暴露同一对象）只释放一次——与
+        /// <c>ServiceContainer.Own</c> 的引用去重同口径；否则 <c>EventBus</c>（IEventBus + IMatchEventBus）
+        /// 这类多接口单实例会被双 Dispose。</summary>
+        [Fact]
+        public void 同实例重复登记_按引用去重_只释放一次()
+        {
+            var trace = new List<string>();
+            var scope = new ClientScope("dedupe");
+            var shared = new Tracked(trace, "shared");
+
+            var first = scope.Register(shared);
+            var second = scope.Register(shared);
+
+            Assert.Same(shared, first);
+            Assert.Same(shared, second);                          // 去重不换装：返回同一实例
+            Assert.Equal(1, scope.OwnedCount);
+
+            scope.Dispose();
+            Assert.Equal(new[] { "release:shared" }, trace.ToArray());
+        }
     }
 }

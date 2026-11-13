@@ -2,14 +2,13 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
+using LiteGame.App.Composition;
 using LiteGame.Modules.Battle;
-using LiteGame.Modules.Camera;
 using LiteGame.Modules.Composition;
 using LiteGame.Modules.Config;
 using LiteGame.Modules.Dev;
 using LiteGame.Modules.Input;
 using LiteGame.Modules.Map;
-using LiteGame.Modules.Settings;
 using LiteGame.Modules.UI;
 using UnityEngine;
 using LiteGame.Modules.Meta;
@@ -24,6 +23,7 @@ namespace LiteGame
         private ClientHost _host;
         private GameObject _hostObject;
         private AppComposition _appComposition;
+        private CompositionRoot _composition;
         private DeployBake _deployBake;
         private ServiceContainer _container;
         private StageMachine<ProcedureId, ProcedureArgs> _fsm;
@@ -37,6 +37,9 @@ namespace LiteGame
             // 组合根：适配器工厂 + 跨域装订（ComposeAfter）。
             _appComposition = new AppComposition();
             _deployBake = new DeployBake();               // 包内烙入（内容/联机两段共用同一实例，只读一次）
+            // 线性组合根（B1b）：从上往下读即启动顺序；未迁入的段仍走 AddSegment。
+            _composition = new CompositionRoot(_appComposition.CameraServiceFactory());
+            host.CompositionRoot(_composition);
             RegisterSegments(host);
             // 全部模块成功后、装配面密封前做跨域装订（桥/模态/身份/输入拦截/开发装饰/帧驱动序/密封）。
             host.ComposeRoot(_appComposition.ComposeAfter);
@@ -76,22 +79,16 @@ namespace LiteGame
         }
 
         /// <summary>
-        /// 模块装配序列（《客户端总设计》§6.1"按依赖顺序初始化，失败时只关闭已经成功初始化的模块"）。
+        /// 尚未迁入线性组合根的装配段（B1b 第 1~2 步：7 个叶子段已迁走，剩 10 段）。
+        /// 迁完一段就在此删一行——禁"两条路径并存"（<c>Log.Install</c>/<c>UIAnimationClock.Bind</c>/<c>SettingService.Load</c> 会跑两遍）。
         /// </summary>
         private void RegisterSegments(ClientHost host)
         {
-            host.AddSegment(new PlatformInfrastructureSegment())   // ① 本地持久化 + 日志（先于一切 IO）
-                .AddSegment(new CameraSegment(_appComposition.CameraServiceFactory()))    // ② 主相机 + 相机服务（薄段）
-                .AddSegment(new IdentitySegment())                 // ③ 身份上下文（Build/Schema 唯一构造点）
-                .AddSegment(new DevSessionSegment())               // ④ 开发会话端口（设备源构造即消费——必须早于 ⑭）
-                .AddSegment(new ContentSegment(_deployBake,        // ⑤ 内容/场景/缓存租约（配置/程序集字节通道来源）
+            host.AddSegment(new ContentSegment(_deployBake,        // ⑤ 内容/场景/缓存租约（配置/程序集字节通道来源）
                     _appComposition.ContentServiceFactory(),
                     _appComposition.SceneServiceFactory(),
                     _appComposition.ConfigHealthProbeFactory(),
                     _appComposition.CodeHealthProbeFactory()))
-                .AddSegment(new SettingsSegment())                 // ⑥ 玩家偏好 + 视角偏好单实例（先于 UI/音频）
-                .AddSegment(new EventsSegment())                   // ⑦ 事件总线（唯一产出方）
-                .AddSegment(new ClocksSegment())                   // ⑧ 双轨时钟（事件域已独立，时钟只负责时间）
                 .AddSegment(new TimelineSegment())               // ⑨ 世界时间轴（依赖 ⑧）
                 .AddSegment(new ConfigSegment(_appComposition.ConfigServiceFactory()))          // ⑪ 表投影数据源
                 .AddSegment(new MapSegment())                 // ⑫ 地图提供者（依赖 ⑪ 的表链）

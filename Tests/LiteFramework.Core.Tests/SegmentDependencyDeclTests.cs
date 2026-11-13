@@ -19,6 +19,26 @@ namespace LiteFramework.Core.Tests
             "ClientScope",
         };
 
+        /// <summary>由产品线性组合根（<c>App/Composition/CompositionRoot.cs</c>）提供的产物：
+        /// 这些单元已不再是装配段（B1b），消费它们的段不能也不需要声明段级依赖。
+        /// 与 <see cref="ExternalProducts"/> 的区别只是来源不同（框架 / 组合根），判定口径相同。</summary>
+        private static readonly HashSet<string> CompositionRootProducts = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "IFileStore",
+            "IJsonCodec",
+            "CommandBus",
+            "EventBus",
+            "IWorldClock",
+            "IUIClock",
+            "SettingService",
+            "GameSettings",
+            "LookPreferences",
+            "ILookPreferences",
+            "IdentityContext",
+            "ICameraService",
+            "IDevSession",
+        };
+
         /// <summary>已知欠账（"消费方 -> 产出方"）：每条对应一处 DependsOn 缺失，修复后必须删除本行。
         /// **当前为空集**——最后一笔（UI 段 ← Container）已随确认缝端口化解：
         /// UI 段产出 <see cref="LiteFramework.UI.ConfirmDialogRouter"/>（可后绑定的 <c>IConfirmDialog</c>），
@@ -98,9 +118,10 @@ namespace LiteFramework.Core.Tests
             // 反向：Require 到既无模块产出、也不在外部产物表的类型——依赖者无从声明，必须显式登记。
             foreach (var module in modules)
                 foreach (string required in module.Required)
-                    if (!producers.ContainsKey(required) && !ExternalProducts.Contains(required))
+                    if (!producers.ContainsKey(required) && !ExternalProducts.Contains(required)
+                        && !CompositionRootProducts.Contains(required))
                         offenders.Add(module.ClassName + " Require 了无产出方的产物：" + required
-                                      + "（若由框架装配面提供，请登记 ExternalProducts）");
+                                      + "（若由框架装配面/线性组合根提供，请登记 ExternalProducts/CompositionRootProducts）");
 
             Assert.True(offenders.Count == 0,
                 "模块产物/依赖面无法静态解析（新增登记形态请让本守卫可识别，或登记例外并说明）："

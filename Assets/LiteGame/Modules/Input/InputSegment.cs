@@ -20,9 +20,8 @@ namespace LiteGame.Modules.Input
 
         public string Name => "Input";
 
-        /// <summary>依赖的模块（与 GameEntry 注册序一致；供 Host DAG 校验）。</summary>
-        public System.Collections.Generic.IReadOnlyList<string> DependsOn =>
-            new[] { "DevSession" };
+        /// <summary>依赖的模块（供 Host DAG 校验）。开发会话已迁入线性组合根（B1b），不再是段。</summary>
+        public System.Collections.Generic.IReadOnlyList<string> DependsOn => System.Array.Empty<string>();
 
         public UniTask InitializeAsync(SegmentContext context, CancellationToken ct)
         {

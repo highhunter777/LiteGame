@@ -65,6 +65,7 @@ namespace LiteFramework
         }
 
         /// <summary>登记一个可释放资源（返回资源本身，便于链式使用）。
+        /// **按引用去重**：已登记过同一实例则跳过（同一对象经多个类型键/多个消费者暴露时只释放一次）。
         /// 已释放后登记：立即释放并抛 <see cref="ObjectDisposedException"/>（登记进已死作用域 = 生命周期错误，必须显性失败）。</summary>
         public T Register<T>(T disposable) where T : IDisposable
         {
@@ -76,6 +77,8 @@ namespace LiteFramework
                     disposable.Dispose();
                     throw new ObjectDisposedException(nameof(ClientScope), $"作用域 {Name} 已释放——登记进已死作用域的资源被就地释放");
                 }
+                for (int i = 0; i < _owned.Count; i++)
+                    if (ReferenceEquals(_owned[i], disposable)) return disposable;   // 同引用：只登记一次
                 _owned.Add(disposable);
             }
             return disposable;

@@ -13,7 +13,7 @@ namespace LiteFramework.Core.Tests
     {
         private static readonly HashSet<string> Allowed = new HashSet<string>(StringComparer.Ordinal)
         {
-            "Assets/LiteGame/Modules/Composition/Segments/Session/IdentitySegment.cs",
+            "Assets/LiteGame/App/Composition/CompositionRoot.cs",
             "Assets/LiteGame/Modules/Battle/Shared/GameplayMatchIdentity.cs",
             "Assets/LiteGame/Modules/Config/Table/TableLayout.cs",
         };

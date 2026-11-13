@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -33,11 +33,10 @@ namespace LiteGame
 
         public string Name => "Procedure";
 
-        /// <summary>依赖的模块（与 GameEntry 注册序一致；供 Host DAG 校验）。</summary>
+        /// <summary>依赖的模块（供 Host DAG 校验）。平台基础设施/相机/开发会话/事件已迁入线性组合根（B1b），不再是段。</summary>
         public IReadOnlyList<string> DependsOn => new[]
         {
-            "PlatformInfrastructure", "Camera", "DevSession", "Content", "Events",
-            "Config", "Map", "UI", "Input", "Meta", "Battle", "Session",
+            "Content", "Config", "Map", "UI", "Input", "Meta", "Battle", "Session",
         };
 
         public UniTask InitializeAsync(SegmentContext context, CancellationToken ct)
