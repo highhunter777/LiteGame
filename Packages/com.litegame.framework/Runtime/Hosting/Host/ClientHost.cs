@@ -10,13 +10,12 @@ namespace LiteFramework
     public sealed class ClientHost
     {
         private readonly object _gate = new object();
-        private readonly SegmentRuntime _segments = new SegmentRuntime();
         private readonly PlatformEventHub _platform = new PlatformEventHub();
         private readonly List<(string name, Func<CancellationToken, UniTask> flush)> _flushHooks = new List<(string, Func<CancellationToken, UniTask>)>();
         private ClientScope _rootScope;
         private ClientContext _context;
-        private ComposeRootRunner _composeRoot;              // 组合根执行器（全部模块成功后、密封前一次）
-        private IClientCompositionRoot _linearRoot;          // 线性组合根（模块全部之前构造、全部之后关闭）
+        private ComposeRootRunner _composeRoot;              // 组合根执行器（装配末段、密封前一次）
+        private IClientCompositionRoot _linearRoot;          // 线性组合根（主链构造、关闭链末尾释放）
         private HostState _state;                            // Created/Initializing/Running/ShuttingDown/Closed
         private readonly ShutdownCoordinator _shutdown;
 
@@ -24,32 +23,17 @@ namespace LiteFramework
         {
             _shutdown = new ShutdownCoordinator(
                 () => _rootScope,
-                _segments.SnapshotHandles,
                 SnapshotFlushHooks,
                 () => _composeRoot,
                 () => _context,
-                () => _segmentTrace,
                 SetState,
                 () => _linearRoot);
         }
 
-        /// <summary>模块初始化/关闭事件（诊断：模块名 + 阶段）。经 <see cref="SetSegmentTrace"/> 整钩设置， 订阅语义由使用方自理。</summary>
-        public Action<string, string> SegmentTrace => _segmentTrace;
-
-        private Action<string, string> _segmentTrace;
-
-        /// <summary>整钩替换诊断回调（引导适配器装配期设置）。</summary>
-        public ClientHost SetSegmentTrace(Action<string, string> trace)
-        {
-            _segmentTrace = trace;
-            return this;
-        }
-
-        public HostState State => _state;
-        public int SegmentCount => _segments.Count;
-
         /// <summary>装配报告（初始化成功后有值；失败/取消路径为 null）。</summary>
         public AssemblyReport AssemblyReport { get; private set; }
+
+        public HostState State => _state;
 
         /// <summary>运行期根作用域（初始化成功后可用；未初始化时为 null）。</summary>
         public ClientScope RootScope => _rootScope;
@@ -63,19 +47,9 @@ namespace LiteFramework
             return _context?.Get<T>();
         }
 
-        /// <summary>注册模块（必须在 InitializeAsync 之前；启动后拒绝——运行期动态增删模块是生命周期错误）。 **依赖由 <see cref="IClientSegmentGraph.DependsOn"/> 声明决定，注册序只作同层稳定序**。</summary>
-        public ClientHost AddSegment(IClientSegment module)
-        {
-            if (module == null) throw new ArgumentNullException(nameof(module));
-            lock (_gate)
-            {
-                if (_state != HostState.Created) throw new InvalidOperationException($"模块 {module.Name} 注册过晚：Host 已进入阶段 {_state}（模块集在启动后必须封闭）");
-                _segments.Add(module);
-            }
-            return this;
-        }
-
-        /// <summary>注册组合根回调（<c>AppComposition.ComposeAfter</c>）：**全部模块初始化成功后、装配面密封前** 调用一次。回调拿到**打开的装配窗口**（<c>Put</c> 合法；返回/抛出/取消后立即关闭）与自己的资源作用域 （关闭时先于模块释放；失败与模块失败同路径回滚）。跨域装订只能落这里——段内不许跨域连线。 **必须早于启动登记**（与 <see cref="AddSegment"/> 同口径）。</summary>
+        /// <summary>注册组合根回调（<c>AppComposition.ComposeAfter</c>）：装配末段、装配面密封前调用一次。
+        /// 回调拿到打开的装配窗口（<c>Put</c> 合法；返回/抛出/取消后立即关闭）与自己的资源作用域。
+        /// 必须早于启动登记。</summary>
         public ClientHost ComposeRoot(Func<SegmentContext, UniTask> compose)
         {
             if (compose == null) throw new ArgumentNullException(nameof(compose));
@@ -109,9 +83,9 @@ namespace LiteFramework
         public ClientHost SubscribeLowMemory(Action handler) { _platform.SubscribeLowMemory(handler); return this; }
 
         /// <summary>登记线性组合根（《客户端目标架构总设计》§2）：<see cref="IClientCompositionRoot.BuildAsync"/>
-        /// 在全部装配段初始化**之前**跑，<see cref="IClientCompositionRoot.WireAsync"/> 在跨域装订**之后**、
-        /// 密封**之前**跑，<see cref="IClientCompositionRoot.DisposeAsync"/> 在全部装配段关闭**之后**跑。
-        /// 必须早于启动登记（与 <see cref="AddSegment"/> 同口径）。</summary>
+        /// 在主链构造阶段最先跑，<see cref="IClientCompositionRoot.WireAsync"/> 在跨域装订**之前**、
+        /// 密封**之前**跑，<see cref="IClientCompositionRoot.DisposeAsync"/> 在组合根作用域释放**之后**跑。
+        /// 必须早于启动登记。</summary>
         public ClientHost CompositionRoot(IClientCompositionRoot root)
         {
             if (root == null) throw new ArgumentNullException(nameof(root));
@@ -127,7 +101,7 @@ namespace LiteFramework
         /// <summary>已登记的线性组合根（未登记 = null；引导适配器/诊断读口）。</summary>
         public IClientCompositionRoot LinearCompositionRoot => _linearRoot;
 
-        /// <summary>按 DependsOn 拓扑序初始化全部模块（同层按注册序稳定）。</summary>
+        /// <summary>线性主链：BuildAsync → WireAsync → ComposeRoot → 装配/容器密封 → 报告 → Running。</summary>
         public async UniTask InitializeAsync(CancellationToken ct = default)
         {
             lock (_gate)
@@ -136,52 +110,39 @@ namespace LiteFramework
                 _state = HostState.Initializing;
             }
 
-            try
-            {
-                _segments.Prepare();                            // 图校验早于任何副作用
-            }
-            catch
-            {
-                _shutdown.MarkClosed();
-                throw;
-            }
-
             _rootScope = new ClientScope("Root");
             _context = new ClientContext(_rootScope);
 
             try
             {
-                if (_linearRoot != null)                        // 线性组合根：构造早于全部装配段
+                if (_linearRoot != null)
                     await _linearRoot.BuildAsync(_context, ct);
-
-                await _segments.InitializeAsync(_context, _rootScope, SegmentTrace, ct,
-                    () => _shutdown.IsShutdownRequested);
-                if (_linearRoot != null)                        // 后绑定：构造环在此一次性接上（密封前）
+                if (_linearRoot != null)
                     await _linearRoot.WireAsync(_context, ct);
-                if (_composeRoot != null)                       // 组合根：全部模块成功后、密封前的跨域装订
-                    await _composeRoot.RunAsync(_context, _rootScope, SegmentTrace, ct);
+                if (_composeRoot != null)
+                    await _composeRoot.RunAsync(_context, _rootScope, ct);
 
                 _context.SealAssembly();                        // 装配完成：运行期不再新增注册
                 if (!_context.Services.IsSealed) _context.Services.Seal();
-                AssemblyReport = _context.BuildReport(_segments.OrderedNames);
+                AssemblyReport = _context.BuildReport(Array.Empty<string>());   // 段已归零：段序为空，产物/消费边仍记账
                 SetState(HostState.Running);
             }
             catch (Exception)
             {
                 _context?.SealAssembly();                       // 失败/取消后同样是"装配已结束"
                 _shutdown.ReleaseComposeScope();
-                await _segments.RollbackAsync(SegmentTrace, _shutdown.AddFailure);
-                _shutdown.ReleaseLinearRoot();
+                _shutdown.ReleaseLinearRootForce();              // 跳过异步关闭，只放同步资源
                 _shutdown.DisposeRoot();
                 _shutdown.MarkClosed();
                 throw;
             }
         }
 
-        /// <summary>优雅关闭：**先行取消根令牌**（统一取消链——级联流程/任务在途异步）→ 按登记顺序执行刷新钩子 （设置/存档/遥测/最后日志）→ **逆序**关闭全部已初始化模块，最后释放根 Scope。</summary>
+        /// <summary>优雅关闭：**先行取消根令牌**（统一取消链——级联流程/任务在途异步）→ 按登记顺序执行刷新钩子
+        /// → 释放组合根作用域 → 线性组合根异步关闭 → 根 Scope。</summary>
         public UniTask ShutdownAsync(CancellationToken ct = default) => _shutdown.ShutdownAsync(ct);
 
-        /// <summary>关闭路径聚合的异常（刷新钩子 + 模块关闭；诊断上报用，Host 不抛）。</summary>
+        /// <summary>关闭路径聚合的异常（刷新钩子 + 组合根释放；诊断上报用，Host 不抛）。</summary>
         public IReadOnlyList<Exception> ShutdownFailures => _shutdown.Failures;
 
         /// <summary>平台事件订阅者异常（与关闭失败分离；诊断用）。</summary>
@@ -196,7 +157,7 @@ namespace LiteFramework
         /// <summary>平台桥入口：低内存。</summary>
         public void RaiseLowMemory() => _platform.RaiseLowMemory();
 
-        /// <summary>强制同步释放（退出/销毁路径的确定性兜底）：释放组合根、模块与根 Scope；不调用模块 Shutdown。</summary>
+        /// <summary>强制同步释放（退出/销毁路径的确定性兜底）：释放组合根/线性组合根/根 Scope；不调用异步关闭。</summary>
         public void ForceReleaseRoot() => _shutdown.ForceRelease();
 
         private void SetState(HostState state)

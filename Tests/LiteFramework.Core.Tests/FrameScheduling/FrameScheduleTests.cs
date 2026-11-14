@@ -188,25 +188,18 @@ namespace LiteFramework.Tests
         [Fact]
         public void 启动失败回滚_帧调度器也释放()
         {
-            var segment = new FailingSegment();
-            var host = new ClientHost().AddSegment(segment);
-            Assert.Throws<InvalidOperationException>(() => host.InitializeAsync().GetAwaiter().GetResult());
-            Assert.NotNull(segment.Frames);
-            Assert.True(segment.Frames.IsDisposed);
-            Assert.Empty(segment.Frames.Tickables);
-        }
-
-        private sealed class FailingSegment : IClientSegment
-        {
-            public string Name => "Failing";
-            public FrameSchedule Frames { get; private set; }
-            public Cysharp.Threading.Tasks.UniTask InitializeAsync(SegmentContext context, System.Threading.CancellationToken ct)
+            FrameSchedule frames = null;
+            var host = new ClientHost();
+            host.ComposeRoot(context =>
             {
-                Frames = context.Require<FrameSchedule>();
-                throw new InvalidOperationException("init failed");
-            }
-            public Cysharp.Threading.Tasks.UniTask ShutdownAsync(System.Threading.CancellationToken ct)
-                => Cysharp.Threading.Tasks.UniTask.CompletedTask;
+                frames = context.Require<FrameSchedule>();
+                throw new InvalidOperationException("compose failed");
+            });
+
+            Assert.Throws<InvalidOperationException>(() => host.InitializeAsync().GetAwaiter().GetResult());
+            Assert.NotNull(frames);
+            Assert.True(frames.IsDisposed);
+            Assert.Empty(frames.Tickables);
         }
 
         [Fact]

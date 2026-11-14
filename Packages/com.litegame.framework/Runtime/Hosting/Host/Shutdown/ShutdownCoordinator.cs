@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -6,40 +6,35 @@ using LiteFramework.Hosting.Abstractions;
 
 namespace LiteFramework
 {
-    /// <summary>关闭协调器：刷新钩子 → 组合根 → **逆序模块** → 线性组合根 → 根释放；并持有并发关闭信号/失败聚合。</summary>
+    /// <summary>关闭协调器：根取消 → 刷新钩子 → 组合根作用域 → 线性组合根 → 根释放；并持有并发关闭信号/失败聚合。</summary>
     internal sealed class ShutdownCoordinator
     {
         private readonly object _gate = new object();
         private readonly Func<ClientScope> _rootScope;
-        private readonly Func<IReadOnlyList<(IClientSegmentHandle handle, SegmentScope scope)>> _handles;
         private readonly Func<IReadOnlyList<(string name, Func<CancellationToken, UniTask> flush)>> _flushHooks;
         private readonly Func<ComposeRootRunner> _composeRoot;
         private readonly Func<ClientContext> _context;
-        private readonly Func<Action<string, string>> _trace;
         private readonly Action<HostState> _setState;
         private readonly Func<IClientCompositionRoot> _linearRoot;
         private readonly List<Exception> _failures = new List<Exception>();
         private bool _requested;
         private bool _rootFailuresReported;
-        private bool _linearRootReleased;
+        private bool _linearRootAsyncReleased;
+        private bool _linearRootForceReleased;
         private UniTaskCompletionSource _signal;
 
         internal ShutdownCoordinator(
             Func<ClientScope> rootScope,
-            Func<IReadOnlyList<(IClientSegmentHandle handle, SegmentScope scope)>> handles,
             Func<IReadOnlyList<(string name, Func<CancellationToken, UniTask> flush)>> flushHooks,
             Func<ComposeRootRunner> composeRoot,
             Func<ClientContext> context,
-            Func<Action<string, string>> trace,
             Action<HostState> setState,
             Func<IClientCompositionRoot> linearRoot = null)
         {
             _rootScope = rootScope ?? throw new ArgumentNullException(nameof(rootScope));
-            _handles = handles ?? throw new ArgumentNullException(nameof(handles));
             _flushHooks = flushHooks ?? throw new ArgumentNullException(nameof(flushHooks));
             _composeRoot = composeRoot ?? throw new ArgumentNullException(nameof(composeRoot));
             _context = context ?? throw new ArgumentNullException(nameof(context));
-            _trace = trace ?? throw new ArgumentNullException(nameof(trace));
             _setState = setState ?? throw new ArgumentNullException(nameof(setState));
             _linearRoot = linearRoot;
         }
@@ -75,42 +70,19 @@ namespace LiteFramework
                 return;
             }
 
+            bool linearRootAsyncCompleted = false;
             try
             {
                 _rootScope()?.Cancel();
                 await RunFlushHooksAsync(flushes, ct);
                 ReleaseComposeScope();
-
-                IReadOnlyList<(IClientSegmentHandle handle, SegmentScope scope)> handles = _handles();
-                for (int i = handles.Count - 1; i >= 0; i--)
-                {
-                    try
-                    {
-                        ct.ThrowIfCancellationRequested();
-                        await handles[i].handle.ShutdownAsync(ct);
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        throw;
-                    }
-                    catch (Exception ex)
-                    {
-                        AddFailure(ex);
-                    }
-                    finally
-                    {
-                        ReleaseModuleScope(handles[i]);
-                    }
-                }
-
-                // 线性组合根最后拆：它的产物是全部装配段的依赖（构造最早、关闭最晚）。
                 await ReleaseLinearRootAsync(ct);
+                linearRootAsyncCompleted = true;
             }
             finally
             {
-                IReadOnlyList<(IClientSegmentHandle handle, SegmentScope scope)> remaining = _handles();
-                for (int i = remaining.Count - 1; i >= 0; i--) ReleaseModuleScope(remaining[i]);
-                ReleaseLinearRootForce();                       // 取消/异常路径：跳过异步关闭，只放同步资源
+                if (!linearRootAsyncCompleted)
+                    ReleaseLinearRootForce();                   // 取消/异常路径：跳过异步关闭，只放同步资源
                 DisposeRoot();
 
                 UniTaskCompletionSource signal;
@@ -123,19 +95,13 @@ namespace LiteFramework
             }
         }
 
-        /// <summary>强制同步释放：只 Dispose Scope（组合根/模块/根）与线性组合根的同步资源；不调用模块 Shutdown；幂等。</summary>
+        /// <summary>强制同步释放：组合根/线性组合根/根 Scope；不调用异步关闭；幂等。</summary>
         internal void ForceRelease()
         {
             lock (_gate) _requested = true;
 
             ReleaseComposeScope();
-            IReadOnlyList<(IClientSegmentHandle handle, SegmentScope scope)> handles = _handles();
-            for (int i = handles.Count - 1; i >= 0; i--)
-            {
-                Log.Warning($"ForceRelease 跳过模块优雅关闭：{handles[i].scope.Name}", LogTag.Bootstrap);
-                ReleaseModuleScope(handles[i]);
-            }
-            ReleaseLinearRootForce();                           // 跳过异步关闭，只逆序放同步资源
+            ReleaseLinearRootForce();
             DisposeRoot();
 
             lock (_gate)
@@ -161,15 +127,15 @@ namespace LiteFramework
             lock (_gate) _failures.AddRange(failures);
         }
 
-        /// <summary>线性组合根两阶段关闭（逆序 await 异步关闭 → 逆序 Dispose 同步资源）；只执行一次。</summary>
+        /// <summary>线性组合根异步关闭（逆序 await 由根自身负责）；只执行一次。</summary>
         internal async UniTask ReleaseLinearRootAsync(CancellationToken ct)
         {
             IClientCompositionRoot root = _linearRoot?.Invoke();
             if (root == null) return;
             lock (_gate)
             {
-                if (_linearRootReleased) return;
-                _linearRootReleased = true;
+                if (_linearRootAsyncReleased) return;
+                _linearRootAsyncReleased = true;
             }
             await root.DisposeAsync(ct);
         }
@@ -181,8 +147,8 @@ namespace LiteFramework
             if (root == null) return;
             lock (_gate)
             {
-                if (_linearRootReleased) return;
-                _linearRootReleased = true;
+                if (_linearRootForceReleased) return;
+                _linearRootForceReleased = true;
             }
             try
             {
@@ -192,16 +158,6 @@ namespace LiteFramework
             {
                 AddFailure(ex);                             // 强制路径不抛：聚合上报
             }
-        }
-
-        /// <summary>启动失败回滚：模块已回滚后放线性组合根（同步资源，跳过异步关闭）。</summary>
-        internal void ReleaseLinearRoot() => ReleaseLinearRootForce();
-
-        internal void ReleaseModuleScope((IClientSegmentHandle handle, SegmentScope scope) entry)
-        {
-            if (entry.scope.IsDisposed) return;
-            entry.scope.Dispose();
-            lock (_gate) _failures.AddRange(entry.scope.DisposeFailures);
         }
 
         internal void DisposeRoot()
@@ -225,9 +181,7 @@ namespace LiteFramework
             {
                 try
                 {
-                    _trace()?.Invoke(flushes[i].name, "flush:start");
                     await flushes[i].flush(ct);
-                    _trace()?.Invoke(flushes[i].name, "flush:done");
                 }
                 catch (Exception ex)
                 {

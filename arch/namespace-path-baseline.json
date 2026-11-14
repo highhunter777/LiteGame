@@ -3,9 +3,9 @@
  "guard": "python scripts/gate/namespace-path.py",
  "generator": "python scripts/gate/namespace-path.py --update-baseline",
  "version": 1,
- "generatedAt": "2026-11-13T23:06:24+08:00",
- "gitHead": "37eab55c831638379f844e7bbfd5527cecee0c2b",
- "dirty": false,
+ "generatedAt": "2026-11-14T13:47:35+08:00",
+ "gitHead": "56a990c6ad5f46fd974b1370f61c23562f2d0ea6",
+ "dirty": true,
  "scope": [
   "Assets/LiteGame",
   "Assets/LiteCodeGen",
@@ -24,9 +24,9 @@
   "Services": 220
  },
  "counts": {
-  "filesScanned": 1122,
-  "total": 865,
-  "namespace": 814,
+  "filesScanned": 1111,
+  "total": 857,
+  "namespace": 806,
   "no-namespace": 15,
   "dir-name": 36,
   "path-segment": 0
@@ -1270,12 +1270,6 @@
   },
   {
    "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Procedure/ProcedureSegment.cs",
-   "expected": "LiteGame.Modules.Procedure",
-   "actual": "LiteGame"
-  },
-  {
-   "kind": "namespace",
    "file": "Assets/LiteGame/Modules/Procedure/Shared/ProcedureArgs.cs",
    "expected": "LiteGame.Modules.Procedure.Shared",
    "actual": "LiteGame"
@@ -1398,12 +1392,6 @@
    "kind": "namespace",
    "file": "Assets/LiteGame/Modules/Session/Room/RoomBridge.cs",
    "expected": "LiteGame.Modules.Session.Room",
-   "actual": "LiteGame"
-  },
-  {
-   "kind": "namespace",
-   "file": "Assets/LiteGame/Modules/Session/SessionSegment.cs",
-   "expected": "LiteGame.Modules.Session",
    "actual": "LiteGame"
   },
   {
@@ -3088,24 +3076,6 @@
   },
   {
    "kind": "namespace",
-   "file": "Packages/com.litegame.framework/Runtime/Hosting/Abstractions/IClientSegment.cs",
-   "expected": "LiteFramework.Hosting.Abstractions",
-   "actual": "LiteFramework"
-  },
-  {
-   "kind": "namespace",
-   "file": "Packages/com.litegame.framework/Runtime/Hosting/Abstractions/IClientSegmentGraph.cs",
-   "expected": "LiteFramework.Hosting.Abstractions",
-   "actual": "LiteFramework"
-  },
-  {
-   "kind": "namespace",
-   "file": "Packages/com.litegame.framework/Runtime/Hosting/Abstractions/IClientSegmentHandle.cs",
-   "expected": "LiteFramework.Hosting.Abstractions",
-   "actual": "LiteFramework"
-  },
-  {
-   "kind": "namespace",
    "file": "Packages/com.litegame.framework/Runtime/Hosting/Abstractions/IRecoveryActions.cs",
    "expected": "LiteFramework.Hosting.Abstractions",
    "actual": "LiteFramework"
@@ -3244,25 +3214,7 @@
   },
   {
    "kind": "namespace",
-   "file": "Packages/com.litegame.framework/Runtime/Hosting/Segment/Runtime/SegmentHandle.cs",
-   "expected": "LiteFramework.Hosting.Segment.Runtime",
-   "actual": "LiteFramework"
-  },
-  {
-   "kind": "namespace",
-   "file": "Packages/com.litegame.framework/Runtime/Hosting/Segment/Runtime/SegmentRuntime.cs",
-   "expected": "LiteFramework.Hosting.Segment.Runtime",
-   "actual": "LiteFramework"
-  },
-  {
-   "kind": "namespace",
    "file": "Packages/com.litegame.framework/Runtime/Hosting/Segment/SegmentContext.cs",
-   "expected": "LiteFramework.Hosting.Segment",
-   "actual": "LiteFramework"
-  },
-  {
-   "kind": "namespace",
-   "file": "Packages/com.litegame.framework/Runtime/Hosting/Segment/SegmentGraphValidator.cs",
    "expected": "LiteFramework.Hosting.Segment",
    "actual": "LiteFramework"
   },

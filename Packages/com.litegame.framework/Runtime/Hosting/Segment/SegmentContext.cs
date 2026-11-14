@@ -30,7 +30,7 @@ namespace LiteFramework
     }
 
     /// <summary>
-    /// 模块装配窗口（路线图 §4.3）：<see cref="IClientSegment.InitializeAsync"/> 唯一的登记面。
+    /// 装配窗口（ComposeRootRunner 驱动）：装配期内登记产物/取产物的唯一窗口，返回后立即关闭。
     /// </summary>
     public sealed class SegmentContext
     {

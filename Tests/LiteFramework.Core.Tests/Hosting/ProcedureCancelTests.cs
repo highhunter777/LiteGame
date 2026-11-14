@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
+using LiteFramework.Hosting.Abstractions;
 using Xunit;
 
 namespace LiteFramework.Tests
@@ -133,109 +134,87 @@ namespace LiteFramework.Tests
 
         // ---- ClientHost 关闭序列 ----
 
-        private sealed class TracerModule : IClientSegment
+        /// <summary>关闭期探针：在 DisposeAsync 内回读根令牌状态，验证「根取消先于异步关闭」。</summary>
+        private sealed class RootCancelProbe : IClientCompositionRoot
         {
-            private readonly List<string> _trace;
-            public string Name { get; }
-            public TracerModule(string name, List<string> trace) { Name = name; _trace = trace; }
-            public UniTask InitializeAsync(SegmentContext context, CancellationToken ct)
+            public bool RootCancelledBeforeDispose;
+            public ClientScope CapturedRoot;
+            public IReadOnlyList<string> Steps => Array.Empty<string>();
+
+            public UniTask BuildAsync(ClientContext context, CancellationToken ct)
             {
-                _trace.Add("init:" + Name);
+                CapturedRoot = context.RootScope;
                 return UniTask.CompletedTask;
             }
-            public UniTask ShutdownAsync(CancellationToken ct)
+            public UniTask WireAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask DisposeAsync(CancellationToken ct)
             {
-                _trace.Add("shutdown:" + Name);
+                RootCancelledBeforeDispose = CapturedRoot.Token.IsCancellationRequested;
                 return UniTask.CompletedTask;
             }
+            public void ForceDispose() { }
         }
 
         [Fact]
-        public void 宿主关闭_根令牌先于模块关闭被取消()
+        public void 宿主关闭_根令牌先于线性组合根关闭被取消()
         {
-            var trace = new List<string>();
-            ClientHost host = null;
-            var probe = new ProbeModule("A", trace, () =>
-                trace.Add("rootCancelled:" + host.RootScope.Token.IsCancellationRequested));
-            host = new ClientHost();
-            host.AddSegment(probe);
+            var probe = new RootCancelProbe();
+            var host = new ClientHost();
+            host.CompositionRoot(probe);
 
             Pump(host.InitializeAsync());
             Assert.False(host.RootScope.Token.IsCancellationRequested);   // 运行期根令牌健康
 
             Pump(host.ShutdownAsync());
 
-            // 探针在自身 ShutdownAsync 内回读根状态：True = 根取消先于首个模块关闭执行（关闭序列验证）
-            Assert.Contains("rootCancelled:True", trace);
+            Assert.True(probe.RootCancelledBeforeDispose);                 // 取消先于异步关闭执行
             Assert.True(host.RootScope.IsDisposed);
         }
 
-        /// <summary>关闭期探针模块：ShutdownAsync 时回读根令牌状态（验证关闭序列的取消先于模块关闭）。</summary>
-        private sealed class ProbeModule : IClientSegment
+        /// <summary>WireAsync 挂起在 gate 上，续延后若根已取消即抛 OCE（守关闭竞态中止装配）。</summary>
+        private sealed class PendingWireRoot : IClientCompositionRoot
         {
-            private readonly List<string> _trace;
-            private readonly Action _probe;
-            public string Name { get; }
-            public ProbeModule(string name, List<string> trace, Action probe)
+            private readonly UniTaskCompletionSource _gate;
+            public bool WireStarted;
+            public bool WireCompleted;
+            public PendingWireRoot(UniTaskCompletionSource gate) => _gate = gate;
+            public IReadOnlyList<string> Steps => Array.Empty<string>();
+            public UniTask BuildAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
+
+            public async UniTask WireAsync(ClientContext context, CancellationToken ct)
             {
-                Name = name; _trace = trace; _probe = probe;
+                WireStarted = true;
+                await _gate.Task;
+                if (context.RootScope.Token.IsCancellationRequested)
+                    throw new OperationCanceledException("装配被宿主关闭打断");
+                WireCompleted = true;
             }
-            public UniTask InitializeAsync(SegmentContext context, CancellationToken ct)
-            {
-                _trace.Add("init:" + Name);
-                return UniTask.CompletedTask;
-            }
-            public UniTask ShutdownAsync(CancellationToken ct)
-            {
-                _probe();
-                _trace.Add("shutdown:" + Name);
-                return UniTask.CompletedTask;
-            }
+
+            public UniTask DisposeAsync(CancellationToken ct) => UniTask.CompletedTask;
+            public void ForceDispose() { }
         }
 
         [Fact]
-        public void 关闭竞态_初始化在途时宿主关闭_装配中止并回滚_未初始化模块不再触碰()
+        public void 关闭竞态_初始化在途时宿主关闭_装配中止且回调不再继续()
         {
-            var trace = new List<string>();
-            var pending = new UniTaskCompletionSource();          // B 的初始化由测试定向续延
+            var gate = new UniTaskCompletionSource();
+            var root = new PendingWireRoot(gate);
             var host = new ClientHost();
-            host.AddSegment(new TracerModule("A", trace));
-            host.AddSegment(new PendingModule("B", trace, pending));
-            host.AddSegment(new TracerModule("C", trace));         // 竞态守卫的目标：C 必须不再初始化
+            host.ComposeRoot(context => UniTask.CompletedTask);
+            host.CompositionRoot(root);
 
-            var initTask = host.InitializeAsync();                // A 完成、B 挂起
-            Assert.Equal(new[] { "init:A", "init:B" }, trace.ToArray());
+            var initTask = host.InitializeAsync();                // Build 完成、Wire 挂起
+            Assert.True(root.WireStarted);
+            Assert.False(root.WireCompleted);
 
-            Pump(host.ShutdownAsync());                           // 退出打断引导：根取消 → 已成功者(A)关闭 → 根释放
+            Pump(host.ShutdownAsync());                           // 退出打断引导：根取消 → 组合根释放 → 根释放
 
-            pending.TrySetResult();                                // B 的初始化此刻完成 → 守卫触发 OCE → 回滚
+            gate.TrySetResult();                                   // Wire 此刻续延 → 守卫触发 OCE → 回滚
             Assert.ThrowsAny<OperationCanceledException>(() => Pump(initTask));
 
-            Assert.DoesNotContain("init:C", trace);                // 竞态守卫：装配中止，C 未被初始化
-            Assert.Contains("shutdown:B", trace);                 // B 已完成初始化 → 回滚路径关闭它
-            Assert.Equal(HostState.Closed, host.State);                          // 确定关闭终态
-        }
-
-        /// <summary>初始化挂起在 UniTaskCompletionSource 上的模块（定向续延——不依赖真实时钟/线程调度）。</summary>
-        private sealed class PendingModule : IClientSegment
-        {
-            private readonly List<string> _trace;
-            private readonly UniTaskCompletionSource _pending;
-            public string Name { get; }
-            public PendingModule(string name, List<string> trace, UniTaskCompletionSource pending)
-            {
-                Name = name; _trace = trace; _pending = pending;
-            }
-            public UniTask InitializeAsync(SegmentContext context, CancellationToken ct)
-            {
-                _trace.Add("init:" + Name);
-                return _pending.Task;
-            }
-            public UniTask ShutdownAsync(CancellationToken ct)
-            {
-                _trace.Add("shutdown:" + Name);
-                return UniTask.CompletedTask;
-            }
+            Assert.False(root.WireCompleted, "装配中止：Wire 之后的装配步骤不得再执行");
+            Assert.NotEqual(HostState.Running, host.State);
+            Assert.Equal(HostState.Closed, host.State);
         }
     }
 }

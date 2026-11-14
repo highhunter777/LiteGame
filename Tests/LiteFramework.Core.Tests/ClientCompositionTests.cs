@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
+using LiteFramework.Hosting.Abstractions;
 using Xunit;
 
 namespace LiteFramework.Tests
@@ -19,30 +20,6 @@ namespace LiteFramework.Tests
         private sealed class ThrowingDisposer : IDisposable
         {
             public void Dispose() => throw new InvalidOperationException("service dispose failed");
-        }
-
-        private sealed class Module : IClientSegment
-        {
-            private static int s_sequence;
-            private readonly Action<SegmentContext> _initialize;
-            private readonly Action _shutdown;
-            public string Name { get; }
-            public Module(Action<SegmentContext> initialize, Action shutdown = null)
-            {
-                Name = "Composition#" + (++s_sequence);   // 模块名必须唯一（M1 图校验）
-                _initialize = initialize;
-                _shutdown = shutdown;
-            }
-            public UniTask InitializeAsync(SegmentContext context, CancellationToken ct)
-            {
-                _initialize(context);
-                return UniTask.CompletedTask;
-            }
-            public UniTask ShutdownAsync(CancellationToken ct)
-            {
-                _shutdown?.Invoke();
-                return UniTask.CompletedTask;
-            }
         }
 
         [Fact]
@@ -97,51 +74,43 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public async Task HostSealsSingleSourceAndPreservesModuleOwnership()
+        public async Task HostSealsSingleSourceAndReleasesOwnedProductsOnShutdown()
         {
             var product = new Product();
             var host = new ClientHost();
-            SegmentContext assembly = null;
-            host.AddSegment(new Module(context => { assembly = context; context.Put(product); }, product.Dispose));
-            host.AddSegment(new Module(context => context.Put<IProduct>(context.Require<Product>())));
+            SegmentContext composeWindow = null;
+            host.ComposeRoot(context =>
+            {
+                composeWindow = context;
+                context.Put(product);
+                context.Put<IProduct>(product);
+                return UniTask.CompletedTask;
+            });
+
             await host.InitializeAsync();
+
             Assert.Same(product, host.Product<IProduct>());
-            Assert.Same(assembly.Services, host.Product<ServiceContainer>());
-            Assert.True(assembly.Services.IsSealed);
+            Assert.Same(composeWindow.Services, host.Product<ServiceContainer>());
+            Assert.True(composeWindow.Services.IsSealed);
+
             await host.ShutdownAsync();
-            Assert.Equal(1, product.DisposeCount);
-            Assert.True(assembly.Services.IsDisposed);
+            Assert.Equal(0, product.DisposeCount);                   // Borrowed：容器不拥有
+            Assert.True(composeWindow.Services.IsDisposed);
         }
 
         [Fact]
-        public async Task ModuleFailureRollsBackCompletedModulesAndOwnedServices()
+        public async Task BuildFailureRollsBackRootAndOwnedServices()
         {
-            var trace = new List<string>();
             var product = new Product();
             var host = new ClientHost();
-            host.AddSegment(new Module(context =>
-                context.Services.RegisterInstance(product, ServiceOwnership.ContainerOwned),
-                () => trace.Add("module shutdown")));
-            host.AddSegment(new Module(_ => throw new InvalidOperationException("init failed")));
+            host.CompositionRoot(new FailingBuildRoot(ctx =>
+                ctx.Services.RegisterInstance(product, ServiceOwnership.ContainerOwned)));
+
             await Assert.ThrowsAsync<InvalidOperationException>(async () => await host.InitializeAsync());
-            Assert.Equal(new[] { "module shutdown" }, trace);
+
             Assert.Equal(1, product.DisposeCount);
             Assert.True(host.RootScope.IsDisposed);
             Assert.Equal(HostState.Closed, host.State);
-        }
-
-        [Fact]
-        public async Task ProductsCreatedByFailingModuleStillHaveOwnedCleanup()
-        {
-            var product = new Product();
-            var host = new ClientHost();
-            host.AddSegment(new Module(context =>
-            {
-                context.Services.RegisterInstance(product, ServiceOwnership.ContainerOwned);
-                throw new InvalidOperationException("init failed");
-            }));
-            await Assert.ThrowsAsync<InvalidOperationException>(async () => await host.InitializeAsync());
-            Assert.Equal(1, product.DisposeCount);
         }
 
         [Fact]
@@ -149,37 +118,38 @@ namespace LiteFramework.Tests
         {
             var product = new Product();
             var host = new ClientHost();
-            host.AddSegment(new Module(context =>
+            host.CompositionRoot(new FailingBuildRoot(ctx =>
             {
-                context.Services.RegisterInstance(product, ServiceOwnership.ContainerOwned);
-                context.Services.RegisterInstance(new ThrowingDisposer(), ServiceOwnership.ContainerOwned);
-            }));
+                ctx.Services.RegisterInstance(product, ServiceOwnership.ContainerOwned);
+                ctx.Services.RegisterInstance(new ThrowingDisposer(), ServiceOwnership.ContainerOwned);
+            }, fail: false));
+
             await host.InitializeAsync();
             await host.ShutdownAsync();
             await host.ShutdownAsync();
+
             Assert.Equal(1, product.DisposeCount);
             Assert.Single(host.ShutdownFailures);
             Assert.Contains("service dispose failed", host.ShutdownFailures[0].Message);
         }
 
-        [Fact]
-        public async Task ContainerModuleCanReleaseServicesBeforeBorrowedFacilitiesShutdown()
+        /// <summary>线性组合根夹具：在 BuildAsync 内登记服务；可选抛异常触发失败回滚。</summary>
+        private sealed class FailingBuildRoot : IClientCompositionRoot
         {
-            var trace = new List<string>();
-            var host = new ClientHost();
-            ServiceContainer container = null;
-            host.AddSegment(new Module(context => container = context.Services, () => trace.Add("facility shutdown")));
-            host.AddSegment(new Module(context =>
-                context.Services.RegisterInstance(new Product(), ServiceOwnership.ContainerOwned), () =>
+            private readonly Action<ClientContext> _build;
+            private readonly bool _fail;
+            public FailingBuildRoot(Action<ClientContext> build, bool fail = true) { _build = build; _fail = fail; }
+            public IReadOnlyList<string> Steps => Array.Empty<string>();
+            public UniTask BuildAsync(ClientContext context, CancellationToken ct)
             {
-                container.Dispose();
-                trace.Add("services shutdown");
-            }));
-            await host.InitializeAsync();
-            var product = host.Product<Product>();
-            await host.ShutdownAsync();
-            Assert.Equal(new[] { "services shutdown", "facility shutdown" }, trace);
-            Assert.Equal(1, product.DisposeCount);
+                _build(context);
+                return _fail
+                    ? UniTask.FromException(new InvalidOperationException("init failed"))
+                    : UniTask.CompletedTask;
+            }
+            public UniTask WireAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask DisposeAsync(CancellationToken ct) => UniTask.CompletedTask;
+            public void ForceDispose() { }
         }
     }
 }

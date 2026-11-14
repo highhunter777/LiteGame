@@ -18,17 +18,14 @@ namespace LiteFramework
 
         /// <summary>执行组合根：回调拿到打开的窗口与自己的作用域。失败时**先释放自身作用域**再抛出
         /// （模块回滚由 Host 负责）；成功后作用域留待关闭时释放。</summary>
-        internal async UniTask RunAsync(ClientContext context, ClientScope rootScope,
-            Action<string, string> trace, CancellationToken ct)
+        internal async UniTask RunAsync(ClientContext context, ClientScope rootScope, CancellationToken ct)
         {
             ct.ThrowIfCancellationRequested();
             var scope = new SegmentScope(rootScope, "AppComposition");
             var window = new SegmentContext(context, "AppComposition", scope);
             try
             {
-                trace?.Invoke("AppComposition", "compose:start");
                 await _compose(window);
-                trace?.Invoke("AppComposition", "compose:done");
             }
             catch
             {

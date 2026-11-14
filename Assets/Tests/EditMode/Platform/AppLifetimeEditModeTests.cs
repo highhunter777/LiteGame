@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
@@ -11,25 +13,15 @@ using UnityEngine;
 namespace LiteGame.Tests.EditMode
 {
     /// <summary>
-    /// AppLifetime 桥用例（《商业级通用客户端框架总设计》§6.1 ClientHost 责任 "处理 OnApplicationPause/Focus/Quit、低内存……关闭前刷新设置、存档。）。
+    /// AppLifetime 桥用例（守平台消息转发、有界退出 3000ms、wantsToQuit 先拦后放、ForceReleaseRoot 兜底）。
+    /// 段已归零：夹具用 IDisposable + 线性组合根，不引入已废除的装配段替身。
     /// </summary>
     public sealed class AppLifetimeEditModeTests : UnityTestBase
     {
-        private sealed class FakeModule : IClientSegment
+        private sealed class FlagResource : IDisposable
         {
-            private readonly List<string> _trace;
-            public string Name { get; }
-            public FakeModule(string name, List<string> trace) { Name = name; _trace = trace; }
-            public UniTask InitializeAsync(SegmentContext context, CancellationToken ct)
-            {
-                _trace.Add("init:" + Name);
-                return UniTask.CompletedTask;
-            }
-            public UniTask ShutdownAsync(CancellationToken ct)
-            {
-                _trace.Add("shutdown:" + Name);
-                return UniTask.CompletedTask;
-            }
+            public bool Disposed;
+            public void Dispose() => Disposed = true;
         }
 
         private GameObject _go;
@@ -42,8 +34,6 @@ namespace LiteGame.Tests.EditMode
         {
             _trace = new List<string>();
             _host = new ClientHost();
-            _host.AddSegment(new FakeModule("A", _trace));
-            _host.AddSegment(new FakeModule("B", _trace));
             _go = new GameObject("AppLifetimeTest");
             _lifetime = _go.AddComponent<AppLifetime>();
             _lifetime.Bind(_host);
@@ -92,16 +82,57 @@ namespace LiteGame.Tests.EditMode
         }
 
         [Test]
-        public void 退出_触发优雅关闭序列_刷新钩子先于模块逆序关闭()
+        public void 退出_刷新钩子执行_线性组合根优雅关闭且资源释放()
         {
+            var compose = new FlagResource();
+            var root = new FlagResource();
+            var linearRoot = new ObservedLinearRoot();
             _host.AddPreShutdownFlush("settings", ct => { _trace.Add("flush:settings"); return UniTask.CompletedTask; });
+            _host.ComposeRoot(context =>
+            {
+                context.Scope.Register(compose);
+                return UniTask.CompletedTask;
+            });
+            _host.CompositionRoot(linearRoot);
 
             Pump(_host.InitializeAsync());
+            _host.RootScope.Register(root);
             _trace.Clear();
             Send("OnApplicationQuit");
 
-            // 优雅序列：QuitIntent（无订阅者）→ 刷新钩子 → 逆序模块关闭（桥内有界等待同步完成）
-            CollectionAssert.AreEqual(new[] { "flush:settings", "shutdown:B", "shutdown:A" }, _trace.ToArray());
+            Assert.AreEqual(new[] { "flush:settings" }, _trace.ToArray());
+            Assert.AreEqual(1, linearRoot.DisposeCount, "退出路径必须跑线性组合根的优雅关闭");
+            Assert.IsTrue(compose.Disposed, "组合根 Scope 资源必须释放");
+            Assert.IsTrue(root.Disposed, "根 Scope 资源必须释放");
+            Assert.AreEqual(HostState.Closed, _host.State);
+            Assert.AreEqual(3000, AppLifetime.GracefulShutdownMaxMs);   // 有界退出上限仍是 3000ms
+        }
+
+        [Test]
+        public void 退出_关闭挂起时_强制释放根Scope兜底()
+        {
+            var gate = new UniTaskCompletionSource();
+            var compose = new FlagResource();
+            var root = new FlagResource();
+            var linearRoot = new GatedLinearRoot(gate.Task);
+            _host.ComposeRoot(context =>
+            {
+                context.Scope.Register(compose);
+                return UniTask.CompletedTask;
+            });
+            _host.CompositionRoot(linearRoot);
+
+            Pump(_host.InitializeAsync());
+            _host.RootScope.Register(root);
+            Send("OnApplicationQuit");                            // 关闭链未同步完成 ⇒ ForceReleaseRoot 确定性兜底
+
+            Assert.IsTrue(linearRoot.DisposeStarted);
+            Assert.IsTrue(compose.Disposed, "组合根 Scope 资源必须释放");
+            Assert.IsTrue(root.Disposed, "根 Scope 资源必须释放");
+            Assert.AreEqual(HostState.Closed, _host.State);
+            Assert.IsEmpty(_host.ShutdownFailures);
+
+            gate.TrySetResult();                                   // 收尾：让在途关闭链跑完，不留挂起续体
         }
 
         [Test]
@@ -120,11 +151,81 @@ namespace LiteGame.Tests.EditMode
             }
         }
 
+        [Test]
+        public void WantsToQuit_编辑器放行_非编辑器先拦后放的形状受源码契约保护()
+        {
+            Assert.AreEqual(3000, AppLifetime.GracefulShutdownMaxMs);
+
+            MethodInfo gate = typeof(AppLifetime).GetMethod("OnWantsToQuit", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(gate);
+            Assert.AreEqual(typeof(bool), gate.ReturnType);
+
+            // 编辑器态：交给 OnDestroy 兜底，避免拦下后无法再放行。
+            Assert.IsTrue((bool)gate.Invoke(_lifetime, null));
+            var bare = new GameObject("BareLifetime").AddComponent<AppLifetime>();
+            try
+            {
+                Assert.IsTrue((bool)gate.Invoke(bare, null), "未绑定 Host 时直接放行");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(bare.gameObject);
+            }
+
+            // 非编辑器 Player 的「先拦下 → 关闭完成 → 置批准 → 二次 Quit 放行」在编辑态无法驱动，
+            // 用源码契约钉住形状（改动即提醒同步核对退出链）。
+            string source = File.ReadAllText(AppLifetimeSourcePath());
+            StringAssert.Contains("Application.wantsToQuit += OnWantsToQuit", source);
+            StringAssert.Contains("return false;", source);                  // 拦下首次退出
+            StringAssert.Contains("_quitApproved = true;", source);
+            StringAssert.Contains("Application.Quit();", source);            // 二次退出放行
+            StringAssert.Contains("_host.ForceReleaseRoot()", source);        // 超时/未完成兜底
+        }
+
+        private static string AppLifetimeSourcePath()
+        {
+            string root = Directory.GetCurrentDirectory();
+            while (!Directory.Exists(Path.Combine(root, "Packages", "com.litegame.framework")))
+                root = Directory.GetParent(root).FullName;
+            return Path.Combine(root, "Packages", "com.litegame.framework",
+                "Runtime", "Hosting", "Host", "AppLifetime.cs");
+        }
+
         private static void Pump(UniTask task)
         {
             var awaiter = task.GetAwaiter();
             while (!awaiter.IsCompleted) { }
             awaiter.GetResult();
+        }
+
+        private sealed class ObservedLinearRoot : LiteFramework.Hosting.Abstractions.IClientCompositionRoot
+        {
+            public int DisposeCount;
+            public IReadOnlyList<string> Steps => Array.Empty<string>();
+            public UniTask BuildAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask WireAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask DisposeAsync(CancellationToken ct)
+            {
+                DisposeCount++;
+                return UniTask.CompletedTask;
+            }
+            public void ForceDispose() { }
+        }
+
+        private sealed class GatedLinearRoot : LiteFramework.Hosting.Abstractions.IClientCompositionRoot
+        {
+            private readonly UniTask _gate;
+            public bool DisposeStarted;
+            public GatedLinearRoot(UniTask gate) => _gate = gate;
+            public IReadOnlyList<string> Steps => Array.Empty<string>();
+            public UniTask BuildAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask WireAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask DisposeAsync(CancellationToken ct)
+            {
+                DisposeStarted = true;
+                return _gate;
+            }
+            public void ForceDispose() { }
         }
     }
 }
