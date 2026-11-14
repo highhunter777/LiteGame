@@ -3,9 +3,9 @@
  "guard": "python scripts/gate/namespace-path.py",
  "generator": "python scripts/gate/namespace-path.py --update-baseline",
  "version": 1,
- "generatedAt": "2026-11-14T13:47:35+08:00",
- "gitHead": "56a990c6ad5f46fd974b1370f61c23562f2d0ea6",
- "dirty": true,
+ "generatedAt": "2026-11-14T13:49:15+08:00",
+ "gitHead": "32cb4183f8d1b1ca265ea2716b02f77e3b8665cd",
+ "dirty": false,
  "scope": [
   "Assets/LiteGame",
   "Assets/LiteCodeGen",
