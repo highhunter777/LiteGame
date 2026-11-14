@@ -41,13 +41,12 @@ namespace LiteGame
                 _appComposition.ConfigServiceFactory(),
                 _appComposition.IntentSourceFactory(),
                 _appComposition.CameraServiceFactory(),
-                _appComposition.RoomView,
+                _appComposition.RoomBridgeFactory(),
                 _appComposition.SimParams(),
                 () => DevHooks.Diagnostics,
                 () => DevHooks.Current?.CreateBattleOverlay(),
                 new LiteFramework.Animation.AnimatorAnimationBackendFactory());
             host.CompositionRoot(_composition);
-            RegisterSegments(host);
             // 全部模块成功后、装配面密封前做跨域装订（桥/模态/身份/输入拦截/开发装饰/帧驱动序/密封）。
             host.ComposeRoot(_appComposition.ComposeAfter);
         }
@@ -75,24 +74,15 @@ namespace LiteGame
             return UniTask.CompletedTask;
         }
 
-        /// <summary>装配摘要（段数/产物数/未解析数；完整报告留在 <c>ClientHost.AssemblyReport</c>，调试控制台 <c>assembly</c> 可见）。</summary>
+        /// <summary>装配摘要（完整报告留在 <c>ClientHost.AssemblyReport</c>，调试控制台 <c>assembly</c> 可见）。
+        /// 段机制已退场，产物/未解析仍由装配报告钉住装配面是否收敛。</summary>
         private void LogCompositionSummary()
         {
             AssemblyReport report = _host.AssemblyReport;
             if (report == null) return;
-            Log.Info($"装配完成：段 {report.SegmentOrder.Count} / 产物 {report.Products.Count} / 未解析 {report.Unresolved.Count}",
+            Log.Info($"装配完成：单元 {_composition.Steps.Count} / 产物 {report.Products.Count} / 未解析 {report.Unresolved.Count}",
                 LogTag.GameEntry);
             for (int i = 0; i < report.Unresolved.Count; i++) Log.Warning("未解析读取：" + report.Unresolved[i], LogTag.GameEntry);
-        }
-
-        /// <summary>
-        /// 尚未迁入线性组合根的装配段（B1b 第 3~4 步：UI/Meta 已迁走，剩 3 段）。
-        /// 迁完一段就在此删一行——禁"两条路径并存"（<c>Log.Install</c>/<c>UIAnimationClock.Bind</c>/<c>SettingService.Load</c>
-        /// 与 <c>ContentTrustAnchors.ApplyTo</c> 会跑两遍）。烙入读取件由组合根单实例持有（<see cref="CompositionRoot.DeployBake"/>）。
-        /// </summary>
-        private void RegisterSegments(ClientHost host)
-        {
-            host.AddSegment(new ProcedureSegment(_appComposition.RoomBridgeFactory()));      // ⑱ 应用壳（流程机 + 页面流 + 恢复）
         }
     }
 }

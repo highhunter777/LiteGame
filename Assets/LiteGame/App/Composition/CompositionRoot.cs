@@ -75,7 +75,7 @@ namespace LiteGame.App.Composition
         private readonly Func<string, IFileStore, IHealthProbe> _codeHealthProbeFactory;
         private readonly Func<IContentService, IFileStore, ActivationTransactionStore, IConfigService> _configFactory;
         private readonly Func<IDevSession, IIntentSource> _intentSourceFactory;
-        private readonly Func<IRoomView> _roomView;
+        private readonly Func<IRoomSessionBridge> _roomBridgeFactory;
         private readonly Func<IBattleDevDiagnostics> _devDiagnostics;
         private readonly Func<IBattleDevOverlay> _devOverlay;
         private readonly IAnimationBackendFactory _animationBackendFactory;
@@ -102,8 +102,10 @@ namespace LiteGame.App.Composition
         private EntityService _entities;
         private VfxService _vfxService;
         private RootMotionDigestHolder _rootMotionDigest;
-        private MatchSessionFactory _matchSessionFactory;
         private ClientScope _rootScope;                                 // 根作用域（装配期捕获；Build 期不求值其令牌）
+        private IRoomSessionBridge _roomBridge;                         // 流程端口与页面读口同实例
+        private IAccountReentry _accountReentry;                        // BuildProcedure 产出；BuildMeta 的后绑定闭包读它
+        private PageFlow _pageFlow;
         private bool _disposed;
 
         /// <param name="deployBake">包内烙入读取件（**单实例、只读一次**：内容链本轮用，联机链同批用，不得各建一份）。</param>
@@ -114,8 +116,8 @@ namespace LiteGame.App.Composition
         /// <param name="configFactory">配置服务（表投影）工厂。</param>
         /// <param name="intentSourceFactory">意图设备源工厂（New Input System 适配器）。</param>
         /// <param name="createCamera">相机服务工厂（Cinemachine 适配器由 AppComposition 构造——组合根只认端口）。</param>
-        /// <param name="roomView">页面房间读口来源（<c>IRoomView</c> 由会话段装订的 <c>RoomBridge</c> 实现；
-        /// 装订在 ProcedureSegment 初始化内，故只能延迟取——<see cref="WireAsync"/> 时才调用）。</param>
+        /// <param name="roomBridgeFactory">房间会话装订口工厂（<c>IRoomSessionBridge</c> 与页面读口
+        /// <c>IRoomView</c> 同实例；<see cref="BuildProcedure"/> 创建后由 <see cref="WirePageServices"/> 读同一份）。</param>
         /// <param name="devDiagnostics">开发诊断实现提供者（null = 发布形态不登记诊断）。</param>
         /// <param name="devOverlay">开发叠加层来源（null = 发布形态）。</param>
         /// <param name="animationBackendFactory">动画后端工厂（适配器由 AppComposition 构造——组合根只认端口）。</param>
@@ -130,7 +132,7 @@ namespace LiteGame.App.Composition
             Func<IContentService, IFileStore, ActivationTransactionStore, IConfigService> configFactory,
             Func<IDevSession, IIntentSource> intentSourceFactory,
             Func<ICameraService> createCamera,
-            Func<IRoomView> roomView,
+            Func<IRoomSessionBridge> roomBridgeFactory,
             Func<SimParamsOverrides> simParams,
             Func<IBattleDevDiagnostics> devDiagnostics = null,
             Func<IBattleDevOverlay> devOverlay = null,
@@ -144,7 +146,7 @@ namespace LiteGame.App.Composition
             _configFactory = configFactory ?? throw new ArgumentNullException(nameof(configFactory));
             _intentSourceFactory = intentSourceFactory ?? throw new ArgumentNullException(nameof(intentSourceFactory));
             _createCamera = createCamera ?? throw new ArgumentNullException(nameof(createCamera));
-            _roomView = roomView ?? throw new ArgumentNullException(nameof(roomView));
+            _roomBridgeFactory = roomBridgeFactory ?? throw new ArgumentNullException(nameof(roomBridgeFactory));
             _simParams = simParams ?? throw new ArgumentNullException(nameof(simParams));
             _devDiagnostics = devDiagnostics;
             _devOverlay = devOverlay;
@@ -263,6 +265,7 @@ namespace LiteGame.App.Composition
                 await BuildUIAsync(context, ct);                            // 主题资产装配期装载（唯一 await 点）
                 BuildBattle(context);                                       // 要 UIService.ThemeAssetProvider
                 BuildSession(context);                                      // 要 Battle 的 IBattleClientFactory
+                BuildProcedure(context);                                    // 应用壳：流程机 + 页面流 + 恢复 + 账号重入
                 ct.ThrowIfCancellationRequested();
             }
             catch
@@ -665,6 +668,111 @@ namespace LiteGame.App.Composition
             context.Put<IMatchSessionFactory>(MatchSessions);
         }
 
+        /// <summary>⑱ 应用壳：流程机（阶段表）＋ 页面流 ＋ 错误恢复 ＋ 账号重入 ＋ 房间桥。
+        /// 「flow 是 lifetime 的唯一 Dispose owner」保持原语义：只 Own(flow)，lifetime 不进释放列表；
+        /// 构造失败时二选一回收（flow 已建则 flow.Dispose，否则 lifetime.Dispose）。</summary>
+        private void BuildProcedure(ClientContext context)
+        {
+            _steps.Add("Procedure");
+            CancellationToken rootToken = _rootScope.Token;
+            _roomBridge = _roomBridgeFactory();                             // 同实例：流程端口 + 页面读口
+            context.Put(_roomBridge);
+
+            _pageFlow = new PageFlow(Nav, UI, Settlement);
+            var recovery = new ErrorRecoveryService(
+                new AppRecoveryActions(cache: context.Require<IContentCacheMaintenance>()));
+            context.Put(recovery);
+
+            var lifetime = new RoomFlowLifetime(rootToken);
+            lifetime.RecoveryStep = operation => RecoverRoomAsync(operation, _pageFlow, Feedback, rootToken);
+            ProcedureFlow flow = null;
+            try
+            {
+                var machine = CreateMachine(context, rootToken, recovery, lifetime);
+                context.Put(machine);
+                flow = new ProcedureFlow(machine, RoomTickets, lifetime, rootToken);
+                Own(flow);                                                  // flow 是 lifetime 的唯一 Dispose owner
+            }
+            catch
+            {
+                if (flow != null) flow.Dispose();
+                else lifetime.Dispose();
+                throw;
+            }
+
+            context.Put<IRoomFlow>(flow);
+            context.Put<IAccountLoginControl>(flow);
+            _accountReentry = new AccountReentry(flow, flow, Accounts, _pageFlow);
+            context.Put<IAccountReentry>(_accountReentry);
+
+            // 退出时使在途恢复代次失效（不触发导航）；后登记 = 逆序执行时更早跑。
+            _async.Add(_ => { _pageFlow?.InvalidateRecovery(); return UniTask.CompletedTask; });
+        }
+
+        /// <summary>阶段表：每阶段只吃端口/阶段实例，依赖从组合根字段与容器取件面取。</summary>
+        private StageMachine<ProcedureId, ProcedureArgs> CreateMachine(ClientContext context,
+            CancellationToken rootToken, ErrorRecoveryService recovery, RoomFlowLifetime lifetime)
+        {
+            return new StageMachine<ProcedureId, ProcedureArgs>("Procedure",
+                (ProcedureId.Launch, new ProcedureLaunch(rootToken)),
+                (ProcedureId.Patch, new ProcedurePatch(Content, Activation,
+                    context.Require<PatchRunner>(), rootToken, context.Require<AssetsHealthProbe>(), recovery)),
+                (ProcedureId.Preload, new ProcedurePreload(Config, UI,
+                    rootToken, Feedback)),
+                (ProcedureId.Main, new ProcedureMain(rootToken, _pageFlow, MetaLogin,
+                    dev: DevSession)),
+                (ProcedureId.Match, new ProcedureMatch(context.Require<IMatchSessionFactory>(),
+                    lifetime, Feedback, rootToken)),
+                (ProcedureId.Battle, new ProcedureBattle(Input,
+                    Camera, BattleCommands, BattleViews, _roomBridge,
+                    lifetime, rootToken, requireCamera: true,
+                    runs: BattleRuns,
+                    pages: _pageFlow,
+                    scenes: Scenes,
+                    maps: Map,
+                    feedback: Feedback,
+                    devSession: DevSession)),
+                (ProcedureId.Error, new ProcedureError(rootToken, recovery)));
+        }
+
+        /// <summary>房间操作清理完成后的唯一页面恢复：失败先反馈再大厅；正常终态按 completed 进结算/大厅。</summary>
+        private static async UniTask RecoverRoomAsync(RoomFlowOperation operation, PageFlow pages,
+            FeedbackService feedback, CancellationToken rootToken)
+        {
+            if (rootToken.IsCancellationRequested || operation == null || operation.RecoverySuppressed) return;
+            if (pages == null || pages.IsLoginOpen
+                || !pages.IsRecoveryGenerationCurrent(operation.RecoveryGeneration)) return;
+
+            if (operation.RecoveryFailed)
+            {
+                if (feedback != null)
+                {
+                    using CancellationTokenSource feedbackCts =
+                        CancellationTokenSource.CreateLinkedTokenSource(rootToken, operation.Token);
+                    try
+                    {
+                        await feedback.ShowErrorAsync(operation.RecoveryErrorTitle, operation.RecoveryErrorMessage,
+                            retryable: false, mergeKey: "room.recovery", ct: feedbackCts.Token);
+                    }
+                    catch (OperationCanceledException) { }
+                    catch (Exception ex)
+                    {
+                        Log.Error($"[Procedure] 房间失败反馈未完成（继续回大厅）:{ex.Message}", LogTag.Procedure);
+                    }
+                }
+                else
+                {
+                    Log.Warning($"[Procedure] 房间失败反馈未接线（FeedbackService 缺失）："
+                        + $"{operation.RecoveryErrorTitle}/{operation.RecoveryErrorMessage}", LogTag.Procedure);
+                }
+            }
+
+            if (rootToken.IsCancellationRequested || operation.RecoverySuppressed || pages.IsLoginOpen) return;
+            if (!pages.IsRecoveryGenerationCurrent(operation.RecoveryGeneration)) return;
+            pages.OnMatchEnded(operation.RecoveryCompleted, operation.RecoveryResult,
+                operation.RecoveryPlayerId, operation.RecoveryGeneration);
+        }
+
         /// <summary>⑭ 联机入口（局外业务）：部署快照 + 登录域 + 端口面（房间/登录/重入的上游）。
         /// 账户域登记在**根作用域**（关服兜底释放），关闭期由 <c>_async</c> 先 <c>Close(Shutdown)</c>。</summary>
         private void BuildMeta(ClientContext context)
@@ -684,10 +792,11 @@ namespace LiteGame.App.Composition
             context.Put(_metaLogin);
             context.Put<IMetaConfigFacts>(_metaLogin);
 
-            // 构造参数按现状：容器仍在（双写中间态），故传 RootScope + Services；IAccountReentry 由
-            // 账户域自己 TryResolve（后绑定，见 <see cref="WireAccountReentry"/>）。
+            // 账户域的重入口在 BuildProcedure 才产出——这里只传后绑定闭包（开账户时才求值），
+            // 不改 AccountDomain 本身。容器仍在（双写中间态），故 RootScope + Services 照旧。
             _accountDomain = new AccountDomain(context.RootScope, context.Services,
-                template: deploy.RoomTemplate, gmKey: deploy.RoomGmKey);
+                template: deploy.RoomTemplate, gmKey: deploy.RoomGmKey,
+                reentryProvider: () => _accountReentry);
             context.Put<IAccountDomain>(_accountDomain);
             context.RootScope.Register(_accountDomain);                      // 根作用域登记（保留原语义）
 
@@ -712,15 +821,17 @@ namespace LiteGame.App.Composition
 
             var meta = new MetaSession(context.Require<IAccountDomain>(), context.Require<MetaLoginService>(),
                 context.Require<IRoomFlow>(), () => Config.Tables);
-            _pageServices = new PageServices(_nav, _uiService, _confirmRouter, meta, Map, _roomView(), settings);
+            // RoomBridge 同时实现 IRoomSessionBridge 与 IRoomView——页面读口用同一实例（同源同帧）。
+            _pageServices = new PageServices(_nav, _uiService, _confirmRouter, meta, Map,
+                (IRoomView)_roomBridge, settings);
         }
 
-        /// <summary>账户域重入后绑定钩子（下一批 B1c 接上）：<see cref="AccountDomain"/> 构造时
-        /// <c>IAccountReentry</c> 尚未产出（ProcedureSegment 才 Put），账户域用 <c>TryResolve</c> 取可选依赖。
-        /// 本批只保留位置与语义，不伪造依赖。</summary>
+        /// <summary>账户域重入后绑定：<see cref="BuildProcedure"/> 产出的 <c>IAccountReentry</c>
+        /// 已存入 <see cref="_accountReentry"/>；账户域构造时收的是延迟闭包，开账户时才求值。
+        /// 本方法只保留装订点（容器登记仍由 <c>BuildProcedure</c> 完成，避免双写）。</summary>
         private void WireAccountReentry(ClientContext context)
         {
-            // 空实现：下一批把 IAccountReentry 接上账户域（构造注入或域自己的后绑定口）。
+            // 后绑定由 AccountDomain.reentryProvider 闭包读 _accountReentry，无需在此重复登记。
         }
 
         // ---- 关闭 ----

@@ -49,7 +49,7 @@ namespace LiteFramework.Core.Tests
             string content = File.ReadAllText(Path.Combine(root,
                 "Assets/LiteGame/App/Composition/CompositionRoot.cs"));
             string procedure = File.ReadAllText(Path.Combine(root,
-                "Assets/LiteGame/Modules/Procedure/ProcedureSegment.cs"));
+                "Assets/LiteGame/App/Composition/CompositionRoot.cs"));
 
             Assert.Contains("ClearContentCacheAsync", service);          // 执行器 Recoverable 升级路径
             Assert.Contains("ClearContentCacheAsync", actions);          // 生产动作实现
@@ -61,7 +61,7 @@ namespace LiteFramework.Core.Tests
         public void 账号重入_401到回登录页单点接线()
         {
             string root = RepoRoot();
-            string procedure = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Modules/Procedure/ProcedureSegment.cs"));
+            string procedure = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/App/Composition/CompositionRoot.cs"));
             string composition = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/App/AppComposition.cs"));
             string linearRoot = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/App/Composition/CompositionRoot.cs"));
             string pageFlow = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Modules/Procedure/Flow/PageFlow.cs"));
