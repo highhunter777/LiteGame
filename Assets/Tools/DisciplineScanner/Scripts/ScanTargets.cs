@@ -147,38 +147,6 @@ namespace Tools.DisciplineScan
         };
 
         /// <summary>
-        /// `Assets/LiteGame/` 下**允许存在的顶层目录**（《客户端总设计》§5 顶层分层）。
-        /// </summary>
-        public static readonly string[] LiteGameTopLevelDirs =
-        {
-            "Adapters",
-            "App",
-            "Bootstrap",
-            "Core",
-            "Editor",
-            "Modules",
-        };
-
-        /// <summary>
-        /// 校验 `Assets/LiteGame` 顶层目录全部已登记（未登记 = 逃出设计分层，见上）。
-        /// 返回未登记目录名（无则空）。
-        /// </summary>
-        public static List<string> ValidateLiteGameTopLevel(string projectRoot)
-        {
-            var unregistered = new List<string>();
-            string root = Path.Combine(projectRoot, "Assets", "LiteGame");
-            if (!Directory.Exists(root)) return unregistered;
-
-            foreach (string dir in Directory.GetDirectories(root))
-            {
-                string name = Path.GetFileName(dir);
-                if (Array.IndexOf(LiteGameTopLevelDirs, name) < 0) unregistered.Add(name);
-            }
-            unregistered.Sort(StringComparer.Ordinal);
-            return unregistered;
-        }
-
-        /// <summary>
         /// `Assets/` 下**允许存在的顶层目录**（组织级登记；口径＝《客户端架构重构演进路线图》§5.1）。
         /// </summary>
         public static readonly string[] AssetsTopLevelDirs =

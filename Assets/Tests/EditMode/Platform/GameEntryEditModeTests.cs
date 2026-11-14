@@ -424,7 +424,7 @@ namespace LiteGame.Tests.EditMode
         public void ProductTypesAndEditorCompilationHaveOneRealAssemblyOwner()
         {
             Type[] types = { typeof(ClientEntry), typeof(LiteGame.App.Composition.CompositionRoot),
-                typeof(LiteGame.Modules.Settings.ProductSettings), typeof(LiteGame.Modules.Map.MapBoundsMarker) };
+                typeof(LiteGame.Settings.ProductSettings), typeof(LiteGame.Modules.Map.MapBoundsMarker) };
             foreach (var type in types) Assert.AreEqual("LiteGame", type.Assembly.GetName().Name, type.FullName);
             var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
             var product = System.Linq.Enumerable.Single(assemblies, a => a.name == "LiteGame");
@@ -656,10 +656,10 @@ namespace LiteGame.Tests.EditMode
         {
             // No Load or Save: all reads and writes stay in the fresh settings dictionary.
             var store = new SettingService(new FileSystem(new UnityPathProvider(), new NewtonsoftJsonSerializer()));
-            var settings = new LiteGame.Modules.Settings.GameSettings(store);
-            var look = new LiteGame.Modules.Settings.LookPreferences(settings);
-            Assert.AreEqual(LiteGame.Modules.Settings.ControlOptions.DefaultLookSensitivity, look.SensitivityMultiplier);
-            Assert.AreEqual(LiteGame.Modules.Settings.ControlOptions.DefaultAdsSensitivity, look.AdsScaleMultiplier);
+            var settings = new LiteGame.Settings.GameSettings(store);
+            var look = new LiteGame.Settings.LookPreferences(settings);
+            Assert.AreEqual(LiteGame.Settings.ControlOptions.DefaultLookSensitivity, look.SensitivityMultiplier);
+            Assert.AreEqual(LiteGame.Settings.ControlOptions.DefaultAdsSensitivity, look.AdsScaleMultiplier);
             Assert.IsFalse(look.InvertY);
             float old = look.SensitivityMultiplier;
             settings.LookSensitivity.Set(old * 2f);
@@ -673,11 +673,77 @@ namespace LiteGame.Tests.EditMode
             Assert.IsTrue(look.InvertY);
             settings.ResetAll();
             look.Refresh();
-            Assert.AreEqual(LiteGame.Modules.Settings.ControlOptions.DefaultLookSensitivity, look.SensitivityMultiplier);
-            Assert.AreEqual(LiteGame.Modules.Settings.ControlOptions.DefaultAdsSensitivity, look.AdsScaleMultiplier);
+            Assert.AreEqual(LiteGame.Settings.ControlOptions.DefaultLookSensitivity, look.SensitivityMultiplier);
+            Assert.AreEqual(LiteGame.Settings.ControlOptions.DefaultAdsSensitivity, look.AdsScaleMultiplier);
             Assert.IsFalse(look.InvertY);
-            Assert.Throws<ArgumentNullException>(() => new LiteGame.Modules.Settings.LookPreferences(null));
-            Assert.AreEqual(typeof(LiteGame.Modules.Settings.LookPreferences), typeof(LiteGame.Modules.Settings.ProductSettings).GetProperty("Look").PropertyType);
+            Assert.Throws<ArgumentNullException>(() => new LiteGame.Settings.LookPreferences(null));
+            Assert.AreEqual(typeof(LiteGame.Settings.LookPreferences), typeof(LiteGame.Settings.ProductSettings).GetProperty("Look").PropertyType);
+        }
+    }
+}
+
+namespace LiteGame.Tests.EditMode
+{
+    public sealed class B3bSettingsDirectoryEditModeTests : LiteTesting.Unity.UnityTestBase
+    {
+        private static readonly string[][] SettingsSources =
+        {
+            new[] { "Assets/LiteGame/Settings/ISettingsPagePort.cs", "fb83f74ac1d696c45b0ca2fa0c5f546d", "LiteGame.Settings.ISettingsPagePort" },
+            new[] { "Assets/LiteGame/Settings/AudioSettingsApplier.cs", "24e0a00e16ca1ed40ba40dd11a8d59b9", "LiteGame.Settings.AudioSettingsApplier" },
+            new[] { "Assets/LiteGame/Settings/DisplaySettingsApplier.cs", "a09b1271d2dcad54e9202b3884110e67", "LiteGame.Settings.DisplaySettingsApplier" },
+            new[] { "Assets/LiteGame/Settings/GraphicsSettingsApplier.cs", "37d368548c6d77b4e928ccfcbe052d75", "LiteGame.Settings.GraphicsSettingsApplier" },
+            new[] { "Assets/LiteGame/Settings/LookPreferences.cs", "20e34d68f3f06ac46b0f5613668d8d53", "LiteGame.Settings.LookPreferences" },
+            new[] { "Assets/LiteGame/Settings/GameSettings.cs", "b8d373283359bdf45a1171f5775d69a3", "LiteGame.Settings.GameSettings" },
+            new[] { "Assets/LiteGame/Settings/ProductSettings.cs", "ba7f1921fb7644bca20aa2da21578505", "LiteGame.Settings.ProductSettings" },
+            new[] { "Assets/LiteGame/Settings/ControlOptions.cs", "8073a30db31b4e64a845a8064ccecb74", "LiteGame.Settings.ControlOptions" },
+            new[] { "Assets/LiteGame/Settings/DisplayOptions.cs", "7108a20b832c8ba4a9e6e42064537986", "LiteGame.Settings.DisplayOptions" },
+            new[] { "Assets/LiteGame/Settings/GraphicsOptions.cs", "d439cf75e1d77bc4aaff5dfa6a20a466", "LiteGame.Settings.GraphicsOptions" },
+        };
+
+        [Test]
+        public void AllSettingsSourcesKeepGuidTypeNamespaceAndUniqueProductOwner()
+        {
+            Assert.IsFalse(System.IO.Directory.Exists("Assets/LiteGame/Modules/Settings"));
+            Assert.IsFalse(System.IO.File.Exists("Assets/LiteGame/Modules/Settings.meta"));
+            var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
+            foreach (var source in SettingsSources)
+            {
+                string path = source[0];
+                Assert.IsTrue(System.IO.File.Exists(path), path);
+                string ns = System.IO.Path.GetDirectoryName(path).Replace('\\', '.').Replace('/', '.').Substring("Assets.".Length);
+                StringAssert.Contains("namespace " + ns, System.IO.File.ReadAllText(path), path);
+                Assert.AreEqual(source[1], UnityEditor.AssetDatabase.AssetPathToGUID(path), path);
+                Assert.AreEqual(path, UnityEditor.AssetDatabase.GUIDToAssetPath(source[1]), source[1]);
+                Assert.IsNotNull(UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.MonoScript>(path), path);
+                var type = typeof(LiteGame.Settings.ProductSettings).Assembly.GetType(source[2], true);
+                Assert.AreEqual(ns, type.Namespace, path);
+                var owners = System.Linq.Enumerable.Where(assemblies, a => System.Linq.Enumerable.Any(a.sourceFiles,
+                    file => file.Replace('\\', '/') == path));
+                CollectionAssert.AreEqual(new[] { "LiteGame" }, System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(owners, a => a.name)), path);
+            }
+            var guids = new System.Collections.Generic.Dictionary<string, int>();
+            foreach (string root in new[] { "Assets", "Packages" })
+            foreach (string meta in System.IO.Directory.GetFiles(root, "*.meta", System.IO.SearchOption.AllDirectories))
+            {
+                var match = System.Text.RegularExpressions.Regex.Match(System.IO.File.ReadAllText(meta), @"(?m)^guid: ([a-f0-9]{32})\r?$");
+                if (!match.Success) continue;
+                string guid = match.Groups[1].Value;
+                guids[guid] = guids.TryGetValue(guid, out int count) ? count + 1 : 1;
+            }
+            foreach (var source in SettingsSources) Assert.AreEqual(1, guids[source[1]], source[0]);
+        }
+
+        [Test]
+        public void SettingsPagePortSharesProductAssemblyAndHasRealTestSubstitute()
+        {
+            var port = typeof(LiteGame.Settings.ISettingsPagePort);
+            Assert.AreEqual(typeof(LiteGame.Settings.ProductSettings).Assembly, port.Assembly);
+            Assert.IsTrue(port.IsAssignableFrom(typeof(LiteGame.Settings.ProductSettings)));
+            var fixture = Assembly.Load("LiteGame.UI.PlayModeTests").GetType("LiteGame.Tests.UI.PlayMode.SettingsPagePlayModeTests", true);
+            var fake = fixture.GetNestedType("FakeSettingsPort", BindingFlags.NonPublic);
+            Assert.IsNotNull(fake);
+            Assert.IsTrue(port.IsAssignableFrom(fake));
+            Assert.AreNotEqual(typeof(LiteGame.Settings.ProductSettings), fake);
         }
     }
 }

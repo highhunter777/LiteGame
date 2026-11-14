@@ -3,7 +3,7 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteFramework.UI;
 using LiteGame.Modules.Map;
-using LiteGame.Modules.Settings;
+using LiteGame.Settings;
 using LiteGame.Modules.Meta.Abstractions.Session;
 
 namespace LiteGame.Modules.UI.Pages

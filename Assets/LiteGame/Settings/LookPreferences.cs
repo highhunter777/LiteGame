@@ -1,7 +1,7 @@
 ﻿using System;
 using LiteFramework;
 
-namespace LiteGame.Modules.Settings
+namespace LiteGame.Settings
 {
     /// <summary>
     /// 把 GameSettings 的三项视角偏好读成**缓存值**。

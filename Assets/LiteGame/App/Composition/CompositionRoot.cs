@@ -31,7 +31,7 @@ using LiteGame.Modules.Meta.Client;
 using LiteGame.Modules.Meta.Client.Account;
 using LiteGame.Modules.Meta.Client.Session;
 using LiteGame.Modules.Meta.Config;
-using LiteGame.Modules.Settings;
+using LiteGame.Settings;
 using LiteGame.Modules.Shared;
 using LiteGame.Modules.UI;
 using LiteGame.Modules.UI.Pages;

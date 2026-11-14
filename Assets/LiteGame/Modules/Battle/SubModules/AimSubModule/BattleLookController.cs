@@ -6,7 +6,7 @@ using LiteFramework;
 using LiteGame;
 using LiteGame.Modules.Camera;
 using LiteGame.Modules.Input;
-using LiteGame.Modules.Settings;
+using LiteGame.Settings;
 using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;
 
 namespace LiteGame.Modules.Battle.SubModules.AimSubModule

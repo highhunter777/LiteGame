@@ -8,15 +8,15 @@ namespace LiteFramework.Core.Tests
 {
     /// <summary>
     /// Settings 页面端口契约守卫：端口住 Settings 域、ProductSettings 直接实现、
-    /// 页面只认端口且不再有 App 侧适配器（同程序集单实现端口由本用例与 ISettingsPagePort 归属钉住）。
+    /// 页面只认端口且不再有 App 侧适配器；端口由真实设置页测试替身替换。
     /// </summary>
     public sealed class SettingsPortMigrationTests
     {
         private const string AsmdefPath = "Assets/LiteGame/LiteGame.asmdef";
         private const string PagePath = "Assets/LiteGame/Modules/UI/Pages/Screens/Settings/Page_SettingsLogic.cs";
         private const string ServicesPath = "Assets/LiteGame/Modules/UI/Pages/PageServices.cs";
-        private const string PortPath = "Assets/LiteGame/Modules/Settings/Abstractions/ISettingsPagePort.cs";
-        private const string ImplPath = "Assets/LiteGame/Modules/Settings/Model/ProductSettings.cs";
+        private const string PortPath = "Assets/LiteGame/Settings/ISettingsPagePort.cs";
+        private const string ImplPath = "Assets/LiteGame/Settings/ProductSettings.cs";
         private const string LegacyContextPath = "Assets/LiteGame/Modules/UI/Abstractions/IPageContext.cs";
         private const string AdapterPath = "Assets/LiteGame/App/PageServices/ProductSettingsAdapter.cs";
 

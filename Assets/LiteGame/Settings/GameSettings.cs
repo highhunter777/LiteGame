@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using LiteFramework;
 
-namespace LiteGame.Modules.Settings
+namespace LiteGame.Settings
 {
     /// <summary>
     /// 设置项的**唯一消费面**（DI 单例）。

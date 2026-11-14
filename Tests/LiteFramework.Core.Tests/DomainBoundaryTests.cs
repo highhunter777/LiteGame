@@ -18,7 +18,7 @@ namespace LiteFramework.Core.Tests
         /// <summary>共享能力域各自保持命名空间树；组合根由 App/Composition 持有。</summary>
         private static readonly string[] SharedDomains =
         {
-            "UI", "Input", "Settings", "Config", "Camera", "Map", "Dev",
+            "Modules/UI", "Modules/Input", "Settings", "Modules/Config", "Modules/Camera", "Modules/Map", "Modules/Dev",
         };
 
         /// <summary>批 2 后战斗域 `Abstractions/` 必须包含的业务端口。</summary>
@@ -109,18 +109,18 @@ namespace LiteFramework.Core.Tests
         {
             string root = RepoRoot();
             var offenders = new List<string>();
-            string modules = Path.Combine(root, "Assets", "LiteGame", "Modules");
+            string product = Path.Combine(root, "Assets", "LiteGame");
 
             foreach (string domain in SharedDomains)
             {
-                string directory = Path.Combine(modules, domain);
+                string directory = Path.Combine(product, domain);
                 if (!Directory.Exists(directory))
                 {
                     offenders.Add("缺共享域目录:" + Relative(root, directory));
                     continue;
                 }
 
-                string expected = "LiteGame.Modules." + domain;
+                string expected = "LiteGame." + domain.Replace('/', '.');
                 foreach (string file in Directory.GetFiles(directory, "*.cs", SearchOption.AllDirectories))
                 {
                     // AssemblyInfo.cs 是程序集属性文件（\[assembly: ...\] 必须写在命名空间外）——不是域代码，跳过。
@@ -136,7 +136,7 @@ namespace LiteFramework.Core.Tests
             }
 
             Assert.True(offenders.Count == 0,
-                "现役共享域必须各自使用 LiteGame.Modules.<域> 或其子命名空间（批 5 · A25；规范 02 §1.13）:"
+                "现役共享域必须使用所在目录对应的命名空间或其子命名空间（规范 02 §1.13）:"
                 + string.Join(" | ", offenders));
         }
 

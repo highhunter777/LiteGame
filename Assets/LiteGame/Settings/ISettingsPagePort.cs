@@ -1,4 +1,4 @@
-namespace LiteGame.Modules.Settings
+namespace LiteGame.Settings
 {
     /// <summary>
     /// 设置页面向页面的原语读写端口（页面只认本口，不认 ProductSettings 实现类）。

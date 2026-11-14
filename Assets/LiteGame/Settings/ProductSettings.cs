@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using LiteFramework;
 using UnityEngine;
 
-namespace LiteGame.Modules.Settings
+namespace LiteGame.Settings
 {
     /// <summary>
     /// 设置门面本体：**四组设置的读写 + 立即生效**。

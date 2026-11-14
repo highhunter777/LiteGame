@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using LiteFramework;
 
-namespace LiteGame.Modules.Settings
+namespace LiteGame.Settings
 {
     /// <summary>
     /// 图形覆盖档（图形设置）：渲染缩放 / 抗锯齿 / 阴影三组允许值 + 阴影档参数，单源。

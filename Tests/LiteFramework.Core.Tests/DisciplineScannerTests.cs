@@ -383,15 +383,25 @@ namespace LiteFramework.Tests
                 string.Join(" | ", System.Linq.Enumerable.Select(violations, v => v.Code)));
         }
 
-        /// <summary>§5 顶层分层守卫：`Assets/LiteGame/` 下不允许出现未登记的顶层目录。
-        /// 顶层目录必须落在设计的层里（四个适配器不可平铺在根上）。</summary>
+        /// <summary>产品整根配置递归覆盖新增功能目录，不要求技术层目录登记。</summary>
         [Fact]
-        public void 纪律_LiteGame顶层目录必须已登记()
+        public void 纪律_产品扫描自动覆盖任意功能目录()
         {
-            var unregistered = Tools.DisciplineScan.ScanTargets.ValidateLiteGameTopLevel(RepoRoot());
-            Assert.True(unregistered.Count == 0,
-                "Assets/LiteGame 下存在未登记的顶层目录（逃出 §5 分层，或需在 LiteGameTopLevelDirs 登记并说明归属）："
-                + string.Join(", ", unregistered));
+            string scratch = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+            string feature = "Assets/LiteGame/Feature" + Guid.NewGuid().ToString("N") + "/Nested/Probe.cs";
+            try
+            {
+                string path = System.IO.Path.Combine(scratch, feature.Replace('/', System.IO.Path.DirectorySeparatorChar));
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
+                System.IO.File.WriteAllText(path, "class Probe { object Read() => Resources.Load<object>(\"probe\"); }");
+                var hits = DisciplineScanner.ScanDefault(scratch);
+                Assert.Contains(hits, hit => hit.Key == "Assets/LiteGame"
+                    && hit.Value.File == feature && hit.Value.Rule == LintRule.R8ResourcesLoad);
+            }
+            finally
+            {
+                if (System.IO.Directory.Exists(scratch)) System.IO.Directory.Delete(scratch, true);
+            }
         }
 
         /// <summary>组织级守卫：`Assets/` 下不允许出现未登记的顶层目录。

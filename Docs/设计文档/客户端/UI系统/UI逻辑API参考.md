@@ -139,7 +139,7 @@ C# 页面导航 (Ctx.Nav / Go / Replace / CloseSelf) ──► UINavigationContr
 
 - `PageServices`（`Services`）：`Meta`（`IMetaSession`，Meta 域）/`Room`（`IRoomView`，会话域）/`Maps`（`IMapProvider`，选图行走 `Options`）/`Nav`（`UINavigationController`）/`UI`（`UIService`）/`Confirm`（`IConfirmDialog`）/`Settings`（`ISettingsPagePort`，设置域）。装配成功后成员非空；“未配置/未进房”由域对象状态表达。`PageLogicBase` 另给同名便捷口（`Nav`/`Meta`/`Maps`/`Room`/`Settings`/`Confirm`，未注入装配面时抛显性错）。
 - 页面数据走强类型 `IUIData`：`ResultPageData`/`SettingsPageData`/`RoomPageData` 等，经 `Go/Replace/ShowAsync` 传入；不传 table/dictionary。
-- 设置页只经 `Services.Settings`（`ISettingsPagePort`）读写：28 个原语成员（15 读 + 13 写/动作，写即生效、无 `Apply`），端口住 `Modules/Settings/Abstractions`、由 `ProductSettings` 直接实现；页面不认实现类。无装配面时 `OnShow` 早退、12 个设置控件禁用、关闭可用。
+- 设置页只经 `Services.Settings`（`ISettingsPagePort`）读写：28 个原语成员（15 读 + 13 写/动作，写即生效、无 `Apply`），端口住 `Settings/ISettingsPagePort.cs`、由 `ProductSettings` 直接实现；页面不认实现类。无装配面时 `OnShow` 早退、12 个设置控件禁用、关闭可用。
 
 ## 6. 列表行协议
 

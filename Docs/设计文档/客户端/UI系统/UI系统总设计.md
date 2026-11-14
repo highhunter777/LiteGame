@@ -112,7 +112,7 @@ L5 Process      角色 / Lane / 交接 / 评审 / 度量 / CI
 
 依赖方向只能自上而下：**组合依赖组件，组件依赖基座；工具读取资产与运行时，不被运行时依赖**。反向依赖（组件引用具体页面、运行时引用编辑器程序集、release 引用调试类型）一律禁止。
 
-域边界：`LiteGame.Modules.UI` 只经域自持端口取能力（`PageServices` 的 `IMetaSession`/`IRoomView`/`IMapProvider`/`ISettingsPagePort`）；设置端口住 `Modules/Settings`、由 `ProductSettings` 直接实现，页面逻辑不认实现类。
+域边界：`LiteGame.Modules.UI` 只经域自持端口取能力（`PageServices` 的 `IMetaSession`/`IRoomView`/`IMapProvider`/`ISettingsPagePort`）；设置端口住 `Settings/ISettingsPagePort.cs`、由 `ProductSettings` 直接实现，页面逻辑不认实现类。
 
 ### 3.2 三条产品轨
 

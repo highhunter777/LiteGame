@@ -10,7 +10,7 @@ using LiteGame.Modules.Battle.SubModules.ArenaSubModule.RootMotion;
 using LiteGame.Modules.Battle.Shared;
 using LiteGame.Modules.Camera;
 using LiteGame.Modules.Input;
-using LiteGame.Modules.Settings;
+using LiteGame.Settings;
 using LiteGame.Modules.Battle.Abstractions.View;
 using LiteGame.Modules.Battle.SubModules.CombatSubModule.Abstractions;
 using LiteGame.Modules.Battle.SubModules.HudSubModule.Crosshair;
