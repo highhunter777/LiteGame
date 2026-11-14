@@ -77,6 +77,10 @@ namespace LiteGame
         /// <c>RoomBridge</c> 由流程段在初始化内创建，故只能延迟读。</summary>
         internal IRoomView RoomView() => _roomSession;
 
+        /// <summary>判定参数覆写面提供者（调参面板/编辑器导出器共用同一实例；
+        /// 组合根只在构造传输时转交——装配期门恒假、求值点是进房单点）。</summary>
+        internal Func<SimParamsOverrides> SimParams() => () => _simParamsOverrides;
+
         // ---- ② 组合根（ClientHost.ComposeRoot 驱动）----。
 
         /// <summary>跨域装订：模块全部成功后执行一次；登记资源进本窗口作用域（关闭时先于模块释放）。

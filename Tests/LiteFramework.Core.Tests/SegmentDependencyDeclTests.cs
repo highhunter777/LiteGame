@@ -58,6 +58,18 @@ namespace LiteFramework.Core.Tests
             "IAccountDomain",
             "IMetaConfigFacts",
             "IRoomTicketSource",
+            // 战斗域（B1b 第 4 步后半迁入 CompositionRoot.BuildBattle）
+            "IBattleCommands",
+            "IBattleClientFactory",
+            "IBattleDomainFactory",
+            "IBattleRunFactory",
+            "IBattleViewGroupFactory",
+            "ISettlementSummary",
+            // 会话域（B1b 第 4 步后半迁入 CompositionRoot.BuildSession）
+            "ITransportFactory",
+            "IMatchSessionFactory",
+            // 应用壳（B1b 第 4 步后半迁入 CompositionRoot.BuildProcedure）
+            "IRoomSessionBridge",
         };
 
         /// <summary>已知欠账（"消费方 -> 产出方"）：每条对应一处 DependsOn 缺失，修复后必须删除本行。

@@ -3,8 +3,22 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
+using LiteFramework.Animation;
 using LiteFramework.Hosting.Abstractions;
 using LiteFramework.UI;
+using LiteGame.Modules.Battle;
+using LiteGame.Modules.Battle.Abstractions.Run;
+using LiteGame.Modules.Battle.Abstractions.Settlement;
+using LiteGame.Modules.Battle.Abstractions.View;
+using LiteGame.Modules.Battle.Hosting.Client;
+using LiteGame.Modules.Battle.SubModules.ArenaSubModule.Catalog;
+using LiteGame.Modules.Battle.SubModules.ArenaSubModule.RootMotion;
+using LiteGame.Modules.Battle.SubModules.CommandsSubModule;
+using LiteGame.Modules.Battle.SubModules.CombatSubModule.Abstractions;
+using LiteGame.Modules.Battle.SubModules.HudSubModule.Crosshair;
+using LiteGame.Modules.Battle.SubModules.SessionSubModule;
+using LiteGame.Modules.Battle.SubModules.SettlementSubModule;
+using LiteGame.Modules.Battle.SubModules.SetupSubModule;
 using LiteGame.Modules.Camera;
 using LiteGame.Modules.Config;
 using LiteGame.Modules.Dev;
@@ -22,6 +36,7 @@ using LiteGame.Modules.Shared;
 using LiteGame.Modules.UI;
 using LiteGame.Modules.UI.Pages;
 using LiteNet;
+using LiteSim;
 using UnityEngine;
 
 namespace LiteGame.App.Composition
@@ -61,7 +76,10 @@ namespace LiteGame.App.Composition
         private readonly Func<IContentService, IFileStore, ActivationTransactionStore, IConfigService> _configFactory;
         private readonly Func<IDevSession, IIntentSource> _intentSourceFactory;
         private readonly Func<IRoomView> _roomView;
-
+        private readonly Func<IBattleDevDiagnostics> _devDiagnostics;
+        private readonly Func<IBattleDevOverlay> _devOverlay;
+        private readonly IAnimationBackendFactory _animationBackendFactory;
+        private readonly Func<SimParamsOverrides> _simParams;
         private SettingService _settings;
         private ICameraService _camera;
         private GameObject _cameraHost;
@@ -79,6 +97,13 @@ namespace LiteGame.App.Composition
         private MetaLoginService _metaLogin;
         private AccountDomain _accountDomain;
         private IRoomTicketSource _roomTickets;
+        private PrefabLeaseCache _prefabs;
+        private AudioService _audio;
+        private EntityService _entities;
+        private VfxService _vfxService;
+        private RootMotionDigestHolder _rootMotionDigest;
+        private MatchSessionFactory _matchSessionFactory;
+        private ClientScope _rootScope;                                 // 根作用域（装配期捕获；Build 期不求值其令牌）
         private bool _disposed;
 
         /// <param name="deployBake">包内烙入读取件（**单实例、只读一次**：内容链本轮用，联机链同批用，不得各建一份）。</param>
@@ -91,6 +116,11 @@ namespace LiteGame.App.Composition
         /// <param name="createCamera">相机服务工厂（Cinemachine 适配器由 AppComposition 构造——组合根只认端口）。</param>
         /// <param name="roomView">页面房间读口来源（<c>IRoomView</c> 由会话段装订的 <c>RoomBridge</c> 实现；
         /// 装订在 ProcedureSegment 初始化内，故只能延迟取——<see cref="WireAsync"/> 时才调用）。</param>
+        /// <param name="devDiagnostics">开发诊断实现提供者（null = 发布形态不登记诊断）。</param>
+        /// <param name="devOverlay">开发叠加层来源（null = 发布形态）。</param>
+        /// <param name="animationBackendFactory">动画后端工厂（适配器由 AppComposition 构造——组合根只认端口）。</param>
+        /// <param name="simParams">判定参数覆写面提供者（实例归 AppComposition；容器登记仍在 <c>ComposeAfter</c>）。
+        /// **本组合根只在构造传输时转交**——求值点是进房单点，装配期门恒假。</param>
         internal CompositionRoot(
             DeployBake deployBake,
             Func<IFileStore, IContentService> contentFactory,
@@ -100,7 +130,11 @@ namespace LiteGame.App.Composition
             Func<IContentService, IFileStore, ActivationTransactionStore, IConfigService> configFactory,
             Func<IDevSession, IIntentSource> intentSourceFactory,
             Func<ICameraService> createCamera,
-            Func<IRoomView> roomView)
+            Func<IRoomView> roomView,
+            Func<SimParamsOverrides> simParams,
+            Func<IBattleDevDiagnostics> devDiagnostics = null,
+            Func<IBattleDevOverlay> devOverlay = null,
+            IAnimationBackendFactory animationBackendFactory = null)
         {
             DeployBake = deployBake ?? throw new ArgumentNullException(nameof(deployBake));
             _contentFactory = contentFactory ?? throw new ArgumentNullException(nameof(contentFactory));
@@ -111,6 +145,10 @@ namespace LiteGame.App.Composition
             _intentSourceFactory = intentSourceFactory ?? throw new ArgumentNullException(nameof(intentSourceFactory));
             _createCamera = createCamera ?? throw new ArgumentNullException(nameof(createCamera));
             _roomView = roomView ?? throw new ArgumentNullException(nameof(roomView));
+            _simParams = simParams ?? throw new ArgumentNullException(nameof(simParams));
+            _devDiagnostics = devDiagnostics;
+            _devOverlay = devOverlay;
+            _animationBackendFactory = animationBackendFactory;
         }
 
         /// <inheritdoc />
@@ -179,6 +217,21 @@ namespace LiteGame.App.Composition
 
         internal IRoomTicketSource RoomTickets => _roomTickets;
 
+        /// <summary>战斗域命令端口（流程 → 战斗；流程阶段构造注入）。</summary>
+        internal IBattleCommands BattleCommands { get; private set; }
+
+        /// <summary>视图组工厂端口（流程只认端口；每局再注入 account 作用域/开发叠加层/传送分发）。</summary>
+        internal IBattleViewGroupFactory BattleViews { get; private set; }
+
+        /// <summary>对局运行工厂端口（流程 Match/Battle 阶段用）。</summary>
+        internal IBattleRunFactory BattleRuns { get; private set; }
+
+        /// <summary>结算摘要端口（冻结结果 → 结算页排行行表；流程/页面流共用同一实现）。</summary>
+        internal ISettlementSummary Settlement { get; private set; }
+
+        /// <summary>Match 会话工厂（具体返回类型供装配点直用；端口 <c>IMatchSessionFactory</c> 另登记）。</summary>
+        internal MatchSessionFactory MatchSessions { get; private set; }
+
         // ---- 构造 ----
 
         /// <inheritdoc />
@@ -208,6 +261,8 @@ namespace LiteGame.App.Composition
                 BuildMeta(context);
                 BuildInput(context);
                 await BuildUIAsync(context, ct);                            // 主题资产装配期装载（唯一 await 点）
+                BuildBattle(context);                                       // 要 UIService.ThemeAssetProvider
+                BuildSession(context);                                      // 要 Battle 的 IBattleClientFactory
                 ct.ThrowIfCancellationRequested();
             }
             catch
@@ -235,6 +290,7 @@ namespace LiteGame.App.Composition
         private void BuildPlatformInfrastructure(ClientContext context)
         {
             _steps.Add("PlatformInfrastructure");
+            _rootScope = context.RootScope;                                 // 装配期捕获（Build 期不改动、不求值令牌）
             Infrastructure = FrameworkInfrastructure.Create(FrameworkInfrastructureOptions.FromDevBuild());
             Own(Infrastructure);
 
@@ -506,6 +562,107 @@ namespace LiteGame.App.Composition
             // ⇒ 实际执行序 = 页面全关（ShutdownAsync）→ 解绑 + 租约归还。颠倒登记即"租约先于页面销毁"。
             _async.Add(_ => { DisposeUIResources(); return UniTask.CompletedTask; });
             _async.Add(_ => ShutdownUIServiceAsync());
+        }
+
+        /// <summary>⑮ 战斗域：战斗自持的表现内核（租约缓存/实体/声音/世界 VFX）+ 会话与对局工厂 + 视图组工厂。
+        /// 依赖 ⑬ UI（主题资产提供者 <c>ThemeAssetProvider</c>）——故排在 <see cref="BuildUIAsync"/> 之后。
+        /// 释放序实体 → 音频 → VFX → 租约（先收使用者再放租约），见 <see cref="DisposeBattleResources"/>。</summary>
+        private void BuildBattle(ClientContext context)
+        {
+            _steps.Add("Battle");
+            // 释放归属先登记：初始化中途失败（缺服务/注册冲突）时也能回收已建内核（与段作用域同语义）。
+            _async.Add(_ => { DisposeBattleResources(); return UniTask.CompletedTask; });
+
+            _prefabs = new PrefabLeaseCache(Content);                       // 资源归属＝本组合根
+            _audio = new AudioService();
+            _audio.BindClocks(WorldClock, UIClock);                          // 淡变分域（§7 时钟表）
+            _entities = new EntityService(_prefabs.GetAsync) { HostScope = _rootScope };   // 实体作用域挂根（宿主退出级联）
+            _vfxService = new VfxService(
+                loader: _prefabs.GetAsync,
+                clock: WorldClock,
+                catalog: new VfxCatalog(),
+                budget: VfxBudget.Default());
+
+            context.Put(_prefabs);                                          // 租约缓存驻留面（HeldLocations 诊断/内存实测读）
+            context.Put(_entities);
+            context.Put(_audio);
+            context.Put(_vfxService);
+            context.Put<IVfxService>(_vfxService);                          // 接口键（HUD/消费方只经端口取；与具体键同实例）
+
+            // 流程→战斗的命令端口（具体键入容器供 AppComposition 的帧序声明取同一实例）。
+            BattleCommands = new BattleCommands(context.Require<CommandBus>());
+            context.Put<IBattleCommands>(BattleCommands);
+
+            // 根位移摘要登记口：装配期单实例；对局装载 rootmotion.bin 成功时写入摘要（身份面经端口读）。
+            _rootMotionDigest = new RootMotionDigestHolder();
+            context.Put(_rootMotionDigest);
+            context.Put<IRootMotionContentDigest>(_rootMotionDigest);
+
+            // 客户端工厂端口：Battle 域是唯一 `new BattleClient` 处——会话域经本口建客户端。
+            context.Put<IBattleClientFactory>(new BattleClientFactory());
+
+            // 对局运行工厂：Match/运行会话的构造与所有权归 Battle 域；流程只认端口。
+            Func<BattleStrategyProfile> strategy = () => Config.Strategy;   // 延迟到对局/装配点（Preload 之后）
+            var domainFactory = new BattleDomainFactory(
+                Input,
+                () => Config.GameplayDigestBase,
+                Identity.Diagnostics);
+            context.Put<IBattleDomainFactory>(domainFactory);
+            BattleRuns = new BattleRunFactory(domainFactory, DevSession, _devDiagnostics?.Invoke());
+            context.Put<IBattleRunFactory>(BattleRuns);
+
+            // 结算摘要端口：冻结结果 → 结算页排行行表（全序/名次与局内排行榜同一实现）——流程只认端口。
+            Settlement = new SettlementSummary(() => strategy().Rank);
+            context.Put<ISettlementSummary>(Settlement);
+
+            // 视图组工厂：战斗域自持的装配点（流程只认端口；每局再注入 account 作用域/开发叠加层/传送分发）。
+            BattleViews = new BattleViewGroupFactory(
+                Content, Input, Camera,
+                _vfxService, WorldClock, _audio, context.Require<CommandBus>(),
+                new CrosshairFeelProfile(Config),
+                _uiService.ThemeAssetProvider,                // HUD 状态色主题注入
+                DevSession,                                    // dev 投影读本局规则（实例端口）
+                Look,                                          // 视角手感偏好（设置单元单实例）
+                _rootMotionDigest,                             // 根位移摘要登记口（对局装载写入）
+                _devOverlay,                                   // 开发叠加层来源（发布 null）
+                _animationBackendFactory,                      // 动画后端工厂（适配器由组合根注入）
+                strategy);                                     // 策略表投影（规则/排行/伤害数字参数）
+            context.Put<IBattleViewGroupFactory>(BattleViews);
+        }
+
+        /// <summary>战斗表现内核释放（组合根关闭/回滚时调用）：
+        /// 实体 → 音频 → VFX → 租约（先收使用者再放租约）。</summary>
+        private void DisposeBattleResources()
+        {
+            _entities?.Shutdown();                       // 取消在途加载 + 连锁回收活体 + 排空实例池
+            _entities = null;
+            _audio?.Shutdown();                          // 总线全局停止 + [Audio] 根销毁
+            _audio = null;
+            _vfxService?.Shutdown();                     // 取消在途加载 + 回收活体 + 排空池 + 清缓存引用
+            _vfxService = null;
+            _prefabs?.ReleaseAll();                      // 战斗域 prefab 租约归零（最后：先收使用者再放租约）
+            _prefabs = null;
+        }
+
+        /// <summary>⑰ 会话：账号会话工厂＋传输工厂端口（账号所有权归 Meta；对局运行归 Battle）。
+        /// 判定参数覆写面由构造参数转交（实例归 AppComposition），求值点恒在进房单点——
+        /// <c>SimParamsGate</c>/<c>SimParamsActivation</c> 每局一次，装配期求门恒假。
+        /// 账号作用域委托是**进房时求值**的闭包，不在装配期读 <c>AccountDomain.IsOpen</c>。</summary>
+        private void BuildSession(ClientContext context)
+        {
+            _steps.Add("Session");
+            Func<uint> gameplayDigestBase = () => Config.GameplayDigestBase;
+            var transport = new ProductTransportFactory(
+                MetaEntry, gameplayDigestBase, Map, DevSession, Config, _simParams);
+            context.Put<ITransportFactory>(transport);
+
+            Func<int, SimMapData> mapsFn = id => Map.GetMap(id);
+            Func<int, int> resolveMapId = BattleScenes.ResolveMapId;
+            MatchSessions = new MatchSessionFactory(
+                _rootScope, transport.Create, Identity.Handshake,
+                context.Require<IBattleClientFactory>(), mapsFn, resolveMapId,
+                () => Accounts != null && Accounts.IsOpen ? Accounts.Scope : _rootScope);
+            context.Put<IMatchSessionFactory>(MatchSessions);
         }
 
         /// <summary>⑭ 联机入口（局外业务）：部署快照 + 登录域 + 端口面（房间/登录/重入的上游）。

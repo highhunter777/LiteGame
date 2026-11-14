@@ -41,7 +41,11 @@ namespace LiteGame
                 _appComposition.ConfigServiceFactory(),
                 _appComposition.IntentSourceFactory(),
                 _appComposition.CameraServiceFactory(),
-                _appComposition.RoomView);
+                _appComposition.RoomView,
+                _appComposition.SimParams(),
+                () => DevHooks.Diagnostics,
+                () => DevHooks.Current?.CreateBattleOverlay(),
+                new LiteFramework.Animation.AnimatorAnimationBackendFactory());
             host.CompositionRoot(_composition);
             RegisterSegments(host);
             // 全部模块成功后、装配面密封前做跨域装订（桥/模态/身份/输入拦截/开发装饰/帧驱动序/密封）。
@@ -88,12 +92,7 @@ namespace LiteGame
         /// </summary>
         private void RegisterSegments(ClientHost host)
         {
-            host.AddSegment(new BattleSegment(() => DevHooks.Diagnostics,
-                    () => DevHooks.Current?.CreateBattleOverlay(),
-                    new LiteFramework.Animation.AnimatorAnimationBackendFactory()))
-                                                                    // ⑯ 战斗域（表现内核 + 会话/对局工厂；诊断与动画后端由 App 注入）。
-                .AddSegment(new SessionSegment())             // ⑰ 会话（账号会话 + 传输端口；对局运行归 ⑯）
-                .AddSegment(new ProcedureSegment(_appComposition.RoomBridgeFactory()));      // ⑱ 应用壳（流程机 + 页面流 + 恢复）
+            host.AddSegment(new ProcedureSegment(_appComposition.RoomBridgeFactory()));      // ⑱ 应用壳（流程机 + 页面流 + 恢复）
         }
     }
 }

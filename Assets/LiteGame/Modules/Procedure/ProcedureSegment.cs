@@ -34,11 +34,8 @@ namespace LiteGame
         public string Name => "Procedure";
 
         /// <summary>依赖的模块（供 Host DAG 校验）。平台基础设施/相机/开发会话/事件与内容/配置/地图/输入/UI/联机入口
-        /// 已迁入线性组合根（B1b），不再是段。</summary>
-        public IReadOnlyList<string> DependsOn => new[]
-        {
-            "Battle", "Session",
-        };
+        /// 已迁入线性组合根（B1b），战斗域与会话域亦随之迁入，故本段不再有段级依赖。</summary>
+        public IReadOnlyList<string> DependsOn => System.Array.Empty<string>();
 
         public UniTask InitializeAsync(SegmentContext context, CancellationToken ct)
         {
