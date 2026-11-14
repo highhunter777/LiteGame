@@ -1,6 +1,6 @@
 using System;
 using Xunit;
-using LiteGame.Modules.Input;
+using LiteGame.Input;
 
 namespace LiteSim.Tests
 {

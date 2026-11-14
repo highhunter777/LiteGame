@@ -6,7 +6,7 @@ using LiteNet.Proto;
 using LiteSim;
 using LiteGame.Modules.Battle;
 using LiteGame.Modules.Battle.Shared;
-using LiteGame.Modules.Input;
+using LiteGame.Input;
 
 using LiteSync.Client;
 using LiteGame.Modules.Battle.Abstractions.Run;

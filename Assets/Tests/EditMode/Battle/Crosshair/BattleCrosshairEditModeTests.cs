@@ -9,7 +9,7 @@ using UnityEngine;
 using LiteFramework;
 using LiteGame;
 using LiteGame.Modules.Config;
-using LiteGame.Modules.Input;
+using LiteGame.Input;
 using LiteGame.Feedback;
 using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;
 using LiteGame.Modules.Battle.SubModules.CombatSubModule.Feedback;

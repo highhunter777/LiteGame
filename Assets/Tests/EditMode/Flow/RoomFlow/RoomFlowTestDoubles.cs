@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteGame.Modules.Input;
+using LiteGame.Input;
 using LiteGame.Map;
 using LiteNet.Proto;
 using LiteSim;

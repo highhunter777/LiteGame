@@ -4,7 +4,7 @@ using LiteFramework;
 using UnityEngine;
 using LiteGame.Modules.Camera;
 using LiteGame.Modules.Config;
-using LiteGame.Modules.Input;
+using LiteGame.Input;
 namespace LiteGame
 {
     /// <summary>

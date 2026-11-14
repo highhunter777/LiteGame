@@ -18,7 +18,7 @@ namespace LiteFramework.Core.Tests
         /// <summary>共享能力域各自保持命名空间树；组合根由 App/Composition 持有。</summary>
         private static readonly string[] SharedDomains =
         {
-            "Modules/UI", "Modules/Input", "Settings", "Modules/Config", "Modules/Camera", "Map", "Modules/Dev",
+            "Modules/UI", "Input", "Settings", "Modules/Config", "Modules/Camera", "Map", "Modules/Dev",
         };
 
         /// <summary>批 2 后战斗域 `Abstractions/` 必须包含的业务端口。</summary>
@@ -145,7 +145,7 @@ namespace LiteFramework.Core.Tests
         /// </summary>
         // Strategy = 配置侧生产、战斗/表现/Lua 侧共读的**不可变策略事实**（规则/排行/伤害数字参数），
         // 不是战斗业务端口（业务端口仍住 Modules/Battle/Abstractions）。
-        private static readonly string[] CoreDirectories = { "Dev", "Feedback", "Flow", "Input", "Lua", "Spatial", "Strategy", "UI" };
+        private static readonly string[] CoreDirectories = { "Dev", "Feedback", "Flow", "Lua", "Spatial", "Strategy", "UI" };
 
         [Fact]
         public void Core目录必须落在准入章程内()

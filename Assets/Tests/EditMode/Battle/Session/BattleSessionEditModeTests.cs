@@ -15,7 +15,7 @@ using LiteFramework;
 using LiteGame;
 using LiteGame.Modules.Battle.Hosting.Client;
 using LiteGame.Modules.Battle.Shared;
-using LiteGame.Modules.Input;
+using LiteGame.Input;
 using LiteGame.Map;
 
 using LiteSync.Client;

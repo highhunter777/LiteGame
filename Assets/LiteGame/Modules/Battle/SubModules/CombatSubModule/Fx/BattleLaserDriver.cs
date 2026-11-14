@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 using LiteFramework;
 using LiteGame;
 using LiteGame.Modules.Battle.Shared;
-using LiteGame.Modules.Input;
+using LiteGame.Input;
 using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;
 using LiteGame.Modules.Battle.SubModules.CombatSubModule.Weapon;
 

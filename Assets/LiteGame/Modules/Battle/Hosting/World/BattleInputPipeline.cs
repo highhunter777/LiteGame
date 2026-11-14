@@ -2,7 +2,7 @@ using LiteSim;
 using LiteFramework;
 using LiteGame;
 using LiteFramework;
-using LiteGame.Modules.Input;
+using LiteGame.Input;
 
 using LiteSync.Client;
 using LiteGame.Modules.Battle.Abstractions.Run;

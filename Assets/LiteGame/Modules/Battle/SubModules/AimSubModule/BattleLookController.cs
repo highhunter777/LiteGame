@@ -5,7 +5,7 @@ using UnityEngine;
 using LiteFramework;
 using LiteGame;
 using LiteGame.Modules.Camera;
-using LiteGame.Modules.Input;
+using LiteGame.Input;
 using LiteGame.Settings;
 using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;
 

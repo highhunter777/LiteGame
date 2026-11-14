@@ -23,7 +23,7 @@ using LiteGame.Modules.Camera;
 using LiteGame.Modules.Config;
 using LiteGame.Modules.Dev;
 using LiteGame.Modules.Dev.FallbacksSubModule;
-using LiteGame.Modules.Input;
+using LiteGame.Input;
 using LiteGame.Map;
 using LiteGame.Modules.Meta.Abstractions;
 using LiteGame.Modules.Meta.Abstractions.Account;

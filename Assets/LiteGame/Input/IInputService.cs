@@ -1,6 +1,6 @@
 ﻿using LiteSim;
 
-namespace LiteGame.Modules.Input
+namespace LiteGame.Input
 {
     /// <summary>
     /// 输入服务：设备 → 意图 → Sim 的唯一裁决点（上下文门 / 采样上行 / 帧边界门，实现见 <see cref="InputService"/>）。

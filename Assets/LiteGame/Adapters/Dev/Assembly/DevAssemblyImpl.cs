@@ -6,7 +6,7 @@ using UnityEngine;
 using LiteGame;
 using LiteGame.Modules.Battle;
 using LiteGame.Modules.Dev;
-using LiteGame.Modules.Input;
+using LiteGame.Input;
 using LiteNet.Transport;
 
 using LiteGame.Adapters.Dev;

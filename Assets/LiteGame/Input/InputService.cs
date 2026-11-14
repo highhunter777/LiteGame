@@ -1,7 +1,7 @@
 ﻿using System;
 using LiteSim;
 
-namespace LiteGame.Modules.Input
+namespace LiteGame.Input
 {
     /// <summary>
     /// IInputService 的实现（《角色状态与动作专项设计》§3"输入三件"的协调者）。

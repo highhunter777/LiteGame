@@ -2,7 +2,7 @@ using System;
 using LiteFramework;
 using LiteFramework;
 using LiteGame;
-using LiteGame.Modules.Input;
+using LiteGame.Input;
 using LiteGame.Modules.Battle.SubModules.CombatSubModule.Abstractions;
 using LiteGame.Adapters.Dev.Battle;
 using LiteGame.Adapters.Dev.Debug.Session;

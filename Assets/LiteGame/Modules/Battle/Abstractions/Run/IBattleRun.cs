@@ -4,7 +4,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteNet.Proto;
 using LiteSim;
-using LiteGame.Modules.Input;
+using LiteGame.Input;
 using LiteGame.Modules.Battle.Abstractions.Session;
 using LiteGame.Modules.Battle.Abstractions.View;
 

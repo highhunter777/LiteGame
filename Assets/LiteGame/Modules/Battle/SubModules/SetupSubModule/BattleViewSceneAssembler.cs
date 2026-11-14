@@ -9,7 +9,7 @@ using LiteGame.Modules.Battle.Abstractions.View;
 using LiteGame.Modules.Battle.Shared;
 using LiteGame.Modules.Camera;
 using LiteGame.Modules.Config;
-using LiteGame.Modules.Input;
+using LiteGame.Input;
 using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;
 using LiteGame.Modules.Battle.SubModules.CharactersSubModule;
 using LiteGame.Modules.Battle.SubModules.CharactersSubModule.Drivers.Aim;
