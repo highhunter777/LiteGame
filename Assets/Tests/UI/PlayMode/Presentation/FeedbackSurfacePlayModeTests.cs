@@ -75,6 +75,8 @@ namespace LiteGame.Tests.UI.PlayMode
         private UINavigationController _nav;
         private bool _assetsReady;
         private GameObject _clickPrefab;
+        private Mouse _pointerMouse;
+        private readonly List<InputDevice> _disabledNativePointers = new();
 
         [UnitySetUp]
         public IEnumerator SetUp()
@@ -108,6 +110,7 @@ namespace LiteGame.Tests.UI.PlayMode
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+            ReleasePointerMouse();
             _feedback?.Dispose();
             _dialogs?.Dispose();
             if (_ui != null)
@@ -155,7 +158,9 @@ namespace LiteGame.Tests.UI.PlayMode
             Button button = form.Root.GetComponentInChildren<Button>();
             Assert.IsNull(_feedback.ToastHost, "首条之前不预热 Toast");
             yield return null;
+            IsolateNativePointers();
             Mouse pointerMouse = InputSystem.AddDevice<Mouse>("FeedbackPointer");
+            _pointerMouse = pointerMouse;
             try
             {
                 yield return ClickReachable(button, pointerMouse);
@@ -164,13 +169,38 @@ namespace LiteGame.Tests.UI.PlayMode
                 yield return ClickReachable(button, pointerMouse);
                 yield return WaitUntil(() => _feedback.ToastHost.VisibleCount == 2, 10f, "第二条提示未共存");
             }
-            finally { InputSystem.RemoveDevice(pointerMouse); }
+            finally { ReleasePointerMouse(); }
             Assert.IsTrue(_ui.IsOpen(ToastFormId));
             string output = "Artifacts/FrameworkRefinement/2026-11-08/json-toast/toast-click.png";
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             ScreenCapture.CaptureScreenshot(output);
             yield return null;
             yield return null;
+        }
+
+        private void IsolateNativePointers()
+        {
+            foreach (var device in InputSystem.devices)
+            {
+                if (device is not Pointer || !device.native || !device.enabled) continue;
+                _disabledNativePointers.Add(device);
+                InputSystem.DisableDevice(device);
+            }
+        }
+
+        private void ReleasePointerMouse()
+        {
+            try
+            {
+                if (_pointerMouse != null && _pointerMouse.added) InputSystem.RemoveDevice(_pointerMouse);
+            }
+            finally
+            {
+                _pointerMouse = null;
+                foreach (var device in _disabledNativePointers)
+                    if (device.added) InputSystem.EnableDevice(device);
+                _disabledNativePointers.Clear();
+            }
         }
 
         public sealed class ToastClickPage : UIBindBase

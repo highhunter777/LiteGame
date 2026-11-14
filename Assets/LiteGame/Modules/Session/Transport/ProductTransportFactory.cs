@@ -2,7 +2,7 @@ using System;
 using LiteFramework;
 using LiteGame.Modules.Config;
 using LiteGame.Modules.Dev;
-using LiteGame.Modules.Map;
+using LiteGame.Map;
 using LiteNet.Transport;
 using LiteSim;
 using LiteGame.Modules.Meta.Config;

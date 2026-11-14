@@ -5,7 +5,7 @@ using LiteFramework;
 using LiteSim;
 using LiteGame.Modules.Config;
 
-namespace LiteGame.Modules.Map
+namespace LiteGame.Map
 {
     /// <summary>
     /// 客户端地图提供者（D9——地图装载自成一件事）：按 map_id 从已装载表链产出判定图， 与数值/武器同一条"装载产物显式传递"链（技术债 #1 纪律）。

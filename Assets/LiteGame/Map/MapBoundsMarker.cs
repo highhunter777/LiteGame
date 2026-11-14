@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace LiteGame.Modules.Map
+namespace LiteGame.Map
 {
     /// <summary>
     /// 地图场景作者标注（烘焙器 `SimMapBaker` 的单源读取面）。

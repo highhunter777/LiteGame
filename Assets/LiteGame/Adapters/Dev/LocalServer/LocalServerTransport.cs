@@ -11,7 +11,7 @@ using RoomServer.Application;
 using RoomServer.Runtime;
 using LiteFramework;
 using LiteGame;
-using LiteGame.Modules.Map;
+using LiteGame.Map;
 
 using LiteSync.Client;
 // 开发面剥离：与 DevHud/DevStartupConfig 同款三宏 #if（release Player 中本件整体不编译；

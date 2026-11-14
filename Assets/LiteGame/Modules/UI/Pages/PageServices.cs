@@ -1,6 +1,6 @@
 using System;
 using LiteFramework.UI;
-using LiteGame.Modules.Map;
+using LiteGame.Map;
 using LiteGame.Settings;
 using LiteGame.Modules.Meta.Abstractions.Session;
 

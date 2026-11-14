@@ -5,7 +5,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteFramework.UI;
-using LiteGame.Modules.Map;
+using LiteGame.Map;
 using LiteGame.Settings;
 using LiteGame.Modules.UI;
 using LiteGame.Modules.UI.Pages;

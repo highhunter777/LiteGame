@@ -8,7 +8,7 @@ using LiteSim;
 using NUnit.Framework;
 using LiteGame.Modules.Battle.Hosting.Client;
 using LiteGame.Modules.Battle.Shared;
-using LiteGame.Modules.Map;
+using LiteGame.Map;
 using LiteGame.Modules.Battle.SubModules.SessionSubModule;
 using LiteGame.Adapters.Dev.Assembly;
 using LiteGame.Adapters.Dev.Debug.Diagnostics;

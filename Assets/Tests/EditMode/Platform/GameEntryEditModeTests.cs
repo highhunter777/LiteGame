@@ -424,7 +424,7 @@ namespace LiteGame.Tests.EditMode
         public void ProductTypesAndEditorCompilationHaveOneRealAssemblyOwner()
         {
             Type[] types = { typeof(ClientEntry), typeof(LiteGame.App.Composition.CompositionRoot),
-                typeof(LiteGame.Settings.ProductSettings), typeof(LiteGame.Modules.Map.MapBoundsMarker) };
+                typeof(LiteGame.Settings.ProductSettings), typeof(LiteGame.Map.MapBoundsMarker) };
             foreach (var type in types) Assert.AreEqual("LiteGame", type.Assembly.GetName().Name, type.FullName);
             var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
             var product = System.Linq.Enumerable.Single(assemblies, a => a.name == "LiteGame");
@@ -512,7 +512,7 @@ namespace LiteGame.Tests.EditMode
         }
 
         [TestCase("Assets/LiteGame/Bootstrap/GameEntry.cs", typeof(GameEntry))]
-        [TestCase("Assets/LiteGame/Modules/Map/Scenes/MapBoundsMarker.cs", typeof(LiteGame.Modules.Map.MapBoundsMarker))]
+        [TestCase("Assets/LiteGame/Map/MapBoundsMarker.cs", typeof(LiteGame.Map.MapBoundsMarker))]
         public void SerializedMonoScriptsStillResolveToTheirRealTypes(string path, Type expected)
         {
             var script = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.MonoScript>(path);
@@ -529,14 +529,14 @@ namespace LiteGame.Tests.EditMode
                 var ensure = typeof(LiteGame.EditorTools.TrainingGroundLayout).GetMethod("EnsureBounds", BindingFlags.NonPublic | BindingFlags.Static);
                 var output = new System.Text.StringBuilder();
                 ensure.Invoke(null, new object[] { root.transform, output });
-                var marker = root.GetComponentInChildren<LiteGame.Modules.Map.MapBoundsMarker>();
+                var marker = root.GetComponentInChildren<LiteGame.Map.MapBoundsMarker>();
                 Assert.IsNotNull(marker);
                 Assert.AreEqual(0f, marker.GroundY);
                 Assert.AreEqual(LiteGame.EditorTools.TrainingGroundLayout.SeedHalfExtent, marker.HalfWidth);
                 Assert.AreEqual(LiteGame.EditorTools.TrainingGroundLayout.SeedHalfExtent, marker.HalfDepth);
                 marker.GroundY = 3f; marker.HalfWidth = 17f; marker.HalfDepth = 29f;
                 ensure.Invoke(null, new object[] { root.transform, output });
-                Assert.AreEqual(1, root.GetComponentsInChildren<LiteGame.Modules.Map.MapBoundsMarker>().Length);
+                Assert.AreEqual(1, root.GetComponentsInChildren<LiteGame.Map.MapBoundsMarker>().Length);
                 Assert.AreEqual(3f, marker.GroundY); Assert.AreEqual(17f, marker.HalfWidth); Assert.AreEqual(29f, marker.HalfDepth);
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }
@@ -744,6 +744,96 @@ namespace LiteGame.Tests.EditMode
             Assert.IsNotNull(fake);
             Assert.IsTrue(port.IsAssignableFrom(fake));
             Assert.AreNotEqual(typeof(LiteGame.Settings.ProductSettings), fake);
+        }
+    }
+}
+
+namespace LiteGame.Tests.EditMode
+{
+    public sealed class B3cMapDirectoryEditModeTests : LiteTesting.Unity.UnityTestBase
+    {
+        private static readonly string[][] MapSources =
+        {
+            new[] { "IMapProvider", "518e8158de663c645baa0a454b6fabca" },
+            new[] { "MapOption", "a3c463cede8192b4b86f9d09ba3adef0" },
+            new[] { "BattleScenes", "f8ee6078cc4041645a00b619907b1f12" },
+            new[] { "MapBoundsMarker", "4515e8301d1a5fc4b89b9d61d6ac12d2" },
+            new[] { "MapProvider", "a3c143cde2c97e04296abadc03acd895" },
+        };
+
+        [Test]
+        public void AllFiveMapSourcesKeepGuidNamespaceAndUniqueRealProductOwner()
+        {
+            Assert.IsFalse(System.IO.Directory.Exists("Assets/LiteGame/Modules/Map"));
+            Assert.IsFalse(System.IO.File.Exists("Assets/LiteGame/Modules/Map.meta"));
+            CollectionAssert.AreEquivalent(System.Linq.Enumerable.Select(MapSources, s => s[0] + ".cs"),
+                System.Linq.Enumerable.Select(System.IO.Directory.GetFiles("Assets/LiteGame/Map", "*.cs"), System.IO.Path.GetFileName));
+            var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
+            foreach (var source in MapSources)
+            {
+                string path = "Assets/LiteGame/Map/" + source[0] + ".cs";
+                Assert.AreEqual(source[1], UnityEditor.AssetDatabase.AssetPathToGUID(path), path);
+                Assert.AreEqual(path, UnityEditor.AssetDatabase.GUIDToAssetPath(source[1]), path);
+                StringAssert.Contains("namespace LiteGame.Map", System.IO.File.ReadAllText(path), path);
+                var script = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.MonoScript>(path);
+                Assert.IsNotNull(script, path);
+                var type = typeof(LiteGame.Map.MapProvider).Assembly.GetType("LiteGame.Map." + source[0], true);
+                Assert.AreEqual("LiteGame.Map", type.Namespace, path);
+                if (typeof(MonoBehaviour).IsAssignableFrom(type)) Assert.AreEqual(type, script.GetClass(), path);
+                var owners = System.Linq.Enumerable.Where(assemblies, a => System.Linq.Enumerable.Any(a.sourceFiles,
+                    file => file.Replace('\\', '/') == path));
+                CollectionAssert.AreEqual(new[] { "LiteGame" }, System.Linq.Enumerable.Select(owners, a => a.name), path);
+                foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+                    Assert.IsNull(assembly.GetType("LiteGame.Modules.Map." + source[0], false), source[0]);
+            }
+            var guids = new System.Collections.Generic.Dictionary<string, int>();
+            foreach (string root in new[] { "Assets", "Packages" })
+            foreach (string meta in System.IO.Directory.GetFiles(root, "*.meta", System.IO.SearchOption.AllDirectories))
+            {
+                var match = System.Text.RegularExpressions.Regex.Match(System.IO.File.ReadAllText(meta), @"(?m)^guid: ([a-f0-9]{32})\r?$");
+                if (!match.Success) continue;
+                string guid = match.Groups[1].Value;
+                guids[guid] = guids.TryGetValue(guid, out int count) ? count + 1 : 1;
+            }
+            foreach (var source in MapSources) Assert.AreEqual(1, guids[source[1]], source[0]);
+            StringAssert.Contains("class MapTopology", System.IO.File.ReadAllText("Assets/LiteGame/Map/MapBoundsMarker.cs"));
+        }
+
+        [Test]
+        public void MapProviderPortKeepsRealControlledTestImplementation()
+        {
+            LiteGame.Map.IMapProvider fake = new ControlledMapProvider();
+            Assert.AreEqual(ControlledMapProvider.MapLocation, fake.ScenePath(1));
+            CollectionAssert.AreEqual(new[] { ControlledMapProvider.MapLocation }, fake.ScenePaths());
+            Assert.IsEmpty(fake.Options);
+            Assert.Throws<NotSupportedException>(() => fake.GetMap(1));
+            Assert.IsTrue(typeof(LiteGame.Map.IMapProvider).IsAssignableFrom(typeof(LiteGame.Map.MapProvider)));
+            Assert.AreEqual(typeof(LiteGame.Map.MapProvider).Assembly, typeof(LiteGame.Map.IMapProvider).Assembly);
+        }
+
+        [TestCase("Assets/Scenes/Arena01.unity")]
+        [TestCase("Assets/Scenes/TrainingGround.unity")]
+        public void AuthoredMapBoundsResolveWithoutMissingScripts(string path)
+        {
+            var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(path);
+            bool opened = !scene.isLoaded;
+            if (opened) scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Additive);
+            try
+            {
+                var markers = new System.Collections.Generic.List<LiteGame.Map.MapBoundsMarker>();
+                foreach (var root in scene.GetRootGameObjects())
+                {
+                    markers.AddRange(root.GetComponentsInChildren<LiteGame.Map.MapBoundsMarker>(true));
+                    foreach (var component in root.GetComponentsInChildren<Transform>(true))
+                        Assert.AreEqual(0, UnityEditor.GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(component.gameObject), path + ":" + component.name);
+                }
+                Assert.AreEqual(1, markers.Count, path);
+                Assert.Greater(markers[0].HalfWidth, 0f, path);
+                Assert.Greater(markers[0].HalfDepth, 0f, path);
+                Assert.AreEqual("Assets/LiteGame/Map/MapBoundsMarker.cs", UnityEditor.AssetDatabase.GetAssetPath(UnityEditor.MonoScript.FromMonoBehaviour(markers[0])));
+                Assert.IsFalse(scene.isDirty, path);
+            }
+            finally { if (opened) UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true); }
         }
     }
 }

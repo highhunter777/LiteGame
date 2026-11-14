@@ -1,4 +1,4 @@
-namespace LiteGame.Modules.Map
+namespace LiteGame.Map
 {
     /// <summary>开房选图行（表 <c>#map</c> 全行按表序）。</summary>
     public sealed class MapOption

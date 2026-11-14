@@ -18,7 +18,7 @@ namespace LiteFramework.Core.Tests
         /// <summary>共享能力域各自保持命名空间树；组合根由 App/Composition 持有。</summary>
         private static readonly string[] SharedDomains =
         {
-            "Modules/UI", "Modules/Input", "Settings", "Modules/Config", "Modules/Camera", "Modules/Map", "Modules/Dev",
+            "Modules/UI", "Modules/Input", "Settings", "Modules/Config", "Modules/Camera", "Map", "Modules/Dev",
         };
 
         /// <summary>批 2 后战斗域 `Abstractions/` 必须包含的业务端口。</summary>

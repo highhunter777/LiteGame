@@ -11,7 +11,7 @@ using LiteGame;
 using LiteGame.Modules.Camera;
 using LiteGame.Modules.Dev;
 using LiteGame.Modules.Input;
-using LiteGame.Modules.Map;
+using LiteGame.Map;
 
 using LiteSync.Client;
 using LiteGame.Modules.Battle.Abstractions.Run;

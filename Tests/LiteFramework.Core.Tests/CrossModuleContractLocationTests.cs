@@ -17,7 +17,6 @@ namespace LiteFramework.Core.Tests
         private static readonly Dictionary<string, string> Allowed = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["AnimationProfileConfig"] = "Config 表层配置单源（Battle 读行；随 Config 域收口再评估）",
-            ["BattleScenes"] = "Map 场景事实件（Procedure/Session 消费；LiteSync 依赖，不能进 Core）",
             ["DeployBake"] = "Config 部署烙入（Composition/Meta 消费；UnityEngine 依赖）",
             ["DevHooks"] = "Dev 开发装配钩子（Composition/Session 消费；开发面例外）",
             ["IBattleDevDiagnostics"] = "Battle 开发诊断端口（Dev 消费；住 Battle 根，开发面例外）",

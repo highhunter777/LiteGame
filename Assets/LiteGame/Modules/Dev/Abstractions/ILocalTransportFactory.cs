@@ -1,7 +1,7 @@
 using System;
 using LiteNet.Transport;
 using LiteSim;
-using LiteGame.Modules.Map;
+using LiteGame.Map;
 
 namespace LiteGame.Modules.Dev.Abstractions
 {

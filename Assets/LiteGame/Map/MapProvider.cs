@@ -5,7 +5,7 @@ using LiteFramework;
 using LiteSim;
 using LiteGame.Modules.Config;
 
-namespace LiteGame.Modules.Map
+namespace LiteGame.Map
 {
 
     /// <summary>

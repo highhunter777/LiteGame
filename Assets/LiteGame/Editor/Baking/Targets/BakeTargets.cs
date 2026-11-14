@@ -4,7 +4,7 @@ using LiteGame.Toolchain;
 using UnityEditor;
 using UnityEngine;
 using LiteGame.Modules.Config;
-using LiteGame.Modules.Map;
+using LiteGame.Map;
 
 namespace LiteGame.EditorTools
 {
