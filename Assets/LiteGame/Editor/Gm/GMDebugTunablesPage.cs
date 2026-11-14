@@ -19,15 +19,15 @@ namespace LiteGame.Editor
 
         public void OnShow()
         {
-            _kernel = GMEditorResolve.ResolveFromContainer<DebugKernel>();
+            _kernel = GMEditorResolve.Kernel;
             _kernel?.RebuildTunables();
         }
 
-        public void OnHide() { }
+        public void OnHide() => _kernel = null;
 
         public void Poll()
         {
-            if (_kernel == null) _kernel = GMEditorResolve.ResolveFromContainer<DebugKernel>();
+            RefreshKernel();
             if (_kernel == null) return;
             if (_kernel.Tunables.Count == 0) _kernel.RebuildTunables();
             else _kernel.PruneTunables();
@@ -35,6 +35,7 @@ namespace LiteGame.Editor
 
         public void Draw()
         {
+            RefreshKernel();
             EditorGUILayout.LabelField("调试参数（功能 provider 自动发现）", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
                 "默认值来自功能自己的烘焙/表/机制常量；这里只写本机运行时覆写，不落盘、不进摘要。"
@@ -46,7 +47,7 @@ namespace LiteGame.Editor
                 _filter = EditorGUILayout.TextField("过滤", _filter ?? "");
                 if (GUILayout.Button("刷新", GUILayout.Width(52)))
                 {
-                    _kernel = GMEditorResolve.ResolveFromContainer<DebugKernel>();
+                    _kernel = GMEditorResolve.Kernel;
                     _kernel?.RebuildTunables();
                 }
             }
@@ -85,6 +86,14 @@ namespace LiteGame.Editor
             if (hasProduct)
                 EditorGUILayout.HelpBox("本页含 Product scope 参数：临时试验后应把定档值迁回表/配置，不要让它成为第二默认值。", MessageType.Warning);
             EditorGUILayout.LabelField("状态：" + _status, EditorStyles.wordWrappedLabel);
+        }
+
+        private void RefreshKernel()
+        {
+            DebugKernel kernel = GMEditorResolve.Kernel;
+            if (ReferenceEquals(_kernel, kernel)) return;
+            _kernel = kernel;
+            _kernel?.RebuildTunables();
         }
 
         private void DrawTunable(DebugTunable tunable)

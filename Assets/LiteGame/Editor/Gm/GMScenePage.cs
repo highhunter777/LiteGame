@@ -138,10 +138,10 @@ namespace LiteGame.Editor
             return sb.ToString();
         }
 
-        private ISceneService GetSceneService() => GMEditorResolve.ResolveFromContainer<ISceneService>();
+        private ISceneService GetSceneService() => GMEditorResolve.Runtime?.Scenes;
 
-        private static IContentService GetContentService() => GMEditorResolve.ResolveFromContainer<IContentService>();
+        private static IContentService GetContentService() => GMEditorResolve.Runtime?.Content;
 
-        private static CommandBus GetCommandBus() => GMEditorResolve.ResolveFromContainer<ICommandBus>() as CommandBus;   // lint-allow R14 场景页＝带参命令专面板（§2.2）：带参/异步形态直用命令总线派发（全量审计），非旁路
+        private static CommandBus GetCommandBus() => GMEditorResolve.Runtime?.Commands;   // lint-allow R14 场景页＝带参命令专面板（§2.2）：带参/异步形态直用命令总线派发（全量审计），非旁路
     }
 }

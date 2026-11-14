@@ -181,7 +181,7 @@ namespace LiteGame.Tests.EditMode
             public void Dispose() => DisposeCount++;
         }
 
-        /// <summary>真实装配：RootScope + 根服务域 + AccountDomain + MetaLoginService + 门面 + 票据源。</summary>
+        /// <summary>真实装配：RootScope + 显式依赖 + AccountDomain + MetaLoginService + 门面 + 票据源。</summary>
         private sealed class AccountRig : IDisposable
         {
             public readonly ClientScope RootScope = new ClientScope("Root");
@@ -194,7 +194,6 @@ namespace LiteGame.Tests.EditMode
             public readonly AccountDomain Domain;
             public readonly AccountTicketSource Tickets;
             public readonly MetaSession Facade;
-            public readonly bool ReentryInjected;
 
             public AccountRig(FakeMetaClient client = null, bool configured = true)
             {
@@ -207,8 +206,7 @@ namespace LiteGame.Tests.EditMode
                 RootServices.RegisterInstance<IAccountReentry>(Reentry);
                 RootServices.RegisterInstance<IMetaConfigFacts>(Login);
 
-                Domain = NewDomain(RootScope, RootServices, Reentry, out bool injected);
-                ReentryInjected = injected;
+                Domain = new AccountDomain(RootScope, Identity, Client, Login, Reentry);
                 RootServices.RegisterInstance<IAccountDomain>(Domain);
                 RootServices.Seal();
                 RootScope.Register(Domain);
@@ -223,7 +221,7 @@ namespace LiteGame.Tests.EditMode
             {
                 IMetaAccountSession account = Domain.Account;
                 Assert.IsNotNull(account,
-                    "登录后账户会话必须可解析（AccountDomain.Open 建 MetaAccountSession 并登记 Account 服务域）");
+                    "登录后账户会话必须可解析（AccountDomain.Open 直接持有 MetaAccountSession）");
                 return account;
             }
 
@@ -238,77 +236,46 @@ namespace LiteGame.Tests.EditMode
             new BuildIdentity(LiteNet.BuildHash.Value, "0.1.0", "WindowsPlayer", string.Empty, 5),
             new SchemaIdentity(0, 0, 0, ActivationRecord.CurrentSchemaVersion));
 
-        /// <summary>建域：优先注入 <see cref="IAccountReentry"/>（401 单点）；无该形参时退回最小构造。</summary>
-        private static AccountDomain NewDomain(ClientScope rootScope, ServiceContainer rootServices,
-            IAccountReentry reentry, out bool reentryInjected)
-        {
-            var ports = new Dictionary<Type, object>
-            {
-                [typeof(ClientScope)] = rootScope,
-                [typeof(ServiceContainer)] = rootServices,
-                [typeof(IAccountReentry)] = reentry,
-            };
-
-            ConstructorInfo best = null;
-            object[] bestArgs = null;
-            foreach (ConstructorInfo ctor in typeof(AccountDomain).GetConstructors())
-            {
-                ParameterInfo[] ps = ctor.GetParameters();
-                var args = new object[ps.Length];
-                bool usable = true;
-                for (int i = 0; i < ps.Length; i++)
-                {
-                    if (!ports.TryGetValue(ps[i].ParameterType, out object arg))
-                    {
-                        if (!ps[i].HasDefaultValue)
-                        {
-                            usable = false;
-                            break;
-                        }
-                        args[i] = ps[i].DefaultValue;
-                        continue;
-                    }
-                    args[i] = arg;
-                }
-                if (!usable) continue;
-                if (best == null || ps.Length > best.GetParameters().Length)
-                {
-                    best = ctor;
-                    bestArgs = args;
-                }
-            }
-
-            Assert.IsNotNull(best, "AccountDomain 缺少可用构造（需要 ClientScope + ServiceContainer；401 需 IAccountReentry）");
-            reentryInjected = best.GetParameters().Any(p => p.ParameterType == typeof(IAccountReentry));
-            return (AccountDomain)best.Invoke(bestArgs);
-        }
-
-        /// <summary>建每账户会话：按形参名/类型装配（T4 可增参，助手不因签名微调而编译失败）。</summary>
         private static MetaAccountSession NewAccountSession(FakeMetaClient client, IdentityContext identity,
             string accountId, string accessToken, string template = null, string gmKey = null,
             IAccountReentry reentry = null)
+            => new MetaAccountSession(client, identity, accountId, accessToken, template, gmKey, reentry);
+
+        [Test]
+        public void 账户域_缺身份构造即失败()
         {
-            ConstructorInfo ctor = typeof(MetaAccountSession).GetConstructors()
-                .OrderByDescending(c => c.GetParameters().Length).First();
-            ParameterInfo[] ps = ctor.GetParameters();
-            var args = new object[ps.Length];
-            for (int i = 0; i < ps.Length; i++)
-            {
-                string name = ps[i].Name ?? string.Empty;
-                if (ps[i].ParameterType == typeof(IMetaClient)) args[i] = client;
-                else if (ps[i].ParameterType == typeof(IdentityContext)) args[i] = identity;
-                else if (ps[i].ParameterType == typeof(IAccountReentry)) args[i] = reentry;
-                else if (name.IndexOf("account", StringComparison.OrdinalIgnoreCase) >= 0) args[i] = accountId;
-                else if (name.IndexOf("token", StringComparison.OrdinalIgnoreCase) >= 0) args[i] = accessToken;
-                else if (name.IndexOf("template", StringComparison.OrdinalIgnoreCase) >= 0) args[i] = template;
-                else if (name.IndexOf("gm", StringComparison.OrdinalIgnoreCase) >= 0) args[i] = gmKey;
-                else if (ps[i].HasDefaultValue) args[i] = ps[i].DefaultValue;
-                else Assert.Fail("MetaAccountSession 构造形参未识别：" + name);
-            }
-            return (MetaAccountSession)ctor.Invoke(args);
+            using var root = new ClientScope("Root");
+            Assert.Throws<ArgumentNullException>(() => new AccountDomain(root, null));
+            Assert.AreEqual(0, root.OwnedCount);
         }
 
-        // ---- 13 例装配重写：部署事实 + 每账户会话双对象 ----
+        [Test]
+        public void 账户域_重入提供者失败不留半开域_恢复后可重试()
+        {
+            using var root = new ClientScope("Root");
+            var boom = new InvalidOperationException("reentry unavailable");
+            bool fail = true;
+            using var domain = new AccountDomain(root, IdentityOf(), reentryProvider:
+                () => fail ? throw boom : new FakeAccountReentry());
+            Assert.AreSame(boom, Assert.Throws<InvalidOperationException>(() => domain.Open(AccountId, AccessToken)));
+            Assert.IsNull(domain.Scope);
+            Assert.IsNull(domain.Account);
+            Assert.IsFalse(domain.IsOpen);
+            fail = false;
+            domain.Open(AccountId, AccessToken);
+            Assert.IsTrue(domain.IsOpen);
+            Assert.AreEqual("Account", domain.Scope.Name);
+        }
+
+        [Test]
+        public void 账户域_显式重入口优先_不求值提供者()
+        {
+            using var root = new ClientScope("Root");
+            using var domain = new AccountDomain(root, IdentityOf(), reentry: new FakeAccountReentry(),
+                reentryProvider: () => throw new InvalidOperationException("must not run"));
+            Assert.DoesNotThrow(() => domain.Open(AccountId, AccessToken));
+            Assert.IsTrue(domain.IsOpen);
+        }
 
         [Test]
         public void 配置测试房_建房带模板与口令_未配置则请求体不变()
@@ -523,7 +490,7 @@ namespace LiteGame.Tests.EditMode
         // ---- 账户域生命周期（真实 RootScope / 根容器 / AccountDomain / 门面）----
 
         [Test]
-        public void 登录开域_账户服务域可解析会话()
+        public void 登录开域_直接持有账户会话与作用域()
         {
             using var rig = new AccountRig();
 
@@ -535,30 +502,24 @@ namespace LiteGame.Tests.EditMode
             Assert.AreEqual("Account", rig.Domain.Scope.Name, "账户域作用域名 = Account");
             Assert.IsFalse(rig.Domain.Scope.IsDisposed, "开启期不得释放");
 
-            IMetaAccountSession account = null;
-            Assert.DoesNotThrow(() => account = rig.Domain.Services.Resolve<IMetaAccountSession>(),
-                "Account 服务域必须登记 IMetaAccountSession（Meta 本地接口）");
-            Assert.IsNotNull(account, "账户会话非空");
-            Assert.AreSame(account, rig.Domain.Account, "服务域解析与域属性同一实例");
+            IMetaAccountSession account = rig.Domain.Account;
+            Assert.IsNotNull(account);
             Assert.IsTrue(account.IsLoggedIn, "每账户会话持令牌");
         }
 
         [Test]
-        public void 登出关域_旧scope释放_服务域清空()
+        public void 登出关域_旧scope释放_账户会话清空()
         {
             using var rig = new AccountRig();
             Assert.IsTrue(rig.Login2(), "登录成功（前置）");
             ClientScope scope = rig.Domain.Scope;
-            ServiceContainer services = rig.Domain.Services;
             Assert.IsNotNull(scope, "登录后账户域作用域非空（前置）");
-            Assert.IsNotNull(services, "登录后账户服务域非空（前置）");
 
             rig.Domain.Close(AccountCloseReason.Logout);
 
             Assert.IsFalse(rig.Domain.IsOpen, "登出必须关闭账户域");
             Assert.IsTrue(scope.IsDisposed, "旧资源域必须释放");
             Assert.AreEqual(0, scope.OwnedCount, "旧资源域登记项清零");
-            Assert.IsTrue(services.IsDisposed, "Account 服务域随域释放");
             Assert.IsTrue(rig.Domain.Scope == null || rig.Domain.Scope.IsDisposed, "关闭后不暴露活作用域");
             Assert.IsTrue(rig.Domain.Account == null || !rig.Domain.Account.IsLoggedIn, "关闭后不暴露可用会话");
         }
@@ -618,7 +579,7 @@ namespace LiteGame.Tests.EditMode
 
             Assert.IsFalse(rig.Domain.IsOpen, "Open 失败不得留下半开域");
             Assert.IsTrue(rig.Domain.Scope == null || rig.Domain.Scope.IsDisposed, "失败不留活作用域");
-            Assert.IsTrue(rig.Domain.Services == null || rig.Domain.Services.IsDisposed, "失败不留活服务域");
+            Assert.IsNull(rig.Domain.Account, "失败不留账户会话");
 
             Assert.IsTrue(rig.Login2(), "失败后仍可重新登录");
             Assert.IsTrue(rig.Domain.IsOpen);
@@ -732,7 +693,7 @@ namespace LiteGame.Tests.EditMode
             // 本用例钉住该形态依赖的唯一框架契约：根作用域释放 = 账户域被兜底关闭。
             var rootScope = new ClientScope("Root");
             var rootServices = new ServiceContainer();
-            var domain = new AccountDomain(rootScope, rootServices);
+            var domain = new AccountDomain(rootScope, IdentityOf());
             rootServices.RegisterInstance<IdentityContext>(IdentityOf());
             rootScope.Register(domain);
 

@@ -27,6 +27,7 @@ namespace LiteNet.Tests
             public bool Connected { get; private set; }
             public int ConnectCalls;
             public int DisposeCalls;
+            public bool ThrowOnDispose;
             public event Action OnConnected;
             public event Action<ArraySegment<byte>, bool> OnData;
             public event Action OnDisconnected;
@@ -54,6 +55,7 @@ namespace LiteNet.Tests
             {
                 DisposeCalls++;
                 Disconnect();
+                if (ThrowOnDispose) throw new InvalidOperationException("dispose failed");
             }
         }
 
@@ -78,6 +80,58 @@ namespace LiteNet.Tests
                 _ => null,                                 // 地图委托：本组用例只验会话装配/释放，不读判定图
                 id => id);                                 // 行键裁决：本组用例不涉及地图行
 
+        private sealed class ClientFactory : IBattleClientFactory
+        {
+            public Func<IClientTransport, IBattleClient> Build;
+            public IBattleClient Create(string host, int port, string roomId, string token,
+                string buildHash, IClientTransport transport) => Build(transport);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void 客户端构造失败_传输释放恰一次_清理异常不覆盖原异常(bool cleanupThrows)
+        {
+            using var root = new ClientScope("Root");
+            var transport = new FakeClientTransport { ThrowOnDispose = cleanupThrows };
+            var boom = new ArgumentException("client failed");
+            var clients = new ClientFactory { Build = _ => throw boom };
+            var factory = new MatchSessionFactory(root, _ => new MatchTransport(transport, null),
+                new HandshakeIdentity(LiteNet.BuildHash.Value), clients, _ => null, id => id);
+            Assert.Same(boom, Assert.Throws<ArgumentException>(() =>
+                factory.Create(Host, Port, RoomId, Token, false)));
+            Assert.Equal(1, transport.DisposeCalls);
+            Assert.False(root.IsDisposed);
+            if (cleanupThrows) Assert.IsType<InvalidOperationException>(boom.Data[nameof(IClientTransport)]);
+        }
+
+        [Fact]
+        public void 客户端返回null_失败可见且回收传输()
+        {
+            using var root = new ClientScope("Root");
+            var transport = new FakeClientTransport();
+            var clients = new ClientFactory { Build = _ => null };
+            var factory = new MatchSessionFactory(root, _ => new MatchTransport(transport, null),
+                new HandshakeIdentity(LiteNet.BuildHash.Value), clients, _ => null, id => id);
+            Assert.Throws<InvalidOperationException>(() => factory.Create(Host, Port, RoomId, Token, false));
+            Assert.Equal(1, transport.DisposeCalls);
+        }
+
+        [Fact]
+        public void 父域提供者失败_不启动传输构造()
+        {
+            using var root = new ClientScope("Root");
+            int calls = 0;
+            var boom = new InvalidOperationException("no account");
+            var factory = new MatchSessionFactory(root,
+                _ => { calls++; return new MatchTransport(new FakeClientTransport(), null); },
+                new HandshakeIdentity(LiteNet.BuildHash.Value), new BattleClientFactory(), _ => null,
+                id => id, () => throw boom);
+            Assert.Same(boom, Assert.Throws<InvalidOperationException>(() =>
+                factory.Create(Host, Port, RoomId, Token, false)));
+            Assert.Equal(0, calls);
+        }
+
         [Fact]
         public void 创建即入域_连接发Join_BattleClient解析同引用()
         {
@@ -89,8 +143,6 @@ namespace LiteNet.Tests
 
             Assert.Equal(1, transport.ConnectCalls);                    // 连接已发起（BattleClient 构造即 Connect）
             Assert.True(session.Battle.Connected);
-            Assert.Same(session.Battle, session.Services.Resolve<IBattleClient>());   // 服务域在册同一实例（端口登记）
-            Assert.True(session.Services.IsSealed);                     // 子域交付即密封
             Assert.False(session.Scope.IsDisposed);
             Assert.False(rootScope.IsDisposed);
             Assert.False(root.IsDisposed);                              // 根域不随会话创建受染
@@ -110,8 +162,7 @@ namespace LiteNet.Tests
             session.Dispose();                                          // 幂等：第二次为 no-op
 
             Assert.Equal(1, transport.DisposeCalls);                    // 恰好一次（BattleClient.Dispose → 传输释放）
-            Assert.True(session.Scope.IsDisposed);
-            Assert.True(session.Services.IsDisposed);                    // 服务域随 Scope 登记面释放
+            Assert.True(session.Scope.IsDisposed);                       // 资源域随会话释放
             Assert.False(rootScope.IsDisposed);                          // 父作用域不随子释放
             Assert.False(root.IsDisposed);
         }

@@ -2,7 +2,6 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework;
 using UnityEngine;
 using UnityEngine.Profiling;
 
@@ -19,19 +18,17 @@ namespace LiteGame
         private const float RetryIntervalSec = 0.5f;
 
         /// <summary>武装探针（命令行未带 <c>-memloop</c> 时无操作，返回 false）。</summary>
-        public static bool TryArm(ServiceContainer container)
+        public static bool TryArm(EntityService entities, PrefabLeaseCache leases)
         {
             if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg) < 0) return false;
-            RunAsync(container).ForgetLogged("MemoryLoopProbe");
+            RunAsync(entities, leases).ForgetLogged("MemoryLoopProbe");
             return true;
         }
 
-        private static async UniTask RunAsync(ServiceContainer container)
+        private static async UniTask RunAsync(EntityService entities, PrefabLeaseCache leases)
         {
             try
             {
-                var entities = container.Resolve<EntityService>();
-                var leases = container.Resolve<PrefabLeaseCache>();
                 string location = LiteGame.Modules.Shared.BattleViewPaths.DefaultEntityPrefab;
 
                 // 就绪段：首个成功 Show 即就绪（该次占用作为第 1 循环的借出）。

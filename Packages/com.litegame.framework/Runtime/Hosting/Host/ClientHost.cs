@@ -13,7 +13,6 @@ namespace LiteFramework
         private readonly PlatformEventHub _platform = new PlatformEventHub();
         private readonly List<(string name, Func<CancellationToken, UniTask> flush)> _flushHooks = new List<(string, Func<CancellationToken, UniTask>)>();
         private ClientScope _rootScope;
-        private ClientContext _context;
         private IClientCompositionRoot _linearRoot;          // 线性组合根（主链构造、关闭链末尾释放）
         private HostState _state;                            // Created/Initializing/Running/ShuttingDown/Closed
         private readonly ShutdownCoordinator _shutdown;
@@ -23,7 +22,6 @@ namespace LiteFramework
             _shutdown = new ShutdownCoordinator(
                 () => _rootScope,
                 SnapshotFlushHooks,
-                () => _context,
                 SetState,
                 () => _linearRoot);
         }
@@ -31,19 +29,10 @@ namespace LiteFramework
         /// <summary>装配报告（初始化成功后有值；失败/取消路径为 null）。</summary>
         public AssemblyReport AssemblyReport { get; private set; }
 
-        public HostState State => _state;
+        public HostState State { get { lock (_gate) return _state; } }
 
         /// <summary>运行期根作用域（初始化成功后可用；未初始化时为 null）。</summary>
         public ClientScope RootScope => _rootScope;
-
-        /// <summary>装配面是否已密封（路线图 §4.3）：初始化成功或启动回滚结束后为 true， 运行期任何新增登记都被拒绝。诊断/用例读口。</summary>
-        public bool IsAssemblySealed => _context != null && _context.IsAssemblySealed;
-
-        /// <summary>按类型读模块产物（引导完成后装配面；未初始化返回 null——调用方决定 fail-fast）。 只读透传 <see cref="ClientContext"/>：引导适配器（GameEntry）驱动容器/流程机用。</summary>
-        public T Product<T>() where T : class
-        {
-            return _context?.Get<T>();
-        }
 
         /// <summary>登记退出前刷新钩子（设置保存/存档落盘/遥测冲刷/崩溃前最后日志——按登记顺序执行； 单钩子失败不阻断退出，聚合上报）。须在启动前登记。</summary>
         public ClientHost AddPreShutdownFlush(string name, Func<CancellationToken, UniTask> flush)
@@ -66,10 +55,7 @@ namespace LiteFramework
         /// <summary>订阅低内存通知（平台桥转发；响应策略归订阅者）。</summary>
         public ClientHost SubscribeLowMemory(Action handler) { _platform.SubscribeLowMemory(handler); return this; }
 
-        /// <summary>登记线性组合根（《客户端目标架构总设计》§2）：<see cref="IClientCompositionRoot.BuildAsync"/>
-        /// 在主链构造阶段最先跑，<see cref="IClientCompositionRoot.WireAsync"/> 在跨域装订**之前**、
-        /// 密封**之前**跑，<see cref="IClientCompositionRoot.DisposeAsync"/> 在组合根作用域释放**之后**跑。
-        /// 必须早于启动登记。</summary>
+        /// <summary>登记线性组合根：启动时构造、后绑定；关闭时先异步释放组合根，再释放根作用域。必须早于启动登记。</summary>
         public ClientHost CompositionRoot(IClientCompositionRoot root)
         {
             if (root == null) throw new ArgumentNullException(nameof(root));
@@ -85,38 +71,59 @@ namespace LiteFramework
         /// <summary>已登记的线性组合根（未登记 = null；引导适配器/诊断读口）。</summary>
         public IClientCompositionRoot LinearCompositionRoot => _linearRoot;
 
-        /// <summary>线性主链：BuildAsync → WireAsync → 装配/容器密封 → 报告 → Running。</summary>
+        /// <summary>线性主链：BuildAsync → WireAsync → 构造步骤报告 → Running。</summary>
         public async UniTask InitializeAsync(CancellationToken ct = default)
         {
             lock (_gate)
             {
                 if (_state != HostState.Created) throw new InvalidOperationException($"Host 状态 {_state} 不允许初始化（重复启动/已关闭）");
+                _rootScope = new ClientScope("Root");
                 _state = HostState.Initializing;
             }
 
-            _rootScope = new ClientScope("Root");
-            _context = new ClientContext(_rootScope);
-
             try
             {
+                ThrowIfInitializationCanceled(ct);
                 if (_linearRoot != null)
-                    await _linearRoot.BuildAsync(_context, ct);
-                if (_linearRoot != null)
-                    await _linearRoot.WireAsync(_context, ct);
+                {
+                    await _linearRoot.BuildAsync(_rootScope, ct);
+                    ThrowIfInitializationCanceled(ct);
+                    await _linearRoot.WireAsync(ct);
+                    ThrowIfInitializationCanceled(ct);
+                }
 
-                _context.SealAssembly();                        // 装配完成：运行期不再新增注册
-                if (!_context.Services.IsSealed) _context.Services.Seal();
-                AssemblyReport = _context.BuildReport(Array.Empty<string>());   // 段已归零：段序为空，产物/消费边仍记账
-                SetState(HostState.Running);
+                var report = new AssemblyReport(_linearRoot?.Steps ?? Array.Empty<string>());
+                lock (_gate)
+                {
+                    ThrowIfInitializationCanceled(ct);
+                    AssemblyReport = report;
+                    _state = HostState.Running;
+                }
             }
             catch (Exception)
             {
-                _context?.SealAssembly();                       // 失败/取消后同样是"装配已结束"
-                _shutdown.ReleaseLinearRootForce();              // 跳过异步关闭，只放同步资源
-                _shutdown.DisposeRoot();
-                _shutdown.MarkClosed();
+                _shutdown.ForceRelease();
                 throw;
             }
+        }
+
+        private void ThrowIfInitializationCanceled(CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            _rootScope.Token.ThrowIfCancellationRequested();
+            lock (_gate)
+            {
+                if (_state != HostState.Initializing)
+                    throw new OperationCanceledException(_rootScope.Token);
+            }
+        }
+
+        /// <summary>主线程帧入口：仅在运行态驱动产品组合根，关闭请求立即停泵。</summary>
+        public void Tick(float realDelta)
+        {
+            if (State != HostState.Running || _shutdown.IsShutdownRequested
+                || _rootScope == null || _rootScope.Token.IsCancellationRequested) return;
+            _linearRoot?.Tick(realDelta);
         }
 
         /// <summary>优雅关闭：**先行取消根令牌**（统一取消链——级联流程/任务在途异步）→ 按登记顺序执行刷新钩子

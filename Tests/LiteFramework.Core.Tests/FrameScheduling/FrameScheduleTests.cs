@@ -169,51 +169,15 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void 生产上下文_只创建一个帧调度器_随根作用域释放()
+        public void 生产上下文_不再自动创建或登记帧调度器()
         {
-            using var root = new ClientScope("Root");
-            var context = new ClientContext(root);
-            FrameSchedule frames = context.Require<FrameSchedule>();
-            Assert.Same(frames, context.Services.Resolve<FrameSchedule>());
-            var tick = new TickProbe();
-            context.Put(tick);
-            frames.SetOrder(typeof(TickProbe));
-            frames.Validate();
-            context.Services.Seal();
-            frames.Tick(1);
-            Assert.Equal(1, tick.Calls);
-            root.Dispose();
-            Assert.True(context.Services.IsDisposed);
-            Assert.True(frames.IsDisposed);
-        }
-
-        [Fact]
-        public void 启动失败回滚_帧调度器也释放()
-        {
-            FrameSchedule frames = null;
             var host = new ClientHost();
-            host.CompositionRoot(new FrameRequiringRoot(context => frames = context.Require<FrameSchedule>()));
-
-            Assert.Throws<InvalidOperationException>(() => host.InitializeAsync().GetAwaiter().GetResult());
-            Assert.NotNull(frames);
-            Assert.True(frames.IsDisposed);
-            Assert.Empty(frames.Tickables);
-        }
-
-        /// <summary>装配期取帧调度器后抛异常的线性组合根（守启动失败回滚释放帧调度器）。</summary>
-        private sealed class FrameRequiringRoot : LiteFramework.Hosting.Abstractions.IClientCompositionRoot
-        {
-            private readonly Action<ClientContext> _build;
-            public FrameRequiringRoot(Action<ClientContext> build) => _build = build;
-            public IReadOnlyList<string> Steps => Array.Empty<string>();
-            public UniTask BuildAsync(ClientContext context, CancellationToken ct)
-            {
-                _build(context);
-                throw new InvalidOperationException("compose failed");
-            }
-            public UniTask WireAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
-            public UniTask DisposeAsync(CancellationToken ct) => UniTask.CompletedTask;
-            public void ForceDispose() { }
+            host.InitializeAsync().GetAwaiter().GetResult();
+            Assert.Null(host.LinearCompositionRoot);
+            Assert.Empty(host.AssemblyReport.Steps);
+            Assert.DoesNotContain(typeof(ClientHost).GetMethods(), m => m.Name == "Product");
+            host.ForceReleaseRoot();
+            Assert.True(host.RootScope.IsDisposed);
         }
 
         [Fact]

@@ -151,11 +151,11 @@ namespace LiteGame.EditorTools
             if (GUILayout.Button("导出判定参数到表（写入 + 备份）")) Run(() => ExportSimParams(true));
         }
 
-        /// <summary>判定参数导出（覆写实例经运行态容器取件；未装配即空态报告）。</summary>
+        /// <summary>判定参数导出（读取当前调试内核的覆写实例；未装配即空态报告）。</summary>
         private static string ExportSimParams(bool confirm)
         {
             LiteGame.Modules.Config.SimParamsOverrides overrides =
-                LiteGame.Editor.GMEditorResolve.ResolveFromContainer<LiteGame.Modules.Config.SimParamsOverrides>();
+                LiteGame.Editor.GMEditorResolve.Kernel?.SimParams;
             return SimParamsExporter.TryExport(overrides, confirm, out string report, out string error)
                 ? report
                 : "ABORT " + error;

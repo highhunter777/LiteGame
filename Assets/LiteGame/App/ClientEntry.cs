@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
@@ -6,6 +7,9 @@ using LiteGame.App.Composition;
 using LiteGame.Modules.Battle;
 using LiteGame.Modules.Config;
 using LiteGame.Modules.Dev;
+using LiteGame.Modules.Meta.Abstractions;
+using LiteGame.Modules.Meta.Abstractions.Account;
+using LiteGame.Modules.Meta.Client.Account;
 using UnityEngine;
 
 namespace LiteGame
@@ -19,8 +23,21 @@ namespace LiteGame
         private GameObject _hostObject;
         private AppComposition _appComposition;
         private CompositionRoot _composition;
-        private ServiceContainer _container;
-        private StageMachine<ProcedureId, ProcedureArgs> _fsm;
+
+        internal CompositionRoot Composition => _composition;
+
+        /// <inheritdoc />
+        public IReadOnlyList<IModuleStats> Stats => _composition?.Stats ?? Array.Empty<IModuleStats>();
+
+        /// <summary>已构造的产品能力，只读投影到同一组合根实例。</summary>
+        public IContentService Content => _composition?.Content;
+        public IConfigService Config => _composition?.Config;
+        public ISceneService Scenes => _composition?.Scenes;
+        public CommandBus Commands => _composition?.Infrastructure?.Commands;
+        public IAccountDomain Accounts => _composition?.Accounts;
+        public MetaLoginService MetaLogin => _composition?.MetaLogin;
+        public IRoomFlow Rooms => _composition?.Rooms;
+        public StageMachine<ProcedureId, ProcedureArgs> Procedures => _composition?.Procedures;
 
         /// <inheritdoc />
         public void Configure(ClientHost host, GameObject hostObject)
@@ -52,35 +69,31 @@ namespace LiteGame
         /// <inheritdoc />
         public UniTask StartAsync(CancellationToken ct)
         {
-            _container = _host.Product<ServiceContainer>();
-            _fsm = _host.Product<StageMachine<ProcedureId, ProcedureArgs>>();
-            if (_fsm == null)
+            StageMachine<ProcedureId, ProcedureArgs> procedures = Procedures;
+            if (procedures == null)
                 throw new InvalidOperationException("host bootstrap incomplete: procedure machine missing");
 
             // 开发运行期调节件注入（Dev 装配钩子；未绑定/未挂载 = no-op）。
             DevHooks.Current?.InjectRuntimeTuners(_hostObject,
-                _host.Product<IWorldClock>(), _host.Product<IUIClock>(),
-                _host.Product<EventBus>(), _host.Product<CommandBus>());
+                _composition.WorldClock, _composition.UIClock,
+                _composition.Events, Commands);
             // 内存循环实测探针：**不进 dev 条件块**——本构建为非 dev Player（dev 块在此被剔除），
             // 靠 -memloop 命令行门控（未带参数 = 一次数组查找后无操作，同 -content.cdnUrl 风格）
-            MemoryLoopProbe.TryArm(_container);
+            MemoryLoopProbe.TryArm(_composition.Entities, _composition.PrefabLeases);
             // 模态输入恢复探针：同款命令行门控（-inputmodal）——正常启动零影响。
-            InputModalProbe.TryArm(_host);
+            InputModalProbe.TryArm(_composition.Input, _composition.UI);
 
-            _fsm.Start(ProcedureId.Launch);
+            procedures.Start(ProcedureId.Launch);
             LogCompositionSummary();
             return UniTask.CompletedTask;
         }
 
-        /// <summary>装配摘要（完整报告留在 <c>ClientHost.AssemblyReport</c>，调试控制台 <c>assembly</c> 可见）。
-        /// 段机制已退场，产物/未解析仍由装配报告钉住装配面是否收敛。</summary>
+        /// <summary>真实构造顺序与统计数量摘要；完整报告经调试控制台 <c>assembly</c> 查看。</summary>
         private void LogCompositionSummary()
         {
             AssemblyReport report = _host.AssemblyReport;
             if (report == null) return;
-            Log.Info($"装配完成：单元 {_composition.Steps.Count} / 产物 {report.Products.Count} / 未解析 {report.Unresolved.Count}",
-                LogTag.GameEntry);
-            for (int i = 0; i < report.Unresolved.Count; i++) Log.Warning("未解析读取：" + report.Unresolved[i], LogTag.GameEntry);
+            Log.Info($"装配完成：单元 {report.Steps.Count} / 统计 {Stats.Count}", LogTag.GameEntry);
         }
     }
 }

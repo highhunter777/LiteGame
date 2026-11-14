@@ -216,9 +216,15 @@ namespace LiteFramework
 
         public UniTask ShutdownAsync(CancellationToken ct = default)
         {
+            Dispose();
+            return UniTask.CompletedTask;
+        }
+
+        /// <summary>同步释放全部句柄与在途加载；迟到结果由加载协调器丢弃。</summary>
+        public void Dispose()
+        {
             _loads.Dispose();                                    // 释放面：已加载句柄 Release、在途尽力取消、迟到丢弃（幂等）
             Interlocked.Exchange(ref _initialized, 0);
-            return UniTask.CompletedTask;
         }
 
         // ---- 底层加载/卸载（协调器回调，主线程）----。

@@ -4,6 +4,9 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.InputSystem.UI;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteGame;
@@ -152,11 +155,16 @@ namespace LiteGame.Tests.UI.PlayMode
             Button button = form.Root.GetComponentInChildren<Button>();
             Assert.IsNull(_feedback.ToastHost, "首条之前不预热 Toast");
             yield return null;
-            ClickReachable(button);
-            yield return WaitUntil(() => _feedback.ToastHost != null, 10f, "点击后 Toast 未打开");
-            yield return WaitUntil(() => _feedback.CurrentToast == "页面真实点击", 10f, "首条提示丢失");
-            ClickReachable(button);
-            yield return WaitUntil(() => _feedback.ToastHost.VisibleCount == 2, 10f, "第二条提示未共存");
+            Mouse pointerMouse = InputSystem.AddDevice<Mouse>("FeedbackPointer");
+            try
+            {
+                yield return ClickReachable(button, pointerMouse);
+                yield return WaitUntil(() => _feedback.ToastHost != null, 10f, "点击后 Toast 未打开");
+                yield return WaitUntil(() => _feedback.CurrentToast == "页面真实点击", 10f, "首条提示丢失");
+                yield return ClickReachable(button, pointerMouse);
+                yield return WaitUntil(() => _feedback.ToastHost.VisibleCount == 2, 10f, "第二条提示未共存");
+            }
+            finally { InputSystem.RemoveDevice(pointerMouse); }
             Assert.IsTrue(_ui.IsOpen(ToastFormId));
             string output = "Artifacts/FrameworkRefinement/2026-11-08/json-toast/toast-click.png";
             Directory.CreateDirectory(Path.GetDirectoryName(output));
@@ -186,7 +194,7 @@ namespace LiteGame.Tests.UI.PlayMode
             return _clickPrefab;
         }
 
-        private static void ClickReachable(Button button)
+        private static IEnumerator ClickReachable(Button button, Mouse mouse)
         {
             Canvas.ForceUpdateCanvases();
             var eventSystem = EventSystem.current;
@@ -204,10 +212,18 @@ namespace LiteGame.Tests.UI.PlayMode
             Assert.IsNotEmpty(hits, "按钮必须有可点射线命中");
             Assert.AreEqual(button.gameObject, ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject),
                 "首个命中必须到达目标按钮");
-            pointer.pointerPressRaycast = hits[0];
-            ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerDownHandler);
-            ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerUpHandler);
-            ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerClickHandler);
+            Assert.IsInstanceOf<InputSystemUIInputModule>(eventSystem.currentInputModule,
+                "真实 Mouse 状态必须经产品同款输入模块派发");
+            Assert.IsTrue(eventSystem.currentInputModule.isActiveAndEnabled);
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = pointer.position });
+            yield return null;
+            InputSystem.QueueStateEvent(mouse,
+                new MouseState { position = pointer.position }.WithButton(MouseButton.Left));
+            yield return null;
+            Assert.IsTrue(mouse.leftButton.isPressed, "输入设备必须实际进入按下态");
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = pointer.position });
+            yield return null;
+            Assert.IsFalse(mouse.leftButton.isPressed, "输入设备必须实际回到释放态");
         }
 
         [UnityTest]

@@ -86,7 +86,7 @@ namespace LiteGame.Tests.EditMode
         {
             var compose = new FlagResource();
             var root = new FlagResource();
-            var linearRoot = new ObservedLinearRoot(context => context.RootScope.Register(compose));
+            var linearRoot = new ObservedLinearRoot(scope => scope.Register(compose));
             _host.AddPreShutdownFlush("settings", ct => { _trace.Add("flush:settings"); return UniTask.CompletedTask; });
             _host.CompositionRoot(linearRoot);
 
@@ -109,7 +109,7 @@ namespace LiteGame.Tests.EditMode
             var gate = new UniTaskCompletionSource();
             var compose = new FlagResource();
             var root = new FlagResource();
-            var linearRoot = new GatedLinearRoot(gate.Task, context => context.RootScope.Register(compose));
+            var linearRoot = new GatedLinearRoot(gate.Task, scope => scope.Register(compose));
             _host.CompositionRoot(linearRoot);
 
             Pump(_host.InitializeAsync());
@@ -190,14 +190,13 @@ namespace LiteGame.Tests.EditMode
 
         private sealed class ObservedLinearRoot : LiteFramework.Hosting.Abstractions.IClientCompositionRoot
         {
-            private readonly Action<ClientContext> _wire;
+            private readonly Action<ClientScope> _wire;
             public int DisposeCount;
-            public ObservedLinearRoot(Action<ClientContext> wire = null) => _wire = wire;
+            public ObservedLinearRoot(Action<ClientScope> wire = null) => _wire = wire;
             public IReadOnlyList<string> Steps => Array.Empty<string>();
-            public UniTask BuildAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
-            public UniTask WireAsync(ClientContext context, CancellationToken ct)
+            public UniTask BuildAsync(ClientScope rootScope, CancellationToken ct) { _wire?.Invoke(rootScope); return UniTask.CompletedTask; }
+            public UniTask WireAsync( CancellationToken ct)
             {
-                _wire?.Invoke(context);
                 return UniTask.CompletedTask;
             }
             public UniTask DisposeAsync(CancellationToken ct)
@@ -205,20 +204,20 @@ namespace LiteGame.Tests.EditMode
                 DisposeCount++;
                 return UniTask.CompletedTask;
             }
+            public void Tick(float delta) { }
             public void ForceDispose() { }
         }
 
         private sealed class GatedLinearRoot : LiteFramework.Hosting.Abstractions.IClientCompositionRoot
         {
             private readonly UniTask _gate;
-            private readonly Action<ClientContext> _wire;
+            private readonly Action<ClientScope> _wire;
             public bool DisposeStarted;
-            public GatedLinearRoot(UniTask gate, Action<ClientContext> wire = null) { _gate = gate; _wire = wire; }
+            public GatedLinearRoot(UniTask gate, Action<ClientScope> wire = null) { _gate = gate; _wire = wire; }
             public IReadOnlyList<string> Steps => Array.Empty<string>();
-            public UniTask BuildAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
-            public UniTask WireAsync(ClientContext context, CancellationToken ct)
+            public UniTask BuildAsync(ClientScope rootScope, CancellationToken ct) { _wire?.Invoke(rootScope); return UniTask.CompletedTask; }
+            public UniTask WireAsync( CancellationToken ct)
             {
-                _wire?.Invoke(context);
                 return UniTask.CompletedTask;
             }
             public UniTask DisposeAsync(CancellationToken ct)
@@ -226,6 +225,7 @@ namespace LiteGame.Tests.EditMode
                 DisposeStarted = true;
                 return _gate;
             }
+            public void Tick(float delta) { }
             public void ForceDispose() { }
         }
     }

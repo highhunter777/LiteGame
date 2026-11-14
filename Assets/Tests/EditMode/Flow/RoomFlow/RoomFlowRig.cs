@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
@@ -52,7 +51,7 @@ namespace LiteGame.Tests.EditMode
             RootServices.RegisterInstance<IAccountReentry>(ReentryPort);
             LoginService = new MetaLoginService(Client, () => "device-roomflow", "http://meta.test", Identity());
             RootServices.RegisterInstance<IMetaConfigFacts>(LoginService);
-            Domain = NewDomain(RootScope, RootServices, ReentryPort);
+            Domain = new AccountDomain(RootScope, Identity(), Client, LoginService, ReentryPort);
             RootServices.RegisterInstance<IAccountDomain>(Domain);
             RootServices.Seal();
             RootScope.Register(Domain);
@@ -97,50 +96,6 @@ namespace LiteGame.Tests.EditMode
             if (!Machine.Started || Machine.Current == ProcedureId.Main) return;
             Machine.Request(ProcedureId.Main);
             Machine.Advance();
-        }
-
-        /// <summary>建账户域：优先注入 <see cref="IAccountReentry"/>（401 单点）；无该形参时退回最小构造。</summary>
-        public static AccountDomain NewDomain(ClientScope rootScope, ServiceContainer rootServices,
-            IAccountReentry reentry)
-        {
-            var ports = new Dictionary<Type, object>
-            {
-                [typeof(ClientScope)] = rootScope,
-                [typeof(ServiceContainer)] = rootServices,
-                [typeof(IAccountReentry)] = reentry,
-            };
-
-            ConstructorInfo best = null;
-            object[] bestArgs = null;
-            foreach (ConstructorInfo ctor in typeof(AccountDomain).GetConstructors())
-            {
-                ParameterInfo[] ps = ctor.GetParameters();
-                var args = new object[ps.Length];
-                bool usable = true;
-                for (int i = 0; i < ps.Length; i++)
-                {
-                    if (!ports.TryGetValue(ps[i].ParameterType, out object arg))
-                    {
-                        if (!ps[i].HasDefaultValue)
-                        {
-                            usable = false;
-                            break;
-                        }
-                        args[i] = ps[i].DefaultValue;
-                        continue;
-                    }
-                    args[i] = arg;
-                }
-                if (!usable) continue;
-                if (best == null || ps.Length > best.GetParameters().Length)
-                {
-                    best = ctor;
-                    bestArgs = args;
-                }
-            }
-
-            Assert.IsNotNull(best, "AccountDomain 缺少可用构造（需要 ClientScope + ServiceContainer；401 需 IAccountReentry）");
-            return (AccountDomain)best.Invoke(bestArgs);
         }
 
         public static IdentityContext Identity() => new IdentityContext(

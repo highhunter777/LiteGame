@@ -6,7 +6,6 @@ using System.Text;
 using LiteFramework;
 using LiteFramework.Diagnostics;
 using LiteNet.Diagnostics;
-using LiteFramework;
 using LiteGame;
 using LiteGame.Modules.Input;
 
@@ -44,15 +43,20 @@ namespace LiteGame.Adapters.Dev.Debug.Kernel
 
         public DebugKernel(CommandBus commands, IInputService input,
             IEnumerable<IDebugTunableProvider> tunableProviders = null, WeakNetRuntime weakNet = null,
-            NetworkDebug network = null, LiteGame.IDevSession devSession = null)
+            NetworkDebug network = null, LiteGame.IDevSession devSession = null,
+            LiteGame.Modules.Config.SimParamsOverrides simParams = null)
         {
             _commands = commands ?? throw new ArgumentNullException(nameof(commands));
             _input = input;
             _weakNet = weakNet;
             _network = network;
             _devSession = devSession;
+            SimParams = simParams;
             _tunables = new DebugTunableDiscovery(tunableProviders);
         }
+
+        /// <summary>本次装配的判定参数覆写，供编辑器导出已修改列。</summary>
+        public LiteGame.Modules.Config.SimParamsOverrides SimParams { get; }
 
         public WeakNetSnapshot WeakNet => _weakNet != null ? _weakNet.TakeSnapshot() : default;
 

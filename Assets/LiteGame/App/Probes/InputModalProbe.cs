@@ -5,8 +5,6 @@ using LiteFramework;
 using LiteFramework.UI;
 using LiteSim;
 using UnityEngine;
-using LiteFramework;
-using LiteGame;
 using LiteGame.Modules.Input;
 using LiteGame.Modules.UI;
 
@@ -24,10 +22,10 @@ namespace LiteGame
         private const float RetryIntervalSec = 1f;
 
         /// <summary>武装探针（命令行未带 <c>-inputmodal</c> 时无操作，返回 false）。</summary>
-        public static bool TryArm(ClientHost host)
+        public static bool TryArm(IInputService input, UIService ui)
         {
             if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg) < 0) return false;
-            RunAsync(host).ForgetLogged("InputModalProbe");
+            RunAsync(input, ui).ForgetLogged("InputModalProbe");
             return true;
         }
 
@@ -67,15 +65,11 @@ namespace LiteGame
             }
         }
 
-        private static async UniTask RunAsync(ClientHost host)
+        private static async UniTask RunAsync(IInputService input, UIService ui)
         {
-            IInputService input = null;
             IIntentSource originalSource = null;
             try
             {
-                input = host.Product<IInputService>();
-                var ui = host.Product<UIService>();
-
                 originalSource = input.Source;
                 input.SetSource(new HeldIntentSource());
 

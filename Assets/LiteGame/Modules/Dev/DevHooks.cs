@@ -1,26 +1,8 @@
-﻿﻿using System;
-using LiteFramework;
-using LiteFramework.UI;
-using LiteFramework;
-using LiteGame;
-using LiteGame.Modules.Battle;
-using LiteGame.Modules.Input;
+﻿﻿using LiteGame.Modules.Battle;
 using LiteGame.Modules.Dev.Abstractions;
 
 namespace LiteGame.Modules.Dev
 {
-
-    /// <summary>装配期交给开发层的服务面（只读范围：容器/命令/场景/输入/会话）。</summary>
-    public sealed class DevServices
-    {
-        /// <summary>根服务容器（开发装配往里面登记弱网/网络调试/调试内核，并读取判定参数覆写实例）。</summary>
-        public ServiceContainer Context;
-        public CommandBus Commands;
-        public ServiceContainer Services;
-        public IDevSession Session;
-        public ISceneService Scenes;
-        public IInputService Input;
-    }
 
     /// <summary>
     /// 开发装配钩子（**产品侧唯一静态缝**，M3-6b 3b）：`LiteGame.Dev` 在 `RuntimeInitializeOnLoadMethod(BeforeSceneLoad)` 绑定，早于场景引导。

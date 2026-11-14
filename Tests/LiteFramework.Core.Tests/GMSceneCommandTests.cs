@@ -103,6 +103,33 @@ namespace LiteFramework.Tests
             }
         }
 
+
+        [Theory]
+        [InlineData(2)]
+        [InlineData(3)]
+        [InlineData(4)]
+        public void 注册中途冲突_撤销本次已登记命令_保留原处理器(int position)
+        {
+            var bus = new CommandBus(true);
+            var scenes = new FakeSceneService();
+            var handler = new GMSceneCommandHandler(scenes);
+            using IDisposable existing = position switch
+            {
+                2 => bus.RegisterAsync<GMLoadAdditiveSceneCommand>(handler),
+                3 => bus.RegisterAsync<GMUnloadSingleSceneCommand>(handler),
+                _ => bus.RegisterAsync<GMUnloadAdditiveSceneCommand>(handler),
+            };
+            var original = bus.GetRegisteredInfos()[0];
+
+            InvalidOperationException failure = Assert.Throws<InvalidOperationException>(() =>
+                GMSceneCommands.RegisterAll(bus, scenes));
+
+            Assert.Contains(original.CommandType.Name, failure.Message);
+            CommandInfo remaining = Assert.Single(bus.GetRegisteredInfos());
+            Assert.Equal(original.CommandType, remaining.CommandType);
+            Assert.Equal(original.RegisteredAt, remaining.RegisteredAt);
+            Assert.False(bus.HasHandler<GMLoadSingleSceneCommand>());
+        }
         [Fact]
         public void 注册面_四命令GmOnly进发现面_注销器对称清空()
         {

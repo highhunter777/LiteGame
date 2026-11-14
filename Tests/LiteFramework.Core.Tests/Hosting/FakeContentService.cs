@@ -79,7 +79,8 @@ namespace LiteFramework.Tests
             return UniTask.FromResult(lease);
         }
 
-        public UniTask ShutdownAsync(CancellationToken ct = default)
+        public void Dispose() { }
+            public UniTask ShutdownAsync(CancellationToken ct = default)
         {
             ShutdownCompleted = true;
             lock (_gate)

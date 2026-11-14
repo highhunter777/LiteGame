@@ -54,7 +54,7 @@ namespace LiteFramework.Core.Tests
             Assert.Contains("ClearContentCacheAsync", service);          // 执行器 Recoverable 升级路径
             Assert.Contains("ClearContentCacheAsync", actions);          // 生产动作实现
             Assert.Contains("new ContentCacheMaintenance(", content);    // 内容段构造（清缓存实现面）
-            Assert.Contains("AppRecoveryActions(cache: context.Require<IContentCacheMaintenance>())", procedure);
+            Assert.Contains("AppRecoveryActions(cache: _cacheMaintenance)", procedure);
         }
 
         [Fact]
@@ -87,11 +87,10 @@ namespace LiteFramework.Core.Tests
             }
             Assert.True(flowDecl.Success, "ProcedureSegment 必须构造 ProcedureFlow");
             string flowVar = Regex.Escape(flowDecl.Groups["flow"].Value);
-            Assert.Matches($@"context\.Put<IRoomFlow>\s*\(\s*{flowVar}\s*\)", procedure);
-            Assert.Matches($@"context\.Put<IAccountLoginControl>\s*\(\s*{flowVar}\s*\)", procedure);
+            Assert.Matches($@"_procedureFlow\s*=\s*{flowVar}\s*;", procedure);
             Assert.Matches($@"new\s+AccountReentry\s*\(\s*(?:\w+\s*:\s*)?{flowVar}\s*,", procedure);
-            Assert.Contains("Put<IAccountReentry>", procedure);
-            Assert.DoesNotContain("Put<IAppFlow>", procedure);
+            Assert.Contains("internal IRoomFlow Rooms => _procedureFlow", procedure);
+            Assert.DoesNotContain("context.Put", procedure);
 
             // Match/Battle/Flow 必须共用同一生命周期实例（共享占用/清理信号）。
             Match lifetimeDecl = Regex.Match(procedure,
@@ -106,9 +105,12 @@ namespace LiteFramework.Core.Tests
             // （页面装配面与联机门面自 B1b 起由线性组合根后绑定阶段产出，故读线性组合根。）
             Assert.Contains(": ILoginSurface", pageFlow);
             Assert.Contains("ShowLogin(", pageFlow);
-            Assert.Contains("Require<IRoomFlow>()", linearRoot);
+            Assert.Contains("_procedureFlow = flow;", linearRoot);
+            Assert.Contains("reentryProvider: () => _accountReentry", linearRoot);
+            Assert.DoesNotContain("context.Require<", linearRoot);
+            Assert.DoesNotContain("context.Get<", linearRoot);
             Assert.DoesNotContain("BindMetaEntry", composition);
-            Assert.Matches(@"new\s+MetaSession\s*\(\s*context\.Require<IAccountDomain>\(\)\s*,\s*context\.Require<MetaLoginService>\(\)", linearRoot);
+            Assert.Matches(@"new\s+MetaSession\s*\(\s*Accounts\s*,\s*MetaLogin", linearRoot);
         }
 
         private static string RepoRoot()

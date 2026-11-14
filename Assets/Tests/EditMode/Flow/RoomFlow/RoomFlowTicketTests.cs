@@ -105,7 +105,7 @@ namespace LiteGame.Tests.EditMode
                 RootServices.RegisterInstance(identity);
                 RootServices.RegisterInstance<IMetaClient>(Client);
                 RootServices.RegisterInstance<IMetaConfigFacts>(login);
-                Domain = RoomFlowRig.NewDomain(RootScope, RootServices, null);
+                Domain = new AccountDomain(RootScope, identity, Client, login);
                 RootServices.RegisterInstance<IAccountDomain>(Domain);
                 RootServices.Seal();
                 Tickets = new AccountTicketSource(Domain);
@@ -239,7 +239,7 @@ namespace LiteGame.Tests.EditMode
         {
             var root = new ClientScope("Root");
             var services = new ServiceContainer();
-            var tickets = new AccountTicketSource(RoomFlowRig.NewDomain(root, services, null));
+            var tickets = new AccountTicketSource(new AccountDomain(root, Identity()));
             var machine = new StageMachine<ProcedureId, ProcedureArgs>("RoomFlowTicketCtor",
                 (ProcedureId.Main, new ProbeStage()),
                 (ProcedureId.Match, new ProbeStage()));

@@ -30,10 +30,8 @@ namespace LiteFramework.Tests
 
             Assert.Equal(HostState.Running, host.State);
             Assert.NotNull(host.RootScope);
-            Assert.True(host.IsAssemblySealed);
-            Assert.True(host.Product<ServiceContainer>().IsSealed);
             Assert.NotNull(host.AssemblyReport);                 // 报告仍由装配账本产出（段序为空）
-            Assert.Empty(host.AssemblyReport.SegmentOrder);
+            Assert.Empty(host.AssemblyReport.Steps);
         }
 
         [Fact]
@@ -196,7 +194,7 @@ namespace LiteFramework.Tests
             Assert.ThrowsAny<OperationCanceledException>(() => Pump(host.InitializeAsync(cts.Token)));
             Assert.Equal(HostState.Closed, host.State);
             Assert.NotEqual(HostState.Running, host.State);
-            Assert.True(host.IsAssemblySealed);
+            Assert.Null(host.AssemblyReport);
         }
 
         [Fact]
@@ -220,6 +218,82 @@ namespace LiteFramework.Tests
             Assert.Equal(HostState.Closed, host.State);
         }
 
+        [Fact]
+        public void 帧泵_仅运行态传原间隔_关闭挂起与Force后停泵()
+        {
+            var gate = new UniTaskCompletionSource();
+            var root = new TickRoot(gate.Task);
+            var host = new ClientHost().CompositionRoot(root);
+            host.Tick(1);
+            Assert.Empty(root.Deltas);
+            Pump(host.InitializeAsync());
+            host.Tick(0.37f);
+            Assert.Equal(new[] { 0.37f }, root.Deltas);
+            var closing = host.ShutdownAsync();
+            host.Tick(2);
+            Assert.Single(root.Deltas);
+            gate.TrySetResult();
+            Pump(closing);
+            host.Tick(3);
+            Assert.Single(root.Deltas);
+
+            var forcedRoot = new TickRoot(UniTask.CompletedTask);
+            var forced = new ClientHost().CompositionRoot(forcedRoot);
+            Pump(forced.InitializeAsync());
+            forced.Tick(0.19f);
+            forced.ForceReleaseRoot();
+            forced.Tick(4);
+            Assert.Equal(new[] { 0.19f }, forcedRoot.Deltas);
+        }
+
+        [Fact]
+        public void 帧泵_根取消即停_初始化未完成不驱动()
+        {
+            var gate = new UniTaskCompletionSource();
+            var root = new TickRoot(UniTask.CompletedTask, gate.Task);
+            var host = new ClientHost().CompositionRoot(root);
+            var initializing = host.InitializeAsync();
+            host.Tick(1);
+            Assert.Empty(root.Deltas);
+            gate.TrySetResult();
+            Pump(initializing);
+            host.RootScope.Cancel();
+            host.Tick(2);
+            Assert.Empty(root.Deltas);
+            host.ForceReleaseRoot();
+        }
+
+        [Fact]
+        public void 作用域_取消回调抛异常仍逆序释放_异常聚合且幂等()
+        {
+            var scope = new ClientScope("test");
+            var boom = new InvalidOperationException("cancel failed");
+            scope.Token.Register(() => throw boom);
+            var trace = new List<string>();
+            scope.Register(new Tracer(trace, "first"));
+            scope.Register(new Tracer(trace, "second"));
+            scope.Dispose();
+            scope.Dispose();
+            Assert.Equal(new[] { "release:second", "release:first" }, trace);
+            Assert.Same(boom, Assert.IsType<AggregateException>(Assert.Single(scope.DisposeFailures)).InnerException);
+            Assert.True(scope.IsDisposed);
+            Assert.Equal(0, scope.OwnedCount);
+        }
+
+        private sealed class TickRoot : IClientCompositionRoot
+        {
+            private readonly UniTask _shutdown;
+            private readonly UniTask _build;
+            public readonly List<float> Deltas = new List<float>();
+            public TickRoot(UniTask shutdown, UniTask build = default) { _shutdown = shutdown; _build = build; }
+            public IReadOnlyList<string> Steps => Array.Empty<string>();
+            public UniTask BuildAsync(ClientScope rootScope, CancellationToken ct) => _build;
+            public UniTask WireAsync( CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask DisposeAsync(CancellationToken ct) => _shutdown;
+            public void Tick(float delta) => Deltas.Add(delta);
+            public void ForceDispose() { }
+        }
+
         private sealed class Tracer : IDisposable
         {
             private readonly List<string> _trace;
@@ -240,10 +314,11 @@ namespace LiteFramework.Tests
             private readonly bool _failInBuild;
             public ThrowingLinearRoot(Exception failure, bool failInBuild) { _failure = failure; _failInBuild = failInBuild; }
             public IReadOnlyList<string> Steps => Array.Empty<string>();
-            public UniTask BuildAsync(ClientContext context, CancellationToken ct)
+            public UniTask BuildAsync(ClientScope rootScope, CancellationToken ct)
                 => _failInBuild ? UniTask.FromException(_failure) : UniTask.CompletedTask;
-            public UniTask WireAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask WireAsync( CancellationToken ct) => UniTask.CompletedTask;
             public UniTask DisposeAsync(CancellationToken ct) => UniTask.CompletedTask;
+            public void Tick(float delta) { }
             public void ForceDispose() { }
         }
 
@@ -253,14 +328,15 @@ namespace LiteFramework.Tests
             private readonly CancellationTokenSource _cts;
             public CancellingWireRoot(CancellationTokenSource cts) => _cts = cts;
             public IReadOnlyList<string> Steps => Array.Empty<string>();
-            public UniTask BuildAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
-            public async UniTask WireAsync(ClientContext context, CancellationToken ct)
+            public UniTask BuildAsync(ClientScope rootScope, CancellationToken ct) => UniTask.CompletedTask;
+            public async UniTask WireAsync( CancellationToken ct)
             {
                 await UniTask.Yield();
                 _cts.Cancel();
                 _cts.Token.ThrowIfCancellationRequested();
             }
             public UniTask DisposeAsync(CancellationToken ct) => UniTask.CompletedTask;
+            public void Tick(float delta) { }
             public void ForceDispose() { }
         }
 
@@ -271,13 +347,14 @@ namespace LiteFramework.Tests
             public int DisposeCount;
             public GatedLinearRoot(UniTask gate) => _gate = gate;
             public IReadOnlyList<string> Steps => Array.Empty<string>();
-            public UniTask BuildAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
-            public UniTask WireAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask BuildAsync(ClientScope rootScope, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask WireAsync( CancellationToken ct) => UniTask.CompletedTask;
             public UniTask DisposeAsync(CancellationToken ct)
             {
                 DisposeCount++;
                 return _gate;
             }
+            public void Tick(float delta) { }
             public void ForceDispose() { }
         }
 
@@ -286,13 +363,14 @@ namespace LiteFramework.Tests
         {
             public int DisposeCount;
             public IReadOnlyList<string> Steps => Array.Empty<string>();
-            public UniTask BuildAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
-            public UniTask WireAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask BuildAsync(ClientScope rootScope, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask WireAsync( CancellationToken ct) => UniTask.CompletedTask;
             public UniTask DisposeAsync(CancellationToken ct)
             {
                 DisposeCount++;
                 return UniTask.CompletedTask;
             }
+            public void Tick(float delta) { }
             public void ForceDispose() { }
         }
     }

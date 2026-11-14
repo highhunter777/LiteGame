@@ -89,10 +89,10 @@ namespace LiteGame.Editor
             var config = GetConfigService();
             string configText = config == null ? "未装配" : config.Loaded ? "已加载" : "未加载";
 
-            IContentService content = GMEditorResolve.ResolveFromContainer<IContentService>();
+            IContentService content = GMEditorResolve.Runtime?.Content;
             string contentText = content == null ? "未装配" : content.IsInitialized ? "就绪" : "未初始化";
 
-            DebugKernel kernel = GMEditorResolve.ResolveFromContainer<DebugKernel>();
+            DebugKernel kernel = GMEditorResolve.Kernel;
             string errorText = kernel != null ? kernel.ErrorCount.ToString() : "—";
 
             _status = $"Play={(Application.isPlaying ? "是" : "否")}｜内容={contentText}"
@@ -286,9 +286,9 @@ namespace LiteGame.Editor
             catch (Exception) { return null; }
         }
 
-        private static IConfigService GetConfigService() => GMEditorResolve.ResolveFromContainer<IConfigService>();
+        private static IConfigService GetConfigService() => GMEditorResolve.Runtime?.Config;
 
         private static StageMachine<ProcedureId, ProcedureArgs> GetFsm()
-            => GMEditorResolve.ResolveFromContainer<StageMachine<ProcedureId, ProcedureArgs>>();
+            => GMEditorResolve.Runtime?.Procedures;
     }
 }

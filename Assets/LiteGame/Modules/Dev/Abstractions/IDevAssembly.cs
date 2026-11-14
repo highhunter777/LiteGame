@@ -1,7 +1,6 @@
 using System;
 using LiteFramework;
 using LiteFramework.UI;
-using LiteFramework;
 using LiteGame;
 using LiteGame.Modules.Battle;
 using LiteGame.Modules.Input;
@@ -12,7 +11,7 @@ namespace LiteGame.Modules.Dev.Abstractions
 {
     /// <summary>
     /// 开发装配端口（由 `LiteGame.Dev` 实现；产品程序集只认本接口，不引用开发程序集）。
-    /// 能力面 = 会话实现 / 容器装饰（GM/弱网/调试内核装配）/ 传输包装 / 对局诊断登记 / 对局开发叠加层。
+    /// 能力面 = 会话实现 / 开发装饰（GM/弱网/调试内核装配）/ 传输包装 / 对局诊断登记 / 对局开发叠加层。
     /// </summary>
     public interface IDevAssembly
     {
@@ -22,8 +21,9 @@ namespace LiteGame.Modules.Dev.Abstractions
         /// <summary>本地传输工厂（测试房/进程内本地服；发布形态未实现即 null）。</summary>
         ILocalTransportFactory LocalTransport { get; }
 
-        /// <summary>装配期装饰容器（GM 命令/弱网/调试内核）；返回的句柄负责注销与静态收口。</summary>
-        IDisposable Decorate(DevServices services);
+        /// <summary>装配 GM 命令、弱网与调试内核；返回的句柄负责注销并清理本次装饰的运行期读口。</summary>
+        IDisposable Decorate(CommandBus commands, IDevSession session, ISceneService scenes,
+            IInputService input, LiteGame.Modules.Config.SimParamsOverrides simParams);
 
         /// <summary>包装本局传输（弱网注入装饰器）：输入测试房标记与原传输，返回装饰后的传输。
         /// **只认传输本身**（<c>IClientTransport</c>）——本局规则实例由会话域持有、不经开发面下发；

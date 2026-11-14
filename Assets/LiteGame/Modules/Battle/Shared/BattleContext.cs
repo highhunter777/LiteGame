@@ -167,33 +167,42 @@ namespace LiteGame.Modules.Battle.Shared
                 ? battle.Client.ExpectedPlayers
                 : DefaultExpectedPlayers;
             _inputs = new BattleInputPipeline(_battle, inputProvider, ExpectedPlayers);
-            _matchScope = accountScope.CreateChild("Battle");
-
-            // 订阅 + 退订登记（LIFO：晚挂先退——Dispose 即拆，不靠调用方记得退订）。
-            _battle.Client.OnStartGame += OnStartGame;
-            _battle.Client.OnSnapshot += OnSnapshot;
-            _battle.Client.OnCombatEvents += OnCombatEvents;
-            _battle.Client.OnMatchEnded += OnMatchEnded;
-            _battle.Client.OnReconnectResponse += OnReconnectResponse;
-            _battle.Client.OnPhaseChanged += OnPhaseChanged;
-            // 托管异常捕获（T0-2）：Exception/Assert 级日志 → 客户端现场包（任意线程可能触发，
-            // 写盘走 _diagnosticsGate 与 mismatch 路径互斥）
-            UnityEngine.Application.logMessageReceivedThreaded += OnUnityLogForDiagnostics;
-            _matchScope.Register(new DelegatedDisposable(() =>
+            try
             {
-                _battle.Client.OnStartGame -= OnStartGame;
-                _battle.Client.OnSnapshot -= OnSnapshot;
-                _battle.Client.OnCombatEvents -= OnCombatEvents;
-                _battle.Client.OnMatchEnded -= OnMatchEnded;
-                _battle.Client.OnReconnectResponse -= OnReconnectResponse;
-                _battle.Client.OnPhaseChanged -= OnPhaseChanged;
-                UnityEngine.Application.logMessageReceivedThreaded -= OnUnityLogForDiagnostics;
-            }));
+                _matchScope = accountScope.CreateChild("Battle");
+                RoomClient client = _battle.Client;
+                // 先登记退订，再接线；构造失败也能撤销已成功的订阅。
+                _matchScope.Register(new DelegatedDisposable(() =>
+                {
+                    client.OnStartGame -= OnStartGame;
+                    client.OnSnapshot -= OnSnapshot;
+                    client.OnCombatEvents -= OnCombatEvents;
+                    client.OnMatchEnded -= OnMatchEnded;
+                    client.OnReconnectResponse -= OnReconnectResponse;
+                    client.OnPhaseChanged -= OnPhaseChanged;
+                    UnityEngine.Application.logMessageReceivedThreaded -= OnUnityLogForDiagnostics;
+                }));
+                client.OnStartGame += OnStartGame;
+                client.OnSnapshot += OnSnapshot;
+                client.OnCombatEvents += OnCombatEvents;
+                client.OnMatchEnded += OnMatchEnded;
+                client.OnReconnectResponse += OnReconnectResponse;
+                client.OnPhaseChanged += OnPhaseChanged;
+                UnityEngine.Application.logMessageReceivedThreaded += OnUnityLogForDiagnostics;
 
-            // **补上迟到的 StartGame**：OnStartGame 是边缘事件，可能在应用层建好订阅之前就到达 （开局广播由房主发起，与本地建对象/重连补帧存在竞态）。
-            var late = _battle.Client.StartGame;
-            if (late != null) OnStartGame(late);
-            if (_battle.Client.MatchResult != null) OnMatchEnded(_battle.Client.MatchResult);
+                // 补上接线前已到达的开局/终局事实。
+                var late = client.StartGame;
+                if (late != null) OnStartGame(late);
+                if (client.MatchResult != null) OnMatchEnded(client.MatchResult);
+            }
+            catch (Exception failure)
+            {
+                try { _matchScope?.Dispose(); }
+                catch (Exception cleanupFailure) { failure.Data[nameof(ClientScope)] = cleanupFailure; }
+                try { Log.ClearMatchContext(_matchId); }
+                catch (Exception cleanupFailure) { failure.Data[nameof(Log.ClearMatchContext)] = cleanupFailure; }
+                throw;
+            }
         }
 
         /// <summary>

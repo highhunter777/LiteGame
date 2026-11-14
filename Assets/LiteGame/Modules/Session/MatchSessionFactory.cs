@@ -16,7 +16,6 @@ namespace LiteGame
     public sealed class MatchSession : IMatchSession
     {
         public ClientScope Scope { get; }
-        public ServiceContainer Services { get; }
 
         /// <summary>本局会话客户端端口（构造只经 <see cref="IBattleClientFactory"/>）。</summary>
         public IBattleClient Battle { get; }
@@ -54,12 +53,11 @@ namespace LiteGame
 
         private bool _disposed;
 
-        public MatchSession(ClientScope scope, ServiceContainer services, IBattleClient battle,
+        public MatchSession(ClientScope scope, IBattleClient battle,
             Func<int, SimMapData> maps, Func<int, int> resolveMapId, bool testRoom = false,
             MatchTestRules rules = null)
         {
             Scope = scope ?? throw new ArgumentNullException(nameof(scope));
-            Services = services ?? throw new ArgumentNullException(nameof(services));
             Battle = battle ?? throw new ArgumentNullException(nameof(battle));
             Maps = maps ?? throw new ArgumentNullException(nameof(maps));
             ResolveMapId = resolveMapId ?? throw new ArgumentNullException(nameof(resolveMapId));
@@ -67,24 +65,15 @@ namespace LiteGame
             Rules = rules;
         }
 
-        /// <summary>建 Match 服务子域（**未 Seal**——注册由 BattleDomainFactory 完成后 Seal）。
-        /// Battle 唯一的容器入口：只拿得到 Match 子域，写不到 Account/根容器。</summary>
-        public ServiceContainer CreateMatchServices()
-        {
-            var services = new ServiceContainer();
-            Scope.Register(services);                // 随 Match 作用域释放（显式 Dispose 幂等）
-            return services;
-        }
-
         public void Dispose()
         {
             if (_disposed) return;
             _disposed = true;
-            Scope.Dispose();                // 资源域 LIFO：battle（登记在后）先释放，再释放服务域
+            Scope.Dispose();                // 资源域 LIFO：本局会话资源随 Scope 释放
         }
     }
 
-    /// <summary>默认 Match 域工厂（根作用域 + 根服务域 + 传输/客户端/地图装配面）。</summary>
+    /// <summary>默认 Match 域工厂（父作用域 + 传输/客户端/地图装配面）。</summary>
     public sealed class MatchSessionFactory : IMatchSessionFactory
     {
         private readonly ClientScope _rootScope;
@@ -120,27 +109,27 @@ namespace LiteGame
         public MatchSession Create(string host, int port, string roomId, string token, bool testRoom)
         {
             ClientScope parentScope = _parentScopeProvider != null ? _parentScopeProvider() : _rootScope;
-            ClientScope matchScope = parentScope.CreateChild("Match");
-            ServiceContainer matchServices = null;
+            ClientScope matchScope = null;
+            IClientTransport pendingTransport = null;
             try
             {
-                matchServices = new ServiceContainer();
-                // Match 作用域负责动态会话资源（取消/租约/订阅）；服务域作为其一个同步资源登记，
-                // 释放顺序由登记顺序决定（LIFO：客户端先、服务域后）。
-                matchScope.Register(matchServices);
-                MatchTransport match = _transportFactory(testRoom);   // 每局规则随传输同刻产出（同一装配步骤）
-                IBattleClient battle = matchScope.Register(_battleClients.Create(host, port, roomId, token,
-                    _handshake.BuildHash, match.Transport));
-                // 服务域按**端口**登记（消费面只认 IBattleClient——具体类型不出 Battle 域）。
-                matchServices.RegisterInstance<IBattleClient>(battle);
-                matchServices.Seal();
-                return new MatchSession(matchScope, matchServices, battle,
+                matchScope = parentScope.CreateChild("Match");
+                MatchTransport match = _transportFactory(testRoom);
+                pendingTransport = match.Transport;
+                IBattleClient battle = _battleClients.Create(host, port, roomId, token,
+                    _handshake.BuildHash, pendingTransport)
+                    ?? throw new InvalidOperationException("对局客户端工厂不得返回 null。");
+                pendingTransport = null;    // 创建成功后传输仅归客户端，禁止再独立释放。
+                matchScope.Register(battle);
+                return new MatchSession(matchScope, battle,
                     maps: _maps, resolveMapId: _resolveMapId, testRoom: testRoom, rules: match.Rules);
             }
-            catch
+            catch (Exception failure)
             {
-                matchScope.Dispose();
-                matchServices?.Dispose();
+                try { pendingTransport?.Dispose(); }
+                catch (Exception cleanupFailure) { failure.Data[nameof(IClientTransport)] = cleanupFailure; }
+                try { matchScope?.Dispose(); }
+                catch (Exception cleanupFailure) { failure.Data[nameof(ClientScope)] = cleanupFailure; }
                 throw;
             }
         }

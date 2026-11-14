@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using LiteFramework;
+using LiteGame.App.Composition;
 using LiteSim;
 using LiteTesting;
 using NUnit.Framework;
@@ -30,7 +31,7 @@ namespace LiteGame.Tests.UI.PlayMode
         private const float ZeroTimeout = 2f;         // 离场后计数归零的观察窗
 
         private GameEntry _entry;
-        private ServiceContainer _container;
+        private CompositionRoot _root;
         private StageMachine<ProcedureId, ProcedureArgs> _fsm;
 
         [UnitySetUp]
@@ -65,18 +66,28 @@ namespace LiteGame.Tests.UI.PlayMode
             TestModeRuntime.Current.AutoHeadshot = false;
             TestModeRuntime.Current.Active = false;
 
+            CompositionRoot releasedRoot = _root;
+            var releasedStats = _root?.Stats;
+            IContentService releasedContent = _root?.Content;
             // 引导件 DontDestroyOnLoad：销毁它触发 AppLifetime 的优雅关闭（逆序模块关闭 + 根作用域释放）。
             if (_entry != null)
             {
                 UnityEngine.Object.Destroy(_entry.gameObject);
                 _entry = null;
-                _container = null;
+                _root = null;
                 _fsm = null;
             }
             for (int i = 0; i < 10; i++) yield return null;
 
-            // A15a 释放探针：关停后容器应已释放（根作用域 + 全部服务归零）
-            Assert.IsTrue(_container == null || _container.IsDisposed, "关停后容器应已释放（根作用域未归零）");
+            // A15a 释放探针：关停后组合根应已释放（根作用域 + 全部服务归零）
+            Assert.IsNotNull(releasedRoot, "释放探针必须观测已创建的组合根");
+            Assert.IsEmpty(releasedRoot.Stats, "关停后统计投影必须归零");
+            Assert.IsEmpty(releasedStats, "旧统计视图不得继续持有已关闭服务");
+            Assert.IsNull(releasedRoot.Entities, "关停后实体内核必须释放");
+            Assert.IsNull(releasedRoot.PrefabLeases, "关停后prefab租约缓存必须释放");
+            Assert.IsNull(releasedRoot.UI, "关停后UI根必须释放");
+            Assert.IsNull(releasedRoot.Scenes, "关停后场景句柄必须释放");
+            Assert.IsFalse(releasedContent.IsInitialized, "关停后内容服务必须关闭");
 
             Scene boot = SceneManager.GetSceneByPath(BootScene);
             if (boot.isLoaded)
@@ -87,11 +98,11 @@ namespace LiteGame.Tests.UI.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator 对局全链冒烟_起服到进测试房到开火离场_容器级归零()
+        public IEnumerator 对局全链冒烟_起服到进测试房到开火离场_组合根资源归零()
         {
-            // ═══ ⓪ 装配归属（A15a）：11 项帧驱动序回读 + 视角偏好单实例（模块产物按归属表落位）═══
-            AssertTickOrder(_container);
-            AssertLookPreferencesSingleInstance(_container);
+            // ═══ ⓪ 装配归属（A15a）：12 项显式帧驱动序校验 + 视角偏好单实例（模块产物按归属表落位）═══
+            AssertTickOrder();
+            AssertLookPreferencesSingleInstance(_root);
 
             // ═══ ① 流程到主菜单（Started 与 Current 同判：只读 Current 会误命中枚举默认值 Launch）═══
             yield return WaitUntil(() => _fsm.Started && _fsm.Current == ProcedureId.Main, MainTimeout,
@@ -102,8 +113,8 @@ namespace LiteGame.Tests.UI.PlayMode
             yield return WaitUntil(() => _fsm.Current == ProcedureId.Battle, EnterTimeout,
                 "未能进入 Battle 阶段（当前 " + _fsm.Current + "）");
 
-            // ═══ ③ 视图组：工厂端口取件（装配根注册）→ 等装配完成 ═══
-            IBattleViewGroupFactory factory = _container.Resolve<IBattleViewGroupFactory>();
+            // ═══ ③ 视图组：工厂端口取件（组合根构造）→ 等装配完成 ═══
+            IBattleViewGroupFactory factory = _root.BattleViews;
             yield return WaitUntil(() => factory.LastCreated is BattleViewRig, EnterTimeout,
                 "视图组工厂未产出装配件（LastCreated 一直为 null 或类型不符）");
             var rig = (BattleViewRig)factory.LastCreated;
@@ -117,8 +128,8 @@ namespace LiteGame.Tests.UI.PlayMode
             Assert.IsNotNull(rig.Hud.Crosshair, "③准心驱动应就位");
 
             // ═══ ④ 开火：自瞄源（等价"玩家把准心压在敌人头上"）→ 四路表现各取一个在场证据 ═══
-            var vfx = _container.Resolve<VfxService>();
-            var audio = _container.Resolve<AudioService>();
+            var vfx = FindStat<VfxService>(_root.Stats);
+            var audio = FindStat<AudioService>(_root.Stats);
             TestModeRuntime.Current.AutoHeadshot = true;
             yield return WaitUntil(() => rig.Hud.Crosshair.ShotPulseCount > 0, FireTimeout,
                 "开火后准心未产生脉冲（输入源未替换/射击没走到 HUD 反馈）");
@@ -130,7 +141,7 @@ namespace LiteGame.Tests.UI.PlayMode
             // ═══ ⑤ 越肩几何（带容差）：相机在角色右后方，角度/水平距离/高度三档 ═══
             AssertOverShoulderGeometry(rig);
 
-            // ═══ ⑥ 离场：只读容器级（rig/HUD 在本步被拆——读完计数即不得再触其成员）═══
+            // ═══ ⑥ 离场：只读组合根持有实例（rig/HUD 在本步被拆——读完计数即不得再触其成员）═══
             TestModeRuntime.Current.AutoHeadshot = false;      // 先停火：否则离场过渡期还在产新特效
             yield return null;
             TestModeRuntime.Current.RequestExit();
@@ -160,37 +171,119 @@ namespace LiteGame.Tests.UI.PlayMode
                 "离场后音效 voice 未归零（仍有 " + audio.VoiceCount + " 个）");
         }
 
+        private sealed class FrameSignal { }
+
+        [UnityTest]
+        public IEnumerator 显式帧序_同一真实间隔_帧内取消后不再驱动时钟()
+        {
+            var dispatcher = _root.Infrastructure.Dispatcher;
+            var world = _root.WorldClock;
+            var ui = _root.UIClock;
+            var events = _root.Events;
+            bool observed = false;
+            float expectedWorldDelta = 0, expectedUIDelta = 0;
+            float beforeWorld = 0, beforeUI = 0;
+            using (events.Subscribe<FrameSignal>(_ =>
+            {
+                Assert.AreEqual(expectedWorldDelta, world.ScaledDelta);
+                Assert.AreEqual(expectedUIDelta, ui.ScaledDelta);
+                Assert.AreEqual(beforeWorld + expectedWorldDelta, world.Now, 1e-4f);
+                Assert.AreEqual(beforeUI + expectedUIDelta, ui.Now, 1e-4f);
+                observed = true;
+            }))
+            {
+                dispatcher.Post(() =>
+                {
+                    beforeWorld = world.Now;
+                    beforeUI = ui.Now;
+                    var worldClock = (GameClock)world;
+                    var uiClock = (GameClock)ui;
+                    expectedWorldDelta = world.Paused ? 0f : Math.Min(Time.unscaledDeltaTime, worldClock.MaxDelta) * world.TimeScale;
+                    expectedUIDelta = ui.Paused ? 0f : Math.Min(Time.unscaledDeltaTime, uiClock.MaxDelta) * ui.TimeScale;
+                    events.PublishQueued(new FrameSignal());
+                });
+                yield return WaitUntil(() => observed, ZeroTimeout, "Dispatcher 到时钟再到 EventBus 的帧序未执行");
+            }
+            bool cancelled = false;
+            dispatcher.Post(() =>
+            {
+                beforeWorld = world.Now;
+                beforeUI = ui.Now;
+                _entry.GetComponent<AppLifetime>().OnApplicationQuit();
+                cancelled = true;
+            });
+            yield return WaitUntil(() => cancelled, ZeroTimeout, "未执行帧内取消");
+            Assert.AreEqual(beforeWorld, world.Now, "帧内取消后不得再驱动 WorldClock");
+            Assert.AreEqual(beforeUI, ui.Now, "帧内取消后不得再驱动 UIClock");
+            yield return null;
+            Assert.AreEqual(beforeWorld, world.Now, "根取消后下一帧同样停泵");
+        }
+
         // ---- 装配归属（A15a）----
 
-        /// <summary>帧驱动序回读：<c>Tickables</c> 的类型序必须按 11 项期望序出现（接口键按实现类型匹配）。
-        /// 判据钉的是"FrameSchedule.SetOrder 单点声明"——段各自声明会让相对序随注册序漂移。</summary>
-        private static void AssertTickOrder(ServiceContainer container)
+        /// <summary>显式帧入口必须依次驱动十二项，并原样透传真实帧间隔。</summary>
+        private static void AssertTickOrder()
         {
-            var expected = new[]
+            var method = Type.GetType("LiteGame.App.Composition.CompositionRoot, LiteGame.App", true).GetMethod("Tick");
+            byte[] il = method.GetMethodBody().GetILAsByteArray();
+            var ticks = new System.Collections.Generic.List<string>();
+            var codes = new System.Collections.Generic.Dictionary<short, System.Reflection.Emit.OpCode>();
+            foreach (var field in typeof(System.Reflection.Emit.OpCodes).GetFields())
+                if (field.GetValue(null) is System.Reflection.Emit.OpCode code) codes[code.Value] = code;
+            System.Reflection.Emit.OpCode previous = default;
+            string receiver = null;
+            for (int i = 0; i < il.Length;)
             {
-                typeof(IMainThreadDispatcher), typeof(IWorldClock), typeof(IUIClock),
-                typeof(LiteFramework.UI.DotweenUIClockDriver), typeof(LiteFramework.UI.UIService),
-                typeof(ITimelineRunner),
-                typeof(IVfxService), typeof(LiteFramework.UI.DialogService),
-                typeof(LiteFramework.UI.ToastTicker), typeof(ICommandBus),
-                typeof(StageMachine<ProcedureId, ProcedureArgs>),
-            };
-
-            int cursor = 0;
-            foreach (ITickable tickable in container.Resolve<FrameSchedule>().Tickables)
-                if (cursor < expected.Length && expected[cursor].IsInstanceOfType(tickable)) cursor++;
-
-            Assert.AreEqual(expected.Length, cursor,
-                "帧驱动序回读与 11 项期望序不一致（FrameSchedule.SetOrder 单点声明失效）");
+                short value = il[i++];
+                if (value == 0xfe) value = (short)(0xfe00 | il[i++]);
+                var code = codes[value];
+                int operandStart = i;
+                switch (code.OperandType)
+                {
+                    case System.Reflection.Emit.OperandType.InlineNone: break;
+                    case System.Reflection.Emit.OperandType.ShortInlineBrTarget:
+                    case System.Reflection.Emit.OperandType.ShortInlineI:
+                    case System.Reflection.Emit.OperandType.ShortInlineVar: i++; break;
+                    case System.Reflection.Emit.OperandType.InlineVar: i += 2; break;
+                    case System.Reflection.Emit.OperandType.InlineI8:
+                    case System.Reflection.Emit.OperandType.InlineR: i += 8; break;
+                    case System.Reflection.Emit.OperandType.InlineSwitch:
+                        i += 4 + 4 * BitConverter.ToInt32(il, i); break;
+                    default: i += 4; break;
+                }
+                if (code == System.Reflection.Emit.OpCodes.Ldfld)
+                    receiver = method.Module.ResolveField(BitConverter.ToInt32(il, operandStart)).Name;
+                if (code == System.Reflection.Emit.OpCodes.Call || code == System.Reflection.Emit.OpCodes.Callvirt)
+                {
+                    var called = method.Module.ResolveMethod(BitConverter.ToInt32(il, operandStart));
+                    if (called.Name.StartsWith("get_", StringComparison.Ordinal)) receiver = called.Name;
+                    if (called.Name == "Tick")
+                    {
+                        Assert.AreEqual(System.Reflection.Emit.OpCodes.Ldarg_1, previous,
+                            called.DeclaringType.Name + " 必须原样接收 realDelta");
+                        ticks.Add(receiver);
+                    }
+                }
+                previous = code;
+            }
+            CollectionAssert.AreEqual(new[]
+            {
+                "get_Dispatcher", "get_WorldClock", "get_UIClock", "_dotweenUIClockDriver",
+                "_uiService", "_timelineRunner", "_vfxService", "_dialogs", "_toastTicker",
+                "get_Events", "get_Commands", "_machine",
+            }, ticks, "十二项显式帧调用的顺序发生变化");
+            Assert.IsFalse(Array.Exists(typeof(CompositionRoot).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic),
+                field => field.FieldType == typeof(FrameSchedule) || field.FieldType == typeof(ServiceContainer)),
+                "生产组合根不得重新持有旧容器或调度器");
         }
 
         /// <summary>视角偏好**单实例**：设置门面与战斗域端口必须拿到同一对象；改灵敏度后端口读值同步
         /// （否则"设置页改值 → 对局不生效"是静默行为退化）。</summary>
-        private static void AssertLookPreferencesSingleInstance(ServiceContainer container)
+        private static void AssertLookPreferencesSingleInstance(CompositionRoot root)
         {
-            var settings = container.Resolve<ProductSettings>();
-            var concrete = container.Resolve<LookPreferences>();
-            ILookPreferences port = container.Resolve<ILookPreferences>();
+            var settings = (ProductSettings)root.Pages.Settings;
+            var concrete = root.Look;
+            ILookPreferences port = root.Look;
 
             Assert.AreSame(concrete, port, "具体键与端口键必须是同一实例");
             Assert.AreSame(concrete, settings.Look, "设置门面持有的偏好必须是设置段产出的那一份");
@@ -256,13 +349,20 @@ namespace LiteGame.Tests.UI.PlayMode
         private bool BootDone()
         {
             if (_entry == null) return false;
-            if (_container == null)
+            if (_root == null)
             {
-                try { _container = _entry.TakeContainer(); }
-                catch (InvalidOperationException) { return false; }   // 装配尚未完成
+                if (!(_entry.Entry is ClientEntry product)) return false;
+                _root = product.Composition;
             }
-            if (_fsm == null) _fsm = _container.Resolve<StageMachine<ProcedureId, ProcedureArgs>>();
+            if (_fsm == null) _fsm = _root.Procedures;
             return _fsm != null && _fsm.Started;
+        }
+
+        private static T FindStat<T>(System.Collections.Generic.IReadOnlyList<IModuleStats> stats) where T : class, IModuleStats
+        {
+            foreach (IModuleStats stat in stats) if (stat is T typed) return typed;
+            Assert.Fail("缺少已知统计来源：" + typeof(T).Name);
+            return null;
         }
 
         private static IEnumerator WaitUntil(Func<bool> condition, float timeoutSeconds, string failureMessage)

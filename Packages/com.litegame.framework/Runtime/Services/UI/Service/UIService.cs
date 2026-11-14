@@ -11,7 +11,7 @@ namespace LiteFramework.UI
     /// <summary>
     /// UI 服务：栈 / 层级组 / 状态机 / 实例化管线 + 策略三件（构造注入，默认实现服务内自带——服务零策略硬编码） + 转场编排层（§1.5：状态机 + 排队 1 + 超时兜底 + 服务统一管交互门。）。
     /// </summary>
-    public sealed class UIService : ITickable, IModuleStats, IUIFormQuery
+    public sealed class UIService : IDisposable, ITickable, IModuleStats, IUIFormQuery
     {
         /// <summary>语义层名（§6.2"保留 Bottom/Window/Top，可增 Modal/Loading/System"）。
         /// <c>System</c>：Toast/Loading/错误重试等统一反馈面占此层，经统一排序器分配 order——
@@ -404,32 +404,43 @@ namespace LiteFramework.UI
         /// 优雅关闭（§4.4 ShutdownAsync）：停止接入 → 取消全部在途操作 → 全关（系统语义）→
         /// 销毁全部缓存实例与租约 → 销毁 DDoL Root。幂等；逐项异常汇总上报不中断后续清理。
         /// </summary>
-        public async UniTask ShutdownAsync()
+        public UniTask ShutdownAsync()
         {
-            if (_shutdown) return;                         // 幂等
-            _shutdown = true;                              // ① 停止接入（Show 即拒）
+            Dispose();
+            return UniTask.CompletedTask;
+        }
 
-            // ② 取消全部在途打开（等待者收类型化 Canceled；半成品由工作侧就地回滚）。
-            if (_openOps.Count > 0)
+        /// <summary>同步系统关闭：取消在途、释放页面及租约、销毁Root；不等待表现，幂等。</summary>
+        public void Dispose()
+        {
+            if (_shutdown) return;
+            _shutdown = true;
+            var cancelling = new List<OpenOperation>(_openOps.Values);
+            _openOps.Clear();
+            foreach (var op in cancelling)
             {
-                var cancelling = new List<OpenOperation>(_openOps.Values);
-                _openOps.Clear();
-                foreach (var op in cancelling) op.Scope.Cancel();
+                try { op.Scope.Cancel(); }
+                catch (Exception ex) { Log.Error($"UI shutdown cancel:{ex.Message}", LogTag.UI); }
             }
-
-            // ③ 全关（系统语义：不播离场、跳过拦截——OnHide/订阅/展示令牌照常清理）。
-            await CloseAllOpen(CloseReason.Shutdown);
-
-            // ④ 销毁全部缓存实例 + 释放全部租约（完整销毁路径）。
-            var cachedIds = new List<int>(_store.Count);
-            foreach (var f in _store.All) cachedIds.Add(f.Id);
-            foreach (var id in cachedIds) DestroyFormInternal(id);
-
-            // ⑤ 销毁 DDoL Root。
-            if (_root != null)
+            var ids = new List<int>(_store.Count);
+            foreach (var form in _store.All) ids.Add(form.Id);
+            foreach (var id in ids)
             {
-                UnityObjects.Destroy(_root.gameObject);
+                try
+                {
+                    if (_store.TryGet(id, out var form) && form.IsOpen) CloseFormInternal(form);
+                }
+                catch (Exception ex) { Log.Error($"UI shutdown close[{id}]:{ex.Message}", LogTag.UI); }
             }
+            ids.Clear();
+            foreach (var form in _store.All) ids.Add(form.Id);
+            foreach (var id in ids)
+            {
+                try { DestroyFormInternal(id); }
+                catch (Exception ex) { Log.Error($"UI shutdown destroy[{id}]:{ex.Message}", LogTag.UI); }
+            }
+            if (_root != null) UnityObjects.Destroy(_root.gameObject);
+            _tickSnapshot.Clear();
             Log.Info("UI Shutdown 完成：在途取消、全关、缓存销毁、租约归零、Root 销毁", LogTag.UI);
         }
 
@@ -572,8 +583,8 @@ namespace LiteFramework.UI
         private void DestroyFormInternal(int formId)
         {
             if (!_store.Detach(formId, out var form, out var lease)) return;   // 幂等：不在册 = 已销毁
-            form.DestroyInstance();
-            lease?.Release();                              // 最后一个依赖实例已销毁——底层引用归零（§5.2）
+            try { form.DestroyInstance(); }
+            finally { lease?.Release(); }                              // 最后一个依赖实例已销毁——底层引用归零（§5.2）
         }
 
         // ---- ITickable / IModuleStats ----。

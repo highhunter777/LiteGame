@@ -5,6 +5,7 @@
         "LiteFramework",
         "LiteGame.Core",
         "LiteGame.Modules.Battle",
+        "LiteGame.Modules.Config",
         "LiteGame.Modules.Input",
         "LiteGame.Modules.Map",
         "LiteNet",

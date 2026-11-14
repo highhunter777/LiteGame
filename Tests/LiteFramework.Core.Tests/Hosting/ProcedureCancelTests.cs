@@ -141,17 +141,18 @@ namespace LiteFramework.Tests
             public ClientScope CapturedRoot;
             public IReadOnlyList<string> Steps => Array.Empty<string>();
 
-            public UniTask BuildAsync(ClientContext context, CancellationToken ct)
+            public UniTask BuildAsync(ClientScope rootScope, CancellationToken ct)
             {
-                CapturedRoot = context.RootScope;
+                CapturedRoot = rootScope;
                 return UniTask.CompletedTask;
             }
-            public UniTask WireAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask WireAsync( CancellationToken ct) => UniTask.CompletedTask;
             public UniTask DisposeAsync(CancellationToken ct)
             {
                 RootCancelledBeforeDispose = CapturedRoot.Token.IsCancellationRequested;
                 return UniTask.CompletedTask;
             }
+            public void Tick(float delta) { }
             public void ForceDispose() { }
         }
 
@@ -175,22 +176,24 @@ namespace LiteFramework.Tests
         private sealed class PendingWireRoot : IClientCompositionRoot
         {
             private readonly UniTaskCompletionSource _gate;
+            private ClientScope _scope;
             public bool WireStarted;
             public bool WireCompleted;
             public PendingWireRoot(UniTaskCompletionSource gate) => _gate = gate;
             public IReadOnlyList<string> Steps => Array.Empty<string>();
-            public UniTask BuildAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask BuildAsync(ClientScope rootScope, CancellationToken ct) { _scope = rootScope; return UniTask.CompletedTask; }
 
-            public async UniTask WireAsync(ClientContext context, CancellationToken ct)
+            public async UniTask WireAsync( CancellationToken ct)
             {
                 WireStarted = true;
                 await _gate.Task;
-                if (context.RootScope.Token.IsCancellationRequested)
+                if (_scope.Token.IsCancellationRequested)
                     throw new OperationCanceledException("装配被宿主关闭打断");
                 WireCompleted = true;
             }
 
             public UniTask DisposeAsync(CancellationToken ct) => UniTask.CompletedTask;
+            public void Tick(float delta) { }
             public void ForceDispose() { }
         }
 

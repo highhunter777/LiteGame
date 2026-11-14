@@ -28,8 +28,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- 装配上下文（Host 与产品组合根共享的取件面）：住容器根，故单独列一条 -->
-    <Compile Include="ClientContext.cs" />
     <Compile Include="Hosting/**/*.cs" Exclude="Hosting/Host/AppLifetime.cs;Hosting/Host/FrameworkInfrastructure.cs;Hosting/Diagnostics/StructuredLogInstaller.cs;Hosting/Diagnostics/ClientDiagnosticsBundle.cs" />
     <Compile Include="Services/Config/**/*.cs" />
     <!-- Unity 资源/组件载体（ScriptableObject/MonoBehaviour/Animator）不入 dotnet 双轨 -->

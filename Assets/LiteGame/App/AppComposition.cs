@@ -9,14 +9,14 @@ namespace LiteGame
 {
     /// <summary>
     /// **应用组合根**：适配器的**唯一创建点**——new 只出现在本文件（相机/输入/配置服务的工厂委托，注入给线性组合根）。
-    /// 跨域装订（帧序/判定参数/开发装饰）与装配面密封归 <c>CompositionRoot</c>（WireAsync/BuildAsync）与 <c>ClientHost</c>。
+    /// 跨域装订（帧序/判定参数/开发装饰）归 <c>CompositionRoot</c>（WireAsync/BuildAsync）与 <c>ClientHost</c>。
     /// </summary>
     internal sealed class AppComposition
     {
         private RoomBridge _roomSession;          // 房间会话门面（流程端口与页面读口 IRoomView 同实例）
 
         /// <summary>判定参数覆写实例（判定几何 13 列的调参面）：装配期创建一次，调参面板与编辑器导出器
-        /// 共用同一实例（容器登记；编辑器 GM 经 <c>GMEditorResolve</c> 取件）。
+        /// 共用同一实例（构造注入；开发装配与编辑器调参共用同实例）。
         /// **这里只登记不判定**——"本局是否合并"由进房单点每局求值一次（<c>SimParamsActivation</c>：
         /// 装配期测试模式尚未开启，在这里求门恒假）。</summary>
         private readonly SimParamsOverrides _simParamsOverrides = new SimParamsOverrides();

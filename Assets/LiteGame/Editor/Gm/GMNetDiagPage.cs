@@ -64,10 +64,10 @@ namespace LiteGame.Editor
 
             EditorGUILayout.Space(4);
             EditorGUILayout.LabelField("读数（DebugKernel 单源）", EditorStyles.miniBoldLabel);
-            DebugKernel kernel = GMEditorResolve.ResolveFromContainer<DebugKernel>();
+            DebugKernel kernel = GMEditorResolve.Kernel;
             if (kernel == null)
             {
-                EditorGUILayout.LabelField("(调试内核未装配——需 Play 且容器就绪)", EditorStyles.miniLabel);
+                EditorGUILayout.LabelField("(调试内核未装配——需 Play 且产品入口就绪)", EditorStyles.miniLabel);
             }
             else
             {

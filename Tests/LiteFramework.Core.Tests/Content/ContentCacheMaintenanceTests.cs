@@ -106,6 +106,7 @@ namespace LiteFramework.Core.Tests
 
             public IReadOnlyList<string> ListAssetPathsByTag(string tag) => Array.Empty<string>();
 
+            public void Dispose() { }
             public UniTask ShutdownAsync(CancellationToken ct = default)
             {
                 ShutdownCount++;

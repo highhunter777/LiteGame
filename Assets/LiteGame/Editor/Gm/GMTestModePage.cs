@@ -72,8 +72,8 @@ namespace LiteGame.Editor
                 _gmInit = true;
             }
 
-            IAccountDomain domain = GMEditorResolve.ResolveFromContainer<IAccountDomain>();
-            MetaLoginService login = GMEditorResolve.ResolveFromContainer<MetaLoginService>();
+            IAccountDomain domain = GMEditorResolve.Runtime?.Accounts;
+            MetaLoginService login = GMEditorResolve.Runtime?.MetaLogin;
             bool configured = login != null && login.IsConfigured;
             bool loggedIn = configured && domain != null && domain.IsOpen;
             bool roomKeyReady = !string.IsNullOrEmpty(deploy.RoomGmKey);
@@ -146,7 +146,7 @@ namespace LiteGame.Editor
         private void RefreshTestRoomMaps()
         {
             _testRoomMaps.Clear();
-            IConfigService config = GMEditorResolve.ResolveFromContainer<IConfigService>();
+            IConfigService config = GMEditorResolve.Runtime?.Config;
             if (config == null || !config.Loaded || config.Tables?.Tbmap == null)
             {
                 _testRoomMapIndex = 0;
@@ -163,13 +163,13 @@ namespace LiteGame.Editor
         /// 成功后服务端票据即达、流程机进房，房号回填到 GM 规则区。</summary>
         private async UniTask CreateTestRoomAsync()
         {
-            IAccountDomain domain = GMEditorResolve.ResolveFromContainer<IAccountDomain>();
-            MetaLoginService login = GMEditorResolve.ResolveFromContainer<MetaLoginService>();
+            IAccountDomain domain = GMEditorResolve.Runtime?.Accounts;
+            MetaLoginService login = GMEditorResolve.Runtime?.MetaLogin;
             if (login == null || !login.IsConfigured) { _testRoomStatus = "Meta 未装配/未配置"; return; }
             if (domain == null || !domain.IsOpen) { _testRoomStatus = "未登录"; return; }
             if (_testRoomMaps.Count == 0) { _testRoomStatus = "地图表未装载"; return; }
 
-            IRoomFlow rooms = GMEditorResolve.ResolveFromContainer<IRoomFlow>();
+            IRoomFlow rooms = GMEditorResolve.Runtime?.Rooms;
             if (rooms == null) { _testRoomStatus = "IRoomFlow 未装配"; return; }
 
             MetaEntryConfig deploy = MetaDeployConfig.LoadWithBaked();
@@ -240,7 +240,7 @@ namespace LiteGame.Editor
         private void DrawTestModeSection()
         {
             EditorGUILayout.LabelField("本地测试模式（Room-Test）", EditorStyles.boldLabel);
-            DebugKernel kernel = GMEditorResolve.ResolveFromContainer<DebugKernel>();
+            DebugKernel kernel = GMEditorResolve.Kernel;
             if (kernel == null)
             {
                 EditorGUILayout.HelpBox("DebugKernel 未装配——先进入 Play。", MessageType.Warning);
@@ -304,7 +304,7 @@ namespace LiteGame.Editor
         {
             EditorGUILayout.Space(6);
             EditorGUILayout.LabelField("bot 操作", EditorStyles.boldLabel);
-            DebugKernel kernel = GMEditorResolve.ResolveFromContainer<DebugKernel>();
+            DebugKernel kernel = GMEditorResolve.Kernel;
             using (new EditorGUI.DisabledScope(kernel == null))
             {
                 if (GUILayout.Button("重置假人（满血回出生点）") && kernel != null) kernel.RequestBotReset();
@@ -328,7 +328,7 @@ namespace LiteGame.Editor
         {
             EditorGUILayout.Space(6);
             EditorGUILayout.LabelField("爆头区导出（滑杆在「调试参数」页）", EditorStyles.boldLabel);
-            DebugKernel kernel = GMEditorResolve.ResolveFromContainer<DebugKernel>();
+            DebugKernel kernel = GMEditorResolve.Kernel;
             if (kernel == null)
             {
                 EditorGUILayout.HelpBox("DebugKernel 未装配——先进入 Play（当前值读数经内核调参发现面）。", MessageType.Warning);

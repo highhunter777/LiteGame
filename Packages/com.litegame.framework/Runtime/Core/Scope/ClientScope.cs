@@ -108,6 +108,7 @@ namespace LiteFramework
 
             try { _cts.Cancel(); }
             catch (ObjectDisposedException) { }
+            catch (Exception ex) { lock (_gate) _disposeFailures.Add(ex); }
 
             for (int i = toRelease.Count - 1; i >= 0; i--)
             {

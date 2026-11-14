@@ -4,3 +4,5 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("LiteGame.EditModeTests")]
 // 开发装配层是产品层的伴生程序集（只在开发构建编译）：调试投影/GM 发现面要读产品的 internal 表现件。
 [assembly: InternalsVisibleTo("LiteGame.Adapters.Dev")]
+
+[assembly: InternalsVisibleTo("LiteGame.UI.PlayModeTests")]

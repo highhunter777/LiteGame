@@ -93,10 +93,8 @@ namespace LiteGame.Tests.EditMode
                 Battle = new BattleClient(Host, Port, RoomId, Token, LiteNet.BuildHash.Value, Transport);
                 Account.Register(Battle);        // 传输/客户端随 Account Scope 释放（测试不靠 GC）
                 Context = new BattleContext(Battle, Account, map: GreyboxMap());
-                var services = new ServiceContainer();
-                services.Seal();
                 var events = new EventBus();
-                var match = new BattleDomain(services, Context, events);
+                var match = new BattleDomain(Context, events);
                 Run = new BattleSession(match);
             }
 
@@ -216,6 +214,41 @@ namespace LiteGame.Tests.EditMode
             f.Run.DetachView();
             Assert.IsTrue(view.Disposed, "DetachView 逆序拆视图");
             Assert.IsNull(f.Run.View);
+        }
+
+        private sealed class ThrowingIdentity : LiteGame.Modules.Battle.Abstractions.Session.IMatchIdentity
+        {
+            public int Calls;
+            public readonly InvalidOperationException Failure = new InvalidOperationException("identity failed");
+            public uint ConfigDigestBase => 0;
+            public uint Compute(bool noDeath, bool infiniteAmmo) { Calls++; throw Failure; }
+        }
+
+        [Test]
+        public void 迟到StartGame构造失败_回滚全部网络订阅()
+        {
+            using var scope = new ClientScope("Match");
+            var transport = new FakeClientTransport();
+            using var battle = new BattleClient(Host, Port, RoomId, Token, LiteNet.BuildHash.Value, transport);
+            transport.Deliver(new JoinAck { PlayerId = 1 }, PacketType.JoinAck);
+            transport.Deliver(new StartGame { Seed = 1 }, PacketType.StartGame);
+            var identity = new ThrowingIdentity();
+            Assert.AreSame(identity.Failure, Assert.Throws<InvalidOperationException>(() =>
+                new BattleContext(battle, scope, map: GreyboxMap(), matchIdentity: identity)));
+            Assert.AreEqual(1, identity.Calls);
+            // 失败对象若仍订阅，新开局会再次进入同一身份口并抛异常。
+            Assert.DoesNotThrow(() => transport.Deliver(new StartGame { Seed = 2 }, PacketType.StartGame));
+            Assert.AreEqual(1, identity.Calls, "构造失败的上下文不得残留 OnStartGame 订阅");
+            foreach (string name in new[] { "OnStartGame", "OnSnapshot", "OnCombatEvents", "OnMatchEnded", "OnReconnectResponse", "OnPhaseChanged" })
+            {
+                var field = typeof(LiteSync.Client.RoomClient).GetField(name,
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.IsNotNull(field, name);
+                var callbacks = field.GetValue(battle.Client) as Delegate;
+                if (callbacks == null) continue;
+                foreach (Delegate callback in callbacks.GetInvocationList())
+                    Assert.IsFalse(callback.Target is BattleContext, name + " 遗留失败上下文订阅");
+            }
         }
 
         private static SimMapData GreyboxMap()

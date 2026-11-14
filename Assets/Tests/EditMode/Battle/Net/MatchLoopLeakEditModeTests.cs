@@ -119,7 +119,8 @@ namespace LiteGame.Tests.EditMode
                 session.Dispose();
                 account.Dispose();
 
-                Assert.IsTrue(match.Services.IsDisposed, $"第 {i + 1} 次：Match 服务域未释放");
+                Assert.Throws<ObjectDisposedException>(() => match.Context.AttachView(null),
+                    $"第 {i + 1} 次：Match 上下文未随域释放");
                 Assert.IsTrue(match.Events.IsDisposed, $"第 {i + 1} 次：Match 事件总线未随域释放");
                 Assert.IsTrue(account.Scope.IsDisposed, $"第 {i + 1} 次：Match 作用域未释放");
                 Assert.IsTrue(battleScope.IsDisposed, $"第 {i + 1} 次：Battle 子作用域未随上下文释放");

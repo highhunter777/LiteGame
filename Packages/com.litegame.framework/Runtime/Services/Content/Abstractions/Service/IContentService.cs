@@ -6,8 +6,9 @@ namespace LiteFramework
 {
     /// <summary>
     /// 内容服务端口：用可注入 IContentService 取代静态所有权。
+    /// Dispose 同步释放句柄与在途加载，必须幂等；ShutdownAsync 复用同步清理并可追加有界善后。
     /// </summary>
-    public interface IContentService
+    public interface IContentService : System.IDisposable
     {
         /// <summary>初始化（幂等）。</summary>
         UniTask InitializeAsync(CancellationToken ct = default);

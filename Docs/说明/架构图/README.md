@@ -2,7 +2,7 @@
 
 > **定位**：`说明/` 层的可视化入口——用可交互图回答"系统由哪几块组成、一次对局的数据怎么走、某个模块自己怎么转"。
 > **权威边界**：本目录只放图的产物与图源，不裁决架构、不记批次；图与文字章节或代码冲突时，以文字与代码为准，改图不改文。
-> **来源**：Archify `architecture` 图（showcase 档）由仓库源码生成；每个节点带仓库相对 `sources`（路径 + 行号），钉在生成时的提交上。 图源和 HTML 保留生成时快照；现行帧职责见[依赖注入设计 §5](../../设计文档/架构/客户端依赖注入专项设计.md#5-帧驱动)。
+> **来源**：Archify `architecture` 图（showcase 档）由仓库源码生成；每个节点带仓库相对 `sources`（路径 + 行号），钉在生成时的提交上。 图源和 HTML 保留生成时快照；现行装配与帧职责以[客户端目标架构总设计](../../设计文档/架构/客户端目标架构总设计.md)及[运行时说明 §3](../03-客户端框架与运行时.md#3-所有权帧驱动与作用域)为准；图源与 HTML 中的段表、类型帧计划属于生成时快照。
 > **关联**：[01 项目定位与技术栈](../01-项目定位与技术栈.md) · [02 架构总览与程序集分层](../02-架构总览与程序集分层.md) · [03 客户端框架与运行时](../03-客户端框架与运行时.md) · [04 服务端与房间内核](../04-服务端与房间内核.md) · [06 联机同步与网络协议](../06-联机同步与网络协议.md)
 
 ## 1. 图列表
@@ -37,16 +37,16 @@
 ### 2.2 Bootstrap 进程壳
 
 - **壳的四件事**：场景入口（Boot.unity 上唯一引导件、执行序 -1000、重复引导静默销毁）、宿主（`new ClientHost()` + 同一 GameObject 上 `AppLifetime.Bind`）、入口装载（反射取 `IClientEntry` → `Configure` → 宿主初始化 → `StartAsync`）、错误面（内建 uGUI，锚 `[BootstrapError]`）。
-- **三条去向**：ClientHost 初始化并密封 → ServiceContainer 供取；独立 `FrameSchedule` 每帧被 `Update` 喂 `Time.unscaledDeltaTime`；任一异常统一进 BootstrapErrorPresenter 分类展示。
+- **三条去向**：ClientHost 显式传入 Root 作用域，构造与装订成功后发布步骤报告并进入 Running；`GameEntry.Update` 把 `Time.unscaledDeltaTime` 经 `ClientHost.Tick` 转给产品组合根；任一异常统一进 BootstrapErrorPresenter 分类展示。
 - **边界**：`LiteGame.Bootstrap` 只引 `LiteFramework.{Core, Services, Hosting}` + UniTask，不引 `LiteGame.App` / Modules / Adapters；产品的 `ClientEntry` 由 `ClientEntryLoader` 反射装载——AOT 壳不认识产品代码。
 - **四张卡片**：壳的四件事、AOT 壳的边界、启动时序与帧泵、失败与重入。
 
 ### 2.3 产品组合根
 
-- **App 只留装配根**：ClientEntry（登记 18 段 + 启动续体）、AppComposition（11 个适配器工厂 + 跨域装订）、Probes；18 段全在 `Modules/**`。
-- **两条装配线**：ClientEntry 构造线性组合根 `CompositionRoot`（`BuildAsync` 按读数序构造并 `Put` 产物）；AppComposition 只保留适配器工厂（`new` 唯一出现处），经组合根注入。
-- **密封前一次装订**：`CompositionRoot.WireAsync` 跑跨域装订（页面服务 / 身份 / 模态 / 输入门 / 判定参数覆写 / 开发装饰）并以 `WireFrameOrder`（`FrameSchedule.SetOrder` + `Validate`）收尾 → `ClientHost.InitializeAsync` 末步 `Services.Seal()`。
-- **收尾**：`StartAsync` 从容器取 `StageMachine`，`fsm.Start(Launch)` 把流程机点着；开发调参与两个探针在这里武装。
+- **现行 App 装配**：ClientEntry（登记一个线性组合根 + 启动续体）、AppComposition（适配器工厂）、CompositionRoot（构造、装订与释放）、Probes。HTML/JSON 图源仍为历史快照，查现行调用以代码和[说明 17](../17-全项目数据流.md#2-启动装配生命周期)为准。
+- **两条装配线**：ClientEntry 构造线性组合根 `CompositionRoot`（`BuildAsync(rootScope, ct)` 按阅读顺序构造并直接传递依赖）；AppComposition 只保留适配器工厂（`new` 唯一出现处），经组合根注入。
+- **一次后绑定**：`CompositionRoot.WireAsync` 跑跨域装订（页面服务 / 身份 / 模态 / 输入门 / 判定参数覆写 / 开发装饰）成功后放行 `CompositionRoot.Tick` 的显式帧调用 → `ClientHost.InitializeAsync` 检查取消与状态，发布构造步骤报告并进入 Running。
+- **收尾**：`StartAsync` 使用组合根持有的同一 `StageMachine`，`fsm.Start(Launch)` 把流程机点着；开发调参与两个探针在这里武装。
 - **四张卡片**：App 只留装配根、唯一 new 点、`WireAsync` 装订、启动续体。
 
 ### 2.4 战斗域
@@ -105,7 +105,7 @@
 - **依赖梯（asmdef 实证）**：`Core`（`references=[]`、`noEngineReferences=true`）← `Services`（只引 Core + DOTween/UniTask/InputSystem/TMP）← `Adapters`（引 Core + Services）← `Hosting`（三者全引）。
 - **份量（357 个 .cs）**：Core 16 件 / 83、Services 12 域 / 228（UI 112、Content 58、Animation 30）、Adapters 5 组 / 23、Hosting 23。
 - **为什么 Adapters 画在 Services 上面**：这是依赖方向不是运行时方向——Adapters 实现 Services 声明的端口，编译期必须引用 Services。
-- **装配与封印**：ClientHost 建容器 → 线性组合根 `BuildAsync` 按序构造 → `WireAsync` 后绑定（含 `WireFrameOrder`：向 `FrameSchedule` 声明每帧顺序）→ Seal（注册冻结、帧计划不可改）。
+- **装配与报告**：ClientHost 建 Root 作用域 → 线性组合根 `BuildAsync` 按序构造 → `WireAsync` 后绑定 → 构造步骤快照与 Running；每帧由 `CompositionRoot.Tick` 直接按顺序调用实例。
 
 ## 3. 怎么重出
 

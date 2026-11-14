@@ -85,6 +85,43 @@ namespace LiteFramework.Tests
             Assert.Empty(host.ShutdownFailures);
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void RootShutdownFailureIsAggregatedAndForcedExactlyOnce(bool cancel)
+        {
+            Exception failure = cancel ? new OperationCanceledException("closing canceled") : new InvalidOperationException("closing failed");
+            var root = new FailingShutdownRoot(failure);
+            var resource = new FlagResource();
+            var host = new ClientHost().CompositionRoot(root);
+            Pump(host.InitializeAsync());
+            host.RootScope.Register(resource);
+            Pump(host.ShutdownAsync());
+            Pump(host.ShutdownAsync());
+            host.ForceReleaseRoot();
+            Assert.Equal(HostState.Closed, host.State);
+            Assert.True(resource.Disposed);
+            Assert.True(host.RootScope.IsDisposed);
+            if (cancel) Assert.IsAssignableFrom<OperationCanceledException>(Assert.Single(host.ShutdownFailures));
+            else Assert.Same(failure, Assert.Single(host.ShutdownFailures));
+            Assert.Equal(1, root.Disposed);
+            Assert.Equal(1, root.Forced);
+        }
+
+        private sealed class FailingShutdownRoot : IClientCompositionRoot
+        {
+            private readonly Exception _failure;
+            public int Disposed;
+            public int Forced;
+            public FailingShutdownRoot(Exception failure) => _failure = failure;
+            public IReadOnlyList<string> Steps => Array.Empty<string>();
+            public UniTask BuildAsync(ClientScope scope, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask WireAsync(CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask DisposeAsync(CancellationToken ct) { Disposed++; return UniTask.FromException(_failure); }
+            public void Tick(float delta) { }
+            public void ForceDispose() => Forced++;
+        }
+
         /// <summary>记录优雅关闭与强制关闭调用次数的线性组合根夹具。</summary>
         private sealed class ObservedLinearRoot : IClientCompositionRoot
         {
@@ -92,13 +129,14 @@ namespace LiteFramework.Tests
             public int ForceDisposedCount;
             public bool ForceDisposed => ForceDisposedCount > 0;
             public IReadOnlyList<string> Steps => Array.Empty<string>();
-            public UniTask BuildAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
-            public UniTask WireAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask BuildAsync(ClientScope rootScope, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask WireAsync( CancellationToken ct) => UniTask.CompletedTask;
             public UniTask DisposeAsync(CancellationToken ct)
             {
                 DisposeCount++;
                 return UniTask.CompletedTask;
             }
+            public void Tick(float delta) { }
             public void ForceDispose() => ForceDisposedCount++;
         }
     }

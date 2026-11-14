@@ -67,6 +67,9 @@ namespace LiteGame.App.Composition
         private readonly List<Func<CancellationToken, UniTask>> _async = new List<Func<CancellationToken, UniTask>>();
 
         private readonly List<string> _steps = new List<string>();
+        private readonly List<IModuleStats> _stats = new List<IModuleStats>();
+        private readonly IReadOnlyList<IModuleStats> _statsView;
+        private CancellationTokenRegistration _statsCancellation;
 
         private readonly Func<ICameraService> _createCamera;
         private readonly Func<IFileStore, IContentService> _contentFactory;
@@ -80,6 +83,7 @@ namespace LiteGame.App.Composition
         private readonly Func<IBattleDevOverlay> _devOverlay;
         private readonly IAnimationBackendFactory _animationBackendFactory;
         private readonly Func<SimParamsOverrides> _simParams;
+        private SimParamsOverrides _simParamsOverrides;
         private SettingService _settings;
         private ICameraService _camera;
         private GameObject _cameraHost;
@@ -106,7 +110,18 @@ namespace LiteGame.App.Composition
         private IRoomSessionBridge _roomBridge;                         // 流程端口与页面读口同实例
         private IAccountReentry _accountReentry;                        // BuildProcedure 产出；BuildMeta 的后绑定闭包读它
         private PageFlow _pageFlow;
+        private ITimelineRunner _timelineRunner;
+        private DotweenUIClockDriver _dotweenUIClockDriver;
+        private ToastTicker _toastTicker;
+        private StageMachine<ProcedureId, ProcedureArgs> _machine;
+        private ProcedureFlow _procedureFlow;
+        private IBattleClientFactory _battleClientFactory;
+        private IContentCacheMaintenance _cacheMaintenance;
+        private PatchRunner _patchRunner;
+        private AssetsHealthProbe _assetsHealthProbe;
+        private bool _framesReady;
         private bool _disposed;
+        private bool _forceDisposed;
 
         /// <param name="deployBake">包内烙入读取件（**单实例、只读一次**：内容链本轮用，联机链同批用，不得各建一份）。</param>
         /// <param name="contentFactory">内容服务实现工厂（YooAsset 适配器由 AppComposition 构造——组合根只认端口）。</param>
@@ -121,7 +136,7 @@ namespace LiteGame.App.Composition
         /// <param name="devDiagnostics">开发诊断实现提供者（null = 发布形态不登记诊断）。</param>
         /// <param name="devOverlay">开发叠加层来源（null = 发布形态）。</param>
         /// <param name="animationBackendFactory">动画后端工厂（适配器由 AppComposition 构造——组合根只认端口）。</param>
-        /// <param name="simParams">判定参数覆写面提供者（实例归 AppComposition；容器登记在 <see cref="WireSimParams"/>）。
+        /// <param name="simParams">判定参数覆写面提供者（实例归 AppComposition；同引用装订在 <see cref="WireSimParams"/>）。
         /// **本组合根只在构造传输时转交与装订登记**——求值点是进房单点，装配期门恒假。</param>
         internal CompositionRoot(
             DeployBake deployBake,
@@ -138,6 +153,7 @@ namespace LiteGame.App.Composition
             Func<IBattleDevOverlay> devOverlay = null,
             IAnimationBackendFactory animationBackendFactory = null)
         {
+            _statsView = _stats.AsReadOnly();
             DeployBake = deployBake ?? throw new ArgumentNullException(nameof(deployBake));
             _contentFactory = contentFactory ?? throw new ArgumentNullException(nameof(contentFactory));
             _sceneFactory = sceneFactory ?? throw new ArgumentNullException(nameof(sceneFactory));
@@ -155,6 +171,8 @@ namespace LiteGame.App.Composition
 
         /// <inheritdoc />
         public IReadOnlyList<string> Steps => _steps;
+
+        internal IReadOnlyList<IModuleStats> Stats => CanTick ? _statsView : Array.Empty<IModuleStats>();
 
         // ---- 产物（internal 只读：后续步骤经此接线；不暴露可变 setter）----
 
@@ -219,6 +237,14 @@ namespace LiteGame.App.Composition
 
         internal IRoomTicketSource RoomTickets => _roomTickets;
 
+        internal EntityService Entities => _entities;
+
+        internal PrefabLeaseCache PrefabLeases => _prefabs;
+
+        internal StageMachine<ProcedureId, ProcedureArgs> Procedures => _machine;
+
+        internal IRoomFlow Rooms => _procedureFlow;
+
         /// <summary>战斗域命令端口（流程 → 战斗；流程阶段构造注入）。</summary>
         internal IBattleCommands BattleCommands { get; private set; }
 
@@ -231,42 +257,46 @@ namespace LiteGame.App.Composition
         /// <summary>结算摘要端口（冻结结果 → 结算页排行行表；流程/页面流共用同一实现）。</summary>
         internal ISettlementSummary Settlement { get; private set; }
 
-        /// <summary>Match 会话工厂（具体返回类型供装配点直用；端口 <c>IMatchSessionFactory</c> 另登记）。</summary>
+        /// <summary>Match 会话工厂。</summary>
         internal MatchSessionFactory MatchSessions { get; private set; }
 
         // ---- 构造 ----
 
         /// <inheritdoc />
-        public UniTask BuildAsync(ClientContext context, CancellationToken ct)
+        public UniTask BuildAsync(ClientScope rootScope, CancellationToken ct)
         {
-            if (context == null) throw new ArgumentNullException(nameof(context));
-            return BuildGuardedAsync(context, ct);
+            if (_disposed) throw new ObjectDisposedException(nameof(CompositionRoot));
+            if (_rootScope != null) throw new InvalidOperationException("组合根已开始构造");
+            _rootScope = rootScope ?? throw new ArgumentNullException(nameof(rootScope));
+            return BuildGuardedAsync(ct);
         }
 
         /// <summary>失败回滚：任一步抛异常 → 逆序释放已成功部分 → 重抛
         /// （"只关闭已经成功的部分"由列表长度保证，不靠框架记账）。</summary>
-        private async UniTask BuildGuardedAsync(ClientContext context, CancellationToken ct)
+        private async UniTask BuildGuardedAsync(CancellationToken ct)
         {
             try
             {
-                BuildPlatformInfrastructure(context);
-                BuildEvents(context);
-                BuildClocks(context);
-                BuildSettings(context);
-                BuildIdentity(context);
-                BuildCamera(context);
-                BuildDevSession(context);
-                BuildContent(context);
-                BuildTimeline(context);
-                BuildConfig(context);
-                BuildMap(context);
-                BuildMeta(context);
-                BuildInput(context);
-                await BuildUIAsync(context, ct);                            // 主题资产装配期装载（唯一 await 点）
-                BuildBattle(context);                                       // 要 UIService.ThemeAssetProvider
-                BuildSession(context);                                      // 要 Battle 的 IBattleClientFactory
-                BuildProcedure(context);                                    // 应用壳：流程机 + 页面流 + 恢复 + 账号重入
-                ct.ThrowIfCancellationRequested();
+                ThrowIfUnavailable(ct);
+                BuildPlatformInfrastructure();
+                BuildEvents();
+                BuildClocks();
+                BuildSettings();
+                BuildIdentity();
+                BuildCamera();
+                BuildDevSession();
+                BuildContent();
+                BuildTimeline();
+                BuildConfig();
+                BuildMap();
+                BuildMeta();
+                BuildInput();
+                await BuildUIAsync(ct);                                     // 主题资产装配期装载（唯一 await 点）
+                ThrowIfUnavailable(ct);
+                BuildBattle();                                              // 要 UIService.ThemeAssetProvider
+                BuildSession();                                             // 要 Battle 的 IBattleClientFactory
+                BuildProcedure();                                           // 应用壳：流程机 + 页面流 + 恢复 + 账号重入
+                ThrowIfUnavailable(ct);
             }
             catch
             {
@@ -276,84 +306,98 @@ namespace LiteGame.App.Composition
         }
 
         /// <inheritdoc />
-        public UniTask WireAsync(ClientContext context, CancellationToken ct)
+        public UniTask WireAsync(CancellationToken ct)
         {
-            if (context == null) throw new ArgumentNullException(nameof(context));
-            // 后绑定阶段（全部装配段已初始化、装配面未密封）：构造环在此一次性接上。
+            ThrowIfUnavailable(ct);
+            // 后绑定阶段：构造环在此一次性接上。
             _steps.Add("Wire");
             WireIdentity();
             WireModals();
             WireInputGate();
-            WireSimParams(context);                     // 先于开发装饰：装饰要读判定参数覆写实例
-            WireDevDecoration(context);
-            WirePageServices(context);
-            WireAccountReentry(context);
-            WireFrameOrder(context);                    // 帧序声明 + 校验（必须在容器 Seal 之前，见方法注释）
-            ct.ThrowIfCancellationRequested();
+            WireSimParams();                     // 先于开发装饰：装饰要读判定参数覆写实例
+            WireDevDecoration();
+            WirePageServices();
+            ThrowIfUnavailable(ct);
+            CaptureStats();
+            _framesReady = true;
             return UniTask.CompletedTask;
+        }
+
+        /// <summary>装配成功后冻结诊断来源；别名按引用去重，不参与服务查找。</summary>
+        private void CaptureStats()
+        {
+            IModuleStats dispatcher = Infrastructure.Dispatcher is IModuleStats stats ? stats : null;
+            IModuleStats[] sources =
+            {
+                Infrastructure.Commands, dispatcher, Events, WorldClock, UIClock,
+                _timelineRunner, _uiService, _entities, _audio, _vfxService, _machine
+            };
+            foreach (IModuleStats source in sources)
+            {
+                if (source == null) continue;
+                bool duplicate = false;
+                for (int i = 0; i < _stats.Count; i++)
+                {
+                    if (!ReferenceEquals(_stats[i], source)) continue;
+                    duplicate = true;
+                    break;
+                }
+                if (!duplicate) _stats.Add(source);
+            }
+            _statsCancellation = _rootScope.Token.Register(_stats.Clear);
+        }
+
+        private void ClearStats()
+        {
+            _statsCancellation.Dispose();
+            _stats.Clear();
         }
 
         // ---- 各单元：从上往下读即启动顺序 ----
 
         /// <summary>① 平台基础设施：<c>Log.Install</c> 是进程级静态副作用，必须最先。</summary>
-        private void BuildPlatformInfrastructure(ClientContext context)
+        private void BuildPlatformInfrastructure()
         {
             _steps.Add("PlatformInfrastructure");
-            _rootScope = context.RootScope;                                 // 装配期捕获（Build 期不改动、不求值令牌）
             Infrastructure = FrameworkInfrastructure.Create(FrameworkInfrastructureOptions.FromDevBuild());
             Own(Infrastructure);
-
-            // 只登记有生产消费者的端口：ILog / IWallClock 无取件人，不再入容器。
-            context.Put<IFileStore>(Infrastructure.Files);
-            context.Put<IJsonCodec>(Infrastructure.Json);
-            context.Put<CommandBus>(Infrastructure.Commands);                // 具体键（战斗域/组合根取件）
-            context.Put<ICommandBus>(Infrastructure.Commands);               // 端口键（与具体键同实例）
-            // 帧序成员：FrameSchedule 的计划表按类型校验登记，是本批仍在用的取件人。
-            context.Put<IMainThreadDispatcher>(Infrastructure.Dispatcher);
         }
 
         /// <summary>② 事件域：根总线唯一产出方（字段保留，供后续 Battle/Procedure 接线）。</summary>
-        private void BuildEvents(ClientContext context)
+        private void BuildEvents()
         {
             _steps.Add("Events");
             Events = FrameworkEvents.Create(DevBuildFacts.IsDevelopment);
             Own(Events);                                                    // 关闭时清订阅/排队
-            context.Put<EventBus>(Events);
         }
 
         /// <summary>③ 时钟域：双轨时钟分域（逻辑轨受时停/变速，UI 轨不受）+ 墙钟。</summary>
-        private void BuildClocks(ClientContext context)
+        private void BuildClocks()
         {
             _steps.Add("Clocks");
             FrameworkClocks clocks = FrameworkClocks.Create(Infrastructure.WallClock);   // 墙钟与日志 sink 共实例
             WorldClock = clocks.World;
             UIClock = clocks.UI;
-            context.Put<IWorldClock>(WorldClock);
-            context.Put<IUIClock>(UIClock);
             UIAnimationClock.Bind(UIClock);                                 // 静态绑定：先于任何 DotweenUIClockDriver 构造
         }
 
         /// <summary>④ 设置：装配期加载磁盘偏好（必须早于 UI/音频服务构造）；退出时回写。</summary>
-        private void BuildSettings(ClientContext context)
+        private void BuildSettings()
         {
             _steps.Add("Settings");
-            _settings = new SettingService(context.Require<IFileStore>());
+            _settings = new SettingService(Infrastructure.Files);
             _settings.Load();                                               // 装配期磁盘 IO
-            context.Put<SettingService>(_settings);
 
             GameSettings = new GameSettings(_settings, Application.isMobilePlatform);
-            context.Put<GameSettings>(GameSettings);
 
-            // 视角偏好单实例：具体键供设置门面 Refresh（改灵敏度即生效），端口键供战斗域只读。
+            // 视角偏好单实例：设置门面 Refresh 与战斗域只读共用。
             Look = new LookPreferences(GameSettings);
-            context.Put<LookPreferences>(Look);
-            context.Put<ILookPreferences>(Look);
 
             _async.Add(_ => CloseSettings());                               // 关闭期保存（逆序 await）
         }
 
         /// <summary>⑤ 身份上下文：Build/Schema 的唯一构造点。</summary>
-        private void BuildIdentity(ClientContext context)
+        private void BuildIdentity()
         {
             _steps.Add("Identity");
             var build = new BuildIdentity(
@@ -371,18 +415,16 @@ namespace LiteGame.App.Composition
                 saveSchemaVersion: ActivationRecord.CurrentSchemaVersion);
 
             Identity = new IdentityContext(build, schema);
-            context.Put<IdentityContext>(Identity);
         }
 
         /// <summary>⑥ 主相机 + 相机服务：只保证"有投影面"（构图/档位/跟随归 vcam 场景配置）。</summary>
-        private void BuildCamera(ClientContext context)
+        private void BuildCamera()
         {
             _steps.Add("Camera");
             Own(new DelegatedDisposable(DisposeCameraResources));             // 先关服务再销毁自建主相机
 
             EnsureCamera();
             _camera = _createCamera();
-            context.Put<ICameraService>(_camera);
 
             if (_camera is IRenderCameraSource cameraSource && !cameraSource.HasCamera)
                 Log.Info($"[Camera] 启动场景暂无虚拟相机：{cameraSource.LastResolveReason}——"
@@ -390,39 +432,37 @@ namespace LiteGame.App.Composition
         }
 
         /// <summary>⑦ 开发会话端口（无 Dev 程序集 = 全关空实现）。</summary>
-        private void BuildDevSession(ClientContext context)
+        private void BuildDevSession()
         {
             _steps.Add("DevSession");
             DevSession = DevHooks.Current?.CreateSession() ?? NullDevSession.Instance;
-            context.Put<IDevSession>(DevSession);
         }
 
         /// <summary>⑧ 内容：YooAsset 适配 + 场景句柄 + 激活事务 + 热更链（配置/程序集字节通道与租约来源）。
         /// <c>ContentTrustAnchors.ApplyTo</c> 是**一次**锚点登记副作用——本单元只在此处执行。</summary>
-        private void BuildContent(ClientContext context)
+        private void BuildContent()
         {
             _steps.Add("Content");
-            IFileStore files = context.Require<IFileStore>();
-            IJsonCodec json = context.Require<IJsonCodec>();
-            IdentityContext identity = context.Require<IdentityContext>();
+            IFileStore files = Infrastructure.Files;
+            IJsonCodec json = Infrastructure.Json;
+            IdentityContext identity = Identity;
 
             Content = _contentFactory(files);
+            Own(Content);
             if (Content is not IGenerationSink generationSink)
                 throw new InvalidOperationException("内容服务实现必须同时实现 IGenerationSink（代次推进端口）");
 
             Activation = new ActivationTransactionStore(new FileActivationRecordIO(files: files));
             _scenes = _sceneFactory(Content);
+            Own(new DelegatedDisposable(() => { _scenes?.ReleaseAll(); _scenes = null; }));
 
-            context.Put<IContentService>(Content);
-            context.Put<ActivationTransactionStore>(Activation);
-            context.Put<ISceneService>(_scenes);
             // 清缓存实现面（恢复动作消费）；进程级实例。
-            context.Put<IContentCacheMaintenance>(new ContentCacheMaintenance(Content, files, Activation));
+            _cacheMaintenance = new ContentCacheMaintenance(Content, files, Activation);
 
-            BuildPatchChain(context, files, json, identity, generationSink);
+            BuildPatchChain(files, json, identity, generationSink);
 
             // 入口资产探针（真实实体入口，走与运行时同一条租约通道）。
-            context.Put(new AssetsHealthProbe(Content, new[] { BattleViewPaths.DefaultEntityPrefab }));
+            _assetsHealthProbe = new AssetsHealthProbe(Content, new[] { BattleViewPaths.DefaultEntityPrefab });
 
             // 异步关闭：先收场景句柄再关内容——两段在同一个委托内串行，登记顺序不可拆成两条。
             _async.Add(ShutdownContentAsync);
@@ -430,7 +470,7 @@ namespace LiteGame.App.Composition
 
         /// <summary>热更链生产装配（候选源分支 + 信任面 + 编排器）：本件只装配，不跑补丁。
         /// <paramref name="generationSink"/> 与内容服务同实例（确认/回退时推进加载代次）。</summary>
-        private void BuildPatchChain(ClientContext context, IFileStore files, IJsonCodec json,
+        private void BuildPatchChain(IFileStore files, IJsonCodec json,
             IdentityContext identity, IGenerationSink generationSink)
         {
             ContentCdnConfig deploy = ContentDeployConfig.Load(
@@ -473,46 +513,41 @@ namespace LiteGame.App.Composition
                 new ContentActivator(Content),
                 generationSink);                                                 // 确认/回退时推进加载代次
 
-            // 补丁编排器是流程阶段的取件方（ProcedurePatch）；协调器只被它持有，不再单独入容器。
-            context.Put(new PatchRunner(
+            // 流程阶段共用补丁编排器；协调器只由编排器持有。
+            _patchRunner = new PatchRunner(
                 provider,
                 identity.CreatePlayerCapabilities(),
                 Activation,
                 coordinator,
                 trustedKeys.AsResolver(),                                        // keyId → 验签器；未登记/已撤销 → null → 拒（§6）
                 budget: null,
-                planFactory: planFactory));
+                planFactory: planFactory);
         }
 
-        /// <summary>⑨ 时间轴：世界时钟驱动的动作序列执行器（帧序成员，本批仍由 <c>FrameSchedule</c> 编排）。</summary>
-        private void BuildTimeline(ClientContext context)
+        /// <summary>⑨ 时间轴：世界时钟驱动的动作序列执行器，由组合根逐帧调用。</summary>
+        private void BuildTimeline()
         {
             _steps.Add("Timeline");
-            // 只登记端口键：帧序成员按类型计划表校验（<see cref="WireFrameOrder"/> 声明
-            // <c>ITimelineRunner</c>），具体键无取件人故不入容器。
-            context.Put<ITimelineRunner>(new GameTimelineRunner(WorldClock));
+            _timelineRunner = new GameTimelineRunner(WorldClock);
         }
 
         /// <summary>⑩ 配置：表投影数据源（页面目录生成物/注册表填充依赖）。
         /// 不接覆写合并口（工厂内部传 null）：覆写合并已下移到进房时点。</summary>
-        private void BuildConfig(ClientContext context)
+        private void BuildConfig()
         {
             _steps.Add("Config");
-            Config = _configFactory(Content, context.Require<IFileStore>(), Activation);
-            context.Put<IConfigService>(Config);
+            Config = _configFactory(Content, Infrastructure.Files, Activation);
         }
 
         /// <summary>⑪ 地图：地图提供者（已装载表链 → 判定图，两端同源投影）。只提供能力，不含业务。</summary>
-        private void BuildMap(ClientContext context)
+        private void BuildMap()
         {
             _steps.Add("Map");
-            var map = new MapProvider(Config);
-            Map = map;
-            context.Put<IMapProvider>(map);
+            Map = new MapProvider(Config);
         }
 
         /// <summary>⑫ 输入服务：设备 → 意图 → 三个门 的协调者（设备源由组合根注入并 <c>SetSource</c>）。</summary>
-        private void BuildInput(ClientContext context)
+        private void BuildInput()
         {
             _steps.Add("Input");
             // 释放归属先登记：初始化中途失败时也能回收设备源（与段作用域同语义）。
@@ -522,25 +557,23 @@ namespace LiteGame.App.Composition
             _inputSource = _intentSourceFactory(DevSession);                 // 设备源：本局规则经读口注入
             service.SetSource(_inputSource);                                 // 装配期副作用：动作图已 Enable
             Input = service;
-            context.Put<IInputService>(service);
         }
 
         /// <summary>⑬ UI 能力：页面目录 + <see cref="UIService"/>（页面逻辑＝prefab 自带 C# 组件）+ 导航/弹窗/反馈/提示。
         /// 主题资产是**装配期装载**（异步 + 租约）：页面装配时零等待，租约在页面全关之后归还。
         /// <c>pageContextProvider</c> 传闭包读本类字段 <see cref="_pageServices"/>——页面装配面在
         /// <see cref="WireAsync"/> 才成型（它依赖 Meta/Battle/Procedure 的产物），首次页面打开远在其后。</summary>
-        private async UniTask BuildUIAsync(ClientContext context, CancellationToken ct)
+        private async UniTask BuildUIAsync(CancellationToken ct)
         {
             _steps.Add("UI");
+            Own(new DelegatedDisposable(DisposeUIResources));
             PageDirectory = UIPageDirectory.Instance;                       // 页面目录端口（生成物适配，无状态共享实例）
-            context.Put(PageDirectory);
 
             _confirmRouter = new ConfirmDialogRouter();                     // 确认缝：本单元产口，反馈服务装配后绑定实现
-            context.Put(_confirmRouter);
-            context.Put<IConfirmDialog>(_confirmRouter);
 
             Func<ILocalizationService> localeProvider = BuildLocaleProvider(Config);
             Func<UIThemeAsset> themeProvider = await TryLoadThemeProviderAsync(Content, ct);   // 失败降级 null（页面保持烘焙值）
+            ThrowIfUnavailable(ct);
             _uiService = new UIService(PageDirectory,
                 loadPrefab: (location, token) => LoadPrefabLeaseAsync(Content, location, token),
                 // 转场策略**必须显式传**（《客户端总设计》§5.1 逻辑边界）：UIService 默认为零动效 InstantTransition。
@@ -549,21 +582,18 @@ namespace LiteGame.App.Composition
                 themeProvider: themeProvider,                            // 主题注入缝（UIStyleRef/IThemeBound）
                 pageContextProvider: _ => _pageServices,                  // 页面上下文注入缝（WireAsync 后才有值）
                 showToast: text => (_feedback ?? throw new InvalidOperationException("反馈服务尚未装配")).ShowToast(text));
-            context.Put(_uiService);
+            Own(new DelegatedDisposable(DisposeUIService));
             _nav = new UINavigationController(_uiService);                   // 产品导航的单写者入口
             _uiService.Focus.PlatformBack = () => _nav.BackAsync();          // 平台返回统一口径：ESC→协调者→导航器 Back 链
-            context.Put(_nav);
 
-            // UI 自持配套件：UI 时钟驱动（无资源，入容器只为帧序）+ 弹窗/反馈/提示。
-            // 弹窗/反馈由**本组合根**持有并释放（创建者即释放者；容器只作取件面）。
-            context.Put(new DotweenUIClockDriver(UIClock));
+            // UI 自持配套件：UI 时钟驱动 + 弹窗/反馈/提示，组合根持有同一帧驱动实例。
+            // 弹窗/反馈由本组合根持有并释放。
+            _dotweenUIClockDriver = new DotweenUIClockDriver(UIClock);
             _dialogs = new DialogService(_uiService, nav: _nav);
-            context.Put(_dialogs);
             Own(_dialogs);
             _feedback = new FeedbackService(_uiService, _dialogs, _nav);
-            context.Put(_feedback);
             Own(_feedback);
-            context.Put(new ToastTicker(() => _feedback.ToastHost));
+            _toastTicker = new ToastTicker(() => _feedback.ToastHost);
             _confirmRouter.Bind((title, message, okText, cancelText)
                 => _feedback.ConfirmAsync(title, message, okText, cancelText));
 
@@ -576,10 +606,11 @@ namespace LiteGame.App.Composition
         /// <summary>⑮ 战斗域：战斗自持的表现内核（租约缓存/实体/声音/世界 VFX）+ 会话与对局工厂 + 视图组工厂。
         /// 依赖 ⑬ UI（主题资产提供者 <c>ThemeAssetProvider</c>）——故排在 <see cref="BuildUIAsync"/> 之后。
         /// 释放序实体 → 音频 → VFX → 租约（先收使用者再放租约），见 <see cref="DisposeBattleResources"/>。</summary>
-        private void BuildBattle(ClientContext context)
+        private void BuildBattle()
         {
             _steps.Add("Battle");
             // 释放归属先登记：初始化中途失败（缺服务/注册冲突）时也能回收已建内核（与段作用域同语义）。
+            Own(new DelegatedDisposable(DisposeBattleResources));
             _async.Add(_ => { DisposeBattleResources(); return UniTask.CompletedTask; });
 
             _prefabs = new PrefabLeaseCache(Content);                       // 资源归属＝本组合根
@@ -592,23 +623,14 @@ namespace LiteGame.App.Composition
                 catalog: new VfxCatalog(),
                 budget: VfxBudget.Default());
 
-            context.Put(_prefabs);                                          // 租约缓存驻留面（HeldLocations 诊断/内存实测读）
-            context.Put(_entities);
-            context.Put(_audio);
-            context.Put(_vfxService);
-            context.Put<IVfxService>(_vfxService);                          // 接口键（HUD/消费方只经端口取；与具体键同实例）
-
-            // 流程→战斗的命令端口（具体键入容器供 <see cref="WireFrameOrder"/> 的帧序声明取同一实例）。
-            BattleCommands = new BattleCommands(context.Require<CommandBus>());
-            context.Put<IBattleCommands>(BattleCommands);
+            // 流程→战斗的命令端口，与显式帧驱动共用同一命令总线。
+            BattleCommands = new BattleCommands(Infrastructure.Commands);
 
             // 根位移摘要登记口：装配期单实例；对局装载 rootmotion.bin 成功时写入摘要（身份面经端口读）。
             _rootMotionDigest = new RootMotionDigestHolder();
-            context.Put(_rootMotionDigest);
-            context.Put<IRootMotionContentDigest>(_rootMotionDigest);
 
             // 客户端工厂端口：Battle 域是唯一 `new BattleClient` 处——会话域经本口建客户端。
-            context.Put<IBattleClientFactory>(new BattleClientFactory());
+            _battleClientFactory = new BattleClientFactory();
 
             // 对局运行工厂：Match/运行会话的构造与所有权归 Battle 域；流程只认端口。
             Func<BattleStrategyProfile> strategy = () => Config.Strategy;   // 延迟到对局/装配点（Preload 之后）
@@ -616,18 +638,15 @@ namespace LiteGame.App.Composition
                 Input,
                 () => Config.GameplayDigestBase,
                 Identity.Diagnostics);
-            context.Put<IBattleDomainFactory>(domainFactory);
             BattleRuns = new BattleRunFactory(domainFactory, DevSession, _devDiagnostics?.Invoke());
-            context.Put<IBattleRunFactory>(BattleRuns);
 
             // 结算摘要端口：冻结结果 → 结算页排行行表（全序/名次与局内排行榜同一实现）——流程只认端口。
             Settlement = new SettlementSummary(() => strategy().Rank);
-            context.Put<ISettlementSummary>(Settlement);
 
             // 视图组工厂：战斗域自持的装配点（流程只认端口；每局再注入 account 作用域/开发叠加层/传送分发）。
             BattleViews = new BattleViewGroupFactory(
                 Content, Input, Camera,
-                _vfxService, WorldClock, _audio, context.Require<CommandBus>(),
+                _vfxService, WorldClock, _audio, Infrastructure.Commands,
                 new CrosshairFeelProfile(Config),
                 _uiService.ThemeAssetProvider,                // HUD 状态色主题注入
                 DevSession,                                    // dev 投影读本局规则（实例端口）
@@ -636,7 +655,6 @@ namespace LiteGame.App.Composition
                 _devOverlay,                                   // 开发叠加层来源（发布 null）
                 _animationBackendFactory,                      // 动画后端工厂（适配器由组合根注入）
                 strategy);                                     // 策略表投影（规则/排行/伤害数字参数）
-            context.Put<IBattleViewGroupFactory>(BattleViews);
         }
 
         /// <summary>战斗表现内核释放（组合根关闭/回滚时调用）：
@@ -657,46 +675,41 @@ namespace LiteGame.App.Composition
         /// 判定参数覆写面由构造参数转交（实例归 AppComposition），求值点恒在进房单点——
         /// <c>SimParamsGate</c>/<c>SimParamsActivation</c> 每局一次，装配期求门恒假。
         /// 账号作用域委托是**进房时求值**的闭包，不在装配期读 <c>AccountDomain.IsOpen</c>。</summary>
-        private void BuildSession(ClientContext context)
+        private void BuildSession()
         {
             _steps.Add("Session");
             Func<uint> gameplayDigestBase = () => Config.GameplayDigestBase;
             var transport = new ProductTransportFactory(
                 MetaEntry, gameplayDigestBase, Map, DevSession, Config, _simParams);
-            context.Put<ITransportFactory>(transport);
 
             Func<int, SimMapData> mapsFn = id => Map.GetMap(id);
             Func<int, int> resolveMapId = BattleScenes.ResolveMapId;
             MatchSessions = new MatchSessionFactory(
                 _rootScope, transport.Create, Identity.Handshake,
-                context.Require<IBattleClientFactory>(), mapsFn, resolveMapId,
+                _battleClientFactory, mapsFn, resolveMapId,
                 () => Accounts != null && Accounts.IsOpen ? Accounts.Scope : _rootScope);
-            context.Put<IMatchSessionFactory>(MatchSessions);
         }
 
         /// <summary>⑱ 应用壳：流程机（阶段表）＋ 页面流 ＋ 错误恢复 ＋ 账号重入 ＋ 房间桥。
         /// 「flow 是 lifetime 的唯一 Dispose owner」保持原语义：只 Own(flow)，lifetime 不进释放列表；
         /// 构造失败时二选一回收（flow 已建则 flow.Dispose，否则 lifetime.Dispose）。</summary>
-        private void BuildProcedure(ClientContext context)
+        private void BuildProcedure()
         {
             _steps.Add("Procedure");
             CancellationToken rootToken = _rootScope.Token;
             _roomBridge = _roomBridgeFactory();                             // 同实例：流程端口 + 页面读口
-            context.Put(_roomBridge);
 
             _pageFlow = new PageFlow(Nav, UI, Settlement);
             var recovery = new ErrorRecoveryService(
-                new AppRecoveryActions(cache: context.Require<IContentCacheMaintenance>()));
-            context.Put(recovery);
+                new AppRecoveryActions(cache: _cacheMaintenance));
 
             var lifetime = new RoomFlowLifetime(rootToken);
             lifetime.RecoveryStep = operation => RecoverRoomAsync(operation, _pageFlow, Feedback, rootToken);
             ProcedureFlow flow = null;
             try
             {
-                var machine = CreateMachine(context, rootToken, recovery, lifetime);
-                context.Put(machine);
-                flow = new ProcedureFlow(machine, RoomTickets, lifetime, rootToken);
+                _machine = CreateMachine(rootToken, recovery, lifetime);
+                flow = new ProcedureFlow(_machine, RoomTickets, lifetime, rootToken);
                 Own(flow);                                                  // flow 是 lifetime 的唯一 Dispose owner
             }
             catch
@@ -706,28 +719,26 @@ namespace LiteGame.App.Composition
                 throw;
             }
 
-            context.Put<IRoomFlow>(flow);
-            context.Put<IAccountLoginControl>(flow);
+            _procedureFlow = flow;
             _accountReentry = new AccountReentry(flow, flow, Accounts, _pageFlow);
-            context.Put<IAccountReentry>(_accountReentry);
 
             // 退出时使在途恢复代次失效（不触发导航）；后登记 = 逆序执行时更早跑。
             _async.Add(_ => { _pageFlow?.InvalidateRecovery(); return UniTask.CompletedTask; });
         }
 
-        /// <summary>阶段表：每阶段只吃端口/阶段实例，依赖从组合根字段与容器取件面取。</summary>
-        private StageMachine<ProcedureId, ProcedureArgs> CreateMachine(ClientContext context,
+        /// <summary>阶段表：每阶段只吃端口/阶段实例，依赖由组合根字段显式传入。</summary>
+        private StageMachine<ProcedureId, ProcedureArgs> CreateMachine(
             CancellationToken rootToken, ErrorRecoveryService recovery, RoomFlowLifetime lifetime)
         {
             return new StageMachine<ProcedureId, ProcedureArgs>("Procedure",
                 (ProcedureId.Launch, new ProcedureLaunch(rootToken)),
                 (ProcedureId.Patch, new ProcedurePatch(Content, Activation,
-                    context.Require<PatchRunner>(), rootToken, context.Require<AssetsHealthProbe>(), recovery)),
+                    _patchRunner, rootToken, _assetsHealthProbe, recovery)),
                 (ProcedureId.Preload, new ProcedurePreload(Config, UI,
                     rootToken, Feedback)),
                 (ProcedureId.Main, new ProcedureMain(rootToken, _pageFlow, MetaLogin,
                     dev: DevSession)),
-                (ProcedureId.Match, new ProcedureMatch(context.Require<IMatchSessionFactory>(),
+                (ProcedureId.Match, new ProcedureMatch(MatchSessions,
                     lifetime, Feedback, rootToken)),
                 (ProcedureId.Battle, new ProcedureBattle(Input,
                     Camera, BattleCommands, BattleViews, _roomBridge,
@@ -781,33 +792,27 @@ namespace LiteGame.App.Composition
 
         /// <summary>⑭ 联机入口（局外业务）：部署快照 + 登录域 + 端口面（房间/登录/重入的上游）。
         /// 账户域登记在**根作用域**（关服兜底释放），关闭期由 <c>_async</c> 先 <c>Close(Shutdown)</c>。</summary>
-        private void BuildMeta(ClientContext context)
+        private void BuildMeta()
         {
             _steps.Add("Meta");
             _metaEntry = MetaDeployConfig.Load(Environment.GetCommandLineArgs(), DeployBake.ReadArgs());   // 单实例（会话段消费）
-            context.Put(_metaEntry);
 
             MetaEntryConfig deploy = _metaEntry;
             Func<string> accountDeviceId = string.IsNullOrEmpty(deploy.DeviceId)
                 ? (Func<string>)(() => SystemInfo.deviceUniqueIdentifier)
                 : () => deploy.DeviceId;
             IMetaClient client = deploy.HasMeta
-                ? new UnityMetaClient(deploy.MetaUrl, deploy.TimeoutSeconds, context.Require<IJsonCodec>())
+                ? new UnityMetaClient(deploy.MetaUrl, deploy.TimeoutSeconds, Infrastructure.Json)
                 : null;
-            _metaLogin = new MetaLoginService(client, accountDeviceId, deploy.MetaUrl, context.Require<IdentityContext>());
-            context.Put(_metaLogin);
-            context.Put<IMetaConfigFacts>(_metaLogin);
+            _metaLogin = new MetaLoginService(client, accountDeviceId, deploy.MetaUrl, Identity);
 
-            // 账户域的重入口在 BuildProcedure 才产出——这里只传后绑定闭包（开账户时才求值），
-            // 不改 AccountDomain 本身。容器仍在（双写中间态），故 RootScope + Services 照旧。
-            _accountDomain = new AccountDomain(context.RootScope, context.Services,
+            // 重入口由 BuildProcedure 产出，开账户时才求值；网络与身份均显式注入同一实例。
+            _accountDomain = new AccountDomain(_rootScope, Identity, client, _metaLogin,
                 template: deploy.RoomTemplate, gmKey: deploy.RoomGmKey,
                 reentryProvider: () => _accountReentry);
-            context.Put<IAccountDomain>(_accountDomain);
-            context.RootScope.Register(_accountDomain);                      // 根作用域登记（保留原语义）
+            _rootScope.Register(_accountDomain);                      // 根作用域登记（保留原语义）
 
             _roomTickets = new AccountTicketSource(_accountDomain, _metaLogin);
-            context.Put<IRoomTicketSource>(_roomTickets);
 
             _async.Add(_ => CloseAccountDomainAsync());
         }
@@ -842,29 +847,20 @@ namespace LiteGame.App.Composition
                 new IntentGate.BlockerKey("ui.modal", "模态 UI 打开——游戏意图被拦截"), () => UI.IsModalOpen);
         }
 
-        /// <summary>判定参数覆写面装订：登记进容器（调参面板/编辑器导出器共用），**此处不求门**——
+        /// <summary>判定参数覆写面装订：保存同一引用供开发装配与内核导出，此处不求门——
         /// 装配完成时本地测试模式还没开启（门恒假），求值点是进房单点（每局创建传输前一次，
-        /// 见 <c>ProductTransportFactory</c>）；运行期取件一律经容器。
-        /// 实例归 <c>AppComposition</c>，这里经 <c>_simParams</c> 取同一引用（工厂返回同一字段）。</summary>
-        private void WireSimParams(ClientContext context)
+        /// 见 <c>ProductTransportFactory</c>）。实例归 <c>AppComposition</c>，这里保存同一引用供开发装配使用。</summary>
+        private void WireSimParams()
         {
-            context.Put(_simParams());
+            _simParamsOverrides = _simParams();
         }
 
         /// <summary>开发装配（GM 命令/弱网/调试内核）整段归 LiteGame.Dev，经钩子装饰；发布形态无 Dev 程序集 = 不装饰。
-        /// 句柄归本组合根 <see cref="Own"/>（创建者即释放者，关闭时逆序释放）。
-        /// **必须在容器 <c>Seal()</c> 之前**：装饰会往容器登记弱网/网络调试/调试内核并读判定参数覆写实例。</summary>
-        private void WireDevDecoration(ClientContext context)
+        /// 句柄归本组合根 <see cref="Own"/>（创建者即释放者，关闭时逆序释放）。</summary>
+        private void WireDevDecoration()
         {
-            IDisposable decoration = DevHooks.Current?.Decorate(new DevServices
-            {
-                Context = context.Services,
-                Commands = Infrastructure.Commands,
-                Services = context.Services,
-                Session = DevSession,
-                Scenes = Scenes,
-                Input = Input,
-            });
+            IDisposable decoration = DevHooks.Current?.Decorate(
+                Infrastructure.Commands, DevSession, Scenes, Input, _simParamsOverrides);
             Own(decoration);
         }
 
@@ -872,44 +868,55 @@ namespace LiteGame.App.Composition
         /// 页面打开时才读 <see cref="_pageServices"/>；本方法把环闭在此处（依赖 Meta/Battle/Procedure 的产物）。
         /// 设置门面（<see cref="ProductSettings"/>）同点构造：构造即全量应用持久化值（启动生效点），
         /// 同一实例即页面端口（<c>ISettingsPagePort</c>）。</summary>
-        private void WirePageServices(ClientContext context)
+        private void WirePageServices()
         {
             var settings = new ProductSettings(
-                context.Require<GameSettings>(), context.Require<SettingService>(),
-                context.Require<AudioService>(), context.Require<LookPreferences>());
-            context.Put(settings);
+                GameSettings, Settings, _audio, Look);
 
-            var meta = new MetaSession(context.Require<IAccountDomain>(), context.Require<MetaLoginService>(),
-                context.Require<IRoomFlow>(), () => Config.Tables);
+            var meta = new MetaSession(Accounts, MetaLogin, _procedureFlow, () => Config.Tables);
             // RoomBridge 同时实现 IRoomSessionBridge 与 IRoomView——页面读口用同一实例（同源同帧）。
             _pageServices = new PageServices(_nav, _uiService, _confirmRouter, meta, Map,
                 (IRoomView)_roomBridge, settings);
         }
 
-        /// <summary>账户域重入后绑定：<see cref="BuildProcedure"/> 产出的 <c>IAccountReentry</c>
-        /// 已存入 <see cref="_accountReentry"/>；账户域构造时收的是延迟闭包，开账户时才求值。
-        /// 本方法只保留装订点（容器登记仍由 <c>BuildProcedure</c> 完成，避免双写）。</summary>
-        private void WireAccountReentry(ClientContext context)
+        /// <summary>按声明顺序传递同一真实帧间隔；关闭开始后停止后续调用。</summary>
+        public void Tick(float realDelta)
         {
-            // 后绑定由 AccountDomain.reentryProvider 闭包读 _accountReentry，无需在此重复登记。
+            if (!CanTick) return;
+            Infrastructure.Dispatcher.Tick(realDelta);
+            if (!CanTick) return;
+            WorldClock.Tick(realDelta);
+            if (!CanTick) return;
+            UIClock.Tick(realDelta);
+            if (!CanTick) return;
+            _dotweenUIClockDriver.Tick(realDelta);
+            if (!CanTick) return;
+            _uiService.Tick(realDelta);
+            if (!CanTick) return;
+            _timelineRunner.Tick(realDelta);
+            if (!CanTick) return;
+            _vfxService.Tick(realDelta);
+            if (!CanTick) return;
+            _dialogs.Tick(realDelta);
+            if (!CanTick) return;
+            _toastTicker.Tick(realDelta);
+            if (!CanTick) return;
+            Events.Tick(realDelta);
+            if (!CanTick) return;
+            Infrastructure.Commands.Tick(realDelta);
+            if (!CanTick) return;
+            _machine.Tick(realDelta);
         }
 
-        /// <summary>帧驱动序单点声明（12 项）：各段只 <c>Put</c> 实例、不各自声明相对序——分段落声明会按段注册序
-        /// 重排全局相对序（行为变更）。EventBus 置 CommandBus 前：到期事件先于排队命令/流程机派发。
-        /// **必须早于容器 <c>Seal()</c>**：<c>FrameSchedule.SetOrder</c> 在密封后即拒绝修改。
-        /// 本方法在 <see cref="WireAsync"/> 末尾执行，而 Seal 在 <c>ClientHost.InitializeAsync</c> 的装配末步。</summary>
-        private void WireFrameOrder(ClientContext context)
+        private void ThrowIfUnavailable(CancellationToken ct)
         {
-            FrameSchedule frames = context.Require<FrameSchedule>();
-            frames.SetOrder(
-                typeof(IMainThreadDispatcher), typeof(IWorldClock), typeof(IUIClock),
-                typeof(DotweenUIClockDriver), typeof(UIService),
-                typeof(ITimelineRunner),
-                typeof(IVfxService), typeof(DialogService), typeof(ToastTicker),
-                typeof(EventBus), typeof(ICommandBus),
-                typeof(StageMachine<ProcedureId, ProcedureArgs>));
-            frames.Validate();                          // 密封前校验帧计划覆盖（失败保留未密封，可诊断）
+            ct.ThrowIfCancellationRequested();
+            _rootScope?.Token.ThrowIfCancellationRequested();
+            if (_disposed) throw new ObjectDisposedException(nameof(CompositionRoot));
+            if (_rootScope == null) throw new InvalidOperationException("组合根尚未开始构造");
         }
+
+        private bool CanTick => _framesReady && !_disposed && _rootScope != null && !_rootScope.Token.IsCancellationRequested;
 
         // ---- 关闭 ----
 
@@ -918,12 +925,13 @@ namespace LiteGame.App.Composition
         {
             if (_disposed) return;
             _disposed = true;
+            ClearStats();
 
             Exception cancelled = null;
             try
             {
                 // 阶段 ①：逆序 await 全部异步关闭——同步资源是它们的依赖，必须等它们跑完才放。
-                for (int i = _async.Count - 1; i >= 0; i--)
+                for (int i = _async.Count - 1; i >= 0 && !_forceDisposed; i--)
                 {
                     try
                     {
@@ -952,7 +960,9 @@ namespace LiteGame.App.Composition
         /// <inheritdoc />
         public void ForceDispose()
         {
+            _forceDisposed = true;
             _disposed = true;
+            ClearStats();
             ReleaseSync();
         }
 
@@ -960,6 +970,11 @@ namespace LiteGame.App.Composition
         private void Own(IDisposable resource)
         {
             if (resource == null) return;
+            if (_disposed || _rootScope?.Token.IsCancellationRequested == true)
+            {
+                resource.Dispose();
+                ThrowIfUnavailable(default);
+            }
             for (int i = 0; i < _sync.Count; i++)
                 if (ReferenceEquals(_sync[i], resource)) return;
             _sync.Add(resource);
@@ -1002,9 +1017,15 @@ namespace LiteGame.App.Composition
         /// <summary>UI 关闭（页面全关 + 缓存销毁 + 租约归零 + Root 销毁）；在解绑/主题租约归还**之前**跑。</summary>
         private UniTask ShutdownUIServiceAsync()
         {
-            UniTask shutdown = _uiService != null ? _uiService.ShutdownAsync() : UniTask.CompletedTask;
+            DisposeUIService();
+            return UniTask.CompletedTask;
+        }
+
+        private void DisposeUIService()
+        {
+            UIService ui = _uiService;
             _uiService = null;
-            return shutdown;
+            ui?.Dispose();
         }
 
         /// <summary>UI 同步资源归还（在 <see cref="ShutdownUIServiceAsync"/> 之后跑）：确认缝解绑 + 主题资产租约归还。
@@ -1022,7 +1043,7 @@ namespace LiteGame.App.Composition
             _pageServices = null;
         }
 
-        /// <summary>账户域关闭（宿主关停）：<c>Close(Shutdown)</c> 硬释放域内会话与服务域。</summary>
+        /// <summary>账户域关闭（宿主关停）：<c>Close(Shutdown)</c> 清空账户会话并释放作用域。</summary>
         private UniTask CloseAccountDomainAsync()
         {
             _accountDomain?.Close(AccountCloseReason.Shutdown);
@@ -1074,13 +1095,18 @@ namespace LiteGame.App.Composition
             try
             {
                 var lease = await content.AcquireAsync<UIThemeAsset>(UIThemePaths.DefaultAssetPath, ct: ct);
+                try { ThrowIfUnavailable(ct); }
+                catch { lease.Dispose(); throw; }
                 _themeLease = lease;
                 _themeAsset = lease.Asset;
                 UIThemeAsset cached = _themeAsset;
                 return () => cached;
             }
+            catch (OperationCanceledException) { throw; }
+            catch (ObjectDisposedException) { throw; }
             catch (Exception ex)
             {
+                ThrowIfUnavailable(ct);
                 Log.Warning($"主题资产装载失败——UI 页面将保持 prefab 烘焙值（{UIThemePaths.DefaultAssetPath}）：{ex.Message}");
                 return null;
             }

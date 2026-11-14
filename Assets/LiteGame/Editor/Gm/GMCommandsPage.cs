@@ -46,7 +46,7 @@ namespace LiteGame.Editor
             DebugKernel kernel = GetKernel();
             if (kernel == null)
             {
-                EditorGUILayout.HelpBox("调试内核未装配（需 Play 且容器就绪）——列出/执行/审计均不可用。", MessageType.Info);
+                EditorGUILayout.HelpBox("调试内核未装配（需 Play 且产品入口就绪）——列出/执行/审计均不可用。", MessageType.Info);
                 return;
             }
 
@@ -95,6 +95,6 @@ namespace LiteGame.Editor
             RefreshCommands();
         }
 
-        private static DebugKernel GetKernel() => GMEditorResolve.ResolveFromContainer<DebugKernel>();
+        private static DebugKernel GetKernel() => GMEditorResolve.Kernel;
     }
 }

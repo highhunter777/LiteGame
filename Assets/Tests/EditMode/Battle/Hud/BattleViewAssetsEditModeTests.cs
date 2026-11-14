@@ -35,6 +35,7 @@ namespace LiteGame.Tests.EditMode
                 throw new InvalidOperationException($"测试替身只提供 HUD prefab:{location}");
             }
 
+            public void Dispose() { }
             public UniTask ShutdownAsync(CancellationToken ct = default) => UniTask.CompletedTask;
         }
 

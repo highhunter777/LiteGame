@@ -318,7 +318,7 @@ namespace LiteGame.Adapters.Dev.Projection
             Append("log [n]                    最近日志（默认 10）");
             Append("diag [n]                   DiagTrace（默认 8）");
             Append("battle                     对局诊断描述");
-            Append("assembly                   装配地图（段序/产物归属/未解析读取）");
+            Append("assembly                   装配地图（真实构造顺序）");
             Append("tune                       列出可调参数（或 tune list [scope]）");
             Append("tune <id>                  查看单项当前值/默认值/范围");
             Append("tune <id> <value>          设置数值或 on/off");
@@ -422,7 +422,7 @@ namespace LiteGame.Adapters.Dev.Projection
             for (int i = 0; i < lines.Length; i++) Append(lines[i]);
         }
 
-        /// <summary>装配地图：段序 + 产物归属（提供段/消费段）+ 未解析读取；按需读取，不随帧刷新。</summary>
+        /// <summary>读取真实构造顺序报告；按需读取，不随帧刷新。</summary>
         private void AppendAssembly()
         {
             GameEntry entry = Object.FindAnyObjectByType<GameEntry>();

@@ -51,6 +51,7 @@ namespace LiteGame.Tests.EditMode
                 return UniTask.FromResult(new AssetLease<T>(location, asset as T, _ => Released[marker.Index]++));
             }
 
+            public void Dispose() { }
             public UniTask ShutdownAsync(CancellationToken ct = default) => UniTask.CompletedTask;
 
             private sealed class LeaseMarker { public int Index; }

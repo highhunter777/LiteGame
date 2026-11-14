@@ -79,15 +79,23 @@ namespace LiteGame.Adapters.Dev.Commands
             if (bus == null) throw new ArgumentNullException(nameof(bus));
             var handler = new GMSceneCommandHandler(scenes);
             var bag = new SubscriptionBag();
-            bag.Add(bus.RegisterAsync<GMLoadSingleSceneCommand>(handler,
-                new CommandOptions(gmOnly: true, description: "单场景加载（卸旧加载新）")).Dispose);
-            bag.Add(bus.RegisterAsync<GMLoadAdditiveSceneCommand>(handler,
-                new CommandOptions(gmOnly: true, description: "叠加加载场景")).Dispose);
-            bag.Add(bus.RegisterAsync<GMUnloadSingleSceneCommand>(handler,
-                new CommandOptions(gmOnly: true, description: "卸载当前单场景")).Dispose);
-            bag.Add(bus.RegisterAsync<GMUnloadAdditiveSceneCommand>(handler,
-                new CommandOptions(gmOnly: true, description: "卸载指定叠加场景")).Dispose);
-            return bag;
+            try
+            {
+                bag.Add(bus.RegisterAsync<GMLoadSingleSceneCommand>(handler,
+                    new CommandOptions(gmOnly: true, description: "单场景加载（卸旧加载新）")).Dispose);
+                bag.Add(bus.RegisterAsync<GMLoadAdditiveSceneCommand>(handler,
+                    new CommandOptions(gmOnly: true, description: "叠加加载场景")).Dispose);
+                bag.Add(bus.RegisterAsync<GMUnloadSingleSceneCommand>(handler,
+                    new CommandOptions(gmOnly: true, description: "卸载当前单场景")).Dispose);
+                bag.Add(bus.RegisterAsync<GMUnloadAdditiveSceneCommand>(handler,
+                    new CommandOptions(gmOnly: true, description: "卸载指定叠加场景")).Dispose);
+                return bag;
+            }
+            catch
+            {
+                bag.Dispose();
+                throw;
+            }
         }
     }
 }

@@ -29,7 +29,6 @@ namespace LiteGame.Tests.EditMode
                 Assert.IsNotNull(session.Scope, "Match 域必须有资源域");
                 Assert.AreEqual("Match", session.Scope.Name, "per-room 作用域名 = Match（无 Account→Match→Match 重名）");
                 Assert.IsFalse(session.Scope.IsDisposed, "交付期不得释放");
-                Assert.IsTrue(session.Services.IsSealed, "Match 服务域交付即 Seal（不新增未 Seal 窗口）");
                 Assert.IsTrue(rig.Domain.IsOpen, "产品进房要求账户域已开（前置）");
             }
             finally
@@ -80,9 +79,8 @@ namespace LiteGame.Tests.EditMode
                 for (int i = 0; i < 120 && session.DisposeCount == 0; i++) yield return null;
 
                 Assert.AreEqual(1, session.DisposeCount, "Battle 前失败/离场：Match 域恰好释放一次");
-                Assert.IsTrue(session.Scope.IsDisposed, "Match 资源域已释放");
+                Assert.IsTrue(session.Scope.IsDisposed, "Match 资源域已释放（原服务域的宿主，已无独立服务域）");
                 Assert.AreEqual(0, session.Scope.OwnedCount, "Match 资源域无残留登记");
-                Assert.IsTrue(session.Services.IsDisposed, "Match 服务域随域释放");
                 Assert.AreEqual(0, rig.Runs.CreateCount, "未接管的 Battle 不得接管运行");
                 Assert.AreEqual(1, rig.RootScope.OwnedCount, "根作用域只剩账户域（无 Match 子域残留）");
             }
@@ -115,9 +113,8 @@ namespace LiteGame.Tests.EditMode
                 for (int i = 0; i < 120 && session.DisposeCount == 0; i++) yield return null;
 
                 Assert.AreEqual(1, session.DisposeCount, "离场：Match 域恰好释放一次");
-                Assert.IsTrue(session.Scope.IsDisposed, "Match 资源域已释放");
+                Assert.IsTrue(session.Scope.IsDisposed, "Match 资源域已释放（原服务域的宿主，已无独立服务域）");
                 Assert.AreEqual(0, session.Scope.OwnedCount, "Match 资源域无残留登记");
-                Assert.IsTrue(session.Services.IsDisposed, "Match 服务域随域释放");
                 Assert.AreEqual(1, rig.RootScope.OwnedCount, "根作用域只剩账户域（无 Match→Match 子域残留）");
                 Assert.AreEqual(1, rig.Runs.Last.DisposeCount, "对局运行端口恰好释放一次");
             }

@@ -83,21 +83,18 @@ namespace LiteGame.Tests.EditMode
             });
     }
 
-    /// <summary>可控账号会话：JoinAck 与 Dispose 计数是流程所有权的观察面；作用域/服务域按生产同构。</summary>
+    /// <summary>可控账号会话：JoinAck 与 Dispose 计数是流程所有权的观察面；作用域按生产同构。</summary>
     internal sealed class ControlledMatchSession : IMatchSession
     {
         public int DisposeCount;
         public int JoinAckWaiters;
 
-        public ControlledMatchSession(ClientScope scope = null, ServiceContainer services = null)
+        public ControlledMatchSession(ClientScope scope = null)
         {
             Scope = scope;
-            Services = services;
         }
 
         public ClientScope Scope { get; }
-        public ServiceContainer Services { get; }
-        public ServiceContainer CreateMatchServices() => throw new NotSupportedException();
         public IBattleClient Client => null;
         public MatchTestRules Rules => null;
         public Func<int, SimMapData> Maps => _ => null;
@@ -118,7 +115,7 @@ namespace LiteGame.Tests.EditMode
         }
     }
 
-    /// <summary>账号会话工厂：记录建连次数与参数；Match 域作用域/服务域按生产同构（交付即 Seal）。</summary>
+    /// <summary>账号会话工厂：记录建连次数与参数；Match 域作用域按生产同构。</summary>
     internal sealed class ControlledMatchSessionFactory : IMatchSessionFactory
     {
         private readonly ClientScope _rootScope;
@@ -151,10 +148,7 @@ namespace LiteGame.Tests.EditMode
             LastPort = port;
             LastRoomId = roomId;
             ClientScope scope = _rootScope != null ? _rootScope.CreateChild("Match") : new ClientScope("Match");
-            var services = new ServiceContainer();
-            scope.Register(services);
-            services.Seal();
-            Last = new ControlledMatchSession(scope, services);
+            Last = new ControlledMatchSession(scope);
             return Last;
         }
     }
