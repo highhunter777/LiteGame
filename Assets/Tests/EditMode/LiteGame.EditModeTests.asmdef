@@ -3,7 +3,6 @@
     "rootNamespace": "LiteGame.Tests.EditMode",
     "references": [
         "LiteGame",
-        "LiteGame.SimConfig",
         "LiteFramework",
         "Unity.InputSystem",
         "Cinemachine",
@@ -26,7 +25,6 @@
         "Unity.TextMeshPro",
         "UnityEditor.TestRunner",
         "UnityEngine.TestRunner",
-        "LiteGame.MetaWire",
         "UnityEngine.UI"
     ],
     "includePlatforms": [

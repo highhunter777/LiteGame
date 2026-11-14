@@ -22,8 +22,6 @@ MonoBehaviour:
   - LiteSync
   - LiteGame
   - Luban.Tables
-  - LiteGame.SimConfig
-  - LiteGame.MetaWire
   - LiteGame.Adapters.Dev
   - RoomServer.Runtime
   - RoomServer.Application.Runtime

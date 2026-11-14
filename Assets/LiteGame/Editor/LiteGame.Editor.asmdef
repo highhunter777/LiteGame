@@ -3,7 +3,6 @@
     "rootNamespace": "LiteGame",
     "references": [
         "LiteGame",
-        "LiteGame.SimConfig",
         "LiteFramework",
         "LiteFramework.Editor",
         "LiteGame.Bootstrap",
@@ -21,8 +20,7 @@
         "UniTask",
         "Unity.TextMeshPro",
         "YooAsset",
-        "YooAsset.Editor",
-        "LiteGame.MetaWire"
+        "YooAsset.Editor"
     ],
     "includePlatforms": [
         "Editor"

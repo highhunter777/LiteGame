@@ -3,7 +3,6 @@
     "rootNamespace": "LiteGame",
     "references": [
         "LiteGame",
-        "LiteGame.SimConfig",
         "LiteFramework",
         "LiteFramework.Editor",
         "LiteGame.Adapters.Dev",

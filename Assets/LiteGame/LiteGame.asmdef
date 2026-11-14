@@ -5,8 +5,6 @@
         "Cinemachine",
         "LiteFramework",
         "LiteGame.Bootstrap",
-        "LiteGame.MetaWire",
-        "LiteGame.SimConfig",
         "LiteNet",
         "LiteSim",
         "LiteSync",

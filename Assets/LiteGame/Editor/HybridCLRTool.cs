@@ -10,15 +10,13 @@ namespace LiteGame.Editor.Toolchain
     /// <summary>HybridCLR 安装/状态/生成入口；构建机与 CI 以 -executeMethod 调用。</summary>
     public static class HybridCLRTool
     {
-        /// <summary>热更装载清单：产品与共享 hot 件，另保留开发本地服依赖；边界见《客户端目标架构总设计》§4。</summary>
+        /// <summary>热更装载清单：21 份共享契约源经 asmref 同编进 LiteGame，另含共享内核/表与开发本地服依赖；边界见《客户端目标架构总设计》§4。</summary>
         private static readonly string[] HotAssemblies =
         {
             "LiteSim",
             "LiteSync",
             "LiteGame",
             "Luban.Tables",
-            "LiteGame.SimConfig",
-            "LiteGame.MetaWire",
             "LiteGame.Adapters.Dev",
             "RoomServer.Runtime",
             "RoomServer.Application.Runtime",

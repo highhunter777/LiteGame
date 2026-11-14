@@ -386,6 +386,8 @@ namespace LiteGame.Tests.EditMode
         private const string ProductGuid = "661521b3c52c40baaaf9edf018db96ca";
         private static readonly string[][] PreviousAssemblies =
         {
+            new[] { "LiteGame.SimConfig", "cf5360533825a6d4780c3a173c72e1bb" },
+            new[] { "LiteGame.MetaWire", "3fe2b4c069a8674469865e2db4af2f03" },
             new[] { "LiteGame.Adapters.Luban", "21251c9ac07f3284d81dfea07c7226b1" },
             new[] { "LiteGame.Adapters.Unity", "ca7a309564cf1ac4eb9e8523bb9d3a39" },
             new[] { "LiteGame.App", "661521b3c52c40baaaf9edf018db96ca" },
@@ -428,15 +430,14 @@ namespace LiteGame.Tests.EditMode
             var product = System.Linq.Enumerable.Single(assemblies, a => a.name == "LiteGame");
             Assert.Greater(product.sourceFiles.Length, 100);
             foreach (var source in product.sourceFiles)
-                Assert.IsTrue(source.Replace('\\', '/').StartsWith("Assets/LiteGame/", StringComparison.Ordinal), source);
+                Assert.IsTrue(System.Linq.Enumerable.Any(new[] { "Assets/LiteGame/", "Packages/com.litegame.shared/Runtime/Config/", "Packages/com.litegame.shared/Runtime/MetaWire/" }, root => source.Replace('\\', '/').StartsWith(root, StringComparison.Ordinal)), source);
             foreach (var assembly in assemblies)
             {
                 foreach (var old in PreviousAssemblies) Assert.AreNotEqual(old[0], assembly.name);
                 if (assembly.name == "LiteGame" || !assembly.name.StartsWith("LiteGame", StringComparison.Ordinal)) continue;
                 if (assembly.name.StartsWith("LiteGame.Editor", StringComparison.Ordinal)
                     || assembly.name == "LiteGame.Bootstrap" || assembly.name == "LiteGame.Adapters.Dev"
-                    || assembly.name.Contains("Tests") || assembly.name == "LiteGame.SimConfig"
-                    || assembly.name == "LiteGame.MetaWire") continue;
+                    || assembly.name.Contains("Tests")) continue;
                 Assert.Fail("Unexpected product assembly owner: " + assembly.name);
             }
         }
@@ -498,10 +499,10 @@ namespace LiteGame.Tests.EditMode
         }
 
         [Test]
-        public void HybridClrSourceAndLiveSettingsUseSameNineAssembliesWithoutEnablingIt()
+        public void HybridClrSourceAndLiveSettingsUseSameSevenAssembliesWithoutEnablingIt()
         {
             var tool = typeof(LiteGame.Editor.Toolchain.HybridCLRTool);
-            var expected = new[] { "LiteSim", "LiteSync", "LiteGame", "Luban.Tables", "LiteGame.SimConfig", "LiteGame.MetaWire", "LiteGame.Adapters.Dev", "RoomServer.Runtime", "RoomServer.Application.Runtime" };
+            var expected = new[] { "LiteSim", "LiteSync", "LiteGame", "Luban.Tables", "LiteGame.Adapters.Dev", "RoomServer.Runtime", "RoomServer.Application.Runtime" };
             var source = (string[])tool.GetField("HotAssemblies", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
             CollectionAssert.AreEqual(expected, source);
             var settingsType = System.Linq.Enumerable.First(System.Linq.Enumerable.Select(AppDomain.CurrentDomain.GetAssemblies(), a => a.GetType("HybridCLR.Settings.HybridCLRSettings")), t => t != null);
@@ -539,6 +540,78 @@ namespace LiteGame.Tests.EditMode
                 Assert.AreEqual(3f, marker.GroundY); Assert.AreEqual(17f, marker.HalfWidth); Assert.AreEqual(29f, marker.HalfDepth);
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+    }
+}
+
+namespace LiteGame.Tests.EditMode
+{
+    public sealed class B2cSharedAssemblyMergeEditModeTests : LiteTesting.Unity.UnityTestBase
+    {
+        private const string ProductReference = "GUID:661521b3c52c40baaaf9edf018db96ca";
+        private const string SharedRuntime = "Packages/com.litegame.shared/Runtime/";
+
+        [Serializable]
+        private sealed class AssemblyReference { public string reference; }
+
+        [Test]
+        public void AllTwentyOneSharedSourcesHaveExactlyOneRealProductOwner()
+        {
+            var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
+            int total = 0;
+            foreach (var segment in new[] { new { Name = "Config", Count = 4 }, new { Name = "MetaWire", Count = 17 } })
+            {
+                var paths = System.IO.Directory.GetFiles(SharedRuntime + segment.Name, "*.cs", System.IO.SearchOption.AllDirectories);
+                Assert.AreEqual(segment.Count, paths.Length, segment.Name);
+                foreach (var path in paths)
+                {
+                    string normalized = path.Replace('\\', '/');
+                    var owners = System.Linq.Enumerable.Where(assemblies, a => System.Linq.Enumerable.Any(a.sourceFiles,
+                        source => source.Replace('\\', '/') == normalized));
+                    CollectionAssert.AreEqual(new[] { "LiteGame" }, System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(owners, a => a.name)), normalized);
+                    total++;
+                }
+            }
+            Assert.AreEqual(21, total);
+        }
+
+        [Test]
+        public void SharedRepresentativeTypesResolveFromLoadedProductAssembly()
+        {
+            Type[] types = { typeof(LiteGame.Modules.Config.BattleStrategyTableReader), typeof(LiteGame.Modules.Config.MapTableProjection),
+                typeof(LiteGame.Modules.Config.SimConfigMapper), typeof(LiteGame.Modules.Config.TableLayout),
+                typeof(MetaWire.JoinTicketInfo), typeof(MetaWire.MetaError) };
+            foreach (var type in types) Assert.AreEqual("LiteGame", type.Assembly.GetName().Name, type.FullName);
+        }
+
+        [TestCase("Config/LiteGame.SimConfig", "548551226812e044e979e04157840bea", "cf5360533825a6d4780c3a173c72e1bb")]
+        [TestCase("MetaWire/LiteGame.MetaWire", "c366ad8fe85608b4b803e1f56976689b", "3fe2b4c069a8674469865e2db4af2f03")]
+        public void SharedAssemblyReferencesTargetRootAndRetireOldGuids(string relative, string currentGuid, string retiredGuid)
+        {
+            string path = SharedRuntime + relative;
+            Assert.IsFalse(System.IO.File.Exists(path + ".asmdef"));
+            Assert.IsFalse(System.IO.File.Exists(path + ".asmdef.meta"));
+            var reference = JsonUtility.FromJson<AssemblyReference>(System.IO.File.ReadAllText(path + ".asmref"));
+            Assert.AreEqual(ProductReference, reference.reference);
+            Assert.AreEqual(currentGuid, UnityEditor.AssetDatabase.AssetPathToGUID(path + ".asmref"));
+            string resolvedRetired = UnityEditor.AssetDatabase.GUIDToAssetPath(retiredGuid);
+            Assert.IsTrue(string.IsNullOrEmpty(resolvedRetired) || !System.IO.File.Exists(resolvedRetired), retiredGuid);
+            foreach (string root in new[] { "Assets", "Packages" })
+            foreach (string extension in new[] { "*.asmdef", "*.asmref" })
+            foreach (string asset in System.IO.Directory.GetFiles(root, extension, System.IO.SearchOption.AllDirectories))
+                StringAssert.DoesNotContain(retiredGuid, System.IO.File.ReadAllText(asset), asset);
+        }
+
+        [Test]
+        public void AllLoadedAotAssembliesHaveNoHotAssemblyReferences()
+        {
+            string[] aot = { "LiteFramework", "LiteNet", "LiteGame.Bootstrap" };
+            string[] hot = { "LiteGame", "LiteSim", "LiteSync", "Luban.Tables", "LiteGame.Adapters.Dev", "LiteGame.SimConfig", "LiteGame.MetaWire" };
+            foreach (var name in aot)
+            {
+                var assembly = System.Linq.Enumerable.Single(AppDomain.CurrentDomain.GetAssemblies(), a => a.GetName().Name == name);
+                foreach (var reference in assembly.GetReferencedAssemblies()) CollectionAssert.DoesNotContain(hot, reference.Name, name);
+            }
         }
     }
 }

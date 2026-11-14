@@ -6,7 +6,7 @@
   AR3-1 分区表三类：
         · AOT＝LiteFramework（单程序集；内部 Core/Services/Adapters/Hosting 四层目录）
           + LiteNet + Bootstrap；
-        · hot＝LiteGame（产品单程序集）
+        · hot＝LiteGame（产品单程序集，含经 asmref 同编的 21 份共享契约源）
           + LiteSim + LiteSync + Luban.Tables（表值可热更，仍为独立程序集）；
         · 不参与分区（非玩家侧）＝RoomServer*、MetaServer*、LiteTesting*、LiteCodeGen.Editor、
           DisciplineScanner*、ReplayTool、测试工程、Unity.Pipeline*、MCPForUnity*。
@@ -69,7 +69,7 @@ PARTITION = {
             "Assets/LiteGame/Bootstrap/",
         ),
     },
-    # 玩家侧热更面：产品单件 LiteGame + 独立共享包/表程序集；Dev 条件件保持独立，Editor-only 扫描时跳过。
+    # 玩家侧热更面：产品单件 LiteGame（含共享契约源）+ 独立内核/表程序集；Dev 条件件保持独立，Editor-only 扫描时跳过。
     "hot": {
         "assemblies": (
             "LiteGame",
@@ -82,7 +82,7 @@ PARTITION = {
             "Assets/GameData/Generated/",
             "Packages/com.litegame.sim/",
             "Packages/com.litegame.sync/",
-            # 两端共编的共享契约包仍为独立 hot 件：
+            # 21 份共享契约源在客户端经 asmref 同编进 LiteGame；两端源链接不变：
             "Packages/com.litegame.shared/",
         ),
     },
