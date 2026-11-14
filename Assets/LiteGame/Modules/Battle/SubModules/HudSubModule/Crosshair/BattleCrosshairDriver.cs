@@ -35,7 +35,7 @@ namespace LiteGame.Modules.Battle.SubModules.HudSubModule.Crosshair
         public const float KickRecoverPerSecond = 10f;
 
         private readonly SimView _view;
-        private readonly IInputService _input;              // 上下文门被拦 → 藏准心还光标；null = 无输入形态（不拦）
+        private readonly InputService _input;              // 上下文门被拦 → 藏准心还光标；null = 无输入形态（不拦）
         private readonly RectTransform _plane;               // Overlay 画布根（坐标换算基准；测试可用任意 RectTransform）
         private readonly RectTransform _reticle;
         private readonly GameObject _hip;
@@ -47,7 +47,7 @@ namespace LiteGame.Modules.Battle.SubModules.HudSubModule.Crosshair
         private float _kick;                                 // 后坐冲量残余（画布像素，≥0——上跳偏移）
         private bool _disposed;
 
-        public BattleCrosshairDriver(SimView view, IInputService input, RectTransform plane,
+        public BattleCrosshairDriver(SimView view, InputService input, RectTransform plane,
             RectTransform reticle, GameObject hip, GameObject ads,
             Action<bool> setCursorVisible = null,
             CrosshairFeelProfile feel = null)

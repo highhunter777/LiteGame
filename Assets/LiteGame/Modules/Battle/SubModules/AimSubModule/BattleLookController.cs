@@ -32,7 +32,7 @@ namespace LiteGame.Modules.Battle.SubModules.AimSubModule
         /// <summary>回正指数锐度（1/s）；0.15s 内基本收敛。</summary>
         private const float FreeLookRecenterSharpness = 24f;
 
-        private readonly IInputService _input;
+        private readonly InputService _input;
         private readonly ICameraService _camera;
         private readonly LookPreferences _lookPreferences;   // 玩家偏好（倍率/反转；null = 纯机制常量，测试装配）
         private readonly PointerLockService _pointer = new PointerLockService();   // Cursor 的唯一写者
@@ -52,7 +52,7 @@ namespace LiteGame.Modules.Battle.SubModules.AimSubModule
         private float _savedLookPitch;
         private float _recenterRemaining;
 
-        public BattleLookController(IInputService input, ICameraService camera, LookPreferences lookPreferences = null)
+        public BattleLookController(InputService input, ICameraService camera, LookPreferences lookPreferences = null)
         {
             _input = input;
             _camera = camera;
@@ -188,7 +188,7 @@ namespace LiteGame.Modules.Battle.SubModules.AimSubModule
         /// <summary>
         /// 视角增量来源：设备源适配器的 NewInputIntentSource.LookDelta（像素）。
         /// </summary>
-        private static Func<Vector2> LookDeltaOf(IInputService input)
+        private static Func<Vector2> LookDeltaOf(InputService input)
         {
             return input != null && input.Source is ILookDevice device
                 ? () => device.LookDelta
@@ -196,7 +196,7 @@ namespace LiteGame.Modules.Battle.SubModules.AimSubModule
         }
 
         /// <summary>肩位切换沿来源：设备源适配器的 Q 沿（同一 R12 边界；非该实现 = 无肩切形态）。</summary>
-        private static Func<bool> ShoulderSwapOf(IInputService input)
+        private static Func<bool> ShoulderSwapOf(InputService input)
         {
             return input != null && input.Source is ILookDevice device
                 ? () => device.ShoulderSwapPressed
@@ -204,9 +204,9 @@ namespace LiteGame.Modules.Battle.SubModules.AimSubModule
         }
 
         /// <summary>
-        /// 瞄准点来源：**待上行输入帧**（IInputService.Pending）的 AimPoint 三分量—— 与准心/开火/上行同一份事实（AimPoint 单口径）。
+        /// 瞄准点来源：**待上行输入帧**（InputService.Pending）的 AimPoint 三分量—— 与准心/开火/上行同一份事实（AimPoint 单口径）。
         /// </summary>
-        private static Func<Vector3?> AimPointOf(IInputService input)
+        private static Func<Vector3?> AimPointOf(InputService input)
         {
             if (input == null) return null;
             return () =>

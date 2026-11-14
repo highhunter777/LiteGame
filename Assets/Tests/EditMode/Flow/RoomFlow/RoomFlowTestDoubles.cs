@@ -230,7 +230,7 @@ namespace LiteGame.Tests.EditMode
         public void AttachView(IBattleViewGroup view) { }
         public void ActivateView(Action openBattleMenu = null) { }
         public void DetachView() => DetachViewCount++;
-        public void Tick(float deltaSeconds, IInputService input) { }
+        public void Tick(float deltaSeconds, InputService input) { }
         public void Leave() { }
         public void Dispose() => DisposeCount++;
     }

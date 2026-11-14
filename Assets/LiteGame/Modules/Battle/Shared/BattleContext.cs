@@ -144,11 +144,11 @@ namespace LiteGame.Modules.Battle.Shared
         /// <summary>
         /// 采样/上下文门/帧边界门都在服务里。
         /// </summary>
-        /// <param name="inputProvider">本地输入源（<see cref="IInputService"/>：
+        /// <param name="inputProvider">本地输入源（<see cref="InputService"/>：
         /// <param name="map">判定地图（**必填**——装配点经 `IMatchRuntime.Maps` 注入；D22：无回退地图，
         /// <param name="gameplayDigestBase">本地装载产物的玩法数据身份**基摘要**
         public BattleContext(IBattleClient battle, ClientScope accountScope,
-            IInputService inputProvider = null, SimMapData map = null, uint gameplayDigestBase = 0,
+            InputService inputProvider = null, SimMapData map = null, uint gameplayDigestBase = 0,
             MatchTestRules rules = null, IEventBus events = null,
             IMatchIdentity matchIdentity = null, DiagnosticIdentity? diagnosticsIdentity = null)
         {
@@ -223,10 +223,10 @@ namespace LiteGame.Modules.Battle.Shared
         }
 
         /// <summary>
-        /// 挂输入源（<see cref="IInputService"/> 的注入点；null = 恢复空输入）。
+        /// 挂输入源（<see cref="InputService"/> 的注入点；null = 恢复空输入）。
         /// 与 ctor 的 inputProvider 同义，供"视图建在上下文之后"的装配序使用。
         /// </summary>
-        public void AttachInput(IInputService provider) => _inputs.Input = provider;
+        public void AttachInput(InputService provider) => _inputs.Input = provider;
 
         /// <summary>本地玩家**预测**位置（诊断/瞄准原点族——不读视图 Transform，避免平滑误差回灌输入）。
         /// 未对齐/未开局时返回原点。</summary>

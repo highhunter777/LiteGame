@@ -78,7 +78,7 @@ namespace LiteGame.Adapters.Dev.Assembly
         }
 
         public IDisposable Decorate(CommandBus commands, IDevSession session, ISceneService scenes,
-            IInputService input, LiteGame.Modules.Config.SimParamsOverrides simParams)
+            InputService input, LiteGame.Modules.Config.SimParamsOverrides simParams)
         {
             if (commands == null) throw new ArgumentNullException(nameof(commands));
             if (scenes == null) throw new ArgumentNullException(nameof(scenes));
@@ -106,7 +106,7 @@ namespace LiteGame.Adapters.Dev.Assembly
             public bool IsDisposed { get; private set; }
 
             public Decoration(DevAssemblyImpl owner, CommandBus commands, IDevSession session,
-                ISceneService scenes, IInputService input, LiteGame.Modules.Config.SimParamsOverrides simParams)
+                ISceneService scenes, InputService input, LiteGame.Modules.Config.SimParamsOverrides simParams)
             {
                 _owner = owner;
                 try

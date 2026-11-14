@@ -96,7 +96,7 @@ namespace LiteGame.Adapters.Dev.Battle
 private readonly AutoAimHeadshotSource _source;
             /// <summary>目标最小水平距离（m）：**近于此距离的目标直接跳过**。</summary>
             private const float MinTargetRange = 2.5f;
-            private IInputService _input;
+            private InputService _input;
         private IIntentSource _original;
         private int _critCount;
         private int _hitCount;
@@ -114,7 +114,7 @@ private readonly AutoAimHeadshotSource _source;
         }
 
         /// <summary>启用（替换设备源；重复调用幂等）。</summary>
-        public void Enable(IInputService input)
+        public void Enable(InputService input)
         {
             if (input == null || Active) return;
             _input = input;

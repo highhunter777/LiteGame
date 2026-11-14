@@ -61,7 +61,7 @@ namespace LiteGame.Modules.Battle.SubModules.SetupSubModule
         }
 
         /// <summary>挂瞄准激光（端点判定与显隐归驱动；本方法只装配）。</summary>
-        public void AttachLaser(IInputService input, GameObject laserBeam, RollbackSim sim, SimMapData map,
+        public void AttachLaser(InputService input, GameObject laserBeam, RollbackSim sim, SimMapData map,
             MatchTestRules rules, LiteGame.IDevSession dev = null)
         {
             if (laserBeam == null) return;                        // 资产缺失已在取件处降级（警告过）

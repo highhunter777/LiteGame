@@ -32,7 +32,7 @@ namespace LiteGame.Modules.Battle.SubModules.SetupSubModule
     internal sealed class BattleViewRig : IBattleViewGroup, IBattleViewAttachment
     {
         private readonly IContentService _content;   // 内容服务（grip.bin 数据产物取件）
-        private readonly IInputService _input;       // 输入服务（设备源注入/清派发状态）
+        private readonly InputService _input;       // 输入服务（设备源注入/清派发状态）
         private readonly ICameraService _camera;     // 相机服务（Cinemachine 适配器；装配根建、跨对局复用）
         private readonly CommandBus _commands;    // 命令总线（传送命令化：撤销/重做/排队派发）
         private readonly LiteGame.IDevSession _dev;  // 开发会话端口（激光/飘字开关；可空 = 测试装配）
@@ -58,7 +58,7 @@ namespace LiteGame.Modules.Battle.SubModules.SetupSubModule
 
         /// <param name="account">Account 作用域（本件在其下建 `BattleView` 子作用域——离场即整体回收）。</param>
         /// <param name="worldClock">世界钟（伤害数字寿命/合并窗；null = 飘字降级）。</param>
-        internal BattleViewRig(IContentService content, IInputService input, ICameraService camera,
+        internal BattleViewRig(IContentService content, InputService input, ICameraService camera,
             ClientScope account, IVfxService vfx = null, LiteFramework.IWorldClock worldClock = null,
             AudioService audio = null, CommandBus commands = null, CrosshairFeelProfile crosshairFeel = null,
             Func<UIThemeAsset> themeProvider = null, LiteGame.IDevSession dev = null,

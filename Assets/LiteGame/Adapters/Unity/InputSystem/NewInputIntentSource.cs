@@ -71,7 +71,7 @@ namespace LiteGame
             _actions.GamePlay.Enable();          // 采集前置：动作图未启用时读数恒为零（静默失效的经典形态）
         }
 
-        /// <summary>瞄准解算相机（对局相机随局变化——表现域建好后经 <c>IInputService.SetAimCamera</c> 注入）。</summary>
+        /// <summary>瞄准解算相机（对局相机随局变化——表现域建好后经 <c>IAimCameraSink.SetAimCamera</c> 注入）。</summary>
         public Camera Camera
         {
             get => _camera;

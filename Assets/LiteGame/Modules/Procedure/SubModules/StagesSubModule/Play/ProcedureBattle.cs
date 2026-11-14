@@ -31,7 +31,7 @@ namespace LiteGame
         private const string UnloadFailureMessage = "对局场景未能安全卸载，已保留房间占用。请重新启动客户端后再进入房间。";
         private const string UnloadFailureMergeKey = "battle.unload-failure";
 
-        private readonly IInputService _input;       // 输入服务
+        private readonly InputService _input;       // 输入服务
         private readonly ICameraService _camera;     // 相机服务（Cinemachine 适配器；装配根建、跨对局复用）
         private readonly IBattleCommands _commands;  // 战斗命令端口（传送命令化；命令类型归战斗域）
         private readonly IBattleViewGroupFactory _views;   // 视图组工厂（表现层实现；装订根注入）
@@ -61,7 +61,7 @@ namespace LiteGame
         /// <param name="requireCamera">缺相机时是否拒绝对局。**装配根按场景是否配了虚拟相机决定**：
         /// <param name="views">视图组工厂（表现层实现；本流程只认端口——不持有视图装配件类型）。</param>
         /// <param name="roomSession">房间会话门面装订口（房间会话适配器实现；房主开局批）。</param>
-        internal ProcedureBattle(IInputService input, ICameraService camera, IBattleCommands commands,
+        internal ProcedureBattle(InputService input, ICameraService camera, IBattleCommands commands,
             IBattleViewGroupFactory views, IRoomSessionBridge roomSession, RoomFlowLifetime lifetime,
             CancellationToken rootToken = default, bool requireCamera = false,
             IBattleRunFactory runs = null, PageFlow pages = null,
@@ -411,7 +411,7 @@ namespace LiteGame
             // 上面的顶门检过后本帧仍可能已被拆空，此处必须复检，否则本帧余下驱动面读空引用。
             if (_run == null) return;
 
-            // ① 渲染帧采样（上下文门在此裁决：登记源任一成立 → 本帧输入为空，见 IInputService）。
+            // ① 渲染帧采样（上下文门在此裁决：登记源任一成立 → 本帧输入为空，见 InputService）。
             _rig?.TickPreSample();
 
             // ② 运行端口推进：瞄准世界注入 → 输入采样 → 网络双泵/上行/预测/表现视图（唯一驱动入口）。

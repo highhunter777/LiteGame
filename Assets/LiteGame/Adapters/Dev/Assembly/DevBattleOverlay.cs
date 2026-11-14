@@ -18,9 +18,9 @@ namespace LiteGame.Adapters.Dev.Assembly
     {
         private BattleHeadshotDebugDrawer _headshotDebug;
         private AutoHeadshotRig _autoHeadshot;
-        private IInputService _input;
+        private InputService _input;
 
-        public void Attach(RollbackSim sim, long localEntityId, Func<MatchTestRules> rulesOf, IInputService input,
+        public void Attach(RollbackSim sim, long localEntityId, Func<MatchTestRules> rulesOf, InputService input,
             Action<IHitFeedbackConsumer> register)
         {
             _input = input;

@@ -125,7 +125,7 @@ namespace LiteGame.Modules.Battle.SubModules.SessionSubModule
         }
 
         /// <summary>每帧驱动：瞄准世界注入 → 输入采样 → 对局上下文推进（唯一驱动入口）。</summary>
-        public void Tick(float deltaSeconds, IInputService input)
+        public void Tick(float deltaSeconds, InputService input)
         {
             if (_disposed) return;
             if (input != null && Context.Sim != null)

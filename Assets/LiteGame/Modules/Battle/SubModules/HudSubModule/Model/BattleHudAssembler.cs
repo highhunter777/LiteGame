@@ -46,7 +46,7 @@ namespace LiteGame.Modules.Battle.SubModules.HudSubModule.Model
         internal GameObject Root => _hudInstance;
 
         /// <summary>建 HUD 族并接线（须在视图建立之后；HUD 件自身缺失时逐项静默降级）。</summary>
-        public void Attach(SimView view, IInputService input,
+        public void Attach(SimView view, InputService input,
             IBattleHudView hudView, GameObject hudInstance, UnityEngine.Events.UnityAction menuClick,
             HitFeedbackDispatcher dispatcher, BattleHudModel model)
         {
@@ -123,7 +123,7 @@ namespace LiteGame.Modules.Battle.SubModules.HudSubModule.Model
         /// 挂对局准心（HUD prefab 内十字件——构建器确定性生成）：<see cref="BattleHudView"/> 缺失时静默降级。
         /// 准心画布无 GraphicRaycaster 且 CanvasGroup 不拦射线——**永不参与输入**；上下文门被拦时由驱动自己藏准心。
         /// </summary>
-        private void AttachCrosshair(SimView view, IInputService input)
+        private void AttachCrosshair(SimView view, InputService input)
         {
             if (View == null)
             {

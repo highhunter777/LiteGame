@@ -72,7 +72,7 @@
 | --- | --- | --- |
 | `pages[]` | id / name / prefab / state / layer / fullScreen / sortingOrder / displayGeneration / 是否复用 / 实例根路径 / 缓存策略 / 租约 | `tbuiform`、`UIForm`、`UIService`、`UIFormStore` 只读投影 |
 | `navigation` | 打开栈/当前层、队列深度、executed/rejected/timedOut/cancelled、最近操作 | `UINavigationController` 公开计数 |
-| `modal/coverage` | 顶层模态、是否模态、组级遮盖、输入拦截数/拦截者 | `UIModalStack`、`UICoverageResolver`、`IInputService` |
+| `modal/coverage` | 顶层模态、是否模态、组级遮盖、输入拦截数/拦截者 | `UIModalStack`、`UICoverageResolver`、`InputService` |
 | `focus/input` | `EventSystem.currentSelectedGameObject`、指针首命中、Back 目标、导航候选 | `EventSystem`、`UIService.TryGetBackTarget`、`UIFocusCoordinator` |
 | `feedback` | Loading/Error/Confirm/Toast 的 form id、可见性、文案、最近结果 | `FeedbackService` |
 

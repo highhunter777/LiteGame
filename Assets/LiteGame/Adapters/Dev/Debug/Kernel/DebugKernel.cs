@@ -30,7 +30,7 @@ namespace LiteGame.Adapters.Dev.Debug.Kernel
         };
 
         private readonly CommandBus _commands;
-        private readonly IInputService _input;
+        private readonly InputService _input;
         private readonly DebugStatsDiscovery _stats = new DebugStatsDiscovery();
         private readonly DebugTunableDiscovery _tunables;
         private readonly DebugPerfSampler _perf = new DebugPerfSampler();
@@ -41,7 +41,7 @@ namespace LiteGame.Adapters.Dev.Debug.Kernel
         private bool _statsInitialized;
         private bool _tunablesInitialized;
 
-        public DebugKernel(CommandBus commands, IInputService input,
+        public DebugKernel(CommandBus commands, InputService input,
             IEnumerable<IDebugTunableProvider> tunableProviders = null, WeakNetRuntime weakNet = null,
             NetworkDebug network = null, LiteGame.IDevSession devSession = null,
             LiteGame.Modules.Config.SimParamsOverrides simParams = null)
@@ -403,11 +403,11 @@ namespace LiteGame.Adapters.Dev.Debug.Kernel
 
         private sealed class InputBlockerLease : IDisposable
         {
-            private readonly IInputService _input;
+            private readonly InputService _input;
             private readonly string _name;
             private bool _disposed;
 
-            public InputBlockerLease(IInputService input, string name)
+            public InputBlockerLease(InputService input, string name)
             {
                 _input = input;
                 _name = name;

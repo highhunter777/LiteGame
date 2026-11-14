@@ -20,15 +20,15 @@ namespace LiteGame.Modules.Battle.Hosting.World
         /// 构造。<paramref name="expectedPlayers"/> = 房间规模（Sim 只接受"全体玩家一帧"的数组，
         /// SimStep 按 EntityId 就地排序；缺席槽位 = 空输入，EntityId=0 解析不到实体 → InputSystem 自然丢弃）。
         /// </summary>
-        public BattleInputPipeline(IBattleClient battle, IInputService input, int expectedPlayers)
+        public BattleInputPipeline(IBattleClient battle, InputService input, int expectedPlayers)
         {
             _battle = battle;
             Input = input;
             _localInputs = new SimInputFrame[expectedPlayers];
         }
 
-        /// <summary>本地输入源（<see cref="IInputService"/>；null = 空输入——纯会话/测试形态）。</summary>
-        public IInputService Input { get; set; }
+        /// <summary>本地输入源（<see cref="InputService"/>；null = 空输入——纯会话/测试形态）。</summary>
+        public InputService Input { get; set; }
 
         /// <summary>
         /// 输入三件（采样入史 → 同一份上行 → 沿用帧预发）。**必须在本地服步进之前**调用。
@@ -36,7 +36,7 @@ namespace LiteGame.Modules.Battle.Hosting.World
         public void FeedAndSendInputs(RollbackSim sim, long localEntityId, int inputFrame, float realDelta,
             int viewFrame)
         {
-            IInputService input = Input;
+            InputService input = Input;
             if (input == null) return;
 
             SimInputFrame local;

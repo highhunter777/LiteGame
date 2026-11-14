@@ -22,7 +22,7 @@ namespace LiteGame
         private const float RetryIntervalSec = 1f;
 
         /// <summary>武装探针（命令行未带 <c>-inputmodal</c> 时无操作，返回 false）。</summary>
-        public static bool TryArm(IInputService input, UIService ui)
+        public static bool TryArm(InputService input, UIService ui)
         {
             if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg) < 0) return false;
             RunAsync(input, ui).ForgetLogged("InputModalProbe");
@@ -65,7 +65,7 @@ namespace LiteGame
             }
         }
 
-        private static async UniTask RunAsync(IInputService input, UIService ui)
+        private static async UniTask RunAsync(InputService input, UIService ui)
         {
             IIntentSource originalSource = null;
             try
@@ -169,7 +169,7 @@ namespace LiteGame
         /// 逐帧采样并断言整段一致（失败行携带当帧状态数据后即 Fail 收口）。恢复段首帧的零值
         /// 按"幻影零帧"单列报错——采样先于预测，解拦后首帧应为设备实时意图。
         /// </summary>
-        private static async UniTask<PhaseResult> PhaseAsync(IInputService input, string phase, bool expectBlocked)
+        private static async UniTask<PhaseResult> PhaseAsync(InputService input, string phase, bool expectBlocked)
         {
             long disposedBefore = input.SampleDiposedByGate;
             string blockerName = "-";

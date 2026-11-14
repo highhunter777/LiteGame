@@ -52,7 +52,7 @@ namespace LiteGame.Modules.Battle.SubModules.SessionSubModule
     /// 客户端端口（<see cref="IMatchRuntime.Client"/>）、本局规则与地图委托——不认会话/地图域实现件。</summary>
     public sealed class BattleDomainFactory : IBattleDomainFactory
     {
-        private readonly IInputService _input;
+        private readonly InputService _input;
         private readonly Func<uint> _gameplayDigestBase;
         private readonly DiagnosticIdentity _diagnostics;
 
@@ -60,7 +60,7 @@ namespace LiteGame.Modules.Battle.SubModules.SessionSubModule
         /// （装配点绑定 `ConfigService.GameplayDigestBase`——**惰性读**:本工厂在 Preload 之前构造，
         /// 首次取值发生在 Create（进房，恒在装载之后）；经 BattleContext 校验 `StartGame.ConfigHash`，
         /// 见该类批 E 校验点）。</param>
-        public BattleDomainFactory(IInputService input, Func<uint> gameplayDigestBase,
+        public BattleDomainFactory(InputService input, Func<uint> gameplayDigestBase,
             DiagnosticIdentity diagnostics)
         {
             _input = input;

@@ -23,7 +23,7 @@ namespace LiteGame.Modules.Battle.SubModules.SetupSubModule
     public sealed class BattleViewGroupFactory : IBattleViewGroupFactory
     {
         private readonly IContentService _content;
-        private readonly IInputService _input;
+        private readonly InputService _input;
         private readonly ICameraService _camera;
         private readonly IVfxService _vfx;
         private readonly IWorldClock _worldClock;
@@ -39,7 +39,7 @@ namespace LiteGame.Modules.Battle.SubModules.SetupSubModule
         private readonly Func<BattleStrategyProfile> _strategy;               // 策略表投影（延迟到对局创建）
         private BattleViewRig _last;                     // 真 rig（诊断读口；Dispose 即置空）
 
-        public BattleViewGroupFactory(IContentService content, IInputService input, ICameraService camera,
+        public BattleViewGroupFactory(IContentService content, InputService input, ICameraService camera,
             IVfxService vfx, IWorldClock worldClock, AudioService audio, CommandBus commands,
             CrosshairFeelProfile crosshairFeel, Func<UIThemeAsset> themeProvider, IDevSession dev,
             LookPreferences lookPreferences, RootMotionDigestHolder rootMotionDigest,

@@ -74,7 +74,7 @@ namespace LiteGame.Modules.Battle.Abstractions.Run
         void DetachView();
 
         /// <summary>每帧驱动：瞄准世界注入 → 输入采样 → 对局上下文推进（唯一驱动入口）。</summary>
-        void Tick(float deltaSeconds, IInputService input);
+        void Tick(float deltaSeconds, InputService input);
 
         /// <summary>主动离场（幂等；经 <see cref="Ended"/> 收尾）。</summary>
         void Leave();

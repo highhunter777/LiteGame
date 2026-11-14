@@ -211,7 +211,7 @@ namespace LiteGame.App.Composition
 
         internal IMapProvider Map { get; private set; }
 
-        internal IInputService Input { get; private set; }
+        internal InputService Input { get; private set; }
 
         internal UIPageDirectory PageDirectory { get; private set; }
 
@@ -1056,7 +1056,7 @@ namespace LiteGame.App.Composition
         {
             (_inputSource as IDisposable)?.Dispose();
             _inputSource = null;
-            (Input as InputService)?.ResetAll();
+            Input?.ResetAll();
         }
 
         /// <summary>相机资源释放：先关服务再销毁自建主相机（vcam/Brain 归场景）。</summary>

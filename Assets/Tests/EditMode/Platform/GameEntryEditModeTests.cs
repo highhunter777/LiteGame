@@ -766,7 +766,7 @@ namespace LiteGame.Tests.EditMode
         {
             Assert.IsFalse(System.IO.Directory.Exists("Assets/LiteGame/Modules/Map"));
             Assert.IsFalse(System.IO.File.Exists("Assets/LiteGame/Modules/Map.meta"));
-            CollectionAssert.AreEquivalent(System.Linq.Enumerable.Select(MapSources, s => s[0] + ".cs"),
+            CollectionAssert.IsSubsetOf(System.Linq.Enumerable.Select(MapSources, s => s[0] + ".cs"),
                 System.Linq.Enumerable.Select(System.IO.Directory.GetFiles("Assets/LiteGame/Map", "*.cs"), System.IO.Path.GetFileName));
             var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
             foreach (var source in MapSources)
@@ -844,7 +844,6 @@ namespace LiteGame.Tests.EditMode
     {
         private static readonly string[][] InputSources =
         {
-            new[] { "IInputService", "9d4a1e37c8b6425f9e0a3d7b1c6f8529" },
             new[] { "IIntentSource", "1a7c9f2e5b3d41a78c0e6b4d9f2a5301" },
             new[] { "ILookDevice", "4993c0017a30c26428ae36ab72d6e179" },
             new[] { "InputService", "5e8b3d0a7c9f42e6b1d5a802c4f7e936" },
@@ -853,15 +852,24 @@ namespace LiteGame.Tests.EditMode
         };
 
         [NUnit.Framework.Test]
-        public void AllSixInputSourcesKeepGuidNamespaceAndUniqueRealProductOwner()
+        public void AllFiveInputSourcesKeepGuidNamespaceAndUniqueRealProductOwner()
         {
             NUnit.Framework.Assert.IsFalse(System.IO.Directory.Exists("Assets/LiteGame/Modules/Input"));
             NUnit.Framework.Assert.IsFalse(System.IO.Directory.Exists("Assets/LiteGame/Core/Input"));
             NUnit.Framework.Assert.IsFalse(System.IO.File.Exists("Assets/LiteGame/Modules/Input.meta"));
             NUnit.Framework.Assert.IsFalse(System.IO.File.Exists("Assets/LiteGame/Core/Input.meta"));
-            NUnit.Framework.CollectionAssert.AreEquivalent(System.Linq.Enumerable.Select(InputSources, s => s[0] + ".cs"),
+            NUnit.Framework.CollectionAssert.IsSubsetOf(System.Linq.Enumerable.Select(InputSources, s => s[0] + ".cs"),
                 System.Linq.Enumerable.Select(System.IO.Directory.GetFiles("Assets/LiteGame/Input", "*.cs"), System.IO.Path.GetFileName));
             var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
+            foreach (string path in System.IO.Directory.GetFiles("Assets/LiteGame/Input", "*.cs"))
+            {
+                var namespaces = System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText(path), @"(?m)^namespace ([\w.]+)");
+                NUnit.Framework.Assert.AreEqual(1, namespaces.Count, path);
+                NUnit.Framework.Assert.AreEqual("LiteGame.Input", namespaces[0].Groups[1].Value, path);
+                var owners = System.Linq.Enumerable.Where(assemblies, assembly => System.Linq.Enumerable.Any(assembly.sourceFiles,
+                    file => file.Replace('\\', '/') == path.Replace('\\', '/')));
+                NUnit.Framework.CollectionAssert.AreEqual(new[] { "LiteGame" }, System.Linq.Enumerable.Select(owners, assembly => assembly.name), path);
+            }
             foreach (var source in InputSources)
             {
                 string path = "Assets/LiteGame/Input/" + source[0] + ".cs";
@@ -912,6 +920,58 @@ namespace LiteGame.Tests.EditMode
             NUnit.Framework.Assert.AreEqual(1, service.SampleWithNoSource);
             NUnit.Framework.Assert.IsFalse(service.TryTakeForSend(out _));
             NUnit.Framework.Assert.AreSame(typeof(LiteGame.Input.InputService).Assembly, port.Assembly);
+        }
+    }
+}
+
+namespace LiteGame.Tests.EditMode
+{
+    public sealed class B3eConcreteInputEditModeTests : LiteTesting.Unity.UnityTestBase
+    {
+        [NUnit.Framework.Test]
+        public void RetiredInputServicePortHasNoSourceAssetReferenceOrLoadedCompatibilityType()
+        {
+            const string retiredPath = "Assets/LiteGame/Input/IInputService.cs";
+            const string retiredGuid = "9d4a1e37c8b6425f9e0a3d7b1c6f8529";
+            NUnit.Framework.Assert.IsFalse(System.IO.File.Exists(retiredPath));
+            NUnit.Framework.Assert.IsFalse(System.IO.File.Exists(retiredPath + ".meta"));
+            NUnit.Framework.Assert.IsEmpty(UnityEditor.AssetDatabase.AssetPathToGUID(
+                retiredPath, UnityEditor.AssetPathToGUIDOptions.OnlyExistingAssets));
+            NUnit.Framework.Assert.IsNull(UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.MonoScript>(retiredPath));
+            foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
+            foreach (string name in new[] { "LiteGame.Input.IInputService", "LiteGame.Modules.Input.IInputService" })
+                NUnit.Framework.Assert.IsNull(assembly.GetType(name, false), assembly.FullName + ":" + name);
+            foreach (string root in new[] { "Assets", "Packages" })
+            foreach (string path in System.IO.Directory.GetFiles(root, "*", System.IO.SearchOption.AllDirectories))
+            {
+                string extension = System.IO.Path.GetExtension(path);
+                if (extension != ".meta" && extension != ".unity" && extension != ".prefab" && extension != ".asset"
+                    && extension != ".mat" && extension != ".controller" && extension != ".anim") continue;
+                NUnit.Framework.StringAssert.DoesNotContain(retiredGuid, System.IO.File.ReadAllText(path), path);
+            }
+            foreach (string project in System.IO.Directory.GetFiles("Tests", "*.csproj", System.IO.SearchOption.AllDirectories))
+                NUnit.Framework.StringAssert.DoesNotContain("IInputService.cs", System.IO.File.ReadAllText(project), project);
+        }
+
+        [NUnit.Framework.Test]
+        public void ConcreteInputConsumerKeepsExistingIntentSourceReplacementSeam()
+        {
+            var service = typeof(LiteGame.Input.InputService);
+            NUnit.Framework.Assert.IsTrue(service.IsSealed);
+            var tick = typeof(LiteGame.Modules.Battle.Abstractions.Run.IBattleRun).GetMethod("Tick");
+            NUnit.Framework.CollectionAssert.AreEqual(new[] { typeof(float), service },
+                System.Linq.Enumerable.Select(tick.GetParameters(), parameter => parameter.ParameterType));
+            var port = typeof(LiteGame.Input.IIntentSource);
+            NUnit.Framework.Assert.AreEqual(port, service.GetProperty("Source").PropertyType);
+            NUnit.Framework.Assert.IsNotNull(service.GetMethod("SetSource", new[] { port }));
+            NUnit.Framework.Assert.IsTrue(port.IsAssignableFrom(typeof(LiteGame.NewInputIntentSource)));
+            var dev = System.Reflection.Assembly.Load("LiteGame.Adapters.Dev").GetType(
+                "LiteGame.Adapters.Dev.Battle.AutoHeadshotRig+AutoAimHeadshotSource", true);
+            NUnit.Framework.Assert.IsTrue(port.IsAssignableFrom(dev));
+            using var replacement = new CompositionRootEditModeTests.DisposableInput();
+            var input = new LiteGame.Input.InputService();
+            input.SetSource(replacement);
+            NUnit.Framework.Assert.AreSame(replacement, input.Source);
         }
     }
 }

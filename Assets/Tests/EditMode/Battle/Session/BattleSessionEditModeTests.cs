@@ -93,7 +93,7 @@ namespace LiteGame.Tests.EditMode
         }
 
         /// <summary>设备替身：恒返回一份"采到了"的空意图——让输入链路（采样 → 帧边界门 → 上行）完整走通。
-        /// （BattleContext 经 <see cref="IInputService"/> 取输入，null = 空输入。）</summary>
+        /// （BattleContext 经 <see cref="InputService"/> 取输入，null = 空输入。）</summary>
         private sealed class StubIntentSource : IIntentSource
         {
             public string Name => "stub";
