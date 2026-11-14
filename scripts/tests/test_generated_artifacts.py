@@ -75,7 +75,21 @@ def signature_block(path):
 
 class SignatureTests(unittest.TestCase):
     def test_every_toolbox_artifact_carries_the_uniform_signature(self):
-        self.assertEqual(len(GENERATED), 11)
+        self.assertEqual(len(GENERATED), 8)
+        tracked = subprocess.run(
+            ["git", "ls-files", "*.cs"], cwd=ROOT, capture_output=True,
+            text=True, encoding="utf-8", check=True).stdout.splitlines()
+        actual = {}
+        for relative in tracked:
+            path = ROOT / relative
+            if not path.is_file():
+                continue
+            match = re.search(r"toolbox/(build-hash|sync-code|ui-page|ui-api)\b",
+                              signature_block(path))
+            if match:
+                actual[relative] = match.group(1)
+        self.assertEqual(GENERATED, actual,
+                         "every tracked artifact owned by these generators must be checked")
         for relative, tool in GENERATED.items():
             with self.subTest(artifact=relative):
                 path = ROOT / relative

@@ -13,7 +13,6 @@
         "LiteGame.Modules.Battle",
         "LiteFramework",
         "LiteFramework.Editor",
-        "LiteCodeGen.Runtime",
         "LiteGame.App",
         "LiteGame.Bootstrap",
         "LiteGame.Adapters.Dev",

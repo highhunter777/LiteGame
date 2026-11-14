@@ -375,7 +375,7 @@ def flatten_static(node):
 
 
 def scan_python_file(path, relative):
-    source = path.read_text(encoding="utf-8", errors="replace")
+    source = path.read_text(encoding="utf-8-sig", errors="replace")
     tree = ast.parse(source, filename=relative)
     sites = set()
     for node in ast.walk(tree):

@@ -45,13 +45,13 @@ OUT_FILE = os.path.join(ROOT, *OUT_REL.split('/'))
 # faces folded identically into BOTH profiles, like EntitySlot.
 TARGETS = [
     ('EntitySlot',      'Packages/com.litegame.sim/Scripts/World/Entity/EntitySlot.cs'),
-    ('WeaponRuntime',   'Packages/com.litegame.sim/Scripts/Pipeline/SimCombatRuntime.cs'),
-    ('ActionRuntime',   'Packages/com.litegame.sim/Scripts/Pipeline/SimCombatRuntime.cs'),
-    ('StatusSlotData',  'Packages/com.litegame.sim/Scripts/Pipeline/SimCombatRuntime.cs'),
-    ('MatchBagSlot',    'Packages/com.litegame.sim/Scripts/Pipeline/SimMatchRuntime.cs'),
-    ('ItemState',       'Packages/com.litegame.sim/Scripts/World/EntityKindTables.cs'),
-    ('ProjectileState', 'Packages/com.litegame.sim/Scripts/World/EntityKindTables.cs'),
-    ('ZoneState',       'Packages/com.litegame.sim/Scripts/World/EntityKindTables.cs'),
+    ('WeaponRuntime',   'Packages/com.litegame.sim/Scripts/Pipeline/Runtime/WeaponRuntime.cs'),
+    ('ActionRuntime',   'Packages/com.litegame.sim/Scripts/Pipeline/Runtime/ActionRuntime.cs'),
+    ('StatusSlotData',  'Packages/com.litegame.sim/Scripts/Pipeline/Match/StatusSlotData.cs'),
+    ('MatchBagSlot',    'Packages/com.litegame.sim/Scripts/Pipeline/Match/MatchBagSlot.cs'),
+    ('ItemState',       'Packages/com.litegame.sim/Scripts/World/State/ItemState.cs'),
+    ('ProjectileState', 'Packages/com.litegame.sim/Scripts/World/Combat/ProjectileState.cs'),
+    ('ZoneState',       'Packages/com.litegame.sim/Scripts/World/State/ZoneState.cs'),
 ]
 
 

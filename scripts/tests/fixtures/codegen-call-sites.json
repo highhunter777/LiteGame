@@ -15,17 +15,10 @@
   "entries": [
     {
       "file": ".workflow/config.json",
-      "line": 833,
+      "line": 42,
       "literal": "scripts/codegen/toolbox.py",
       "kind": "invocation",
       "note": "sync-and-sim-check-shared gate command routes through the toolbox"
-    },
-    {
-      "file": ".workflow/config.json",
-      "line": 843,
-      "literal": "scripts/codegen/toolbox.py",
-      "kind": "invocation",
-      "note": "codegen-check freshness gate (toolbox all --check)"
     },
     {
       "file": "Luban/gen.bat",
@@ -36,14 +29,14 @@
     },
     {
       "file": "scripts/build/build-plan.py",
-      "line": 152,
+      "line": 151,
       "literal": "scripts/codegen/gen-build-hash.py",
       "kind": "analysis",
       "note": "importlib path analysis only; never executed as a command"
     },
     {
       "file": "scripts/build/build-player.py",
-      "line": 287,
+      "line": 324,
       "literal": "scripts/codegen/toolbox.py",
       "kind": "invocation",
       "note": "gate/orchestration entry; toolbox only"
@@ -70,22 +63,36 @@
       "note": "helper module docstring pointer (not a generator)"
     },
     {
-      "file": "scripts/codegen/gen-build-hash.py",
-      "line": 163,
-      "literal": "scripts/codegen/toolbox.py",
-      "kind": "signature",
-      "note": "shared template doc comment names the toolbox entry"
+      "file": "scripts/codegen/_prefab_page_reader.py",
+      "line": 35,
+      "literal": "scripts/codegen/_prefab_page_reader.py",
+      "kind": "text",
+      "note": "built-in component map regeneration hint; not executed"
     },
     {
       "file": "scripts/codegen/gen-build-hash.py",
-      "line": 180,
-      "literal": "scripts/codegen/toolbox.py",
-      "kind": "signature",
-      "note": "meta template doc comment names the toolbox entry"
+      "line": 157,
+      "literal": "scripts/codegen/gen-build-hash.py",
+      "kind": "text",
+      "note": "missing manifest input diagnostic names the authority; not executed"
     },
     {
       "file": "scripts/codegen/gen-build-hash.py",
-      "line": 275,
+      "line": 250,
+      "literal": "scripts/codegen/toolbox.py",
+      "kind": "text",
+      "note": "stale-check rerun hint"
+    },
+    {
+      "file": "scripts/codegen/gen-build-hash.py",
+      "line": 267,
+      "literal": "scripts/codegen/toolbox.py",
+      "kind": "text",
+      "note": "stale-check rerun hint"
+    },
+    {
+      "file": "scripts/codegen/gen-build-hash.py",
+      "line": 365,
       "literal": "scripts/codegen/toolbox.py",
       "kind": "text",
       "note": "stale-check rerun hint"
@@ -106,7 +113,7 @@
     },
     {
       "file": "scripts/codegen/gen-ui-api.py",
-      "line": 437,
+      "line": 235,
       "literal": "scripts/codegen/toolbox.py",
       "kind": "text",
       "note": "stale-check failure hint"
@@ -127,7 +134,14 @@
     },
     {
       "file": "scripts/codegen/gen-ui-page.py",
-      "line": 316,
+      "line": 311,
+      "literal": "scripts/codegen/toolbox.py",
+      "kind": "text",
+      "note": "stale-check failure hint"
+    },
+    {
+      "file": "scripts/codegen/gen-ui-page.py",
+      "line": 315,
       "literal": "scripts/codegen/toolbox.py",
       "kind": "text",
       "note": "stale-check failure hint"
@@ -183,73 +197,52 @@
     },
     {
       "file": "scripts/gate/toolchain.json",
-      "line": 537,
+      "line": 502,
       "literal": "scripts/codegen/toolbox.py",
       "kind": "invocation",
       "note": "manifest command routes through the toolbox (build-hash)"
     },
     {
       "file": "scripts/gate/toolchain.json",
-      "line": 559,
+      "line": 524,
+      "literal": "scripts/codegen/toolbox.py",
+      "kind": "invocation",
+      "note": "manifest command routes through the toolbox (build-hash)"
+    },
+    {
+      "file": "scripts/gate/toolchain.json",
+      "line": 544,
+      "literal": "scripts/codegen/toolbox.py",
+      "kind": "invocation",
+      "note": "manifest command routes through the toolbox (build-hash)"
+    },
+    {
+      "file": "scripts/gate/toolchain.json",
+      "line": 565,
       "literal": "scripts/codegen/toolbox.py",
       "kind": "invocation",
       "note": "manifest command routes through the toolbox (proto)"
     },
     {
       "file": "scripts/gate/toolchain.json",
-      "line": 579,
+      "line": 587,
       "literal": "scripts/codegen/toolbox.py",
       "kind": "invocation",
       "note": "manifest command routes through the toolbox (ui-page)"
     },
     {
       "file": "scripts/gate/toolchain.json",
-      "line": 599,
+      "line": 605,
       "literal": "scripts/codegen/toolbox.py",
       "kind": "invocation",
       "note": "manifest command routes through the toolbox (ui-api)"
     },
     {
       "file": "scripts/gate/toolchain.json",
-      "line": 623,
+      "line": 622,
       "literal": "scripts/codegen/toolbox.py",
       "kind": "invocation",
       "note": "manifest command routes through the toolbox (luban)"
-    },
-    {
-      "file": "scripts/gate/toolchain.json",
-      "line": 643,
-      "literal": "scripts/codegen/toolbox.py",
-      "kind": "invocation",
-      "note": "manifest command routes through the toolbox (sync-code)"
-    },
-    {
-      "file": "scripts/gate/toolchain.json",
-      "line": 660,
-      "literal": "scripts/codegen/toolbox.py",
-      "kind": "invocation",
-      "note": "manifest command routes through the toolbox (refresh-hash)"
-    },
-    {
-      "file": "scripts/hooks/shared-source-reminder.py",
-      "line": 2,
-      "literal": "scripts/codegen/toolbox.py",
-      "kind": "doc",
-      "note": "hook module docstring names the authoritative toolbox entry"
-    },
-    {
-      "file": "scripts/hooks/shared-source-reminder.py",
-      "line": 42,
-      "literal": "scripts/codegen/toolbox.py",
-      "kind": "text",
-      "note": "build-hash reminder copy"
-    },
-    {
-      "file": "scripts/hooks/shared-source-reminder.py",
-      "line": 43,
-      "literal": "scripts/codegen/toolbox.py",
-      "kind": "text",
-      "note": "proto reminder copy"
     },
     {
       "file": "scripts/tests/test_codegen_rot.py",
@@ -281,24 +274,17 @@
     },
     {
       "file": "scripts/tests/test_generated_artifacts.py",
-      "line": 44,
+      "line": 42,
       "literal": "scripts/codegen/gen_luban.py",
       "kind": "import",
       "note": "importlib load of gen_luban"
     },
     {
       "file": "scripts/tests/test_generated_artifacts.py",
-      "line": 45,
+      "line": 43,
       "literal": "scripts/codegen/gen_sync_code.py",
       "kind": "import",
       "note": "importlib load of gen_sync_code"
-    },
-    {
-      "file": "scripts/tests/test_hook_reminder.py",
-      "line": 25,
-      "literal": "scripts/codegen/gen-build-hash.py",
-      "kind": "import",
-      "note": "importlib load of gen-build-hash for SHARED_TARGETS"
     },
     {
       "file": "scripts/tests/test_refresh_hash.py",
@@ -351,28 +337,28 @@
     },
     {
       "file": "scripts/tests/test_script_contracts_sb.py",
-      "line": 79,
+      "line": 74,
       "literal": "scripts/codegen/toolbox.py",
       "kind": "contract-test",
       "note": "S-B CLI contract test (explicit exception)"
     },
     {
       "file": "scripts/tests/test_script_contracts_sb.py",
-      "line": 88,
+      "line": 83,
       "literal": "scripts/codegen/gen-build-hash.py",
       "kind": "contract-test",
       "note": "S-B CLI contract test (explicit exception)"
     },
     {
       "file": "scripts/tests/test_script_contracts_sb.py",
-      "line": 88,
+      "line": 83,
       "literal": "scripts/codegen/gen_sync_code.py",
       "kind": "contract-test",
       "note": "S-B CLI contract test (explicit exception)"
     },
     {
       "file": "scripts/tests/test_script_contracts_sb.py",
-      "line": 94,
+      "line": 89,
       "literal": "scripts/codegen/toolbox.py",
       "kind": "contract-test",
       "note": "S-B CLI contract test (explicit exception)"

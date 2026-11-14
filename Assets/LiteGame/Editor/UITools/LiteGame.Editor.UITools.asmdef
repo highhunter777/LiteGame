@@ -6,7 +6,6 @@
         "LiteGame.SimConfig",
         "LiteFramework",
         "LiteFramework.Editor",
-        "LiteCodeGen.Runtime",
         "LiteGame.Adapters.Dev",
         "LiteGame.Editor.Core",
         "Luban.Runtime",

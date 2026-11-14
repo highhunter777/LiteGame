@@ -1,6 +1,7 @@
 //------------------------------------------------------------
 // LiteCodeGen - 独立版绑定代码生成
 //------------------------------------------------------------
+using LiteFramework.Services.UI.Bind.Markers;
 using UnityEditor;
 using UnityEngine;
 

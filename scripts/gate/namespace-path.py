@@ -11,7 +11,7 @@
         Services 因存量规模大（83 个目录 / 222 个文件）本期只报不计基线，
         随收敛线并回单元后再转判定（见报告）。
   AR1-4 作用域＝客户端代码 + 共享包（规范 02 §1.12「作用域」条）：
-        Assets/{LiteGame,LiteCodeGen,LiteTesting,Tests} 与
+        Assets/{LiteGame,LiteTesting,Tests} 与
         Packages/com.litegame.{framework,sim,net,sync}；Server/、根 Tests/、
         Assets/RoomServer/ 暂不纳入（CODE_ROOTS 是唯一分区来源）。
         另不纳入：Assets/ThirdParty、随包第三方（Adapters/kcp2k）、obj/bin/Library/
@@ -58,7 +58,6 @@ BASELINE_REL = Path("arch") / "namespace-path-baseline.json"
 # 暂不纳入（on purpose）：Server/、根 Tests/、Assets/RoomServer/。
 CODE_ROOTS = (
     {"path": "Assets/LiteGame", "ns": "LiteGame", "containers": ()},
-    {"path": "Assets/LiteCodeGen", "ns": "LiteCodeGen", "containers": ("Runtime",)},
     {"path": "Assets/LiteTesting", "ns": "LiteTesting", "containers": ("Runtime", "Editor")},
     {"path": "Assets/Tests", "ns": "LiteGame.Tests", "containers": ()},
     {"path": "Packages/com.litegame.framework", "ns": "LiteFramework",

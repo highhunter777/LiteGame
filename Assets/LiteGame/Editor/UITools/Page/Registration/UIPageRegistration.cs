@@ -198,7 +198,7 @@ namespace LiteGame.Editor.UITools.Page
 
             // 10) 绑定 hash：仅路径 B（挂 BindRoot）记录；路径 A 不伪造。
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
-            if (prefab != null && prefab.GetComponent<LiteCodeGen.BindRoot>() != null)
+            if (prefab != null && prefab.GetComponent<LiteFramework.Services.UI.Bind.Markers.BindRoot>() != null)
             {
                 try
                 {

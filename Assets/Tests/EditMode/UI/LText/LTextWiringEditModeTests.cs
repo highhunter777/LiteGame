@@ -103,7 +103,7 @@ namespace LiteGame.Tests.EditMode
             GameObject label = Scope.CreateGameObject("Label", typeof(RectTransform), typeof(Text));
             label.transform.SetParent(root.transform, false);
             logic.Label = label.GetComponent<Text>();
-            label.AddComponent<LiteCodeGen.BindNode>().BindName = "Label";
+            label.AddComponent<LiteFramework.Services.UI.Bind.Markers.BindNode>().BindName = "Label";
 
             // OnInit 前注入 = no-op（Empty 全局件守卫——不得抛、不得串订阅）
             ((ILocaleBound)logic).BindLocale(service);

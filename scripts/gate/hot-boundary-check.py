@@ -5,15 +5,14 @@
 规则（热更与内容发布专项设计「AOT/hot 分界」/ 规范 02 §1.14）：
   AR3-1 分区表三类：
         · AOT＝LiteFramework（单程序集；内部 Core/Services/Adapters/Hosting 四层目录）
-          + LiteNet + Bootstrap
-          + LiteCodeGen.Runtime（被 LiteFramework 编译期引用，只能是 AOT）；
+          + LiteNet + Bootstrap；
         · hot＝LiteGame（产品，含原 LiteGame.Core/Modules.*/Adapters.*/App）
           + LiteSim + LiteSync + Luban.Tables（表值可热更，显式登记）；
         · 不参与分区（非玩家侧）＝RoomServer*、MetaServer*、LiteTesting*、LiteCodeGen.Editor、
           DisciplineScanner*、ReplayTool、测试工程、Unity.Pipeline*、MCPForUnity*。
           非玩家侧不在玩家包的热更面上，把它算成 hot 只会产出「分区定义产物」而非实锤。
-        精确程序集名优先于前缀兜底：LiteCodeGen.Runtime（AOT）与 LiteCodeGen.Editor（非玩家侧）
-        因此能分开；未点名的 LiteCodeGen.* 仍按前缀归非玩家侧。
+        精确程序集名优先于前缀兜底：LiteGame.Bootstrap（AOT）先于 LiteGame.*（hot）命中；
+        LiteCodeGen.* 按前缀归非玩家侧。
   AR3-2 只判 AOT -> hot 一条边：AOT -> 不参与分区、不参与分区 -> 任意，都不报。
   AR3-3 引用边两条来源都覆盖：asmdef `references`（按名或 GUID）与 csproj
         `ProjectReference`。Editor-only 程序集不参与玩家侧 AOT/hot 分区，跳过。
@@ -61,7 +60,6 @@ PARTITION = {
             "LiteFramework.Editor",
             "LiteNet",
             "LiteGame.Bootstrap",
-            "LiteCodeGen.Runtime",
         ),
         "assemblyPrefixes": (),
         "assemblySuffixes": (),
@@ -95,7 +93,7 @@ PARTITION = {
             "RoomServer",
             "MetaServer",
             "LiteTesting",
-            # LiteCodeGen.* 的前缀兜底；精确名 LiteCodeGen.Runtime 已在 AOT 优先命中。
+            # LiteCodeGen.* 编辑器与代码生成工具的前缀兜底。
             "LiteCodeGen",
             "DisciplineScanner",
             "Unity.Pipeline",
@@ -177,7 +175,7 @@ def _exact_side(name: str) -> str:
 def partition_of(path_rel: str, name: str) -> str:
     """返回 aot / hot / outside / external；outside＝非玩家侧，不参与 AOT|hot 判定。
 
-    精确名优先（LiteCodeGen.Runtime 归 AOT，LiteCodeGen.Editor 归非玩家侧）。
+    精确名优先（LiteGame.Bootstrap 归 AOT，先于 LiteGame.* 的 hot 前缀）。
     其后顺序 aot -> outside -> hot：`Assets/LiteGame/Bootstrap/` 是 AOT 但挂在
     `Assets/LiteGame/` 之下；测试工程（`*.Tests`、`Assets/Tests/`）在 `LiteGame.`
     前缀下，必须先于 hot 命中。

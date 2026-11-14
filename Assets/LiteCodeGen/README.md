@@ -1,4 +1,4 @@
-# LiteCodeGen —— 独立版绑定代码生成
+# UI 绑定代码生成
 
 > 功能思路源自 QFramework 的 UIKit / CodeGenKit(MIT License,© 2016~2025 liangxiegame)。
 > 本包把它抽成**零 QFramework 依赖**的自包含 Unity 编辑器工具:打标记 → 生成 partial 绑定代码 → 编译后自动把引用回填进 Prefab/场景。生成的代码只依赖 `UnityEngine`,主类基类可配置成你自己的框架基类(如 GameFramework 的 `UIFormLogic` / `EntityLogic`)。
@@ -11,7 +11,7 @@
 
 ## 安装
 
-把 `LiteCodeGen/` 整个文件夹拷进任意 Unity 工程的 `Assets/` 下即可(含 `Runtime/`、`Editor/` 两个 asmdef)。
+运行时标记由 `Packages/com.litegame.framework/Runtime/Services/UI/Bind/Markers/` 提供，命名空间为 `LiteFramework.Services.UI.Bind.Markers`，编入 `LiteFramework`。编辑器生成与回填工具位于同包的 `Editor/`，编入 `LiteFramework.Editor`。组件脚本 GUID 保持稳定，现有 prefab 和场景继续引用同一脚本资产。
 
 ## 核心概念
 
@@ -83,25 +83,17 @@ public partial class Player
 ## 文件结构
 
 ```
-LiteCodeGen/
-├─ README.md
-├─ Runtime/
-│  ├─ LiteCodeGen.Runtime.asmdef
-│  ├─ BindNode.cs              子标记组件(自动识别组件类型)
-│  └─ BindRoot.cs              根标记(生成配置)
+Packages/com.litegame.framework/
+├─ Runtime/Services/UI/Bind/Markers/
+│  ├─ BindNode.cs              子标记组件（自动识别组件类型）
+│  └─ BindRoot.cs              根标记（生成配置）
 └─ Editor/
-   ├─ LiteCodeGen.Editor.asmdef
-   ├─ BindMenus.cs             各种菜单入口
-   ├─ Inspectors/
-   │  ├─ BindRootInspector.cs
-   │  └─ BindNodeInspector.cs
+   ├─ LiteFramework.Editor.asmdef
+   ├─ BindMenus.cs             菜单入口
+   ├─ Inspectors/              标记 Inspector
    └─ EditorTools/
-      ├─ BindSearch.cs         递归收集标记 + 标识符校验
-      ├─ CodeBuilder.cs        缩进代码写器
-      ├─ BindTemplates.cs      主文件 / Designer 模板
-      ├─ BindGenerator.cs      生成编排 + 上下文判定(prefab/场景)
-      ├─ BindSerializer.cs     把引用写回序列化字段 + prefab 资产读写
-      └─ BindPostCompile.cs    编译后自动回填队列([DidReloadScripts])
+      ├─ Bind/                 搜索、遍历与生成编排
+      └─ Codegen/              模板、序列化与编译后回填
 ```
 
 ## 常见问题

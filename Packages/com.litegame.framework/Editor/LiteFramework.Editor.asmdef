@@ -2,7 +2,7 @@
     "name": "LiteFramework.Editor",
     "rootNamespace": "LiteCodeGen",
     "references": [
-        "LiteCodeGen.Runtime"
+        "LiteFramework"
     ],
     "includePlatforms": [
         "Editor"

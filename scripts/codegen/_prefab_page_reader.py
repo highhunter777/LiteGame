@@ -26,8 +26,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-BIND_NODE_META = "Assets/LiteCodeGen/Runtime/BindNode.cs.meta"
-BIND_ROOT_META = "Assets/LiteCodeGen/Runtime/BindRoot.cs.meta"
+BIND_NODE_META = "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Markers/BindNode.cs.meta"
+BIND_ROOT_META = "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Markers/BindRoot.cs.meta"
 TEXT_KEY_REF_META = "Packages/com.litegame.framework/Runtime/Services/UI/Localization/LTextKeyRef.cs.meta"
 TEXT_STYLE_REF_META = "Packages/com.litegame.framework/Runtime/Services/UI/Style/UITextStyleRef.cs.meta"
 
@@ -50,12 +50,11 @@ TEXT_ROLE_NAMES = {
 TMP_TEXT_TYPE = "TMPro.TMP_Text"
 
 
-# Mirrors BindNode.AutoTypeCandidates (Assets/LiteCodeGen/Runtime/BindNode.cs).
+# Mirrors BindNode.AutoTypeCandidates (Packages/com.litegame.framework/Runtime/Services/UI/Bind/Markers/BindNode.cs).
 AUTO_TYPE_CANDIDATES = (
     "UnityEngine.UI.ScrollRect",
     "UnityEngine.UI.InputField",
     "TMPro.TMP_InputField",
-    "TMP.TextMeshProUGUI",
     "TMPro.TextMeshProUGUI",
     "TMPro.TextMeshPro",
     "UnityEngine.UI.Dropdown",

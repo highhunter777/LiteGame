@@ -4,14 +4,16 @@
 // 本文件不依赖任何第三方框架,仅依赖 UnityEngine。
 //------------------------------------------------------------
 using UnityEngine;
+using UnityEngine.Scripting.APIUpdating;
 
-namespace LiteCodeGen
+namespace LiteFramework.Services.UI.Bind.Markers
 {
     /// <summary>
     /// 挂在需要生成引用的节点上,用于标记"该节点要被生成进代码里"。
     /// 会自动检测节点上的组件类型(优先级清单对齐 QFramework AbstractBind)。
     /// </summary>
     [AddComponentMenu("LiteCodeGen/BindNode 标记")]
+    [MovedFrom(true, sourceNamespace: "LiteCodeGen", sourceAssembly: "LiteCodeGen.Runtime", sourceClassName: "BindNode")]
     public class BindNode : MonoBehaviour
     {
         /// <summary>生成到代码里的备注(可选)</summary>
@@ -152,7 +154,6 @@ namespace LiteCodeGen
             "UnityEngine.UI.InputField",
 
             "TMPro.TMP_InputField",
-            "TMP.TextMeshProUGUI",
             "TMPro.TextMeshProUGUI",
             "TMPro.TextMeshPro",
 

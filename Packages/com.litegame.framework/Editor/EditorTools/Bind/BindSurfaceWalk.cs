@@ -1,6 +1,7 @@
 //------------------------------------------------------------
 // LiteCodeGen - 绑定面遍历核心（单源）
 //------------------------------------------------------------
+using LiteFramework.Services.UI.Bind.Markers;
 using System;
 using System.Collections.Generic;
 using UnityEngine;

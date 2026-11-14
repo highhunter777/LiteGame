@@ -7,7 +7,7 @@
 > 日期：2026-10-22
 > 定位：回答“大型/多端项目里，UI 资产、页面、运行时、工具与协作如何分层并互相约束”。本文是 UI 领域的唯一架构入口；运行时与绑定的**现行能力**以代码为准，本文只裁决目标契约与边界。
 > 不做的事：不替代 Prefab Stage 做布局编辑；不定义具体页面的业务逻辑；不定义 GM/网络/世界 VFX；不把目标能力描述成当前能力；不记录施工状态（归 `Docs/施工进度/`）。
-> 冲突裁决：UI 运行时状态机、导航单写者、资源租约、绑定所有权以 `Packages/com.litegame.framework/Runtime/Services/UI/**`、`Assets/LiteCodeGen/**` 的现行代码为准；工具形态以[UI 编辑器工具链专项设计](UI编辑器工具链专项设计.md)为准；美术/工程接口以[UI 美术协作与交接规范](../../../规范/06-UI美术协作与交接.md)为准；制作硬规则以[UI 制作规范](../../../规范/05-UI制作.md)为准。
+> 冲突裁决：UI 运行时状态机、导航单写者、资源租约、绑定所有权以 `Packages/com.litegame.framework/Runtime/Services/UI/**` 的现行代码为准；工具形态以[UI 编辑器工具链专项设计](UI编辑器工具链专项设计.md)为准；美术/工程接口以[UI 美术协作与交接规范](../../../规范/06-UI美术协作与交接.md)为准；制作硬规则以[UI 制作规范](../../../规范/05-UI制作.md)为准。
 > 关联：[UI 编辑器工具链专项设计](UI编辑器工具链专项设计.md) · [UI 运行时调试工具链专项设计](UI运行时调试工具链专项设计.md) · [UI 美术协作与交接规范](../../../规范/06-UI美术协作与交接.md) · [UI 制作规范](../../../规范/05-UI制作.md) · [UI 命名与控件词表参考](UI命名与控件词表参考.md) · [UI 逻辑 API 参考](UI逻辑API参考.md)
 
 ## 1. 定位与裁决
@@ -29,7 +29,7 @@
 | UI 服务与页面实例 | `Packages/com.litegame.framework/Runtime/Services/UI/UIService.cs`、`UIForm.cs`、`UIFormStore.cs`、`UIStack.cs`、`UILayerGroup.cs`、`UIFormLogicBinder.cs`、`UIFormCacheEvictor.cs`、`UIFormStats.cs`、`UILayerGroupFactory.cs`、`NullUIFormLogic.cs` | 已具备打开合流、取消、缓存、租约、遮盖、状态机与失败回滚；服务只留开关管线与缓存记账，逻辑解析/换表、预算淘汰、统计、根装配各成协作件 |
 | 导航/模态/焦点/输入 | `UINavigationController.cs`、`UIModalStack.cs`、`UIFocusCoordinator.cs`、`Input/UIInput.cs` | 单写者、Back 优先级、模态射线与焦点已收口 |
 | 转场与动效原语 | `Transition/UITransitionRunner.cs`、`Anim/UIAnimationClock.cs`、`Anim/UIFx.cs` | 状态机 + 超时 + 时钟 + 唯一 DOTween 入口 |
-| 绑定与生成 | `Assets/LiteCodeGen/**`、`Bind/UIBindIndex.cs`、`Bind/UIBindBase.cs`、`Bind/BindIndexBuilder.cs` | 名字绑定、运行时索引、C# 生成类、受控 API |
+| 绑定与生成 | 框架 `Runtime/Services/UI/Bind/`（`Markers`、索引与生成基类）及 `Editor/EditorTools/Bind/`（生成器） | 名字绑定、运行时索引、C# 生成类、受控 API |
 | 控件与列表 | `Widgets/**`、`VirtualList.cs`、`SimpleListView.cs` | 既有控件模板与窗口复用内核 |
 | 页面逻辑 | `Assets/LiteGame/Modules/UI/Pages/PageLogicBase.cs`、`Pages/Screens/**/Page_<Name>Logic.cs`、`Assets/LiteGame/Editor/UITools/Reference/UIPageLogicScanner.cs` | 页面逻辑承载（prefab 根组件）、生命周期基类、解析/扫描单源 |
 | 本地化 | `ILocaleBound`、`LTextLabel`、`LText` 服务 | 文案 key、语言切换刷新 |

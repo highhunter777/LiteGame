@@ -4,13 +4,15 @@
 // 本文件不依赖任何第三方框架,仅依赖 UnityEngine。
 //------------------------------------------------------------
 using UnityEngine;
+using UnityEngine.Scripting.APIUpdating;
 
-namespace LiteCodeGen
+namespace LiteFramework.Services.UI.Bind.Markers
 {
     /// <summary>
     /// 绑定生成"根标记"。
     /// </summary>
     [AddComponentMenu("LiteCodeGen/BindRoot(根标记)")]
+    [MovedFrom(true, sourceNamespace: "LiteCodeGen", sourceAssembly: "LiteCodeGen.Runtime", sourceClassName: "BindRoot")]
     public class BindRoot : MonoBehaviour
     {
         [Header("生成配置")]

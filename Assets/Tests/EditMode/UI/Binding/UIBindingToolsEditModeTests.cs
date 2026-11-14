@@ -1,7 +1,7 @@
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using LiteCodeGen;
+using LiteFramework.Services.UI.Bind.Markers;
 using LiteGame.Editor.UITools.Binding;
 using LiteGame.Editor.UITools.Validation;
 using LiteGame.Editor.UITools.Validation.Rules;
@@ -18,6 +18,132 @@ namespace LiteGame.Tests.EditMode
     public sealed class UIBindingToolsEditModeTests
     {
         private const string TempDir = "Assets/TempUiBindingToolsTests";
+
+        [TestCase(typeof(BindNode), "259bc20b7c304544285b0088fceeaba3")]
+        [TestCase(typeof(BindRoot), "bdba11365ac75e041b02a3c8475dd127")]
+        public void MarkerMigration_PreservesAssemblyIdentityAndScriptGuid(System.Type type, string guid)
+        {
+            Assert.AreEqual("LiteFramework", type.Assembly.GetName().Name);
+            Assert.AreEqual("LiteFramework.Services.UI.Bind.Markers", type.Namespace);
+            var moved = type.GetCustomAttributesData().Single(a => a.AttributeType == typeof(UnityEngine.Scripting.APIUpdating.MovedFromAttribute));
+            CollectionAssert.AreEqual(new object[] { true, "LiteCodeGen", "LiteCodeGen.Runtime", type.Name },
+                moved.ConstructorArguments.Select(a => a.Value).ToArray());
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            StringAssert.StartsWith("Packages/com.litegame.framework/Runtime/Services/UI/Bind/Markers/", path);
+            Assert.AreEqual(type, AssetDatabase.LoadAssetAtPath<MonoScript>(path).GetClass());
+        }
+
+        [Test]
+        public void MarkerMigration_ExistingPrefabsRetainMarkersFieldsAndRuntimeIndex()
+        {
+            int nodeCount = 0;
+            foreach (string path in Directory.GetFiles("Assets/LiteGame/Modules/UI/Content", "*.prefab", SearchOption.AllDirectories))
+            {
+                string source = File.ReadAllText(path);
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                Assert.IsNotNull(prefab, path);
+                var nodes = prefab.GetComponentsInChildren<BindNode>(true);
+                var roots = prefab.GetComponentsInChildren<BindRoot>(true);
+                var localNodes = nodes.Where(n => HasSerializedMarkerBlock(n, source)).ToArray();
+                var localRoots = roots.Where(n => HasSerializedMarkerBlock(n, source)).ToArray();
+                Assert.AreEqual(System.Text.RegularExpressions.Regex.Matches(source, "guid: 259bc20b7c304544285b0088fceeaba3").Count, localNodes.Length, path);
+                Assert.AreEqual(System.Text.RegularExpressions.Regex.Matches(source, "guid: bdba11365ac75e041b02a3c8475dd127").Count, localRoots.Length, path);
+                foreach (var marker in localNodes.Cast<Component>().Concat(localRoots))
+                {
+                    Assert.IsTrue(AssetDatabase.TryGetGUIDAndLocalFileIdentifier(marker, out string _, out long id));
+                    string block = System.Text.RegularExpressions.Regex.Match(source,
+                        @"(?ms)^--- !u!114 &" + id + @"\r?\n(.*?)(?=^---|\z)").Groups[1].Value;
+                    Assert.IsNotEmpty(block, path + " marker " + id);
+                    var serialized = new SerializedObject(marker);
+                    string[] fields = marker is BindNode ? new[] { "Comment", "CustomTypeName", "BindName" }
+                        : new[] { "ScriptName", "Namespace", "ScriptsFolder", "BaseClassFullName", "LastGeneratedClassName", "LastGeneratedNamespace" };
+                    foreach (string field in fields)
+                    {
+                        var value = serialized.FindProperty(field).stringValue;
+                        string raw = System.Text.RegularExpressions.Regex.Match(block, @"(?m)^  " + field + @":(.*)$").Groups[1].Value.Trim();
+                        if (raw.StartsWith("\"")) raw = JsonUtility.FromJson<MarkerString>("{\"Value\":" + raw + "}").Value;
+                        else if (raw.StartsWith("'")) raw = raw.Substring(1, raw.Length - 2).Replace("''", "'");
+                        Assert.AreEqual(raw, value, path + " " + field);
+                    }
+                }
+                nodeCount += nodes.Length;
+            }
+            Assert.Greater(nodeCount, 0);
+            var login = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/LiteGame/Modules/UI/Content/Screens/Page_Login.prefab");
+            var index = LiteFramework.UI.BindIndexBuilder.Build(login);
+            foreach (var marker in login.GetComponentsInChildren<BindNode>(true).Where(n => !string.IsNullOrWhiteSpace(n.BindName)))
+                Assert.AreSame(marker.ResolveTarget() ?? marker.transform, index.Get<Component>(marker.BindName));
+            Assert.IsNotNull(index.Get<UnityEngine.UI.Button>("Btn_GuestLogin"));
+        }
+
+        [Test]
+        public void MarkerMigration_BindRootPreservesEverySerializedFieldOnPrefabReload()
+        {
+            var prefab = MakeTempPrefab("MarkerRootRoundTrip", go =>
+            {
+                var root = go.AddComponent<BindRoot>();
+                Assert.AreEqual("MarkerRootRoundTrip", root.ScriptName);
+                Assert.AreEqual(string.Empty, root.Namespace);
+                Assert.AreEqual("Assets/Scripts/Generated", root.ScriptsFolder);
+                Assert.AreEqual(string.Empty, root.BaseClassFullName);
+                Assert.AreEqual(string.Empty, root.LastGeneratedClassName);
+                Assert.AreEqual(string.Empty, root.LastGeneratedNamespace);
+                root.ScriptName = "RootRoundTrip";
+                root.Namespace = "MarkerTests";
+                root.ScriptsFolder = TempDir + "/Generated";
+                root.BaseClassFullName = "UnityEngine.MonoBehaviour";
+                root.LastGeneratedClassName = "PreviousRoot";
+                root.LastGeneratedNamespace = "PreviousMarkers";
+            });
+            var loaded = prefab.GetComponent<BindRoot>();
+            Assert.IsNotNull(loaded);
+            Assert.AreEqual("RootRoundTrip", loaded.ScriptName);
+            Assert.AreEqual("MarkerTests", loaded.Namespace);
+            Assert.AreEqual(TempDir + "/Generated", loaded.ScriptsFolder);
+            Assert.AreEqual("UnityEngine.MonoBehaviour", loaded.BaseClassFullName);
+            Assert.AreEqual("PreviousRoot", loaded.LastGeneratedClassName);
+            Assert.AreEqual("PreviousMarkers", loaded.LastGeneratedNamespace);
+            Assert.AreEqual("bdba11365ac75e041b02a3c8475dd127", AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(MonoScript.FromMonoBehaviour(loaded))));
+        }
+
+        private static bool HasSerializedMarkerBlock(Component marker, string source)
+        {
+            Assert.IsTrue(AssetDatabase.TryGetGUIDAndLocalFileIdentifier(marker, out string _, out long id));
+            string block = System.Text.RegularExpressions.Regex.Match(source,
+                @"(?ms)^--- !u!114 &" + id + @"\r?\n(.*?)(?=^---|\z)").Groups[1].Value;
+            string scriptGuid = marker is BindNode ? "259bc20b7c304544285b0088fceeaba3" : "bdba11365ac75e041b02a3c8475dd127";
+            return block.Contains("guid: " + scriptGuid);
+        }
+
+        [System.Serializable]
+        private sealed class MarkerString
+        {
+            public string Value;
+        }
+
+        [Test]
+        public void MarkerMigration_RetiredRuntimeAssemblyCannotBeReintroducedByReference()
+        {
+            Assert.IsFalse(Directory.Exists("Assets/LiteCodeGen/Runtime"));
+            var definitions = Directory.GetFiles("Assets", "*.asmdef", SearchOption.AllDirectories)
+                .Concat(Directory.GetFiles("Packages/com.litegame.framework", "*.asmdef", SearchOption.AllDirectories));
+            foreach (string path in definitions)
+                StringAssert.DoesNotContain("\"LiteCodeGen.Runtime\"", File.ReadAllText(path), path);
+        }
+
+        [Test]
+        public void MarkerMigration_PythonReaderCandidatePriorityMatchesRuntimeExactly()
+        {
+            var runtime = (string[])typeof(BindNode).GetField("AutoTypeCandidates", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
+            string reader = File.ReadAllText("scripts/codegen/_prefab_page_reader.py");
+            string tuple = System.Text.RegularExpressions.Regex.Match(reader, @"(?s)AUTO_TYPE_CANDIDATES = \((.*?)\n\)").Groups[1].Value;
+            var candidates = System.Text.RegularExpressions.Regex.Matches(tuple, "\"([^\"]+)\"")
+                .Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value).ToArray();
+            CollectionAssert.AreEqual(runtime, candidates);
+            CollectionAssert.DoesNotContain(runtime, "TMP.TextMeshProUGUI");
+            Assert.Less(System.Array.IndexOf(runtime, "TMPro.TMP_InputField"), System.Array.IndexOf(runtime, "TMPro.TextMeshProUGUI"));
+            Assert.Less(System.Array.IndexOf(runtime, "TMPro.TextMeshProUGUI"), System.Array.IndexOf(runtime, "TMPro.TextMeshPro"));
+        }
 
         [SetUp]
         public void EnsureTempDir()
