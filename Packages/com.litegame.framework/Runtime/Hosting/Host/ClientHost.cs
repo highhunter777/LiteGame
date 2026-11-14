@@ -14,7 +14,6 @@ namespace LiteFramework
         private readonly List<(string name, Func<CancellationToken, UniTask> flush)> _flushHooks = new List<(string, Func<CancellationToken, UniTask>)>();
         private ClientScope _rootScope;
         private ClientContext _context;
-        private ComposeRootRunner _composeRoot;              // 组合根执行器（装配末段、密封前一次）
         private IClientCompositionRoot _linearRoot;          // 线性组合根（主链构造、关闭链末尾释放）
         private HostState _state;                            // Created/Initializing/Running/ShuttingDown/Closed
         private readonly ShutdownCoordinator _shutdown;
@@ -24,7 +23,6 @@ namespace LiteFramework
             _shutdown = new ShutdownCoordinator(
                 () => _rootScope,
                 SnapshotFlushHooks,
-                () => _composeRoot,
                 () => _context,
                 SetState,
                 () => _linearRoot);
@@ -45,20 +43,6 @@ namespace LiteFramework
         public T Product<T>() where T : class
         {
             return _context?.Get<T>();
-        }
-
-        /// <summary>注册组合根回调（<c>AppComposition.ComposeAfter</c>）：装配末段、装配面密封前调用一次。
-        /// 回调拿到打开的装配窗口（<c>Put</c> 合法；返回/抛出/取消后立即关闭）与自己的资源作用域。
-        /// 必须早于启动登记。</summary>
-        public ClientHost ComposeRoot(Func<SegmentContext, UniTask> compose)
-        {
-            if (compose == null) throw new ArgumentNullException(nameof(compose));
-            lock (_gate)
-            {
-                if (_state != HostState.Created) throw new InvalidOperationException($"组合根登记过晚：Host 已进入阶段 {_state}（回调集在启动后必须封闭）");
-                _composeRoot = new ComposeRootRunner(compose);
-            }
-            return this;
         }
 
         /// <summary>登记退出前刷新钩子（设置保存/存档落盘/遥测冲刷/崩溃前最后日志——按登记顺序执行； 单钩子失败不阻断退出，聚合上报）。须在启动前登记。</summary>
@@ -101,7 +85,7 @@ namespace LiteFramework
         /// <summary>已登记的线性组合根（未登记 = null；引导适配器/诊断读口）。</summary>
         public IClientCompositionRoot LinearCompositionRoot => _linearRoot;
 
-        /// <summary>线性主链：BuildAsync → WireAsync → ComposeRoot → 装配/容器密封 → 报告 → Running。</summary>
+        /// <summary>线性主链：BuildAsync → WireAsync → 装配/容器密封 → 报告 → Running。</summary>
         public async UniTask InitializeAsync(CancellationToken ct = default)
         {
             lock (_gate)
@@ -119,8 +103,6 @@ namespace LiteFramework
                     await _linearRoot.BuildAsync(_context, ct);
                 if (_linearRoot != null)
                     await _linearRoot.WireAsync(_context, ct);
-                if (_composeRoot != null)
-                    await _composeRoot.RunAsync(_context, _rootScope, ct);
 
                 _context.SealAssembly();                        // 装配完成：运行期不再新增注册
                 if (!_context.Services.IsSealed) _context.Services.Seal();
@@ -130,7 +112,6 @@ namespace LiteFramework
             catch (Exception)
             {
                 _context?.SealAssembly();                       // 失败/取消后同样是"装配已结束"
-                _shutdown.ReleaseComposeScope();
                 _shutdown.ReleaseLinearRootForce();              // 跳过异步关闭，只放同步资源
                 _shutdown.DisposeRoot();
                 _shutdown.MarkClosed();
@@ -139,10 +120,10 @@ namespace LiteFramework
         }
 
         /// <summary>优雅关闭：**先行取消根令牌**（统一取消链——级联流程/任务在途异步）→ 按登记顺序执行刷新钩子
-        /// → 释放组合根作用域 → 线性组合根异步关闭 → 根 Scope。</summary>
+        /// → 线性组合根异步关闭 → 根 Scope。</summary>
         public UniTask ShutdownAsync(CancellationToken ct = default) => _shutdown.ShutdownAsync(ct);
 
-        /// <summary>关闭路径聚合的异常（刷新钩子 + 组合根释放；诊断上报用，Host 不抛）。</summary>
+        /// <summary>关闭路径聚合的异常（刷新钩子 + 线性组合根 + 根释放；诊断上报用，Host 不抛）。</summary>
         public IReadOnlyList<Exception> ShutdownFailures => _shutdown.Failures;
 
         /// <summary>平台事件订阅者异常（与关闭失败分离；诊断用）。</summary>
@@ -157,7 +138,7 @@ namespace LiteFramework
         /// <summary>平台桥入口：低内存。</summary>
         public void RaiseLowMemory() => _platform.RaiseLowMemory();
 
-        /// <summary>强制同步释放（退出/销毁路径的确定性兜底）：释放组合根/线性组合根/根 Scope；不调用异步关闭。</summary>
+        /// <summary>强制同步释放（退出/销毁路径的确定性兜底）：释放线性组合根/根 Scope；不调用异步关闭。</summary>
         public void ForceReleaseRoot() => _shutdown.ForceRelease();
 
         private void SetState(HostState state)

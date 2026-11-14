@@ -288,6 +288,7 @@ namespace LiteGame.App.Composition
             WireDevDecoration(context);
             WirePageServices(context);
             WireAccountReentry(context);
+            WireFrameOrder(context);                    // 帧序声明 + 校验（必须在容器 Seal 之前，见方法注释）
             ct.ThrowIfCancellationRequested();
             return UniTask.CompletedTask;
         }
@@ -487,7 +488,7 @@ namespace LiteGame.App.Composition
         private void BuildTimeline(ClientContext context)
         {
             _steps.Add("Timeline");
-            // 只登记端口键：帧序成员按类型计划表校验（<c>AppComposition.DeclareFrameOrder</c> 声明
+            // 只登记端口键：帧序成员按类型计划表校验（<see cref="WireFrameOrder"/> 声明
             // <c>ITimelineRunner</c>），具体键无取件人故不入容器。
             context.Put<ITimelineRunner>(new GameTimelineRunner(WorldClock));
         }
@@ -597,7 +598,7 @@ namespace LiteGame.App.Composition
             context.Put(_vfxService);
             context.Put<IVfxService>(_vfxService);                          // 接口键（HUD/消费方只经端口取；与具体键同实例）
 
-            // 流程→战斗的命令端口（具体键入容器供 AppComposition 的帧序声明取同一实例）。
+            // 流程→战斗的命令端口（具体键入容器供 <see cref="WireFrameOrder"/> 的帧序声明取同一实例）。
             BattleCommands = new BattleCommands(context.Require<CommandBus>());
             context.Put<IBattleCommands>(BattleCommands);
 
@@ -891,6 +892,23 @@ namespace LiteGame.App.Composition
         private void WireAccountReentry(ClientContext context)
         {
             // 后绑定由 AccountDomain.reentryProvider 闭包读 _accountReentry，无需在此重复登记。
+        }
+
+        /// <summary>帧驱动序单点声明（12 项）：各段只 <c>Put</c> 实例、不各自声明相对序——分段落声明会按段注册序
+        /// 重排全局相对序（行为变更）。EventBus 置 CommandBus 前：到期事件先于排队命令/流程机派发。
+        /// **必须早于容器 <c>Seal()</c>**：<c>FrameSchedule.SetOrder</c> 在密封后即拒绝修改。
+        /// 本方法在 <see cref="WireAsync"/> 末尾执行，而 Seal 在 <c>ClientHost.InitializeAsync</c> 的装配末步。</summary>
+        private void WireFrameOrder(ClientContext context)
+        {
+            FrameSchedule frames = context.Require<FrameSchedule>();
+            frames.SetOrder(
+                typeof(IMainThreadDispatcher), typeof(IWorldClock), typeof(IUIClock),
+                typeof(DotweenUIClockDriver), typeof(UIService),
+                typeof(ITimelineRunner),
+                typeof(IVfxService), typeof(DialogService), typeof(ToastTicker),
+                typeof(EventBus), typeof(ICommandBus),
+                typeof(StageMachine<ProcedureId, ProcedureArgs>));
+            frames.Validate();                          // 密封前校验帧计划覆盖（失败保留未密封，可诊断）
         }
 
         // ---- 关闭 ----

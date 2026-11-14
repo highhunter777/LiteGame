@@ -69,7 +69,7 @@ namespace LiteGame
 
             _bootCts = new CancellationTokenSource();
 
-            // 入口装载：产品组合根（LiteGame.ClientEntry）登记装配段与 ComposeRoot；失败即冷启动错误面。
+            // 入口装载：产品组合根（LiteGame.ClientEntry）登记线性组合根；失败即冷启动错误面。
             try
             {
                 _entry = ClientEntryLoader.Load();

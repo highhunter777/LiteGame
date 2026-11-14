@@ -77,25 +77,24 @@ namespace LiteFramework.Tests
         public async Task HostSealsSingleSourceAndReleasesOwnedProductsOnShutdown()
         {
             var product = new Product();
+            ClientContext wired = null;
             var host = new ClientHost();
-            SegmentContext composeWindow = null;
-            host.ComposeRoot(context =>
+            host.CompositionRoot(new FailingBuildRoot(context =>
             {
-                composeWindow = context;
+                wired = context;
                 context.Put(product);
                 context.Put<IProduct>(product);
-                return UniTask.CompletedTask;
-            });
+            }, fail: false));
 
             await host.InitializeAsync();
 
             Assert.Same(product, host.Product<IProduct>());
-            Assert.Same(composeWindow.Services, host.Product<ServiceContainer>());
-            Assert.True(composeWindow.Services.IsSealed);
+            Assert.Same(wired.Services, host.Product<ServiceContainer>());
+            Assert.True(wired.Services.IsSealed);
 
             await host.ShutdownAsync();
             Assert.Equal(0, product.DisposeCount);                   // Borrowed：容器不拥有
-            Assert.True(composeWindow.Services.IsDisposed);
+            Assert.True(wired.Services.IsDisposed);
         }
 
         [Fact]

@@ -6,13 +6,12 @@ using LiteFramework.Hosting.Abstractions;
 
 namespace LiteFramework
 {
-    /// <summary>关闭协调器：根取消 → 刷新钩子 → 组合根作用域 → 线性组合根 → 根释放；并持有并发关闭信号/失败聚合。</summary>
+    /// <summary>关闭协调器：根取消 → 刷新钩子 → 线性组合根 → 根释放；并持有并发关闭信号/失败聚合。</summary>
     internal sealed class ShutdownCoordinator
     {
         private readonly object _gate = new object();
         private readonly Func<ClientScope> _rootScope;
         private readonly Func<IReadOnlyList<(string name, Func<CancellationToken, UniTask> flush)>> _flushHooks;
-        private readonly Func<ComposeRootRunner> _composeRoot;
         private readonly Func<ClientContext> _context;
         private readonly Action<HostState> _setState;
         private readonly Func<IClientCompositionRoot> _linearRoot;
@@ -26,14 +25,12 @@ namespace LiteFramework
         internal ShutdownCoordinator(
             Func<ClientScope> rootScope,
             Func<IReadOnlyList<(string name, Func<CancellationToken, UniTask> flush)>> flushHooks,
-            Func<ComposeRootRunner> composeRoot,
             Func<ClientContext> context,
             Action<HostState> setState,
             Func<IClientCompositionRoot> linearRoot = null)
         {
             _rootScope = rootScope ?? throw new ArgumentNullException(nameof(rootScope));
             _flushHooks = flushHooks ?? throw new ArgumentNullException(nameof(flushHooks));
-            _composeRoot = composeRoot ?? throw new ArgumentNullException(nameof(composeRoot));
             _context = context ?? throw new ArgumentNullException(nameof(context));
             _setState = setState ?? throw new ArgumentNullException(nameof(setState));
             _linearRoot = linearRoot;
@@ -75,7 +72,6 @@ namespace LiteFramework
             {
                 _rootScope()?.Cancel();
                 await RunFlushHooksAsync(flushes, ct);
-                ReleaseComposeScope();
                 await ReleaseLinearRootAsync(ct);
                 linearRootAsyncCompleted = true;
             }
@@ -95,12 +91,11 @@ namespace LiteFramework
             }
         }
 
-        /// <summary>强制同步释放：组合根/线性组合根/根 Scope；不调用异步关闭；幂等。</summary>
+        /// <summary>强制同步释放：线性组合根/根 Scope；不调用异步关闭；幂等。</summary>
         internal void ForceRelease()
         {
             lock (_gate) _requested = true;
 
-            ReleaseComposeScope();
             ReleaseLinearRootForce();
             DisposeRoot();
 
@@ -118,13 +113,6 @@ namespace LiteFramework
                 _requested = true;
                 _setState(HostState.Closed);
             }
-        }
-
-        internal void ReleaseComposeScope()
-        {
-            IReadOnlyList<Exception> failures = _composeRoot()?.Release();
-            if (failures == null || failures.Count == 0) return;
-            lock (_gate) _failures.AddRange(failures);
         }
 
         /// <summary>线性组合根异步关闭（逆序 await 由根自身负责）；只执行一次。</summary>

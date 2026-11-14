@@ -9,7 +9,7 @@ namespace LiteFramework.Tests
 {
     /// <summary>
     /// 客户端宿主用例：守刷新钩子顺序/异常聚合、并发与幂等关闭、取消路径根释放、平台事件隔离、装配密封与静态清理。
-    /// 段的注册序/拓扑序/逐段作用域随段归零删除；关闭编排改用线性组合根与组合根回调。
+    /// 段的注册序/拓扑序/逐段作用域随段归零删除；装配取消路径改由线性组合根 <c>WireAsync</c> 触发。
     /// </summary>
     public sealed class ClientHostTests
     {
@@ -184,62 +184,14 @@ namespace LiteFramework.Tests
             ClientHost.ResetForEditorReload();
         }
 
-        // ---- 组合根窗口 / 取消路径 ----
-
-        private sealed class SealedProbe { }
+        // ---- 装配期取消 / 关闭路径 ----
 
         [Fact]
-        public void 组合根_窗口内可登记_密封后迟到登记拒绝()
-        {
-            SegmentContext composeWindow = null;
-            var host = new ClientHost();
-            host.ComposeRoot(context =>
-            {
-                composeWindow = context;
-                context.Put(new SealedProbe());
-                return UniTask.CompletedTask;
-            });
-
-            Pump(host.InitializeAsync());
-
-            Assert.NotNull(composeWindow);
-            Assert.Same(composeWindow.Services, host.Product<ServiceContainer>());
-            Assert.True(host.IsAssemblySealed);
-            var ex = Assert.Throws<InvalidOperationException>(() => composeWindow.Put(new SealedProbe()));
-            Assert.Contains("装配窗口已关闭", ex.Message);
-        }
-
-        [Fact]
-        public void 组合根失败_释放组合根作用域_原异常上抛并进入关闭终态()
-        {
-            var released = new List<string>();
-            var boom = new InvalidOperationException("compose 失败");
-            var host = new ClientHost();
-            host.ComposeRoot(context =>
-            {
-                context.Scope.Register(new Tracer(released, "compose-resource"));
-                throw boom;
-            });
-
-            var ex = Assert.Throws<InvalidOperationException>(() => Pump(host.InitializeAsync()));
-
-            Assert.Same(boom, ex);
-            Assert.Equal(new[] { "release:compose-resource" }, released.ToArray());
-            Assert.Equal(HostState.Closed, host.State);
-            Assert.True(host.RootScope.IsDisposed);
-        }
-
-        [Fact]
-        public void 组合根取消_不进入运行态且装配面密封()
+        public void 装配期取消_不进入运行态且装配面密封()
         {
             using var cts = new CancellationTokenSource();
             var host = new ClientHost();
-            host.ComposeRoot(async context =>
-            {
-                await UniTask.Yield();
-                cts.Cancel();
-                cts.Token.ThrowIfCancellationRequested();
-            });
+            host.CompositionRoot(new CancellingWireRoot(cts));
 
             Assert.ThrowsAny<OperationCanceledException>(() => Pump(host.InitializeAsync(cts.Token)));
             Assert.Equal(HostState.Closed, host.State);
@@ -248,7 +200,7 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void 关闭_取消令牌不跳过组合根异步关闭与根Scope释放()
+        public void 关闭_取消令牌不跳过线性组合根异步关闭与根Scope释放()
         {
             var linearRoot = new CountingLinearRoot();
             var host = new ClientHost();
@@ -260,30 +212,12 @@ namespace LiteFramework.Tests
             using (var cts = new CancellationTokenSource())
             {
                 cts.Cancel();
-                Pump(host.ShutdownAsync(cts.Token));             // 段循环已归零：取消只约束组合根，不再抛给退出路径
+                Pump(host.ShutdownAsync(cts.Token));             // 取消只约束组合根，不再抛给退出路径
             }
 
             Assert.Equal(1, linearRoot.DisposeCount);
             Assert.True(root.IsDisposed, "关闭被取消也必须释放根 Scope");
             Assert.Equal(HostState.Closed, host.State);
-        }
-
-        [Fact]
-        public void 关闭_组合根作用域先于根释放()
-        {
-            var released = new List<string>();
-            var host = new ClientHost();
-            host.ComposeRoot(context =>
-            {
-                context.Scope.Register(new Tracer(released, "compose"));
-                return UniTask.CompletedTask;
-            });
-
-            Pump(host.InitializeAsync());
-            host.RootScope.Register(new Tracer(released, "root"));
-            Pump(host.ShutdownAsync());
-
-            Assert.Equal(new[] { "release:compose", "release:root" }, released.ToArray());
         }
 
         private sealed class Tracer : IDisposable
@@ -309,6 +243,23 @@ namespace LiteFramework.Tests
             public UniTask BuildAsync(ClientContext context, CancellationToken ct)
                 => _failInBuild ? UniTask.FromException(_failure) : UniTask.CompletedTask;
             public UniTask WireAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask DisposeAsync(CancellationToken ct) => UniTask.CompletedTask;
+            public void ForceDispose() { }
+        }
+
+        /// <summary>WireAsync 内取消令牌的线性组合根（守装配取消路径：不进运行态但仍密封装配面）。</summary>
+        private sealed class CancellingWireRoot : IClientCompositionRoot
+        {
+            private readonly CancellationTokenSource _cts;
+            public CancellingWireRoot(CancellationTokenSource cts) => _cts = cts;
+            public IReadOnlyList<string> Steps => Array.Empty<string>();
+            public UniTask BuildAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
+            public async UniTask WireAsync(ClientContext context, CancellationToken ct)
+            {
+                await UniTask.Yield();
+                _cts.Cancel();
+                _cts.Token.ThrowIfCancellationRequested();
+            }
             public UniTask DisposeAsync(CancellationToken ct) => UniTask.CompletedTask;
             public void ForceDispose() { }
         }

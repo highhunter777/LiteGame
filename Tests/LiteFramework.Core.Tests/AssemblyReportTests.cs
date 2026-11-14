@@ -35,11 +35,7 @@ namespace LiteFramework.Tests
         public void 装配成功_报告段序为空且产物来自框架与组合根()
         {
             var host = new ClientHost();
-            host.ComposeRoot(context =>
-            {
-                context.Put(new Marker());
-                return UniTask.CompletedTask;
-            });
+            host.CompositionRoot(new MarkerRoot());
 
             Pump(host.InitializeAsync());
 
@@ -51,6 +47,20 @@ namespace LiteFramework.Tests
         }
 
         private sealed class Marker { }
+
+        /// <summary>在 <c>BuildAsync</c> 内登记产物的线性组合根（装配报告用例的产物来源）。</summary>
+        private sealed class MarkerRoot : IClientCompositionRoot
+        {
+            public IReadOnlyList<string> Steps => Array.Empty<string>();
+            public UniTask BuildAsync(ClientContext context, CancellationToken ct)
+            {
+                context.Put(new Marker());
+                return UniTask.CompletedTask;
+            }
+            public UniTask WireAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask DisposeAsync(CancellationToken ct) => UniTask.CompletedTask;
+            public void ForceDispose() { }
+        }
 
         private sealed class FailingRoot : IClientCompositionRoot
         {

@@ -86,13 +86,8 @@ namespace LiteGame.Tests.EditMode
         {
             var compose = new FlagResource();
             var root = new FlagResource();
-            var linearRoot = new ObservedLinearRoot();
+            var linearRoot = new ObservedLinearRoot(context => context.RootScope.Register(compose));
             _host.AddPreShutdownFlush("settings", ct => { _trace.Add("flush:settings"); return UniTask.CompletedTask; });
-            _host.ComposeRoot(context =>
-            {
-                context.Scope.Register(compose);
-                return UniTask.CompletedTask;
-            });
             _host.CompositionRoot(linearRoot);
 
             Pump(_host.InitializeAsync());
@@ -102,7 +97,7 @@ namespace LiteGame.Tests.EditMode
 
             Assert.AreEqual(new[] { "flush:settings" }, _trace.ToArray());
             Assert.AreEqual(1, linearRoot.DisposeCount, "退出路径必须跑线性组合根的优雅关闭");
-            Assert.IsTrue(compose.Disposed, "组合根 Scope 资源必须释放");
+            Assert.IsTrue(compose.Disposed, "组合根登记的资源必须释放");
             Assert.IsTrue(root.Disposed, "根 Scope 资源必须释放");
             Assert.AreEqual(HostState.Closed, _host.State);
             Assert.AreEqual(3000, AppLifetime.GracefulShutdownMaxMs);   // 有界退出上限仍是 3000ms
@@ -114,12 +109,7 @@ namespace LiteGame.Tests.EditMode
             var gate = new UniTaskCompletionSource();
             var compose = new FlagResource();
             var root = new FlagResource();
-            var linearRoot = new GatedLinearRoot(gate.Task);
-            _host.ComposeRoot(context =>
-            {
-                context.Scope.Register(compose);
-                return UniTask.CompletedTask;
-            });
+            var linearRoot = new GatedLinearRoot(gate.Task, context => context.RootScope.Register(compose));
             _host.CompositionRoot(linearRoot);
 
             Pump(_host.InitializeAsync());
@@ -127,7 +117,7 @@ namespace LiteGame.Tests.EditMode
             Send("OnApplicationQuit");                            // 关闭链未同步完成 ⇒ ForceReleaseRoot 确定性兜底
 
             Assert.IsTrue(linearRoot.DisposeStarted);
-            Assert.IsTrue(compose.Disposed, "组合根 Scope 资源必须释放");
+            Assert.IsTrue(compose.Disposed, "组合根登记的资源必须释放");
             Assert.IsTrue(root.Disposed, "根 Scope 资源必须释放");
             Assert.AreEqual(HostState.Closed, _host.State);
             Assert.IsEmpty(_host.ShutdownFailures);
@@ -200,10 +190,16 @@ namespace LiteGame.Tests.EditMode
 
         private sealed class ObservedLinearRoot : LiteFramework.Hosting.Abstractions.IClientCompositionRoot
         {
+            private readonly Action<ClientContext> _wire;
             public int DisposeCount;
+            public ObservedLinearRoot(Action<ClientContext> wire = null) => _wire = wire;
             public IReadOnlyList<string> Steps => Array.Empty<string>();
             public UniTask BuildAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
-            public UniTask WireAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask WireAsync(ClientContext context, CancellationToken ct)
+            {
+                _wire?.Invoke(context);
+                return UniTask.CompletedTask;
+            }
             public UniTask DisposeAsync(CancellationToken ct)
             {
                 DisposeCount++;
@@ -215,11 +211,16 @@ namespace LiteGame.Tests.EditMode
         private sealed class GatedLinearRoot : LiteFramework.Hosting.Abstractions.IClientCompositionRoot
         {
             private readonly UniTask _gate;
+            private readonly Action<ClientContext> _wire;
             public bool DisposeStarted;
-            public GatedLinearRoot(UniTask gate) => _gate = gate;
+            public GatedLinearRoot(UniTask gate, Action<ClientContext> wire = null) { _gate = gate; _wire = wire; }
             public IReadOnlyList<string> Steps => Array.Empty<string>();
             public UniTask BuildAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
-            public UniTask WireAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask WireAsync(ClientContext context, CancellationToken ct)
+            {
+                _wire?.Invoke(context);
+                return UniTask.CompletedTask;
+            }
             public UniTask DisposeAsync(CancellationToken ct)
             {
                 DisposeStarted = true;

@@ -200,7 +200,6 @@ namespace LiteFramework.Tests
             var gate = new UniTaskCompletionSource();
             var root = new PendingWireRoot(gate);
             var host = new ClientHost();
-            host.ComposeRoot(context => UniTask.CompletedTask);
             host.CompositionRoot(root);
 
             var initTask = host.InitializeAsync();                // Build 完成、Wire 挂起

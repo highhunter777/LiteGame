@@ -1,17 +1,15 @@
 using System;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.UI;
 using UnityEngine;
 using LiteGame.Modules.Camera;
 using LiteGame.Modules.Config;
 using LiteGame.Modules.Input;
-using LiteGame.Modules.UI;
-using LiteSim;
 namespace LiteGame
 {
     /// <summary>
-    /// **应用组合根**（两副职责，都只在这一个文件里）： ① 适配器的**唯一创建点**——new 只出现在本文件（相机/输入/配置服务的工厂委托，GameEntry 注入给各段）。
+    /// **应用组合根**：适配器的**唯一创建点**——new 只出现在本文件（相机/输入/配置服务的工厂委托，注入给线性组合根）。
+    /// 跨域装订（帧序/判定参数/开发装饰）与装配面密封归 <c>CompositionRoot</c>（WireAsync/BuildAsync）与 <c>ClientHost</c>。
     /// </summary>
     internal sealed class AppComposition
     {
@@ -23,7 +21,7 @@ namespace LiteGame
         /// 装配期测试模式尚未开启，在这里求门恒假）。</summary>
         private readonly SimParamsOverrides _simParamsOverrides = new SimParamsOverrides();
 
-        // ---- ① 适配器工厂（new 唯一出现处；GameEntry 注入给各段）----。
+        // ---- 适配器工厂（new 唯一出现处；ClientEntry 注入线性组合根）----。
 
         /// <summary>配置服务（表投影）：字节通道经内容租约（代次/引用统一，提取即释放源资产）。
         /// 装载期不接覆写合并口（传 null）：覆写合并已下移到进房时点，
@@ -77,43 +75,6 @@ namespace LiteGame
         /// <summary>判定参数覆写面提供者（调参面板/编辑器导出器共用同一实例；
         /// 组合根只在构造传输时转交——装配期门恒假、求值点是进房单点）。</summary>
         internal Func<SimParamsOverrides> SimParams() => () => _simParamsOverrides;
-
-        // ---- ② 组合根（ClientHost.ComposeRoot 驱动）----。
-
-        /// <summary>跨域装订：模块全部成功后执行一次；登记资源进本窗口作用域（关闭时先于模块释放）。
-        /// 末步是装配面密封——此后运行期不再接受新增登记。
-        /// 判定参数覆写与开发装饰已迁入 <c>CompositionRoot.WireAsync</c>（密封前）；本窗口只剩帧驱动序与密封。</summary>
-        internal async UniTask ComposeAfter(SegmentContext context)
-        {
-            if (context == null) throw new ArgumentNullException(nameof(context));
-            context.Scope.Register(new DelegatedDisposable(DisposeComposition));
-
-            FrameSchedule frames = context.Require<FrameSchedule>();
-            DeclareFrameOrder(frames);
-            frames.Validate();                         // 密封前校验帧计划覆盖（失败保留未密封，可诊断）
-            context.Services.Seal();                   // 装配面密封（最后一步；职责与旧 Container 末段一致）
-
-            await UniTask.CompletedTask;               // 无异步步骤：签名保留"装配窗口内执行"的语义
-        }
-
-        /// <summary>组合根释放（组合根作用域关闭时调用）：开发装饰句柄已由 <c>CompositionRoot</c> 的
-        /// 释放列表持有，此处无动作；登记点随 <c>ComposeAfter</c> 在下一批删除时一并移除。</summary>
-        private void DisposeComposition()
-        {
-        }
-
-        /// <summary>帧驱动序单点声明（12 项）：段只 Put 实例、不各自声明相对序——分段落声明会按段注册序
-        /// 重排全局相对序（行为变更）。EventBus 置 CommandBus 前：到期事件先于排队命令/流程机派发。</summary>
-        private static void DeclareFrameOrder(FrameSchedule frames)
-        {
-            frames.SetOrder(
-                typeof(IMainThreadDispatcher), typeof(IWorldClock), typeof(IUIClock),
-                typeof(DotweenUIClockDriver), typeof(UIService),
-                typeof(ITimelineRunner),
-                typeof(IVfxService), typeof(DialogService), typeof(ToastTicker),
-                typeof(EventBus), typeof(ICommandBus),
-                typeof(StageMachine<ProcedureId, ProcedureArgs>));
-        }
 
         /// <summary>经内容租约读表字节（TextAsset 提取 bytes 后即释放——复制数据不留源引用）。</summary>
         private static async UniTask<byte[]> LoadBytesViaContentLease(IContentService content,

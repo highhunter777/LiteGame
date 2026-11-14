@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using LiteFramework;
 using Xunit;
 
@@ -190,16 +192,28 @@ namespace LiteFramework.Tests
         {
             FrameSchedule frames = null;
             var host = new ClientHost();
-            host.ComposeRoot(context =>
-            {
-                frames = context.Require<FrameSchedule>();
-                throw new InvalidOperationException("compose failed");
-            });
+            host.CompositionRoot(new FrameRequiringRoot(context => frames = context.Require<FrameSchedule>()));
 
             Assert.Throws<InvalidOperationException>(() => host.InitializeAsync().GetAwaiter().GetResult());
             Assert.NotNull(frames);
             Assert.True(frames.IsDisposed);
             Assert.Empty(frames.Tickables);
+        }
+
+        /// <summary>装配期取帧调度器后抛异常的线性组合根（守启动失败回滚释放帧调度器）。</summary>
+        private sealed class FrameRequiringRoot : LiteFramework.Hosting.Abstractions.IClientCompositionRoot
+        {
+            private readonly Action<ClientContext> _build;
+            public FrameRequiringRoot(Action<ClientContext> build) => _build = build;
+            public IReadOnlyList<string> Steps => Array.Empty<string>();
+            public UniTask BuildAsync(ClientContext context, CancellationToken ct)
+            {
+                _build(context);
+                throw new InvalidOperationException("compose failed");
+            }
+            public UniTask WireAsync(ClientContext context, CancellationToken ct) => UniTask.CompletedTask;
+            public UniTask DisposeAsync(CancellationToken ct) => UniTask.CompletedTask;
+            public void ForceDispose() { }
         }
 
         [Fact]

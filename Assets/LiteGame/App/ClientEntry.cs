@@ -28,9 +28,9 @@ namespace LiteGame
             _host = host ?? throw new ArgumentNullException(nameof(host));
             _hostObject = hostObject ?? throw new ArgumentNullException(nameof(hostObject));
 
-            // 组合根：适配器工厂 + 跨域装订（ComposeAfter）。
+            // 组合根：适配器工厂（new 唯一创建点）。
             _appComposition = new AppComposition();
-            // 线性组合根（B1b）：从上往下读即启动顺序；未迁入的段仍走 AddSegment。
+            // 线性组合根（B1b）：从上往下读即启动顺序；装配段已全部迁入组合根。
             // 包内烙入读取件（内容/联机两链共用同一实例，只读一次）由组合根持有。
             _composition = new CompositionRoot(
                 new DeployBake(),
@@ -47,8 +47,6 @@ namespace LiteGame
                 () => DevHooks.Current?.CreateBattleOverlay(),
                 new LiteFramework.Animation.AnimatorAnimationBackendFactory());
             host.CompositionRoot(_composition);
-            // 全部模块成功后、装配面密封前做跨域装订（桥/模态/身份/输入拦截/开发装饰/帧驱动序/密封）。
-            host.ComposeRoot(_appComposition.ComposeAfter);
         }
 
         /// <inheritdoc />

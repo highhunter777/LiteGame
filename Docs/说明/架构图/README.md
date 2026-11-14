@@ -44,10 +44,10 @@
 ### 2.3 产品组合根
 
 - **App 只留装配根**：ClientEntry（登记 18 段 + 启动续体）、AppComposition（11 个适配器工厂 + 跨域装订）、Probes；18 段全在 `Modules/**`。
-- **两条装配线**：ClientEntry 按依赖序 `RegisterSegments ①…⑱`；AppComposition 把适配器工厂注入各段，段经 `SegmentContext.Put / Require` 产出到容器。
-- **密封前一次装订**：`ComposeAfter` 跑 8 步（页面服务 / 身份 / 模态 / 输入门 / Meta 入口 / 产品设置 / 判定参数覆写 / 开发装饰）→ `DeclareFrameOrder` → `Services.Seal()`。
+- **两条装配线**：ClientEntry 构造线性组合根 `CompositionRoot`（`BuildAsync` 按读数序构造并 `Put` 产物）；AppComposition 只保留适配器工厂（`new` 唯一出现处），经组合根注入。
+- **密封前一次装订**：`CompositionRoot.WireAsync` 跑跨域装订（页面服务 / 身份 / 模态 / 输入门 / 判定参数覆写 / 开发装饰）并以 `WireFrameOrder`（`FrameSchedule.SetOrder` + `Validate`）收尾 → `ClientHost.InitializeAsync` 末步 `Services.Seal()`。
 - **收尾**：`StartAsync` 从容器取 `StageMachine`，`fsm.Start(Launch)` 把流程机点着；开发调参与两个探针在这里武装。
-- **四张卡片**：App 只留装配根、唯一 new 点、ComposeAfter 装订、启动续体。
+- **四张卡片**：App 只留装配根、唯一 new 点、`WireAsync` 装订、启动续体。
 
 ### 2.4 战斗域
 
@@ -105,7 +105,7 @@
 - **依赖梯（asmdef 实证）**：`Core`（`references=[]`、`noEngineReferences=true`）← `Services`（只引 Core + DOTween/UniTask/InputSystem/TMP）← `Adapters`（引 Core + Services）← `Hosting`（三者全引）。
 - **份量（357 个 .cs）**：Core 16 件 / 83、Services 12 域 / 228（UI 112、Content 58、Animation 30）、Adapters 5 组 / 23、Hosting 23。
 - **为什么 Adapters 画在 Services 上面**：这是依赖方向不是运行时方向——Adapters 实现 Services 声明的端口，编译期必须引用 Services。
-- **装配与封印**：ClientHost 建容器 → 段按序 Compose → Seal（注册冻结、帧计划不可改）；`DeclareFrameOrder` 向 `FrameSchedule` 声明每帧顺序。
+- **装配与封印**：ClientHost 建容器 → 线性组合根 `BuildAsync` 按序构造 → `WireAsync` 后绑定（含 `WireFrameOrder`：向 `FrameSchedule` 声明每帧顺序）→ Seal（注册冻结、帧计划不可改）。
 
 ## 3. 怎么重出
 

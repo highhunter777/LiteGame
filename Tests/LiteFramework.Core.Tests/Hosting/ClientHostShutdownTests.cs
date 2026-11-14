@@ -40,24 +40,17 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void 强制释放_释放组合根与根Scope_跳过异步关闭()
+        public void 强制释放_释放根Scope_跳过异步关闭()
         {
             var host = new ClientHost();
-            var compose = new FlagResource();
             var root = new FlagResource();
             var linearRoot = new ObservedLinearRoot();
-            host.ComposeRoot(context =>
-            {
-                context.Scope.Register(compose);
-                return UniTask.CompletedTask;
-            });
             host.CompositionRoot(linearRoot);
 
             Pump(host.InitializeAsync());
             host.RootScope.Register(root);
             host.ForceReleaseRoot();
 
-            Assert.True(compose.Disposed, "组合根 Scope 资源必须释放");
             Assert.True(root.Disposed, "根 Scope 资源必须释放");
             Assert.Equal(0, linearRoot.DisposeCount);              // 强制路径不跑优雅关闭
             Assert.True(linearRoot.ForceDisposed);
