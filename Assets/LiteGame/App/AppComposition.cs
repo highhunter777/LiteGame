@@ -9,7 +9,6 @@ using LiteGame.Modules.Dev;
 using LiteGame.Modules.Input;
 using LiteGame.Modules.UI;
 using LiteSim;
-using LiteGame.Modules.Battle.Abstractions.View;
 namespace LiteGame
 {
     /// <summary>
@@ -90,9 +89,6 @@ namespace LiteGame
             if (context == null) throw new ArgumentNullException(nameof(context));
             context.Scope.Register(new DelegatedDisposable(DisposeComposition));
 
-            BindIdentity(context);
-            BindModals(context);
-            BindInputGate(context);
             BindSimParams(context);
             BindDevDecoration(context);
             FrameSchedule frames = context.Require<FrameSchedule>();
@@ -101,41 +97,6 @@ namespace LiteGame
             context.Services.Seal();                   // 装配面密封（最后一步；职责与旧 Container 末段一致）
 
             await UniTask.CompletedTask;               // 无异步步骤：签名保留"装配窗口内执行"的语义
-        }
-
-        /// <summary>内容身份绑定（只此一次）：内容/配置装配完成后，身份上下文用同一份 Activation/Config 事实回答。
-        /// 根位移摘要经战斗侧端口 <see cref="IRootMotionContentDigest"/> 取（首个对局装载前为空字符串——
-        /// 此时没有对局在跑，不参与准入；身份面不引战斗域类型）。</summary>
-        private static void BindIdentity(SegmentContext context)
-        {
-            IdentityContext identity = context.Require<IdentityContext>();
-            ActivationTransactionStore activation = context.Require<ActivationTransactionStore>();
-            IConfigService config = context.Require<IConfigService>();
-            IRootMotionContentDigest rootMotionDigest = context.Require<IRootMotionContentDigest>();
-            identity.BindContent(() => new ContentIdentity(
-                activation.ActiveGeneration.ReleaseId,
-                activation.ActiveGeneration.Value,
-                activation.Current.ConfirmedRevision,
-                config.GameplayDigestBase,
-                rootMotionDigest.Digest));
-        }
-
-        /// <summary>模态登记（生产装配——与测试同口径）：错误/确认两个弹窗。设置页（表单 15）不在此登记：
-        /// 它须经生成页面目录反查（单源），而本装订点早于 ProcedurePreload 的表装载——登记随放行闸口就位。</summary>
-        private static void BindModals(SegmentContext context)
-        {
-            UIService ui = context.Require<UIService>();
-            FeedbackService feedback = context.Require<FeedbackService>();
-            ui.RegisterModal(feedback.ErrorFormId);
-            ui.RegisterModal(feedback.ConfirmFormId);
-        }
-
-        /// <summary>输入拦截源（ui.modal）：模态 UI 打开时拦游戏意图。拦截键登记一次、跨对局常驻。</summary>
-        private static void BindInputGate(SegmentContext context)
-        {
-            UIService ui = context.Require<UIService>();
-            context.Require<IInputService>().RegisterBlocker(
-                new IntentGate.BlockerKey("ui.modal", "模态 UI 打开——游戏意图被拦截"), () => ui.IsModalOpen);
         }
 
         /// <summary>判定参数覆写面装订：实例登记进容器（调参面板/编辑器导出器共用），**此处不求门**——

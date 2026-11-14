@@ -281,6 +281,9 @@ namespace LiteGame.App.Composition
             if (context == null) throw new ArgumentNullException(nameof(context));
             // 后绑定阶段（全部装配段已初始化、装配面未密封）：构造环在此一次性接上。
             _steps.Add("Wire");
+            WireIdentity();
+            WireModals();
+            WireInputGate();
             WirePageServices(context);
             WireAccountReentry(context);
             ct.ThrowIfCancellationRequested();
@@ -807,6 +810,34 @@ namespace LiteGame.App.Composition
         }
 
         // ---- 后绑定（WireAsync 专用）----
+
+        /// <summary>内容身份绑定（只此一次）：内容/配置装配完成后，身份上下文用同一份 Activation/Config 事实回答。
+        /// 根位移摘要经战斗侧端口 <see cref="IRootMotionContentDigest"/> 取（首个对局装载前为空字符串——
+        /// 此时没有对局在跑，不参与准入；身份面不引战斗域类型）。</summary>
+        private void WireIdentity()
+        {
+            Identity.BindContent(() => new ContentIdentity(
+                Activation.ActiveGeneration.ReleaseId,
+                Activation.ActiveGeneration.Value,
+                Activation.Current.ConfirmedRevision,
+                Config.GameplayDigestBase,
+                _rootMotionDigest.Digest));
+        }
+
+        /// <summary>模态登记（生产装配——与测试同口径）：错误/确认两个弹窗。设置页（表单 15）不在此登记：
+        /// 它须经生成页面目录反查（单源），而本装订点早于 ProcedurePreload 的表装载——登记随放行闸口就位。</summary>
+        private void WireModals()
+        {
+            UI.RegisterModal(Feedback.ErrorFormId);
+            UI.RegisterModal(Feedback.ConfirmFormId);
+        }
+
+        /// <summary>输入拦截源（ui.modal）：模态 UI 打开时拦游戏意图。拦截键登记一次、跨对局常驻。</summary>
+        private void WireInputGate()
+        {
+            Input.RegisterBlocker(
+                new IntentGate.BlockerKey("ui.modal", "模态 UI 打开——游戏意图被拦截"), () => UI.IsModalOpen);
+        }
 
         /// <summary>页面装配面成环点：<see cref="UIService"/> 构造时 <c>pageContextProvider</c> 只捕获本类，
         /// 页面打开时才读 <see cref="_pageServices"/>；本方法把环闭在此处（依赖 Meta/Battle/Procedure 的产物）。
