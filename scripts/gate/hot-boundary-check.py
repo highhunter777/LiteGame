@@ -6,8 +6,8 @@
   AR3-1 分区表三类：
         · AOT＝LiteFramework（单程序集；内部 Core/Services/Adapters/Hosting 四层目录）
           + LiteNet + Bootstrap；
-        · hot＝LiteGame（产品，含原 LiteGame.Core/Modules.*/Adapters.*/App）
-          + LiteSim + LiteSync + Luban.Tables（表值可热更，显式登记）；
+        · hot＝LiteGame（产品单程序集）
+          + LiteSim + LiteSync + Luban.Tables（表值可热更，仍为独立程序集）；
         · 不参与分区（非玩家侧）＝RoomServer*、MetaServer*、LiteTesting*、LiteCodeGen.Editor、
           DisciplineScanner*、ReplayTool、测试工程、Unity.Pipeline*、MCPForUnity*。
           非玩家侧不在玩家包的热更面上，把它算成 hot 只会产出「分区定义产物」而非实锤。
@@ -21,11 +21,10 @@
 
 ⚠ 分区表是**可替换配置**（PARTITION）。权威来源见
   Docs/设计文档/客户端/内容/热更与内容发布专项设计.md 的「AOT/hot 分界」章节
-  （该章节正在补齐；当前值按规范 02 §1.14 的文字裁决填写）。
-  真实的 AOT/hot 集合要等 HCLR P2 给出。
+  与规范 02 §1.14；玩家侧程序集分区以本配置为准。
 
   本守卫**默认即 error**：有违规就退出 1（2026-11-13 裁定；`--strict` 开关的
-  warning 语义已删除）。当前实测 0 条违规，故不会立即变红。
+  warning 语义已删除）。
 
 用法：
   python scripts/gate/hot-boundary-check.py                # error 级（违规退出 1）
@@ -50,7 +49,7 @@ HYBRIDCLR_SETTINGS = "ProjectSettings/HybridCLRSettings.asset"
 
 # ---------------------------------------------------------------- 配置（可替换分区表）
 # 三类分区：aot（预编译进玩家包）/ hot（玩家侧热更面）/ outside（非玩家侧，不参与判定）。
-# 待 HCLR P2 给出真实集合后只改这一块；判定逻辑不写死任何程序集名。
+# 分区变更只改这一块；判定逻辑不写死任何程序集名。
 PARTITION = {
     "aot": {
         # 框架运行时＝合并后的单件 LiteFramework（内部 Core/Services/Adapters/Hosting 四层目录）；
@@ -70,9 +69,10 @@ PARTITION = {
             "Assets/LiteGame/Bootstrap/",
         ),
     },
-    # 玩家侧热更面：产品 LiteGame 全域（Core/Modules.*/Adapters.*/App/Editor*）+ 共享包 + 表程序集。
+    # 玩家侧热更面：产品单件 LiteGame + 独立共享包/表程序集；Dev 条件件保持独立，Editor-only 扫描时跳过。
     "hot": {
         "assemblies": (
+            "LiteGame",
             "Luban.Tables",
         ),
         "assemblyPrefixes": ("LiteGame.", "LiteSim", "LiteSync"),
@@ -82,7 +82,7 @@ PARTITION = {
             "Assets/GameData/Generated/",
             "Packages/com.litegame.sim/",
             "Packages/com.litegame.sync/",
-            # 两端共编的共享契约包（hot 件，P1a 迁出旧树）：
+            # 两端共编的共享契约包仍为独立 hot 件：
             "Packages/com.litegame.shared/",
         ),
     },
@@ -358,8 +358,8 @@ def scan(root: Path):
                     "to": target_rel, "toName": target_name,
                 })
 
-    # HCLR 现状漂移（信息行）：HybridCLR 的 hotUpdateAssemblies 是旧口径，
-    # 与配置分区不一致、且会影响 AOT 判定的项单独列出（HCLR P2 前以本配置为准）。
+    # HCLR 现状漂移（信息行）：单独列出 hotUpdateAssemblies 与配置分区不一致、
+    # 且会影响 AOT 判定的项；分区判定以本配置为准。
     drift = []
     hclr = set(hybridclr_hot(root))
     if hclr:
@@ -432,7 +432,7 @@ def main(argv=None) -> int:
 
     for item in result["hybridclrDrift"]:
         info(TOOL, f"INFO HCLR drift: {item['assembly']} 配置={item['config']} / "
-                   f"HybridCLR={item['hybridclr']}（HCLR P2 前以配置为准）")
+                   f"HybridCLR={item['hybridclr']}（分区以本配置为准）")
 
     if violations:
         for item in violations:

@@ -13,6 +13,18 @@ namespace LiteGame.Tests.EditMode
     /// </summary>
     public sealed class GameEntryEditModeTests : UnityTestBase
     {
+        private ILog _previousLog;
+
+        [SetUp]
+        public void IsolateLogFacade()
+        {
+            _previousLog = Log.Current;
+            Log.ResetForTesting();
+        }
+
+        [TearDown]
+        public void RestoreLogFacade() => Log.Install(_previousLog);
+
         private static FieldInfo BootedField()
             => typeof(GameEntry).GetField("_booted", BindingFlags.NonPublic | BindingFlags.Static);
 
@@ -132,6 +144,8 @@ namespace LiteGame.Tests.EditMode
 
                 BootstrapErrorPresenter.Show("guard smoke again", ErrorKind.Fatal);   // 幂等：Error 可重入
                 Assert.NotNull(GameObject.Find(BootstrapErrorPresenter.ErrorUIRootName));
+                Assert.AreEqual(2, Log.ErrorCount);
+                Assert.IsTrue(System.Linq.Enumerable.Any(Log.Recent, entry => entry.Message.Contains("guard smoke again")));
             }
             finally
             {
@@ -360,6 +374,171 @@ namespace LiteGame.Tests.EditMode
                 Dispose();
             }
             public void Advise(ContentGeneration generation) => Inner.Advise(generation);
+        }
+    }
+}
+
+namespace LiteGame.Tests.EditMode
+{
+    public sealed class B2bAssemblyMergeEditModeTests : LiteTesting.Unity.UnityTestBase
+    {
+        private const string ProductAsmdef = "Assets/LiteGame/LiteGame.asmdef";
+        private const string ProductGuid = "661521b3c52c40baaaf9edf018db96ca";
+        private static readonly string[][] PreviousAssemblies =
+        {
+            new[] { "LiteGame.Adapters.Luban", "21251c9ac07f3284d81dfea07c7226b1" },
+            new[] { "LiteGame.Adapters.Unity", "ca7a309564cf1ac4eb9e8523bb9d3a39" },
+            new[] { "LiteGame.App", "661521b3c52c40baaaf9edf018db96ca" },
+            new[] { "LiteGame.Core", "f60782f15ebb77c4aa75f9a47c58cf98" },
+            new[] { "LiteGame.Battle.Abstractions", "6e36c84e1df784b489d3b82c39cd1f94" },
+            new[] { "LiteGame.Modules.Battle", "328e5b545885b5c4bb4bb767378b3f5a" },
+            new[] { "LiteGame.Modules.Camera", "1e4d505844ea7af48bbc14b57bf6da31" },
+            new[] { "LiteGame.Modules.Composition", "e961b8877588b8a41b49ee2e37111cf2" },
+            new[] { "LiteGame.Modules.Config", "27b8659cf571175469e61b2d9946491c" },
+            new[] { "LiteGame.Modules.Dev", "3113589bf8f77404a9648e75d8ceb54b" },
+            new[] { "LiteGame.Modules.Input", "f0eb6a3d6c0fbd142b8414106e3530d2" },
+            new[] { "LiteGame.Modules.Map", "2462bf4beb4990446a17f2d989335bcd" },
+            new[] { "LiteGame.Modules.Meta", "4050d7570c6809249abf86d4cb162961" },
+            new[] { "LiteGame.Modules.Procedure", "de1204dbc4857344ea1bba85442bfe10" },
+            new[] { "LiteGame.Modules.Session", "e9f38dd9f8d61274c842dcdaba83a8cc" },
+            new[] { "LiteGame.Modules.Settings", "1979abc97a329dc4092422c6910ab625" },
+            new[] { "LiteGame.Shared", "e923b6f9ee7f005448edd6973dce801e" },
+            new[] { "LiteGame.Modules.UI", "b0fc9f04801c5974cbf1827ada603f29" },
+        };
+
+        [Serializable]
+        private sealed class AssemblyDefinition
+        {
+            public string name;
+            public string[] references;
+            public string[] defineConstraints;
+            public string[] includePlatforms;
+        }
+
+        private static AssemblyDefinition ReadDefinition(string path)
+            => JsonUtility.FromJson<AssemblyDefinition>(System.IO.File.ReadAllText(path));
+
+        [Test]
+        public void ProductTypesAndEditorCompilationHaveOneRealAssemblyOwner()
+        {
+            Type[] types = { typeof(ClientEntry), typeof(LiteGame.App.Composition.CompositionRoot),
+                typeof(LiteGame.Modules.Settings.ProductSettings), typeof(LiteGame.Modules.Map.MapBoundsMarker) };
+            foreach (var type in types) Assert.AreEqual("LiteGame", type.Assembly.GetName().Name, type.FullName);
+            var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
+            var product = System.Linq.Enumerable.Single(assemblies, a => a.name == "LiteGame");
+            Assert.Greater(product.sourceFiles.Length, 100);
+            foreach (var source in product.sourceFiles)
+                Assert.IsTrue(source.Replace('\\', '/').StartsWith("Assets/LiteGame/", StringComparison.Ordinal), source);
+            foreach (var assembly in assemblies)
+            {
+                foreach (var old in PreviousAssemblies) Assert.AreNotEqual(old[0], assembly.name);
+                if (assembly.name == "LiteGame" || !assembly.name.StartsWith("LiteGame", StringComparison.Ordinal)) continue;
+                if (assembly.name.StartsWith("LiteGame.Editor", StringComparison.Ordinal)
+                    || assembly.name == "LiteGame.Bootstrap" || assembly.name == "LiteGame.Adapters.Dev"
+                    || assembly.name.Contains("Tests") || assembly.name == "LiteGame.SimConfig"
+                    || assembly.name == "LiteGame.MetaWire") continue;
+                Assert.Fail("Unexpected product assembly owner: " + assembly.name);
+            }
+        }
+
+        [Test]
+        public void OldDefinitionsNamesAndRetiredGuidsAreAbsentFromAllAssemblyReferences()
+        {
+            Assert.AreEqual(ProductGuid, UnityEditor.AssetDatabase.AssetPathToGUID(ProductAsmdef));
+            foreach (string root in new[] { "Assets", "Packages" })
+            foreach (string path in System.IO.Directory.GetFiles(root, "*.asmdef", System.IO.SearchOption.AllDirectories))
+            {
+                var definition = ReadDefinition(path);
+                foreach (var old in PreviousAssemblies)
+                {
+                    Assert.AreNotEqual(old[0], definition.name, path);
+                    CollectionAssert.DoesNotContain(definition.references ?? Array.Empty<string>(), old[0], path);
+                    if (old[1] != ProductGuid)
+                        CollectionAssert.DoesNotContain(definition.references ?? Array.Empty<string>(), "GUID:" + old[1], path);
+                }
+            }
+            foreach (var old in PreviousAssemblies)
+            {
+                if (old[1] == ProductGuid) continue;
+                string deletedPath = UnityEditor.AssetDatabase.GUIDToAssetPath(old[1]);
+                if (string.IsNullOrEmpty(deletedPath)) continue;
+                Assert.IsFalse(System.IO.File.Exists(deletedPath), old[0]);
+                Assert.IsNull(UnityEditor.AssetDatabase.LoadMainAssetAtPath(deletedPath), old[0]);
+            }
+        }
+
+        [Test]
+        public void BootstrapStaysAotDevStaysConditionalAndFriendsMatchRealConsumers()
+        {
+            Assert.AreEqual("LiteGame.Bootstrap", typeof(ClientEntryLoader).Assembly.GetName().Name);
+            string[] hot = { "LiteGame", "LiteSim", "LiteSync", "Luban.Tables", "LiteGame.SimConfig", "LiteGame.MetaWire" };
+            foreach (var reference in typeof(ClientEntryLoader).Assembly.GetReferencedAssemblies())
+                CollectionAssert.DoesNotContain(hot, reference.Name);
+            var product = ReadDefinition(ProductAsmdef);
+            CollectionAssert.DoesNotContain(product.references, "LiteGame.Adapters.Dev");
+            foreach (var reference in product.references) Assert.IsFalse(reference.StartsWith("RoomServer.", StringComparison.Ordinal));
+            var dev = ReadDefinition("Assets/LiteGame/Adapters/Dev/LiteGame.Adapters.Dev.asmdef");
+            CollectionAssert.AreEqual(new[] { "UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG" }, dev.defineConstraints);
+            CollectionAssert.Contains(dev.references, "LiteGame");
+            var friends = System.Linq.Enumerable.Select(typeof(ClientEntry).Assembly.GetCustomAttributes<System.Runtime.CompilerServices.InternalsVisibleToAttribute>(), a => a.AssemblyName);
+            CollectionAssert.AreEquivalent(new[] { "LiteGame.Adapters.Dev", "LiteGame.EditModeTests", "LiteGame.Editor", "LiteGame.Editor.Core", "LiteGame.Editor.UITools", "LiteGame.UI.PlayModeTests" }, friends);
+            Assert.IsFalse(typeof(LiteGame.App.Composition.CompositionRoot).IsPublic);
+        }
+
+        [Test]
+        public void LoaderActuallyConstructsProductAndLinkXmlPreservesItsAssembly()
+        {
+            Assert.AreEqual(typeof(ClientEntry), Type.GetType(ClientEntryLoader.EntryTypeName, true));
+            Assert.IsInstanceOf<ClientEntry>(ClientEntryLoader.Load());
+            var xml = System.Xml.Linq.XDocument.Load("Assets/LiteGame/link.xml");
+            var preserved = System.Linq.Enumerable.Single(xml.Root.Elements("assembly"), e => (string)e.Attribute("fullname") == "LiteGame");
+            Assert.AreEqual("all", (string)preserved.Attribute("preserve"));
+            foreach (var old in PreviousAssemblies)
+                Assert.IsFalse(System.Linq.Enumerable.Any(xml.Root.Elements("assembly"), e => (string)e.Attribute("fullname") == old[0]));
+        }
+
+        [Test]
+        public void HybridClrSourceAndLiveSettingsUseSameNineAssembliesWithoutEnablingIt()
+        {
+            var tool = typeof(LiteGame.Editor.Toolchain.HybridCLRTool);
+            var expected = new[] { "LiteSim", "LiteSync", "LiteGame", "Luban.Tables", "LiteGame.SimConfig", "LiteGame.MetaWire", "LiteGame.Adapters.Dev", "RoomServer.Runtime", "RoomServer.Application.Runtime" };
+            var source = (string[])tool.GetField("HotAssemblies", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
+            CollectionAssert.AreEqual(expected, source);
+            var settingsType = System.Linq.Enumerable.First(System.Linq.Enumerable.Select(AppDomain.CurrentDomain.GetAssemblies(), a => a.GetType("HybridCLR.Settings.HybridCLRSettings")), t => t != null);
+            var settings = settingsType.GetProperty("instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy).GetValue(null);
+            Assert.IsFalse((bool)settingsType.GetField("enable").GetValue(settings));
+            CollectionAssert.AreEqual(expected, (string[])settingsType.GetField("hotUpdateAssemblies").GetValue(settings));
+        }
+
+        [TestCase("Assets/LiteGame/Bootstrap/GameEntry.cs", typeof(GameEntry))]
+        [TestCase("Assets/LiteGame/Modules/Map/Scenes/MapBoundsMarker.cs", typeof(LiteGame.Modules.Map.MapBoundsMarker))]
+        public void SerializedMonoScriptsStillResolveToTheirRealTypes(string path, Type expected)
+        {
+            var script = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.MonoScript>(path);
+            Assert.IsNotNull(script, path);
+            Assert.AreEqual(expected, script.GetClass(), path);
+        }
+
+        [Test]
+        public void TrainingBoundsSeedWritesDefaultsAndPreservesExistingMarker()
+        {
+            var root = new GameObject("B2bTransientMapBounds");
+            try
+            {
+                var ensure = typeof(LiteGame.EditorTools.TrainingGroundLayout).GetMethod("EnsureBounds", BindingFlags.NonPublic | BindingFlags.Static);
+                var output = new System.Text.StringBuilder();
+                ensure.Invoke(null, new object[] { root.transform, output });
+                var marker = root.GetComponentInChildren<LiteGame.Modules.Map.MapBoundsMarker>();
+                Assert.IsNotNull(marker);
+                Assert.AreEqual(0f, marker.GroundY);
+                Assert.AreEqual(LiteGame.EditorTools.TrainingGroundLayout.SeedHalfExtent, marker.HalfWidth);
+                Assert.AreEqual(LiteGame.EditorTools.TrainingGroundLayout.SeedHalfExtent, marker.HalfDepth);
+                marker.GroundY = 3f; marker.HalfWidth = 17f; marker.HalfDepth = 29f;
+                ensure.Invoke(null, new object[] { root.transform, output });
+                Assert.AreEqual(1, root.GetComponentsInChildren<LiteGame.Modules.Map.MapBoundsMarker>().Length);
+                Assert.AreEqual(3f, marker.GroundY); Assert.AreEqual(17f, marker.HalfWidth); Assert.AreEqual(29f, marker.HalfDepth);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
         }
     }
 }

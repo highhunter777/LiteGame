@@ -8,7 +8,7 @@ namespace LiteGame.Modules.Input
     public interface IAimCameraSink
     {
         /// <summary>注入渲染相机；null = 不做相机相关换算。</summary>
-        void SetAimCamera(Camera camera);
+        void SetAimCamera(UnityEngine.Camera camera);
     }
 
     /// <summary>

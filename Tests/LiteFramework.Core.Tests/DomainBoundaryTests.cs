@@ -15,10 +15,10 @@ namespace LiteFramework.Core.Tests
         /// <summary>业务域子目录里禁止出现的技术分层名（`Abstractions` 等产品侧禁名见 `ModuleInterfaceOwnershipTests`／规范 02 §1.12）。</summary>
         private static readonly string[] ForbiddenDirectoryNames = { "View", "Presentation", "Domain", "Logic" };
 
-        /// <summary>8 个共享能力域（每个域一份命名空间树，允许本域子命名空间；批 5 · A25）。</summary>
+        /// <summary>共享能力域各自保持命名空间树；组合根由 App/Composition 持有。</summary>
         private static readonly string[] SharedDomains =
         {
-            "Composition", "UI", "Input", "Settings", "Config", "Camera", "Map", "Dev",
+            "UI", "Input", "Settings", "Config", "Camera", "Map", "Dev",
         };
 
         /// <summary>批 2 后战斗域 `Abstractions/` 必须包含的业务端口。</summary>
@@ -95,6 +95,16 @@ namespace LiteFramework.Core.Tests
         }
 
         [Fact]
+        public void 组合根由App自持且旧空程序集目录已退役()
+        {
+            string root = RepoRoot();
+            Assert.False(Directory.Exists(Path.Combine(root, "Assets/LiteGame/Modules/Composition")));
+            string compositionRoot = Path.Combine(root, "Assets/LiteGame/App/Composition/CompositionRoot.cs");
+            Assert.True(File.Exists(compositionRoot));
+            Assert.Equal("LiteGame.App.Composition", FirstNamespace(compositionRoot));
+        }
+
+        [Fact]
         public void 共享域文件必须使用各自命名空间()
         {
             string root = RepoRoot();
@@ -126,7 +136,7 @@ namespace LiteFramework.Core.Tests
             }
 
             Assert.True(offenders.Count == 0,
-                "8 个共享域必须各自使用 LiteGame.Modules.<域> 或其子命名空间（批 5 · A25；规范 02 §1.13）:"
+                "现役共享域必须各自使用 LiteGame.Modules.<域> 或其子命名空间（批 5 · A25；规范 02 §1.13）:"
                 + string.Join(" | ", offenders));
         }
 

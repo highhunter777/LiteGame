@@ -2,10 +2,8 @@
   <!--
     IL2CPP 防裁（AOT 纪律）：本表按程序集名整档保留。
     - Luban.Runtime / Luban.Tables：表行反序列化走反射读类型——防裁承重面；
-    - LiteFramework：框架单程序集保留面（内部 Core/Services/Adapters/Hosting 四层目录）——DI 按类型注册路径
-      （ServiceContainer.PrepareConstructor 反射取公共构造函数）与裁剪档位提升时的防线；
-      生产装配当前全 RegisterInstance（实例直造、静态引用不依赖本表），本件为档位防御。
-    - LiteGame.App：AOT 壳经 `ClientEntryLoader` 的 Type.GetType 字符串反射装载 `LiteGame.ClientEntry`，
+    - LiteFramework：框架单程序集保留面（内部 Core/Services/Adapters/Hosting 四层目录）；
+    - LiteGame：AOT 壳经 `ClientEntryLoader` 的 Type.GetType 字符串反射装载 `LiteGame.ClientEntry`，
       程序集必须整档保留（裁剪删类型 = 冷启动即“入口类型无法解析”）。
     实现类新增时同步核对本表；表内 fullname 必须是真实存在的 asmdef 程序集名
     ——陈旧名＝静默失锚，由 L1 守卫用例（LinkXmlGuardTests）钉住。
@@ -13,5 +11,5 @@
   <assembly fullname="Luban.Runtime" preserve="all" />
   <assembly fullname="Luban.Tables" preserve="all" />
   <assembly fullname="LiteFramework" preserve="all" />
-  <assembly fullname="LiteGame.App" preserve="all" />
+  <assembly fullname="LiteGame" preserve="all" />
 </linker>

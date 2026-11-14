@@ -20,25 +20,11 @@ MonoBehaviour:
   hotUpdateAssemblies:
   - LiteSim
   - LiteSync
-  - LiteGame.Core
-  - LiteGame.Shared
-  - LiteGame.Battle.Abstractions
-  - LiteGame.Modules.Battle
-  - LiteGame.Modules.Camera
-  - LiteGame.Modules.Composition
-  - LiteGame.Modules.Config
-  - LiteGame.Modules.Dev
-  - LiteGame.Modules.Input
-  - LiteGame.Modules.Map
-  - LiteGame.Modules.Meta
-  - LiteGame.Modules.Procedure
-  - LiteGame.Modules.Session
-  - LiteGame.Modules.Settings
-  - LiteGame.Modules.UI
+  - LiteGame
+  - Luban.Tables
+  - LiteGame.SimConfig
+  - LiteGame.MetaWire
   - LiteGame.Adapters.Dev
-  - LiteGame.Adapters.Luban
-  - LiteGame.Adapters.Unity
-  - LiteGame.App
   - RoomServer.Runtime
   - RoomServer.Application.Runtime
   preserveHotUpdateAssemblies: []

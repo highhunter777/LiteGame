@@ -12,7 +12,7 @@ namespace LiteFramework.Core.Tests
     /// </summary>
     public sealed class SettingsPortMigrationTests
     {
-        private const string AsmdefPath = "Assets/LiteGame/Modules/UI/LiteGame.Modules.UI.asmdef";
+        private const string AsmdefPath = "Assets/LiteGame/LiteGame.asmdef";
         private const string PagePath = "Assets/LiteGame/Modules/UI/Pages/Screens/Settings/Page_SettingsLogic.cs";
         private const string ServicesPath = "Assets/LiteGame/Modules/UI/Pages/PageServices.cs";
         private const string PortPath = "Assets/LiteGame/Modules/Settings/Abstractions/ISettingsPagePort.cs";
@@ -37,11 +37,14 @@ namespace LiteFramework.Core.Tests
         };
 
         [Fact]
-        public void UI程序集引用设置域且页面只认端口()
+        public void 产品程序集容纳设置域与页面且页面只认端口()
         {
             string root = RepoRoot();
             string asmdef = File.ReadAllText(Path.Combine(root, AsmdefPath));
-            Assert.Contains("LiteGame.Modules.Settings", asmdef);
+            Assert.Contains("\"name\": \"LiteGame\"", asmdef);
+            Assert.DoesNotContain("LiteGame.Modules.Settings", asmdef);
+            Assert.True(File.Exists(Path.Combine(root, PortPath)));
+            Assert.True(File.Exists(Path.Combine(root, ImplPath)));
 
             string code = StripComments(File.ReadAllText(Path.Combine(root, PagePath)));
             Assert.DoesNotContain("ProductSettings", code);

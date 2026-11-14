@@ -224,7 +224,7 @@ namespace LiteGame.Tests.UI.PlayMode
         /// <summary>显式帧入口必须依次驱动十二项，并原样透传真实帧间隔。</summary>
         private static void AssertTickOrder()
         {
-            var method = Type.GetType("LiteGame.App.Composition.CompositionRoot, LiteGame.App", true).GetMethod("Tick");
+            var method = typeof(CompositionRoot).GetMethod("Tick");
             byte[] il = method.GetMethodBody().GetILAsByteArray();
             var ticks = new System.Collections.Generic.List<string>();
             var codes = new System.Collections.Generic.Dictionary<short, System.Reflection.Emit.OpCode>();

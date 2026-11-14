@@ -1,18 +1,20 @@
 {
-    "name": "LiteGame.Modules.Meta",
-    "rootNamespace": "LiteGame.Modules.Meta",
+    "name": "LiteGame",
+    "rootNamespace": "LiteGame",
     "references": [
+        "Cinemachine",
         "LiteFramework",
-        "LiteGame.Core",
-        "LiteGame.Modules.Battle",
-        "LiteGame.Modules.Config",
+        "LiteGame.Bootstrap",
         "LiteGame.MetaWire",
+        "LiteGame.SimConfig",
         "LiteNet",
-        "LiteSync",
         "LiteSim",
+        "LiteSync",
         "Luban.Runtime",
         "Luban.Tables",
-        "UniTask"
+        "UniTask",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

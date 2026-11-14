@@ -37,8 +37,6 @@ namespace LiteGame.EditorTools
         {
             string scenePath = BakeTargets.TrainingMap.ScenePath;      // 场景路径单源（BakeTargets）
             var sb = new StringBuilder();
-            var markerType = System.Type.GetType("LiteGame.MapBoundsMarker, LiteGame.App");
-            if (markerType == null) return "ABORT MapBoundsMarker 未编译（LiteGame.App 未加载）";
 
             Scene scene = SceneManager.GetSceneByPath(scenePath);
             bool openedHere = false;
@@ -70,7 +68,7 @@ namespace LiteGame.EditorTools
                 EnsureCovers(root, sb);
                 EnsureCubeCover(root, scene, sb);
                 EnsureSpawns(root, sb);
-                EnsureBounds(root, markerType, sb);
+                EnsureBounds(root, sb);
 
                 sb.Append("下一步：烘焙（烘焙工具箱「地图」页 → 训练场烘焙）→ Luban/gen.bat → gen-build-hash.py");
                 EditorSceneManager.MarkSceneDirty(scene);
@@ -152,7 +150,7 @@ namespace LiteGame.EditorTools
         }
 
         /// <summary>边界标注（唯一；禁挂碰撞体）——已有则保留（边界值可在 Inspector 改）。</summary>
-        private static void EnsureBounds(Transform root, System.Type markerType, StringBuilder sb)
+        private static void EnsureBounds(Transform root, StringBuilder sb)
         {
             Transform bounds = BakeTargets.FindDeep(root, BakeTargets.MapBoundsObject);
             if (bounds != null)
@@ -162,23 +160,23 @@ namespace LiteGame.EditorTools
             }
             var obj = new GameObject(BakeTargets.MapBoundsObject);
             obj.transform.SetParent(root, false);
-            Component marker = obj.AddComponent(markerType);
+            MapBoundsMarker marker = obj.AddComponent<MapBoundsMarker>();
             var so = new SerializedObject(marker);
-            so.FindProperty("GroundY").floatValue = 0f;
-            so.FindProperty("HalfWidth").floatValue = SeedHalfExtent;
-            so.FindProperty("HalfDepth").floatValue = SeedHalfExtent;
+            so.FindProperty(nameof(MapBoundsMarker.GroundY)).floatValue = 0f;
+            so.FindProperty(nameof(MapBoundsMarker.HalfWidth)).floatValue = SeedHalfExtent;
+            so.FindProperty(nameof(MapBoundsMarker.HalfDepth)).floatValue = SeedHalfExtent;
             so.ApplyModifiedPropertiesWithoutUndo();
             sb.AppendLine($"{BakeTargets.MapBoundsObject} 已建（种子：GroundY=0 / {SeedHalfExtent}×{SeedHalfExtent}）");
         }
 
         private static string DescribeBounds(Transform bounds)
         {
-            Component marker = bounds.GetComponent("MapBoundsMarker");
+            MapBoundsMarker marker = bounds.GetComponent<MapBoundsMarker>();
             if (marker == null) return "无 MapBoundsMarker 组件（烘焙会拒载）";
             var so = new SerializedObject(marker);
-            return "GroundY=" + so.FindProperty("GroundY").floatValue
-                + " HalfWidth=" + so.FindProperty("HalfWidth").floatValue
-                + " HalfDepth=" + so.FindProperty("HalfDepth").floatValue;
+            return "GroundY=" + so.FindProperty(nameof(MapBoundsMarker.GroundY)).floatValue
+                + " HalfWidth=" + so.FindProperty(nameof(MapBoundsMarker.HalfWidth)).floatValue
+                + " HalfDepth=" + so.FindProperty(nameof(MapBoundsMarker.HalfDepth)).floatValue;
         }
 
         private static void Box(Transform parent, string name, Vector3 pos, Vector3 size)

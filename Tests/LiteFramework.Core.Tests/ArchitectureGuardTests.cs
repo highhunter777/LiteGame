@@ -23,16 +23,16 @@ namespace LiteFramework.Core.Tests
             AssertNoReferencePrefix(root,
                 "Packages/com.litegame.framework/Runtime/LiteFramework.asmdef", "LiteGame.");
 
-            // §4.2/§3.6：LiteGame.App 的 release 依赖图不含开发装配层 / RoomServer.*
-            // （本地传输经 ILocalTransportFactory，由 LiteGame.Dev 装配）
-            AssertNoReference(root, "Assets/LiteGame/App/LiteGame.App.asmdef", "LiteGame.Adapters.Dev");
-            AssertNoReferencePrefix(root, "Assets/LiteGame/App/LiteGame.App.asmdef", "RoomServer.");
+            // §4.2/§3.6：LiteGame 的 release 依赖图不含开发装配层 / RoomServer.*
+            // （本地传输经 ILocalTransportFactory，由 LiteGame.Adapters.Dev 装配）
+            AssertNoReference(root, "Assets/LiteGame/LiteGame.asmdef", "LiteGame.Adapters.Dev");
+            AssertNoReferencePrefix(root, "Assets/LiteGame/LiteGame.asmdef", "RoomServer.");
         }
 
         [Fact]
         public void 硬边_开发装配层只在三宏内编译_客户端程序集不引服务端()
         {
-            // 路线图 §4.8/§4.11 7：DEVELOPMENT_BUILD / LITEFRAMEWORK_DEBUG 只允许出现在 LiteGame.Dev*；
+            // 路线图 §4.8/§4.11 7：DEVELOPMENT_BUILD / LITEFRAMEWORK_DEBUG 只允许出现在 LiteGame.Adapters.Dev*；
             // release 依赖图不得含 Dev / RoomServer.*——asmdef 引用是程序集级的，#if 挡不住。
             string root = RepoRoot();
             string devAsmdef = Path.Combine(root, "Assets", "LiteGame", "Adapters", "Dev", "LiteGame.Adapters.Dev.asmdef");
@@ -60,7 +60,7 @@ namespace LiteFramework.Core.Tests
                 }
             }
             Assert.True(offenders.Count == 0,
-                "客户端程序集不得引用服务端程序集（只允许 LiteGame.Dev 登记目录）：" + string.Join(" | ", offenders));
+                "客户端程序集不得引用服务端程序集（只允许 LiteGame.Adapters.Dev 登记目录）：" + string.Join(" | ", offenders));
         }
 
         [Fact]
