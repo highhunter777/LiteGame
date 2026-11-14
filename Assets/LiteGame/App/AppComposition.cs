@@ -5,7 +5,6 @@ using LiteFramework.UI;
 using UnityEngine;
 using LiteGame.Modules.Camera;
 using LiteGame.Modules.Config;
-using LiteGame.Modules.Dev;
 using LiteGame.Modules.Input;
 using LiteGame.Modules.UI;
 using LiteSim;
@@ -16,7 +15,6 @@ namespace LiteGame
     /// </summary>
     internal sealed class AppComposition
     {
-        private IDisposable _devDecoration;      // 开发装配装饰句柄（GM/弱网/调试内核；null = 发布形态）
         private RoomBridge _roomSession;          // 房间会话门面（流程端口与页面读口 IRoomView 同实例）
 
         /// <summary>判定参数覆写实例（判定几何 13 列的调参面）：装配期创建一次，调参面板与编辑器导出器
@@ -83,14 +81,13 @@ namespace LiteGame
         // ---- ② 组合根（ClientHost.ComposeRoot 驱动）----。
 
         /// <summary>跨域装订：模块全部成功后执行一次；登记资源进本窗口作用域（关闭时先于模块释放）。
-        /// 末步是装配面密封——此后运行期不再接受新增登记。</summary>
+        /// 末步是装配面密封——此后运行期不再接受新增登记。
+        /// 判定参数覆写与开发装饰已迁入 <c>CompositionRoot.WireAsync</c>（密封前）；本窗口只剩帧驱动序与密封。</summary>
         internal async UniTask ComposeAfter(SegmentContext context)
         {
             if (context == null) throw new ArgumentNullException(nameof(context));
             context.Scope.Register(new DelegatedDisposable(DisposeComposition));
 
-            BindSimParams(context);
-            BindDevDecoration(context);
             FrameSchedule frames = context.Require<FrameSchedule>();
             DeclareFrameOrder(frames);
             frames.Validate();                         // 密封前校验帧计划覆盖（失败保留未密封，可诊断）
@@ -99,24 +96,10 @@ namespace LiteGame
             await UniTask.CompletedTask;               // 无异步步骤：签名保留"装配窗口内执行"的语义
         }
 
-        /// <summary>判定参数覆写面装订：实例登记进容器（调参面板/编辑器导出器共用），**此处不求门**——
-        /// 装配完成时本地测试模式还没开启（门恒假），求值点是进房单点（每局创建传输前一次，
-        /// 见 <c>ProductTransportFactory</c>）；运行期取件一律经容器。</summary>
-        private void BindSimParams(SegmentContext context) => context.Put(_simParamsOverrides);
-
-        /// <summary>开发装配（GM 命令/弱网/调试内核）整段归 LiteGame.Dev，经钩子装饰；发布形态无 Dev 程序集 = 不装饰。
-        /// 句柄登记进组合根作用域——关闭时先于模块释放（命令注销 + Dev 静态读口收口）。</summary>
-        private void BindDevDecoration(SegmentContext context)
+        /// <summary>组合根释放（组合根作用域关闭时调用）：开发装饰句柄已由 <c>CompositionRoot</c> 的
+        /// 释放列表持有，此处无动作；登记点随 <c>ComposeAfter</c> 在下一批删除时一并移除。</summary>
+        private void DisposeComposition()
         {
-            _devDecoration = DevHooks.Current?.Decorate(new DevServices
-            {
-                Context = context,
-                Commands = context.Require<CommandBus>(),
-                Services = context.Services,
-                Session = context.Require<IDevSession>(),
-                Scenes = context.Require<ISceneService>(),
-                Input = context.Require<IInputService>(),
-            });
         }
 
         /// <summary>帧驱动序单点声明（12 项）：段只 Put 实例、不各自声明相对序——分段落声明会按段注册序
@@ -130,13 +113,6 @@ namespace LiteGame
                 typeof(IVfxService), typeof(DialogService), typeof(ToastTicker),
                 typeof(EventBus), typeof(ICommandBus),
                 typeof(StageMachine<ProcedureId, ProcedureArgs>));
-        }
-
-        /// <summary>组合根释放（组合根作用域关闭时调用）：开发装配句柄收口（注销 + 静态读口），幂等。</summary>
-        private void DisposeComposition()
-        {
-            _devDecoration?.Dispose();
-            _devDecoration = null;
         }
 
         /// <summary>经内容租约读表字节（TextAsset 提取 bytes 后即释放——复制数据不留源引用）。</summary>

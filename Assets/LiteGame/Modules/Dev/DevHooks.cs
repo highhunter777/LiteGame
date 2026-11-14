@@ -13,7 +13,8 @@ namespace LiteGame.Modules.Dev
     /// <summary>装配期交给开发层的服务面（只读范围：容器/命令/场景/输入/会话）。</summary>
     public sealed class DevServices
     {
-        public SegmentContext Context;
+        /// <summary>根服务容器（开发装配往里面登记弱网/网络调试/调试内核，并读取判定参数覆写实例）。</summary>
+        public ServiceContainer Context;
         public CommandBus Commands;
         public ServiceContainer Services;
         public IDevSession Session;

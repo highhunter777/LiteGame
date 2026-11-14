@@ -121,8 +121,8 @@ namespace LiteGame.App.Composition
         /// <param name="devDiagnostics">开发诊断实现提供者（null = 发布形态不登记诊断）。</param>
         /// <param name="devOverlay">开发叠加层来源（null = 发布形态）。</param>
         /// <param name="animationBackendFactory">动画后端工厂（适配器由 AppComposition 构造——组合根只认端口）。</param>
-        /// <param name="simParams">判定参数覆写面提供者（实例归 AppComposition；容器登记仍在 <c>ComposeAfter</c>）。
-        /// **本组合根只在构造传输时转交**——求值点是进房单点，装配期门恒假。</param>
+        /// <param name="simParams">判定参数覆写面提供者（实例归 AppComposition；容器登记在 <see cref="WireSimParams"/>）。
+        /// **本组合根只在构造传输时转交与装订登记**——求值点是进房单点，装配期门恒假。</param>
         internal CompositionRoot(
             DeployBake deployBake,
             Func<IFileStore, IContentService> contentFactory,
@@ -284,6 +284,8 @@ namespace LiteGame.App.Composition
             WireIdentity();
             WireModals();
             WireInputGate();
+            WireSimParams(context);                     // 先于开发装饰：装饰要读判定参数覆写实例
+            WireDevDecoration(context);
             WirePageServices(context);
             WireAccountReentry(context);
             ct.ThrowIfCancellationRequested();
@@ -837,6 +839,32 @@ namespace LiteGame.App.Composition
         {
             Input.RegisterBlocker(
                 new IntentGate.BlockerKey("ui.modal", "模态 UI 打开——游戏意图被拦截"), () => UI.IsModalOpen);
+        }
+
+        /// <summary>判定参数覆写面装订：登记进容器（调参面板/编辑器导出器共用），**此处不求门**——
+        /// 装配完成时本地测试模式还没开启（门恒假），求值点是进房单点（每局创建传输前一次，
+        /// 见 <c>ProductTransportFactory</c>）；运行期取件一律经容器。
+        /// 实例归 <c>AppComposition</c>，这里经 <c>_simParams</c> 取同一引用（工厂返回同一字段）。</summary>
+        private void WireSimParams(ClientContext context)
+        {
+            context.Put(_simParams());
+        }
+
+        /// <summary>开发装配（GM 命令/弱网/调试内核）整段归 LiteGame.Dev，经钩子装饰；发布形态无 Dev 程序集 = 不装饰。
+        /// 句柄归本组合根 <see cref="Own"/>（创建者即释放者，关闭时逆序释放）。
+        /// **必须在容器 <c>Seal()</c> 之前**：装饰会往容器登记弱网/网络调试/调试内核并读判定参数覆写实例。</summary>
+        private void WireDevDecoration(ClientContext context)
+        {
+            IDisposable decoration = DevHooks.Current?.Decorate(new DevServices
+            {
+                Context = context.Services,
+                Commands = Infrastructure.Commands,
+                Services = context.Services,
+                Session = DevSession,
+                Scenes = Scenes,
+                Input = Input,
+            });
+            Own(decoration);
         }
 
         /// <summary>页面装配面成环点：<see cref="UIService"/> 构造时 <c>pageContextProvider</c> 只捕获本类，

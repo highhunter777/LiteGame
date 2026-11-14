@@ -76,13 +76,13 @@ namespace LiteGame.Adapters.Dev.Assembly
             IDisposable gmSceneCommands = GMSceneCommands.RegisterAll(services.Commands, services.Scenes);
 
             _weakNet = new WeakNetRuntime();
-            services.Context.Put(_weakNet);
+            services.Context.RegisterInstance(_weakNet);                   // 借用式登记（释放归装饰句柄）
 
             // 网络调试组件（读模型 + 断线/重连动作）：会话上下文是流程私有件，经诊断静态读口取件。
             var networkDebug = new NetworkDebug(_weakNet,
                 () => LiteGame.Adapters.Dev.Debug.Diagnostics.BattleDiagnostics.Current?.DebugPort,
                 () => LiteGame.Adapters.Dev.Debug.Diagnostics.BattleDiagnostics.Current?.DebugBattle);
-            services.Context.Put(networkDebug);
+            services.Context.RegisterInstance(networkDebug);
 
             IDisposable weakCmd = services.Commands.Register(new SetWeakNetPresetHandler(_weakNet),
                 new CommandOptions(gmOnly: true, description: "切换弱网预设（none/lan/mobile/lossy）"));
@@ -103,14 +103,13 @@ namespace LiteGame.Adapters.Dev.Assembly
                 _weakNet,
             };
             // 判定参数组（#combatgeom 13 列）：覆写实例由组合根装配期登记；取不到即不注册该组（面板不出现）。
-            LiteGame.Modules.Config.SimParamsOverrides simParams =
-                services.Context.Get<LiteGame.Modules.Config.SimParamsOverrides>();
-            if (simParams != null) tunableProviders.Add(new SimParamsDebugTunables(simParams));
+            services.Context.TryResolve(out LiteGame.Modules.Config.SimParamsOverrides simParamOverrides);
+            if (simParamOverrides != null) tunableProviders.Add(new SimParamsDebugTunables(simParamOverrides));
 
             var kernel = new DebugKernel(services.Commands, services.Input,
                 tunableProviders,
                 _weakNet, networkDebug, services.Session);
-            services.Context.Put(kernel);
+            services.Context.RegisterInstance(kernel);
             DevRuntime.SetKernel(kernel);
 
             _decoration = new Decoration(gmSceneCommands, weakCmd, disconnectCmd, reconnectCmd, suppressCmd);
