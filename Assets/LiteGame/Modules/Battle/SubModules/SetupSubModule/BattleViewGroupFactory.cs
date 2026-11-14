@@ -32,7 +32,7 @@ namespace LiteGame.Modules.Battle.SubModules.SetupSubModule
         private readonly CrosshairFeelProfile _crosshairFeel;
         private readonly Func<UIThemeAsset> _themeProvider;
         private readonly IDevSession _dev;
-        private readonly ILookPreferences _lookPreferences;
+        private readonly LookPreferences _lookPreferences;
         private readonly RootMotionDigestHolder _rootMotionDigest;   // 根位移摘要登记口（容器装配期单实例）
         private readonly Func<IBattleDevOverlay> _devOverlayOf;      // 开发叠加层来源（装配期注入；发布 null）
         private readonly IAnimationBackendFactory _animationBackendFactory;   // 动画后端工厂（装配根注入）
@@ -42,7 +42,7 @@ namespace LiteGame.Modules.Battle.SubModules.SetupSubModule
         public BattleViewGroupFactory(IContentService content, IInputService input, ICameraService camera,
             IVfxService vfx, IWorldClock worldClock, AudioService audio, CommandBus commands,
             CrosshairFeelProfile crosshairFeel, Func<UIThemeAsset> themeProvider, IDevSession dev,
-            ILookPreferences lookPreferences, RootMotionDigestHolder rootMotionDigest,
+            LookPreferences lookPreferences, RootMotionDigestHolder rootMotionDigest,
             Func<IBattleDevOverlay> devOverlayOf = null, IAnimationBackendFactory animationBackendFactory = null,
             Func<BattleStrategyProfile> strategy = null)
         {

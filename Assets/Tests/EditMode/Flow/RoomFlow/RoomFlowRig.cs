@@ -19,7 +19,6 @@ namespace LiteGame.Tests.EditMode
     internal sealed class RoomFlowRig
     {
         public readonly ClientScope RootScope = new ClientScope("Root");
-        public readonly ServiceContainer RootServices = new ServiceContainer();
         public readonly ControlledMetaClient Client = new();
         public readonly ControlledAccountReentry ReentryPort = new();
         public readonly ControlledMatchSessionFactory Accounts;
@@ -46,14 +45,8 @@ namespace LiteGame.Tests.EditMode
             PageFlow pages = null, ISceneService scenes = null, CancellationToken rootToken = default)
         {
             Lifetime = new RoomFlowLifetime(rootToken);
-            RootServices.RegisterInstance<IdentityContext>(Identity());
-            RootServices.RegisterInstance<IMetaClient>(Client);
-            RootServices.RegisterInstance<IAccountReentry>(ReentryPort);
             LoginService = new MetaLoginService(Client, () => "device-roomflow", "http://meta.test", Identity());
-            RootServices.RegisterInstance<IMetaConfigFacts>(LoginService);
             Domain = new AccountDomain(RootScope, Identity(), Client, LoginService, ReentryPort);
-            RootServices.RegisterInstance<IAccountDomain>(Domain);
-            RootServices.Seal();
             RootScope.Register(Domain);
             Tickets = new AccountTicketSource(Domain);
 

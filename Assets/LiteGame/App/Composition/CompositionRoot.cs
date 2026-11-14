@@ -213,7 +213,7 @@ namespace LiteGame.App.Composition
 
         internal IInputService Input { get; private set; }
 
-        internal IPageDirectory PageDirectory { get; private set; }
+        internal UIPageDirectory PageDirectory { get; private set; }
 
         /// <summary>UI 能力（页面栈/层级组/转场；页面逻辑＝prefab 自带 C# 组件）。</summary>
         internal UIService UI => _uiService;
@@ -567,7 +567,7 @@ namespace LiteGame.App.Composition
         {
             _steps.Add("UI");
             Own(new DelegatedDisposable(DisposeUIResources));
-            PageDirectory = UIPageDirectory.Instance;                       // 页面目录端口（生成物适配，无状态共享实例）
+            PageDirectory = UIPageDirectory.Instance;                       // 页面目录（生成物适配，无状态共享实例）
 
             _confirmRouter = new ConfirmDialogRouter();                     // 确认缝：本单元产口，反馈服务装配后绑定实现
 

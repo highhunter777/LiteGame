@@ -185,7 +185,6 @@ namespace LiteGame.Tests.EditMode
         private sealed class AccountRig : IDisposable
         {
             public readonly ClientScope RootScope = new ClientScope("Root");
-            public readonly ServiceContainer RootServices = new ServiceContainer();
             public readonly FakeMetaClient Client;
             public readonly FakeAccountReentry Reentry = new();
             public readonly FakeRoomFlow Rooms = new();
@@ -201,14 +200,8 @@ namespace LiteGame.Tests.EditMode
                 Identity = IdentityOf();
                 Login = new MetaLoginService(configured ? Client : null, () => DeviceId, ServerUrl, Identity);
 
-                RootServices.RegisterInstance<IdentityContext>(Identity);
-                RootServices.RegisterInstance<IMetaClient>(Client);
-                RootServices.RegisterInstance<IAccountReentry>(Reentry);
-                RootServices.RegisterInstance<IMetaConfigFacts>(Login);
 
                 Domain = new AccountDomain(RootScope, Identity, Client, Login, Reentry);
-                RootServices.RegisterInstance<IAccountDomain>(Domain);
-                RootServices.Seal();
                 RootScope.Register(Domain);
 
                 Tickets = new AccountTicketSource(Domain);
@@ -228,7 +221,6 @@ namespace LiteGame.Tests.EditMode
             public void Dispose()
             {
                 RootScope.Dispose();
-                RootServices.Dispose();
             }
         }
 
@@ -692,9 +684,7 @@ namespace LiteGame.Tests.EditMode
             // 联机入口已迁入线性组合根（B1b）：账户域在 BuildMeta 内建、登记进**根作用域**——
             // 本用例钉住该形态依赖的唯一框架契约：根作用域释放 = 账户域被兜底关闭。
             var rootScope = new ClientScope("Root");
-            var rootServices = new ServiceContainer();
             var domain = new AccountDomain(rootScope, IdentityOf());
-            rootServices.RegisterInstance<IdentityContext>(IdentityOf());
             rootScope.Register(domain);
 
             domain.Open(AccountId, AccessToken);
@@ -703,7 +693,6 @@ namespace LiteGame.Tests.EditMode
             rootScope.Dispose();
             Assert.IsFalse(domain.IsOpen, "根作用域释放必须关闭账户域（ForceReleaseRoot 兜底语义）");
 
-            rootServices.Dispose();
         }
     }
 }

@@ -131,9 +131,33 @@ namespace LiteFramework.Tests
             Assert.Equal(0, scope.OwnedCount);                    // 泄漏断言：释放后登记数归零
         }
 
-        /// <summary>同一实例登记两次（多个类型键/多个消费者暴露同一对象）只释放一次——与
-        /// <c>ServiceContainer.Own</c> 的引用去重同口径；否则 <c>EventBus</c>（IEventBus + IMatchEventBus）
-        /// 这类多接口单实例会被双 Dispose。</summary>
+        private sealed class EqualityResource : IDisposable
+        {
+            public int Releases;
+            public void Dispose() => Releases++;
+            public override bool Equals(object other) => other is EqualityResource;
+            public override int GetHashCode() => 1;
+        }
+
+        [Fact]
+        public void 所有权按引用去重_值相等独立实例均释放_幂等关闭()
+        {
+            var scope = new ClientScope("owned");
+            var first = scope.Register(new EqualityResource());
+            var second = scope.Register(new EqualityResource());
+            scope.Register(first);
+            Assert.Equal(2, scope.OwnedCount);
+            scope.Dispose();
+            scope.Dispose();
+            Assert.Equal(1, first.Releases);
+            Assert.Equal(1, second.Releases);
+            Assert.Empty(scope.DisposeFailures);
+            var late = new EqualityResource();
+            Assert.Throws<ObjectDisposedException>(() => scope.Register(late));
+            Assert.Equal(1, late.Releases);
+        }
+
+        /// <summary>同一实例被多个消费者登记时按引用去重，只释放一次。</summary>
         [Fact]
         public void 同实例重复登记_按引用去重_只释放一次()
         {

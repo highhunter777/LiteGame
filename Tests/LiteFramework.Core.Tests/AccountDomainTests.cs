@@ -112,20 +112,16 @@ namespace LiteFramework.Core.Tests
         {
             private readonly Recorder _log;
             private readonly ClientScope _scope;
-            private readonly ServiceContainer _services;
 
             public FakeDomain(Recorder log)
             {
                 _log = log;
                 _scope = new ClientScope("Account");
-                _services = new ServiceContainer();
-                _services.Seal();
             }
 
             public bool IsOpen { get; private set; } = true;
             public string AccountId => "acc-1";
             public ClientScope Scope => _scope;
-            public ServiceContainer Services => _services;
             public IMetaAccountSession Account { get; } = new FakeAccountSession();
 
             /// <summary>Close 时账户域是否仍在开（调度期不得自拆）。</summary>
@@ -145,13 +141,11 @@ namespace LiteFramework.Core.Tests
                 _log.Calls.Add("close:" + reason);
                 IsOpen = false;
                 _scope.Dispose();
-                _services.Dispose();
             }
 
             public void Dispose()
             {
                 _scope.Dispose();
-                _services.Dispose();
             }
         }
 

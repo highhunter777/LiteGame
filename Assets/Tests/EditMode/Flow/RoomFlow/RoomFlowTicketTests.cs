@@ -89,7 +89,6 @@ namespace LiteGame.Tests.EditMode
         {
             public readonly TicketMetaClient Client = new();
             public readonly ClientScope RootScope = new ClientScope("Root");
-            public readonly ServiceContainer RootServices = new ServiceContainer();
             public readonly ProbeStage Main = new();
             public readonly ProbeStage Match = new();
             public readonly AccountDomain Domain;
@@ -102,12 +101,7 @@ namespace LiteGame.Tests.EditMode
                 IdentityContext identity = Identity();
                 var login = new MetaLoginService(configured ? Client : null, () => "device-1", "http://meta.test",
                     identity);
-                RootServices.RegisterInstance(identity);
-                RootServices.RegisterInstance<IMetaClient>(Client);
-                RootServices.RegisterInstance<IMetaConfigFacts>(login);
                 Domain = new AccountDomain(RootScope, identity, Client, login);
-                RootServices.RegisterInstance<IAccountDomain>(Domain);
-                RootServices.Seal();
                 Tickets = new AccountTicketSource(Domain);
 
                 Machine = new StageMachine<ProcedureId, ProcedureArgs>("RoomFlowTicketTest",
@@ -128,7 +122,6 @@ namespace LiteGame.Tests.EditMode
                 Flow.Dispose();
                 if (Machine.Started) Machine.Reset();
                 RootScope.Dispose();
-                RootServices.Dispose();
             }
         }
 
@@ -238,7 +231,6 @@ namespace LiteGame.Tests.EditMode
         public void 流程构造_缺必要端口_当场fail_fast()
         {
             var root = new ClientScope("Root");
-            var services = new ServiceContainer();
             var tickets = new AccountTicketSource(new AccountDomain(root, Identity()));
             var machine = new StageMachine<ProcedureId, ProcedureArgs>("RoomFlowTicketCtor",
                 (ProcedureId.Main, new ProbeStage()),
@@ -254,7 +246,6 @@ namespace LiteGame.Tests.EditMode
                 "三端口齐备可构造");
 
             root.Dispose();
-            services.Dispose();
         }
     }
 }

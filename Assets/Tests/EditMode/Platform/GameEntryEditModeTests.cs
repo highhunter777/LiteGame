@@ -615,3 +615,69 @@ namespace LiteGame.Tests.EditMode
         }
     }
 }
+
+namespace LiteGame.Tests.EditMode
+{
+    public sealed class B3aRetirementEditModeTests : LiteTesting.Unity.UnityTestBase
+    {
+        [TestCase("Packages/com.litegame.framework/Runtime/Core/DI/ServiceContainer.cs", "8ae4b80f177280c44bf7d4011708368c", "LiteFramework.ServiceContainer")]
+        [TestCase("Packages/com.litegame.framework/Runtime/Core/DI/ServiceOwnership.cs", "f7ec276026d3ebc4ea107d5a6f9f5c32", "LiteFramework.ServiceOwnership")]
+        [TestCase("Packages/com.litegame.framework/Runtime/Core/Module/FrameSchedule.cs", "bad373c76a00d864587002198ab8271b", "LiteFramework.FrameSchedule")]
+        [TestCase("Assets/LiteGame/Modules/UI/Pages/IPageDirectory.cs", "b8e6db7d28bbce14fb567f65dde1158a", "LiteGame.Modules.UI.Pages.IPageDirectory")]
+        [TestCase("Assets/LiteGame/Modules/Settings/Abstractions/ILookPreferences.cs", "ef2927dd23343cc479015ed7f87bdea9", "LiteGame.Modules.Settings.ILookPreferences")]
+        public void RetiredTypeSourceMetaAndGuidAreAbsent(string path, string guid, string fullName)
+        {
+            Assert.IsFalse(System.IO.File.Exists(path), path);
+            Assert.IsFalse(System.IO.File.Exists(path + ".meta"), path);
+            Assert.IsNull(UnityEditor.AssetDatabase.LoadMainAssetAtPath(path), path);
+            Assert.IsEmpty(UnityEditor.AssetDatabase.AssetPathToGUID(path, UnityEditor.AssetPathToGUIDOptions.OnlyExistingAssets), guid);
+            string cachedPath = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
+            Assert.IsTrue(string.IsNullOrEmpty(cachedPath) || !System.IO.File.Exists(cachedPath), guid);
+            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+                Assert.IsNull(assembly.GetType(fullName, false), fullName + " in " + assembly.FullName);
+        }
+
+        [Test]
+        public void ConcretePageDirectoryImplementsFrameworkCatalogAndForwardsExactDefinitions()
+        {
+            var directory = LiteGame.Modules.UI.UIPageDirectory.Instance;
+            LiteFramework.UI.IPageCatalog catalog = directory;
+            Assert.AreNotEqual(typeof(LiteGame.Modules.UI.UIPageDirectory).Assembly, typeof(LiteFramework.UI.IPageCatalog).Assembly);
+            Assert.AreSame(LiteGame.Modules.UI.UIPageCatalog.All, directory.All);
+            Assert.AreEqual(LiteGame.Modules.UI.UIPageCatalog.All.Length, directory.All.Count);
+            foreach (var page in directory.All)
+                Assert.AreSame(LiteGame.Modules.UI.UIPageCatalog.Instance.Get(page.Id), catalog.Get(page.Id));
+            Assert.AreEqual(typeof(LiteGame.Modules.UI.UIPageDirectory),
+                typeof(LiteGame.App.Composition.CompositionRoot).GetProperty("PageDirectory", BindingFlags.Instance | BindingFlags.NonPublic).PropertyType);
+        }
+
+        [Test]
+        public void ConcreteLookPreferencesPreservesDefaultsCachedRefreshAndNullContract()
+        {
+            // No Load or Save: all reads and writes stay in the fresh settings dictionary.
+            var store = new SettingService(new FileSystem(new UnityPathProvider(), new NewtonsoftJsonSerializer()));
+            var settings = new LiteGame.Modules.Settings.GameSettings(store);
+            var look = new LiteGame.Modules.Settings.LookPreferences(settings);
+            Assert.AreEqual(LiteGame.Modules.Settings.ControlOptions.DefaultLookSensitivity, look.SensitivityMultiplier);
+            Assert.AreEqual(LiteGame.Modules.Settings.ControlOptions.DefaultAdsSensitivity, look.AdsScaleMultiplier);
+            Assert.IsFalse(look.InvertY);
+            float old = look.SensitivityMultiplier;
+            settings.LookSensitivity.Set(old * 2f);
+            settings.AdsSensitivity.Set(0.5f);
+            settings.InvertLookY.Set(true);
+            Assert.AreEqual(old, look.SensitivityMultiplier, "读取缓存必须等显式刷新");
+            Assert.IsFalse(look.InvertY);
+            look.Refresh();
+            Assert.AreEqual(settings.LookSensitivity.Get(), look.SensitivityMultiplier);
+            Assert.AreEqual(settings.AdsSensitivity.Get(), look.AdsScaleMultiplier);
+            Assert.IsTrue(look.InvertY);
+            settings.ResetAll();
+            look.Refresh();
+            Assert.AreEqual(LiteGame.Modules.Settings.ControlOptions.DefaultLookSensitivity, look.SensitivityMultiplier);
+            Assert.AreEqual(LiteGame.Modules.Settings.ControlOptions.DefaultAdsSensitivity, look.AdsScaleMultiplier);
+            Assert.IsFalse(look.InvertY);
+            Assert.Throws<ArgumentNullException>(() => new LiteGame.Modules.Settings.LookPreferences(null));
+            Assert.AreEqual(typeof(LiteGame.Modules.Settings.LookPreferences), typeof(LiteGame.Modules.Settings.ProductSettings).GetProperty("Look").PropertyType);
+        }
+    }
+}

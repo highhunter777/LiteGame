@@ -34,7 +34,7 @@ namespace LiteGame.Modules.Battle.SubModules.AimSubModule
 
         private readonly IInputService _input;
         private readonly ICameraService _camera;
-        private readonly ILookPreferences _lookPreferences;   // 玩家偏好（倍率/反转；null = 纯机制常量，测试装配）
+        private readonly LookPreferences _lookPreferences;   // 玩家偏好（倍率/反转；null = 纯机制常量，测试装配）
         private readonly PointerLockService _pointer = new PointerLockService();   // Cursor 的唯一写者
         private readonly CameraAimBlendDriver _aimBlend;   // 瞄准事实 → 相机混合（宽度取相机域常量单源）
 
@@ -52,7 +52,7 @@ namespace LiteGame.Modules.Battle.SubModules.AimSubModule
         private float _savedLookPitch;
         private float _recenterRemaining;
 
-        public BattleLookController(IInputService input, ICameraService camera, ILookPreferences lookPreferences = null)
+        public BattleLookController(IInputService input, ICameraService camera, LookPreferences lookPreferences = null)
         {
             _input = input;
             _camera = camera;

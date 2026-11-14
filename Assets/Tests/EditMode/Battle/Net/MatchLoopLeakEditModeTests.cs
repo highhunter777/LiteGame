@@ -76,8 +76,6 @@ namespace LiteGame.Tests.EditMode
         public void 百次进房离场_作用域与传输无残留()
         {
             var rootScope = new ClientScope("Root");
-            var rootServices = new ServiceContainer();
-            rootServices.Seal();
 
             var transports = new List<FakeClientTransport>(Loops);
             var maps = new FakeMapProvider();                    // 判定图提供者替身（经会话端口委托进对局）
@@ -95,8 +93,7 @@ namespace LiteGame.Tests.EditMode
 
             var diagnostics = new DevBattleDiagnostics();
 
-            Assert.False(rootServices.TryResolve<BattleContext>(out _),
-                "Battle 域只在 Match 子域可解析（父域解析失败——不得跨局复用）");
+            Assert.AreEqual(0, rootScope.OwnedCount, "根域不持有对局资源");
 
             for (int i = 0; i < Loops; i++)
             {

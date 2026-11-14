@@ -4,9 +4,9 @@ using LiteFramework;
 namespace LiteGame.Modules.Settings
 {
     /// <summary>
-    /// ILookPreferences 的实现：把 GameSettings 的三项读成**缓存值**。
+    /// 把 GameSettings 的三项视角偏好读成**缓存值**。
     /// </summary>
-    public sealed class LookPreferences : ILookPreferences
+    public sealed class LookPreferences
     {
         private readonly GameSettings _settings;
 

@@ -273,7 +273,7 @@ namespace LiteGame.Tests.UI.PlayMode
                 "get_Events", "get_Commands", "_machine",
             }, ticks, "十二项显式帧调用的顺序发生变化");
             Assert.IsFalse(Array.Exists(typeof(CompositionRoot).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic),
-                field => field.FieldType == typeof(FrameSchedule) || field.FieldType == typeof(ServiceContainer)),
+                field => field.FieldType.FullName == "LiteFramework.FrameSchedule" || field.FieldType.FullName == "LiteFramework.ServiceContainer"),
                 "生产组合根不得重新持有旧容器或调度器");
         }
 
@@ -283,15 +283,15 @@ namespace LiteGame.Tests.UI.PlayMode
         {
             var settings = (ProductSettings)root.Pages.Settings;
             var concrete = root.Look;
-            ILookPreferences port = root.Look;
+            LookPreferences preferences = root.Look;
 
-            Assert.AreSame(concrete, port, "具体键与端口键必须是同一实例");
+            Assert.AreSame(concrete, preferences, "组合根必须暴露同一具体偏好实例");
             Assert.AreSame(concrete, settings.Look, "设置门面持有的偏好必须是设置段产出的那一份");
 
-            float before = port.SensitivityMultiplier;
+            float before = preferences.SensitivityMultiplier;
             float target = before >= 2.5f ? 1.5f : 2.5f;
             settings.SetLookSensitivity(target);
-            Assert.AreEqual(settings.LookSensitivity, port.SensitivityMultiplier, 1e-4f,
+            Assert.AreEqual(settings.LookSensitivity, preferences.SensitivityMultiplier, 1e-4f,
                 "改灵敏度后端口读值必须同步（Refresh 落在同一实例上）");
             settings.SetLookSensitivity(before);                 // 还原（后续用例按默认手感）
         }

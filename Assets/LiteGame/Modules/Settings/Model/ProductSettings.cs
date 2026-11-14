@@ -36,8 +36,8 @@ namespace LiteGame.Modules.Settings
             ApplyAll();
         }
 
-        /// <summary>视角偏好端口（对局视图装配时注入，供 <see cref="BattleLookController"/> 读）。</summary>
-        public ILookPreferences Look => _look;
+        /// <summary>视角偏好实例（对局视图装配时注入，供 <see cref="BattleLookController"/> 读）。</summary>
+        public LookPreferences Look => _look;
 
         // ---- 音频 ----。
 

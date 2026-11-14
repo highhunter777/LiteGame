@@ -59,15 +59,17 @@ namespace LiteNet.Tests
             }
         }
 
-        /// <summary>根域标记服务（跨会话常驻的观测点：会话生灭后根域仍可解析它）。</summary>
-        private sealed class RootMarker { }
-
-        private static ServiceContainer NewRoot(out ClientScope rootScope)
+        /// <summary>由真实根作用域持有，观测子会话不释放根资源。</summary>
+        private sealed class RootMarker : IDisposable
         {
-            rootScope = new ClientScope("Root");
-            var root = new ServiceContainer();
-            root.RegisterInstance(new RootMarker());
-            root.Seal();                                  // 根域先密封：会话域只消费根常驻服务
+            public int DisposeCalls { get; private set; }
+            public void Dispose() => DisposeCalls++;
+        }
+
+        private static ClientScope NewRoot(out RootMarker marker)
+        {
+            var root = new ClientScope("Root");
+            marker = root.Register(new RootMarker());
             return root;
         }
 
@@ -135,7 +137,7 @@ namespace LiteNet.Tests
         [Fact]
         public void 创建即入域_连接发Join_BattleClient解析同引用()
         {
-            ServiceContainer root = NewRoot(out ClientScope rootScope);
+            using ClientScope rootScope = NewRoot(out RootMarker marker);
             var transport = new FakeClientTransport();
             MatchSessionFactory factory = NewFactory(rootScope, _ => new MatchTransport(transport, null));
 
@@ -145,7 +147,7 @@ namespace LiteNet.Tests
             Assert.True(session.Battle.Connected);
             Assert.False(session.Scope.IsDisposed);
             Assert.False(rootScope.IsDisposed);
-            Assert.False(root.IsDisposed);                              // 根域不随会话创建受染
+            Assert.Equal(0, marker.DisposeCalls);                              // 根域不随会话创建受染
 
             session.Dispose();
         }
@@ -153,7 +155,7 @@ namespace LiteNet.Tests
         [Fact]
         public void 会话Dispose_传输与会话域恰好释放一次_幂等复释放()
         {
-            ServiceContainer root = NewRoot(out ClientScope rootScope);
+            using ClientScope rootScope = NewRoot(out RootMarker marker);
             var transport = new FakeClientTransport();
             MatchSessionFactory factory = NewFactory(rootScope, _ => new MatchTransport(transport, null));
             MatchSession session = factory.Create(Host, Port, RoomId, Token, testRoom: false);
@@ -164,13 +166,13 @@ namespace LiteNet.Tests
             Assert.Equal(1, transport.DisposeCalls);                    // 恰好一次（BattleClient.Dispose → 传输释放）
             Assert.True(session.Scope.IsDisposed);                       // 资源域随会话释放
             Assert.False(rootScope.IsDisposed);                          // 父作用域不随子释放
-            Assert.False(root.IsDisposed);
+            Assert.Equal(0, marker.DisposeCalls);
         }
 
         [Fact]
         public void 工厂失败就地回滚_作用域与服务域无残留()
         {
-            ServiceContainer root = NewRoot(out ClientScope rootScope);
+            using ClientScope rootScope = NewRoot(out RootMarker marker);
             MatchSessionFactory factory = NewFactory(rootScope,
                 _ => throw new InvalidOperationException("transport unavailable"));
 
@@ -185,15 +187,15 @@ namespace LiteNet.Tests
             }
 
             Assert.Null(session);                                       // 失败不交付半成品会话
-            Assert.Equal(0, rootScope.OwnedCount);                      // 回滚干净：Account 子作用域资源归零
+            Assert.Equal(1, rootScope.OwnedCount);                      // 回滚干净：仅保留根域标记
             Assert.False(rootScope.IsDisposed);                          // 根域仍在（可重试进房）
-            Assert.False(root.IsDisposed);
+            Assert.Equal(0, marker.DisposeCalls);
         }
 
         [Fact]
         public void 离场再进房_二次会话同构_旧实例已释放新实例独立()
         {
-            ServiceContainer root = NewRoot(out ClientScope rootScope);
+            using ClientScope rootScope = NewRoot(out RootMarker marker);
             var firstTransport = new FakeClientTransport();
             var secondTransport = new FakeClientTransport();
             IClientTransport current = firstTransport;
@@ -218,7 +220,7 @@ namespace LiteNet.Tests
             Assert.True(firstScope.IsDisposed);                          // 旧作用域已死
             Assert.False(second.Scope.IsDisposed);
             Assert.False(rootScope.IsDisposed);                          // 根域跨会话存活
-            Assert.NotNull(root.Resolve<RootMarker>());                  // 根域仍可解析（未受染）
+            Assert.Equal(0, marker.DisposeCalls);                  // 根域资源跨会话存活
 
             second.Dispose();
         }
@@ -226,7 +228,7 @@ namespace LiteNet.Tests
         [Fact]
         public void 传输工厂被调用时收到测试房意图_产品装配根裁决()
         {
-            ServiceContainer root = NewRoot(out ClientScope rootScope);
+            using ClientScope rootScope = NewRoot(out RootMarker marker);
             var seen = new List<bool>();
             MatchSessionFactory factory = NewFactory(rootScope, testRoom =>
             {

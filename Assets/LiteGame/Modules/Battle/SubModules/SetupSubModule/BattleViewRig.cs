@@ -63,7 +63,7 @@ namespace LiteGame.Modules.Battle.SubModules.SetupSubModule
             AudioService audio = null, CommandBus commands = null, CrosshairFeelProfile crosshairFeel = null,
             Func<UIThemeAsset> themeProvider = null, LiteGame.IDevSession dev = null,
             IBattleDevOverlay devOverlay = null, Action<SimVector3> teleportDispatch = null,
-            ILookPreferences lookPreferences = null, RootMotionDigestHolder rootMotionDigest = null,
+            LookPreferences lookPreferences = null, RootMotionDigestHolder rootMotionDigest = null,
             IAnimationBackendFactory animationBackendFactory = null, BattleStrategyProfile? strategy = null)
         {
             if (content == null) throw new ArgumentNullException(nameof(content));
@@ -88,7 +88,7 @@ namespace LiteGame.Modules.Battle.SubModules.SetupSubModule
             _hudAssembler = new BattleHudAssembler(crosshairFeel, _strategy);
             _feedbackAssembler = new BattleFeedbackAssembler(vfx, audio, worldClock, camera, _assets, _viewRoot, dev,
                 _strategy);
-            _lookController = new BattleLookController(input, camera, lookPreferences);   // 视角偏好端口（可空 = 纯机制常量）
+            _lookController = new BattleLookController(input, camera, lookPreferences);   // 视角偏好（可空 = 纯机制常量）
         }
 
         // ---- 诊断观测面（**仅测试/诊断用**：冒烟用例核对"视图组已建/挂载点/准心"；产品路径不读）----。

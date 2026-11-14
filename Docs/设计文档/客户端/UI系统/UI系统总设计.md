@@ -249,7 +249,7 @@ Docs/设计文档/客户端/UI/      本套设计文档
 <a id="ch-page-definition"></a>
 
 - **唯一源**：`#uiform`（id/prefab/layer/full_screen/cache_strategy）+ 页面 prefab（`BindNode` 控件、`LTextKeyRef` 文案、样式引用；组件映射 `ui_builtin_component_types.json`），由 `toolbox.py ui-page` 生成 `PageDefinition`；`UIPageManifest` 只承担 Owner/状态/设备档等维护字段，不是生成输入。
-- **生成物**：`Assets/LiteGame/Modules/UI/Generated/UIPageCatalog.g.cs`（按 Id 排序、确定性输出）。放在 `LiteFramework` 而不是 `App`：`IPageCatalog`/`PageDefinition` 是壳契约，页面目录端口 `IPageDirectory`（`LiteGame.Modules.UI`）与调试/探针面都要消费；生成物只依赖壳类型，不依赖产品程序集。
+- **生成物**：`Assets/LiteGame/Modules/UI/Generated/UIPageCatalog.g.cs`（按 Id 排序、确定性输出）。生成物与无状态适配 UIPageDirectory 同属产品程序集 LiteGame；组合根直接持有 UIPageDirectory。跨 AOT/hot 的 IPageCatalog/PageDefinition 壳契约保留在 LiteFramework，产品适配通过它接入框架 UI，不形成 AOT 对产品的编译依赖。
 - **缺失处理**：缺失 prefab/table 行 fail-fast；同一 prefab 多行（如 201/206）各生成一条，id 独立；无 `BindNode` 的页面生成空控件表。
 - **工具边界**：表/清单/hash 保留在编辑器域；运行时程序集直读表/清单由 `PageDefinitionGuardTests` 拦截。
 - **迁移结果**：旧 `UIFormInfo`/`UIFormCatalog` 已删除；运行时只认 `PageDefinition`/`IPageCatalog`。

@@ -1,21 +1,20 @@
 using System.Collections.Generic;
 using LiteFramework.UI;
-using LiteGame.Modules.UI.Pages;
 
 namespace LiteGame.Modules.UI
 {
     /// <summary>
-    /// 页面目录端口的生成物适配：目录本体 <see cref="UIPageCatalog"/>（`#uiform` 单源）。
-    /// 实例无状态，装配点一次 Put、消费方按端口取。
+    /// 页面目录生成物适配：目录本体 <see cref="UIPageCatalog"/>（`#uiform` 单源）。
+    /// 通过 <see cref="IPageCatalog"/> 接入框架 UI，实例无状态。
     /// </summary>
-    public sealed class UIPageDirectory : IPageDirectory
+    public sealed class UIPageDirectory : IPageCatalog
     {
         /// <summary>共享实例（目录是生成物、本类只做转发——无需每装配点各建一份）。</summary>
         public static readonly UIPageDirectory Instance = new UIPageDirectory();
 
         private UIPageDirectory() { }
 
-        /// <inheritdoc />
+        /// <summary>全部页面定义（按 Id 升序；注册表填充与预载按它逐行处理）。</summary>
         public IReadOnlyList<PageDefinition> All => UIPageCatalog.All;
 
         /// <inheritdoc />
