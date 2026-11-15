@@ -1,6 +1,7 @@
 using LiteSync.Input;
 using LiteSync.Snapshot;
 using LiteSim;
+using LiteSim.Input;
 using RoomServer.Runtime;
 using Proto = LiteSync.Protocol.Proto;
 

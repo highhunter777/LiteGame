@@ -1,5 +1,6 @@
 ﻿using System;
 using LiteSim;
+using LiteSim.Input;
 using LiteSim.Determinism;
 
 namespace LiteGame.Battle.Input

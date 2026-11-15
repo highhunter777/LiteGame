@@ -1,3 +1,4 @@
+using LiteSim.Input;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using Proto = LiteSync.Protocol.Proto;

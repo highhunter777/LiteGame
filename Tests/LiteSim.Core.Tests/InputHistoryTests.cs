@@ -1,3 +1,4 @@
+using LiteSim.Input;
 using System;
 using LiteSim;
 using Xunit;

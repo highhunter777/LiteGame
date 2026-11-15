@@ -2,6 +2,7 @@ using System;
 using Google.Protobuf;
 using LiteSync.Protocol;
 using LiteSim;
+using LiteSim.Input;
 using RoomServer.Runtime;
 
 using LiteSync.Client;

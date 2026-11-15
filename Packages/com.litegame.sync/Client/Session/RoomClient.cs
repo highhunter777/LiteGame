@@ -2,6 +2,7 @@ using System;
 using LiteNet.Quality;
 using LiteNet.Transport;
 using LiteSim;
+using LiteSim.Input;
 using Proto = LiteSync.Protocol.Proto;
 using LiteSync.Client;
 using LiteSync.Input;

@@ -615,14 +615,14 @@ namespace LiteGame.Tests.UI.PlayMode
                 input.SampleOnRenderFrame(default);
                 Assert.IsTrue(input.TryTakeForSend(out var held));
                 Assert.AreEqual(1f, held.MoveZ, 0.001f);
-                Assert.AreEqual(LiteSim.SimInputFrame.ButtonFire, held.Buttons & LiteSim.SimInputFrame.ButtonFire);
+                Assert.AreEqual(LiteSim.Input.SimInputFrame.ButtonFire, held.Buttons & LiteSim.Input.SimInputFrame.ButtonFire);
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, new UnityEngine.InputSystem.LowLevel.MouseState());
                 yield return null;
                 input.SampleOnRenderFrame(default);
                 Assert.IsTrue(input.TryTakeForSend(out var released));
                 Assert.AreEqual(0f, released.MoveZ);
-                Assert.AreEqual(0u, released.Buttons & LiteSim.SimInputFrame.ButtonFire);
+                Assert.AreEqual(0u, released.Buttons & LiteSim.Input.SimInputFrame.ButtonFire);
                 source.Dispose(); source.Dispose();
                 Assert.IsFalse(actions.GamePlay.enabled);
                 Assert.IsFalse(source.Sample(default).Handled);

@@ -4,6 +4,7 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteFramework.UI;
 using LiteSim;
+using LiteSim.Input;
 using LiteSim.Determinism;
 using UnityEngine;
 using LiteGame.Battle.Input;

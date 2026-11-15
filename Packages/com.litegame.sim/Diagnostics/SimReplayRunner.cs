@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 
 using LiteSim.Determinism;
+using LiteSim.Input;
 using LiteSim.Map;
 
 namespace LiteSim

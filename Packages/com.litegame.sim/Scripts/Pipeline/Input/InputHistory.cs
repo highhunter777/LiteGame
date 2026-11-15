@@ -1,4 +1,5 @@
 using System;
+using LiteSim.Input;
 
 namespace LiteSim
 {

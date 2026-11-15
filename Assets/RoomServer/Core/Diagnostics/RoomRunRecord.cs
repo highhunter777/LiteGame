@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using LiteSim;
+using LiteSim.Input;
 
 namespace RoomServer.Runtime.Diagnostics
 {

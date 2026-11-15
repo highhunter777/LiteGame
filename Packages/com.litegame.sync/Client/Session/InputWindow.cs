@@ -1,6 +1,7 @@
 using System;
 using LiteSync.Input;
 using LiteSim;
+using LiteSim.Input;
 
 using LiteSync.Client;
 namespace LiteSync.Client

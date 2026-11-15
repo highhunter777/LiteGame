@@ -1,5 +1,6 @@
 using LiteFramework;
 using LiteSim;
+using LiteSim.Input;
 using LiteSim.Determinism;
 using UnityEngine;
 using LiteFramework;
