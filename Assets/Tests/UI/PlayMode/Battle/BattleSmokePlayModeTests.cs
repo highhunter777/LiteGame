@@ -376,3 +376,223 @@ namespace LiteGame.Tests.UI.PlayMode
         }
     }
 }
+
+namespace LiteGame.Tests.UI.PlayMode
+{
+    public sealed class B3fInputDevicePlayModeTests
+    {
+        private const string EvidenceDirectory = "Artifacts/client-refactor-b3f/test";
+        private readonly System.Collections.Generic.HashSet<int> _originalScenes = new System.Collections.Generic.HashSet<int>();
+        private bool _ownsBoot;
+        private bool _originalTestModeActive;
+
+        [UnityEngine.TestTools.UnitySetUp]
+        public System.Collections.IEnumerator RecordSceneOwnership()
+        {
+            System.IO.Directory.CreateDirectory(EvidenceDirectory);
+            _originalScenes.Clear(); _ownsBoot = false;
+            for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
+                _originalScenes.Add(UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).handle);
+            _originalTestModeActive = LiteGame.Adapters.Dev.Debug.Session.TestModeRuntime.Current.Active;
+            yield return null;
+        }
+
+        [UnityEngine.TestTools.UnityTearDown]
+        public System.Collections.IEnumerator ReleaseOwnedBootAndScenes()
+        {
+            if (_ownsBoot)
+            {
+                var ownedGame = UnityEngine.Object.FindFirstObjectByType<GameEntry>();
+                if (ownedGame != null) UnityEngine.Object.Destroy(ownedGame.gameObject);
+            }
+            for (int i = 0; i < 15; i++) yield return null;
+            var added = new System.Collections.Generic.List<UnityEngine.SceneManagement.Scene>();
+            for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
+            {
+                var scene = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i);
+                if (!_originalScenes.Contains(scene.handle)) added.Add(scene);
+            }
+            foreach (var scene in added)
+                if (scene.IsValid() && scene.isLoaded)
+                {
+                    var unload = UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(scene);
+                    if (unload != null) yield return unload;
+                }
+            LiteGame.Adapters.Dev.Debug.Session.TestModeRuntime.Current.Active = _originalTestModeActive;
+            for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
+                Assert.IsTrue(_originalScenes.Contains(UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).handle), "Test-owned scene leaked");
+        }
+
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator ActualBootKeyboardPointerAndModalGateReachProductionSideEffects()
+        {
+            const string bootPath = "Assets/Scenes/Boot.unity";
+            var keyboard = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
+            var mouse = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>();
+            GameEntry game = null;
+            try
+            {
+                bool bootAbsent = !UnityEngine.SceneManagement.SceneManager.GetSceneByPath(bootPath).isLoaded;
+                Assert.IsTrue(bootAbsent, "Requires isolated Boot ownership; existing scene is preserved");
+                Assert.IsNull(UnityEngine.Object.FindFirstObjectByType<GameEntry>(), "Existing application is preserved");
+                _ownsBoot = true;
+                yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Boot", UnityEngine.SceneManagement.LoadSceneMode.Additive);
+                var config = UnityEngine.Object.FindAnyObjectByType<LiteGame.Adapters.Dev.Debug.Session.DevStartupConfig>();
+                Assert.IsNotNull(config);
+                config.DirectToTraining = true;
+                config.AutoHeadshot = false;
+                config.BotFrozen = true;
+                float deadline = UnityEngine.Time.realtimeSinceStartup + 100f;
+                LiteGame.App.Composition.CompositionRoot root = null;
+                while (UnityEngine.Time.realtimeSinceStartup < deadline)
+                {
+                    game = UnityEngine.Object.FindFirstObjectByType<GameEntry>();
+                    if (game != null && game.Entry is ClientEntry entry) root = entry.Composition;
+                    if (root != null && root.Procedures.Current == ProcedureId.Battle
+                        && root.BattleViews.LastCreated is LiteGame.Modules.Battle.SubModules.SetupSubModule.BattleViewRig built
+                        && built.IsBuilt && built.View.View.LocalEntityId != 0) break;
+                    yield return null;
+                }
+                Assert.IsNotNull(root);
+                Assert.AreEqual(ProcedureId.Battle, root.Procedures.Current);
+                var rig = root.BattleViews.LastCreated as LiteGame.Modules.Battle.SubModules.SetupSubModule.BattleViewRig;
+                Assert.IsNotNull(rig); Assert.IsTrue(rig.IsBuilt);
+                Assert.IsInstanceOf<LiteGame.Input.NewInputIntentSource>(root.Input.Source);
+                var before = rig.View.View.LocalDisplayPosition;
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,
+                    new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.W));
+                yield return new UnityEngine.WaitForSecondsRealtime(0.6f);
+                Assert.Greater(UnityEngine.Vector3.Distance(before, rig.View.View.LocalDisplayPosition), 0.15f,
+                    "Actual keyboard must move actual local view through production sampling/prediction");
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                yield return null;
+                int shots = rig.Hud.Crosshair.ShotPulseCount;
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,
+                    new UnityEngine.InputSystem.LowLevel.MouseState().WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left));
+                yield return new UnityEngine.WaitForSecondsRealtime(0.5f);
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, new UnityEngine.InputSystem.LowLevel.MouseState());
+                yield return null;
+                Assert.Greater(rig.Hud.Crosshair.ShotPulseCount, shots, "Actual mouse must produce shot feedback");
+                var menu = FindLiveButton("Button_Settings");
+                ClickAfterRaycast(menu);
+                deadline = UnityEngine.Time.realtimeSinceStartup + 15f;
+                while ((!root.Input.IsBlocked || FindLiveButton("Btn_Close", false) == null) && UnityEngine.Time.realtimeSinceStartup < deadline) yield return null;
+                Assert.IsTrue(root.Input.IsBlocked, "Pointer menu entry must open production modal input gate");
+                var settingsPage = FindLiveButton("Btn_Close").GetComponentInParent<LiteGame.Modules.UI.Pages.Screens.Settings.Page_SettingsLogic>();
+                Assert.IsNotNull(settingsPage);
+                var buttons = settingsPage.GetComponentsInChildren<UnityEngine.UI.Button>(false);
+                int checkedButtons = 0;
+                foreach (var button in buttons)
+                {
+                    if (!button.IsActive() || !button.IsInteractable()) continue;
+                    AssertRaycast(button); checkedButtons++;
+                }
+                Assert.Greater(checkedButtons, 0);
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,
+                    new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.W));
+                yield return new UnityEngine.WaitForSecondsRealtime(0.3f);
+                Assert.AreEqual(0f, root.Input.Pending.MoveX);
+                Assert.AreEqual(0f, root.Input.Pending.MoveZ);
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(EvidenceDirectory, "actual-input-settings.png"));
+                yield return null;
+                ClickAfterRaycast(FindLiveButton("Btn_Close"));
+                deadline = UnityEngine.Time.realtimeSinceStartup + 15f;
+                while (root.Input.IsBlocked && UnityEngine.Time.realtimeSinceStartup < deadline) yield return null;
+                Assert.IsFalse(root.Input.IsBlocked, "Pointer close must restore production input");
+                before = rig.View.View.LocalDisplayPosition;
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,
+                    new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.W));
+                yield return new UnityEngine.WaitForSecondsRealtime(0.4f);
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                Assert.Greater(UnityEngine.Vector3.Distance(before, rig.View.View.LocalDisplayPosition), 0.1f);
+                UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(EvidenceDirectory, "actual-input-battle.png"));
+                yield return null;
+            }
+            finally
+            {
+                UnityEngine.InputSystem.InputSystem.RemoveDevice(mouse);
+                UnityEngine.InputSystem.InputSystem.RemoveDevice(keyboard);
+            }
+        }
+
+        private static UnityEngine.UI.Button FindLiveButton(string name, bool required = true)
+        {
+            var buttons = UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Button>(UnityEngine.FindObjectsInactive.Exclude,
+                UnityEngine.FindObjectsSortMode.None);
+            foreach (var button in buttons) if (button.name == name && button.IsActive() && button.IsInteractable()) return button;
+            if (required) Assert.Fail("Missing active button " + name); return null;
+        }
+
+        private static UnityEngine.EventSystems.PointerEventData AssertRaycast(UnityEngine.UI.Button button)
+        {
+            UnityEngine.Canvas.ForceUpdateCanvases();
+            var events = UnityEngine.EventSystems.EventSystem.current;
+            Assert.IsNotNull(events);
+            var rect = (UnityEngine.RectTransform)button.transform;
+            var canvas = button.GetComponentInParent<UnityEngine.Canvas>();
+            var camera = canvas.renderMode == UnityEngine.RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            var pointer = new UnityEngine.EventSystems.PointerEventData(events) {
+                position = UnityEngine.RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.center))
+            };
+            var hits = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
+            events.RaycastAll(pointer, hits);
+            Assert.IsNotEmpty(hits, button.name);
+            Assert.AreSame(button.gameObject, UnityEngine.EventSystems.ExecuteEvents.GetEventHandler<UnityEngine.EventSystems.IPointerClickHandler>(hits[0].gameObject),
+                "Button center must be clickable: " + button.name);
+            return pointer;
+        }
+
+        private static void ClickAfterRaycast(UnityEngine.UI.Button button)
+        {
+            var pointer = AssertRaycast(button);
+            UnityEngine.EventSystems.ExecuteEvents.Execute(button.gameObject, pointer, UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
+        }
+
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator DeviceEventsReachMigratedActionsAndIntentThenLifecycleReleasesAsset()
+        {
+            var keyboard = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
+            var mouse = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>();
+            var actions = new LiteGame.Input.PlayerInputActions();
+            var asset = actions.asset;
+            var source = new LiteGame.Input.NewInputIntentSource(actions);
+            var input = new LiteGame.Input.InputService();
+            input.SetSource(source);
+            try
+            {
+                Assert.IsTrue(actions.GamePlay.enabled);
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,
+                    new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.W));
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,
+                    new UnityEngine.InputSystem.LowLevel.MouseState().WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left));
+                yield return null;
+                input.SampleOnRenderFrame(default);
+                Assert.IsTrue(input.TryTakeForSend(out var held));
+                Assert.AreEqual(1f, held.MoveZ, 0.001f);
+                Assert.AreEqual(LiteSim.SimInputFrame.ButtonFire, held.Buttons & LiteSim.SimInputFrame.ButtonFire);
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, new UnityEngine.InputSystem.LowLevel.MouseState());
+                yield return null;
+                input.SampleOnRenderFrame(default);
+                Assert.IsTrue(input.TryTakeForSend(out var released));
+                Assert.AreEqual(0f, released.MoveZ);
+                Assert.AreEqual(0u, released.Buttons & LiteSim.SimInputFrame.ButtonFire);
+                source.Dispose(); source.Dispose();
+                Assert.IsFalse(actions.GamePlay.enabled);
+                Assert.IsFalse(source.Sample(default).Handled);
+                Assert.IsTrue(asset != null, "Borrowed asset ownership belongs to caller");
+                actions.Dispose();
+                yield return null;
+                Assert.IsTrue(asset == null, "Real generated Dispose must destroy its asset in Play Mode");
+            }
+            finally
+            {
+                source.Dispose();
+                if (asset != null) { actions.Disable(); actions.Dispose(); }
+                UnityEngine.InputSystem.InputSystem.RemoveDevice(mouse);
+                UnityEngine.InputSystem.InputSystem.RemoveDevice(keyboard);
+            }
+        }
+    }
+}

@@ -589,6 +589,18 @@ namespace LiteFramework.Tests
                 "// 该文件不用 using YooAsset; 了", LintRule.R12AdapterBoundary));
         }
 
+        [Theory]
+        [InlineData("Assets/LiteGame/Input/NewInputIntentSource.cs", 0)]
+        [InlineData("Assets/LiteGame/Input/Devices/KeyboardSource.cs", 0)]
+        [InlineData("Assets/LiteGame/InputOther/KeyboardSource.cs", 1)]
+        [InlineData("Assets/LiteGame/Battle/KeyboardSource.cs", 1)]
+        [InlineData("Assets/LiteGame/Adapters/Unity/InputSystem/KeyboardSource.cs", 1)]
+        public void InputSystemBoundaryFollowsDeviceFeatureOnly(string path, int expected)
+        {
+            Assert.Equal(expected, CountAt(path, "using UnityEngine.InputSystem;", LintRule.R12AdapterBoundary));
+            Assert.Equal(1, CountAt(path, "using YooAsset;", LintRule.R12AdapterBoundary));
+        }
+
         // ---- R14 投影禁直调调试源（《GM 与调试工具分层专项设计》§7 统一内核与三投影）----
 
         [Fact]

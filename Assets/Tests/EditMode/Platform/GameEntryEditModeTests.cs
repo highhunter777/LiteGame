@@ -904,7 +904,7 @@ namespace LiteGame.Tests.EditMode
         public void IntentSourcePortKeepsRealProductionAndExistingTestImplementations()
         {
             var port = typeof(LiteGame.Input.IIntentSource);
-            NUnit.Framework.Assert.IsTrue(port.IsAssignableFrom(typeof(LiteGame.NewInputIntentSource)));
+            NUnit.Framework.Assert.IsTrue(port.IsAssignableFrom(typeof(LiteGame.Input.NewInputIntentSource)));
             var dev = System.Reflection.Assembly.Load("LiteGame.Adapters.Dev").GetType(
                 "LiteGame.Adapters.Dev.Battle.AutoHeadshotRig+AutoAimHeadshotSource", true);
             NUnit.Framework.Assert.IsNotNull(dev);
@@ -964,7 +964,7 @@ namespace LiteGame.Tests.EditMode
             var port = typeof(LiteGame.Input.IIntentSource);
             NUnit.Framework.Assert.AreEqual(port, service.GetProperty("Source").PropertyType);
             NUnit.Framework.Assert.IsNotNull(service.GetMethod("SetSource", new[] { port }));
-            NUnit.Framework.Assert.IsTrue(port.IsAssignableFrom(typeof(LiteGame.NewInputIntentSource)));
+            NUnit.Framework.Assert.IsTrue(port.IsAssignableFrom(typeof(LiteGame.Input.NewInputIntentSource)));
             var dev = System.Reflection.Assembly.Load("LiteGame.Adapters.Dev").GetType(
                 "LiteGame.Adapters.Dev.Battle.AutoHeadshotRig+AutoAimHeadshotSource", true);
             NUnit.Framework.Assert.IsTrue(port.IsAssignableFrom(dev));
@@ -972,6 +972,118 @@ namespace LiteGame.Tests.EditMode
             var input = new LiteGame.Input.InputService();
             input.SetSource(replacement);
             NUnit.Framework.Assert.AreSame(replacement, input.Source);
+        }
+    }
+}
+
+namespace LiteGame.Tests.EditMode
+{
+    public sealed class B3fInputDeviceMigrationEditModeTests
+    {
+        private static readonly string[][] Assets = {
+            new[] { "NewInputIntentSource.cs", "9e4b2f8d5a1c73648b2e9f4d0a7c6152", "NewInputIntentSource.cs" },
+            new[] { "Player.cs", "9a29725d58bd3d54ab0d21d3fbb3c71f", "Actions/Player.cs" },
+            new[] { "Player.inputactions", "a279a3b893e80d944989e66d9ece735a", "Actions/Player.inputactions" }
+        };
+
+        [NUnit.Framework.Test]
+        public void DeviceAssetsKeepGuidsAndActualLiteGameCompilationOwnership()
+        {
+            var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
+            foreach (var asset in Assets)
+            {
+                string path = "Assets/LiteGame/Input/" + asset[0];
+                NUnit.Framework.Assert.AreEqual(asset[1], UnityEditor.AssetDatabase.AssetPathToGUID(path,
+                    UnityEditor.AssetPathToGUIDOptions.OnlyExistingAssets));
+                NUnit.Framework.Assert.AreEqual(path, UnityEditor.AssetDatabase.GUIDToAssetPath(asset[1]));
+                NUnit.Framework.StringAssert.Contains("guid: " + asset[1], System.IO.File.ReadAllText(path + ".meta"));
+                if (!path.EndsWith(".cs", System.StringComparison.Ordinal)) continue;
+                var script = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.MonoScript>(path);
+                NUnit.Framework.Assert.IsNotNull(script, path);
+                NUnit.Framework.Assert.AreEqual("LiteGame.dll", UnityEditor.Compilation.CompilationPipeline.GetAssemblyNameFromScriptPath(path));
+                NUnit.Framework.CollectionAssert.AreEqual(new[] { "LiteGame" }, System.Linq.Enumerable.Select(
+                    System.Linq.Enumerable.Where(assemblies, a => System.Linq.Enumerable.Any(a.sourceFiles,
+                        source => source.Replace('\\', '/') == path)), a => a.name));
+            }
+            NUnit.Framework.Assert.AreEqual("LiteGame.Input", typeof(LiteGame.Input.NewInputIntentSource).Namespace);
+            NUnit.Framework.Assert.AreEqual("LiteGame.Input", typeof(LiteGame.Input.PlayerInputActions).Namespace);
+            foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
+            foreach (string name in new[] { "LiteGame.NewInputIntentSource", "LiteGame.PlayerInputActions" })
+                NUnit.Framework.Assert.IsNull(assembly.GetType(name, false), name);
+        }
+
+        [NUnit.Framework.Test]
+        public void RealImporterAndGeneratedWrapperRetainActionAndBindingIds()
+        {
+            const string path = "Assets/LiteGame/Input/Player.inputactions";
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+                NUnit.Framework.Assert.AreEqual("37e87c5b68185e5b362842071137ba7d3b5eb24be7e5075cde99295af49e4018",
+                    System.BitConverter.ToString(sha.ComputeHash(System.IO.File.ReadAllBytes(path))).Replace("-", "").ToLowerInvariant());
+            var importer = new UnityEditor.SerializedObject(UnityEditor.AssetImporter.GetAtPath(path));
+            NUnit.Framework.Assert.IsTrue(importer.FindProperty("m_GenerateWrapperCode").boolValue);
+            NUnit.Framework.Assert.AreEqual("LiteGame.Input", importer.FindProperty("m_WrapperCodeNamespace").stringValue);
+            NUnit.Framework.Assert.AreEqual("PlayerInputActions", importer.FindProperty("m_WrapperClassName").stringValue);
+            NUnit.Framework.Assert.IsEmpty(importer.FindProperty("m_WrapperCodePath").stringValue);
+            string generated = System.IO.File.ReadAllText("Assets/LiteGame/Input/Player.cs");
+            NUnit.Framework.StringAssert.Contains("from " + path, generated);
+            var imported = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>(path);
+            NUnit.Framework.Assert.IsNotNull(imported);
+            var wrapper = new LiteGame.Input.PlayerInputActions();
+            try
+            {
+                NUnit.Framework.Assert.AreEqual(imported.actionMaps.Count, wrapper.asset.actionMaps.Count);
+                for (int mapIndex = 0; mapIndex < imported.actionMaps.Count; mapIndex++)
+                {
+                    var expected = imported.actionMaps[mapIndex]; var actual = wrapper.asset.actionMaps[mapIndex];
+                    NUnit.Framework.Assert.AreEqual(expected.id, actual.id);
+                    NUnit.Framework.CollectionAssert.AreEqual(System.Linq.Enumerable.Select(expected.actions, a => a.id),
+                        System.Linq.Enumerable.Select(actual.actions, a => a.id));
+                    NUnit.Framework.CollectionAssert.AreEqual(System.Linq.Enumerable.Select(expected.bindings, b => b.id + ":" + b.action + ":" + b.path),
+                        System.Linq.Enumerable.Select(actual.bindings, b => b.id + ":" + b.action + ":" + b.path));
+                }
+            }
+            finally { wrapper.Disable(); UnityEngine.Object.DestroyImmediate(wrapper.asset); }
+        }
+
+        [NUnit.Framework.Test]
+        public void OldDeviceAssetsAndEmptyContainersAreRetiredWithoutCacheReset()
+        {
+            foreach (var asset in Assets)
+            {
+                string path = "Assets/LiteGame/Adapters/Unity/InputSystem/" + asset[2];
+                NUnit.Framework.Assert.IsFalse(System.IO.File.Exists(path));
+                NUnit.Framework.Assert.IsFalse(System.IO.File.Exists(path + ".meta"));
+                NUnit.Framework.Assert.IsEmpty(UnityEditor.AssetDatabase.AssetPathToGUID(path, UnityEditor.AssetPathToGUIDOptions.OnlyExistingAssets));
+                NUnit.Framework.Assert.IsNull(UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(path));
+            }
+            foreach (string path in new[] { "Assets/LiteGame/Adapters/Unity/InputSystem/Actions", "Assets/LiteGame/Adapters/Unity/InputSystem" })
+            {
+                NUnit.Framework.Assert.IsFalse(System.IO.Directory.Exists(path));
+                NUnit.Framework.Assert.IsFalse(System.IO.File.Exists(path + ".meta"));
+                NUnit.Framework.Assert.IsFalse(UnityEditor.AssetDatabase.IsValidFolder(path));
+                NUnit.Framework.Assert.IsEmpty(UnityEditor.AssetDatabase.AssetPathToGUID(path, UnityEditor.AssetPathToGUIDOptions.OnlyExistingAssets));
+            }
+        }
+
+        [NUnit.Framework.Test]
+        public void BorrowedActionsEnableSampleDisableAndCanBeReusedAfterSourceDispose()
+        {
+            var actions = new LiteGame.Input.PlayerInputActions();
+            try
+            {
+                NUnit.Framework.Assert.IsFalse(actions.GamePlay.enabled);
+                var source = new LiteGame.Input.NewInputIntentSource(actions);
+                NUnit.Framework.Assert.IsTrue(actions.GamePlay.enabled);
+                NUnit.Framework.Assert.IsTrue(source.Sample(default).Handled);
+                source.Dispose(); source.Dispose();
+                NUnit.Framework.Assert.IsFalse(actions.GamePlay.enabled);
+                NUnit.Framework.Assert.IsFalse(source.Sample(default).Handled);
+                NUnit.Framework.Assert.IsNotNull(actions.asset);
+                using var next = new LiteGame.Input.NewInputIntentSource(actions);
+                NUnit.Framework.Assert.IsTrue(actions.GamePlay.enabled);
+                NUnit.Framework.Assert.IsTrue(next.Sample(default).Handled);
+            }
+            finally { actions.Disable(); UnityEngine.Object.DestroyImmediate(actions.asset); }
         }
     }
 }

@@ -3,11 +3,9 @@ using LiteFramework;
 using LiteSim;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using LiteFramework;
 using LiteGame.Modules.Camera;
-using LiteGame.Input;
 
-namespace LiteGame
+namespace LiteGame.Input
 {
     /// <summary>
     /// New Input System 设备源（IIntentSource 的 Input System 实现， 《角色状态与动作专项设计》§3 第 1 件"键鼠和触屏输出相同的 Move/Aim/Buttons"）。
