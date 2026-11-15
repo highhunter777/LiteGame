@@ -2,7 +2,7 @@ using System;
 
 using LiteSim.Determinism;
 
-namespace LiteSim
+namespace LiteSim.Map
 {
     /// <summary>
     /// 地图数据构建单源（烘焙链的注入面）：定长填充 ＋ 越界/NaN fail-fast——坏数据宁拒勿载。

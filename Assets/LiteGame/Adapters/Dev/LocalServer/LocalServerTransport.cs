@@ -7,6 +7,7 @@ using LiteSync.Protocol;
 using LiteSync.Input;
 using LiteNet.Transport;
 using LiteSim;
+using LiteSim.Map;
 using RoomServer.Application;
 using RoomServer.Runtime;
 using LiteFramework;

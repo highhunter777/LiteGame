@@ -1,6 +1,7 @@
 using System;
 using Microsoft.Extensions.DependencyInjection;
 using LiteSim;
+using LiteSim.Map;
 using LiteNet.Transport;
 using LiteNet.Transport.Kcp;
 using LiteNet.Security.Envelope;

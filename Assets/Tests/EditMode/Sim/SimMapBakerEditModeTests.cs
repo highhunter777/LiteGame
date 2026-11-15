@@ -1,4 +1,5 @@
 using LiteGame.EditorTools;
+using LiteSim.Map;
 using LiteSim;
 using NUnit.Framework;
 using UnityEngine;
@@ -344,6 +345,71 @@ namespace LiteGame.Tests.EditMode
             Assert.AreEqual(SimMapData.MaxObstacles, map.ObstacleCount);
             StringAssert.Contains("超上限", report);
             StringAssert.Contains("tiny_dropped", report, "丢弃清单必须点名（禁止静默截断）");
+        }
+
+        [Test]
+        public void Map七类型_限定名和唯一程序集_不保留旧命名空间兼容壳()
+        {
+            System.Type[] types =
+            {
+                typeof(SimMapBuilder), typeof(SimMapData), typeof(SimMapDigest),
+                typeof(SpawnPointSelector), typeof(SimObstacle),
+                typeof(SimObstacleKind), typeof(SimObstacleSurface),
+            };
+            foreach (System.Type type in types)
+            {
+                Assert.AreEqual("LiteSim.Map." + type.Name, type.FullName);
+                Assert.AreEqual("LiteSim", type.Assembly.GetName().Name);
+                int owners = 0;
+                foreach (System.Reflection.Assembly assembly in System.AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    if (assembly.GetType(type.FullName, false) != null) owners++;
+                    Assert.IsNull(assembly.GetType("LiteSim." + type.Name, false), assembly.FullName);
+                }
+                Assert.AreEqual(1, owners, type.FullName);
+            }
+        }
+
+        [Test]
+        public void Map四源及目录_原GUID双向唯一编译归属_旧目录退役()
+        {
+            const string mapRoot = "Packages/com.litegame.sim/Map";
+            string[,] identities =
+            {
+                { "SimMapBuilder.cs", "8a56ee2e1af1c614b92f11adb816a0e8" },
+                { "SimMapData.cs", "9b24085f1ccc6e8b2e508a7b9533ded1" },
+                { "SimMapDigest.cs", "5e09694ac373e254f8204d61cd32f36e" },
+                { "SpawnPointSelector.cs", "af944b062fbcf7742b646a6e25a9a23f" },
+                { "", "0b9995526c1d6de479a258eff50e51cd" },
+            };
+            var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
+            for (int i = 0; i < identities.GetLength(0); i++)
+            {
+                string path = identities[i, 0].Length == 0 ? mapRoot : mapRoot + "/" + identities[i, 0];
+                Assert.AreEqual(identities[i, 1], UnityEditor.AssetDatabase.AssetPathToGUID(path), path);
+                Assert.AreEqual(path, UnityEditor.AssetDatabase.GUIDToAssetPath(identities[i, 1]), path);
+                Assert.IsTrue(System.IO.File.Exists(path + ".meta"), path);
+                if (identities[i, 0].Length == 0)
+                {
+                    Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder(path));
+                    continue;
+                }
+                int owners = 0;
+                foreach (var assembly in assemblies)
+                {
+                    foreach (string source in assembly.sourceFiles)
+                    {
+                        if (source.Replace('\\', '/') != path) continue;
+                        owners++;
+                        Assert.AreEqual("LiteSim", assembly.name, path);
+                    }
+                }
+                Assert.AreEqual(1, owners, path);
+            }
+            const string retiredRoot = "Packages/com.litegame.sim/Scripts/Map";
+            Assert.IsFalse(UnityEditor.AssetDatabase.IsValidFolder(retiredRoot));
+            Assert.IsFalse(System.IO.Directory.Exists(retiredRoot));
+            Assert.IsFalse(System.IO.File.Exists(retiredRoot + ".meta"));
         }
 
         // ---- 合成根原语 ----

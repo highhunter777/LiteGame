@@ -1,4 +1,5 @@
 using System;
+using LiteSim.Map;
 using System.Collections.Generic;
 using LiteSync.Protocol;
 using LiteSync.Protocol.Proto;

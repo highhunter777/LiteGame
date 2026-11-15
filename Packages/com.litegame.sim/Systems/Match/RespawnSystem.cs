@@ -1,3 +1,5 @@
+using LiteSim.Map;
+
 namespace LiteSim
 {
     /// <summary>保留玩家 Id/KD/背包；在未被占用的出生点中确定性随机复活，重置战斗运行态并开启保护期。</summary>

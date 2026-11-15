@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text;
 using LiteGame.Toolchain;
 using LiteSim;
+using LiteSim.Map;
 using LiteSim.Determinism;
 using UnityEditor;
 using UnityEditor.SceneManagement;

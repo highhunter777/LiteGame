@@ -37,6 +37,7 @@ using LiteGame.Modules.UI;
 using LiteGame.Modules.UI.Pages;
 using LiteNet;
 using LiteSim;
+using LiteSim.Map;
 using UnityEngine;
 
 namespace LiteGame.App.Composition

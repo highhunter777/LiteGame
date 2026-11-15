@@ -2,6 +2,7 @@ using System;
 using LiteFramework;
 using LiteFramework.Animation;
 using LiteSim;
+using LiteSim.Map;
 using UnityEngine;
 using LiteFramework;
 using LiteGame;

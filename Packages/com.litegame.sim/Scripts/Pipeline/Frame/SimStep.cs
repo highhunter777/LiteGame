@@ -1,3 +1,5 @@
+using LiteSim.Map;
+
 namespace LiteSim
 {
     /// <summary>

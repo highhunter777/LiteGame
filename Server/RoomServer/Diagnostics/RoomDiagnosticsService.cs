@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using LiteSim;
+using LiteSim.Map;
 using RoomServer.Runtime;
 using RoomServer.Runtime.Diagnostics;
 

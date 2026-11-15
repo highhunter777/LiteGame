@@ -7,6 +7,7 @@ using LiteNet.Quality;
 using LiteSync.Protocol;
 using LiteSync.Snapshot;
 using LiteSim;
+using LiteSim.Map;
 using LiteSim.Determinism;
 using LiteFramework;
 using LiteGame;

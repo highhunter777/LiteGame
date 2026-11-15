@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using LiteNet;
 using LiteSim;
+using LiteSim.Map;
 using RoomServer;
 using RoomServer.Diagnostics;
 using RoomServer.Runtime;

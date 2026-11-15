@@ -6,7 +6,7 @@
 
 ## 1. 判定层的位置与目标
 
-判定代码位于 `Packages/com.litegame.sim/`：`Determinism/`（`LiteSim.Determinism`）持数学、向量、随机、三角函数、三角表、校验与 IEEE 探针；三角表由 Editor 生成器经 `toolbox.py trig` 生成到 `Determinism/SimTrigTables.cs`。纯 C#、零引擎依赖，客户端（Unity）与服务端（RoomServer，.NET 8）**引用同一份源**。战斗的"真相"只在这一层产生：网络层搬运差异与摘要，表现层只读。
+判定代码位于 `Packages/com.litegame.sim/`：`Determinism/`（`LiteSim.Determinism`）持数学、向量、随机、三角函数、三角表、校验与 IEEE 探针；三角表由 Editor 生成器经 `toolbox.py trig` 生成到 `Determinism/SimTrigTables.cs`；`Map/`（`LiteSim.Map`）持逻辑地图数据、障碍、构建、规范摘要与出生点选择。纯 C#、零引擎依赖，客户端（Unity）与服务端（RoomServer，.NET 8）**引用同一份源**。战斗的"真相"只在这一层产生：网络层搬运差异与摘要，表现层只读。
 
 联机模型是**服务器权威 + 客户端预测**：
 

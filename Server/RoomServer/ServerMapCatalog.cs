@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using LiteSim;
+using LiteSim.Map;
 
 namespace RoomServer
 {

@@ -1,6 +1,7 @@
 using System;
 using LiteFramework;
 using LiteSim;
+using LiteSim.Map;
 using LiteGame.Modules.Battle.Abstractions.Run;
 
 namespace LiteGame.Modules.Battle.Abstractions.Session

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using LiteSim;
+using LiteSim.Map;
 using LiteSim.Determinism;
 using LiteSync.Shared;
 using RoomServer.Runtime.Diagnostics;

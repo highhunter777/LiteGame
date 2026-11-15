@@ -1,5 +1,6 @@
 using LiteFramework;
 using LiteSim;
+using LiteSim.Map;
 using LiteSim.Determinism;
 using RoomServer.Runtime;
 using LiteFramework;

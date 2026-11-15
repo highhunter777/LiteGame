@@ -3,6 +3,7 @@ using LiteFramework;
 using LiteSync.Protocol.Proto;
 using LiteNet.Transport;
 using LiteSim;
+using LiteSim.Map;
 
 using LiteSync.Client;
 using LiteGame.Modules.Battle.Abstractions.Run;

@@ -5,7 +5,7 @@ using System.Text;
 
 using LiteSim.Determinism;
 
-namespace LiteSim
+namespace LiteSim.Map
 {
     /// <summary>
     /// 地图内容规范化摘要（烘焙产物行内 `content_digest` 的单源）：两端投影后按**同一算法**复算比对—— 不等即"json→bytes→投影"链路走样（fail-fast 拒载）。

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using LiteSim;
+using LiteSim.Map;
 using LiteSim.Determinism;
 
 namespace LiteGame.Modules.Config

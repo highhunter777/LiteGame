@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading;
 using LiteSim;
+using LiteSim.Map;
 using LiteGame;
 using LiteNet.Transport;
 using LiteNet.Security.Crypto;

@@ -1,4 +1,5 @@
 using LiteSim;
+using LiteSim.Map;
 
 namespace RoomServer.Runtime
 {

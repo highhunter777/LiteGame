@@ -2,6 +2,7 @@
 using System.IO;
 using LiteFramework;
 using LiteSim;
+using LiteSim.Map;
 using LiteGame.Modules.Config;
 
 namespace RoomServer

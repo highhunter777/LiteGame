@@ -36,7 +36,7 @@ namespace RoomServer.Runtime
         /// <summary>
         /// 判定地图（**必填注入**——D22：回退位已删）。
         /// </summary>
-        public LiteSim.SimMapData Map;
+        public LiteSim.Map.SimMapData Map;
 
         /// <summary>
         /// 本房地图行键（多图批；`Map/tbmap` 行键）。

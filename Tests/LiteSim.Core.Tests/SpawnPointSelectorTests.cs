@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LiteSim.Map;
 using LiteSim;
 using Xunit;
 

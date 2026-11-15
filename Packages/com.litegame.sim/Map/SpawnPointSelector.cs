@@ -1,4 +1,4 @@
-namespace LiteSim
+namespace LiteSim.Map
 {
     /// <summary>
     /// 出生点确定性选择（开局与复活共用）：在**未被占用**的点中按 hash 选一个； 调用方按槽位顺序逐个占用，保证同帧/同局互斥。
