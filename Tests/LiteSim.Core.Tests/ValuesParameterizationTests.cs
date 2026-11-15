@@ -1,5 +1,6 @@
 using LiteSim.Input;
 using LiteSim.Simulation;
+using LiteSim.Movement;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using LiteSim;
@@ -12,6 +13,71 @@ namespace LiteSim.Tests
     /// </summary>
     public sealed class ValuesParameterizationTests
     {
+        [Fact]
+        public void Movement_字段类型顺序及原始布局不变()
+        {
+            string[] names = { "WalkSpeed", "RunSpeed", "SprintSpeed", "Acceleration", "SprintDuration", "SlideSpeed", "SlideFriction", "SlideTurnPenalty", "AirControl", "Gravity", "JumpSpeed", "DoubleJumpCount", "DoubleJumpSpeed", "GrappleDistance", "GrappleSpeed", "GrappleCooldown", "BlinkDistance", "BlinkCooldown" };
+            System.Type[] types = { typeof(float), typeof(float), typeof(float), typeof(float), typeof(float), typeof(float), typeof(float), typeof(float), typeof(float), typeof(float), typeof(float), typeof(int), typeof(float), typeof(float), typeof(float), typeof(float), typeof(float), typeof(float) };
+            var fields = typeof(MovementValues).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
+            System.Array.Sort(fields, (a, b) => a.MetadataToken.CompareTo(b.MetadataToken));
+            Assert.Equal(names.Length, fields.Length);
+            Assert.Equal(72, System.Runtime.InteropServices.Marshal.SizeOf<MovementValues>());
+            Assert.True(typeof(MovementValues).IsLayoutSequential);
+            for (int i = 0; i < names.Length; i++)
+            {
+                Assert.Equal(names[i], fields[i].Name);
+                Assert.Equal(types[i], fields[i].FieldType);
+                Assert.Equal(i * 4, System.Runtime.InteropServices.Marshal.OffsetOf<MovementValues>(names[i]).ToInt32());
+            }
+            var constructors = typeof(MovementValues).GetConstructors();
+            var constructor = Assert.Single(constructors);
+            var parameters = constructor.GetParameters();
+            Assert.Equal(types.Length, parameters.Length);
+            for (int i = 0; i < types.Length; i++) Assert.Equal(types[i], parameters[i].ParameterType);
+        }
+
+        [Fact]
+        public void Movement_十八默认值逐位及副本隔离()
+        {
+            int[] bits = { unchecked((int)0x40200000), unchecked((int)0x40a00000), unchecked((int)0x40f00000), unchecked((int)0x41c80000), unchecked((int)0x40000000), unchecked((int)0x41100000), unchecked((int)0x41000000), unchecked((int)0x3f000000), unchecked((int)0x3eb33333), unchecked((int)0xc1a00000), unchecked((int)0x41000000), unchecked((int)0x00000001), unchecked((int)0x40e00000), unchecked((int)0x41f00000), unchecked((int)0x41a00000), unchecked((int)0x41000000), unchecked((int)0x41200000), unchecked((int)0x41200000) };
+            var first = MovementValues.Default;
+            var retained = first;
+            object changed = first;
+            var fields = typeof(MovementValues).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
+            System.Array.Sort(fields, (a, b) => a.MetadataToken.CompareTo(b.MetadataToken));
+            Assert.Equal(bits.Length, fields.Length);
+            for (int i = 0; i < fields.Length; i++)
+            {
+                object original = fields[i].GetValue(first);
+                Assert.Equal(bits[i], original is float f ? System.BitConverter.SingleToInt32Bits(f) : (int)original);
+                fields[i].SetValue(changed, fields[i].FieldType == typeof(float) ? (object)(-101.25f - i) : -112);
+            }
+            first = (MovementValues)changed;
+            var fresh = MovementValues.Default;
+            for (int i = 0; i < fields.Length; i++)
+            {
+                object actual = fields[i].GetValue(fresh);
+                Assert.Equal(bits[i], actual is float f ? System.BitConverter.SingleToInt32Bits(f) : (int)actual);
+                Assert.Equal(fields[i].GetValue(retained), actual);
+                Assert.NotEqual(fields[i].GetValue(first), actual);
+            }
+        }
+
+        [Fact]
+        public void Movement_区别字段实参逐位赋到对应字段()
+        {
+            var values = new MovementValues(101.25f, 102.25f, 103.25f, 104.25f, 105.25f,
+                106.25f, 107.25f, 108.25f, 109.25f, 110.25f, 111.25f, 112,
+                113.25f, 114.25f, 115.25f, 116.25f, 117.25f, 118.25f);
+            string[] names = { "WalkSpeed", "RunSpeed", "SprintSpeed", "Acceleration", "SprintDuration", "SlideSpeed", "SlideFriction", "SlideTurnPenalty", "AirControl", "Gravity", "JumpSpeed", "DoubleJumpCount", "DoubleJumpSpeed", "GrappleDistance", "GrappleSpeed", "GrappleCooldown", "BlinkDistance", "BlinkCooldown" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                object actual = typeof(MovementValues).GetField(names[i]).GetValue(values);
+                if (i == 11) Assert.Equal(112, (int)actual);
+                else Assert.Equal(System.BitConverter.SingleToInt32Bits(101.25f + i), System.BitConverter.SingleToInt32Bits((float)actual));
+            }
+        }
+
         private static SimWorldState WorldWithSpawn(long hp, out long id)
         {
             var world = new SimWorldState();

@@ -1,5 +1,6 @@
 using LiteSim.Input;
 using LiteSim.Simulation;
+using LiteSim.Movement;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using System;

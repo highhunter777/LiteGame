@@ -76,6 +76,66 @@ namespace LiteGame.Tests.EditMode
             Assert.IsTrue(System.IO.File.Exists(previousRoot + "/RollbackSim.cs.meta"));
         }
 
+        [Test]
+        public void Movement_三类型唯一限定名及程序集归属()
+        {
+            System.Type[] types = { typeof(LiteSim.Movement.MovementConfig), typeof(LiteSim.Movement.MovementValues), typeof(LiteSim.Movement.MovementSystem) };
+            foreach (System.Type type in types)
+            {
+                Assert.AreEqual("LiteSim.Movement." + type.Name, type.FullName);
+                Assert.AreEqual("LiteSim", type.Assembly.GetName().Name);
+                int owners = 0;
+                foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    if (assembly.GetType(type.FullName, false) != null) owners++;
+                    Assert.IsNull(assembly.GetType("LiteSim." + type.Name, false), assembly.FullName);
+                }
+                Assert.AreEqual(1, owners, type.FullName);
+            }
+        }
+
+        [Test]
+        public void Movement_原生三GUID及目录GUID和Meta完整保全()
+        {
+            const string root = "Packages/com.litegame.sim/Movement";
+            const string previousRoot = "Packages/com.litegame.sim/Scripts/Config/Movement";
+            const string rootGuid = "4797702cc6634b548ad91c2f5be2fea2";
+            string[] names = { "MovementConfig", "MovementValues", "MovementSystem" };
+            string[] guids = { "b13d2c18ba87a7046a5335d9f106e6c0", "25830edc0541402b98881b559949ca86", "8af286a669ce8796e87000bf3bc2d203" };
+            string[] metas = { "c10e768e065f1496c598391dc1e8cf9f7d55fe4fa31b8997bfbe67c7db63ff9a", "0c2a3601edb86cb165854bd816fa641bdea950b0371eb2fd69c4d961612b3cdc", "a73eb2c975a4d36d27b8925449f794129e820c626327b7398fe7341d72a81047" };
+            Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder(root));
+            Assert.AreEqual(rootGuid, UnityEditor.AssetDatabase.AssetPathToGUID(root));
+            Assert.AreEqual(root, UnityEditor.AssetDatabase.GUIDToAssetPath(rootGuid));
+            using (var hash = System.Security.Cryptography.SHA256.Create())
+            {
+                Assert.AreEqual("ab0b790d0d6c96bc2a1d8d1e5b6092ba96bb14c4420aa099629d6fa3f4864c6c", System.BitConverter.ToString(hash.ComputeHash(System.IO.File.ReadAllBytes(root + ".meta"))).Replace("-", "").ToLowerInvariant());
+                var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
+                for (int i = 0; i < names.Length; i++)
+                {
+                    string source = root + "/" + names[i] + ".cs";
+                    string oldSource = i == 2 ? "Packages/com.litegame.sim/Systems/Tick/MovementSystem.cs" : previousRoot + "/" + names[i] + ".cs";
+                    Assert.AreEqual(guids[i], UnityEditor.AssetDatabase.AssetPathToGUID(source));
+                    Assert.AreEqual(source, UnityEditor.AssetDatabase.GUIDToAssetPath(guids[i]));
+                    Assert.AreEqual(metas[i], System.BitConverter.ToString(hash.ComputeHash(System.IO.File.ReadAllBytes(source + ".meta"))).Replace("-", "").ToLowerInvariant());
+                    Assert.IsFalse(System.IO.File.Exists(oldSource));
+                    Assert.IsFalse(System.IO.File.Exists(oldSource + ".meta"));
+                    int owners = 0;
+                    foreach (var assembly in assemblies)
+                    {
+                        foreach (string file in assembly.sourceFiles)
+                        {
+                            if (file.Replace('\\', '/') != source) continue;
+                            owners++;
+                            Assert.AreEqual("LiteSim", assembly.name, source);
+                        }
+                    }
+                    Assert.AreEqual(1, owners, source);
+                }
+            }
+            Assert.IsFalse(UnityEditor.AssetDatabase.IsValidFolder(previousRoot));
+            Assert.IsFalse(System.IO.File.Exists(previousRoot + ".meta"));
+        }
+
         private sealed class ViewCounter
         {
             public int Created;

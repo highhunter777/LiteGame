@@ -1,4 +1,4 @@
-namespace LiteSim
+namespace LiteSim.Movement
 {
     /// <summary>
     /// 移动数值**读口**（原"静态装载面"的收窄形态——技术债 #1 根治后）。

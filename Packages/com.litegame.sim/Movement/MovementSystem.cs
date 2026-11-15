@@ -1,7 +1,7 @@
 using LiteSim.Determinism;
 using LiteSim.Map;
 
-namespace LiteSim
+namespace LiteSim.Movement
 {
     /// <summary>
     /// 移动/重力系统（§3.3 顺序第 2 位，§3.5 2.5D）： XZ 平面位移 + y 轴重力积分 + 地面钳制 + 世界边界钳制 + **静态障碍去穿插**。

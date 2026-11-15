@@ -119,7 +119,7 @@ namespace Tools.DisciplineScan
         public static readonly string[] ConfigPortExcludes =
         {
             "Packages/com.litegame.sim/Scripts/Config/Combat/CombatConfig.cs",
-            "Packages/com.litegame.sim/Scripts/Config/Movement/MovementConfig.cs",
+            "Packages/com.litegame.sim/Movement/MovementConfig.cs",
             "Packages/com.litegame.sim/Scripts/Config/Weapon/WeaponConfig.cs",
         };
 

@@ -1,5 +1,6 @@
 using LiteSim.Map;
 using LiteSim.Input;
+using LiteSim.Movement;
 
 namespace LiteSim.Simulation
 {
