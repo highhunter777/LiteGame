@@ -152,10 +152,6 @@ section.Append(sink, ctx);        // IMGUI: ImguiHudSink(StringBuilder)
 - `sortingOrder=10000` 与产品 canvas 6000 的耦合写进代码注释与 13 手册；产品新增更高排序 canvas 时同步。
 - 复核时点：P0-A、P0-B 结束各一次；若维护成本高于收益，保留回退开关。
 
-### 5.7 与旧决策的关系
-
-本节取代此前“保持 IMGUI”的决策；对比表保留为背景。能力分期（P0/P1/P2）不变，迁移作为 P0-A 的渲染层工作，不改变 HUD 的只读定位。
-
 ## 6. 验收与度量
 
 - 每批：Unity 编译 0 错 + L1 + Play 冒烟（真实操作路径：F1、F4–F9、折叠、过滤、导出）；涉及资产/序列化时按 unity-pipeline 规范。

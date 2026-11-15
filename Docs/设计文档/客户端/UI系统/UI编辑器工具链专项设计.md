@@ -214,13 +214,11 @@
 - 改名/删除标记后重生成无残留；生成索引与运行时扫描对同一实例得到相同名字/类型。
 - 缺类型/重名/路径失效有负例；报告定位资产与节点，不静默映射错控件。
 
-## 5. 页面契约（已退役）
+## 5. 页面接口单源
 
 <a id="ch-contract"></a>
 
-`UIPageContract`、`Assets/LiteGame/Editor/UITools/Contracts/*.contract.json`、生成器/写入器/diff、`UIPageContract.schema.json` 与三条契约校验规则已整体删除（2026-11-10）；不再有“生成契约 / 契约对账 / 契约基线”环节，也不存在“无契约不交接”的门槛。
-
-页面接口的替代单源：
+页面接口只有四处声明，工具只读它们，不另存一份契约快照：
 
 - **控件/文案/样式**：prefab 本身（`BindNode`、`LTextKeyRef`、样式引用与嵌套模板）。
 - **页面元数据**：`#uiform.xlsx`（id/prefab/layer/full_screen/cache_strategy）。
@@ -229,7 +227,7 @@
 
 <a id="ch-contract-rules"></a>
 
-原 §5.2.1 的契约生成口径（`sourceHash` 分域、模板边界、草稿契约、批量去重、确定性输出）随契约删除失效，不再保留；`kind`/`required` 的初始推断规则仍保留，由目录生成器投影到 `PageDefinition.Controls`。
+`kind`/`required` 的初始推断规则：交互/列表/进度类控件记 `Command` + `true`，其余记 `None` + `false`；由目录生成器投影到 `PageDefinition.Controls`。控件字段的类型/重名/路径失效由 §6 校验核心判定。
 
 ## 6. 校验核心
 

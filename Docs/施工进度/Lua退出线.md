@@ -1,25 +1,24 @@
 # Lua退出线（Lua 从客户端整体退出）
 
 > **定位**：Lua 退出迁移（[Lua 退出专项设计](../设计文档/架构/Lua退出专项设计.md)）的施工线：P0 冻结与死重清理 → P1 七页 C# 化 → P2 运行时与框架摘除 → P3 内容/构建/程序集/门禁 → P4 表结构与 `PageIds` 收口 → P5 文档面收口。本卷按批成章。
-> **章法**：一卷一条线；每章＝一批记录（标题、正文、证据），章首保留 `原文件` 行供旧引用查证（本卷为首建卷，均无旧文件）。
 > **状态图例**（全目录统一）：`已完成（附验证证据）` / `进行中` / `未开始` / `阻塞（附原因）`。
 
 ## 章节索引
 
-| 章 | 标题 | 原文件 |
-|---:|---|---|
-| 1 | P0 冻结与死重清理 | — |
-| 2 | P1-0 页面寻址收口（PageIds） | — |
-| 3 | P1-1 编辑器面：契约对账改读页面逻辑源 | — |
-| 4 | P1-2 七页 C# 化与逐页集成 | — |
-| 5 | P2a 页面 Lua 面收口（进行中） | — |
-| 6 | P4 数据面收口（已完成） | — |
-| 7 | P3 内容、构建、程序集与门禁（已完成） | — |
-| 8 | P5 文档面收口（已完成） | — |
-| 9 | P5 收尾：manifest 历史名与代码 Lua 注释清账（已完成） | — |
-| 10 | P5 收尾：spec `lua` 键改名 `api`（已完成） | — |
-| 11 | P5 收尾：删除双驱动（Bound 数据绑定面）（已完成） | — |
-| 12 | P5 收尾：`OnButtonClick` 改名与 HUD 模块内抽象（已完成） | — |
+| 章 | 标题 |
+|---:|---|
+| 1 | P0 冻结与死重清理 |
+| 2 | P1-0 页面寻址收口（PageIds） |
+| 3 | P1-1 编辑器面：契约对账改读页面逻辑源 |
+| 4 | P1-2 七页 C# 化与逐页集成 |
+| 5 | P2a 页面 Lua 面收口（进行中） |
+| 6 | P4 数据面收口（已完成） |
+| 7 | P3 内容、构建、程序集与门禁 |
+| 8 | P5 文档面收口 |
+| 9 | P5 收尾：manifest 历史名与代码 Lua 注释清账 |
+| 10 | P5 收尾：spec `lua` 键改名 `api` |
+| 11 | P5 收尾：删除双驱动（Bound 数据绑定面） |
+| 12 | P5 收尾：`OnButtonClick` 改名与 HUD 模块内抽象 |
 
 ---
 
@@ -46,7 +45,7 @@
 ### 1.2 明确不动的（留给后续批）
 
 | 面 | 归属 | 理由 |
-|---|---|---|
+|---:|---|
 | `Bridge.ui`/`Bridge.meta`/`Bridge.settings`/`Bridge.room`、`LuaBehaviourAdapter`、`UIApiShim`、dispatch、`LuaKeys` | P1 → P2 | 七个产品页仍在跑 Lua，门面与适配器必须活到最后一页迁完 |
 | 内容/构建面（`lua/` 段、候选沙箱、健康探针、YooAsset `Lua` 收集组、`xlua` 原生库、`GenConfig`） | P3 | 删段要与发布链同批，单独删会让候选/健康检查悬空 |
 | 三张表的 Lua 列（`uiform.lua_path` 等） | P4 | 改列＝改 `Assets/GameData/Generated` 读码面＝两端 BuildHash 同步事件，必须独立成批 |
@@ -54,7 +53,7 @@
 ### 1.3 验证证据
 
 | 项 | 命令 | 结果 |
-|---|---|---|
+|---:|---|
 | Unity 重编译 | `unity command recompile` → `recompile_status` | `{"status":"completed","failed":false,"errors":[],"compilationFailed":false}` |
 | L1 基线 | `python scripts/gate/test.py --suite L1 --profile PullRequest` | **PASS，1988 用例**（基线 1985 ＋ 新增棘轮 3） |
 | 表链新鲜度 | `python scripts/codegen/gen_luban.py --check` | **CHECK OK**（code/bin/lua-keys 三档与重生成一致） |
@@ -89,17 +88,16 @@
 ### 2.2 改动面
 
 | # | 项 | 落点 |
-|---:|---|---|
-| 1 | 生成页面 id 常量（与 `UIPageCatalog` 同源同次运行，重名按 `<名字>_<id>` 消歧） | `scripts/codegen/gen-ui-page.py` → `Assets/LiteGame/Modules/UI/Generated/PageIds.g.cs`（13 行定义 / 12 个唯一名，`Tmp_Dialog_201` 与 `Tmp_Dialog_206`） |
-| 2 | 页面流切 int（去掉 `IPageDirectory` 依赖与 `TryResolve` 的错误分支——未登记页在编译期即失败） | `Modules/Procedure/PageFlow.cs` |
-| 3 | 预载期模态登记用常量（`_pages.Resolve(LuaKeys.UI.Page_Settings)` → `PageIds.Page_Settings`），`ProcedurePreload` 去掉 `IPageDirectory` 依赖 | `ProcedurePreload.cs`、`ProcedureSegment.cs` |
-| 4 | 工具清单与产物对账纳入新生成物 | `scripts/gate/toolchain.json`（`codegen.ui-page` outputs/summary）、`scripts/tests/test_generated_artifacts.py`、`Docs/说明/工具索引.md`（重生成） |
-| 5 | EditMode 用例改吃生成常量，清掉只为旧反查服务的 `Bridge.Bind`/读表辅助 | `Assets/Tests/EditMode/PageFlowBattleMenuEditModeTests.cs` |
-
+|---:|---|
+| 1 | 生成页面 id 常量（与 `UIPageCatalog` 同源同次运行，重名按 `<名字>_<id>` 消歧） |
+| 2 | 页面流切 int（去掉 `IPageDirectory` 依赖与 `TryResolve` 的错误分支——未登记页在编译期即失败） |
+| 3 | 预载期模态登记用常量（`_pages.Resolve(LuaKeys.UI.Page_Settings)` → `PageIds.Page_Settings`），`ProcedurePreload` 去掉 `IPageDirectory` 依赖 |
+| 4 | 工具清单与产物对账纳入新生成物 |
+| 5 | EditMode 用例改吃生成常量，清掉只为旧反查服务的 `Bridge.Bind`/读表辅助 |
 ### 2.3 验证证据
 
 | 项 | 命令 | 结果 |
-|---|---|---|
+|---:|---|
 | Unity 重编译 | `unity command recompile` → `recompile_status` | `failed=false, errors=[]` |
 | 生成物新鲜度 | `python scripts/codegen/toolbox.py ui-page --check` | `CHECK OK: 13 pages`（catalog + PageIds 双档） |
 | 页面流行为（EditMode） | `unity command run_tests --mode editmode --filter PageFlowBattleMenu` | **6/6 Passed**（含 `OpenLanding(Lobby)`、`OpenBattleSettings`、`OnMatchEnded` 回大厅） |
@@ -130,14 +128,13 @@
 ### 3.1 做了什么
 
 | # | 项 | 落点 |
-|---:|---|---|
-| 1 | 新增 `UIPageLogicScanner`：C# 页源扫描（名字型首参字面量、泛型取控件 `GetControl<T>(名字)`、事件接线 handler 解析）＋ 双源解析（C# 优先 → Lua 回落）＋ 按扩展名分派；无静态可变状态 | `Assets/LiteGame/Editor/UITools/Reference/UIPageLogicScanner.cs` |
-| 2 | 调用点/接线 DTO 更名 `UILuaApiCall`/`UILuaEventWiring` → `UIPageApiCall`/`UIPageEventWiring`（两种语法共用同一形状，Lua 专属解析留在原扫描器） | 同上 ＋ 6 处消费方同批改名 |
-| 3 | 五个消费方改走双源：引用对账、文本双写、文本 key、占位符、契约 `events[]` 投影（`UIContractBatch`） | `Validation/Rules/{Copy,Structure}`、`Contract/UIContractBatch` |
-| 4 | 新增规则 `ui.page-logic`：逻辑件存在 ⇒ prefab 根必须挂实现 `IUIFormLogic` 的组件；重复实现报错；迁移期不要求每页有件 | `Validation/Rules/Page/PageLogicRule.cs` ＋ `UIRuleIds`/`UIValidator` 注册 |
-| 5 | 文本占位符对 C# 语义分叉：`SetTextKey(name, key, args…)` 本身带参是合法写法，只核对实参个数（Lua 面维持「无参 API 挂带参条目＝Error」） | `Rules/Copy/TextPlaceholderRule.cs` |
-| 6 | API 词表分语言：C# 面 `PageNameFirstApis`（含 `SetDropdownValue`/`GetControl`/`OnTabChanged`）、`PageTextWriteApis`、`PageEventApis` | `UIRuleThresholds.cs` |
-
+|---:|---|
+| 1 | 新增 `UIPageLogicScanner`：C# 页源扫描（名字型首参字面量、泛型取控件 `GetControl<T>(名字)`、事件接线 handler 解析）＋ 双源解析（C# 优先 → Lua 回落）＋ 按扩展名分派；无静态可变状态 |
+| 2 | 调用点/接线 DTO 更名 `UILuaApiCall`/`UILuaEventWiring` → `UIPageApiCall`/`UIPageEventWiring`（两种语法共用同一形状，Lua 专属解析留在原扫描器） |
+| 3 | 五个消费方改走双源：引用对账、文本双写、文本 key、占位符、契约 `events[]` 投影（`UIContractBatch`） |
+| 4 | 新增规则 `ui.page-logic`：逻辑件存在 ⇒ prefab 根必须挂实现 `IUIFormLogic` 的组件；重复实现报错；迁移期不要求每页有件 |
+| 5 | 文本占位符对 C# 语义分叉：`SetTextKey(name, key, args…)` 本身带参是合法写法，只核对实参个数（Lua 面维持「无参 API 挂带参条目＝Error」） |
+| 6 | API 词表分语言：C# 面 `PageNameFirstApis`（含 `SetDropdownValue`/`GetControl`/`OnTabChanged`）、`PageTextWriteApis`、`PageEventApis` |
 ### 3.2 计划校正（两处，已回写设计文档）
 
 - **目录名**：原设计写 `Modules/UI/Logic/`，但 `DomainBoundaryTests.业务域子目录必须按职责命名` 明令禁 `Logic`/`View`/`Presentation`/`Domain`。设计文档改为 `Modules/UI/Pages/<Page>/Page_<Name>Logic.cs`，并补「目录名受守卫约束 ＋ 单目录 ≤5 文件」一条。
@@ -146,7 +143,7 @@
 ### 3.3 验证证据
 
 | 项 | 命令/方式 | 结果 |
-|---|---|---|
+|---:|---|
 | Unity 重编译 | `recompile` → `recompile_status` | `failed=false, errors=[]` |
 | 新扫描器用例 | EditMode `--filter UIPageLogicScanner` | **6/6 Passed**（字面量提取／变量名与注释不产出／方法组与 lambda／双源分派／真实页源唯一／规则迁移期告警／模板页豁免） |
 | Lua 侧回归 | `--filter UILuaReferenceScanner` | **6/6 Passed**（DTO 迁移后行为不变） |
@@ -211,7 +208,7 @@
 ### 4.3 验证证据
 
 | 项 | 命令/方式 | 结果 |
-|---|---|---|
+|---:|---|
 | Unity 重编译 | `recompile` → `recompile_status` | `{"status":"up_to_date","failed":false,"errors":[]}` |
 | L1 基线 | `python scripts/gate/test.py --suite L1 --profile PullRequest` | **PASS，1988 用例**（并行线第3章记录的 5 条红已随本批修复） |
 | 生成物新鲜度 | `python scripts/codegen/toolbox.py ui-page --check` | `CHECK OK: 13 pages` |
@@ -249,21 +246,20 @@
 ### 5.1 已完成（页面逻辑 / 注册表 / 门面 / 寻址 / 扫描面）
 
 | # | 项 | 落点 |
-|---:|---|---|
-| 1 | 页面逻辑适配链删除 | `LuaBehaviourAdapter`（含 dispatch 生成物）、`LuaUILogicFactory`、`LuaUIBinding`、`ILuaUIBinding`、`IUILogicFactory`、`LuaUIData`、`LuaPageDataFactory`、`IPageDataFactory`、`LuaListRows`、`UIApiShim` |
-| 2 | 页面注册表链删除 | `ILuaRegistry`/`RegistryFillReport`/`LuaRegistry`、`IUILuaRegistry`/`UILuaRegistry`/`RegistryFiller`/`LuaRegistryRefillService`、`ILuaRegistryFiller` |
-| 3 | Lua 门面删除 | `Bridge`（Bridge.Data.cs）、`ProductBridges`、`ILuaProductBridge`、`LuaDevReload`/`LuaDevRefill`、toolchain 的 `codegen.lua-reload`/`codegen.lua-refill` 与两个编辑器动作 |
-| 4 | 框架换表语义收口 | `UIFormLogicBinder` 去 LuaPath 分支与 stale/DropAll/EnsureAfterReload/SwapIfStale/Forget；`UIService` 去 `MarkLogicStale`/`ApplyStaleLogic`/`StaleLogicCount`/`DropAllLogic`；`UIForm` 去 `NeedsReinit` |
-| 5 | 装配面收口 | `UISegment` 去 `ILuaUIBinding`/`ILuaHost` 依赖（DependsOn 去 LuaHost）；`AppComposition` 去 `LuaUIBindingFactory`/`LuaRegistryFillerFactory`/`BindLuaFacades`/`BindRegistryRefill`；`ProcedureSegment` 只留房间会话装订；`ProcedurePreload` 去 filler/productBridge（保留 `main.lua` 启动锚） |
-| 6 | 生成链收口 | `gen-ui-api.py` 删 `UIApiShim`/`Dispatch` 两产物与 toolchain outputs；API 清单（UIBindBase/UIBindIndex/Manifest/Doc）保留 |
-| 7 | 用例迁移 | 真 Lua 页 PlayMode → `CSharpPagePlayModeTests`（4 用例语义保留：冷开/复用/Shutdown/在途取消）；删 `UIU0`/`UIConfirmApi`/`UIControlListProtocol`（Lua API 面）/ `LuaRegistry`/`RegistryFillReport` 测试；修剪 LText/Retirement/MetaEntry/UIApiSpec 的 Lua 门面断言；删 env 重建用例 |
-| 8 | 寻址收口 | `PageDefinition.LuaPath` 删除、`UIPageResolver` 与 `IPageDirectory.Resolve(string)` 删除、`gen-ui-page.py` 停发射该字段、catalog 重生成、20 个用例构造清理 |
-| 9 | 门面尾部 | `MetaBridge` 删除（`BindMetaEntry` 只留流程绑定）、`RoomBridge` 去 Lua 全局装订（`OnOwner`/`OnMembers`/`StartMatch`/`BindGlobals`）、4 个守卫用例（M3/Architecture/LuaFreeze/TaskObservation）同步 |
-| 10 | 编辑器扫描面 | `UILuaReferenceScanner` 删除、`UIPageLogicScanner` 收敛 C#-only（`ResolveFile(name)`/`EnumerateSources(root)`）、文本两规则单根、名字面守卫改扫 C# 并白名单行字段、Lua 版扫描用例改写 |
-| 11 | 起页/登记工具去 Lua | `UIPageScaffold.LuaDir`/`BuildLuaSkeleton` 删除、`UIPageRegistration` 去 Lua 骨架步与 `UIPageRegisterFailure.Lua`、用例同步（登记正常路径/id 冲突已验） |
-| 12 | P2b 运行时宿主摘除 | `ILuaHost`/`LuaHostSegment`/`LuaComponent`/`LuaPreloader`/`EventBridge` 删除；`ClientEntry` 去 ⑩ 段；`LuaLayout`/`LuaTextAssetImporter`/`main.lua`/`class.lua`/`UITestPage.lua` 删除；`ProcedurePreload`/`ProcedureSegment` 去 `main.lua` 预载与 `ILuaHost` 依赖（`ListLuaAssetPaths` 一并删除） |
-| 13 | 守卫同步 | `SegmentBudgetTests` 段数 18→17、`SegmentScopeAdoptionTests`/`TaskObservationGuardTests` 去宿主条目、`LiteGameIgnoreRule` 去 Lua 放行、`SafeCall` 注释修正 |
-
+|---:|---|
+| 1 | 页面逻辑适配链删除 |
+| 2 | 页面注册表链删除 |
+| 3 | Lua 门面删除 |
+| 4 | 框架换表语义收口 |
+| 5 | 装配面收口 |
+| 6 | 生成链收口 |
+| 7 | 用例迁移 |
+| 8 | 寻址收口 |
+| 9 | 门面尾部 |
+| 10 | 编辑器扫描面 |
+| 11 | 起页/登记工具去 Lua |
+| 12 | P2b 运行时宿主摘除 |
+| 13 | 守卫同步 |
 ### 5.2 验证
 
 | 项 | 结果 |
@@ -296,13 +292,12 @@
 > **口径**：表列、契约/清单字段与 `LuaKeys` 三面同批退出；生成链与摘要随内容一起归一。
 
 | # | 项 | 落点 |
-|---:|---|---|
-| 1 | 表列删除 | `Luban/Data/#uiform.xlsx` 删 `lua_path` 列（五列：id/prefab/layer/full_screen）；`_uiform_row.py` 五列化（校验/写入/列表去 lua）；`gen-ui-page.py` 去列读与一致性告警 |
-| 2 | 表链重生成 | `Luban/gen.bat` → `uiform.cs` 无 `LuaPath` 字段、`UI/tbuiform.bytes` 同步；`gen_luban.py` 修 `TableLayout.cs` 新路径、删 `LuaKeys` 产出步 |
-| 3 | 契约/清单字段 | `UIPageMetadata.LuaPath`/`UIContractPage.LuaPath`/`UIPageManifestEntry.LuaPath` 删除；生成器/diff/批量/同步/指纹/工作台/校验文案同步；12 份契约与页面清单重生成（无 luaPath） |
-| 4 | `LuaKeys` | `Modules/Shared/Generated/LuaKeys.g.cs`、`Luban/gen_lua_keys.py`、toolchain `luban` 的 LuaKeys 产物与 `codegen.lua-keys` 引用删除 |
-| 5 | 用例与脚本 | 生成物测试去掉三类已删产物与 LuaKeys 用例；清单基线改 12 页/13 行；模板依赖用例改指 `Tmp_Dialog`；契约生成/对账/清单关键用例逐条绿 |
-
+|---:|---|
+| 1 | 表列删除 |
+| 2 | 表链重生成 |
+| 3 | 契约/清单字段 |
+| 4 | `LuaKeys` |
+| 5 | 用例与脚本 |
 ### 6.1 验证
 
 | 项 | 结果 |
@@ -369,7 +364,7 @@
 ### 7.3 验证证据
 
 | 项 | 命令/方式 | 结果 |
-|---|---|---|
+|---:|---|
 | Unity 重编译 | `recompile` → `recompile_status` | `completed / failed:false / errors:[]`（删 XLua、asmdef、BridgeCapabilitySet 后各复跑一次） |
 | L1 基线 | `python scripts/gate/test.py --suite L1 --profile PullRequest` | **PASS，1931 用例**（较 P4 的 1976 少 45：Lua 专属用例删除） |
 | EditMode 页面/契约 | `PageFlowBattleMenu` / `UIContractReconciliation` / `UIPageDefinition` / `UIPageLogicScanner` / `UITextRule` | **6/6、9/9、2/2、5/5、7/7** |
@@ -391,11 +386,6 @@
 - **文档口径未扫**：`Docs/说明/09` 的候选 Lua 探针、`说明/08` 的 Lua 脚本章节等留 P5（96 篇口径回写）。
 - **发布侧同步**：本批移动了 BuildHash（shared），客户端与云侧 Room 产物需按发布顺序同步后再联机；未在本批做云端发布。
 
-
-
-
-
-
 ## 第8章 P5 文档面收口
 
 <a id="ch8-P5文档面收口"></a>
@@ -407,26 +397,25 @@
 ### 8.1 改动面
 
 | # | 面 | 落点 |
-|---:|---|---|
-| 1 | 说明（主题级） | `08-UI与Lua脚本层` → **`08-UI与页面逻辑层`**（改名 + §6 整节重写：Lua 层→C# 页面逻辑层）；`01/02/09/19` 同步框架/内容/发行口径 |
-| 2 | 说明（机制引用） | `03/10/11/12/13/14/15/16/17`、说明 README、架构图 README：删 LuaBridge/`Lua/` 目录/LuaKeys/LuaPanda/xLua 原生件/xLua 适配生成，Preload 五步序与 UI/内容数据流改 C# |
-| 3 | 设计·UI 系统 | `UI系统总设计`（`PageDefinition` 六项、删 env 重建/shim/dispatch 两条生成物、§5.12 改 HybridCLR）、`UI逻辑API参考`（**整篇改 C# 参考**：`PageLogicBase`/`UIBindIndex`/`UIListRowSet`，删 `self.ui`/`Bridge.ui`/`luaPath`）、`UI编辑器工具链专项设计`（删 `luaPath` JSON 示例与"生成 Lua 骨架"步）、`UI运行时调试工具链专项设计`、`设置系统专项设计`（§6 `Bridge.settings`→`ProductSettings`）、UI 系统 README |
-| 4 | 设计·内容 | `热更与内容发布专项设计`（发布布局 `config/code/bundle`、探针族、§10 整节改"内容发布与能力兼容"）、`资源收集目录专项设计`（tag 只余 `ui`、L2 样板改 `Modules/UI/Content`） |
-| 5 | 设计·架构 | `商业级通用客户端框架总设计`、`客户端架构重构演进路线图`、`客户端依赖注入专项设计`、`客户端与服务端共享代码范围专项设计`、`框架先行建设与业务接入专项设计`、`生成器工具箱专项设计`、`开发工具链平台专项设计`、`命令总线专项设计`、`GM与调试工具分层专项设计`、`工具链域形态基线专项设计`、`商业级通用服务端框架总设计`、`Meta服务专项设计` |
-| 6 | 设计·测试与性能 / 索引 | `调试与开发工具链演进路线图`、`测试开发框架总设计`、设计文档 README 索引描述 |
-| 7 | 设计·玩法/网络/动画 | `游戏业务系统总设计`、`战斗美术资源参考`、`玩法数值与Luban配置专项设计`（去 `.lua` 产物与 `lua_path` 列）、`地图数据专项设计`、`动作与特效专项设计`、`角色状态与动作专项设计`、`局外背包客户端专项设计`、`联机战斗演示专项设计`、`命中反馈与伤害数字专项设计`、`Sim组织专项设计`、`状态同步专项设计`、`联机同步策略选型`、`动画模块专项设计` |
-| 8 | 规范 | `02`（Lua shim 单源→受控 API 生成面、删 `Bridge.Data` 反例、目录计数去 `.lua`）、`03`（受控 API 改 `UIBindBase` 三产物、页面逻辑 C#、新增页面接入）、`04`（UI API Spec 三产物、Bridge 词条改"页面逻辑桥接件"、适配器示例改 `LiteGame.Adapters.Unity`）、`05`（RGB 双写/逐帧跨层判据改页面逻辑）、`06`（所有权表 `Lua/UI/**`→`Modules/UI/Pages/**`、登记状态/评审清单）、`08`（目录分层样板）、`09`（适配器命名示例） |
-| 9 | 待办总览 | 顶部新增「Lua 退出口径（2026-11-08）」注记；8 行现行口径改判（UI/表现、热更与发布、UI 基本正确性、反馈面、真实客户端闭环、资源准入、候选/内容代次、构建面） |
-| 10 | 进度修正 | `客户端重构线` 第 55 章（撤销"`Assets/LiteGame/Lua` 为终态"旧裁定）；`热更与内容线` 第 5 章（作废档位表 Lua/xLua 行）；进度索引两行描述加注 |
-| 11 | 审计登记 | `功能缺口`（候选 Lua 运行时覆盖）、`技术债`（LuaDevReload/LuaDevRefill 两行）、`硬编码`（Lua shim 默认值）、`不统一路径`（Lua key 两约定）、`类设计`（Bridge.Data/RoomBridge）、`重复实现`（五页骨架）共 6 类失效条目归档；`文档债`/`工具链`/`目录平铺债` 文字校正 |
-| 12 | 索引 | `Docs/README`、说明 README、设计 README、进度 README（08 改名后全仓链接同步 15 文件） |
-| 13 | 随批代码收口 | `gen-ui-api.py` 的 `OUT_*` 改指包路径、删除 DOC 生成（`UI逻辑API参考.md` 改手写导读）；`LogTag` 删 `Lua`/`LuaRefill`；页面/框架 8 处 Lua 注释改为现行语义；`UIPageContract/Manifest.schema.json` 删 `luaPath` |
-| 14 | 根入口 | `AGENTS.md` 资源目录样板 `LiteGame/Lua`→`Modules/UI/Content`、硬编码红线"Lua shim"→"生成器/工具" |
-
+|---:|---|
+| 1 | 说明（主题级） |
+| 2 | 说明（机制引用） |
+| 3 | 设计·UI 系统 |
+| 4 | 设计·内容 |
+| 5 | 设计·架构 |
+| 6 | 设计·测试与性能 / 索引 |
+| 7 | 设计·玩法/网络/动画 |
+| 8 | 规范 |
+| 9 | 待办总览 |
+| 10 | 进度修正 |
+| 11 | 审计登记 |
+| 12 | 索引 |
+| 13 | 随批代码收口 |
+| 14 | 根入口 |
 ### 8.2 验证证据
 
 | 项 | 命令/方式 | 结果 |
-|---|---|---|
+|---:|---|
 | 文档门禁 | `python scripts/gate/doc-lint.py`（改后多次） | **0 violation / 0 warning** |
 | Doc 套件 | `python scripts/gate/test.py --suite Doc` | **PASS**（doc-lint + 工具索引 + comment-lint） |
 | UI API 生成 | `python scripts/codegen/toolbox.py ui-api --check` | **CHECK OK：38 methods / 36 lua entries**（修 `OUT_*` 后由 FAIL 转绿） |
@@ -443,7 +432,6 @@
 - **`arch/units.json` tier `script`** 仍存在但无工具消费者（HybridCLR `code/` 承接后的语义待模型批裁决）。
 - **发布侧**未做云端同步（P3 的 BuildHash 事件仍需按发布顺序处理）。
 
-
 ## 第9章 P5 收尾：manifest 历史名与代码 Lua 注释清账
 
 <a id="ch9-P5注释与manifest清账"></a>
@@ -454,7 +442,7 @@
 ### 9.1 `UIApiManifest` 属性改名
 
 | 旧名 | 新名 | 语义 |
-|---|---|---|
+|---:|---|
 | `LuaMethods` | `SpecMethods` | spec `methods[].lua[].name` 的 lowerCamel 名清单（规格声明面） |
 | `ShimMethods` | `GeneratedMethods` | 由 spec 生成的 PascalCase 受控 API 名清单 |
 | `ManualMethods` / `IndexMethods` | 不变 | 手工处理器 / `UIBindIndex` 公开方法清单 |
@@ -476,7 +464,7 @@
 ### 9.3 验证证据
 
 | 项 | 命令/方式 | 结果 |
-|---|---|---|
+|---:|---|
 | 文档门禁 | `python scripts/gate/doc-lint.py` | **0 violation / 0 warning** |
 | UI API 生成 | `python scripts/codegen/toolbox.py ui-api --check` | **CHECK OK：38 methods / 36 spec entries** |
 | 生成物 | `UIApiManifest.g.cs` | `SpecMethods`/`GeneratedMethods`/`ManualMethods`/`IndexMethods` 四组，无旧名 |
@@ -490,7 +478,6 @@
 - `BattleHudMenuEditModeTests` 的 4 红（`Page_Lobby`/`Page_Room`/`Page_Settings` 的钮节点缺失）归 UI 校验存量批（与 `UIValidationEditModeTests` 的 84 条同源），不在本批范围。
 - spec `lua` 键名仍是数据格式名（schema + 全条目迁移，另批）。
 - 历史进度卷与审计归档保留 Lua 字样（按纪律不回改）。
-
 
 ## 第10章 P5 收尾：spec `lua` 键改名 `api`
 
@@ -507,7 +494,7 @@
 ### 10.1 验证证据
 
 | 项 | 命令/方式 | 结果 |
-|---|---|---|
+|---:|---|
 | spec/schema JSON | `json.load` | 两份均可解析 |
 | UI API 生成 | `python scripts/codegen/toolbox.py ui-api --check` | **CHECK OK：38 methods / 36 spec entries** |
 | Unity 编译 | `recompile_status` | `failed:false`，0 error |
@@ -520,7 +507,6 @@
 
 - 历史进度/审计归档、`Lua退出专项设计.md` 内仍含 Lua 字样（迁移记录，不回改）。
 - 第 9 章 9.4 的“spec `lua` 键名”遗留自本章起关闭。
-
 
 ## 第11章 P5 收尾：删除双驱动（Bound 数据绑定面）
 
@@ -546,7 +532,7 @@
 ### 11.2 验证证据
 
 | 项 | 命令/方式 | 结果 |
-|---|---|---|
+|---:|---|
 | 残余引用 | 代码/脚本 `BindText<` / `UIDataBinder` / `ControlDriver` / `MarkDriver` | **0** |
 | Unity 编译 | `recompile_status` | `failed:false`，0 error |
 | EditMode | `run_tests --mode EditMode --filter LTextTypewriterEditModeTests` | **9/9** |
@@ -557,7 +543,6 @@
 
 - 现在控件写入口只有一条：页面逻辑显式调命令式 API；值变化由页面逻辑自己判断（列表用整表替换，文本用 `SetTextKey`/`SetText`）。
 - 若未来需要高频值自动刷，载体应是 HUD/表现层的读模型 + 控件级 binder，不恢复到页面索引里做双驱动。
-
 
 ## 第12章 P5 收尾：`OnButtonClick` 改名与 HUD 模块内抽象
 
@@ -597,7 +582,7 @@
 ### 12.3 验证证据
 
 | 项 | 命令/方式 | 结果 |
-|---|---|---|
+|---:|---|
 | UI API 生成 | `python scripts/codegen/toolbox.py ui-api --check` | **CHECK OK：38 methods / 36 spec entries** |
 | Unity 编译 | `recompile_status` | `failed:false`，0 error |
 | HUD EditMode | `BattleHud` 5/5、`BattleKillFeed` 6/6、`BattleRankboard` 8/8、`BattleNetworkHud` 2/2、`BattleRespawnHud` 4/4、`BattleCrosshair` 8/8 | 全绿 |

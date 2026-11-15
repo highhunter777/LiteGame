@@ -2,25 +2,23 @@
 
 > **定位**：服务端地基与应用层主线。R0 定正确性，R1 纯化内核与分离会话，R2 安全四件，R3 拆成 Meta 服务三模块，R4 起可观测。
 
-> **章法**：一卷一条线；每章＝原一份批次记录（标题、正文、证据原样并入，仅降一级标题）。
 > **状态图例**（全目录统一）：`已完成（附验证证据）` / `进行中` / `未开始` / `阻塞（附原因）`。
-> 每章开头的引用块是该批的原始状态与证据；本卷只做归并与章节化，未改写任何批次结论。
 
 ## 章节索引
 
-| 章 | 标题 | 原文件 |
-|---:|---|---|
-| 1 | 服务端 R0 施工进度：正确性止血 | `服务端R0.md` |
-| 2 | 服务端 R1 施工进度：RoomRuntime 纯化与会话分离 | `服务端R1.md` |
-| 3 | 服务端 R2 安全批（重连票据 CSPRNG · 规范化远端地址 · 分层限流）：施工进度 | `服务端R2安全.md` |
-| 4 | 安全信封：施工进度 | `安全信封.md` |
-| 5 | Meta 服务宿主骨架：施工进度 | `Meta服务宿主.md` |
-| 6 | 服务端 R3 首批：施工进度 | `服务端R3首批.md` |
-| 7 | 服务端 R3-Lobby 批：施工进度 | `服务端R3-Lobby.md` |
-| 8 | 服务端 R3-Profile 批：施工进度 | `服务端R3-Profile.md` |
-| 9 | R4 可观测首批：RoomServer /metrics 零依赖出口 | `R4可观测首批.md` |
-| 10 | Meta HTTP 契约双端共享：施工进度 | 本章（原无独立文件） |
-| 11 | Meta 契约反射守卫与结算形状收口：施工进度 | 本章（原无独立文件） |
+| 章 | 标题 |
+|---:|---|
+| 1 | 服务端 R0 施工进度：正确性止血 |
+| 2 | 服务端 R1 施工进度：RoomRuntime 纯化与会话分离 |
+| 3 | 服务端 R2 安全批（重连票据 CSPRNG · 规范化远端地址 · 分层限流）：施工进度 |
+| 4 | 安全信封：施工进度 |
+| 5 | Meta 服务宿主骨架：施工进度 |
+| 6 | 服务端 R3 首批：施工进度 |
+| 7 | 服务端 R3-Lobby 批：施工进度 |
+| 8 | 服务端 R3-Profile 批：施工进度 |
+| 9 | R4 可观测首批：RoomServer /metrics 零依赖出口 |
+| 10 | Meta HTTP 契约双端共享：施工进度 |
+| 11 | Meta 契约反射守卫与结算形状收口：施工进度 |
 
 ---
 
@@ -28,15 +26,13 @@
 
 <a id="ch1-服务端R0"></a>
 
-> **原文件**：`Docs/施工进度/服务端R0.md`（归并前独立成文，内容整段并入本章）
-
 > 依据：《商业级通用服务端框架总设计》§5 P0-1～P0-5 + §16 R0；《待办总览》§7 施工包 R0-A/R0-B。
 > 本文件只记录施工状态与证据；目标与验收以设计为准，不在此重复定义。
 
 ### 批次规划
 
 | 批 | 范围 | 状态 |
-|---|---|---|
+|---:|---|
 | R0-A 精确节拍 + 输入边界/定容环 | ServerLoop 高精度有理数时间轴 + 时钟/延迟注入；PendingInputRing 定容环；InputGate finite/向量边界/repeated 上限；ServerHost 包长与 Join 字节上限；旧测试按正确契约修 | 已完成（见下） |
 | R0-B 可信 ACK/背压 + 稳定 configHash | Session 发送 ledger + ACK 四道验证；RoomClient ack 语义修正；CombatConfigDigest（SHA-256 规范化）替换 GetHashCode；KCP 安全边界声明 | 已完成（见下） |
 | R0-C 验证收口与提交 | L1/L3/L2/Unity/纪律/BuildHash 全链门禁；施工记录；分批提交推送 | 已完成（见下） |
@@ -91,7 +87,7 @@
 **验证证据**
 
 | 门禁 | 结果 | 命令 |
-|---|---|---|
+|---:|---|
 | L1 全量 | PASS 405 项（0 失败） | `scripts/test.ps1 -Lane L1 -Profile PullRequest` |
 | L3 网络/无头集成 | PASS 8 项（含 30s 双端对跑不发散——真实链路 ACK 已验证化） | `scripts/test.ps1 -Lane L3 -Profile PullRequest` |
 | Unity 编译 | recompile 0 错误（`errors:[]`） | `unity command recompile/recompile_status --project-path ... --proxy-disable` |
@@ -112,15 +108,13 @@
 
 <a id="ch2-服务端R1"></a>
 
-> **原文件**：`Docs/施工进度/服务端R1.md`（归并前独立成文，内容整段并入本章）
-
 > 依据：《商业级通用服务端框架总设计》§7/§8/§9/§16 R1；《框架先行建设与业务接入专项设计》§4 施工包"网络与服务端宿主"/§5 接缝；《待办总览》§5 G1 服务端交付行。
 > 本文件只记录施工状态与证据；目标与验收以设计为准，不在此重复定义。
 
 ### 批次规划
 
 | 批 | 范围 | 状态 |
-|---|---|---|
+|---:|---|
 | R1-A 分层拆分 | RoomServer 工程 namespace/文件夹边界（§7 过渡步骤 1，不拆 csproj）：`Runtime/`（纯运行时）+ `Application/`（应用与宿主装配）；Room/RoomBroadcaster 职责并入；ServerHost 协议边界装配 | 已完成（见下） |
 | R1-B 命令面 + Match 状态机 + 会话分离 | RoomCommand/RoomOutput、MatchStateMachine §9.1 全表、Session（连接级）/PlayerSession（席位级）分离、SessionManager 容量与清理、ReconnectService 时钟注入/容量、房间级 FixedCombatConfig | 已完成（见下） |
 | R1-C 重连闭环 | Restoring 相位 + 恢复完成 ACK 门闩 + 整帧全量重锚 + RoomClient 完整重连状态机（§9.3）+ 协议版本确认 | 已完成（见下） |
@@ -173,7 +167,7 @@
 **验证证据**
 
 | 门禁 | 结果 | 命令 |
-|---|---|---|
+|---:|---|
 | L1 全量 | PASS 484 项（LiteFramework.Core 251 + LiteNet 143 + LiteSim 83 + LiteTesting 7；0 失败） | `scripts/test.ps1 -Lane L1 -Profile PullRequest` |
 | L3 网络/无头集成 | PASS 9 项（8 + 新增断线重连真链路；30s 双端对跑不发散复验通过） | `scripts/test.ps1 -Lane L3 -Profile PullRequest` |
 | Unity 编译 | recompile 0 错误（compilationFailed=false，errors=[]） | `unity command recompile/recompile_status --project-path … --proxy-disable` |
@@ -194,8 +188,6 @@
 ## 第3章 服务端 R2 安全批（重连票据 CSPRNG · 规范化远端地址 · 分层限流）：施工进度
 
 <a id="ch3-服务端R2安全"></a>
-
-> **原文件**：`Docs/施工进度/服务端R2安全.md`（归并前独立成文，内容整段并入本章）
 
 > 依据：[《商业级通用服务端框架总设计》](../设计文档/架构/商业级通用服务端框架总设计.md) §P0-6（Reconnect Ticket 用 CSPRNG 生成、≥128 bit 熵、一次性、短期、绑定 Match/Player；"不得自创密码算法"；KCP cookie 不等同业务身份）、§4 冲突裁定「重连票据」「per-IP 限流」两行、§343（"票据表、发送 ledger、限流桶必须有容量上限和周期清理"）、§557（R2 交付面：Join/Reconnect Ticket、安全信封、远端地址和分层限流）、§595（Beta 门槛：限流可按 **IP/账号/Session** 生效）、§429（范围校验）、§520/§600（不把估算值写死为事实）。
 > 本文件只记录施工状态与证据；目标与验收以设计为准，不在此重复定义。
@@ -323,7 +315,7 @@ NAT 规模、单连接包速率的定标归容量/压测（R4/G5），本批不�
 - ① `ReconnectService`：`TokenEntropyBytes = 16`（128 bit）+ `RandomNumberGenerator.GetBytes` →
   base64url（去 padding，22 字符）；旧 `rc{serial:x}-{playerId:x}` 删除（可预测且泄露席位号）。
   一次性消费/5 分钟 TTL/容量淘汰沿用 R1 语义；类注释同步为"信道侧（安全信封）仍未达公开部署标准"。
-- ② `RemoteAddress.Normalize`（IPv4 去端口、IPv4-mapped 归一、IPv6 压缩小写、未知 null）+ 
+- ② `RemoteAddress.Normalize`（IPv4 去端口、IPv4-mapped 归一、IPv6 压缩小写、未知 null）+
   `IRoomTransport.GetRemoteAddress` 端口（null 语义入契约）+ `KcpTransportServer` 实现
   （kcp2k 握手后 `OnConnected` 时地址已可达，注释指 `KcpServer.cs` 时序）。
 - ③ `RateLimiter`（四 lane 令牌桶；同一把锁；`int` 键零分配；`nowMs` 显式传入——测试零墙钟）+
@@ -344,15 +336,13 @@ NAT 规模、单连接包速率的定标归容量/压测（R4/G5），本批不�
 
 <a id="ch4-安全信封"></a>
 
-> **原文件**：`Docs/施工进度/安全信封.md`（归并前独立成文，内容整段并入本章）
-
 > 依据：《安全信封专项设计（已归档）》（目标契约与验收以设计为准，本文件只记录施工状态与证据，不在此重复定义）。
 > 背景：R2 安全批（2026-09-30）交付重连票据 CSPRNG/远端地址/分层限流三件，**安全信封经用户裁决另立专项**（业务载荷无机密性/完整性/重放保护，完成前不得公网——红线见[服务端R2安全](服务端R线.md#ch3-服务端R2安全)）。**2026-10-03 接手**：并行会话交付信封内核与双端装配后中断，本会话接手收口（补攻击面/真传输测试、buildHash 源集、文档与索引）。
 
 ### 批次规划
 
 | 批 | 范围 | 状态 |
-|---|---|---|
+|---:|---|
 | 批1 信封内核与双端装配 | `LiteNet/Transport/Security` 六件（Options/Crypto/Protocol/Session/双端装饰器）：PSK 三步握手 + HKDF-SHA256 派生 + AES-256-GCM 会话（帧头 AAD）+ 64 位重放窗口 + fail-closed 处置；RoomServer 装配（`--envelope-key`/环境变量，**未提供即拒启**，`--allow-insecure-local` 仅本机联调）；客户端 `BattleClient` 对称 fail-closed（真实 KCP 必须装配，注入传输/本地服不受影响） | **已完成**（2026-10-03） |
 | 批2 运维接缝 | Ops 信封握手失败分类计数、密钥轮换（kid 对齐 `HmacJoinTicketValidator` 形态） | 未开始（随 R4） |
 
@@ -414,15 +404,13 @@ NAT 规模、单连接包速率的定标归容量/压测（R4/G5），本批不�
 
 <a id="ch5-Meta服务宿主"></a>
 
-> **原文件**：`Docs/施工进度/Meta服务宿主.md`（归并前独立成文，内容整段并入本章）
-
 > 依据：[《Meta 服务专项设计》](../设计文档/架构/Meta服务专项设计.md) §4.1（宿主选型）/§4.2（工程结构）/§5.2（错误与版本）/§10（配置、启动与关闭）/§11.2-11.3（Metrics/Health）/§15（施工映射 G1 行）；[服务端总设计](../设计文档/架构/商业级通用服务端框架总设计.md) §12（Generic Host、非零退出码）、§P0-3（解析前限制长度）、§P0-5（buildHash）；[《框架先行建设与业务接入专项设计》](../设计文档/架构/框架先行建设与业务接入专项设计.md) §4"持久化"行、§5-4"会话与房间端口"。
 > 本文件只记录施工状态与证据；目标与验收以设计为准，不在此重复定义。
 
 ### 批次规划
 
 | 批 | 范围 | 状态 |
-|---|---|---|
+|---:|---|
 | M0-a 宿主骨架 | `MetaServer/` 工程 + Generic Host 装配 + Options 范围校验 `ValidateOnStart` + `/live` `/ready` `/metrics` + 优雅关闭与 drain + 入站请求体上限 | **已完成**（见下） |
 | M0-b 接缝登记 | gitignore 白名单、`Tests.slnx`、L0 纪律扫描目标（R11 纯化边界） | **已完成**（见下） |
 | M0-c 持久化接缝 | 存储端口、迁移/事务/幂等约束、故障夹具、一个持久化样例（框架先行 §4"持久化"行） | **已完成**（2026-09-30：批一契约面 + L1、批二真 Mongo 实存储 + L3 重启恢复报告——见下） |
@@ -661,7 +649,7 @@ R2 行亦写"RoomServer 侧：Join Ticket **本地验签**"。Meta 侧只**签�
 ### 验证证据
 
 | 项 | 命令 | 结果 |
-|---|---|---|
+|---:|---|
 | L1 | `powershell -NoProfile -File scripts/test.ps1 -Lane L1 -Profile PullRequest` | **630 通过 / 0 失败**（含 MetaServer 18；纪律扫描"全部目标零违规"绿） |
 | L3 | `powershell -NoProfile -File scripts/test.ps1 -Lane L3 -Profile PullRequest` | **15 通过 / 0 失败**（含 MetaServer 6） |
 | 非法配置 | `MetaServer.exe --bind "not-a-uri"` | 打印违规项，**退出码 2** |
@@ -693,8 +681,6 @@ R2 行亦写"RoomServer 侧：Join Ticket **本地验签**"。Meta 侧只**签�
 
 <a id="ch6-服务端R3首批"></a>
 
-> **原文件**：`Docs/施工进度/服务端R3首批.md`（归并前独立成文，内容整段并入本章）
-
 > 依据：[《Meta 服务专项设计》](../设计文档/架构/Meta服务专项设计.md) §6（Auth）/§9（Mongo）/§10（配置与启动）/§14（测试矩阵）；[《上云测试专项设计》](../设计文档/架构/上云测试专项设计.md) §2～§6（游客登录闭环的首段）。
 > 提交：`8c95bfc`（本机复跑 L1 1472/1472 ＋ L3 真容器 145/145 确认）。
 > 本文件只记录已执行的施工状态与验证证据；设计裁决只写入设计文档。
@@ -702,7 +688,7 @@ R2 行亦写"RoomServer 侧：Join Ticket **本地验签**"。Meta 侧只**签�
 ### 批次规划
 
 | 批 | 范围 | 状态 |
-|---|---|---|
+|---:|---|
 | R3-Auth-1 游客登录 | 访问令牌格式与 HMAC 签发/校验、游客账号 get-or-create、Mongo `accounts` 集合与 `ux_account_device` 唯一索引、`POST /auth/guest`、Auth 配置门与稳定错误码 | **已完成（附验证证据）**——真实 Mongo 容器证据已补齐（本机 docker 可达，2026-10-08，L3 145/145 全实跑，见边界与下方施工记录） |
 | R3-Auth-2 正式身份 | 账号绑定、刷新令牌、吊销与受保护端点中间件 | 未开始 |
 | R3-Lobby | 房间注册/容量分配、Join Ticket 签发与查询 | **已完成（附验证证据）**——见[服务端R3-Lobby](服务端R线.md#ch7-服务端R3-Lobby) |
@@ -724,7 +710,7 @@ R2 行亦写"RoomServer 侧：Join Ticket **本地验签**"。Meta 侧只**签�
 ### 验证证据
 
 | 层级 | 命令 | 结果 |
-|---|---|---|
+|---:|---|
 | MetaServer 构建 | `dotnet build Server/MetaServer/MetaServer.csproj --no-restore -c Release` | **通过，0 警告 / 0 错误** |
 | Auth 与宿主 L1 | `dotnet test Tests/MetaServer.Tests/MetaServer.Tests.csproj --no-restore -c Release` | **90/90 通过，0 跳过** |
 | Meta 集成工程构建 | `dotnet build Tests/MetaServer.Integration.Tests/MetaServer.Integration.Tests.csproj --no-restore -c Release` | **通过，0 警告 / 0 错误** |
@@ -743,8 +729,6 @@ R2 行亦写"RoomServer 侧：Join Ticket **本地验签**"。Meta 侧只**签�
 
 <a id="ch7-服务端R3-Lobby"></a>
 
-> **原文件**：`Docs/施工进度/服务端R3-Lobby.md`（归并前独立成文，内容整段并入本章）
-
 > 依据：[《Meta 服务专项设计》](../设计文档/架构/Meta服务专项设计.md) §6.2/§7/§12（Lobby：实例注册、容量驱动分配、drain 协同、版本准入、Join Ticket 签发）；[《上云测试专项设计》](../设计文档/架构/上云测试专项设计.md) §2/§4/§5（封闭测试"游客→进房"链的签发端）。
 > 提交：`3da054f`（本机复跑 L1 1525/1525 ＋ L3 156/156 确认）。
 > 本文件只记录已执行的施工状态与验证证据；设计裁决只写入设计文档。
@@ -752,7 +736,7 @@ R2 行亦写"RoomServer 侧：Join Ticket **本地验签**"。Meta 侧只**签�
 ### 批次规划（R3 线）
 
 | 批 | 范围 | 状态 |
-|---|---|---|
+|---:|---|
 | R3-Auth-1 游客登录 | 访问令牌/游客账号/`POST /auth/guest`（见[服务端R3首批](服务端R线.md#ch6-服务端R3首批)） | 已完成（附验证证据） |
 | **R3-Lobby** | 实例注册/心跳（TTL 清扫、有界）、容量驱动分配（跳过排空/满员）、版本准入、**Join Ticket 签发**（`JoinTicketFormat` 单源）、房间投影查询、RoomServer 注册客户端（含排空上报） | **已完成（附验证证据）** |
 | R3-Auth-2 正式身份 | 账号绑定、刷新令牌、吊销与受保护端点中间件 | 未开始 |
@@ -791,7 +775,7 @@ R2 行亦写"RoomServer 侧：Join Ticket **本地验签**"。Meta 侧只**签�
 ### 验证证据
 
 | 层级 | 命令 | 结果 |
-|---|---|---|
+|---:|---|
 | 双服务构建 | `dotnet build Server/MetaServer/MetaServer.csproj -c Release` / `Server/RoomServer/RoomServer.csproj -c Release` | 0 错误（MetaServer 0 警告；RoomServer 仅 Luban 生成物既有 CS8981 警告） |
 | 全量 L1 | `powershell -File scripts/gate/test.ps1 -Lane L1 -Profile PullRequest -ResultsDirectory TestResults/r3-lobby-l1-final` | **1525/1525 通过，0 失败**（1472 → +53；产物目录 `TestResults/r3-lobby-l1-final/`） |
 | 跨端同源闭环（L1） | `Tests/MetaServer.Tests/JoinTicketIssueUseCaseTests.cs` | Meta 签发票据 → 房间端**真实** `HmacJoinTicketValidator` 验签通过；篡改/过期/受众/房间不符/重放分类逐项断言——**签发端形状漂移本组必红** |
@@ -817,8 +801,6 @@ R2 行亦写"RoomServer 侧：Join Ticket **本地验签**"。Meta 侧只**签�
 
 <a id="ch8-服务端R3-Profile"></a>
 
-> **原文件**：`Docs/施工进度/服务端R3-Profile.md`（归并前独立成文，内容整段并入本章）
-
 > 依据：[《上云测试专项设计》](../设计文档/架构/上云测试专项设计.md) §2/§3 批A/§4 裁决点①③/§5/§6；[《Meta 服务专项设计》](../设计文档/架构/Meta服务专项设计.md) §8.2 结算链/§11.3。
 > 提交：`5022173`（本机复跑 L1 1570/1570 ＋ L3 163/163 确认）。
 > 本文件只记录已执行的施工状态与验证证据；设计裁决只写入设计文档。
@@ -827,7 +809,7 @@ R2 行亦写"RoomServer 侧：Join Ticket **本地验签**"。Meta 侧只**签�
 ### 批次规划（R3 线）
 
 | 批 | 范围 | 状态 |
-|---|---|---|
+|---:|---|
 | R3-Auth-1 / R3-Lobby | 见[服务端R3首批](服务端R线.md#ch6-服务端R3首批)/[服务端R3-Lobby](服务端R线.md#ch7-服务端R3-Lobby) | 已完成 |
 | **R3-Profile** | 结算提交消费（账本 Apply 半部）+ **归档与按账号查询** + 房间侧**提交管道**（重试/退避/重启续投）+ 结算载荷 SeatAccountIds + **SIGTERM 排空** | **已完成（附验证证据）** |
 | R3-Auth-2 | 正式身份（账号绑定/刷新/吊销） | 未开始（封闭测试范围外） |
@@ -867,7 +849,7 @@ R2 行亦写"RoomServer 侧：Join Ticket **本地验签**"。Meta 侧只**签�
 修复后同环境复跑 **10/10 全绿**。根治路径备注（标志位入世界/房间实例）随测试模式规则表化另行评估。
 
 | 层级 | 命令 | 结果 |
-|---|---|---|
+|---:|---|
 | 双服务构建 | `dotnet build Server/MetaServer|RoomServer -c Release` | 0 错误 |
 | 用例（Meta 账本/归档/端点） | `dotnet test Tests/MetaServer.Tests -c Release` | **149/149 通过**（含并行线 `ApplyMatchResultUseCaseTests` 收编 +13、归档侧新例 4、功能关闭路径 2） |
 | 用例（提交管道/配置/日志兼容） | `dotnet test Tests/LiteNet.Tests`（聚焦） | **85/85**（提交管道 8 例：载荷字段/账号映射/旧行空账号/失败保持/重启续投/退避封顶；配置分区 11 例；SeatAccountIds 日志往返） |
@@ -891,8 +873,6 @@ R2 行亦写"RoomServer 侧：Join Ticket **本地验签**"。Meta 侧只**签�
 ## 第9章 R4 可观测首批：RoomServer /metrics 零依赖出口
 
 <a id="ch9-R4可观测首批"></a>
-
-> **原文件**：`Docs/施工进度/R4可观测首批.md`（归并前独立成文，内容整段并入本章）
 
 > **批次**：R4-可观测-①（G4 关口首个增量）　**日期**：2026-10-12　**状态**：已完成（附验证证据，未提交）
 > **来源**：《[商业级通用服务端框架总设计](../设计文档/架构/商业级通用服务端框架总设计.md)》§11.2"出口 /metrics 走
@@ -944,7 +924,7 @@ R2 行亦写"RoomServer 侧：Join Ticket **本地验签**"。Meta 侧只**签�
 ### 交付物
 
 | 面 | 落点 | 说明 |
-|---|---|---|
+|---:|---|
 | 线形状 | `Assets/LiteGame/App/Meta/Wire/MetaWireContracts.cs` | 12 个 DTO（属性 POCO、零注解、C#9、零第三方）；客户端编译，MetaServer/RoomServer 源链接共编 |
 | 端点路径 | `.../Wire/MetaWireEndpoints.cs` | 七个常量；**服务端 `Map*` 与客户端调用都引用它**（写错＝编译失败） |
 | 字段上限 | `.../Wire/MetaWireLimits.cs` | 语义类别上限表；服务端 `FieldLimits` 改为别名引用 |
@@ -987,7 +967,7 @@ R2 行亦写"RoomServer 侧：Join Ticket **本地验签**"。Meta 侧只**签�
 ### 交付物
 
 | 面 | 落点 | 说明 |
-|---|---|---|
+|---:|---|
 | 结算线形状 | `Assets/LiteGame/App/Meta/Wire/MetaWireContracts.cs` | 新增 `MatchResultSubmission`/`PlayerResultEntry`（共 14 DTO）；非 sealed——供 MetaServer 继承壳使用 |
 | 服务端命名壳 | `Server/MetaServer/Contracts/Profile/ProfileContracts.cs` | `MatchResultSubmission`/`PlayerResultEntry` 改为继承共享 POCO 的**零属性重复壳**；属性只在 `MetaWire` 定义（避免测试项目同时引用两程序集时 CS0433） |
 | 服务端消费面 | `ApplyMatchResultUseCase.cs`、`SettlementEndpoints.cs` | 列表元素用 `MetaWire.PlayerResultEntry`；端点显式别名 `MatchResultSubmission = MetaServer.Contracts.Profile.MatchResultSubmission`（消除 `using MetaWire` 的 CS0104） |

@@ -1,6 +1,6 @@
 # UI 系统（现行设计）
 
-> 本目录是现行 UI 体系的唯一设计入口，与旧体系目录 `客户端/UI/` 分离。运行时与绑定基座以代码为准，其余设计按下列文档执行。
+> 本目录是 UI 体系的唯一设计入口。运行时与绑定基座以代码为准，其余设计按下列文档执行。
 
 | 文档 | 回答什么 |
 | --- | --- |
@@ -15,5 +15,4 @@
 | [战斗 HUD 对局倒计时专项设计](战斗HUD对局倒计时专项设计.md) | 局时 `mm:ss` 的语义/真值源/显示状态机/刷新纪律/prefab 落位与验收（草案） |
 
 - 机器可读 schema：[UIStyleTokens.schema.json](UIStyleTokens.schema.json) · [UIWidgetManifest.schema.json](UIWidgetManifest.schema.json) · [UIPageManifest.schema.json](UIPageManifest.schema.json) · [UIRuleExceptions.schema.json](UIRuleExceptions.schema.json) · [UIDeviceProfiles.schema.json](UIDeviceProfiles.schema.json)。
-- 旧体系（已退役）：全文见 2026-10-22/UI旧体系；旧路径 `客户端/UI/` 的跳转壳已退役，映射见 2026-10-29 归档说明。
 - 操作手册：[08-UI 制作与调试](../../../说明/08-UI与页面逻辑层.md)；调试：[13-调试手册](../../../说明/13-调试面与排障.md)。
