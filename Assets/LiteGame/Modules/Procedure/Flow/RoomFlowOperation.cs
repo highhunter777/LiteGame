@@ -49,7 +49,7 @@ namespace LiteGame
         /// <summary>恢复代次：入口（PageFlow）在操作开始时签发；旧代次不得覆盖新入口（登录页）。</summary>
         internal long RecoveryGeneration { get; private set; } = long.MinValue;
         internal bool RecoveryCompleted { get; private set; }
-        internal LiteNet.Proto.MatchEnded RecoveryResult { get; private set; }
+        internal LiteSync.Protocol.Proto.MatchEnded RecoveryResult { get; private set; }
         internal int RecoveryPlayerId { get; private set; } = -1;
         internal bool RecoveryFailed { get; private set; }
         internal string RecoveryErrorTitle { get; private set; }
@@ -132,7 +132,7 @@ namespace LiteGame
         internal void MarkRecoveryGeneration(long generation) => RecoveryGeneration = generation;
 
         /// <summary>记录对局终态事实（正常结束→结算页；否则→大厅）。</summary>
-        internal void MarkBattleOutcome(bool completed, LiteNet.Proto.MatchEnded result, int playerId)
+        internal void MarkBattleOutcome(bool completed, LiteSync.Protocol.Proto.MatchEnded result, int playerId)
         {
             RecoveryCompleted = completed;
             RecoveryResult = result;

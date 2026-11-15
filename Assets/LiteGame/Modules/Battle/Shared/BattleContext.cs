@@ -4,7 +4,7 @@ using System.Threading;
 using LiteFramework;
 using LiteFramework.Diagnostics;
 using LiteNet;
-using LiteNet.Protocol;
+using LiteSync.Protocol;
 using LiteSync.Snapshot;
 using LiteSim;
 using LiteFramework;
@@ -58,7 +58,7 @@ namespace LiteGame.Modules.Battle.Shared
 
         /// <summary>现场包身份（BuildHash/AppVersion/Platform；装配注入，测试可为空）。</summary>
         public DiagnosticIdentity DiagnosticsIdentity => _diagnosticsIdentity;
-        public LiteNet.Proto.MatchEnded MatchResult => _battle.Client.MatchResult;
+        public LiteSync.Protocol.Proto.MatchEnded MatchResult => _battle.Client.MatchResult;
 
         /// <summary>本地玩家实体 Id（0 = 尚未对齐——首份快照按 Slot==PlayerId 解析）。</summary>
         public long LocalEntityId => _localEntityId;
@@ -286,7 +286,7 @@ namespace LiteGame.Modules.Battle.Shared
 
         /// <summary>StartGame：先过**玩法数据身份校验**（与服务器 `ConfigHash` 复算比对，不等即拒局——
         /// 见方法内注释），再按服务器 seed 重建同构世界（预测的前提——两端世界构造必须逐位一致）。</summary>
-        private void OnStartGame(LiteNet.Proto.StartGame sg)
+        private void OnStartGame(LiteSync.Protocol.Proto.StartGame sg)
         {
             if (_disposed || _sim != null) return;   // 幂等（重连不重发 StartGame）
             _matchId = sg.MatchId ?? string.Empty;
@@ -363,7 +363,7 @@ namespace LiteGame.Modules.Battle.Shared
             _sim.OnFrameEvents += view.OnFrameEvents;
         }
 
-        private void OnMatchEnded(LiteNet.Proto.MatchEnded result)
+        private void OnMatchEnded(LiteSync.Protocol.Proto.MatchEnded result)
         {
             if (_disposed) return;
             // 未开局即收到终局（Sim 未建）＝等待期房间被服务器中止：按 Aborted 收尾——流程层 回 Main、房间页替换回大厅（页面流对非 Completed 的处置），不进结算页（空结果无从展示）。
@@ -371,7 +371,7 @@ namespace LiteGame.Modules.Battle.Shared
         }
 
         /// <summary>快照：镜像重建 → 和解（比对/覆盖/重放）→ 视图插值源推进。首份快照对齐本地实体 Id。</summary>
-        private void OnSnapshot(LiteNet.Proto.StateSnapshot snapshot)
+        private void OnSnapshot(LiteSync.Protocol.Proto.StateSnapshot snapshot)
         {
             if (_disposed || _sim == null) return;   // Sim 未建：丢弃（Reliable StartGame 随后即到）
 
@@ -406,7 +406,7 @@ namespace LiteGame.Modules.Battle.Shared
         /// <summary>
         /// 公共战斗事件批（独立包）：去重后按 kind 分流到表现面队列。
         /// </summary>
-        private void OnCombatEvents(LiteNet.Proto.CombatEventBatch batch)
+        private void OnCombatEvents(LiteSync.Protocol.Proto.CombatEventBatch batch)
         {
             if (_disposed) return;
             _combatFeed.Ingest(batch);
@@ -434,7 +434,7 @@ namespace LiteGame.Modules.Battle.Shared
         /// 重连恢复（§9.3 步骤 3~5）：仅 Restoring 相位可应用——权威全量重建镜像 → 和解到该帧 →
         /// <see cref="RoomClient.CompleteRestore"/> 发恢复 ACK（服务器收到前抑制本席位增量广播）。
         /// </summary>
-        private void OnReconnectResponse(LiteNet.Proto.ReconnectResponse response)
+        private void OnReconnectResponse(LiteSync.Protocol.Proto.ReconnectResponse response)
         {
             if (_disposed) return;
             if (!response.Ok || _battle.Phase != ClientSessionPhase.Restoring) return;
@@ -471,10 +471,10 @@ namespace LiteGame.Modules.Battle.Shared
         }
 
         /// <summary>首份快照按 <c>Slot == PlayerId</c> 解析本地实体 Id（视图首帧直接落位——不从上一条命的位置飞过去）。</summary>
-        private void ResolveLocalEntity(LiteNet.Proto.StateSnapshot snapshot)
+        private void ResolveLocalEntity(LiteSync.Protocol.Proto.StateSnapshot snapshot)
         {
             if (_localEntityId != 0 || _battle.Client.PlayerId < 0) return;
-            foreach (LiteNet.Proto.SlotDelta slot in snapshot.Slots)
+            foreach (LiteSync.Protocol.Proto.SlotDelta slot in snapshot.Slots)
             {
                 if (slot.Slot == _battle.Client.PlayerId)
                 {

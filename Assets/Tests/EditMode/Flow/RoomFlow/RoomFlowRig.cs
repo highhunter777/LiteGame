@@ -92,7 +92,7 @@ namespace LiteGame.Tests.EditMode
         }
 
         public static IdentityContext Identity() => new IdentityContext(
-            new BuildIdentity(LiteNet.BuildHash.Value, "0.1.0", "WindowsPlayer", string.Empty, 5),
+            new BuildIdentity(LiteSync.Protocol.BuildHash.Value, "0.1.0", "WindowsPlayer", string.Empty, 5),
             new SchemaIdentity(0, 0, 0, ActivationRecord.CurrentSchemaVersion));
     }
 

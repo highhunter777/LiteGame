@@ -1,6 +1,6 @@
 using LiteSim;
 using LiteSync.Shared;
-using Proto = LiteNet.Proto;
+using Proto = LiteSync.Protocol.Proto;
 
 using LiteSync.Snapshot;
 namespace LiteSync.Snapshot

@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Threading;
 using Google.Protobuf;
 using LiteNet;
-using LiteNet.Protocol;
+using LiteSync.Protocol;
 using LiteSim;
 using RoomServer.Application;
 using RoomServer.Runtime;
-using Proto = LiteNet.Proto;
+using Proto = LiteSync.Protocol.Proto;
 
 using LiteSync.Client;
 namespace RoomServer

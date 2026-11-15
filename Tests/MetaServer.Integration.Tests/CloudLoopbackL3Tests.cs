@@ -751,11 +751,11 @@ namespace MetaServer.IntegrationTests
                 }
             }
 
-            private void OnSnapshot(LiteNet.Proto.StateSnapshot snapshot)
+            private void OnSnapshot(LiteSync.Protocol.Proto.StateSnapshot snapshot)
             {
                 lock (_slotEntityIds)
                 {
-                    foreach (LiteNet.Proto.SlotDelta slot in snapshot.Slots)
+                    foreach (LiteSync.Protocol.Proto.SlotDelta slot in snapshot.Slots)
                     {
                         if (slot.Id != 0L) _slotEntityIds[slot.Slot] = slot.Id;
                     }

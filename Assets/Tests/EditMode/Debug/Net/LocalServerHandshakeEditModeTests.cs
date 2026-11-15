@@ -1,6 +1,6 @@
 using System;
-using LiteNet.Protocol;
-using LiteNet.Proto;
+using LiteSync.Protocol;
+using LiteSync.Protocol.Proto;
 using LiteSim;
 using LiteTesting;
 using LiteTesting.Unity;
@@ -51,7 +51,7 @@ namespace LiteGame.Tests.EditMode
                 transport.Connect("local", 0);
                 transport.TickIncoming();     // 挂起的连接落定（与真 KCP 同为 Tick 驱动）
                 transport.Send(new ArraySegment<byte>(PacketCodec.Encode(PacketType.Join,
-                    new JoinRequest { RoomId = "Contract", Token = "tok", BuildHash = LiteNet.BuildHash.Value })), true);
+                    new JoinRequest { RoomId = "Contract", Token = "tok", BuildHash = LiteSync.Protocol.BuildHash.Value })), true);
 
                 // Send 内联闭环：Join → 补位 → 代房主开局 → 回执经 OnData 同步到达
                 Assert.NotNull(ack, "本地服应回 JoinAck");
@@ -95,7 +95,7 @@ namespace LiteGame.Tests.EditMode
                 transport.Connect("local", 0);
                 transport.TickIncoming();
                 transport.Send(new ArraySegment<byte>(PacketCodec.Encode(PacketType.Join,
-                    new JoinRequest { RoomId = "Contract-End", Token = "tok", BuildHash = LiteNet.BuildHash.Value })), true);
+                    new JoinRequest { RoomId = "Contract-End", Token = "tok", BuildHash = LiteSync.Protocol.BuildHash.Value })), true);
                 Assert.NotNull(start, "前置：代房主开局成立");
 
                 // 宿主级关闭（运维口径）：对局中 → 结算收尾 → SettlementReady 转 MatchEnded

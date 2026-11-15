@@ -1,10 +1,10 @@
-// LiteNet 战斗协议单源（《状态同步实施方案》§4.5 协议矩阵 + §4.2 双通道；P0 分层见《状态同步专项设计》§5.2）
-// 生成：scripts/gen-proto.ps1（protoc 3.36.1 / Google.Protobuf 3.36.1；产物入库 Generated/Battle.cs，勿手改）
+// LiteSync 战斗协议单源（《状态同步实施方案》§4.5 协议矩阵 + §4.2 双通道；P0 分层见《状态同步专项设计》§5.2）
+// 生成：python scripts/codegen/toolbox.py proto --protoc <protoc.exe>（protoc 3.36.1 / Google.Protobuf 3.36.1；产物入库 Generated/Battle.cs，勿手改）
 // 约定：float 字段 = IEEE 754 单精度，位级精确往返（M9 和解机制依赖位级一致；量化整型留带宽调优时另行评估）
 // 纪律：只增字段号，不重编号；旧端通过 buildHash 拒绝混房（《游戏业务系统总设计》§1 P0 阻塞项 ④）
 syntax = "proto3";
 package litebattle;
-option csharp_namespace = "LiteNet.Proto";
+option csharp_namespace = "LiteSync.Protocol.Proto";
 
 // ===== 单帧输入（对应 LiteSim.SimInputFrame；客户端只填自己的输入，EntityId 由服务器按会话覆写）=====
 

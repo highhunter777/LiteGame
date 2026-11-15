@@ -2,7 +2,7 @@ using LiteSync.Input;
 using LiteSync.Snapshot;
 using LiteSim;
 using RoomServer.Runtime;
-using Proto = LiteNet.Proto;
+using Proto = LiteSync.Protocol.Proto;
 
 namespace RoomServer.Application
 {

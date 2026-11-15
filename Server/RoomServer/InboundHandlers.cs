@@ -1,12 +1,12 @@
 using System;
 using LiteNet;
-using LiteNet.Protocol;
+using LiteSync.Protocol;
 using LiteSync.Input;
-using LiteNet.Proto;
+using LiteSync.Protocol.Proto;
 using LiteSim;
 using RoomServer.Application;
 using RoomServer.Runtime;
-using Proto = LiteNet.Proto;
+using Proto = LiteSync.Protocol.Proto;
 
 namespace RoomServer
 {

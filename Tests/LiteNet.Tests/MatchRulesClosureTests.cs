@@ -1,7 +1,8 @@
+using Proto = LiteSync.Protocol.Proto;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using LiteNet.Protocol;
+using LiteSync.Protocol;
 using LiteSync.Snapshot;
 using LiteNet.Transport;
 using LiteSim;

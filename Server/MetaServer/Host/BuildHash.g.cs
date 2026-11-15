@@ -5,11 +5,12 @@ namespace MetaServer
 {
     /// <summary>
     /// Meta 服务**构建身份**（本工程源集内容摘要，16 位小写 hex）——供启动日志/产物标识（§P0-5）。
+    /// 源链接共编件清单见生成器的 META_EXTRA_FILES。
     ///
-    /// **与 <c>LiteNet.BuildHash</c> 不是一回事，别混用**：那一个是**两端握手红线**
+    /// **与 <c>LiteSync.Protocol.BuildHash</c> 不是一回事，别混用**：那一个是**两端握手红线**
     /// （Sim/协议/表源集，两端不等即拒绝进房）；本值只标识"这一份 Meta 构建"，**不参与任何准入判定**
     /// ——Lobby 的版本准入与票据盖章消费的是**房间实例上报的** buildHash
-    /// （房间端 <c>LiteNet.BuildHash.Value</c> → <c>InstanceRegistry.Entry.BuildHash</c>）。
+    /// （房间端 <c>LiteSync.Protocol.BuildHash.Value</c> → <c>InstanceRegistry.Entry.BuildHash</c>）。
     ///
     /// 生成与校验规则单源 = `scripts/codegen/toolbox.py build-hash`：`--check` 复算**两**个常量文件，
     /// `--check-shared` 只管握手红线那一个（出包门禁步用它——Meta 是独立产物，不拦客户端出包）。

@@ -167,7 +167,7 @@ namespace LiteGame.Editor
 
         private static string ReadBuildHash(string root)
         {
-            string gcs = Path.Combine(root, "Assets", "LiteNet", "Protocol", "BuildHash.g.cs");
+            string gcs = Path.Combine(root, "Packages", "com.litegame.sync", "Protocol", "BuildHash.g.cs");
             if (!File.Exists(gcs)) return "-";
             foreach (string line in File.ReadAllLines(gcs))
             {

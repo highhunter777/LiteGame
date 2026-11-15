@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using Google.Protobuf;
 
-namespace LiteNet.Protocol
+namespace LiteSync.Protocol
 {
     /// <summary>
     /// 复用信封编码器（输入包 60Hz，`PacketCodec.Encode` 每包两次分配 → GC 压力）。

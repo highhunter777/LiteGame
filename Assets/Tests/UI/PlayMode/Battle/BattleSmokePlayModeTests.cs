@@ -381,7 +381,8 @@ namespace LiteGame.Tests.UI.PlayMode
 {
     public sealed class B3fInputDevicePlayModeTests
     {
-        private const string EvidenceDirectory = "Artifacts/client-refactor-b3f/test";
+        private static string EvidenceDirectory => System.Environment.GetEnvironmentVariable("LITEGAME_TEST_EVIDENCE_DIR")
+            ?? "Artifacts/input-device-tests";
         private readonly System.Collections.Generic.HashSet<int> _originalScenes = new System.Collections.Generic.HashSet<int>();
         private bool _ownsBoot;
         private bool _originalTestModeActive;

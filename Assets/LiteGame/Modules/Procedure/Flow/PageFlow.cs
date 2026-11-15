@@ -100,7 +100,7 @@ namespace LiteGame
         /// <summary>
         /// 对局结束（对局运行端口 Ended）：正常结束（Completed + 冻结结果在）→ 结算页（带本局结果）。
         /// </summary>
-        public void OnMatchEnded(bool completed, LiteNet.Proto.MatchEnded result, int localPlayerId,
+        public void OnMatchEnded(bool completed, LiteSync.Protocol.Proto.MatchEnded result, int localPlayerId,
             long recoveryGeneration = long.MinValue)
         {
             // 登录页是账号重入的更高优先落点：旧房间清理/旧代次完成一律不得覆盖。
@@ -163,7 +163,7 @@ namespace LiteGame
         /// <summary>
         /// 本局结果 → 结算页数据（排行行 ＋ 本机摘要；名次/击杀/阵亡单源，页面不重算）。
         /// </summary>
-        private ResultPageData ResultData(LiteNet.Proto.MatchEnded result, int localPlayerId)
+        private ResultPageData ResultData(LiteSync.Protocol.Proto.MatchEnded result, int localPlayerId)
         {
             IReadOnlyList<MatchSettlementRow> rows = _settlement.Build(result.Players);
             var rankRows = new List<ResultPageData.Row>(rows.Count);

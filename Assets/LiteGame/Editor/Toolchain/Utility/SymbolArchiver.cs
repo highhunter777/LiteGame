@@ -162,7 +162,7 @@ namespace LiteGame.Toolchain
             string buildOutputPath = report.summary.outputPath;
             try
             {
-                string directory = SymbolArchiver.Archive(buildOutputPath, BuildHash.Value);
+                string directory = SymbolArchiver.Archive(buildOutputPath, LiteSync.Protocol.BuildHash.Value);
                 UnityEngine.Debug.Log(directory == null
                     ? "[Symbols] 构建产物无符号文件，跳过归档"
                     : $"[Symbols] 构建符号已归档：{directory}");

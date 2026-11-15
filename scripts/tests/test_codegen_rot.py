@@ -42,7 +42,10 @@ class RotFixtureShapeTests(unittest.TestCase):
         for entry in load_fixture()["entries"]:
             with self.subTest(tool=entry.get("tool")):
                 self.assertIn(entry["kind"], ("path", "comment"))
-                self.assertTrue((ROOT / entry["file"]).is_file(), entry["file"])
+                if entry.get("retired"):
+                    self.assertFalse((ROOT / entry["file"]).exists(), entry["file"])
+                else:
+                    self.assertTrue((ROOT / entry["file"]).is_file(), entry["file"])
                 if entry["kind"] == "path":
                     self.assertTrue(entry["declared"])
                     self.assertTrue(entry["actual"])

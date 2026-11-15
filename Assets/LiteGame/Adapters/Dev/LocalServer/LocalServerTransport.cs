@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using LiteFramework;
 using LiteNet;
-using LiteNet.Proto;
-using LiteNet.Protocol;
+using LiteSync.Protocol.Proto;
+using LiteSync.Protocol;
 using LiteSync.Input;
 using LiteNet.Transport;
 using LiteSim;
@@ -180,11 +180,11 @@ namespace LiteGame.Adapters.Dev.LocalServer
         private void HandleJoin(JoinRequest join)
         {
             if (_joined) return;
-            if (join.BuildHash != LiteNet.BuildHash.Value)
+            if (join.BuildHash != LiteSync.Protocol.BuildHash.Value)
             {
                 // 与真服务端同一条红线：不一致直接拒绝（否则本地绿会掩盖"两端 hash 不同"这类真问题）。
                 UnityEngine.Debug.LogWarning(
-                    $"[LocalServer] Join 被拒：buildHash 不符（{join.BuildHash} != {LiteNet.BuildHash.Value}）");
+                    $"[LocalServer] Join 被拒：buildHash 不符（{join.BuildHash} != {LiteSync.Protocol.BuildHash.Value}）");
                 return;
             }
 

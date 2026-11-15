@@ -1,10 +1,11 @@
+using Proto = LiteSync.Protocol.Proto;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using LiteTesting;
-using LiteNet.Protocol;
-using LiteNet.Proto;
+using LiteSync.Protocol;
+using LiteSync.Protocol.Proto;
 using LiteNet.Transport;
 using RoomServer;
 using RoomServer.Runtime;

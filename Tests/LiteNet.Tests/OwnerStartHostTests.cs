@@ -1,5 +1,5 @@
-using LiteNet.Protocol;
-using LiteNet.Proto;
+using LiteSync.Protocol;
+using LiteSync.Protocol.Proto;
 using RoomServer;
 using RoomServer.Runtime;
 using Xunit;
@@ -108,7 +108,7 @@ namespace LiteNet.Tests
 
             h.t.RaiseData(1, PacketCodec.Encode(PacketType.Leave, new Leave()));   // 房主退房
 
-            var changed = (LiteNet.Proto.OwnerChanged)h.t.Last(2, PacketType.OwnerChanged);
+            var changed = (LiteSync.Protocol.Proto.OwnerChanged)h.t.Last(2, PacketType.OwnerChanged);
             Assert.NotNull(changed);
             Assert.Equal(1, changed.PlayerId);                                // 转给最低 playerId 的其余席位
             // 注：离席者同批也可能收到广播（ApplyOutput 先于 session.Disconnected 落地）——无害，不断言

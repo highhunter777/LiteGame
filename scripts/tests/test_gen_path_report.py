@@ -46,12 +46,11 @@ BUILTIN_PRODUCTS = {
     "local-chain": ("local-chain.py", ROOT / "scripts" / "local"),
 }
 
-SHARED_OUT_REL = "Packages/com.litegame.net/Core/Protocol/BuildHash.g.cs"
+SHARED_OUT_REL = "Packages/com.litegame.sync/Protocol/BuildHash.g.cs"
 BUILD_HASH_INPUTS = (
     "Packages/com.litegame.sim/Scripts",
     "Packages/com.litegame.sim/Systems",
-    "Packages/com.litegame.net/Core/Proto",
-    "Packages/com.litegame.net/Core/Protocol",
+    "Packages/com.litegame.sync/Protocol",
     "Packages/com.litegame.net/Core/Transport/Security",
     "Packages/com.litegame.sync/Shared",
     "Packages/com.litegame.sync/Snapshot",
@@ -182,16 +181,18 @@ class PathSingleSourceTests(unittest.TestCase):
         self.assertIn(rel_of(module.META_OUT_FILE), outputs)
         for source in BUILD_HASH_INPUTS:
             self.assertIn(source, inputs)
+        self.assertTrue(any(covers("Packages/com.litegame.sync/Protocol/Proto/Generated/Battle.cs", declared)
+                            for declared in inputs))
         for link in module.SHARED_LINK_FILES:
             self.assertIn(link, inputs)
 
     def test_proto_uses_proto_rel_for_the_input(self):
         module = load("path_report_proto", "gen_proto.py")
         entries = fetch_report(module, "proto")
-        self.assertEqual(module.PROTO_REL, "Packages/com.litegame.net/Core/Proto/battle.proto")
+        self.assertEqual(module.PROTO_REL, "Packages/com.litegame.sync/Protocol/Proto/battle.proto")
         self.assertIn(module.PROTO_REL, paths_of(entries, "input"))
         self.assertIn(
-            "Packages/com.litegame.net/Core/Proto/Generated/Battle.cs", paths_of(entries, "output"))
+            "Packages/com.litegame.sync/Protocol/Proto/Generated/Battle.cs", paths_of(entries, "output"))
 
     def test_sync_code_output_constant_is_the_current_path(self):
         module = load("path_report_sync_code", "gen_sync_code.py")
@@ -213,7 +214,7 @@ class PathSingleSourceTests(unittest.TestCase):
                     any(covers(target, declared) for declared in outputs),
                     f"luban does not declare publish target {target}: {outputs}")
         self.assertEqual(module.TABLE_LAYOUT_REL.replace("\\", "/"),
-                         "Assets/LiteGame/Modules/Config/Table/TableLayout.cs")
+                         "Packages/com.litegame.shared/Runtime/Config/TableLayout.cs")
         self.assertIn(module.TABLE_LAYOUT_REL.replace("\\", "/"), paths_of(entries, "input"))
 
     def test_ui_page_inputs_and_output(self):
@@ -234,8 +235,7 @@ class PathSingleSourceTests(unittest.TestCase):
         entries = fetch_report(module, "ui-api")
         outputs = paths_of(entries, "output")
         self.assertIn(rel_of(module.SPEC_PATH), paths_of(entries, "input"))
-        for output in (module.OUT_INDEX, module.OUT_BASE, module.OUT_MANIFEST,
-                       module.OUT_SHIM, module.OUT_DISPATCH):
+        for output in (module.OUT_INDEX, module.OUT_BASE, module.OUT_MANIFEST):
             self.assertIn(rel_of(output), outputs)
 
     def test_refresh_hash_and_local_chain_consume_the_current_build_hash_path(self):

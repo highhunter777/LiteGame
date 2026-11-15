@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using LiteNet.Proto;
+using LiteSync.Protocol.Proto;
 using LiteGame.Modules.Battle.Abstractions.Settlement;
 
 namespace LiteGame.Modules.Battle.SubModules.SettlementSubModule

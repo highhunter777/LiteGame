@@ -71,21 +71,21 @@
     },
     {
       "file": "scripts/codegen/gen-build-hash.py",
-      "line": 157,
+      "line": 156,
       "literal": "scripts/codegen/gen-build-hash.py",
       "kind": "text",
       "note": "missing manifest input diagnostic names the authority; not executed"
     },
     {
       "file": "scripts/codegen/gen-build-hash.py",
-      "line": 250,
+      "line": 249,
       "literal": "scripts/codegen/toolbox.py",
       "kind": "text",
       "note": "stale-check rerun hint"
     },
     {
       "file": "scripts/codegen/gen-build-hash.py",
-      "line": 267,
+      "line": 266,
       "literal": "scripts/codegen/toolbox.py",
       "kind": "text",
       "note": "stale-check rerun hint"

@@ -84,12 +84,12 @@ namespace LiteGame.Tests.EditMode
                 var transport = new FakeClientTransport();
                 transports.Add(transport);
                 return new MatchTransport(transport, null);
-            }, new HandshakeIdentity(LiteNet.BuildHash.Value),
+            }, new HandshakeIdentity(LiteSync.Protocol.BuildHash.Value),
                 new BattleClientFactory(),                       // 客户端只经端口工厂建（A1：会话域不 new）
                 maps.GetMap, BattleScenes.ResolveMapId);         // 地图委托：装配根从 Map 域投影进会话端口
             var matches = new BattleDomainFactory(input: null, gameplayDigestBase: () => 0u,
                 diagnostics: new LiteFramework.Diagnostics.DiagnosticIdentity(
-                    LiteNet.BuildHash.Value, "test", "Editor"));
+                    LiteSync.Protocol.BuildHash.Value, "test", "Editor"));
 
             var diagnostics = new DevBattleDiagnostics();
 

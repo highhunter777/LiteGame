@@ -1,9 +1,10 @@
+using Proto = LiteSync.Protocol.Proto;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using LiteTesting;
-using LiteNet.Protocol;
+using LiteSync.Protocol;
 using LiteNet.Transport;
 using Xunit;
 

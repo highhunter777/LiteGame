@@ -47,13 +47,13 @@ namespace LiteGame.Tests.EditMode
         }
 
         /// <summary>构一批事件（Death 型；Value = 击杀帧装备槽——与 proto 的 kind 释义一致）。</summary>
-        private static LiteNet.Proto.CombatEventBatch Batch(
+        private static LiteSync.Protocol.Proto.CombatEventBatch Batch(
             params (long killer, long victim, int frame, int slot)[] records)
         {
-            var batch = new LiteNet.Proto.CombatEventBatch { Frame = 100 };
+            var batch = new LiteSync.Protocol.Proto.CombatEventBatch { Frame = 100 };
             foreach ((long killer, long victim, int frame, int slot) r in records)
             {
-                batch.Records.Add(new LiteNet.Proto.CombatEventEntry
+                batch.Records.Add(new LiteSync.Protocol.Proto.CombatEventEntry
                 {
                     Kind = (int)FrameEventKind.Death,
                     A = r.victim,        // A = 死者

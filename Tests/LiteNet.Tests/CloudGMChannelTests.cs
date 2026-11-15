@@ -1,4 +1,4 @@
-using LiteNet.Protocol;
+using LiteSync.Protocol;
 using LiteTesting;
 using RoomServer;
 using RoomServer.Application;
@@ -27,7 +27,7 @@ namespace LiteNet.Tests
         }
 
         private static byte[] JoinPacket(string roomId) => PacketCodec.Encode(PacketType.Join,
-            new LiteNet.Proto.JoinRequest { RoomId = roomId, Token = "tok", BuildHash = ServerHost.ServerBuildHash });
+            new LiteSync.Protocol.Proto.JoinRequest { RoomId = roomId, Token = "tok", BuildHash = ServerHost.ServerBuildHash });
 
         [Fact]
         public void 房间不存在_拒绝404且不入队()

@@ -1,5 +1,6 @@
+using Proto = LiteSync.Protocol.Proto;
 using System;
-using LiteNet.Protocol;
+using LiteSync.Protocol;
 using LiteNet.Transport;
 using Xunit;
 

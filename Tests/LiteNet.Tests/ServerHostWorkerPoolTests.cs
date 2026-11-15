@@ -1,6 +1,6 @@
 using System;
 using System.Threading;
-using LiteNet.Protocol;
+using LiteSync.Protocol;
 using LiteNet.Transport;
 using RoomServer;
 using RoomServer.Runtime;
@@ -32,7 +32,7 @@ namespace LiteNet.Tests
                 // 第一批只接生命周期：Join 仍在当前 Transport 回调线程同步完成。
                 transport.RaiseConnected(1);
                 transport.RaiseData(1, PacketCodec.Encode(PacketType.Join,
-                    new LiteNet.Proto.JoinRequest
+                    new LiteSync.Protocol.Proto.JoinRequest
                     {
                         RoomId = "WorkerRoom",
                         Token = "token",

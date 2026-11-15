@@ -91,7 +91,7 @@ namespace ReplayTool
 
                 RoomReplayResult result = RoomReplayRunner.ReplayEnvelope(
                     envelope, config, map, values, weapons,
-                    BuildHash.Value, SimMapDigest.Compute(map), baseDigest);
+                    LiteSync.Protocol.BuildHash.Value, SimMapDigest.Compute(map), baseDigest);
 
                 if (json) Console.WriteLine(ToJson(result));
                 else Console.WriteLine(result.Message);

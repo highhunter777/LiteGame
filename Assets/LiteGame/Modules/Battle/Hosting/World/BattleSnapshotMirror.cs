@@ -28,7 +28,7 @@ namespace LiteGame.Modules.Battle.Hosting.World
         /// <summary>
         /// 应用一份状态快照：镜像重建 → 和解（checksum 比对/覆盖/重放）。
         /// </summary>
-        public bool ApplyAndReconcile(RollbackSim sim, LiteNet.Proto.StateSnapshot snapshot)
+        public bool ApplyAndReconcile(RollbackSim sim, LiteSync.Protocol.Proto.StateSnapshot snapshot)
         {
             _state = _state ?? new SimWorldState();
             SnapshotReassembler.Apply(snapshot, _state, out uint checksum);
@@ -39,7 +39,7 @@ namespace LiteGame.Modules.Battle.Hosting.World
 
         /// <summary>和解分发（P2-A）：全量帧走全图口径（legacy 重载）；增量帧走**携带槽位集**部分和解
         /// （<see cref="AuthoritativeFrameInfo"/>——视野外槽位不触发/不误回退）。</summary>
-        private bool Reconcile(RollbackSim sim, LiteNet.Proto.StateSnapshot snapshot, uint checksum)
+        private bool Reconcile(RollbackSim sim, LiteSync.Protocol.Proto.StateSnapshot snapshot, uint checksum)
         {
             if (snapshot.IsFull)
                 return sim.OnAuthoritativeSnapshot(snapshot.Frame, _state, checksum);
@@ -52,7 +52,7 @@ namespace LiteGame.Modules.Battle.Hosting.World
         }
 
         /// <summary>重连恢复（§9.3 步骤 3~5）：权威全量重建镜像 → 和解到该帧。</summary>
-        public void ApplyReconnect(RollbackSim sim, LiteNet.Proto.StateSnapshot snapshot)
+        public void ApplyReconnect(RollbackSim sim, LiteSync.Protocol.Proto.StateSnapshot snapshot)
         {
             _state = _state ?? new SimWorldState();
             SnapshotReassembler.Apply(snapshot, _state, out uint checksum);

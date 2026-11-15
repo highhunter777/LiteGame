@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using LiteNet.Proto;
+using LiteSync.Protocol.Proto;
 
 namespace LiteGame.Modules.Battle.Abstractions.Settlement
 {

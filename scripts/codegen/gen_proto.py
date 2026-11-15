@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-# Generate LiteNet protocol code from battle.proto. The generated file is
-# checked in (Packages/com.litegame.net/Core/Proto/Generated/Battle.cs) so the runtime keeps
+# Generate LiteSync protocol code from battle.proto. The generated file is
+# checked in (Packages/com.litegame.sync/Protocol/Proto/Generated/Battle.cs) so the runtime keeps
 # zero toolchain dependency.
 #
 # protoc source: nuget package Google.Protobuf.Tools (tools/windows_x64/protoc.exe);
@@ -10,8 +10,8 @@
 #                 python scripts/codegen/toolbox.py proto --check [--protoc <protoc.exe>]
 # Direct entry:   python scripts/codegen/gen_proto.py --check [--protoc <protoc.exe>]
 #                 python scripts/codegen/gen_proto.py --protoc <protoc.exe>
-# Output:         Packages/com.litegame.net/Core/Proto/Generated/Battle.cs (generated file, DO NOT EDIT)
-#                 Packages/com.litegame.net/Core/Proto/Generated/Battle.cs.input (freshness stamp)
+# Output:         Packages/com.litegame.sync/Protocol/Proto/Generated/Battle.cs (generated file, DO NOT EDIT)
+#                 Packages/com.litegame.sync/Protocol/Proto/Generated/Battle.cs.input (freshness stamp)
 # Rerun when:     battle.proto changed (then rerun build-hash: Proto/ is in its source set)
 
 import argparse
@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _codegen import info, input_digest, normalize_eol, repo_root, run_tool
 
 TOOL = 'proto'
-PROTO_REL = 'Packages/com.litegame.net/Core/Proto/battle.proto'
+PROTO_REL = 'Packages/com.litegame.sync/Protocol/Proto/battle.proto'
 PROTO_DIR_REL = posixpath.dirname(PROTO_REL)
 PROTO_OUT_REL = posixpath.join(PROTO_DIR_REL, 'Generated', 'Battle.cs')
 # Freshness stamp next to the protoc output; it is NOT in the BuildHash closure
@@ -130,7 +130,7 @@ def check(root, protoc=''):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog='gen_proto.py', description='Generate LiteNet protocol code from battle.proto')
+    parser = argparse.ArgumentParser(prog='gen_proto.py', description='Generate LiteSync protocol code from battle.proto')
     parser.add_argument('--protoc', required=False, default='',
                         help=f'path to protoc.exe ({NUGET_HINT})')
     parser.add_argument('--check', action='store_true',
@@ -152,11 +152,14 @@ def main():
     protoc = resolve_protoc(args.protoc)
 
     os.makedirs(out_dir, exist_ok=True)
-    result = subprocess.run([protoc, f'--proto_path={proto_dir}', f'--csharp_out={out_dir}', proto_file])
-    if result.returncode != 0:
-        raise ValueError(f'protoc generation failed (exit {result.returncode})')
-    if not os.path.isfile(_abs(root, PROTO_OUT_REL)):
-        raise ValueError(f'protoc did not produce {PROTO_OUT_REL}')
+    with tempfile.TemporaryDirectory(prefix='proto-generate-') as temp:
+        result = subprocess.run([protoc, f'--proto_path={proto_dir}', f'--csharp_out={temp}', proto_file])
+        if result.returncode != 0:
+            raise ValueError(f'protoc generation failed (exit {result.returncode})')
+        generated = os.path.join(temp, 'Battle.cs')
+        if not os.path.isfile(generated):
+            raise ValueError(f'protoc did not produce {PROTO_OUT_REL}')
+        shutil.copyfile(generated, _abs(root, PROTO_OUT_REL))
     write_sidecar(root)
     info(TOOL, f'generated: {PROTO_OUT_REL} (stamp: {SIDECAR_REL})')
     return 0

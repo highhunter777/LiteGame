@@ -1,6 +1,6 @@
 using System;
-using LiteNet.Proto;
-using LiteNet.Protocol;
+using LiteSync.Protocol.Proto;
+using LiteSync.Protocol;
 using Xunit;
 
 namespace LiteNet.Tests

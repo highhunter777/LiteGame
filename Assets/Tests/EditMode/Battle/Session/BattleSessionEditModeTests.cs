@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using Google.Protobuf;
 using LiteFramework;
 using LiteNet;
-using LiteNet.Protocol;
+using LiteSync.Protocol;
 using LiteSync.Snapshot;
-using LiteNet.Proto;
+using LiteSync.Protocol.Proto;
 using LiteNet.Transport;
 using LiteSim;
 using LiteTesting;
@@ -117,13 +117,13 @@ namespace LiteGame.Tests.EditMode
         private BattleClient NewClient(string buildHash = null)
         {
             _transport = new FakeClientTransport();
-            var battle = new BattleClient(Host, Port, RoomId, Token, buildHash ?? LiteNet.BuildHash.Value, _transport);
+            var battle = new BattleClient(Host, Port, RoomId, Token, buildHash ?? LiteSync.Protocol.BuildHash.Value, _transport);
             Assert.That(battle.Phase, Is.EqualTo(ClientSessionPhase.Idle));
             Assert.That(_transport.CountOf(PacketType.Join), Is.EqualTo(1), "连接建立即发 Join（Idle 相位）");
             JoinRequest join = (JoinRequest)_transport.Sent[0].msg;
             Assert.That(join.RoomId, Is.EqualTo(RoomId));
             Assert.That(join.Token, Is.EqualTo(Token));
-            Assert.That(join.BuildHash, Is.EqualTo(buildHash ?? LiteNet.BuildHash.Value));
+            Assert.That(join.BuildHash, Is.EqualTo(buildHash ?? LiteSync.Protocol.BuildHash.Value));
             return battle;
         }
 
@@ -157,7 +157,7 @@ namespace LiteGame.Tests.EditMode
             ReconnectRequest request = (ReconnectRequest)_transport.Sent.Find(s => s.type == PacketType.ReconnectRequest).msg;
             Assert.That(request.OneTimeToken, Is.EqualTo("ticket-1"));
 
-            _transport.Deliver(new ReconnectResponse { Ok = true, BuildHash = LiteNet.BuildHash.Value }, PacketType.ReconnectResponse);
+            _transport.Deliver(new ReconnectResponse { Ok = true, BuildHash = LiteSync.Protocol.BuildHash.Value }, PacketType.ReconnectResponse);
             Assert.That(battle.Phase, Is.EqualTo(ClientSessionPhase.Restoring));
 
             Assert.That(battle.Client.CompleteRestore(), Is.True);   // 恢复完成 ACK（Reliable）

@@ -126,7 +126,7 @@ namespace LiteGame.Tests.EditMode
         }
 
         private static IdentityContext Identity() => new IdentityContext(
-            new BuildIdentity(LiteNet.BuildHash.Value, "0.1.0", "WindowsPlayer", string.Empty, 5),
+            new BuildIdentity(LiteSync.Protocol.BuildHash.Value, "0.1.0", "WindowsPlayer", string.Empty, 5),
             new SchemaIdentity(0, 0, 0, ActivationRecord.CurrentSchemaVersion));
 
         [Test]
@@ -139,7 +139,7 @@ namespace LiteGame.Tests.EditMode
 
             Assert.IsTrue(call.Ok);
             Assert.AreEqual(1, rig.Client.TicketCalls);
-            Assert.AreEqual(LiteNet.BuildHash.Value, rig.Client.SeenBuildHash, "版本准入随票——两端同源常量");
+            Assert.AreEqual(LiteSync.Protocol.BuildHash.Value, rig.Client.SeenBuildHash, "版本准入随票——两端同源常量");
             Assert.AreEqual("Room-A", rig.Client.SeenRoomId);
 
             Assert.IsTrue(rig.Machine.HasPending, "进房 = Match 排队");
@@ -165,7 +165,7 @@ namespace LiteGame.Tests.EditMode
 
             Assert.IsTrue(call.Ok);
             Assert.AreEqual(1, rig.Client.CreateRoomCalls, "创建房间走客户端 create-room（客户端不发明房号）");
-            Assert.AreEqual(LiteNet.BuildHash.Value, rig.Client.SeenBuildHash);
+            Assert.AreEqual(LiteSync.Protocol.BuildHash.Value, rig.Client.SeenBuildHash);
             Assert.AreEqual(2, rig.Client.SeenMapId, "请求地图行键原样透传");
             Assert.AreEqual(4, rig.Client.SeenExpectedPlayers, "请求期望人数原样透传");
             Assert.AreEqual("sandbox", rig.Client.SeenTemplate, "显式入口模板原样透传");

@@ -1,10 +1,10 @@
 using Google.Protobuf;
 using LiteNet;
-using LiteNet.Protocol;
+using LiteSync.Protocol;
 using LiteNet.Transport;
 using RoomServer.Application;
 using RoomServer.Runtime;
-using Proto = LiteNet.Proto;
+using Proto = LiteSync.Protocol.Proto;
 
 namespace RoomServer
 {

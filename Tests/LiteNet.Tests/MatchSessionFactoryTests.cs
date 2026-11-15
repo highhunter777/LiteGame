@@ -77,7 +77,7 @@ namespace LiteNet.Tests
             Func<bool, MatchTransport> transportFactory = null)
             => new MatchSessionFactory(rootScope,
                 transportFactory ?? (_ => new MatchTransport(new FakeClientTransport(), null)),
-                new HandshakeIdentity(LiteNet.BuildHash.Value),
+                new HandshakeIdentity(LiteSync.Protocol.BuildHash.Value),
                 new BattleClientFactory(),                 // 客户端只经端口工厂建（会话域不再 new 具体件）
                 _ => null,                                 // 地图委托：本组用例只验会话装配/释放，不读判定图
                 id => id);                                 // 行键裁决：本组用例不涉及地图行
@@ -99,7 +99,7 @@ namespace LiteNet.Tests
             var boom = new ArgumentException("client failed");
             var clients = new ClientFactory { Build = _ => throw boom };
             var factory = new MatchSessionFactory(root, _ => new MatchTransport(transport, null),
-                new HandshakeIdentity(LiteNet.BuildHash.Value), clients, _ => null, id => id);
+                new HandshakeIdentity(LiteSync.Protocol.BuildHash.Value), clients, _ => null, id => id);
             Assert.Same(boom, Assert.Throws<ArgumentException>(() =>
                 factory.Create(Host, Port, RoomId, Token, false)));
             Assert.Equal(1, transport.DisposeCalls);
@@ -114,7 +114,7 @@ namespace LiteNet.Tests
             var transport = new FakeClientTransport();
             var clients = new ClientFactory { Build = _ => null };
             var factory = new MatchSessionFactory(root, _ => new MatchTransport(transport, null),
-                new HandshakeIdentity(LiteNet.BuildHash.Value), clients, _ => null, id => id);
+                new HandshakeIdentity(LiteSync.Protocol.BuildHash.Value), clients, _ => null, id => id);
             Assert.Throws<InvalidOperationException>(() => factory.Create(Host, Port, RoomId, Token, false));
             Assert.Equal(1, transport.DisposeCalls);
         }
@@ -127,7 +127,7 @@ namespace LiteNet.Tests
             var boom = new InvalidOperationException("no account");
             var factory = new MatchSessionFactory(root,
                 _ => { calls++; return new MatchTransport(new FakeClientTransport(), null); },
-                new HandshakeIdentity(LiteNet.BuildHash.Value), new BattleClientFactory(), _ => null,
+                new HandshakeIdentity(LiteSync.Protocol.BuildHash.Value), new BattleClientFactory(), _ => null,
                 id => id, () => throw boom);
             Assert.Same(boom, Assert.Throws<InvalidOperationException>(() =>
                 factory.Create(Host, Port, RoomId, Token, false)));

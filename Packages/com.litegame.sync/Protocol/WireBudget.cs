@@ -2,7 +2,7 @@ using System;
 using kcp2k;
 using LiteNet.Transport;
 
-namespace LiteNet.Protocol
+namespace LiteSync.Protocol
 {
     /// <summary>
     /// **不可靠信封的载荷预算**（《状态同步专项设计》§5.2）。

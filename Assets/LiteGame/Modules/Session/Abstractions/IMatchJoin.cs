@@ -1,5 +1,5 @@
 using System;
-using LiteNet.Proto;
+using LiteSync.Protocol.Proto;
 
 namespace LiteGame
 {

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using LiteNet.Protocol;
-using LiteNet.Proto;
+using LiteSync.Protocol;
+using LiteSync.Protocol.Proto;
 using RoomServer;
 using RoomServer.Application;
 using RoomServer.Runtime;

@@ -51,7 +51,7 @@ namespace LiteNet.Tests
                 room.Execute(RoomCommand.Tick(frame * 16L), outputs);
             }
             RoomRunRecord record = room.TakeRunRecord();
-            return RoomRunEnvelope.Create(record, BuildHash.Value, room.FixedConfig.Digest,
+            return RoomRunEnvelope.Create(record, LiteSync.Protocol.BuildHash.Value, room.FixedConfig.Digest,
                 gameplayDigestBase: 0, mapId: 0, mapDigest: SimMapDigest.Compute(map),
                 config: RoomRunConfigDto.From(Config(map)),
                 startedAtUtc: DateTime.UtcNow, endedAtUtc: DateTime.UtcNow, endReason: "test",
@@ -174,7 +174,7 @@ namespace LiteNet.Tests
             }
 
             RoomRunRecord record = room.TakeRunRecord();
-            return RoomRunEnvelope.Create(record, BuildHash.Value,
+            return RoomRunEnvelope.Create(record, LiteSync.Protocol.BuildHash.Value,
                 room.FixedConfig.Digest, load.Digest, mapId: 0, mapDigest: SimMapDigest.Compute(map),
                 config: RoomRunConfigDto.From(Config(map)),
                 startedAtUtc: DateTime.UtcNow, endedAtUtc: DateTime.UtcNow, endReason: "test",

@@ -1,7 +1,7 @@
 using System;
 using Google.Protobuf;
 
-namespace LiteNet.Protocol
+namespace LiteSync.Protocol
 {
     /// <summary>
     /// 信封编解码（§4.6 可替换性：纯函数，零 IO 零状态零 kcp2k 依赖）。

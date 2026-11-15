@@ -94,7 +94,7 @@ namespace LiteGame
             ProcedureId? next = null;
             ProcedureArgs nextArgs = default;
             bool completed = false;                                       // 正常结束（MatchEnded 冻结结果在）——结算页判据
-            LiteNet.Proto.MatchEnded matchResult = null;
+            LiteSync.Protocol.Proto.MatchEnded matchResult = null;
             int localPlayerId = -1;
             IMatchSession matchSession = null;
             IBattleViewGroup rig = null;          // 未移交运行端口前由本方法持有（异常路径显式释放）

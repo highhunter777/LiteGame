@@ -1,6 +1,6 @@
 using System;
 using Google.Protobuf;
-using LiteNet.Protocol;
+using LiteSync.Protocol;
 using LiteSim;
 using RoomServer.Runtime;
 

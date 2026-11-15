@@ -401,7 +401,7 @@ namespace LiteGame.App.Composition
         {
             _steps.Add("Identity");
             var build = new BuildIdentity(
-                BuildHash.Value,
+                LiteSync.Protocol.BuildHash.Value,
                 Application.version,
                 Application.platform.ToString(),
                 channel: string.Empty,

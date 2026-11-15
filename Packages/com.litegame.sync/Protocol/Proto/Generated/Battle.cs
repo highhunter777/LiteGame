@@ -9,7 +9,7 @@ using pb = global::Google.Protobuf;
 using pbc = global::Google.Protobuf.Collections;
 using pbr = global::Google.Protobuf.Reflection;
 using scg = global::System.Collections.Generic;
-namespace LiteNet.Proto {
+namespace LiteSync.Protocol.Proto {
 
   /// <summary>Holder for reflection information generated from battle.proto</summary>
   public static partial class BattleReflection {
@@ -101,38 +101,39 @@ namespace LiteNet.Proto {
             "GAEgASgJEhMKC2ZpbmFsX2ZyYW1lGAIgASgFEhIKCmVuZF9yZWFzb24YAyAB",
             "KAUSGwoTZ2FtZXBsYXlfZW5kX3JlYXNvbhgEIAEoBRIYChB3aW5uZXJfZW50",
             "aXR5X2lkGAUgASgDEi4KB3BsYXllcnMYBiADKAsyHS5saXRlYmF0dGxlLlBs",
-            "YXllck1hdGNoUmVzdWx0QhCqAg1MaXRlTmV0LlByb3RvYgZwcm90bzM="));
+            "YXllck1hdGNoUmVzdWx0QhqqAhdMaXRlU3luYy5Qcm90b2NvbC5Qcm90b2IG",
+            "cHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.InputFrame), global::LiteNet.Proto.InputFrame.Parser, new[]{ "EntityId", "MoveX", "MoveZ", "Buttons", "SelectedWeaponSlot", "TargetEntityId", "ActionSeq", "AimPointX", "AimPointY", "AimPointZ" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.InputMessage), global::LiteNet.Proto.InputMessage.Parser, new[]{ "Frame", "Frames", "AckSnapshot", "ViewFrame" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.SlotDelta), global::LiteNet.Proto.SlotDelta.Parser, new[]{ "Slot", "Id", "PosX", "PosY", "PosZ", "VelX", "VelY", "VelZ", "Yaw", "Hp", "Flags", "Shield", "Kills", "Deaths", "SelectedWeapon", "ActionId", "ActionPhase", "ActionStartFrame", "FireStanceFrames", "CorpseFrames", "SpawnPointIndex", "RespawnFrame", "InvulnerableUntilFrame", "LifeStartFrame", "Checksum" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.MatchStateDelta), global::LiteNet.Proto.MatchStateDelta.Parser, new[]{ "Phase", "Team", "Score", "Timer", "Round", "Winner", "KillLimit", "RespawnDelayFrames", "SpawnProtectionFrames", "EndReason", "GmFlags" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.CombatEventEntry), global::LiteNet.Proto.CombatEventEntry.Parser, new[]{ "Kind", "A", "B", "Frame", "Value", "X", "Y", "Z" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.CombatEventBatch), global::LiteNet.Proto.CombatEventBatch.Parser, new[]{ "Frame", "Records" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.WeaponDelta), global::LiteNet.Proto.WeaponDelta.Parser, new[]{ "WeaponDefId", "MagAmmo", "ReserveAmmo", "State", "NextFireFrame", "ReloadEndFrame", "EquipEndFrame", "ShotSeq" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.SkillDelta), global::LiteNet.Proto.SkillDelta.Parser, new[]{ "ActionId", "CooldownEnd", "Charges" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.StatusDelta), global::LiteNet.Proto.StatusDelta.Parser, new[]{ "EffectId", "EndFrame", "Param" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.BagSlotDelta), global::LiteNet.Proto.BagSlotDelta.Parser, new[]{ "ItemDefId", "Count", "QuickSlot" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.PrivateStateDelta), global::LiteNet.Proto.PrivateStateDelta.Parser, new[]{ "EntityId", "Resource", "Weapons", "Skills", "Status", "Bag" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.StateSnapshot), global::LiteNet.Proto.StateSnapshot.Parser, new[]{ "Frame", "IsFull", "Slots", "Checksum", "AckInput", "Match", "PrivateState", "VisibleChecksum", "MatchChecksum" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.JoinRequest), global::LiteNet.Proto.JoinRequest.Parser, new[]{ "RoomId", "Token", "BuildHash" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.JoinAck), global::LiteNet.Proto.JoinAck.Parser, new[]{ "PlayerId", "Members", "ReconnectToken", "ReconnectWindowSeconds", "SnapshotHz", "TickRate", "IsOwner", "MapId", "ExpectedPlayers" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.StartGame), global::LiteNet.Proto.StartGame.Parser, new[]{ "Seed", "ConfigHash", "Frame", "Match", "MatchId" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.Leave), global::LiteNet.Proto.Leave.Parser, null, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.Heartbeat), global::LiteNet.Proto.Heartbeat.Parser, new[]{ "ClientTime" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.ReconnectRequest), global::LiteNet.Proto.ReconnectRequest.Parser, new[]{ "OneTimeToken" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.ReconnectResponse), global::LiteNet.Proto.ReconnectResponse.Parser, new[]{ "Ok", "Reason", "Snapshot", "History", "Seed", "ConfigHash", "BuildHash" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.RestoreComplete), global::LiteNet.Proto.RestoreComplete.Parser, null, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.StartMatchRequest), global::LiteNet.Proto.StartMatchRequest.Parser, null, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.StartMatchResponse), global::LiteNet.Proto.StartMatchResponse.Parser, new[]{ "Ok", "Reason" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.OwnerChanged), global::LiteNet.Proto.OwnerChanged.Parser, new[]{ "PlayerId" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.SeatInfo), global::LiteNet.Proto.SeatInfo.Parser, new[]{ "PlayerId", "DisplayName", "Connected" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.RoomSeats), global::LiteNet.Proto.RoomSeats.Parser, new[]{ "Seats" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.MismatchReport), global::LiteNet.Proto.MismatchReport.Parser, new[]{ "Frame" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.PlayerMatchResult), global::LiteNet.Proto.PlayerMatchResult.Parser, new[]{ "PlayerId", "EntityId", "Kills", "Deaths" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteNet.Proto.MatchEnded), global::LiteNet.Proto.MatchEnded.Parser, new[]{ "MatchId", "FinalFrame", "EndReason", "GameplayEndReason", "WinnerEntityId", "Players" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.InputFrame), global::LiteSync.Protocol.Proto.InputFrame.Parser, new[]{ "EntityId", "MoveX", "MoveZ", "Buttons", "SelectedWeaponSlot", "TargetEntityId", "ActionSeq", "AimPointX", "AimPointY", "AimPointZ" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.InputMessage), global::LiteSync.Protocol.Proto.InputMessage.Parser, new[]{ "Frame", "Frames", "AckSnapshot", "ViewFrame" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.SlotDelta), global::LiteSync.Protocol.Proto.SlotDelta.Parser, new[]{ "Slot", "Id", "PosX", "PosY", "PosZ", "VelX", "VelY", "VelZ", "Yaw", "Hp", "Flags", "Shield", "Kills", "Deaths", "SelectedWeapon", "ActionId", "ActionPhase", "ActionStartFrame", "FireStanceFrames", "CorpseFrames", "SpawnPointIndex", "RespawnFrame", "InvulnerableUntilFrame", "LifeStartFrame", "Checksum" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.MatchStateDelta), global::LiteSync.Protocol.Proto.MatchStateDelta.Parser, new[]{ "Phase", "Team", "Score", "Timer", "Round", "Winner", "KillLimit", "RespawnDelayFrames", "SpawnProtectionFrames", "EndReason", "GmFlags" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.CombatEventEntry), global::LiteSync.Protocol.Proto.CombatEventEntry.Parser, new[]{ "Kind", "A", "B", "Frame", "Value", "X", "Y", "Z" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.CombatEventBatch), global::LiteSync.Protocol.Proto.CombatEventBatch.Parser, new[]{ "Frame", "Records" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.WeaponDelta), global::LiteSync.Protocol.Proto.WeaponDelta.Parser, new[]{ "WeaponDefId", "MagAmmo", "ReserveAmmo", "State", "NextFireFrame", "ReloadEndFrame", "EquipEndFrame", "ShotSeq" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.SkillDelta), global::LiteSync.Protocol.Proto.SkillDelta.Parser, new[]{ "ActionId", "CooldownEnd", "Charges" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.StatusDelta), global::LiteSync.Protocol.Proto.StatusDelta.Parser, new[]{ "EffectId", "EndFrame", "Param" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.BagSlotDelta), global::LiteSync.Protocol.Proto.BagSlotDelta.Parser, new[]{ "ItemDefId", "Count", "QuickSlot" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.PrivateStateDelta), global::LiteSync.Protocol.Proto.PrivateStateDelta.Parser, new[]{ "EntityId", "Resource", "Weapons", "Skills", "Status", "Bag" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.StateSnapshot), global::LiteSync.Protocol.Proto.StateSnapshot.Parser, new[]{ "Frame", "IsFull", "Slots", "Checksum", "AckInput", "Match", "PrivateState", "VisibleChecksum", "MatchChecksum" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.JoinRequest), global::LiteSync.Protocol.Proto.JoinRequest.Parser, new[]{ "RoomId", "Token", "BuildHash" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.JoinAck), global::LiteSync.Protocol.Proto.JoinAck.Parser, new[]{ "PlayerId", "Members", "ReconnectToken", "ReconnectWindowSeconds", "SnapshotHz", "TickRate", "IsOwner", "MapId", "ExpectedPlayers" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.StartGame), global::LiteSync.Protocol.Proto.StartGame.Parser, new[]{ "Seed", "ConfigHash", "Frame", "Match", "MatchId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.Leave), global::LiteSync.Protocol.Proto.Leave.Parser, null, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.Heartbeat), global::LiteSync.Protocol.Proto.Heartbeat.Parser, new[]{ "ClientTime" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.ReconnectRequest), global::LiteSync.Protocol.Proto.ReconnectRequest.Parser, new[]{ "OneTimeToken" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.ReconnectResponse), global::LiteSync.Protocol.Proto.ReconnectResponse.Parser, new[]{ "Ok", "Reason", "Snapshot", "History", "Seed", "ConfigHash", "BuildHash" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.RestoreComplete), global::LiteSync.Protocol.Proto.RestoreComplete.Parser, null, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.StartMatchRequest), global::LiteSync.Protocol.Proto.StartMatchRequest.Parser, null, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.StartMatchResponse), global::LiteSync.Protocol.Proto.StartMatchResponse.Parser, new[]{ "Ok", "Reason" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.OwnerChanged), global::LiteSync.Protocol.Proto.OwnerChanged.Parser, new[]{ "PlayerId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.SeatInfo), global::LiteSync.Protocol.Proto.SeatInfo.Parser, new[]{ "PlayerId", "DisplayName", "Connected" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.RoomSeats), global::LiteSync.Protocol.Proto.RoomSeats.Parser, new[]{ "Seats" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.MismatchReport), global::LiteSync.Protocol.Proto.MismatchReport.Parser, new[]{ "Frame" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.PlayerMatchResult), global::LiteSync.Protocol.Proto.PlayerMatchResult.Parser, new[]{ "PlayerId", "EntityId", "Kills", "Deaths" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteSync.Protocol.Proto.MatchEnded), global::LiteSync.Protocol.Proto.MatchEnded.Parser, new[]{ "MatchId", "FinalFrame", "EndReason", "GameplayEndReason", "WinnerEntityId", "Players" }, null, null, null, null)
           }));
     }
     #endregion
@@ -154,7 +155,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[0]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[0]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -711,7 +712,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[1]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[1]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -761,15 +762,15 @@ namespace LiteNet.Proto {
 
     /// <summary>Field number for the "frames" field.</summary>
     public const int FramesFieldNumber = 2;
-    private static readonly pb::FieldCodec<global::LiteNet.Proto.InputFrame> _repeated_frames_codec
-        = pb::FieldCodec.ForMessage(18, global::LiteNet.Proto.InputFrame.Parser);
-    private readonly pbc::RepeatedField<global::LiteNet.Proto.InputFrame> frames_ = new pbc::RepeatedField<global::LiteNet.Proto.InputFrame>();
+    private static readonly pb::FieldCodec<global::LiteSync.Protocol.Proto.InputFrame> _repeated_frames_codec
+        = pb::FieldCodec.ForMessage(18, global::LiteSync.Protocol.Proto.InputFrame.Parser);
+    private readonly pbc::RepeatedField<global::LiteSync.Protocol.Proto.InputFrame> frames_ = new pbc::RepeatedField<global::LiteSync.Protocol.Proto.InputFrame>();
     /// <summary>
     /// 最近 ≤4 帧（§4.2 冗余：丢一包仍可从后包补帧）
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<global::LiteNet.Proto.InputFrame> Frames {
+    public pbc::RepeatedField<global::LiteSync.Protocol.Proto.InputFrame> Frames {
       get { return frames_; }
     }
 
@@ -1024,7 +1025,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[2]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[2]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2155,7 +2156,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[3]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[3]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2761,7 +2762,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[4]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[4]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3241,7 +3242,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[5]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[5]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3289,15 +3290,15 @@ namespace LiteNet.Proto {
 
     /// <summary>Field number for the "records" field.</summary>
     public const int RecordsFieldNumber = 2;
-    private static readonly pb::FieldCodec<global::LiteNet.Proto.CombatEventEntry> _repeated_records_codec
-        = pb::FieldCodec.ForMessage(18, global::LiteNet.Proto.CombatEventEntry.Parser);
-    private readonly pbc::RepeatedField<global::LiteNet.Proto.CombatEventEntry> records_ = new pbc::RepeatedField<global::LiteNet.Proto.CombatEventEntry>();
+    private static readonly pb::FieldCodec<global::LiteSync.Protocol.Proto.CombatEventEntry> _repeated_records_codec
+        = pb::FieldCodec.ForMessage(18, global::LiteSync.Protocol.Proto.CombatEventEntry.Parser);
+    private readonly pbc::RepeatedField<global::LiteSync.Protocol.Proto.CombatEventEntry> records_ = new pbc::RepeatedField<global::LiteSync.Protocol.Proto.CombatEventEntry>();
     /// <summary>
     /// 升序；空 = 该帧无事件（正常形态，不是错误）
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<global::LiteNet.Proto.CombatEventEntry> Records {
+    public pbc::RepeatedField<global::LiteSync.Protocol.Proto.CombatEventEntry> Records {
       get { return records_; }
     }
 
@@ -3474,7 +3475,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[6]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[6]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3940,7 +3941,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[7]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[7]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4215,7 +4216,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[8]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[8]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4490,7 +4491,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[9]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[9]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4765,7 +4766,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[10]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[10]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4832,45 +4833,45 @@ namespace LiteNet.Proto {
 
     /// <summary>Field number for the "weapons" field.</summary>
     public const int WeaponsFieldNumber = 3;
-    private static readonly pb::FieldCodec<global::LiteNet.Proto.WeaponDelta> _repeated_weapons_codec
-        = pb::FieldCodec.ForMessage(26, global::LiteNet.Proto.WeaponDelta.Parser);
-    private readonly pbc::RepeatedField<global::LiteNet.Proto.WeaponDelta> weapons_ = new pbc::RepeatedField<global::LiteNet.Proto.WeaponDelta>();
+    private static readonly pb::FieldCodec<global::LiteSync.Protocol.Proto.WeaponDelta> _repeated_weapons_codec
+        = pb::FieldCodec.ForMessage(26, global::LiteSync.Protocol.Proto.WeaponDelta.Parser);
+    private readonly pbc::RepeatedField<global::LiteSync.Protocol.Proto.WeaponDelta> weapons_ = new pbc::RepeatedField<global::LiteSync.Protocol.Proto.WeaponDelta>();
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<global::LiteNet.Proto.WeaponDelta> Weapons {
+    public pbc::RepeatedField<global::LiteSync.Protocol.Proto.WeaponDelta> Weapons {
       get { return weapons_; }
     }
 
     /// <summary>Field number for the "skills" field.</summary>
     public const int SkillsFieldNumber = 4;
-    private static readonly pb::FieldCodec<global::LiteNet.Proto.SkillDelta> _repeated_skills_codec
-        = pb::FieldCodec.ForMessage(34, global::LiteNet.Proto.SkillDelta.Parser);
-    private readonly pbc::RepeatedField<global::LiteNet.Proto.SkillDelta> skills_ = new pbc::RepeatedField<global::LiteNet.Proto.SkillDelta>();
+    private static readonly pb::FieldCodec<global::LiteSync.Protocol.Proto.SkillDelta> _repeated_skills_codec
+        = pb::FieldCodec.ForMessage(34, global::LiteSync.Protocol.Proto.SkillDelta.Parser);
+    private readonly pbc::RepeatedField<global::LiteSync.Protocol.Proto.SkillDelta> skills_ = new pbc::RepeatedField<global::LiteSync.Protocol.Proto.SkillDelta>();
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<global::LiteNet.Proto.SkillDelta> Skills {
+    public pbc::RepeatedField<global::LiteSync.Protocol.Proto.SkillDelta> Skills {
       get { return skills_; }
     }
 
     /// <summary>Field number for the "status" field.</summary>
     public const int StatusFieldNumber = 5;
-    private static readonly pb::FieldCodec<global::LiteNet.Proto.StatusDelta> _repeated_status_codec
-        = pb::FieldCodec.ForMessage(42, global::LiteNet.Proto.StatusDelta.Parser);
-    private readonly pbc::RepeatedField<global::LiteNet.Proto.StatusDelta> status_ = new pbc::RepeatedField<global::LiteNet.Proto.StatusDelta>();
+    private static readonly pb::FieldCodec<global::LiteSync.Protocol.Proto.StatusDelta> _repeated_status_codec
+        = pb::FieldCodec.ForMessage(42, global::LiteSync.Protocol.Proto.StatusDelta.Parser);
+    private readonly pbc::RepeatedField<global::LiteSync.Protocol.Proto.StatusDelta> status_ = new pbc::RepeatedField<global::LiteSync.Protocol.Proto.StatusDelta>();
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<global::LiteNet.Proto.StatusDelta> Status {
+    public pbc::RepeatedField<global::LiteSync.Protocol.Proto.StatusDelta> Status {
       get { return status_; }
     }
 
     /// <summary>Field number for the "bag" field.</summary>
     public const int BagFieldNumber = 6;
-    private static readonly pb::FieldCodec<global::LiteNet.Proto.BagSlotDelta> _repeated_bag_codec
-        = pb::FieldCodec.ForMessage(50, global::LiteNet.Proto.BagSlotDelta.Parser);
-    private readonly pbc::RepeatedField<global::LiteNet.Proto.BagSlotDelta> bag_ = new pbc::RepeatedField<global::LiteNet.Proto.BagSlotDelta>();
+    private static readonly pb::FieldCodec<global::LiteSync.Protocol.Proto.BagSlotDelta> _repeated_bag_codec
+        = pb::FieldCodec.ForMessage(50, global::LiteSync.Protocol.Proto.BagSlotDelta.Parser);
+    private readonly pbc::RepeatedField<global::LiteSync.Protocol.Proto.BagSlotDelta> bag_ = new pbc::RepeatedField<global::LiteSync.Protocol.Proto.BagSlotDelta>();
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<global::LiteNet.Proto.BagSlotDelta> Bag {
+    public pbc::RepeatedField<global::LiteSync.Protocol.Proto.BagSlotDelta> Bag {
       get { return bag_; }
     }
 
@@ -5110,7 +5111,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[11]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[11]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5177,12 +5178,12 @@ namespace LiteNet.Proto {
 
     /// <summary>Field number for the "slots" field.</summary>
     public const int SlotsFieldNumber = 3;
-    private static readonly pb::FieldCodec<global::LiteNet.Proto.SlotDelta> _repeated_slots_codec
-        = pb::FieldCodec.ForMessage(26, global::LiteNet.Proto.SlotDelta.Parser);
-    private readonly pbc::RepeatedField<global::LiteNet.Proto.SlotDelta> slots_ = new pbc::RepeatedField<global::LiteNet.Proto.SlotDelta>();
+    private static readonly pb::FieldCodec<global::LiteSync.Protocol.Proto.SlotDelta> _repeated_slots_codec
+        = pb::FieldCodec.ForMessage(26, global::LiteSync.Protocol.Proto.SlotDelta.Parser);
+    private readonly pbc::RepeatedField<global::LiteSync.Protocol.Proto.SlotDelta> slots_ = new pbc::RepeatedField<global::LiteSync.Protocol.Proto.SlotDelta>();
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<global::LiteNet.Proto.SlotDelta> Slots {
+    public pbc::RepeatedField<global::LiteSync.Protocol.Proto.SlotDelta> Slots {
       get { return slots_; }
     }
 
@@ -5220,13 +5221,13 @@ namespace LiteNet.Proto {
 
     /// <summary>Field number for the "match" field.</summary>
     public const int MatchFieldNumber = 6;
-    private global::LiteNet.Proto.MatchStateDelta match_;
+    private global::LiteSync.Protocol.Proto.MatchStateDelta match_;
     /// <summary>
     /// ---- P0 分层追加（《状态同步专项设计》§5.2：比赛状态层 + 本人私有层）----
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public global::LiteNet.Proto.MatchStateDelta Match {
+    public global::LiteSync.Protocol.Proto.MatchStateDelta Match {
       get { return match_; }
       set {
         match_ = value;
@@ -5235,13 +5236,13 @@ namespace LiteNet.Proto {
 
     /// <summary>Field number for the "private_state" field.</summary>
     public const int PrivateStateFieldNumber = 7;
-    private global::LiteNet.Proto.PrivateStateDelta privateState_;
+    private global::LiteSync.Protocol.Proto.PrivateStateDelta privateState_;
     /// <summary>
     /// 仅本人快照携带（RoomServer 按会话填充）
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public global::LiteNet.Proto.PrivateStateDelta PrivateState {
+    public global::LiteSync.Protocol.Proto.PrivateStateDelta PrivateState {
       get { return privateState_; }
       set {
         privateState_ = value;
@@ -5477,13 +5478,13 @@ namespace LiteNet.Proto {
       }
       if (other.match_ != null) {
         if (match_ == null) {
-          Match = new global::LiteNet.Proto.MatchStateDelta();
+          Match = new global::LiteSync.Protocol.Proto.MatchStateDelta();
         }
         Match.MergeFrom(other.Match);
       }
       if (other.privateState_ != null) {
         if (privateState_ == null) {
-          PrivateState = new global::LiteNet.Proto.PrivateStateDelta();
+          PrivateState = new global::LiteSync.Protocol.Proto.PrivateStateDelta();
         }
         PrivateState.MergeFrom(other.PrivateState);
       }
@@ -5534,14 +5535,14 @@ namespace LiteNet.Proto {
           }
           case 50: {
             if (match_ == null) {
-              Match = new global::LiteNet.Proto.MatchStateDelta();
+              Match = new global::LiteSync.Protocol.Proto.MatchStateDelta();
             }
             input.ReadMessage(Match);
             break;
           }
           case 58: {
             if (privateState_ == null) {
-              PrivateState = new global::LiteNet.Proto.PrivateStateDelta();
+              PrivateState = new global::LiteSync.Protocol.Proto.PrivateStateDelta();
             }
             input.ReadMessage(PrivateState);
             break;
@@ -5595,14 +5596,14 @@ namespace LiteNet.Proto {
           }
           case 50: {
             if (match_ == null) {
-              Match = new global::LiteNet.Proto.MatchStateDelta();
+              Match = new global::LiteSync.Protocol.Proto.MatchStateDelta();
             }
             input.ReadMessage(Match);
             break;
           }
           case 58: {
             if (privateState_ == null) {
-              PrivateState = new global::LiteNet.Proto.PrivateStateDelta();
+              PrivateState = new global::LiteSync.Protocol.Proto.PrivateStateDelta();
             }
             input.ReadMessage(PrivateState);
             break;
@@ -5637,7 +5638,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[12]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[12]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5912,7 +5913,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[13]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[13]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -6418,7 +6419,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[14]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[14]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -6493,13 +6494,13 @@ namespace LiteNet.Proto {
 
     /// <summary>Field number for the "match" field.</summary>
     public const int MatchFieldNumber = 4;
-    private global::LiteNet.Proto.MatchStateDelta match_;
+    private global::LiteSync.Protocol.Proto.MatchStateDelta match_;
     /// <summary>
     /// 房间固定规则与倒计时，预测世界直接使用服务器装配值
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public global::LiteNet.Proto.MatchStateDelta Match {
+    public global::LiteSync.Protocol.Proto.MatchStateDelta Match {
       get { return match_; }
       set {
         match_ = value;
@@ -6669,7 +6670,7 @@ namespace LiteNet.Proto {
       }
       if (other.match_ != null) {
         if (match_ == null) {
-          Match = new global::LiteNet.Proto.MatchStateDelta();
+          Match = new global::LiteSync.Protocol.Proto.MatchStateDelta();
         }
         Match.MergeFrom(other.Match);
       }
@@ -6709,7 +6710,7 @@ namespace LiteNet.Proto {
           }
           case 34: {
             if (match_ == null) {
-              Match = new global::LiteNet.Proto.MatchStateDelta();
+              Match = new global::LiteSync.Protocol.Proto.MatchStateDelta();
             }
             input.ReadMessage(Match);
             break;
@@ -6751,7 +6752,7 @@ namespace LiteNet.Proto {
           }
           case 34: {
             if (match_ == null) {
-              Match = new global::LiteNet.Proto.MatchStateDelta();
+              Match = new global::LiteSync.Protocol.Proto.MatchStateDelta();
             }
             input.ReadMessage(Match);
             break;
@@ -6782,7 +6783,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[15]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[15]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -6943,7 +6944,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[16]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[16]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -7141,7 +7142,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[17]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[17]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -7339,7 +7340,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[18]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[18]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -7404,13 +7405,13 @@ namespace LiteNet.Proto {
 
     /// <summary>Field number for the "snapshot" field.</summary>
     public const int SnapshotFieldNumber = 2;
-    private global::LiteNet.Proto.StateSnapshot snapshot_;
+    private global::LiteSync.Protocol.Proto.StateSnapshot snapshot_;
     /// <summary>
     /// 权威快照（首选路径 §5.6）：公共全量 + 比赛状态 + 本人私有状态（P0 分层）
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public global::LiteNet.Proto.StateSnapshot Snapshot {
+    public global::LiteSync.Protocol.Proto.StateSnapshot Snapshot {
       get { return snapshot_; }
       set {
         snapshot_ = value;
@@ -7419,15 +7420,15 @@ namespace LiteNet.Proto {
 
     /// <summary>Field number for the "history" field.</summary>
     public const int HistoryFieldNumber = 3;
-    private static readonly pb::FieldCodec<global::LiteNet.Proto.InputMessage> _repeated_history_codec
-        = pb::FieldCodec.ForMessage(26, global::LiteNet.Proto.InputMessage.Parser);
-    private readonly pbc::RepeatedField<global::LiteNet.Proto.InputMessage> history_ = new pbc::RepeatedField<global::LiteNet.Proto.InputMessage>();
+    private static readonly pb::FieldCodec<global::LiteSync.Protocol.Proto.InputMessage> _repeated_history_codec
+        = pb::FieldCodec.ForMessage(26, global::LiteSync.Protocol.Proto.InputMessage.Parser);
+    private readonly pbc::RepeatedField<global::LiteSync.Protocol.Proto.InputMessage> history_ = new pbc::RepeatedField<global::LiteSync.Protocol.Proto.InputMessage>();
     /// <summary>
     /// 后续输入历史（客户端据此在快照帧上续跑，无需重放全史）
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<global::LiteNet.Proto.InputMessage> History {
+    public pbc::RepeatedField<global::LiteSync.Protocol.Proto.InputMessage> History {
       get { return history_; }
     }
 
@@ -7639,7 +7640,7 @@ namespace LiteNet.Proto {
       }
       if (other.snapshot_ != null) {
         if (snapshot_ == null) {
-          Snapshot = new global::LiteNet.Proto.StateSnapshot();
+          Snapshot = new global::LiteSync.Protocol.Proto.StateSnapshot();
         }
         Snapshot.MergeFrom(other.Snapshot);
       }
@@ -7678,7 +7679,7 @@ namespace LiteNet.Proto {
           }
           case 18: {
             if (snapshot_ == null) {
-              Snapshot = new global::LiteNet.Proto.StateSnapshot();
+              Snapshot = new global::LiteSync.Protocol.Proto.StateSnapshot();
             }
             input.ReadMessage(Snapshot);
             break;
@@ -7728,7 +7729,7 @@ namespace LiteNet.Proto {
           }
           case 18: {
             if (snapshot_ == null) {
-              Snapshot = new global::LiteNet.Proto.StateSnapshot();
+              Snapshot = new global::LiteSync.Protocol.Proto.StateSnapshot();
             }
             input.ReadMessage(Snapshot);
             break;
@@ -7775,7 +7776,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[19]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[19]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -7936,7 +7937,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[20]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[20]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -8097,7 +8098,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[21]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[21]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -8338,7 +8339,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[22]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[22]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -8539,7 +8540,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[23]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[23]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -8820,7 +8821,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[24]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[24]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -8852,15 +8853,15 @@ namespace LiteNet.Proto {
 
     /// <summary>Field number for the "seats" field.</summary>
     public const int SeatsFieldNumber = 1;
-    private static readonly pb::FieldCodec<global::LiteNet.Proto.SeatInfo> _repeated_seats_codec
-        = pb::FieldCodec.ForMessage(10, global::LiteNet.Proto.SeatInfo.Parser);
-    private readonly pbc::RepeatedField<global::LiteNet.Proto.SeatInfo> seats_ = new pbc::RepeatedField<global::LiteNet.Proto.SeatInfo>();
+    private static readonly pb::FieldCodec<global::LiteSync.Protocol.Proto.SeatInfo> _repeated_seats_codec
+        = pb::FieldCodec.ForMessage(10, global::LiteSync.Protocol.Proto.SeatInfo.Parser);
+    private readonly pbc::RepeatedField<global::LiteSync.Protocol.Proto.SeatInfo> seats_ = new pbc::RepeatedField<global::LiteSync.Protocol.Proto.SeatInfo>();
     /// <summary>
     /// playerId 升序全量快照（变化才重发，自带收敛）
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<global::LiteNet.Proto.SeatInfo> Seats {
+    public pbc::RepeatedField<global::LiteSync.Protocol.Proto.SeatInfo> Seats {
       get { return seats_; }
     }
 
@@ -9010,7 +9011,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[25]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[25]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -9211,7 +9212,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[26]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[26]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -9520,7 +9521,7 @@ namespace LiteNet.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteNet.Proto.BattleReflection.Descriptor.MessageTypes[27]; }
+      get { return global::LiteSync.Protocol.Proto.BattleReflection.Descriptor.MessageTypes[27]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -9626,12 +9627,12 @@ namespace LiteNet.Proto {
 
     /// <summary>Field number for the "players" field.</summary>
     public const int PlayersFieldNumber = 6;
-    private static readonly pb::FieldCodec<global::LiteNet.Proto.PlayerMatchResult> _repeated_players_codec
-        = pb::FieldCodec.ForMessage(50, global::LiteNet.Proto.PlayerMatchResult.Parser);
-    private readonly pbc::RepeatedField<global::LiteNet.Proto.PlayerMatchResult> players_ = new pbc::RepeatedField<global::LiteNet.Proto.PlayerMatchResult>();
+    private static readonly pb::FieldCodec<global::LiteSync.Protocol.Proto.PlayerMatchResult> _repeated_players_codec
+        = pb::FieldCodec.ForMessage(50, global::LiteSync.Protocol.Proto.PlayerMatchResult.Parser);
+    private readonly pbc::RepeatedField<global::LiteSync.Protocol.Proto.PlayerMatchResult> players_ = new pbc::RepeatedField<global::LiteSync.Protocol.Proto.PlayerMatchResult>();
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<global::LiteNet.Proto.PlayerMatchResult> Players {
+    public pbc::RepeatedField<global::LiteSync.Protocol.Proto.PlayerMatchResult> Players {
       get { return players_; }
     }
 

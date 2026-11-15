@@ -4,8 +4,8 @@
 #
 # 覆盖范围（**两端必须逐字节一致的东西**）：
 #   Packages/com.litegame.sim/Scripts/**   —— 判定逻辑（Sim 内所有确定性行为）
-#   Packages/com.litegame.net/Core/Proto/**          —— 协议单源（.proto + 生成物）
-#   Packages/com.litegame.net/Core/Protocol/**       —— 打包解包纯函数
+#   Packages/com.litegame.sync/Protocol/Proto/**          —— 协议单源（.proto + 生成物）
+#   Packages/com.litegame.sync/Protocol/**       —— 打包解包纯函数
 #   SHARED_LINK_FILES                —— 两端源链接共编的映射/布局件（RoomServer.csproj <Compile Include>；
 #                                       csproj 每加一条出树链接，这里必须同批加对应条目）
 #   注：Systems/ 与 Scripts/ 平级（2026-09-19 目录收纳的最终形态），同属判定源集，
@@ -34,10 +34,10 @@
 # 两个模式（2026-10-07 起校验时点 = 构建前，开发期不校验——`BuildHashTests`/
 # `BuildHashSourceSet.g.cs` 随之退役，规则单源回归本脚本）：
 #   生成（默认）  python scripts/codegen/gen-build-hash.py
-#       改了 Sim/协议/表后重跑，产出 `Packages/com.litegame.net/Core/Protocol/BuildHash.g.cs`；
+#       改了 Sim/协议/表后重跑，产出 `Packages/com.litegame.sync/Protocol/BuildHash.g.cs`；
 #       RoomServer 重建 + Unity 重编译把新常量各自烤进产物（refresh-hash.py 编排这三步）。
 #       **同时产出第二个目标**（P1④）：`Server/MetaServer/Host/BuildHash.g.cs` = Meta 自身
-#       源集摘要（含源链接件）——取代旧的手写占位 "meta-0.0.0-unwired"；改 Meta 源码后同样重跑。
+#       源集摘要（源链接件见 META_EXTRA_FILES）——取代旧的手写占位 "meta-0.0.0-unwired"；改 Meta 源码后同样重跑。
 #   校验 --check  python scripts/codegen/gen-build-hash.py --check
 #       按同规则**复算**并比对**两个**常量文件，任一不等即 exit 1。
 #   校验 --check-shared  python scripts/codegen/gen-build-hash.py --check-shared
@@ -58,8 +58,7 @@ ROOT = repo_root()
 SHARED_TARGETS = [
     'Packages/com.litegame.sim/Scripts',
     'Packages/com.litegame.sim/Systems',
-    'Packages/com.litegame.net/Core/Proto',
-    'Packages/com.litegame.net/Core/Protocol',
+    'Packages/com.litegame.sync/Protocol',
     # 安全信封（2026-10-03）：装饰在 Transport 上的线上协议层——密文帧形状/握手版本
     # 变更即两端 wire 不兼容，必须进 buildHash 闭包（KCP 适配层本体仍不入闭包：纯传输）。
     'Packages/com.litegame.net/Core/Transport/Security',
@@ -122,7 +121,7 @@ META_EXTRA_FILES = [
     'Packages/com.litegame.shared/Runtime/MetaWire/Core/MetaWireLimits.cs',
     'Packages/com.litegame.framework/Runtime/Adapters/Newtonsoft/WireJsonSettings.cs',
 ]
-SHARED_OUT_REL = 'Packages/com.litegame.net/Core/Protocol/BuildHash.g.cs'
+SHARED_OUT_REL = 'Packages/com.litegame.sync/Protocol/BuildHash.g.cs'
 
 
 def shared_out_file(root):
@@ -133,7 +132,7 @@ def shared_out_file(root):
 
 SHARED_OUT_FILE = shared_out_file(ROOT)
 META_OUT_FILE = os.path.join(ROOT, 'Server', 'MetaServer', 'Host', 'BuildHash.g.cs')
-# 生成器自身输出，收集时排除（否则自指不稳）。BuildHash.g.cs 落在 LiteNet/Core/Protocol（= hash 源集目录）
+# 生成器自身输出，收集时排除（否则自指不稳）。BuildHash.g.cs 落在 LiteSync/Protocol（= hash 源集目录）
 # 里，而收集规则是 `*.cs` 全收——不排除就会"污染自己"，且是**不收敛**的：
 # 文件内容含 hash → hash 变 → 文件内容变 → hash 再变……（与源集无关的文件不该影响 hash）。
 # BuildHashSourceSet.g.cs 已随开发期守卫退役（2026-10-07），名字保留在排除表里作防御：
@@ -247,7 +246,7 @@ def compute(files):
     return h.hexdigest()[:16]
 
 
-SHARED_TEMPLATE = '''%snamespace LiteNet
+SHARED_TEMPLATE = '''%snamespace LiteSync.Protocol
 {
     /// <summary>
     /// 联机版本 hash（M10 前置）：覆盖判定逻辑（Sim）与协议（Proto/Protocol）的源码内容，
@@ -268,11 +267,12 @@ META_TEMPLATE = '''%snamespace MetaServer
 {
     /// <summary>
     /// Meta 服务**构建身份**（本工程源集内容摘要，16 位小写 hex）——供启动日志/产物标识（§P0-5）。
+    /// 源链接共编件清单见生成器的 META_EXTRA_FILES。
     ///
-    /// **与 <c>LiteNet.BuildHash</c> 不是一回事，别混用**：那一个是**两端握手红线**
+    /// **与 <c>LiteSync.Protocol.BuildHash</c> 不是一回事，别混用**：那一个是**两端握手红线**
     /// （Sim/协议/表源集，两端不等即拒绝进房）；本值只标识"这一份 Meta 构建"，**不参与任何准入判定**
     /// ——Lobby 的版本准入与票据盖章消费的是**房间实例上报的** buildHash
-    /// （房间端 <c>LiteNet.BuildHash.Value</c> → <c>InstanceRegistry.Entry.BuildHash</c>）。
+    /// （房间端 <c>LiteSync.Protocol.BuildHash.Value</c> → <c>InstanceRegistry.Entry.BuildHash</c>）。
     ///
     /// 生成与校验规则单源 = `scripts/codegen/toolbox.py build-hash`：`--check` 复算**两**个常量文件，
     /// `--check-shared` 只管握手红线那一个（出包门禁步用它——Meta 是独立产物，不拦客户端出包）。

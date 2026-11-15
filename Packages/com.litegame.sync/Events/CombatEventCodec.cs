@@ -1,7 +1,7 @@
-using LiteNet.Protocol;
+using LiteSync.Protocol;
 using LiteSync.Events;
 using LiteSim;
-using Proto = LiteNet.Proto;
+using Proto = LiteSync.Protocol.Proto;
 
 namespace LiteSync.Events
 {

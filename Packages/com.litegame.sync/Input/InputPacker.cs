@@ -1,6 +1,6 @@
 using System;
 using LiteSim;
-using Proto = LiteNet.Proto;
+using Proto = LiteSync.Protocol.Proto;
 
 using LiteSync.Client;
 using LiteSync.Input;

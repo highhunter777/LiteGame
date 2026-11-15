@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteNet.Proto;
+using LiteSync.Protocol.Proto;
 using LiteSim;
 using LiteGame.Modules.Battle;
 using LiteGame.Modules.Battle.Shared;

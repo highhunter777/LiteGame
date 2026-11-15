@@ -185,6 +185,12 @@ def _is_shared_path(path, shared_files, shared_targets, shared_links):
 
 def _area_for(path, shared_files, shared_targets, shared_links, meta_targets, meta_extra):
     p = path
+    if p in (
+        "Packages/com.litegame.sim/LiteSim.csproj",
+        "Packages/com.litegame.net/LiteNet.csproj",
+        "Packages/com.litegame.sync/LiteSync.csproj",
+    ):
+        return "project_settings"
     if _is_shared_path(p, shared_files, shared_targets, shared_links):
         return "shared"
     if p.lower().endswith(".proto"):

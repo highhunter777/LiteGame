@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using LiteFramework;
-using LiteNet.Proto;
+using LiteSync.Protocol.Proto;
 
 using LiteSync.Client;
 using LiteGame.Modules.Battle.Abstractions.Session;

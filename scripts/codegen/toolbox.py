@@ -12,7 +12,7 @@ Usage:
 Tools (form/operation details: the generator toolbox design doc, Docs design
 center; per-tool why/notes stay in each script's header):
   build-hash    buildHash generator; --check = build gate (Join handshake red line)
-  proto         battle.proto -> Packages/com.litegame.net/Core/Proto/Generated/Battle.cs
+  proto         battle.proto -> Packages/com.litegame.sync/Protocol/Proto/Generated/Battle.cs
   luban         table chain regen (C#/binary); alias of Luban/gen.bat
   sync-code     [StateLayer] fields -> EntitySlot.Sync.g.cs (checksum plumbing)
   ui-page       #uiform + page prefabs -> UIPageCatalog.g.cs

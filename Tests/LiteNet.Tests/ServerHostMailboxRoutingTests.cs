@@ -1,5 +1,6 @@
-using LiteNet.Protocol;
-using LiteNet.Proto;
+using Proto = LiteSync.Protocol.Proto;
+using LiteSync.Protocol;
+using LiteSync.Protocol.Proto;
 using LiteSim;
 using LiteSim.Tests;
 using RoomServer;

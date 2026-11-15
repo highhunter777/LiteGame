@@ -1,4 +1,4 @@
-using LiteNet.Proto;
+using LiteSync.Protocol.Proto;
 using LiteSync.Snapshot;
 using LiteSim;
 using LiteFramework;

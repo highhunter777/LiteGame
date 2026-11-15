@@ -4,7 +4,7 @@
 Pinned by this file (tests-first, implementation task T1):
 
 - both consumers read the BuildHash constant through the CURRENT path
-  ``Packages/com.litegame.net/Core/Protocol/BuildHash.g.cs`` (single source:
+  ``Packages/com.litegame.sync/Protocol/BuildHash.g.cs`` (single source:
   ``gen-build-hash.shared_out_file(root)``); the pre-Core
   ``Packages/com.litegame.net/Protocol/...`` path is rot (see codegen-rot-paths.json);
 - ``refresh_hash.main()`` still reconciles both ends with the documented
@@ -24,7 +24,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "codegen"))
 
-BUILD_HASH_REL = "Packages/com.litegame.net/Core/Protocol/BuildHash.g.cs"
+BUILD_HASH_REL = "Packages/com.litegame.sync/Protocol/BuildHash.g.cs"
 STALE_BUILD_HASH_REL = "Packages/com.litegame.net/Protocol/BuildHash.g.cs"
 
 
@@ -101,7 +101,7 @@ class RefreshHashTests(unittest.TestCase):
             )
         self.assertEqual(code, 0)
 
-    def test_client_constant_is_read_from_the_core_protocol_path(self):
+    def test_client_constant_is_read_from_the_sync_protocol_path(self):
         with tempfile.TemporaryDirectory() as temp:
             root = make_root(temp, "aaaaaaaaaaaaaaaa")
             code = run_main(root, BASE_ARGS, probe_stdout="buildHash=aaaaaaaaaaaaaaaa")

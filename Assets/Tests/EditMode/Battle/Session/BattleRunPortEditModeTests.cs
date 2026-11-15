@@ -5,8 +5,8 @@ using Cysharp.Threading.Tasks;
 using Google.Protobuf;
 using LiteFramework;
 using LiteNet;
-using LiteNet.Proto;
-using LiteNet.Protocol;
+using LiteSync.Protocol.Proto;
+using LiteSync.Protocol;
 using LiteNet.Transport;
 using LiteSim;
 using LiteTesting;
@@ -90,7 +90,7 @@ namespace LiteGame.Tests.EditMode
             {
                 Account = new ClientScope("Account");
                 Transport = new FakeClientTransport();
-                Battle = new BattleClient(Host, Port, RoomId, Token, LiteNet.BuildHash.Value, Transport);
+                Battle = new BattleClient(Host, Port, RoomId, Token, LiteSync.Protocol.BuildHash.Value, Transport);
                 Account.Register(Battle);        // 传输/客户端随 Account Scope 释放（测试不靠 GC）
                 Context = new BattleContext(Battle, Account, map: GreyboxMap());
                 var events = new EventBus();
@@ -229,7 +229,7 @@ namespace LiteGame.Tests.EditMode
         {
             using var scope = new ClientScope("Match");
             var transport = new FakeClientTransport();
-            using var battle = new BattleClient(Host, Port, RoomId, Token, LiteNet.BuildHash.Value, transport);
+            using var battle = new BattleClient(Host, Port, RoomId, Token, LiteSync.Protocol.BuildHash.Value, transport);
             transport.Deliver(new JoinAck { PlayerId = 1 }, PacketType.JoinAck);
             transport.Deliver(new StartGame { Seed = 1 }, PacketType.StartGame);
             var identity = new ThrowingIdentity();

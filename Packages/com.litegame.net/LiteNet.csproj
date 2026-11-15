@@ -1,8 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">  <!--
     双轨编译（同 Packages/com.litegame.sim/LiteSim.csproj 模式）：LiteNet 在 Unity（asmdef）与 dotnet（本 csproj）两侧编译。
     - noEngineReferences: true / 禁 UniTask（Server .NET 控制台共用，异步只用 BCL Task）——《状态同步实施方案》§7.1
-    - Protocol/ 纯函数零 kcp2k 依赖（§4.6 可替换性）；Transport/ 是唯一允许碰 kcp2k 的地方
-    - 引用 LiteSim：输入/槽位与 Sim 结构体的 proto 映射是协议层职责（协议单源）
     - LangVersion 9.0：与 Unity 侧 C# 能力对齐，防双轨漂移
   -->
   <PropertyGroup>
@@ -17,17 +15,11 @@
 
   <ItemGroup>
     <Compile Include="Properties/AssemblyInfo.cs" />
-    <Compile Include="Core/Protocol/**/*.cs" Exclude="Core/Protocol/Abstractions/**/*.cs;Core/Protocol/AoiFilter.cs;Core/Protocol/CombatEventCodec.cs;Core/Protocol/InputPacker.cs;Core/Protocol/ProtocolConstants.cs;Core/Protocol/Snapshot*.cs" />
     <Compile Include="Core/Transport/**/*.cs" />
     <Compile Include="Core/Client/**/*.cs" Exclude="Core/Client/Room*.cs;Core/Client/InputWindow.cs;Core/Client/ReconnectState.cs" />
     <Compile Include="Core/Diagnostics/**/*.cs" Exclude="Core/Diagnostics/WeakNet/**/*.cs" />
-    <Compile Include="Core/Proto/Generated/**/*.cs" />
     <Compile Include="Adapters/**/*.cs" />
   </ItemGroup>
 
-  <ItemGroup>
-    <!-- protobuf：dotnet 侧走 NuGet（传递引用流转到 RoomServer/Tests）；Unity 侧用 Vendor DLL + link.xml，同一版本号 -->
-    <PackageReference Include="Google.Protobuf" Version="3.36.1" />
-  </ItemGroup>
 
 </Project>

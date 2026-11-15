@@ -1,4 +1,4 @@
-namespace LiteNet.Protocol
+namespace LiteSync.Protocol
 {
     /// <summary>信封分帧的包类型标签（《状态同步实施方案》§4.5 协议矩阵）。
     /// 线格式：[1B PacketType][proto 载荷]——类型分派由 Protocol 层承担，proto 只描述载荷。</summary>

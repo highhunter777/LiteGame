@@ -5,7 +5,7 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteGame.Input;
 using LiteGame.Map;
-using LiteNet.Proto;
+using LiteSync.Protocol.Proto;
 using LiteSim;
 using LiteSync.Client;
 using MetaWire;
@@ -215,7 +215,7 @@ namespace LiteGame.Tests.EditMode
         public bool HasStarted => true;
         public bool HasSimulation => true;
         public BattleRunOutcome? Outcome => null;
-        public LiteNet.Proto.MatchEnded MatchResult => null;
+        public LiteSync.Protocol.Proto.MatchEnded MatchResult => null;
         public int PlayerId => -1;
         public long ReconcileCount => 0;
         public MatchTestRules Rules => null;

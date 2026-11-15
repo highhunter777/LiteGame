@@ -3,7 +3,7 @@
 
 Contract pinned by this file (tests-first, implementation task T2):
 
-- ``gen_proto.SIDECAR_REL`` == "Packages/com.litegame.net/Core/Proto/Generated/Battle.cs.input";
+- ``gen_proto.SIDECAR_REL`` == "Packages/com.litegame.sync/Protocol/Proto/Generated/Battle.cs.input";
 - sidecar payload is one line ``battle.proto sha256:<8 hex>`` where the digest is
   the line-ending-normalized input digest of ``PROTO_REL`` (same algorithm as
   ``_codegen.input_digest``: sha256 over ``"<rel>\\0<normalized content>"``,
@@ -24,14 +24,15 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 CODEGEN = ROOT / "scripts" / "codegen"
 sys.path.insert(0, str(CODEGEN))
 
-PROTO_REL = "Packages/com.litegame.net/Core/Proto/battle.proto"
-BATTLE_REL = "Packages/com.litegame.net/Core/Proto/Generated/Battle.cs"
-SIDECAR_REL = "Packages/com.litegame.net/Core/Proto/Generated/Battle.cs.input"
+PROTO_REL = "Packages/com.litegame.sync/Protocol/Proto/battle.proto"
+BATTLE_REL = "Packages/com.litegame.sync/Protocol/Proto/Generated/Battle.cs"
+SIDECAR_REL = "Packages/com.litegame.sync/Protocol/Proto/Generated/Battle.cs.input"
 
 
 def load_gen_proto():
@@ -124,6 +125,114 @@ class ProtoStampCheckTests(unittest.TestCase):
             self.check(root)
             for rel, data in before.items():
                 self.assertEqual((root / rel).read_bytes(), data, f"{rel} was rewritten by --check")
+
+
+class ProtoGenerationPublicationTests(unittest.TestCase):
+    def setUp(self):
+        self.gen = load_gen_proto()
+
+    def generate(self, root, native):
+        with mock.patch.object(self.gen, "repo_root", return_value=root), \
+             mock.patch.object(self.gen, "resolve_protoc", return_value="protoc.exe"), \
+             mock.patch.object(self.gen.subprocess, "run", side_effect=native), \
+             mock.patch.object(sys, "argv", ["gen_proto.py", "--protoc", "protoc.exe"]):
+            return self.gen.main()
+
+    @staticmethod
+    def snapshot(root):
+        return {p.relative_to(root).as_posix(): p.read_bytes()
+                for p in root.rglob("*") if p.is_file()}
+
+    def test_native_failure_keeps_output_and_stamp_unchanged(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = make_tree(temp)
+            before = self.snapshot(root)
+            with self.assertRaisesRegex(ValueError, "exit 23"):
+                self.generate(root, lambda *a, **k: subprocess.CompletedProcess(a, 23))
+            self.assertEqual(before, self.snapshot(root))
+
+    def test_success_without_generated_file_keeps_output_and_stamp_unchanged(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = make_tree(temp)
+            before = self.snapshot(root)
+            with self.assertRaisesRegex(ValueError, "did not produce"):
+                self.generate(root, lambda *a, **k: subprocess.CompletedProcess(a, 0))
+            self.assertEqual(before, self.snapshot(root))
+
+    def test_success_publishes_native_bytes_before_updating_stamp(self):
+        native_bytes = b"\xef\xbb\xbf// generated\r\nclass Battle {}\r\n"
+        with tempfile.TemporaryDirectory() as temp:
+            root = make_tree(temp)
+            old = (root / BATTLE_REL).read_bytes()
+            (root / SIDECAR_REL).write_bytes(b"old stamp\r\n")
+            def native(command, **kwargs):
+                generated_dir = Path(next(a.split("=", 1)[1] for a in command
+                                          if a.startswith("--csharp_out=")))
+                self.assertNotEqual(generated_dir.resolve(), (root / BATTLE_REL).parent.resolve())
+                self.assertEqual(old, (root / BATTLE_REL).read_bytes())
+                self.assertEqual(b"old stamp\r\n", (root / SIDECAR_REL).read_bytes())
+                (generated_dir / "Battle.cs").write_bytes(native_bytes)
+                return subprocess.CompletedProcess(command, 0)
+            original_stamp = self.gen.write_sidecar
+            def stamp(path):
+                self.assertEqual(native_bytes, (root / BATTLE_REL).read_bytes())
+                original_stamp(path)
+            with mock.patch.object(self.gen, "write_sidecar", side_effect=stamp):
+                self.assertEqual(0, self.generate(root, native))
+            self.assertEqual(native_bytes, (root / BATTLE_REL).read_bytes())
+            self.assertEqual((stamp_of(root) + "\n").encode(), (root / SIDECAR_REL).read_bytes())
+
+    def test_copy_failure_does_not_publish_a_new_stamp(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = make_tree(temp)
+            before = self.snapshot(root)
+            def native(command, **kwargs):
+                generated_dir = Path(next(a.split("=", 1)[1] for a in command
+                                          if a.startswith("--csharp_out=")))
+                (generated_dir / "Battle.cs").write_bytes(b"new\r\n")
+                return subprocess.CompletedProcess(command, 0)
+            with mock.patch.object(self.gen.shutil, "copyfile", side_effect=OSError("copy denied")), \
+                 mock.patch.object(self.gen, "write_sidecar") as stamp:
+                with self.assertRaisesRegex(OSError, "copy denied"):
+                    self.generate(root, native)
+                stamp.assert_not_called()
+            self.assertEqual(before, self.snapshot(root))
+
+    def test_regeneration_check_is_read_only_and_checks_native_result(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = make_tree(temp)
+            before = self.snapshot(root)
+            with mock.patch.object(self.gen, "resolve_protoc", return_value="protoc.exe"), \
+                 mock.patch.object(self.gen.subprocess, "run", return_value=subprocess.CompletedProcess([], 17, stderr="native failed")):
+                with self.assertRaisesRegex(ValueError, "exit 17"):
+                    self.gen.check(root, "protoc.exe")
+            self.assertEqual(before, self.snapshot(root))
+
+    def test_regeneration_check_requires_output_even_on_native_success(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = make_tree(temp)
+            before = self.snapshot(root)
+            with mock.patch.object(self.gen.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)):
+                with self.assertRaisesRegex(ValueError, "no Battle.cs"):
+                    self.gen.check_regeneration(root, "protoc.exe")
+            self.assertEqual(before, self.snapshot(root))
+
+    def test_regeneration_check_normalizes_eol_but_reports_content_stale_without_writes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = make_tree(temp)
+            before = self.snapshot(root)
+            def native_bytes(value):
+                def native(command, **kwargs):
+                    generated_dir = Path(next(a.split("=", 1)[1] for a in command
+                                              if a.startswith("--csharp_out=")))
+                    (generated_dir / "Battle.cs").write_bytes(value)
+                    return subprocess.CompletedProcess(command, 0)
+                return native
+            with mock.patch.object(self.gen.subprocess, "run", side_effect=native_bytes(b"\xef\xbb\xbf// protoc output\r\n")):
+                self.assertEqual(0, self.gen.check_regeneration(root, "protoc.exe"))
+            with mock.patch.object(self.gen.subprocess, "run", side_effect=native_bytes(b"changed\n")):
+                self.assertEqual(1, self.gen.check_regeneration(root, "protoc.exe"))
+            self.assertEqual(before, self.snapshot(root))
 
 
 class ProtoStampRepoTests(unittest.TestCase):

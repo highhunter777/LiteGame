@@ -46,7 +46,7 @@ SYNC_OUTPUT = ROOT / "Packages" / "com.litegame.sim" / "Diagnostics" / "Generate
 
 # artifact path -> toolbox tool token (8 artifacts; ui-page emits catalog + PageIds)
 GENERATED = {
-    "Packages/com.litegame.net/Core/Protocol/BuildHash.g.cs": "build-hash",
+    "Packages/com.litegame.sync/Protocol/BuildHash.g.cs": "build-hash",
     "Server/MetaServer/Host/BuildHash.g.cs": "build-hash",
     "Packages/com.litegame.sim/Diagnostics/Generated/EntitySlot.Sync.g.cs": "sync-code",
     "Assets/LiteGame/Modules/UI/Generated/UIPageCatalog.g.cs": "ui-page",
@@ -77,7 +77,7 @@ class SignatureTests(unittest.TestCase):
     def test_every_toolbox_artifact_carries_the_uniform_signature(self):
         self.assertEqual(len(GENERATED), 8)
         tracked = subprocess.run(
-            ["git", "ls-files", "*.cs"], cwd=ROOT, capture_output=True,
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.cs"], cwd=ROOT, capture_output=True,
             text=True, encoding="utf-8", check=True).stdout.splitlines()
         actual = {}
         for relative in tracked:

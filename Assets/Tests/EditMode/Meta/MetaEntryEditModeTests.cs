@@ -225,7 +225,7 @@ namespace LiteGame.Tests.EditMode
         }
 
         private static IdentityContext IdentityOf() => new IdentityContext(
-            new BuildIdentity(LiteNet.BuildHash.Value, "0.1.0", "WindowsPlayer", string.Empty, 5),
+            new BuildIdentity(LiteSync.Protocol.BuildHash.Value, "0.1.0", "WindowsPlayer", string.Empty, 5),
             new SchemaIdentity(0, 0, 0, ActivationRecord.CurrentSchemaVersion));
 
         private static MetaAccountSession NewAccountSession(FakeMetaClient client, IdentityContext identity,
@@ -368,7 +368,7 @@ namespace LiteGame.Tests.EditMode
             MetaCall<JoinTicketInfo> call = session.RequestJoinTicketAsync("Room-A").GetAwaiter().GetResult();
 
             Assert.IsTrue(call.Ok);
-            Assert.AreEqual(LiteNet.BuildHash.Value, client.SeenBuildHash, "版本准入随票——两端同源常量");
+            Assert.AreEqual(LiteSync.Protocol.BuildHash.Value, client.SeenBuildHash, "版本准入随票——两端同源常量");
             Assert.AreEqual("Room-A", client.SeenRoomId);
             Assert.AreEqual("Room-A", call.Value.RoomId, "票据房号原样透传");
             Assert.AreEqual("tkt-1", call.Value.Ticket, "票据串只返回事实");
@@ -385,7 +385,7 @@ namespace LiteGame.Tests.EditMode
 
             Assert.IsTrue(call.Ok);
             Assert.AreEqual(1, client.CreateRoomCalls, "创建房间走客户端 create-room（客户端不发明房号）");
-            Assert.AreEqual(LiteNet.BuildHash.Value, client.SeenBuildHash, "版本准入随创建——两端同源常量");
+            Assert.AreEqual(LiteSync.Protocol.BuildHash.Value, client.SeenBuildHash, "版本准入随创建——两端同源常量");
             Assert.AreEqual(0, client.SeenMapId, "未指定地图行键 = 0（宿主默认图）");
             Assert.AreEqual(0, client.SeenExpectedPlayers, "未指定期望人数 = 0（按房间模板）");
             Assert.AreEqual("R-NEW001", call.Value.RoomId, "房号 = 服务端出号（响应透传）");

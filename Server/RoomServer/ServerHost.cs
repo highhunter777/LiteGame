@@ -5,14 +5,14 @@ using System.Threading;
 using Google.Protobuf;
 using LiteNet;
 using LiteNet.Diagnostics;
-using LiteNet.Protocol;
-using LiteNet.Proto;
+using LiteSync.Protocol;
+using LiteSync.Protocol.Proto;
 using LiteNet.Transport;
 using LiteSim;
 using RoomServer.Application;
 using RoomServer.Diagnostics;
 using RoomServer.Runtime;
-using Proto = LiteNet.Proto;
+using Proto = LiteSync.Protocol.Proto;
 
 using LiteSync.Client;
 namespace RoomServer
@@ -23,7 +23,7 @@ namespace RoomServer
     public sealed class ServerHost : IDisposable, IRoomWorkerHost
     {
         /// <summary>服务器版本锚点 = 源码内容哈希（Sim 或协议一改，握手即拒）。</summary>
-        public const string ServerBuildHash = BuildHash.Value;
+        public const string ServerBuildHash = LiteSync.Protocol.BuildHash.Value;
 
         /// <summary>Ops 周期行间隔**缺省值**（毫秒）——可配，见 <see cref="HostTuning.OpsIntervalMs"/>（P2 批二）。</summary>
         public const long OpsIntervalMs = HostTuning.DefaultOpsIntervalMs;

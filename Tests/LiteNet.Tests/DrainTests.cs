@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using LiteTesting;
-using LiteNet.Protocol;
-using LiteNet.Proto;
+using LiteSync.Protocol;
+using LiteSync.Protocol.Proto;
 using RoomServer;
 using RoomServer.Runtime;
 using Xunit;

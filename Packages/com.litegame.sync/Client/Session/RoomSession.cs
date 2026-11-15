@@ -1,5 +1,5 @@
 using System;
-using Proto = LiteNet.Proto;
+using Proto = LiteSync.Protocol.Proto;
 
 using LiteSync.Client;
 namespace LiteSync.Client

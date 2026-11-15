@@ -1,3 +1,4 @@
+using Proto = LiteSync.Protocol.Proto;
 using LiteSync.Snapshot;
 using LiteSync.Shared;
 using LiteSim;

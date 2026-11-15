@@ -1,6 +1,6 @@
 using System;
 using LiteFramework;
-using LiteNet.Proto;
+using LiteSync.Protocol.Proto;
 using LiteNet.Transport;
 using LiteSim;
 

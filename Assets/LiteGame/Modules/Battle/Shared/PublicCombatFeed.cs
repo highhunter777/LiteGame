@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using LiteNet.Protocol;
+using LiteSync.Protocol;
 using LiteSync.Events;
-using LiteNet.Proto;
+using LiteSync.Protocol.Proto;
 using LiteSim;
 using LiteFramework;
 

@@ -1,6 +1,6 @@
 using System;
 using LiteNet.Diagnostics;
-using LiteNet.Proto;
+using LiteSync.Protocol.Proto;
 using RoomServer;
 using RoomServer.Application;
 using Xunit;

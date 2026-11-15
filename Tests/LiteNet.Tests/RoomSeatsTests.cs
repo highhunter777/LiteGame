@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using LiteNet.Protocol;
+using LiteSync.Protocol;
 using LiteNet.Transport;
 using LiteSim.Tests;
 using RoomServer.Runtime;
@@ -82,15 +82,15 @@ namespace LiteNet.Tests
         [Fact]
         public void 协议往返_RoomSeats编解码()
         {
-            var sent = new LiteNet.Proto.RoomSeats();
-            sent.Seats.Add(new LiteNet.Proto.SeatInfo { PlayerId = 0, DisplayName = "玩家1", Connected = true });
-            sent.Seats.Add(new LiteNet.Proto.SeatInfo { PlayerId = 3, DisplayName = "玩家4", Connected = false });
+            var sent = new LiteSync.Protocol.Proto.RoomSeats();
+            sent.Seats.Add(new LiteSync.Protocol.Proto.SeatInfo { PlayerId = 0, DisplayName = "玩家1", Connected = true });
+            sent.Seats.Add(new LiteSync.Protocol.Proto.SeatInfo { PlayerId = 3, DisplayName = "玩家4", Connected = false });
 
             byte[] wire = PacketCodec.Encode(PacketType.RoomSeats, sent);
             Assert.True(PacketCodec.TryDecode(new ArraySegment<byte>(wire), out PacketType type, out var msg));
             Assert.Equal(PacketType.RoomSeats, type);
 
-            var got = (LiteNet.Proto.RoomSeats)msg;
+            var got = (LiteSync.Protocol.Proto.RoomSeats)msg;
             Assert.Equal(2, got.Seats.Count);
             Assert.Equal(0, got.Seats[0].PlayerId);
             Assert.Equal("玩家1", got.Seats[0].DisplayName);
@@ -122,11 +122,11 @@ namespace LiteNet.Tests
             c.Connect("127.0.0.1", 17777);
             Assert.Null(c.Seats);                                          // 未收到前为 null
 
-            LiteNet.Proto.RoomSeats received = null;
+            LiteSync.Protocol.Proto.RoomSeats received = null;
             c.OnRoomSeats += seats => received = seats;
 
-            var packet = new LiteNet.Proto.RoomSeats();
-            packet.Seats.Add(new LiteNet.Proto.SeatInfo { PlayerId = 0, DisplayName = "玩家1", Connected = true });
+            var packet = new LiteSync.Protocol.Proto.RoomSeats();
+            packet.Seats.Add(new LiteSync.Protocol.Proto.SeatInfo { PlayerId = 0, DisplayName = "玩家1", Connected = true });
             t.RaiseData(PacketCodec.Encode(PacketType.RoomSeats, packet));
 
             Assert.NotNull(received);
@@ -135,8 +135,8 @@ namespace LiteNet.Tests
             Assert.Equal("玩家1", c.Seats.Seats[0].DisplayName);
             Assert.NotSame(c.Seats, c.Seats);                              // 读侧 Clone 防御（同 MatchResult 先例）
 
-            var packet2 = new LiteNet.Proto.RoomSeats();                   // 全量重发整体替换（含在线态翻转）
-            packet2.Seats.Add(new LiteNet.Proto.SeatInfo { PlayerId = 0, DisplayName = "玩家1", Connected = false });
+            var packet2 = new LiteSync.Protocol.Proto.RoomSeats();                   // 全量重发整体替换（含在线态翻转）
+            packet2.Seats.Add(new LiteSync.Protocol.Proto.SeatInfo { PlayerId = 0, DisplayName = "玩家1", Connected = false });
             t.RaiseData(PacketCodec.Encode(PacketType.RoomSeats, packet2));
             Assert.False(c.Seats.Seats[0].Connected, "缓存跟随最新全量快照");
         }

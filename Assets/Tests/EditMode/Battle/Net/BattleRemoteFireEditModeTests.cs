@@ -54,12 +54,12 @@ namespace LiteGame.Tests.EditMode
         }
 
         /// <summary>构一批事件（Fire 型：A = 开火者，无对象）。</summary>
-        private static LiteNet.Proto.CombatEventBatch Batch(params (long shooter, int frame)[] records)
+        private static LiteSync.Protocol.Proto.CombatEventBatch Batch(params (long shooter, int frame)[] records)
         {
-            var batch = new LiteNet.Proto.CombatEventBatch { Frame = 100 };
+            var batch = new LiteSync.Protocol.Proto.CombatEventBatch { Frame = 100 };
             foreach ((long shooter, int frame) r in records)
             {
-                batch.Records.Add(new LiteNet.Proto.CombatEventEntry
+                batch.Records.Add(new LiteSync.Protocol.Proto.CombatEventEntry
                 {
                     Kind = (int)FrameEventKind.Fire,
                     A = r.shooter,
@@ -136,7 +136,7 @@ namespace LiteGame.Tests.EditMode
         private static PublicCombatFeed FeedWith(params (long shooter, int frame)[] records)
         {
             var feed = new PublicCombatFeed();
-            feed.Ingest(new LiteNet.Proto.CombatEventBatch());          // 空批建立基线（首份不重播）
+            feed.Ingest(new LiteSync.Protocol.Proto.CombatEventBatch());          // 空批建立基线（首份不重播）
             feed.Ingest(Batch(records));
             return feed;
         }
@@ -200,7 +200,7 @@ namespace LiteGame.Tests.EditMode
             var (_, view, _, bot) = Build();
             var vfx = new RecordingVfx();
             var feed = new PublicCombatFeed();
-            feed.Ingest(new LiteNet.Proto.CombatEventBatch());          // 空批建立基线（首份不重播）
+            feed.Ingest(new LiteSync.Protocol.Proto.CombatEventBatch());          // 空批建立基线（首份不重播）
             feed.Ingest(Batch((bot, 44)));
             var driver = new BattleRemoteMuzzleFlashDriver(view, feed, vfx);
             MountMuzzle(view, 1);

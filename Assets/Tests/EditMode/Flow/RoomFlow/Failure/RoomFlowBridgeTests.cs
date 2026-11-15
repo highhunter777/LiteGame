@@ -1,9 +1,9 @@
 using System;
-using LiteNet.Proto;
+using LiteSync.Protocol.Proto;
 using NUnit.Framework;
 using LiteGame.Modules.Battle.Abstractions.Session;
 
-using ProtoOwnerChanged = LiteNet.Proto.OwnerChanged;
+using ProtoOwnerChanged = LiteSync.Protocol.Proto.OwnerChanged;
 namespace LiteGame.Tests.EditMode
 {
     /// <summary>RoomBridge 会话装订：旧会话解绑后零回放、重复 Bind 先摘旧，投影只归当前会话。</summary>

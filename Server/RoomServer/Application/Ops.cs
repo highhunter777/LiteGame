@@ -1,7 +1,7 @@
 using System;
 using System.Text;
 using System.Threading;
-using LiteNet.Protocol;
+using LiteSync.Protocol;
 using LiteSim;
 using RoomServer.Runtime;
 

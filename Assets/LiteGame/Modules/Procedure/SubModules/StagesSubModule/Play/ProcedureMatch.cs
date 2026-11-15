@@ -3,7 +3,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteFramework.UI;
-using LiteNet.Proto;
+using LiteSync.Protocol.Proto;
 
 using LiteSync.Client;
 namespace LiteGame
