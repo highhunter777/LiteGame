@@ -12,9 +12,6 @@ namespace LiteFramework.Core.Tests
     /// </summary>
     public sealed class DomainBoundaryTests
     {
-        /// <summary>业务域子目录里禁止出现的技术分层名（`Abstractions` 等产品侧禁名见 `ModuleInterfaceOwnershipTests`／规范 02 §1.12）。</summary>
-        private static readonly string[] ForbiddenDirectoryNames = { "View", "Presentation", "Domain", "Logic" };
-
         /// <summary>共享能力域各自保持命名空间树；组合根由 App/Composition 持有。</summary>
         private static readonly string[] SharedDomains =
         {
@@ -69,29 +66,6 @@ namespace LiteFramework.Core.Tests
 
             Assert.True(missing.Length == 0,
                 "`Modules/Battle/Abstractions/` 缺端口：" + string.Join(", ", missing));
-        }
-
-        [Fact]
-        public void 业务域子目录必须按职责命名()
-        {
-            string root = RepoRoot();
-            string modules = Path.Combine(root, "Assets", "LiteGame", "Modules");
-            if (!Directory.Exists(modules)) return;
-
-            var offenders = new List<string>();
-            foreach (string domain in Directory.GetDirectories(modules))
-            {
-                foreach (string sub in Directory.GetDirectories(domain))
-                {
-                    string name = Path.GetFileName(sub);
-                    if (ForbiddenDirectoryNames.Contains(name, StringComparer.Ordinal))
-                        offenders.Add(Relative(root, sub));
-                }
-            }
-
-            Assert.True(offenders.Count == 0,
-                "业务域子目录须表达职责（Match/Arena/Characters/Combat/Aim/Hud/Settlement/Setup/Commands）；"
-                + "禁 View/Presentation/Domain/Logic：" + string.Join(", ", offenders));
         }
 
         [Fact]

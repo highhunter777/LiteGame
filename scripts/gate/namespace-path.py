@@ -2,15 +2,14 @@
 # -*- coding: utf-8 -*-
 """AR1 路径 = 命名空间：代码目录路径与命名空间路径逐段相等（零例外）。
 
-规则（客户端架构重构演进路线图 §3.4 / 规范 02 §1.13）：
+规则（Docs/设计文档/架构/客户端目标架构总设计.md §3/§8；规范 02 §1.13）：
   AR1-1 文件所在目录按「代码根 → 命名空间前缀」映射后，剩余目录段必须逐段等于
         文件内第一个 namespace 声明；多命名空间文件取第一个（本版只判第一个，
         第二个命名空间本期不判）。
   AR1-2 无 namespace 声明的文件单独计一类违规（不自带命名空间＝身份不明）。
-  AR1-3 目录名黑名单：Abstractions / SubModules / Impl / Interfaces 计入违规；
-        Services 因存量规模大（83 个目录 / 222 个文件）本期只报不计基线，
-        随收敛线并回单元后再转判定（见报告）。
-  AR1-4 作用域＝客户端代码 + 共享包（规范 02 §1.12「作用域」条）：
+  AR1-3 技术子目录与其余目录同样逐段参与命名空间；不凭目录名判定功能归属。
+        跨功能的技术拆散由设计与评审裁决，不属于本守卫的身份校验。
+  AR1-4 作用域＝客户端代码 + 共享包（以 CODE_ROOTS 为准）：
         Assets/{LiteGame,LiteTesting,Tests} 与
         Packages/com.litegame.{framework,sim,net,sync}；Server/、根 Tests/、
         Assets/RoomServer/ 暂不纳入（CODE_ROOTS 是唯一分区来源）。
@@ -53,8 +52,7 @@ BASELINE_REL = Path("arch") / "namespace-path-baseline.json"
 # ---------------------------------------------------------------- 配置（唯一分区来源）
 # path：仓库相对路径（代码根）；ns：该根对应的命名空间前缀；
 # containers：该根之下第一层不参与命名空间的目录名（Unity 打包容器）。
-# 作用域＝客户端代码 + 共享包（规范 02 §1.12）：新增/移除代码根时同步改
-# CODE_ROOTS 是唯一分区来源：新增/移除代码根时只改本表与规范 02 §1.12 的作用域条文。
+# 作用域＝客户端代码 + 共享包；CODE_ROOTS 是唯一分区来源。
 # 暂不纳入（on purpose）：Server/、根 Tests/、Assets/RoomServer/。
 CODE_ROOTS = (
     {"path": "Assets/LiteGame", "ns": "LiteGame", "containers": ()},
@@ -68,10 +66,9 @@ CODE_ROOTS = (
 )
 SKIP_DIRS = {"obj", "bin", "__pycache__", "node_modules", "Library", "Temp", "Logs"}
 VENDORED_PREFIXES = ("Packages/com.litegame.net/Adapters/kcp2k",)
-# 目录名黑名单（计入基线）与只报不计（存量过大 / 随收敛线并回）。
-DIR_NAME_BLACKLIST = ("Abstractions", "SubModules", "Impl", "Interfaces")
+# 目录名仅作路径分布统计，不判定功能归属，不计入违规或基线。
 DIR_NAME_REPORT_ONLY = ("Services",)
-# 规范 02 §1.12 同样禁止的无意图目录；本版只报不判（未列入本单）。
+# 保留报告字段与统计名称，供现有报告消费方读取。
 NO_INTENT_REPORT_ONLY = ("Core", "Common", "Utils")
 GENERATED_SUFFIXES = (".g.cs", ".Generated.cs", ".Designer.cs")
 NS_DECL = re.compile(r"^namespace\s+([A-Za-z_][A-Za-z0-9_.]*)\s*[;{]?")
@@ -81,7 +78,7 @@ BLOCK_COMMENT = re.compile(r"/\*.*?\*/", re.S)
 KIND_LABELS = {
     "namespace": "命名空间与目录不逐段相等",
     "no-namespace": "无 namespace 声明",
-    "dir-name": "目录名黑名单",
+    "dir-name": "历史目录名条目",
     "path-segment": "目录段不是合法标识符",
 }
 
@@ -139,7 +136,7 @@ def expected_namespace(rel_file: str, entry):
 
 
 def load_next_roots(root: Path) -> list[str]:
-    """读 arch/client-roots.json 的 Next 相关根：新架构已废除 AR1，Next 由 G2/G3 管。"""
+    """读取 arch/client-roots.json 已配置的独立代码根，用于遍历剪枝。"""
     path = root / "arch" / "client-roots.json"
     if not path.is_file():
         return []
@@ -185,7 +182,7 @@ def item_key(item):
 
 def scan(root: Path, scope: str = ""):
     items, scanned = [], 0
-    dir_name_seen, no_intent = set(), Counter()
+    no_intent = Counter()
     for path, rel_file in iter_code_files(root):
         if scope and rel_file != scope and not rel_file.startswith(scope + "/"):
             continue
@@ -200,22 +197,16 @@ def scan(root: Path, scope: str = ""):
             scanned -= 1
             continue
 
-        # 目录段黑名单（按目录去重；只报的名字单独计数）
+        # 目录名只统计分布；合法技术目录仍须通过下方完整路径身份校验。
         rel_dir = split_dir(rel_file)
         segments = rel_dir.split("/")
-        for index, seg in enumerate(segments):
+        for seg in segments:
             if seg in DIR_NAME_REPORT_ONLY:
                 no_intent["dir:" + seg] += 1
                 continue
             if seg in NO_INTENT_REPORT_ONLY:
                 no_intent["dir:" + seg] += 1
                 continue
-            if seg in DIR_NAME_BLACKLIST:
-                dir_path = "/".join(segments[:index + 1])
-                if (dir_path, seg) not in dir_name_seen:
-                    dir_name_seen.add((dir_path, seg))
-                    items.append({"kind": "dir-name", "file": dir_path,
-                                  "expected": "（目录名不得为技术层名）", "actual": seg})
 
         entry = match_root(rel_file)
         if entry is None:
