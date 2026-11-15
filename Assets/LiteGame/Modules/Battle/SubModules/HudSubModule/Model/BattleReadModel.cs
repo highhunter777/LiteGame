@@ -1,6 +1,7 @@
 using System;
 using LiteFramework;
 using LiteSim;
+using LiteSim.Weapons;
 using LiteFramework;
 using LiteGame;
 using LiteGame.Modules.Battle.Abstractions.Read;

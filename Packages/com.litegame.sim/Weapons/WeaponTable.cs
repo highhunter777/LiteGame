@@ -1,4 +1,4 @@
-namespace LiteSim
+namespace LiteSim.Weapons
 {
     /// <summary>
     /// 武器表实例（tb_weapon 装载产物；技术债 #1 家族——与 <see cref="CombatValues"/> 同规： 装载链产出实例、经参数显式传入机制消费，**无静态可变存储**）。

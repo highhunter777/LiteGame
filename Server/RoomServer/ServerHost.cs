@@ -9,6 +9,7 @@ using LiteSync.Protocol;
 using LiteSync.Protocol.Proto;
 using LiteNet.Transport;
 using LiteSim;
+using LiteSim.Weapons;
 using LiteSim.Map;
 using RoomServer.Application;
 using RoomServer.Diagnostics;

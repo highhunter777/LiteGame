@@ -1,3 +1,4 @@
+using LiteSim.Weapons;
 using System;
 
 namespace LiteSim

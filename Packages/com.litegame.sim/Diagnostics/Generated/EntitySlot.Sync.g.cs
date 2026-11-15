@@ -64,6 +64,10 @@ namespace LiteSim
 
     }
 
+}
+
+namespace LiteSim.Weapons
+{
     public partial struct WeaponRuntime
     {
         /// <summary>Full-profile fold for one element (all deterministic fields).</summary>
@@ -82,6 +86,10 @@ namespace LiteSim
 
     }
 
+}
+
+namespace LiteSim
+{
     public partial struct ActionRuntime
     {
         /// <summary>Public-profile fold for one sub-slot (0 = action summary; 1..3 contribute nothing).</summary>

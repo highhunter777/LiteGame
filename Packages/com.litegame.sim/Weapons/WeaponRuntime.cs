@@ -1,4 +1,4 @@
-namespace LiteSim
+namespace LiteSim.Weapons
 {
     /// <summary>
     /// 单武器槽运行态（《游戏业务系统总设计》§3.1/§5.2 固定布局 WeaponRuntime[entity, 2]）。

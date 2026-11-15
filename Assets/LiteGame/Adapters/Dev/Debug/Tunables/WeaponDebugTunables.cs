@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using LiteFramework;
 using LiteSim;
+using LiteSim.Weapons;
 using UnityEngine;
 using LiteFramework;
 using LiteGame;

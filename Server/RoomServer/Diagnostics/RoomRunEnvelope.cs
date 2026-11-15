@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Text.Json;
 using LiteSim;
+using LiteSim.Weapons;
 using LiteSim.Input;
 using LiteSim.Map;
 using LiteSim.Determinism;

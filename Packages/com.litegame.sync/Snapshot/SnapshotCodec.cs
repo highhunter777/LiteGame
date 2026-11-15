@@ -1,4 +1,5 @@
 using LiteSim;
+using LiteSim.Weapons;
 using LiteSim.Determinism;
 using Proto = LiteSync.Protocol.Proto;
 

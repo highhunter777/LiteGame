@@ -1,3 +1,4 @@
+using LiteSim.Weapons;
 using LiteSim.Determinism;
 using LiteSim;
 using LiteTesting;

@@ -1,3 +1,4 @@
+using LiteSim.Weapons;
 using LiteSim.Determinism;
 using System;
 using System.Reflection;
@@ -124,6 +125,44 @@ namespace LiteSim.Tests
             AssertValueTypesOnly(typeof(StatusSlotData));
             AssertValueTypesOnly(typeof(MatchBagSlot));
             AssertValueTypesOnly(typeof(MatchStateData));
+        }
+
+        [Fact]
+        public void Weapons_Runtime字段布局及状态枚举保持原契约()
+        {
+            string[] names = { "WeaponDefId", "MagAmmo", "ReserveAmmo", "NextFireFrame", "ReloadEndFrame", "EquipEndFrame", "State", "ShotSeq" };
+            Type[] types = { typeof(int), typeof(int), typeof(int), typeof(int), typeof(int), typeof(int), typeof(WeaponSlotState), typeof(int) };
+            int[] offsets = { 0, 4, 8, 12, 16, 20, 24, 28 };
+            var fields = typeof(WeaponRuntime).GetFields(AllInstance);
+            Array.Sort(fields, (a, b) => a.MetadataToken.CompareTo(b.MetadataToken));
+            Assert.True(typeof(WeaponRuntime).IsLayoutSequential);
+            Assert.Equal(32, System.Runtime.InteropServices.Marshal.SizeOf<WeaponRuntime>());
+            Assert.Equal(names.Length, fields.Length);
+            for (int i = 0; i < names.Length; i++)
+            {
+                Assert.Equal(names[i], fields[i].Name);
+                Assert.Equal(types[i], fields[i].FieldType);
+                Assert.Equal(offsets[i], System.Runtime.InteropServices.Marshal.OffsetOf<WeaponRuntime>(names[i]).ToInt32());
+            }
+            Assert.Equal(typeof(byte), Enum.GetUnderlyingType(typeof(WeaponSlotState)));
+            Assert.Equal(new[] { "Unequipped", "Ready", "Reloading", "Switching" }, Enum.GetNames(typeof(WeaponSlotState)));
+            Assert.Equal(new byte[] { 0, 1, 2, 3 }, Array.ConvertAll((WeaponSlotState[])Enum.GetValues(typeof(WeaponSlotState)), value => (byte)value));
+        }
+
+        [Fact]
+        public void Weapons_生成折叠方法与手写运行态共用唯一类型()
+        {
+            var type = typeof(WeaponRuntime);
+            Assert.Equal("LiteSim.Weapons.WeaponRuntime", type.FullName);
+            Assert.Null(type.Assembly.GetType("LiteSim.WeaponRuntime", false));
+            var methods = Array.FindAll(type.GetMethods(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.DeclaredOnly), method => method.Name == "MixFull");
+            var mix = Assert.Single(methods);
+            Assert.Equal(typeof(uint), mix.ReturnType);
+            var parameters = mix.GetParameters();
+            Assert.Equal(2, parameters.Length);
+            Assert.Equal(typeof(uint), parameters[0].ParameterType);
+            Assert.Equal(type.MakeByRefType(), parameters[1].ParameterType);
+            Assert.Same(type, mix.DeclaringType);
         }
 
         private static void AssertValueTypesOnly(Type t)

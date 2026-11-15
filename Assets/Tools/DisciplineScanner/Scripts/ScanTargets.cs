@@ -120,7 +120,7 @@ namespace Tools.DisciplineScan
         {
             "Packages/com.litegame.sim/Scripts/Config/Combat/CombatConfig.cs",
             "Packages/com.litegame.sim/Movement/MovementConfig.cs",
-            "Packages/com.litegame.sim/Scripts/Config/Weapon/WeaponConfig.cs",
+            "Packages/com.litegame.sim/Weapons/WeaponConfig.cs",
         };
 
         /// <summary>MetaServer：R11 同类把守（《Meta 服务专项设计》§3.2/§4.2）——

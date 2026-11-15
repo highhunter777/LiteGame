@@ -136,6 +136,62 @@ namespace LiteGame.Tests.EditMode
             Assert.IsFalse(System.IO.File.Exists(previousRoot + ".meta"));
         }
 
+        [Test]
+        public void Weapons_六类型唯限定名及程序集归属()
+        {
+            System.Type[] types = { typeof(LiteSim.Weapons.WeaponConfig), typeof(LiteSim.Weapons.WeaponDef), typeof(LiteSim.Weapons.WeaponTable), typeof(LiteSim.Weapons.WeaponRuntime), typeof(LiteSim.Weapons.WeaponSlotState), typeof(LiteSim.Weapons.WeaponSystem) };
+            foreach (var type in types)
+            {
+                Assert.AreEqual("LiteSim.Weapons." + type.Name, type.FullName);
+                Assert.AreEqual("LiteSim", type.Assembly.GetName().Name);
+                int owners = 0;
+                foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    if (assembly.GetType(type.FullName, false) != null) owners++;
+                    Assert.IsNull(assembly.GetType("LiteSim." + type.Name, false), assembly.FullName);
+                }
+                Assert.AreEqual(1, owners, type.FullName);
+            }
+        }
+
+        [Test]
+        public void Weapons_五源码原GUID及Meta与原生目录唯一属主()
+        {
+            const string root = "Packages/com.litegame.sim/Weapons";
+            const string folderGuid = "fb4db877bf9bfa544b22b879faa2a55f";
+            string[] paths = { "Packages/com.litegame.sim/Weapons/WeaponConfig.cs", "Packages/com.litegame.sim/Weapons/WeaponTable.cs", "Packages/com.litegame.sim/Weapons/WeaponRuntime.cs", "Packages/com.litegame.sim/Weapons/WeaponSlotState.cs", "Packages/com.litegame.sim/Weapons/WeaponSystem.cs" };
+            string[] previousPaths = { "Packages/com.litegame.sim/Scripts/Config/Weapon/WeaponConfig.cs", "Packages/com.litegame.sim/Scripts/Config/Weapon/WeaponTable.cs", "Packages/com.litegame.sim/Scripts/Pipeline/Runtime/WeaponRuntime.cs", "Packages/com.litegame.sim/Scripts/Pipeline/Runtime/WeaponSlotState.cs", "Packages/com.litegame.sim/Systems/Combat/WeaponSystem.cs" };
+            string[] guids = { "ef1cde6e71e886b489c30ec04d348383", "43df22835db843b0b17d577ea5fd4e03", "cb9e08149927b2d44ad1c6a1cf35a303", "909750b09aa61dd43ba470ca2d889c1c", "cd185f0354a232c4b8e1f290382c714a" };
+            string[] metas = { "fdeac102847620b1e6a28410bccd3b65380366504997d9d87b1e73b1b2e1aec5", "6dcbddd76ce6a8521048d6260434de57bad4d9dcf1eb770b728cdf5e05f65651", "98fb20de03c8d0128af20abc6615a68f13d5622a78caa3cdd7f8a4d43aa85941", "deaee73542d96389538568daf3be84c4e633afb6983b76292b180b8382b87920", "408888d620e57375dec687524326f92bfa75e65a04e0a0d234e06d53224be676" };
+            Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder(root));
+            Assert.AreEqual(folderGuid, UnityEditor.AssetDatabase.AssetPathToGUID(root));
+            Assert.AreEqual(root, UnityEditor.AssetDatabase.GUIDToAssetPath(folderGuid));
+            var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
+            using (var hash = System.Security.Cryptography.SHA256.Create())
+            {
+                for (int i = 0; i < paths.Length; i++)
+                {
+                    Assert.AreEqual(guids[i], UnityEditor.AssetDatabase.AssetPathToGUID(paths[i]));
+                    Assert.AreEqual(paths[i], UnityEditor.AssetDatabase.GUIDToAssetPath(guids[i]));
+                    Assert.AreEqual(metas[i], System.BitConverter.ToString(hash.ComputeHash(System.IO.File.ReadAllBytes(paths[i] + ".meta"))).Replace("-", "").ToLowerInvariant());
+                    Assert.IsFalse(System.IO.File.Exists(previousPaths[i]));
+                    Assert.IsFalse(System.IO.File.Exists(previousPaths[i] + ".meta"));
+                    int owners = 0;
+                    foreach (var assembly in assemblies)
+                        foreach (string source in assembly.sourceFiles)
+                            if (source.Replace('\\', '/') == paths[i])
+                            {
+                                owners++;
+                                Assert.AreEqual("LiteSim", assembly.name, paths[i]);
+                            }
+                    Assert.AreEqual(1, owners, paths[i]);
+                }
+                Assert.AreEqual("ff53406870a9d456e57a369beed535f6608a879baebcf7b08509abf034e856d4", System.BitConverter.ToString(hash.ComputeHash(System.IO.File.ReadAllBytes("Packages/com.litegame.sim/Scripts/Config/Weapon.meta"))).Replace("-", "").ToLowerInvariant());
+            }
+            Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder("Packages/com.litegame.sim/Scripts/Config/Weapon"));
+            Assert.IsTrue(System.IO.File.Exists("Packages/com.litegame.sim/Scripts/Config/Weapon/SimConfig.cs"));
+        }
+
         private sealed class ViewCounter
         {
             public int Created;

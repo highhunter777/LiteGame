@@ -1,4 +1,4 @@
-namespace LiteSim
+namespace LiteSim.Weapons
 {
     /// <summary>
     /// 武器槽状态机（《游戏业务系统总设计》§5.2）。P0 只冻结契约与枚举值；

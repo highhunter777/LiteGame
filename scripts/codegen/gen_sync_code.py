@@ -45,7 +45,7 @@ OUT_FILE = os.path.join(ROOT, *OUT_REL.split('/'))
 # faces folded identically into BOTH profiles, like EntitySlot.
 TARGETS = [
     ('EntitySlot',      'Packages/com.litegame.sim/Scripts/World/Entity/EntitySlot.cs'),
-    ('WeaponRuntime',   'Packages/com.litegame.sim/Scripts/Pipeline/Runtime/WeaponRuntime.cs'),
+    ('WeaponRuntime',   'Packages/com.litegame.sim/Weapons/WeaponRuntime.cs'),
     ('ActionRuntime',   'Packages/com.litegame.sim/Scripts/Pipeline/Runtime/ActionRuntime.cs'),
     ('StatusSlotData',  'Packages/com.litegame.sim/Scripts/Pipeline/Match/StatusSlotData.cs'),
     ('MatchBagSlot',    'Packages/com.litegame.sim/Scripts/Pipeline/Match/MatchBagSlot.cs'),
@@ -126,6 +126,49 @@ def struct_fields(file_path, struct_name):
     if not result:
         raise ValueError(f"no [StateLayer] fields found in struct '{struct_name}' ({file_path})")
     return result
+
+
+def source_namespace(file_path, struct_name):
+    """Read one top-level namespace containing the target struct directly."""
+    with open(file_path, 'r', encoding='utf-8-sig') as f:
+        source = f.read()
+    literals_and_comments = r'//[^\r\n]*|/\*.*?\*/|@"(?:""|[^"])*"|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\''
+    code = re.sub(literals_and_comments,
+                  lambda m: re.sub(r'[^\r\n]', ' ', m.group(0)), source, flags=re.S)
+    declarations = list(re.finditer(
+        r'\bnamespace\s+([A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*)*)\s*([;{])', code))
+    if len(declarations) != 1 or len(re.findall(r'\bnamespace\b', code)) != 1:
+        raise ValueError(f'missing, ambiguous or unsupported namespace: {file_path}')
+    declaration = declarations[0]
+    structs = list(re.finditer(
+        r'(?m)^\s*(?:public|internal)\s+(?:partial\s+)?struct\s+' + re.escape(struct_name) + r'\b', code))
+    if len(structs) != 1:
+        raise ValueError(f'missing or ambiguous struct {struct_name}: {file_path}')
+    struct = structs[0]
+    depth = 0
+    namespace_depth = None
+    struct_depth = None
+    namespace_end = len(code)
+    for index, char in enumerate(code):
+        if index == declaration.start():
+            namespace_depth = depth
+        if index == struct.start():
+            struct_depth = depth
+        if char == '{':
+            depth += 1
+        elif char == '}':
+            depth -= 1
+            if depth < 0:
+                raise ValueError(f'unbalanced source braces: {file_path}')
+            if declaration.group(2) == '{' and index >= declaration.end() and depth == 0:
+                namespace_end = min(namespace_end, index)
+    if depth != 0:
+        raise ValueError(f'unbalanced source braces: {file_path}')
+    expected_depth = 1 if declaration.group(2) == '{' else 0
+    if (namespace_depth != 0 or struct_depth != expected_depth
+            or not declaration.end() <= struct.start() < namespace_end):
+        raise ValueError(f'unsupported namespace scope for struct {struct_name}: {file_path}')
+    return re.sub(r'\s+', '', declaration.group(1))
 
 
 def mix_call(type_name, value_expr, field_name):
@@ -240,19 +283,27 @@ def model_digest(struct_fields_map):
 def build():
     # -- scan: collect fields for every target struct --
     struct_fields_map = {}
+    namespace_map = {}
     for name, src in TARGETS:
-        struct_fields_map[name] = struct_fields(os.path.join(ROOT, src), name)
+        source = os.path.join(ROOT, src)
+        struct_fields_map[name] = struct_fields(source, name)
+        namespace_map[name] = source_namespace(source, name)
 
     out = signature(TOOL, '%d structs / [StateLayer] field model' % len(TARGETS),
                     model_digest(struct_fields_map)) + [
         '',
         'using LiteSim.Determinism;',
         '',
-        'namespace LiteSim',
-        '{',
     ]
 
+    current_namespace = None
     for name, _src in TARGETS:
+        namespace = namespace_map[name]
+        if namespace != current_namespace:
+            if current_namespace is not None:
+                out.extend(['}', ''])
+            out.extend([f'namespace {namespace}', '{'])
+            current_namespace = namespace
         flds = struct_fields_map[name]
 
         out.append(f'    public partial struct {name}')

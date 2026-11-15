@@ -1,3 +1,4 @@
+using LiteSim.Weapons;
 using LiteSim.Determinism;
 using Proto = LiteSync.Protocol.Proto;
 using System;

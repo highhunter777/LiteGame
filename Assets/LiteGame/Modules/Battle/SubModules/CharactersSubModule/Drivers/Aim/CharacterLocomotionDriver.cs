@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using LiteFramework;
 using LiteFramework.Animation;
 using LiteSim;
+using LiteSim.Weapons;
 using UnityEngine;
 using LiteGame.Modules.Config;
 

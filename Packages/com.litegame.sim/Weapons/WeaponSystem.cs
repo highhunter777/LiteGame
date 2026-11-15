@@ -1,6 +1,6 @@
 using LiteSim.Input;
 
-namespace LiteSim
+namespace LiteSim.Weapons
 {
     /// <summary>
     /// 武器系统（《游戏业务系统总设计》§4.2 顺序：Input → Movement → **Weapon** → Shooting； 本系统在 ShootingSystem 之前跑）。

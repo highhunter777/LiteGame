@@ -1,3 +1,4 @@
+using LiteSim.Weapons;
 using System.Collections.Generic;
 using System.IO;
 using LiteGame;            // ConfigService（表数据预取清单）

@@ -199,6 +199,81 @@ class SyncCodeFingerprintTests(unittest.TestCase):
             "a [StateLayer] field-model change must move the input fingerprint")
 
 
+class SyncCodeNamespaceTests(unittest.TestCase):
+    SOURCE = SyncCodeFingerprintTests.SOURCE
+
+    def namespace_of(self, source, name="EntitySlot"):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "source.cs"
+            path.write_text(source, encoding="utf-8")
+            return gen_sync_code.source_namespace(str(path), name)
+
+    def test_block_and_file_scoped_namespaces_come_from_source(self):
+        for namespace in ("Product.Weapons", "Product . Weapons"):
+            with self.subTest(namespace=namespace):
+                self.assertEqual("Product.Weapons", self.namespace_of(self.SOURCE.replace("LiteSim", namespace)))
+                file_scoped = self.SOURCE.replace("namespace LiteSim\n{", "namespace " + namespace + ";").rsplit("}", 1)[0]
+                self.assertEqual("Product.Weapons", self.namespace_of(file_scoped))
+
+    def test_comments_and_string_literals_do_not_declare_scopes(self):
+        noise = ('// namespace Fake.One { public struct EntitySlot {} }\n'
+                 '/* namespace Fake.Two; public struct EntitySlot {} */\n'
+                 'public static class Labels {\n'
+                 ' const string A = "namespace Fake.Three { }";\n'
+                 ' const string B = @"namespace Fake.Four; ""quoted""";\n'
+                 " const char C = '}';\n}\n")
+        self.assertEqual("LiteSim", self.namespace_of(self.SOURCE.replace("    public partial struct", noise + "    public partial struct")))
+
+    def test_missing_and_ambiguous_namespace_fail_fast(self):
+        for source in (self.SOURCE.replace("namespace LiteSim", ""), self.SOURCE + "namespace Other {}", self.SOURCE.replace("namespace LiteSim", "namespace Outer { namespace Inner") + "}"):
+            with self.subTest(source=source):
+                with self.assertRaises(ValueError):
+                    self.namespace_of(source)
+
+    def test_nested_or_wrong_scope_target_fails_fast(self):
+        nested = self.SOURCE.replace("    public partial struct", "    public class Holder {\n    public partial struct").replace("\n}\n", "\n}\n}\n")
+        wrong_scope = "namespace Actual {}\npublic partial struct EntitySlot {}\n"
+        for source in (nested, wrong_scope, self.SOURCE.replace("EntitySlot", "Other"), self.SOURCE + "public partial struct EntitySlot {}"):
+            with self.subTest(source=source):
+                with self.assertRaises(ValueError):
+                    self.namespace_of(source)
+
+    def test_unbalanced_namespace_braces_fail_fast(self):
+        for source in (self.SOURCE + "}", self.SOURCE.rsplit("}", 1)[0]):
+            with self.subTest(source=source):
+                with self.assertRaisesRegex(ValueError, "unbalanced"):
+                    self.namespace_of(source)
+
+    def test_namespace_only_change_preserves_field_model_fingerprint(self):
+        helper = SyncCodeFingerprintTests()
+        before = helper.build_with(self.SOURCE)
+        after = helper.build_with(self.SOURCE.replace("namespace LiteSim", "namespace Product.Weapons"))
+        self.assertEqual(signature_block_text(before), signature_block_text(after))
+        self.assertEqual(before.replace("namespace LiteSim", "namespace Product.Weapons"), after)
+
+    def test_three_consecutive_namespace_groups_preserve_target_order(self):
+        targets = [("EntitySlot", "A.cs"), ("WeaponRuntime", "B.cs"), ("ActionRuntime", "C.cs")]
+        with tempfile.TemporaryDirectory() as temp:
+            for (name, path), namespace in zip(targets, ("Game", "Game.Weapons", "Game")):
+                Path(temp, path).write_text(self.SOURCE.replace("EntitySlot", name).replace("LiteSim", namespace), encoding="utf-8")
+            with mock.patch.object(gen_sync_code, "ROOT", temp), mock.patch.object(gen_sync_code, "TARGETS", targets):
+                built = gen_sync_code.build()
+            self.assertEqual(["Game", "Game.Weapons", "Game"], re.findall(r"^namespace ([\w.]+)", built, re.M))
+            self.assertEqual([name for name, _ in targets], re.findall(r"public partial struct (\w+)", built))
+            self.assertTrue(built.endswith("\r\n"))
+            self.assertNotIn("\n", built.replace("\r\n", ""))
+
+    def test_repository_targets_generate_exactly_one_matching_partial_each(self):
+        built = gen_sync_code.build()
+        self.assertEqual(["LiteSim", "LiteSim.Weapons", "LiteSim"], re.findall(r"^namespace ([\w.]+)", built, re.M))
+        self.assertEqual([name for name, _ in gen_sync_code.TARGETS], re.findall(r"public partial struct (\w+)", built))
+        self.assertEqual("c0be3943", re.search(r"sha256:([0-9a-f]{8})", signature_block_text(built)).group(1))
+        for name, source in gen_sync_code.TARGETS:
+            expected = "LiteSim.Weapons" if name == "WeaponRuntime" else "LiteSim"
+            self.assertEqual(expected, gen_sync_code.source_namespace(str(ROOT / source), name))
+            self.assertEqual(1, len(re.findall(r"public partial struct " + name + r"\b", built)))
+
+
 class CandidateManifestTests(unittest.TestCase):
     def test_candidate_manifest_is_deterministic(self):
         with tempfile.TemporaryDirectory() as temp:

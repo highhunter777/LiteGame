@@ -6,7 +6,7 @@
 
 ## 1. 判定层的位置与目标
 
-判定代码位于 `Packages/com.litegame.sim/`：`Determinism/`（`LiteSim.Determinism`）持数学、向量、随机、三角函数、三角表、校验与 IEEE 探针；三角表由 Editor 生成器经 `toolbox.py trig` 生成到 `Determinism/SimTrigTables.cs`；`Map/`（`LiteSim.Map`）持逻辑地图数据、障碍、构建、规范摘要与出生点选择；`Input/SimInputFrame.cs`（`LiteSim.Input`）持演算消费的纯输入字段、按钮与预测保留位，设备采集与网络同步各归其所属能力；`Simulation/`（`LiteSim.Simulation`）持 `FrameDriver`、`FramePump` 与 `SimStep`，负责帧推进及显式执行顺序；`Movement/`（`LiteSim.Movement`）聚合 `MovementConfig`、`MovementValues` 与 `MovementSystem`，机制仍经实例数值传入。纯 C#、零引擎依赖，客户端（Unity）与服务端（RoomServer，.NET 8）**引用同一份源**。战斗的"真相"只在这一层产生：网络层搬运差异与摘要，表现层只读。
+判定代码位于 `Packages/com.litegame.sim/`：`Determinism/`（`LiteSim.Determinism`）持数学、向量、随机、三角函数、三角表、校验与 IEEE 探针；三角表由 Editor 生成器经 `toolbox.py trig` 生成到 `Determinism/SimTrigTables.cs`；`Map/`（`LiteSim.Map`）持逻辑地图数据、障碍、构建、规范摘要与出生点选择；`Input/SimInputFrame.cs`（`LiteSim.Input`）持演算消费的纯输入字段、按钮与预测保留位，设备采集与网络同步各归其所属能力；`Simulation/`（`LiteSim.Simulation`）持 `FrameDriver`、`FramePump` 与 `SimStep`，负责帧推进及显式执行顺序；`Movement/`（`LiteSim.Movement`）聚合 `MovementConfig`、`MovementValues` 与 `MovementSystem`，机制仍经实例数值传入；`Weapons/`（`LiteSim.Weapons`）聚合武器定义、装载表实例、槽运行态/枚举与武器系统，世界数组仍由 `SimWorldState` 单一持有。纯 C#、零引擎依赖，客户端（Unity）与服务端（RoomServer，.NET 8）**引用同一份源**。战斗的"真相"只在这一层产生：网络层搬运差异与摘要，表现层只读。
 
 联机模型是**服务器权威 + 客户端预测**：
 

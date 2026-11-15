@@ -1,5 +1,6 @@
 using System;
 using LiteSim;
+using LiteSim.Weapons;
 using LiteSim.Determinism;
 using LiteGame.Modules.Battle.SubModules.ArenaSubModule.Reconcile;
 
