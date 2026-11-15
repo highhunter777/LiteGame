@@ -427,12 +427,14 @@ namespace LiteGame.Tests.UI.PlayMode
         [UnityEngine.TestTools.UnityTest]
         public System.Collections.IEnumerator ActualBootKeyboardPointerAndModalGateReachProductionSideEffects()
         {
+            var adsObserver = new AdsReadOnlyObserver();
             const string bootPath = "Assets/Scenes/Boot.unity";
             var keyboard = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
             var mouse = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>();
             GameEntry game = null;
             try
             {
+                adsObserver.Attach(keyboard, mouse);
                 bool bootAbsent = !UnityEngine.SceneManagement.SceneManager.GetSceneByPath(bootPath).isLoaded;
                 Assert.IsTrue(bootAbsent, "Requires isolated Boot ownership; existing scene is preserved");
                 Assert.IsNull(UnityEngine.Object.FindFirstObjectByType<GameEntry>(), "Existing application is preserved");
@@ -449,6 +451,7 @@ namespace LiteGame.Tests.UI.PlayMode
                 {
                     game = UnityEngine.Object.FindFirstObjectByType<GameEntry>();
                     if (game != null && game.Entry is ClientEntry entry) root = entry.Composition;
+                    adsObserver.Bind(root);
                     if (root != null && root.Procedures.Current == ProcedureId.Battle
                         && root.BattleViews.LastCreated is LiteGame.Modules.Battle.SubModules.SetupSubModule.BattleViewRig built
                         && built.IsBuilt && built.View.View.LocalEntityId != 0) break;
@@ -466,6 +469,7 @@ namespace LiteGame.Tests.UI.PlayMode
                 Assert.IsNotNull(playerCamera); Assert.IsNotNull(aimCamera);
                 Assert.IsNotNull(playerCamera.Follow, "Production camera must bind its real follow target");
                 int aimPriority = aimCamera.Priority;
+                adsObserver.Mark("battle-ready");
                 var cameraBeforeMove = playerCamera.Follow.position;
                 float yawBefore = root.Camera.LookYaw;
                 float pitchBefore = root.Camera.LookPitch;
@@ -485,13 +489,20 @@ namespace LiteGame.Tests.UI.PlayMode
                 Assert.AreEqual(-shoulderBefore, orbital.m_FollowOffset.x, 0.001f, "Real Q must mirror the shoulder");
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
                 yield return null;
+                adsObserver.Mark("queue-right-press.before");
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,
                     new UnityEngine.InputSystem.LowLevel.MouseState().WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Right));
+                adsObserver.Mark("queue-right-press.after");
                 yield return new UnityEngine.WaitForSecondsRealtime(0.5f);
+                adsObserver.Check("assert-held-priority.before", aimCamera.Priority > playerCamera.Priority);
                 Assert.Greater(aimCamera.Priority, playerCamera.Priority, "Held right mouse must give ADS priority after the production blend");
+                adsObserver.Mark("queue-right-release.before");
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, new UnityEngine.InputSystem.LowLevel.MouseState());
+                adsObserver.Mark("queue-right-release.after");
                 yield return new UnityEngine.WaitForSecondsRealtime(0.5f);
+                adsObserver.Check("assert-release-priority.before", aimPriority == aimCamera.Priority);
                 Assert.AreEqual(aimPriority, aimCamera.Priority, "Releasing right mouse must restore scene priority");
+                adsObserver.Mark("assert-release-priority.passed");
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,
                     new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Q));
                 yield return null;
@@ -553,11 +564,325 @@ namespace LiteGame.Tests.UI.PlayMode
                 Assert.Greater(UnityEngine.Vector3.Distance(before, rig.View.View.LocalDisplayPosition), 0.1f);
                 UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(EvidenceDirectory, "actual-input-battle.png"));
                 yield return null;
+                adsObserver.Complete();
             }
             finally
             {
+                try
+                {
+                    adsObserver.Finish(EvidenceDirectory);
+                }
+                finally
+                {
                 UnityEngine.InputSystem.InputSystem.RemoveDevice(mouse);
                 UnityEngine.InputSystem.InputSystem.RemoveDevice(keyboard);
+                }
+            }
+        }
+
+        // Observation only; action candidates have no proven ownership link to Input.Source.
+        private sealed class AdsReadOnlyObserver
+        {
+            private const int MaxSamples = 2048;
+            private const int MaxTraceCharacters = 4 * 1024 * 1024;
+            private const int MaxSnapshotCharacters = 64 * 1024;
+            private const int MaxMilestones = 32;
+            private const int MaxMilestoneCharacters = 512 * 1024;
+            private const int MaxIdentities = 32;
+            private const int MaxObservationErrorCharacters = 1024;
+            private const string EvidenceSchema = "input-ads-readonly-v1";
+            private const string EvidenceFile = "actual-input-ads-readonly.json";
+            private readonly System.Collections.Generic.Queue<string> _trace = new System.Collections.Generic.Queue<string>();
+            private readonly System.Collections.Generic.List<string> _milestones = new System.Collections.Generic.List<string>();
+            private readonly System.Collections.Generic.List<object> _identities = new System.Collections.Generic.List<object>();
+            private readonly System.Collections.Generic.List<UnityEngine.InputSystem.InputAction> _actions = new System.Collections.Generic.List<UnityEngine.InputSystem.InputAction>();
+            private CompositionRoot _root;
+            private UnityEngine.InputSystem.Keyboard _keyboard;
+            private UnityEngine.InputSystem.Mouse _mouse;
+            private string _stage = "devices-created";
+            private string _firstFailure;
+            private string _lastObservationError;
+            private string _firstObservationError;
+            private int _characters, _milestoneCharacters, _peakCharacters, _dropped, _milestoneDrops;
+            private int _sequence, _callbacks, _observationErrors, _identityDrops, _attachCount, _detachCount;
+            private int _inputUpdates, _beforeRenders, _preCulls, _srpFrames, _nonFiniteJsonNumbers;
+            private long _captureTotalTicks, _captureMaxTicks;
+            private bool _active, _afterInputAttached, _beforeRenderAttached, _preCullAttached, _srpAttached;
+            private bool _completed, _finished;
+
+            internal void Attach(UnityEngine.InputSystem.Keyboard keyboard, UnityEngine.InputSystem.Mouse mouse)
+            {
+                _keyboard = keyboard; _mouse = mouse;
+                _active = true;
+                _attachCount++;
+                try
+                {
+                    UnityEngine.InputSystem.InputSystem.onAfterUpdate += AfterInput;
+                    _afterInputAttached = true;
+                    UnityEngine.Application.onBeforeRender += BeforeRender;
+                    _beforeRenderAttached = true;
+                    UnityEngine.Camera.onPreCull += PreCull;
+                    _preCullAttached = true;
+                    UnityEngine.Rendering.RenderPipelineManager.beginFrameRendering += BeginFrameRendering;
+                    _srpAttached = true;
+                    Mark("devices-created");
+                }
+                catch
+                {
+                    Detach();
+                    throw;
+                }
+            }
+
+            internal void Bind(CompositionRoot root) => _root = root;
+            internal void Complete() { _completed = true; Mark("test-body-completed"); }
+            internal void Mark(string stage)
+            {
+                _stage = stage;
+                string sample = Capture("test-marker");
+                if (sample == null) return;
+                if (_milestones.Count < MaxMilestones && _milestoneCharacters + sample.Length <= MaxMilestoneCharacters)
+                {
+                    _milestones.Add(sample); _milestoneCharacters += sample.Length;
+                }
+                else _milestoneDrops++;
+            }
+
+            internal void Check(string stage, bool satisfied)
+            {
+                Mark(stage);
+                if (!satisfied && _firstFailure == null)
+                    _firstFailure = Capture("first-unsatisfied-original-assertion")
+                        ?? Json(Object("frame", Time.frameCount, "stage", _stage, "sampleUnavailable", true));
+            }
+
+            private void AfterInput() { _inputUpdates++; Observe("input.onAfterUpdate"); }
+            private void BeforeRender() { _beforeRenders++; Observe("application.onBeforeRender"); }
+            private void PreCull(UnityEngine.Camera camera) { _preCulls++; Observe("camera.onPreCull"); }
+            private void BeginFrameRendering(UnityEngine.Rendering.ScriptableRenderContext context, UnityEngine.Camera[] cameras)
+            { _srpFrames++; Observe("srp.beginFrameRendering"); }
+            private void Observe(string phase)
+            {
+                if (!_active) return;
+                _callbacks++;
+                Capture(phase);
+            }
+
+            private string Capture(string phase)
+            {
+                long started = System.Diagnostics.Stopwatch.GetTimestamp();
+                try
+                {
+                    var row = Object("sequence", ++_sequence, "frame", Time.frameCount, "time", Time.timeAsDouble,
+                        "realtime", Time.realtimeSinceStartupAsDouble, "phase", phase, "stage", _stage,
+                        "renderedFrame", Time.renderedFrameCount, "deltaTime", Time.deltaTime, "unscaledDeltaTime", Time.unscaledDeltaTime,
+                        "fixedTime", Time.fixedTimeAsDouble, "fixedDeltaTime", Time.fixedDeltaTime, "inFixedTimeStep", Time.inFixedTimeStep,
+                        "inputUpdateOrdinal", _inputUpdates, "beforeRenderOrdinal", _beforeRenders,
+                        "preCullOrdinal", _preCulls, "srpFrameOrdinal", _srpFrames,
+                        "inputUpdateType", UnityEngine.InputSystem.LowLevel.InputState.currentUpdateType.ToString(),
+                        "observerActive", _active, "testMouseId", _mouse?.deviceId, "testKeyboardId", _keyboard?.deviceId,
+                        "rootIdentity", Identity(_root));
+                    var mice = new System.Collections.Generic.List<object>();
+                    foreach (var mouse in System.Linq.Enumerable.OfType<UnityEngine.InputSystem.Mouse>(UnityEngine.InputSystem.InputSystem.devices))
+                        mice.Add(Object("id", mouse.deviceId, "name", mouse.name, "layout", mouse.layout,
+                            "native", mouse.native, "remote", mouse.remote, "added", mouse.added,
+                            "enabled", mouse.enabled, "current", ReferenceEquals(mouse, UnityEngine.InputSystem.Mouse.current),
+                            "testOwned", ReferenceEquals(mouse, _mouse), "rightValue", mouse.rightButton.ReadValue(),
+                            "rightPressed", mouse.rightButton.isPressed));
+                    row["mice"] = mice;
+                    row["aimActionOwnership"] = "Enabled Aim candidates only; no public Input.Source-to-action/asset identity link; ownership unproven even with one candidate.";
+                    _actions.Clear();
+                    UnityEngine.InputSystem.InputSystem.ListEnabledActions(_actions);
+                    var aims = new System.Collections.Generic.List<object>();
+                    foreach (var action in _actions)
+                    {
+                        if (!string.Equals(action.name, "Aim", StringComparison.Ordinal)) continue;
+                        var map = action.actionMap;
+                        var asset = map?.asset;
+                        var controls = new System.Collections.Generic.List<object>();
+                        foreach (var control in action.controls) controls.Add(Control(control));
+                        var bindings = new System.Collections.Generic.List<object>();
+                        foreach (var binding in action.bindings)
+                            bindings.Add(Object("id", binding.id.ToString(), "path", binding.path,
+                                "effectivePath", binding.effectivePath, "groups", binding.groups,
+                                "action", binding.action, "isComposite", binding.isComposite,
+                                "isPartOfComposite", binding.isPartOfComposite));
+                        aims.Add(Object("identity", Identity(action), "id", action.id.ToString(), "name", action.name,
+                            "assetInstanceId", asset == null ? (int?)null : asset.GetInstanceID(), "assetName", asset == null ? null : asset.name,
+                            "mapId", map?.id.ToString(), "mapName", map?.name, "enabled", action.enabled,
+                            "phase", action.phase.ToString(), "pressed", action.IsPressed(),
+                            "activeControl", Control(action.activeControl), "controls", controls, "bindings", bindings));
+                    }
+                    row["enabledActionCount"] = _actions.Count;
+                    row["enabledAimCandidates"] = aims;
+                    row["enabledAimCandidateCount"] = aims.Count;
+                    var input = _root?.Input;
+                    var source = input?.Source;
+                    row["inputIdentity"] = Identity(input);
+                    row["source"] = Object("identity", Identity(source), "type", source?.GetType().FullName, "name", source?.Name);
+                    if (input != null)
+                    {
+                        row["blocked"] = input.IsBlocked;
+                        row["blockedBy"] = input.BlockedByName;
+                        row["blockedReason"] = input.BlockedReason;
+                        var pending = input.Pending;
+                        row["pending"] = Object("entityId", pending.EntityId, "buttons", pending.Buttons,
+                            "aim", (pending.Buttons & LiteSim.Input.SimInputFrame.ButtonAim) != 0u,
+                            "moveX", pending.MoveX, "moveZ", pending.MoveZ,
+                            "aimPointX", pending.AimPointX, "aimPointY", pending.AimPointY, "aimPointZ", pending.AimPointZ,
+                            "actionSeq", pending.ActionSeq, "selectedWeaponSlot", pending.SelectedWeaponSlot,
+                            "targetEntityId", pending.TargetEntityId);
+                    }
+                    var rig = _root?.BattleViews?.LastCreated as BattleViewRig;
+                    var view = rig?.View?.View;
+                    int slot = -1;
+                    bool resolved = view != null && view.LocalEntityId != 0 && view.TryGetSlot(view.LocalEntityId, out slot);
+                    row["localView"] = Object("rigIdentity", Identity(rig), "viewIdentity", Identity(view),
+                        "built", rig != null && rig.IsBuilt, "entityId", view?.LocalEntityId, "slotResolved", resolved,
+                        "slot", slot, "respawnSerial", view?.LocalRespawnSerial, "renderFrame", view?.RenderFrame,
+                        "aiming", resolved && view.IsAiming(slot));
+                    var cameras = new System.Collections.Generic.List<object>();
+                    foreach (var camera in UnityEngine.Object.FindObjectsByType<Cinemachine.CinemachineVirtualCamera>(
+                        UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None))
+                        cameras.Add(Object("id", camera.GetInstanceID(), "name", camera.name,
+                            "enabled", camera.enabled, "active", camera.gameObject.activeInHierarchy, "priority", camera.Priority));
+                    row["virtualCameras"] = cameras;
+                    string json = Json(row);
+                    if (json.Length > MaxSnapshotCharacters) { _dropped++; return null; }
+                    while (_trace.Count >= MaxSamples || _characters + json.Length > MaxTraceCharacters)
+                    {
+                        _characters -= _trace.Dequeue().Length; _dropped++;
+                    }
+                    _trace.Enqueue(json); _characters += json.Length;
+                    _peakCharacters = Math.Max(_peakCharacters, _characters);
+                    return json;
+                }
+                catch (Exception error)
+                {
+                    _observationErrors++;
+                    string message = error.GetType().FullName + ": " + error.Message;
+                    if (message.Length > MaxObservationErrorCharacters) message = message.Substring(0, MaxObservationErrorCharacters);
+                    _lastObservationError = "frame=" + Time.frameCount + "; phase=" + phase + "; stage=" + _stage + "; " + message;
+                    if (_firstObservationError == null) _firstObservationError = _lastObservationError;
+                    return null;
+                }
+                finally
+                {
+                    long elapsed = System.Diagnostics.Stopwatch.GetTimestamp() - started;
+                    _captureTotalTicks += elapsed;
+                    _captureMaxTicks = Math.Max(_captureMaxTicks, elapsed);
+                }
+            }
+
+            private int Identity(object value)
+            {
+                if (ReferenceEquals(value, null)) return 0;
+                for (int i = 0; i < _identities.Count; i++) if (ReferenceEquals(_identities[i], value)) return i + 1;
+                if (_identities.Count == MaxIdentities) { _identityDrops++; return -1; }
+                _identities.Add(value); return _identities.Count;
+            }
+
+            private static object Control(UnityEngine.InputSystem.InputControl control)
+                => control == null ? null : Object("path", control.path, "layout", control.layout,
+                    "deviceId", control.device?.deviceId, "deviceName", control.device?.name);
+
+            internal void Finish(string directory)
+            {
+                if (_finished) return;
+                _finished = true;
+                try
+                {
+                    Mark("test.finally.before-device-removal-and-teardown");
+                    if (!_completed && _firstFailure == null)
+                        _firstFailure = Capture("first-incomplete-test-finally")
+                            ?? Json(Object("frame", Time.frameCount, "stage", _stage, "sampleUnavailable", true));
+                }
+                finally
+                {
+                    Detach();
+                }
+                var metadata = Object("schema", EvidenceSchema, "observerActive", _active, "completed", _completed,
+                    "attachCount", _attachCount, "detachCount", _detachCount,
+                    "detachProof", Object("afterInputSubscribed", _afterInputAttached, "beforeRenderSubscribed", _beforeRenderAttached,
+                        "preCullSubscribed", _preCullAttached, "srpSubscribed", _srpAttached,
+                        "detachedBeforeDeviceRemovalAndTearDown", !_active && _attachCount == _detachCount),
+                    "callbacks", _callbacks, "sampleAttempts", _sequence, "retainedSamples", _trace.Count,
+                    "captureTotalTicks", _captureTotalTicks, "captureMaxTicks", _captureMaxTicks,
+                    "stopwatchFrequency", System.Diagnostics.Stopwatch.Frequency,
+                    "captureTotalSeconds", (double)_captureTotalTicks / System.Diagnostics.Stopwatch.Frequency,
+                    "captureMaxSeconds", (double)_captureMaxTicks / System.Diagnostics.Stopwatch.Frequency,
+                    "droppedSamples", _dropped, "retainedCharacters", _characters, "peakTraceCharacters", _peakCharacters,
+                    "maxSamples", MaxSamples, "maxTraceCharacters", MaxTraceCharacters, "maxSnapshotCharacters", MaxSnapshotCharacters,
+                    "firstFailureContextCharacters", _firstFailure?.Length ?? 0,
+                    "retainedUtf16PayloadBytes", 2L * (_characters + _milestoneCharacters + (_firstFailure?.Length ?? 0)),
+                    "milestoneCount", _milestones.Count, "milestoneCharacters", _milestoneCharacters,
+                    "milestoneDrops", _milestoneDrops, "maxMilestoneCharacters", MaxMilestoneCharacters,
+                    "identityCount", _identities.Count, "identityDrops", _identityDrops,
+                    "observationErrors", _observationErrors, "firstObservationError", _firstObservationError,
+                    "lastObservationError", _lastObservationError, "nonFiniteNumberEncoding", "null",
+                    "nonFiniteJsonNumberCount", _nonFiniteJsonNumbers,
+                    "observationGranularity", "Public input Pending, SimView local facts/render snapshot frame and Unity clocks; no authoritative/sim execution frame is exposed by the observed ports.",
+                    "diagnosticConclusion", "Observation only; a passing rerun does not establish an ADS fix.");
+                string document = "{\"metadata\":" + Json(metadata) + ",\"firstFailureContext\":" + (_firstFailure ?? "null")
+                    + ",\"milestones\":[" + string.Join(",", _milestones) + "],\"samples\":[" + string.Join(",", _trace) + "]}";
+                System.IO.Directory.CreateDirectory(directory);
+                System.IO.File.WriteAllText(System.IO.Path.Combine(directory, EvidenceFile), document, new System.Text.UTF8Encoding(false));
+                _root = null; _keyboard = null; _mouse = null;
+                _actions.Clear(); _identities.Clear(); _trace.Clear(); _milestones.Clear();
+            }
+
+            private void Detach()
+            {
+                if (!_active) return;
+                if (_afterInputAttached) UnityEngine.InputSystem.InputSystem.onAfterUpdate -= AfterInput;
+                _afterInputAttached = false;
+                if (_beforeRenderAttached) UnityEngine.Application.onBeforeRender -= BeforeRender;
+                _beforeRenderAttached = false;
+                if (_preCullAttached) UnityEngine.Camera.onPreCull -= PreCull;
+                _preCullAttached = false;
+                if (_srpAttached) UnityEngine.Rendering.RenderPipelineManager.beginFrameRendering -= BeginFrameRendering;
+                _srpAttached = false;
+                _active = false;
+                _detachCount++;
+            }
+
+            private static System.Collections.Generic.Dictionary<string, object> Object(params object[] pairs)
+            {
+                var result = new System.Collections.Generic.Dictionary<string, object>();
+                for (int i = 0; i < pairs.Length; i += 2) result.Add((string)pairs[i], pairs[i + 1]);
+                return result;
+            }
+
+            private string Json(object value)
+            {
+                if (value == null) return "null";
+                if (value is string text)
+                {
+                    var escaped = new System.Text.StringBuilder("\"");
+                    foreach (char character in text)
+                    {
+                        if (character == '\\' || character == '"') escaped.Append('\\').Append(character);
+                        else if (character < ' ') escaped.Append("\\u").Append(((int)character).ToString("x4"));
+                        else escaped.Append(character);
+                    }
+                    return escaped.Append('"').ToString();
+                }
+                if (value is bool boolean) return boolean ? "true" : "false";
+                if (value is float single && (float.IsNaN(single) || float.IsInfinity(single))) { _nonFiniteJsonNumbers++; return "null"; }
+                if (value is double number && (double.IsNaN(number) || double.IsInfinity(number))) { _nonFiniteJsonNumbers++; return "null"; }
+                if (value is System.Collections.Generic.Dictionary<string, object> properties)
+                {
+                    var members = new System.Collections.Generic.List<string>();
+                    foreach (var property in properties) members.Add(Json(property.Key) + ":" + Json(property.Value));
+                    return "{" + string.Join(",", members) + "}";
+                }
+                if (value is System.Collections.Generic.List<object> values)
+                {
+                    var members = new System.Collections.Generic.List<string>();
+                    foreach (var member in values) members.Add(Json(member));
+                    return "[" + string.Join(",", members) + "]";
+                }
+                return ((IFormattable)value).ToString(null, System.Globalization.CultureInfo.InvariantCulture);
             }
         }
 
