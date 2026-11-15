@@ -1,3 +1,4 @@
+using LiteSim.Determinism;
 using System;
 using LiteSim;
 using Xunit;

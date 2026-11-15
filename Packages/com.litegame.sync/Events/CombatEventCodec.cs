@@ -1,6 +1,7 @@
 using LiteSync.Protocol;
 using LiteSync.Events;
 using LiteSim;
+using LiteSim.Determinism;
 using Proto = LiteSync.Protocol.Proto;
 
 namespace LiteSync.Events

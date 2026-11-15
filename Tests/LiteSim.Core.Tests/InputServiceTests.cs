@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LiteSim.Determinism;
+using System;
 using LiteSim;
 using Xunit;
 using LiteGame.Battle.Input;

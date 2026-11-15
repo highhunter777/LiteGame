@@ -1,6 +1,7 @@
 using System;
 using LiteFramework;
 using LiteSim;
+using LiteSim.Determinism;
 using UnityEngine;
 using LiteGame.Modules.Battle.Shared;
 using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;

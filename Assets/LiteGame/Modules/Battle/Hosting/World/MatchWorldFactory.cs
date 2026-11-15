@@ -1,6 +1,7 @@
 using LiteSync.Protocol.Proto;
 using LiteSync.Snapshot;
 using LiteSim;
+using LiteSim.Determinism;
 using LiteFramework;
 
 namespace LiteGame.Modules.Battle.Hosting.World

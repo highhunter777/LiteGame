@@ -2,6 +2,7 @@ using System;
 using LiteFramework;
 using LiteFramework;
 using LiteSim;
+using LiteSim.Determinism;
 using UnityEngine;
 
 namespace LiteGame.Modules.Battle.SubModules.CommandsSubModule

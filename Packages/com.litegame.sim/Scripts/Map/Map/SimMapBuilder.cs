@@ -1,5 +1,7 @@
 using System;
 
+using LiteSim.Determinism;
+
 namespace LiteSim
 {
     /// <summary>

@@ -246,6 +246,8 @@ def build():
     out = signature(TOOL, '%d structs / [StateLayer] field model' % len(TARGETS),
                     model_digest(struct_fields_map)) + [
         '',
+        'using LiteSim.Determinism;',
+        '',
         'namespace LiteSim',
         '{',
     ]

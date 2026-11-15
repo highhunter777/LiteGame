@@ -64,7 +64,7 @@
 
 ## 核心红线速查
 
-1. **BuildHash 源集**：改 `Packages/com.litegame.sim/{Scripts,Systems}`、`Packages/com.litegame.sync/{Protocol,Shared,Snapshot,Input,Events}`、`Packages/com.litegame.net/Security`、`Assets/GameData/Generated`（Luban 生成表行类/读取器）、脚本 `SHARED_LINK_FILES` 登记的两端源链接共编件→ ★ `python scripts/codegen/toolbox.py build-hash`（权威清单＝该脚本 `SHARED_TARGETS/SHARED_LINK_FILES`；摘要按源码归一——注释/空白不计入，代码与字符串任一变化仍会改）；漏跑＝出包门禁被拦、两端常量不同步时 Join 握手拒进房（2026-10-07 起开发期不校验，守卫在 build-player.py 门禁步 `--check-shared`）。**表数据（`.bytes` 数值）已移出闭包**（2026-10-14 批 E）——数据面守卫＝装载后**运行期摘要**（`CombatConfigDigest`：判定面表字节 + 本局规则；客户端按 `StartGame.ConfigHash` 复算比对，不等拒局），表值可两端热更不出包；但**改表源跑完 `Luban/gen.bat` 后仍要重跑本脚本**（生成读码面在闭包内），再走 `ConfigService.GameplayDigestBase` 侧的两端发布顺序。**同一脚本还产出第二个目标**：`Server/MetaServer/Host/BuildHash.g.cs`（Meta 构建身份＝`META_TARGETS` 源集摘要，启动日志 `build=` 用它；**不参与准入判定**，故不挂出包门禁——发布 Meta 产物前跑 `--check` 复算两个常量）。
+1. **BuildHash 源集**：改 `Packages/com.litegame.sim/{Determinism,Scripts,Systems}`、`Packages/com.litegame.sync/{Protocol,Shared,Snapshot,Input,Events}`、`Packages/com.litegame.net/Security`、`Assets/GameData/Generated`（Luban 生成表行类/读取器）、脚本 `SHARED_LINK_FILES` 登记的两端源链接共编件→ ★ `python scripts/codegen/toolbox.py build-hash`（权威清单＝该脚本 `SHARED_TARGETS/SHARED_LINK_FILES`；摘要按源码归一——注释/空白不计入，代码与字符串任一变化仍会改）；漏跑＝出包门禁被拦、两端常量不同步时 Join 握手拒进房（2026-10-07 起开发期不校验，守卫在 build-player.py 门禁步 `--check-shared`）。**表数据（`.bytes` 数值）已移出闭包**（2026-10-14 批 E）——数据面守卫＝装载后**运行期摘要**（`CombatConfigDigest`：判定面表字节 + 本局规则；客户端按 `StartGame.ConfigHash` 复算比对，不等拒局），表值可两端热更不出包；但**改表源跑完 `Luban/gen.bat` 后仍要重跑本脚本**（生成读码面在闭包内），再走 `ConfigService.GameplayDigestBase` 侧的两端发布顺序。**同一脚本还产出第二个目标**：`Server/MetaServer/Host/BuildHash.g.cs`（Meta 构建身份＝`META_TARGETS` 源集摘要，启动日志 `build=` 用它；**不参与准入判定**，故不挂出包门禁——发布 Meta 产物前跑 `--check` 复算两个常量）。
 2. **R11 房间内核纯度**：`Assets/RoomServer/Core/` 禁 Console/系统时钟/文件 IO/proto/LiteNet。
 3. **R13 数值读口**：机制面禁读静态读口可变值，数值经实例参数传递（consts 豁免）。
 4. **Unity 序列化资产**（场景/Prefab/Material/.meta）：一律走 unity-pipeline CLI（[说明 15 工具链手册](Docs/说明/15-工具链手册.md)），禁直改文件。
@@ -74,7 +74,7 @@
 8. **日志统一 `Log.*` 门面**；临时诊断带 `[Diag]` + 摘除批次号，批次收口必清；热路径禁周期性 Warning。
 9. **UI 单写者**：产品 UI 开关唯一走 `UINavigationController`；控件计时统一 `UiAnimationClock`；动效参数走 `UiFx` 收口。
 10. **接线纪律**：注册进容器的服务必须有生产消费者；"待接线"必须挂施工进度批次号；禁反射取私有服务；依赖经构造函数传入，外部工具只读明确的公开能力端口（`GameEntry.Entry` 仅在运行态可用）。
-11. **类设计**：单一职责；>400 行多职责先给拆分方案；**文件边界由变化原因决定，允许 2~4 个强相关类型同文件**（「一类一文件」已废除，细则见 [规范 02](Docs/规范/02-代码与修改规范.md) §1.6）；禁 public 可变字段状态袋；禁哈希当身份键；事件回调上接口端口。
+11. **类设计**：单一职责；>400 行多职责先给拆分方案；**文件边界由变化原因决定，允许 2~4 个强相关类型同文件**（「一类一文件」已废除，细则见 [规范 02](Docs/规范/02-代码与修改规范.md) §1.6）；禁 public 可变字段状态袋；禁哈希当身份键；事件回调经明确能力契约，接口按能力边界与依赖方向设置、不以实现数量判定；模块通信见目标总设计 §3.7。
 12. **文档回写**：代码完成后回写设计文档/施工进度；修了审计登记条目回写"修复登记"表；新问题按格式追加登记。
 13. **真机验证必须模拟人类操作**：真机/Play 端到端验证必须走真实操作路径（真实指针/键盘模拟驱动界面与流程：入口 → 操作 → 副作用断言）；UI 面先"可点性自检"（交互控件射线命中）再模拟点击；禁以直调 API/桩调用冒充"操作过"——结论必须覆盖"可操作"，全绿 ≠ 可点（细则见 [规范 02](Docs/规范/02-代码与修改规范.md) §2.3）。
 14. **注释只写结论与指针**（不做行数判定）：代码注释写「做什么 + 调用方必须知道的约束」，设计理由/历史迁 `Docs/`。**注释行数预算已废除（2026-11-13 裁决）**，`python scripts/gate/comment-lint.py` 退化为报告工具（只统计块长分布，永远退出 0，不再拦任何东西）；存量形状见[注释债登记](Docs/审计/客户端/登记/注释债.md)。

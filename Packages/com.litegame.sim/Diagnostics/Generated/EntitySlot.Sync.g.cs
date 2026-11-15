@@ -2,6 +2,8 @@
 // input: 8 structs / [StateLayer] field model sha256:c0be3943
 // regen: python scripts/codegen/toolbox.py sync-code>
 
+using LiteSim.Determinism;
+
 namespace LiteSim
 {
     public partial struct EntitySlot

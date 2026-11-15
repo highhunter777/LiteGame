@@ -1,5 +1,6 @@
 using System;
 using LiteSim;
+using LiteSim.Determinism;
 
 namespace LiteGame.Spatial
 {

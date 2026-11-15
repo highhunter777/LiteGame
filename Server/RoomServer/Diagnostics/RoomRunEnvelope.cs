@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Text.Json;
 using LiteSim;
+using LiteSim.Determinism;
 using RoomServer.Runtime;
 using RoomServer.Runtime.Diagnostics;
 

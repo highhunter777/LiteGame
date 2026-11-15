@@ -5,6 +5,7 @@ using LiteFramework;
 using LiteFramework.Animation;
 using LiteFramework.UI;
 using LiteSim;
+using LiteSim.Determinism;
 using LiteGame.Modules.Battle;
 using LiteGame.Modules.Battle.SubModules.ArenaSubModule.RootMotion;
 using LiteGame.Modules.Battle.Shared;

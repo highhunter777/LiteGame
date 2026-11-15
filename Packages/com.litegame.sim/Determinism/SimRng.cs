@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteSim
+namespace LiteSim.Determinism
 {
     /// <summary>
     /// Sim 随机数：Xorshift64*（<see cref="State"/> 为 ulong）。

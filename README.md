@@ -22,7 +22,7 @@
 | --- | --- |
 | `Packages/com.litegame.framework/Runtime` | `LiteFramework.Runtime`：Host、Modules（UI/内容/动画/相机/输入/音频/实体/对局/本地化…）、Core（DI/Scope/Event/Command/Fsm/Pool/Clock/IO/Logging） |
 | `Packages/com.litegame.framework/Editor` | 编辑器侧（工具页件、诊断） |
-| `Packages/com.litegame.sim` | 确定性判定：单 `LiteSim.asmdef`（Scripts/Systems）＋ `LiteSim.Editor`；客户端/服务端/测试三处共编 |
+| `Packages/com.litegame.sim` | 确定性判定：单 `LiteSim.asmdef`（Determinism/Scripts/Systems/Diagnostics）＋ `LiteSim.Editor`；客户端/服务端/测试三处共编 |
 | `Packages/com.litegame.net` | AOT 通用网络：Transport/Kcp/Vendor、Security/Envelope/Crypto、Quality |
 | `Packages/com.litegame.sync` | hot 产品协议与同步：Protocol、Client/Session、Input、Snapshot、Events、Diagnostics |
 | `Assets/LiteView/Modules` | 表现层：SimView、角色/动画、VFX、相机驱动 |

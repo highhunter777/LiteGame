@@ -1,13 +1,13 @@
 using System;
-namespace LiteSim
+namespace LiteSim.Determinism
 {
     /// <summary>
     /// 全量状态校验（《状态同步实施方案》§3.6）：FNV-1a 32 位，遍历顺序恒定。
     /// </summary>
     public static class SimChecksum
     {
-        private const uint FnvOffset = 2166136261u;
-        private const uint FnvPrime = 16777619u;
+        internal const uint FnvOffset = 2166136261u;
+        internal const uint FnvPrime = 16777619u;
 
         /// <summary>
         /// 全量口径（不含 Frame）：供"跨实例同步位"判定使用 （差分器的全局状态探针与用例断言：两个同种子同输入的世界应逐位同步， 但各跑各的帧号——拿含 Frame 的 checksum 比会永远不等）。
@@ -37,7 +37,7 @@ namespace LiteSim
 
             for (int i = 0; i < SimConfig.MaxEntities; i++)
             {
-                // 实体公共面：字段清单不在此手写——由 [StateLayer] 标注生成 （EntitySlot.Sync.g.cs，scripts/codegen/gen-sync-code.ps1）。
+                // 实体公共面：字段清单不在此手写——由 [StateLayer] 标注生成 （EntitySlot.Sync.g.cs，python scripts/codegen/toolbox.py sync-code）。
                 h = MixEntityPublic(h, in s.Entities[i], in s.Actions[i * SimConfig.ActionSlotsPerEntity]);
             }
 

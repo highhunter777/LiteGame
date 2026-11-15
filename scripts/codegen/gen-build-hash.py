@@ -3,7 +3,7 @@
 # 用途：Join 握手 buildHash 校验 + 启动期断言——两端 hash 不等 → 拒绝进房（《状态同步实施方案》§40/§380）。
 #
 # 覆盖范围（**两端必须逐字节一致的东西**）：
-#   Packages/com.litegame.sim/Scripts/**   —— 判定逻辑（Sim 内所有确定性行为）
+#   Packages/com.litegame.sim/{Scripts,Systems,Determinism}/** —— 判定逻辑与确定性基础能力
 #   Packages/com.litegame.sync/Protocol/Proto/**          —— 协议单源（.proto + 生成物）
 #   Packages/com.litegame.sync/Protocol/**       —— 打包解包纯函数
 #   SHARED_LINK_FILES                —— 两端源链接共编的映射/布局件（RoomServer.csproj <Compile Include>；
@@ -57,6 +57,7 @@ TOOL = 'build-hash'
 ROOT = repo_root()
 SHARED_TARGETS = [
     'Packages/com.litegame.sim/Scripts',
+    'Packages/com.litegame.sim/Determinism',
     'Packages/com.litegame.sim/Systems',
     'Packages/com.litegame.sync/Protocol',
     # 安全信封（2026-10-03）：装饰在 Transport 上的线上协议层——密文帧形状/握手版本

@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 
-namespace LiteSim
+namespace LiteSim.Determinism
 {
     /// <summary>
     /// Sim 三维向量（x, y, z；y 轴 = 2.5D 向上）。

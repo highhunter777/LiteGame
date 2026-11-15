@@ -5,6 +5,7 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteFramework.UI;
 using LiteSim;
+using LiteSim.Determinism;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using LiteGame;

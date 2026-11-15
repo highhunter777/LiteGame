@@ -1,5 +1,7 @@
 using System;
 
+using LiteSim.Determinism;
+
 namespace LiteSim
 {
     /// <summary>静态障碍类型（§3.5：XZ 平面圆形/AABB，不做斜面地形）。</summary>

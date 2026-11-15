@@ -5,6 +5,8 @@ using System.Text;
 using UnityEditor;
 using UnityEngine;
 
+using LiteSim.Determinism;
+
 namespace LiteSim.Editor
 {
     /// <summary>

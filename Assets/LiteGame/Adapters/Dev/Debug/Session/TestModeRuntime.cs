@@ -1,5 +1,6 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using LiteSim;
+using LiteSim.Determinism;
 using LiteGame;
 
 namespace LiteGame.Adapters.Dev.Debug.Session

@@ -1,5 +1,6 @@
 using LiteFramework;
 using LiteSim;
+using LiteSim.Determinism;
 using UnityEngine;
 using LiteGame.Spatial;
 using LiteGame.Modules.Battle.SubModules.ArenaSubModule.Catalog;

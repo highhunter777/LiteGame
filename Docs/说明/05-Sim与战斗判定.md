@@ -6,7 +6,7 @@
 
 ## 1. 判定层的位置与目标
 
-判定代码位于 `Packages/com.litegame.sim/`：纯 C#、零引擎依赖，客户端（Unity）与服务端（RoomServer，.NET 8）**引用同一份源**。战斗的"真相"只在这一层产生：网络层搬运差异与摘要，表现层只读。
+判定代码位于 `Packages/com.litegame.sim/`：`Determinism/`（`LiteSim.Determinism`）持数学、向量、随机、校验与 IEEE 探针；三角表仍由 Editor 生成器生成到 `Scripts/Map/Trig/`。纯 C#、零引擎依赖，客户端（Unity）与服务端（RoomServer，.NET 8）**引用同一份源**。战斗的"真相"只在这一层产生：网络层搬运差异与摘要，表现层只读。
 
 联机模型是**服务器权威 + 客户端预测**：
 
@@ -18,7 +18,7 @@
 
 ## 2. 逻辑帧：60Hz 定长 + 累加器追帧
 
-`Packages/com.litegame.sim/Scripts/Pipeline/FrameDriver.cs` 是客户端预测路径的帧推进器（`RollbackSim` 持有）：
+`Packages/com.litegame.sim/Scripts/Pipeline/Frame/FrameDriver.cs` 是客户端预测路径的帧推进器（`RollbackSim` 持有）：
 
 ```text
 _accumulator += realDelta
@@ -53,7 +53,7 @@ if (_accumulator >= Dt) _accumulator = 0   // 追不上就丢余量，防死亡�
 
 ## 3. 系统顺序：`SimStep` 是唯一契约
 
-`Packages/com.litegame.sim/Scripts/Pipeline/SimStep.cs` 是硬编码直线调用，没有注册表、数组或特性扫描：
+`Packages/com.litegame.sim/Scripts/Pipeline/Frame/SimStep.cs` 是硬编码直线调用，没有注册表、数组或特性扫描：
 
 ```text
 前置：Match.Phase == Finished → 清命令缓冲并 return
@@ -134,7 +134,7 @@ SimStep.Step(..., advanceMatch: false)
 
 ## 6. 客户端预测、回滚、和解
 
-`Packages/com.litegame.sim/Scripts/Pipeline/RollbackSim.cs`：
+`Packages/com.litegame.sim/Scripts/Pipeline/Frame/RollbackSim.cs`：
 
 - **环与历史**：快照环容量 `MaxRollbackFrames+1 = 9`，输入历史 32 帧；构造期 `Capture(0)` 锚定帧 0，第 1 步回滚天然可用。
 - **每渲染帧**：`Tick` 先 `PrepareNext(Frame+1)`、重置 `_rollbacksThisFrame`，再 `FrameDriver.Tick`；停预测期不推进。

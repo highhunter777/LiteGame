@@ -3,6 +3,8 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 
+using LiteSim.Determinism;
+
 namespace LiteSim
 {
     /// <summary>

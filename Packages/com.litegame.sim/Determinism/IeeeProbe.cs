@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace LiteSim
+namespace LiteSim.Determinism
 {
     /// <summary>
     /// IEEE 边界探针（《M7 实施指导》§2.6 / §9 验收②③）——**跨运行时对账的唯一真值源**。
@@ -69,7 +69,7 @@ namespace LiteSim
         {
             var rng = new SimRng(0x0123456789ABCDEFUL);
             var v = new SimVector3(0.1f, 0.2f, 0.3f);
-            uint h = 2166136261u;
+            uint h = SimChecksum.FnvOffset;
 
             for (int i = 0; i < 10000; i++)
             {
@@ -77,7 +77,7 @@ namespace LiteSim
                 var d = new SimVector3(a, a * 2f, 0f - a);
                 v = (v + d) * 0.5f;
                 uint bits = (uint)BitConverter.SingleToInt32Bits(v.Length);
-                h = (h ^ bits) * 16777619u;
+                h = (h ^ bits) * SimChecksum.FnvPrime;
             }
             return h;
         }

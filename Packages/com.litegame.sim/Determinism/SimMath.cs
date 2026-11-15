@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteSim
+namespace LiteSim.Determinism
 {
     /// <summary>
     /// Sim 数值基础件（LiteSim，零依赖纯 C#）。

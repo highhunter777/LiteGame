@@ -5,6 +5,7 @@ using LiteFramework;
 using LiteFramework.Services.UnityObjects;
 using LiteFramework.Animation;
 using LiteSim;
+using LiteSim.Determinism;
 using UnityEngine;
 using LiteFramework.UI;
 using LiteGame;

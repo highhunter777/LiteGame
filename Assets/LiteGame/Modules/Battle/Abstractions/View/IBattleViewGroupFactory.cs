@@ -1,6 +1,7 @@
 using System;
 using LiteFramework;
 using LiteSim;
+using LiteSim.Determinism;
 
 namespace LiteGame.Modules.Battle.Abstractions.View
 {

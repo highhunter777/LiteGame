@@ -1,3 +1,4 @@
+using LiteSim.Determinism;
 using System;
 using System.Reflection;
 using LiteFramework;
@@ -332,7 +333,7 @@ namespace LiteGame.Tests.EditMode
         {
             public int Disposes;
             public string Name => "B1e lifecycle input";
-            public LiteGame.Battle.Input.IntentSample Sample(in LiteSim.SimVector3 localPos) => default;
+            public LiteGame.Battle.Input.IntentSample Sample(in LiteSim.Determinism.SimVector3 localPos) => default;
             public void Dispose() => Disposes++;
         }
 
