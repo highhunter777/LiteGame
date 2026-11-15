@@ -5,7 +5,7 @@ using LiteFramework;
 using LiteFramework.UI;
 using LiteSim;
 using UnityEngine;
-using LiteGame.Input;
+using LiteGame.Battle.Input;
 using LiteGame.Modules.UI;
 
 namespace LiteGame

@@ -8,7 +8,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using LiteGame.Map;
+using LiteGame.Battle.Map;
 
 namespace LiteGame.EditorTools
 {

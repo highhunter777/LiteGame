@@ -4,7 +4,7 @@ using LiteSim;
 using NUnit.Framework;
 using LiteFramework;
 using LiteGame;
-using LiteGame.Input;
+using LiteGame.Battle.Input;
 
 namespace LiteGame.Tests.EditMode
 {

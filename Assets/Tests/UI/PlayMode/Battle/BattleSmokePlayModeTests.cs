@@ -458,7 +458,7 @@ namespace LiteGame.Tests.UI.PlayMode
                 Assert.AreEqual(ProcedureId.Battle, root.Procedures.Current);
                 var rig = root.BattleViews.LastCreated as LiteGame.Modules.Battle.SubModules.SetupSubModule.BattleViewRig;
                 Assert.IsNotNull(rig); Assert.IsTrue(rig.IsBuilt);
-                Assert.IsInstanceOf<LiteGame.Input.NewInputIntentSource>(root.Input.Source);
+                Assert.IsInstanceOf<LiteGame.Battle.Input.NewInputIntentSource>(root.Input.Source);
                 var playerCamera = System.Array.Find(UnityEngine.Object.FindObjectsByType<Cinemachine.CinemachineVirtualCamera>(
                     UnityEngine.FindObjectsInactive.Exclude, UnityEngine.FindObjectsSortMode.None), item => item.name == "Player Camera");
                 var aimCamera = System.Array.Find(UnityEngine.Object.FindObjectsByType<Cinemachine.CinemachineVirtualCamera>(
@@ -599,10 +599,10 @@ namespace LiteGame.Tests.UI.PlayMode
         {
             var keyboard = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
             var mouse = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>();
-            var actions = new LiteGame.Input.PlayerInputActions();
+            var actions = new LiteGame.Battle.Input.PlayerInputActions();
             var asset = actions.asset;
-            var source = new LiteGame.Input.NewInputIntentSource(actions);
-            var input = new LiteGame.Input.InputService();
+            var source = new LiteGame.Battle.Input.NewInputIntentSource(actions);
+            var input = new LiteGame.Battle.Input.InputService();
             input.SetSource(source);
             try
             {

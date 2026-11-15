@@ -5,7 +5,7 @@ using LiteNet.Transport;
 using LiteSim;
 using UnityEngine;
 using LiteGame.Modules.Dev;
-using LiteGame.Map;
+using LiteGame.Battle.Map;
 using LiteGame.Adapters.Dev.Debug.Session;
 using LiteGame.Adapters.Dev.LocalServer;
 using LiteGame.Modules.Dev.Abstractions;

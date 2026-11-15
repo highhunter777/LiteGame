@@ -3,7 +3,7 @@ using LiteFramework;
 using LiteFramework.Diagnostics;
 using LiteFramework;
 using LiteGame;
-using LiteGame.Input;
+using LiteGame.Battle.Input;
 using LiteGame.Modules.Battle.Abstractions.Session;
 
 namespace LiteGame.Modules.Battle.SubModules.SessionSubModule

@@ -12,7 +12,7 @@ namespace LiteFramework.Core.Tests
     {
         [Theory]
         [InlineData("Assets/LiteGame/Modules/Battle/Abstractions/Run/IBattleRun.cs", "LiteGame")]
-        [InlineData("Assets/LiteGame/Input/IIntentSource.cs", "LiteGame")]
+        [InlineData("Assets/LiteGame/Battle/Input/IIntentSource.cs", "LiteGame")]
         [InlineData("Packages/com.litegame.framework/Runtime/Core/Command/Abstractions/ICommand.cs", "LiteFramework")]
         public void ExistingPublicPortsResolveToDeclaredAssembly(string relative, string owner)
         {

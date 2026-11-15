@@ -1,6 +1,6 @@
 ﻿using LiteSim;
 
-namespace LiteGame.Input
+namespace LiteGame.Battle.Input
 {
     /// <summary>
     /// 输入设备的抽象（《角色状态与动作专项设计》§3 输入三件之一）： **键鼠与触屏输出同一份 Move/Aim/Buttons**——上层协调者与 Sim 都不认识设备。

@@ -4,7 +4,7 @@ using LiteGame.Toolchain;
 using UnityEditor;
 using UnityEngine;
 using LiteGame.Modules.Config;
-using LiteGame.Map;
+using LiteGame.Battle.Map;
 
 namespace LiteGame.EditorTools
 {
@@ -90,7 +90,7 @@ namespace LiteGame.EditorTools
         /// <summary>采集根对象名（地图场景根下唯一）——单源在运行时侧 <see cref="MapTopology.MapCollisionRoot"/>（Editor 程序集别名引用，禁两侧各写字面量）。</summary>
         public const string MapCollisionRoot = MapTopology.MapCollisionRoot;
 
-        /// <summary>边界标注对象名（挂 <see cref="LiteGame.MapBoundsMarker"/>）。</summary>
+        /// <summary>边界标注对象名（挂 <see cref="LiteGame.Battle.Map.MapBoundsMarker"/>）。</summary>
         public const string MapBoundsObject = "map_bounds";
 
         /// <summary>出生标记名前缀（按名 Ordinal 排序定 index）。</summary>

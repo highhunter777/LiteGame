@@ -2,7 +2,7 @@ using LiteGame.EditorTools;
 using LiteSim;
 using NUnit.Framework;
 using UnityEngine;
-using LiteGame.Map;
+using LiteGame.Battle.Map;
 
 namespace LiteGame.Tests.EditMode
 {

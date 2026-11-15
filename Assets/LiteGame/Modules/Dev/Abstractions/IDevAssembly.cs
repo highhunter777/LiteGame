@@ -3,7 +3,7 @@ using LiteFramework;
 using LiteFramework.UI;
 using LiteGame;
 using LiteGame.Modules.Battle;
-using LiteGame.Input;
+using LiteGame.Battle.Input;
 using LiteNet.Transport;
 using LiteGame.Modules.Battle.SubModules.CombatSubModule.Abstractions;
 

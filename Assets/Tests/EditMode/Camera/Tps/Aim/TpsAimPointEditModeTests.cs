@@ -1,5 +1,5 @@
 using LiteFramework;
-using LiteGame.Input;
+using LiteGame.Battle.Input;
 using LiteSim;
 using LiteTesting;
 using LiteTesting.Unity;

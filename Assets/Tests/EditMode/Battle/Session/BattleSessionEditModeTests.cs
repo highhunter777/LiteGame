@@ -15,8 +15,8 @@ using LiteFramework;
 using LiteGame;
 using LiteGame.Modules.Battle.Hosting.Client;
 using LiteGame.Modules.Battle.Shared;
-using LiteGame.Input;
-using LiteGame.Map;
+using LiteGame.Battle.Input;
+using LiteGame.Battle.Map;
 
 using LiteSync.Client;
 namespace LiteGame.Tests.EditMode

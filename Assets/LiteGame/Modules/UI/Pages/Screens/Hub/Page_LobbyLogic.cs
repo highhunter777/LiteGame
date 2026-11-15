@@ -5,7 +5,7 @@ using System.Text;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteFramework.UI;
-using LiteGame.Map;
+using LiteGame.Battle.Map;
 using LiteGame.Modules.UI.Bind;
 using LiteGame.Modules.Meta.Abstractions.Session;
 

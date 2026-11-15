@@ -10,8 +10,8 @@ using UnityEngine.SceneManagement;
 using LiteGame;
 using LiteGame.Battle.Camera;
 using LiteGame.Modules.Dev;
-using LiteGame.Input;
-using LiteGame.Map;
+using LiteGame.Battle.Input;
+using LiteGame.Battle.Map;
 
 using LiteSync.Client;
 using LiteGame.Modules.Battle.Abstractions.Run;

@@ -2,7 +2,7 @@ using System;
 using LiteFramework;
 using LiteFramework;
 using LiteGame;
-using LiteGame.Input;
+using LiteGame.Battle.Input;
 using LiteSim;
 
 namespace LiteGame.Modules.Battle.SubModules.CombatSubModule.Abstractions

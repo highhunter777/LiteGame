@@ -3,7 +3,7 @@ using LiteSim;
 using UnityEngine;
 using LiteFramework;
 using LiteGame;
-using LiteGame.Input;
+using LiteGame.Battle.Input;
 using LiteGame.Modules.Battle.SubModules.CombatSubModule.Abstractions;
 using LiteGame.Modules.Battle.SubModules.CombatSubModule.Feedback;
 

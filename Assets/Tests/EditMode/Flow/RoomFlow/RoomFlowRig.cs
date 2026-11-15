@@ -5,7 +5,7 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteFramework.UI;
 using LiteGame.Modules.Config;
-using LiteGame.Map;
+using LiteGame.Battle.Map;
 using LiteGame.Modules.UI;
 using NUnit.Framework;
 using LiteGame.Modules.Meta.Abstractions;

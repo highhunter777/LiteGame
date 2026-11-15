@@ -7,7 +7,7 @@ using LiteFramework;
 using LiteFramework.Diagnostics;
 using LiteSync.Diagnostics;
 using LiteGame;
-using LiteGame.Input;
+using LiteGame.Battle.Input;
 
 using LiteGame.Adapters.Dev.Debug.WeakNet;
 using LiteGame.Adapters.Dev.Debug.Diagnostics;

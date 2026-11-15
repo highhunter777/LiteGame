@@ -5,7 +5,7 @@ using UnityEngine;
 using LiteGame.Battle.Camera;
 using LiteGame.Battle.Camera.Adapters.Cinemachine;
 using LiteGame.Modules.Config;
-using LiteGame.Input;
+using LiteGame.Battle.Input;
 namespace LiteGame
 {
     /// <summary>

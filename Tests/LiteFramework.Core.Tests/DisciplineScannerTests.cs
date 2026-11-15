@@ -590,9 +590,11 @@ namespace LiteFramework.Tests
         }
 
         [Theory]
-        [InlineData("Assets/LiteGame/Input/NewInputIntentSource.cs", 0)]
-        [InlineData("Assets/LiteGame/Input/Devices/KeyboardSource.cs", 0)]
+        [InlineData("Assets/LiteGame/Battle/Input/NewInputIntentSource.cs", 0)]
+        [InlineData("Assets/LiteGame/Battle/Input/Devices/KeyboardSource.cs", 0)]
+        [InlineData("Assets/LiteGame/Battle/InputOther/KeyboardSource.cs", 1)]
         [InlineData("Assets/LiteGame/InputOther/KeyboardSource.cs", 1)]
+        [InlineData("Assets/LiteGame/Input/KeyboardSource.cs", 1)]
         [InlineData("Assets/LiteGame/Battle/KeyboardSource.cs", 1)]
         [InlineData("Assets/LiteGame/Adapters/Unity/InputSystem/KeyboardSource.cs", 1)]
         public void InputSystemBoundaryFollowsDeviceFeatureOnly(string path, int expected)

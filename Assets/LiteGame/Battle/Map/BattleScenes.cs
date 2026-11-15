@@ -2,7 +2,7 @@ using LiteFramework;
 using LiteGame.Modules.Config;
 
 using LiteSync.Client;
-namespace LiteGame.Map
+namespace LiteGame.Battle.Map
 {
     /// <summary>
     /// 对局场景**装载语义单源**（多图批收敛）：Rig＝装配件（vcam×2）。

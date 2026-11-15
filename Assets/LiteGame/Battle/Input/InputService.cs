@@ -1,7 +1,7 @@
 ﻿using System;
 using LiteSim;
 
-namespace LiteGame.Input
+namespace LiteGame.Battle.Input
 {
     /// <summary>
     /// 设备意图进入 Sim 的裁决点：上下文门控、渲染帧采样、预测与上行消费。

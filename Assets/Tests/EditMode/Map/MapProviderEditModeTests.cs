@@ -2,7 +2,7 @@ using System;
 using LiteFramework;
 using LiteGame;
 using NUnit.Framework;
-using LiteGame.Map;
+using LiteGame.Battle.Map;
 
 namespace LiteGame.Tests.EditMode
 {

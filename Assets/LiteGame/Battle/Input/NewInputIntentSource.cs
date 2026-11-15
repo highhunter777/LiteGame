@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using LiteGame.Battle.Camera;
 
-namespace LiteGame.Input
+namespace LiteGame.Battle.Input
 {
     /// <summary>
     /// New Input System 设备源（IIntentSource 的 Input System 实现， 《角色状态与动作专项设计》§3 第 1 件"键鼠和触屏输出相同的 Move/Aim/Buttons"）。
@@ -18,7 +18,7 @@ namespace LiteGame.Input
 
         private readonly PlayerInputActions _actions;
         private readonly bool _ownsActions;      // 自建资产时负责释放；外部传入（装配根共享）由调用方释放
-        private Camera _camera;
+        private UnityEngine.Camera _camera;
         private readonly Func<MatchTestRules> _matchRules;   // 本局规则读口（爆头带覆写；null = 常规房/发布形态）
 
         // 瞄准点（AimPoint 单口径：**唯一瞄准表示**——相机射线与实体/地面的交点，世界坐标；
@@ -59,7 +59,7 @@ namespace LiteGame.Input
         /// <param name="camera">瞄准解算相机（null = 不做瞄准换算，沿用上次方向）。</param>
         /// <param name="matchRules">本局规则读口（爆头带覆写；null = 无覆写——常规房/发布形态）。
         /// 由装配根绑定开发会话读口，框架适配器不依赖产品态端口。</param>
-        public NewInputIntentSource(PlayerInputActions actions = null, Camera camera = null,
+        public NewInputIntentSource(PlayerInputActions actions = null, UnityEngine.Camera camera = null,
             Func<MatchTestRules> matchRules = null)
         {
             _ownsActions = actions == null;
@@ -70,7 +70,7 @@ namespace LiteGame.Input
         }
 
         /// <summary>瞄准解算相机（对局相机随局变化——表现域建好后经 <c>IAimCameraSink.SetAimCamera</c> 注入）。</summary>
-        public Camera Camera
+        public UnityEngine.Camera Camera
         {
             get => _camera;
             set => _camera = value;
@@ -79,7 +79,7 @@ namespace LiteGame.Input
         /// <summary>
         /// 瞄准解算相机（装配根注入：表现域建好主相机后设一次）。
         /// </summary>
-        public void SetAimCamera(Camera camera) => _camera = camera;
+        public void SetAimCamera(UnityEngine.Camera camera) => _camera = camera;
 
         /// <summary>
         /// 注入本地预测世界与本地玩家槽位（IAimWorldSink）。
@@ -149,11 +149,11 @@ namespace LiteGame.Input
         }
 
         /// <summary>取当前可用的瞄准相机：缓存的失效（随场景销毁）就回落到 <c>Camera.main</c>。</summary>
-        private Camera ResolveCamera()
+        private UnityEngine.Camera ResolveCamera()
         {
             if (_camera != null && !ReferenceEquals(_camera, null)) return _camera;
 
-            _camera = Camera.main;                   // 场景切换后的新主相机（无则 null，见调用点的判定）
+            _camera = UnityEngine.Camera.main;                   // 场景切换后的新主相机（无则 null，见调用点的判定）
             return _camera;
         }
 
@@ -198,7 +198,7 @@ namespace LiteGame.Input
             
             // 未启用/无设备时 InputAction 读数为零——这是"采样到空意图"，不是"没有采样"。
             // 两者的区分见 IntentSample 的注释；本实现只要资产已启用就始终算采到。
-            Camera aimCamera = ResolveCamera();       // 相机同时是瞄准解算源与移动的"屏幕基准"（见下）
+            UnityEngine.Camera aimCamera = ResolveCamera();       // 相机同时是瞄准解算源与移动的"屏幕基准"（见下）
             Vector2 move = _actions.GamePlay.Move.ReadValue<Vector2>();
             var frame = default(SimInputFrame);
             float moveX = move.x;

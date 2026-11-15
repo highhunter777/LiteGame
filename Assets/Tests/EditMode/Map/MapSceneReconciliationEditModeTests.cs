@@ -10,7 +10,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using LiteGame.Modules.Config;
-using LiteGame.Map;
+using LiteGame.Battle.Map;
 
 namespace LiteGame.Tests.EditMode
 {

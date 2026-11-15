@@ -4,7 +4,7 @@ using LiteSim;
 using UnityEngine;
 using LiteFramework;
 using LiteGame;
-using LiteGame.Input;
+using LiteGame.Battle.Input;
 using LiteGame.Feedback;
 using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;
 using LiteGame.Modules.Battle.SubModules.CombatSubModule.Abstractions;
