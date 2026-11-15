@@ -204,7 +204,7 @@ namespace Tools.DisciplineScan
             // Unity.InputSystem：输入设备适配——框架侧设备源只认 Platform.Unity。
             ("UnityEngine.InputSystem", new[] { "Packages/com.litegame.framework/Runtime/Adapters/InputSystem/", "Packages/com.litegame.framework/Runtime/Services/UI/Input/", "Assets/LiteGame/Input/" }),
             // Cinemachine：相机适配（同上）——消费者只认 ICameraService 端口，不认识这个包
-            ("Cinemachine", new[] { "Assets/LiteGame/Adapters/Unity/Cinemachine/" }),
+            ("Cinemachine", new[] { "Assets/LiteGame/Battle/Camera/Adapters/Cinemachine/" }),
             // DG.Tweening：UI 动效适配。**不在 Adapters 层**——它是 UI 框架（LiteFramework.UI）的
             // 专属适配，住其 Anim 子目录（同 InputSystem 的 UI/Input 判例）
             ("DG.Tweening", new[] { "Packages/com.litegame.framework/Runtime/Services/UI/Anim/" }),

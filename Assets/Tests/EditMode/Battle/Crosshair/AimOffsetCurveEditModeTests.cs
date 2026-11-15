@@ -1,6 +1,6 @@
 using NUnit.Framework;
 using LiteFramework;
-using LiteGame.Modules.Camera;
+using LiteGame.Battle.Camera;
 
 namespace LiteGame.Tests.EditMode
 {

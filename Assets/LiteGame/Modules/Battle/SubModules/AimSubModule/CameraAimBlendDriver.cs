@@ -1,4 +1,4 @@
-﻿using LiteGame.Modules.Camera;
+﻿using LiteGame.Battle.Camera;
 
 namespace LiteGame.Modules.Battle.SubModules.AimSubModule
 {

@@ -6,7 +6,7 @@ using NUnit.Framework;
 using UnityEngine;
 
 using LiteFramework;
-using LiteGame.Modules.Camera;
+using LiteGame.Battle.Camera;
 using LiteGame.Spatial;
 using LiteGame.Modules.Battle.SubModules.ArenaSubModule.Catalog;
 using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;

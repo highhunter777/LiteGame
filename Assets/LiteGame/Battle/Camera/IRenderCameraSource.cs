@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace LiteGame.Modules.Camera
+namespace LiteGame.Battle.Camera
 {
     /// <summary>
     /// **渲染相机来源**（可选能力，相机实现按需实现）：表现层要拿"真正在渲染的那台相机"。

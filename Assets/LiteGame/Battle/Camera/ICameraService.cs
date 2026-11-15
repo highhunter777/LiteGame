@@ -1,9 +1,9 @@
 using UnityEngine;
 
-namespace LiteGame.Modules.Camera
+namespace LiteGame.Battle.Camera
 {
     /// <summary>
-    /// 相机服务端口（《商业级通用客户端框架总设计》§5 框图 `Platform.Unity` 适配器块的抽象面）。
+    /// 战斗相机服务端口：接收跟随、视角与瞄准意图，并管理相机服务生命周期。
     /// </summary>
     public interface ICameraService
     {

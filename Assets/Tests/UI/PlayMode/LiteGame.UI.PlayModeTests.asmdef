@@ -3,6 +3,7 @@
     "rootNamespace": "LiteGame.Tests.UI.PlayMode",
     "references": [
         "LiteGame",
+        "Cinemachine",
         "LiteFramework",
         "LiteGame.Bootstrap",
         "LiteGame.Adapters.Dev",

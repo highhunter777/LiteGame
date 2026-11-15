@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 using LiteFramework;
-using LiteGame.Modules.Camera;
+using LiteGame.Battle.Camera;
 
 namespace LiteGame.Tests.EditMode
 {

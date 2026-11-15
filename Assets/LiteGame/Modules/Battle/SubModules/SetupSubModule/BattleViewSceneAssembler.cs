@@ -7,7 +7,7 @@ using LiteFramework;
 using LiteGame;
 using LiteGame.Modules.Battle.Abstractions.View;
 using LiteGame.Modules.Battle.Shared;
-using LiteGame.Modules.Camera;
+using LiteGame.Battle.Camera;
 using LiteGame.Modules.Config;
 using LiteGame.Input;
 using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;

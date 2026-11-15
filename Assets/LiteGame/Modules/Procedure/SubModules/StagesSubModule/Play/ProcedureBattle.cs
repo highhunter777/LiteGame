@@ -8,7 +8,7 @@ using LiteSim;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using LiteGame;
-using LiteGame.Modules.Camera;
+using LiteGame.Battle.Camera;
 using LiteGame.Modules.Dev;
 using LiteGame.Input;
 using LiteGame.Map;

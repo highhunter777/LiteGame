@@ -3,7 +3,7 @@ using LiteFramework;
 using LiteSim;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using LiteGame.Modules.Camera;
+using LiteGame.Battle.Camera;
 
 namespace LiteGame.Input
 {

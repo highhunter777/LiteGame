@@ -3,7 +3,7 @@ using LiteFramework;
 using LiteSim;
 using UnityEngine;
 using LiteGame;
-using LiteGame.Modules.Camera;
+using LiteGame.Battle.Camera;
 using LiteGame.Modules.Shared;
 
 using LiteSync.Snapshot;

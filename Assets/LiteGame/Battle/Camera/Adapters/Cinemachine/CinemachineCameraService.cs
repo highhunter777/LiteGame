@@ -3,12 +3,12 @@ using LiteFramework.Services.UnityObjects;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Cinemachine;
-using LiteGame.Modules.Camera;
+using LiteGame.Battle.Camera;
 
-namespace LiteGame
+namespace LiteGame.Battle.Camera.Adapters.Cinemachine
 {
     /// <summary>
-    /// Cinemachine 相机服务（ICameraService 的 Cinemachine 实现， 《联机战斗演示专项设计》§3"相机跟本地预测位置）。
+    /// 战斗相机的 Cinemachine 实现：协调跟随、视角、瞄准接管与场景绑定的释放。
     /// </summary>
     public sealed class CinemachineCameraService : ICameraService, IRenderCameraSource
     {
@@ -97,7 +97,7 @@ namespace LiteGame
         /// <summary>
         /// 当前接线 vcam 的**渲染相机**（Cinemachine brain 所在 Camera）。
         /// </summary>
-        public Camera TryGetRenderCamera()
+        public UnityEngine.Camera TryGetRenderCamera()
         {
             if (_vcam == null || ReferenceEquals(_vcam, null)) return null;
 
@@ -454,7 +454,7 @@ namespace LiteGame
         /// X/Y 可见范围在任意屏幕上一致。只在视口变化时写 Camera.rect 并留痕。</summary>
         private void ApplyLetterbox()
         {
-            Camera camera = TryGetRenderCamera();
+            UnityEngine.Camera camera = TryGetRenderCamera();
             if (camera == null) return;
             Rect viewport = CameraAspectLetterbox.Viewport(Screen.width, Screen.height);
             if (camera.rect == viewport) return;

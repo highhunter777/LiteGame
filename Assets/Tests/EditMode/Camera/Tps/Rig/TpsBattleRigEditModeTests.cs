@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Cinemachine;
 using LiteFramework;
+using LiteGame.Battle.Camera.Adapters.Cinemachine;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -125,6 +126,77 @@ namespace LiteGame.Tests.EditMode
             Assert.IsNotNull(prefab, $"玩家 prefab 缺失：{SimView.DefaultEntityPrefab}");
             Assert.AreEqual("Player", prefab.tag,
                 "玩家根必须带 Player tag——CinemachineCollider.m_IgnoreTag 靠它忽略自身胶囊");
+        }
+    }
+}
+
+
+namespace LiteGame.Tests.EditMode
+{
+    public sealed class B5aCameraMigrationEditModeTests
+    {
+        [NUnit.Framework.Test]
+        public void CameraScriptsKeepIdentityAssemblyOwnershipAndSerializedRigReference()
+        {
+            const string root = "Assets/LiteGame/Battle/Camera/";
+            var scripts = new[]
+            {
+                new[] { "Adapters/Cinemachine/CinemachineCameraService", "2c8f5b1e7d3a946b5e8c2f0a4d6b9371" },
+                new[] { "Adapters/Cinemachine/TpsCameraRigTuning", "65388625a53d93347b8e368ec4f73955" },
+                new[] { "AimOffsetCurve", "4d7a1c63e8b24f5091a3c6d0be285713" },
+                new[] { "CameraAspectLetterbox", "b050d9bcd1e8001409487d0dc0844c91" },
+                new[] { "CameraBlendDefaults", "1e2a3e6fe40aa4c48bf1405146bee46d" },
+                new[] { "ICameraService", "1e6a4c9d2f7b8305a4c1e9f6b2d74058" },
+                new[] { "IRenderCameraSource", "2a56265c0c3020048ae96b6cfa490a87" },
+                new[] { "TpsCameraMath", "3d1c26ac2a1045546b81df61d7f01e93" },
+            };
+            var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
+            foreach (var row in scripts)
+            {
+                string path = root + row[0] + ".cs";
+                Assert.AreEqual(path, AssetDatabase.GUIDToAssetPath(row[1]), row[0]);
+                var script = AssetDatabase.LoadAssetAtPath<MonoScript>(path);
+                Assert.IsNotNull(script, path);
+                string expectedNamespace = "LiteGame.Battle.Camera" + (row[0].Contains("/") ? ".Adapters.Cinemachine" : "");
+                string typeName = row[0].Substring(row[0].LastIndexOf('/') + 1);
+                var type = typeof(TpsCameraRigTuning).Assembly.GetType(expectedNamespace + "." + typeName);
+                Assert.IsNotNull(type, path);
+                Assert.AreEqual("LiteGame", type.Assembly.GetName().Name, path);
+                int owners = 0;
+                foreach (var assembly in assemblies)
+                    foreach (var source in assembly.sourceFiles)
+                        if (source.Replace('\\', '/') == path)
+                        {
+                            Assert.AreEqual("LiteGame", assembly.name, path);
+                            owners++;
+                        }
+                Assert.AreEqual(1, owners, path);
+                var candidates = AssetDatabase.FindAssets(typeName + " t:MonoScript");
+                int matchingNames = 0;
+                foreach (var candidate in candidates)
+                    if (System.IO.Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(candidate)) == typeName)
+                        matchingNames++;
+                Assert.AreEqual(1, matchingNames, typeName);
+            }
+            Assert.IsEmpty(AssetDatabase.FindAssets("t:AssemblyDefinitionAsset", new[] { root.TrimEnd('/') }));
+            Assert.IsFalse(AssetDatabase.IsValidFolder("Assets/LiteGame/Modules/Camera"));
+            Assert.IsFalse(AssetDatabase.IsValidFolder("Assets/LiteGame/Adapters/Unity/Cinemachine"));
+            var scene = EditorSceneManager.OpenScene("Assets/Scenes/BattleRig.unity", OpenSceneMode.Additive);
+            try
+            {
+                int references = 0;
+                foreach (var gameObject in scene.GetRootGameObjects())
+                    foreach (var rig in gameObject.GetComponentsInChildren<TpsCameraRigTuning>(true))
+                    {
+                        var serialized = new SerializedObject(rig);
+                        var script = serialized.FindProperty("m_Script").objectReferenceValue;
+                        Assert.AreEqual(root + "Adapters/Cinemachine/TpsCameraRigTuning.cs", AssetDatabase.GetAssetPath(script));
+                        Assert.AreEqual(typeof(TpsCameraRigTuning), ((MonoScript)script).GetClass());
+                        references++;
+                    }
+                Assert.AreEqual(1, references);
+            }
+            finally { EditorSceneManager.CloseScene(scene, true); }
         }
     }
 }

@@ -19,7 +19,7 @@ using LiteGame.Modules.Battle.SubModules.HudSubModule.Crosshair;
 using LiteGame.Modules.Battle.SubModules.SessionSubModule;
 using LiteGame.Modules.Battle.SubModules.SettlementSubModule;
 using LiteGame.Modules.Battle.SubModules.SetupSubModule;
-using LiteGame.Modules.Camera;
+using LiteGame.Battle.Camera;
 using LiteGame.Modules.Config;
 using LiteGame.Modules.Dev;
 using LiteGame.Modules.Dev.FallbacksSubModule;

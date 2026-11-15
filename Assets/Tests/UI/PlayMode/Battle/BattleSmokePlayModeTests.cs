@@ -459,12 +459,56 @@ namespace LiteGame.Tests.UI.PlayMode
                 var rig = root.BattleViews.LastCreated as LiteGame.Modules.Battle.SubModules.SetupSubModule.BattleViewRig;
                 Assert.IsNotNull(rig); Assert.IsTrue(rig.IsBuilt);
                 Assert.IsInstanceOf<LiteGame.Input.NewInputIntentSource>(root.Input.Source);
+                var playerCamera = System.Array.Find(UnityEngine.Object.FindObjectsByType<Cinemachine.CinemachineVirtualCamera>(
+                    UnityEngine.FindObjectsInactive.Exclude, UnityEngine.FindObjectsSortMode.None), item => item.name == "Player Camera");
+                var aimCamera = System.Array.Find(UnityEngine.Object.FindObjectsByType<Cinemachine.CinemachineVirtualCamera>(
+                    UnityEngine.FindObjectsInactive.Exclude, UnityEngine.FindObjectsSortMode.None), item => item.name == "Aim Camera");
+                Assert.IsNotNull(playerCamera); Assert.IsNotNull(aimCamera);
+                Assert.IsNotNull(playerCamera.Follow, "Production camera must bind its real follow target");
+                int aimPriority = aimCamera.Priority;
+                var cameraBeforeMove = playerCamera.Follow.position;
+                float yawBefore = root.Camera.LookYaw;
+                float pitchBefore = root.Camera.LookPitch;
+                UnityEngine.InputSystem.InputSystem.QueueDeltaStateEvent(mouse.delta, new UnityEngine.Vector2(36f, 12f));
+                yield return null;
+                yield return null;
+                Assert.Greater(UnityEngine.Mathf.Abs(root.Camera.LookYaw - yawBefore), 0.001f, "Device delta must rotate production yaw");
+                Assert.Greater(UnityEngine.Mathf.Abs(root.Camera.LookPitch - pitchBefore), 0.001f, "Device delta must rotate production pitch");
+                var orbital = playerCamera.GetCinemachineComponent<Cinemachine.CinemachineOrbitalTransposer>();
+                Assert.IsNotNull(orbital);
+                float shoulderBefore = orbital.m_FollowOffset.x;
+                Assert.Greater(UnityEngine.Mathf.Abs(shoulderBefore), 0.01f, "Scene must have a measurable shoulder offset");
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,
+                    new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Q));
+                yield return null;
+                yield return null;
+                Assert.AreEqual(-shoulderBefore, orbital.m_FollowOffset.x, 0.001f, "Real Q must mirror the shoulder");
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                yield return null;
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,
+                    new UnityEngine.InputSystem.LowLevel.MouseState().WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Right));
+                yield return new UnityEngine.WaitForSecondsRealtime(0.5f);
+                Assert.Greater(aimCamera.Priority, playerCamera.Priority, "Held right mouse must give ADS priority after the production blend");
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, new UnityEngine.InputSystem.LowLevel.MouseState());
+                yield return new UnityEngine.WaitForSecondsRealtime(0.5f);
+                Assert.AreEqual(aimPriority, aimCamera.Priority, "Releasing right mouse must restore scene priority");
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,
+                    new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Q));
+                yield return null;
+                yield return null;
+                Assert.AreEqual(shoulderBefore, orbital.m_FollowOffset.x, 0.001f, "Second real Q must restore shoulder construction");
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                yield return null;
                 var before = rig.View.View.LocalDisplayPosition;
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,
                     new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.W));
                 yield return new UnityEngine.WaitForSecondsRealtime(0.6f);
                 Assert.Greater(UnityEngine.Vector3.Distance(before, rig.View.View.LocalDisplayPosition), 0.15f,
                     "Actual keyboard must move actual local view through production sampling/prediction");
+                Assert.Greater(UnityEngine.Vector3.Distance(cameraBeforeMove, playerCamera.Follow.position), 0.15f,
+                    "Camera follow target must advance with actual keyboard movement through rendered frames");
+                Assert.Less(UnityEngine.Vector3.Distance(root.Camera.Focus, rig.View.View.LocalDisplayPosition), 0.2f,
+                    "Production camera focus must follow the local rendered character");
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
                 yield return null;
                 int shots = rig.Hud.Crosshair.ShotPulseCount;

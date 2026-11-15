@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using LiteGame;
 using NUnit.Framework;
 using UnityEngine;
-using LiteGame.Modules.Camera;
+using LiteGame.Battle.Camera;
 using LiteGame.Modules.Battle.SubModules.AimSubModule;
 
 namespace LiteGame.Tests.EditMode

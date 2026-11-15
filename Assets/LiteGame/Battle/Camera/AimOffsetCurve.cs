@@ -1,4 +1,4 @@
-﻿namespace LiteGame.Modules.Camera
+﻿namespace LiteGame.Battle.Camera
 {
     /// <summary>
     /// 瞄准机沿主视线前移距离曲线（纯二次）：D(d) = d² / base（d &lt）。

@@ -6,7 +6,7 @@ using LiteFramework;
 using LiteGame;
 using LiteGame.Feedback.DamageNumbers;
 using LiteGame.Modules.Battle.Shared;
-using LiteGame.Modules.Camera;
+using LiteGame.Battle.Camera;
 using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;
 using LiteGame.Modules.Battle.SubModules.CombatSubModule.Abstractions;
 using LiteGame.Modules.Battle.SubModules.CombatSubModule.Damage;

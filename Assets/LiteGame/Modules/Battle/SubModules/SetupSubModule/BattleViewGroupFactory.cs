@@ -8,7 +8,7 @@ using LiteSim;
 using LiteGame.Modules.Battle;
 using LiteGame.Modules.Battle.SubModules.ArenaSubModule.RootMotion;
 using LiteGame.Modules.Battle.Shared;
-using LiteGame.Modules.Camera;
+using LiteGame.Battle.Camera;
 using LiteGame.Input;
 using LiteGame.Settings;
 using LiteGame.Modules.Battle.Abstractions.View;

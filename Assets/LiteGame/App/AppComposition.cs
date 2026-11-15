@@ -2,7 +2,8 @@ using System;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using UnityEngine;
-using LiteGame.Modules.Camera;
+using LiteGame.Battle.Camera;
+using LiteGame.Battle.Camera.Adapters.Cinemachine;
 using LiteGame.Modules.Config;
 using LiteGame.Input;
 namespace LiteGame
