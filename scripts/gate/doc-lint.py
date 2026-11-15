@@ -22,6 +22,11 @@
              其余文档按职能入 设计文档/施工进度/说明/规范/审计/归档记录。
   D9（违规）`Docs/说明/` 与 `Docs/规范/` 下章节文件须 `NN-` 两位数前缀且编号连续无跳号（README 与生成物除外）。
              依据：Docs/README「目录结构」2026-10-18 分层裁决。
+  D10（违规）现役层（设计文档/说明/规范）出现来路结构标题——`旧路径映射` / `已被取代` / `重定向` /
+             `归档` 这类小节，或索引里保留「已被…取代 / 仅供追溯」条目。
+             依据：《规范 01》§4 纪律三「只写现行形态，不写来路」。
+  D11（违规）`Docs/施工进度/*.md` 单卷超过 20 条记录（一章＝一条记录）。
+             依据：《规范 01》§4 纪律四「每条施工线只留 20 条记录」。
 
 用法：python scripts/gate/doc-lint.py [--root <repo>] [--warn] [--no-links]
   --warn      仅报告不失败（exit 0），用于过渡期。
@@ -63,6 +68,13 @@ DESIGN_DIR = 'Docs/设计文档'
 PROGRESS_DIR = 'Docs/施工进度'
 AUDIT_DIR = '审计'
 ARCHIVE_MAX_RECORDS = 100
+# D11：每条施工线最多 20 条记录（一章＝一条记录）
+PROGRESS_MAX_RECORDS = 20
+# D10：现役层禁用的「来路」小节标题（只查标题，不查正文，避免误伤业务词）
+D10_HEADING = re.compile(r'^#{2,4}\s*.*(旧路径映射|已被.*取代|重定向壳|吸收与归档登记|与旧文的关系|与旧稿的关系|与旧决策的关系)')
+# 索引里保留的弃用条目
+D10_INDEX = re.compile(r'仅供追溯|已被.*取代|已并入|旧路径重定向')
+
 # Docs/ 根目录允许的文档（入口 / 进度权威 / 动手指南）
 ROOT_ALLOWED = {'README.md', '待办总览.md', '修改指南.md'}
 
@@ -159,6 +171,34 @@ def scan(root: Path, check_links: bool = True):
             expect = list(range(1, len(nums) + 1))
             if sorted(nums) != expect:
                 add('D9', ch_dir, 0, f'章节编号须连续无跳号：实得 {sorted(nums)}，应为 {expect}')
+
+    # ---- D11：施工进度卷记录上限 ----
+    progress = root / PROGRESS_DIR
+    if progress.is_dir():
+        for f in sorted(progress.glob('*.md')):
+            if f.name == 'README.md':
+                continue
+            n = sum(1 for line in f.read_text(encoding='utf-8', errors='replace').splitlines()
+                    if re.match(r'^## 第\d+章', line))
+            if n > PROGRESS_MAX_RECORDS:
+                add('D11', f.relative_to(root).as_posix(), 0,
+                    f'{n} 条记录 > {PROGRESS_MAX_RECORDS} 条上限——同主题并进已有章，或淘汰最旧一条')
+
+    # ---- D10：现役层「来路结构」----
+    for dir_rel in (DESIGN_DIR, 'Docs/说明', 'Docs/规范'):
+        d = root / dir_rel
+        if not d.is_dir():
+            continue
+        for f in sorted(d.rglob('*.md')):
+            rel = f.relative_to(root).as_posix()
+            for i, line in enumerate(f.read_text(encoding='utf-8', errors='replace').splitlines(), 1):
+                s = line.strip()
+                if D10_HEADING.match(s):
+                    add('D10', rel, i,
+                        '现役层出现来路结构标题（旧路径映射/已被取代/重定向/吸收与归档/与旧文关系）——'
+                        '按《规范 01》§4 纪律三删除')
+                elif s.startswith(('- [', '| [')) and D10_INDEX.search(s):
+                    add('D10', rel, i, '索引保留了弃用条目（已被取代/仅供追溯/已并入）——直接删除该条目')
 
     # ---- D7：Docs 根目录白名单 ----
     docs_root = root / DOCS
