@@ -1,5 +1,5 @@
 using System;
-using LiteNet.Diagnostics;
+using LiteSync.Diagnostics;
 using LiteSync.Protocol.Proto;
 using RoomServer.Application;
 using RoomServer.Runtime;

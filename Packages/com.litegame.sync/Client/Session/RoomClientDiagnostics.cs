@@ -1,4 +1,4 @@
-using LiteNet.Diagnostics;
+using LiteSync.Diagnostics;
 
 using LiteSync.Client;
 namespace LiteSync.Client

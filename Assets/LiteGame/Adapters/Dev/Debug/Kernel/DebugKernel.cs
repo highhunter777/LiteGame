@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Text;
 using LiteFramework;
 using LiteFramework.Diagnostics;
-using LiteNet.Diagnostics;
+using LiteSync.Diagnostics;
 using LiteGame;
 using LiteGame.Input;
 

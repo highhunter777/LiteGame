@@ -4,7 +4,7 @@
     - noEngineReferences: true（客户端/服务端共用，异步只用 BCL Task，禁 UniTask）
     - Google.Protobuf 预编译引用：Unity 侧用 Vendor DLL + link.xml，dotnet 侧走 NuGet，同一版本号 3.36.1
     - LangVersion 9.0：与 Unity 侧 C# 能力对齐，防双轨漂移（dotnet 侧先用了 Unity 编不了的语法 = 假绿）
-    - EnableDefaultCompileItems=false：显式 include Protocol/Shared/Snapshot/Input/Events/Client/Properties，防把 Editor/Unity 层扫进来
+    - EnableDefaultCompileItems=false：显式 include Protocol/Shared/Snapshot/Input/Events/Client/Diagnostics/Properties，防把 Editor/Unity 层扫进来
     - Unity 忽略 .csproj，本文件入库仅供 dotnet（测试/服务端）使用
   -->
   <PropertyGroup>
@@ -24,6 +24,7 @@
     <Compile Include="Input/**/*.cs" />
     <Compile Include="Events/**/*.cs" />
     <Compile Include="Client/**/*.cs" />
+    <Compile Include="Diagnostics/**/*.cs" />
     <Compile Include="Properties/**/*.cs" />
   </ItemGroup>
 

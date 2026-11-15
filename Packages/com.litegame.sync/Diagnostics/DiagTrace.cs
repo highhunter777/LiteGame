@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
-namespace LiteNet.Diagnostics
+namespace LiteSync.Diagnostics
 {
     /// <summary>
     /// 一条**结构化诊断记录**：固定字段、稳定分类码、可断言、可落产物， 供跨端（客户端/服务端）与跨域（版本/内容/事务/会话/房间）**按同一关联键对齐**。

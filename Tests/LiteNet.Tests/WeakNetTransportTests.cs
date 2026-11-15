@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using LiteNet.Diagnostics;
 using LiteNet.Transport;
 using Xunit;
 using LiteGame.Adapters.Dev.Debug.WeakNet.Profile;

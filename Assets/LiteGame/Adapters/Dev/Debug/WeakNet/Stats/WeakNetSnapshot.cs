@@ -1,6 +1,5 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using System.Text;
-using LiteNet.Diagnostics;
 using LiteGame.Adapters.Dev.Debug.WeakNet.Profile;
 
 namespace LiteGame.Adapters.Dev.Debug.WeakNet.Stats

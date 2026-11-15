@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using LiteNet;
-using LiteNet.Diagnostics;
+using LiteSync.Diagnostics;
 using LiteNet.Transport;
 using LiteTesting;
 using RoomServer;

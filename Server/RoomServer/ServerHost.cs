@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Threading;
 using Google.Protobuf;
 using LiteNet;
-using LiteNet.Diagnostics;
+using LiteSync.Diagnostics;
 using LiteSync.Protocol;
 using LiteSync.Protocol.Proto;
 using LiteNet.Transport;

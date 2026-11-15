@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using LiteFramework;
-using LiteNet.Diagnostics;
 using LiteNet.Transport;
 using NUnit.Framework;
 
