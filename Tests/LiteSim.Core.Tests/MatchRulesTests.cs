@@ -1,4 +1,5 @@
 using LiteSim.Input;
+using LiteSim.Simulation;
 using LiteSim.Determinism;
 using System;
 using Xunit;

@@ -2,7 +2,7 @@ using LiteSim.Map;
 using LiteSim.Input;
 using System;
 
-namespace LiteSim
+namespace LiteSim.Simulation
 {
     /// <summary>
     /// 帧驱动器（《状态同步实施方案》§3.2）：累加器 + 追帧（MaxCatchUp = 5）+ 固定 dt。

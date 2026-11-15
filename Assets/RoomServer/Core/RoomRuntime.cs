@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using LiteSim;
+using LiteSim.Simulation;
 using LiteSim.Input;
 using LiteSim.Map;
 using LiteSim.Determinism;

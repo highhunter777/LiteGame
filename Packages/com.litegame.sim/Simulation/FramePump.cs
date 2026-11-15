@@ -2,7 +2,7 @@ using LiteSim.Map;
 using LiteSim.Input;
 using System;
 
-namespace LiteSim
+namespace LiteSim.Simulation
 {
     /// <summary>
     /// 60Hz 逻辑帧泵（与 <see cref="FrameDriver"/> 的分工）。

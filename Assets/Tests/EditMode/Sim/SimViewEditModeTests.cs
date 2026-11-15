@@ -19,6 +19,63 @@ namespace LiteGame.Tests.EditMode
     /// </summary>
     public sealed class SimViewEditModeTests : UnityTestBase
     {
+        [Test]
+        public void Simulation_帧执行类型唯一限定名及程序集归属()
+        {
+            System.Type[] types = { typeof(LiteSim.Simulation.FrameDriver), typeof(LiteSim.Simulation.FramePump), typeof(LiteSim.Simulation.SimStep) };
+            foreach (System.Type type in types)
+            {
+                Assert.AreEqual("LiteSim.Simulation." + type.Name, type.FullName);
+                Assert.AreEqual("LiteSim", type.Assembly.GetName().Name);
+                int owners = 0;
+                foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    if (assembly.GetType(type.FullName, false) != null) owners++;
+                    Assert.IsNull(assembly.GetType("LiteSim." + type.Name, false), assembly.FullName);
+                }
+                Assert.AreEqual(1, owners, type.FullName);
+            }
+        }
+
+        [Test]
+        public void Simulation_三原生GUID及目录GUID双向唯一编译归属()
+        {
+            const string root = "Packages/com.litegame.sim/Simulation";
+            const string rootGuid = "5e78ebcdb29f6c549a1ea26f661f06e3";
+            const string previousRoot = "Packages/com.litegame.sim/Scripts/Pipeline/Frame";
+            string[] names = { "FrameDriver", "FramePump", "SimStep" };
+            string[] guids = { "ca8d7d24d5afe982521b37724edd10a8", "f33e600450642e3418884262259f970e", "5e18a2bf1b7a0d510966dd4608627790" };
+            Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder(root));
+            Assert.AreEqual(rootGuid, UnityEditor.AssetDatabase.AssetPathToGUID(root));
+            Assert.AreEqual(root, UnityEditor.AssetDatabase.GUIDToAssetPath(rootGuid));
+            Assert.IsTrue(System.IO.File.Exists(root + ".meta"));
+            var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
+            for (int i = 0; i < names.Length; i++)
+            {
+                string source = root + "/" + names[i] + ".cs";
+                Assert.AreEqual(guids[i], UnityEditor.AssetDatabase.AssetPathToGUID(source));
+                Assert.AreEqual(source, UnityEditor.AssetDatabase.GUIDToAssetPath(guids[i]));
+                Assert.IsTrue(System.IO.File.Exists(source + ".meta"));
+                Assert.IsFalse(System.IO.File.Exists(previousRoot + "/" + names[i] + ".cs"));
+                Assert.IsFalse(System.IO.File.Exists(previousRoot + "/" + names[i] + ".cs.meta"));
+                int owners = 0;
+                foreach (var assembly in assemblies)
+                {
+                    foreach (string file in assembly.sourceFiles)
+                    {
+                        if (file.Replace('\\', '/') != source) continue;
+                        owners++;
+                        Assert.AreEqual("LiteSim", assembly.name, source);
+                    }
+                }
+                Assert.AreEqual(1, owners, source);
+            }
+            Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder(previousRoot));
+            Assert.IsTrue(System.IO.File.Exists(previousRoot + ".meta"));
+            Assert.IsTrue(System.IO.File.Exists(previousRoot + "/RollbackSim.cs"));
+            Assert.IsTrue(System.IO.File.Exists(previousRoot + "/RollbackSim.cs.meta"));
+        }
+
         private sealed class ViewCounter
         {
             public int Created;

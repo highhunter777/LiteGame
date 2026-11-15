@@ -1,7 +1,7 @@
 using LiteSim.Map;
 using LiteSim.Input;
 
-namespace LiteSim
+namespace LiteSim.Simulation
 {
     /// <summary>
     /// Step 纯函数（《状态同步实施方案》§5.1 前提）： 固定顺序——复活 → 输入 → 移动 → 武器 → 射击 → 命令轮次/计分 → 清理 → 帧推进 → 对局裁决。

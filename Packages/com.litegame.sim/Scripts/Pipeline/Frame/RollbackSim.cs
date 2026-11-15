@@ -3,6 +3,7 @@ using System;
 using LiteSim.Determinism;
 using LiteSim.Input;
 using LiteSim.Map;
+using LiteSim.Simulation;
 
 namespace LiteSim
 {
