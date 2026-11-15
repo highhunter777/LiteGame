@@ -4,7 +4,7 @@
 // 表：SinTable[4096] 覆盖 [0, π/2]，SinTable[i] = (float)Math.Sin(i * (π/2) / (TableSize - 1))。
 // 生成期允许 System.Math（double）填表；运行期严禁超越函数（纪律扫描 R1 执行）。
 // </auto-generated>
-namespace LiteSim
+namespace LiteSim.Determinism
 {
     public static class SimTrigTables
     {

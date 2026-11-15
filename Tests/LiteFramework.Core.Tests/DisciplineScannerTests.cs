@@ -117,9 +117,9 @@ namespace LiteFramework.Tests
         public void 纪律_默认排除_编辑器目录与生成物与引擎自身()
         {
             Assert.True(DisciplineScanner.IsExcluded("Packages/com.litegame.sim/Scripts/Editor/Foo.cs"));
-            Assert.True(DisciplineScanner.IsExcluded("Packages/com.litegame.sim/Scripts/Map/Trig/SimTrigTables.cs"));
+            Assert.True(DisciplineScanner.IsExcluded("Packages/com.litegame.sim/Determinism/SimTrigTables.cs"));
             Assert.True(DisciplineScanner.IsExcluded("Assets/Tools/DisciplineScanner/Scripts/DisciplineScanner.cs"));
-            Assert.False(DisciplineScanner.IsExcluded("Packages/com.litegame.sim/Scripts/Map/Trig/SimTrig.cs"));
+            Assert.False(DisciplineScanner.IsExcluded("Packages/com.litegame.sim/Determinism/SimTrig.cs"));
         }
 
         [Fact]

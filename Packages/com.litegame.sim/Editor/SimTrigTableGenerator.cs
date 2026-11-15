@@ -2,6 +2,7 @@
 using System.Globalization;
 using System.IO;
 using System.Text;
+using LiteSim.Determinism;
 using UnityEditor;
 using UnityEngine;
 
@@ -15,7 +16,7 @@ namespace LiteSim.Editor
         /// <summary>查表长度：引用运行期常量 SimTrig.TableSize（同一单源，生成器不另存一份）。</summary>
         private const int TableSize = SimTrig.TableSize;
         private const int PerLine = 8;
-        public const string OutputPath = "Packages/com.litegame.sim/Scripts/Map/Trig/SimTrigTables.cs";
+        public const string OutputPath = "Packages/com.litegame.sim/Determinism/SimTrigTables.cs";
 
         public static void Generate()
         {
@@ -59,7 +60,7 @@ namespace LiteSim.Editor
             sb.Append("// 表：SinTable[" + TableSize + "] 覆盖 [0, π/2]，SinTable[i] = (float)Math.Sin(i * (π/2) / (TableSize - 1))。\n");
             sb.Append("// 生成期允许 System.Math（double）填表；运行期严禁超越函数（纪律扫描 R1 执行）。\n");
             sb.Append("// </auto-generated>\n");
-            sb.Append("namespace LiteSim\n");
+            sb.Append("namespace LiteSim.Determinism\n");
             sb.Append("{\n");
             sb.Append("    public static class SimTrigTables\n");
             sb.Append("    {\n");

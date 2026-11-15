@@ -649,7 +649,7 @@
       "destructive": false,
       "order": 60,
       "outputs": [
-        { "path": "Packages/com.litegame.sim/Scripts/Map/Trig/SimTrigTables.cs", "kind": "generated" }
+        { "path": "Packages/com.litegame.sim/Determinism/SimTrigTables.cs", "kind": "generated" }
       ],
       "safety": { "dryRun": "supported", "undo": "file", "confirmation": "none" }
     },

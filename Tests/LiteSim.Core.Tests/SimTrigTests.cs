@@ -1,4 +1,5 @@
 using System;
+using LiteSim.Determinism;
 using Xunit;
 
 namespace LiteSim.Tests

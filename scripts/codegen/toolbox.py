@@ -125,7 +125,7 @@ Generation mode requires --protoc (protoc is not vendored in the repository);
 # not read as stale). trig is NOT part of ALL_ORDER and is not a gate: it needs
 # a running Unity editor with the unity-pipeline server.
 UNITY_PORT_REL = 'Library/Pipeline/.unity-pipeline-port'
-TRIG_SOURCE_REL = 'Packages/com.litegame.sim/Scripts/Map/Trig/SimTrigTables.cs'
+TRIG_SOURCE_REL = 'Packages/com.litegame.sim/Determinism/SimTrigTables.cs'
 TRIG_CHECK_CODE = 'return LiteGame.Toolchain.SimTrigCli.IsUpToDate();'
 TRIG_GENERATE_CODE = 'return LiteGame.Toolchain.SimTrigCli.Run(false);'
 TRIG_EVAL_TIMEOUT = 300

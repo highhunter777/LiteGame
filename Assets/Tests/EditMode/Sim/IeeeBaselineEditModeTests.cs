@@ -36,7 +36,7 @@ namespace LiteGame.Tests.EditMode
         [Category(TestCategory.Contract)]
         public void Determinism类型_限定名与运行时程序集唯一归属一致()
         {
-            var types = new[] { typeof(SimMath), typeof(SimVector3), typeof(SimRng), typeof(SimChecksum), typeof(IeeeProbe) };
+            var types = new[] { typeof(SimMath), typeof(SimVector3), typeof(SimRng), typeof(SimChecksum), typeof(IeeeProbe), typeof(SimTrig), typeof(SimTrigTables) };
             foreach (var type in types)
             {
                 Assert.AreEqual("LiteSim.Determinism." + type.Name, type.FullName);
@@ -61,6 +61,8 @@ namespace LiteGame.Tests.EditMode
                 ("SimRng", "7e54f69c964d407eaa2c48a6eb233310"),
                 ("SimChecksum", "7997da3910e8f4b52fb79682bf27c9d1"),
                 ("IeeeProbe", "d3b6e4735768a574bbeeefb8eb4d71f9"),
+                ("SimTrig", "7cb6d1b58e0047c1a6e739078b6d6da5"),
+                ("SimTrigTables", "8389f9ffdbeb4d8ebfd30f611d8d1f37"),
             };
             foreach (var identity in identities)
             {
@@ -80,6 +82,9 @@ namespace LiteGame.Tests.EditMode
             Assert.IsFalse(UnityEditor.AssetDatabase.IsValidFolder("Packages/com.litegame.sim/Scripts/Kernel"));
             Assert.IsFalse(System.IO.Directory.Exists("Packages/com.litegame.sim/Scripts/Kernel"));
             Assert.IsFalse(System.IO.File.Exists("Packages/com.litegame.sim/Scripts/Kernel.meta"));
+            Assert.IsFalse(UnityEditor.AssetDatabase.IsValidFolder("Packages/com.litegame.sim/Scripts/Map/Trig"));
+            Assert.IsFalse(System.IO.Directory.Exists("Packages/com.litegame.sim/Scripts/Map/Trig"));
+            Assert.IsFalse(System.IO.File.Exists("Packages/com.litegame.sim/Scripts/Map/Trig.meta"));
         }
 
     }

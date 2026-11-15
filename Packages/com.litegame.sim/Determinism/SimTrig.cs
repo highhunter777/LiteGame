@@ -1,8 +1,6 @@
 using System;
 
-using LiteSim.Determinism;
-
-namespace LiteSim
+namespace LiteSim.Determinism
 {
     /// <summary>
     /// Sim 三角函数——查表 + 归约 + 线性插值（《M7 实施指导》§2.2）。
