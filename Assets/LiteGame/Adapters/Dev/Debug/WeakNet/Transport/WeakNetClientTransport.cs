@@ -2,6 +2,8 @@
 using System;
 using System.Collections.Generic;
 using LiteNet.Transport;
+using LiteNet.Transport.Kcp;
+using LiteNet.Security.Envelope;
 using LiteGame.Adapters.Dev.Debug.WeakNet.Profile;
 using LiteGame.Adapters.Dev.Debug.WeakNet.Stats;
 

@@ -1,3 +1,4 @@
+using LiteNet.Security.Crypto;
 using System;
 using System.Security.Cryptography;
 using LiteNet.Transport;

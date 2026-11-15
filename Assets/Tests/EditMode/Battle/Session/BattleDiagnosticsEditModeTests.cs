@@ -1,4 +1,4 @@
-using LiteNet;
+using LiteNet.Quality;
 using LiteTesting.Unity;
 using NUnit.Framework;
 

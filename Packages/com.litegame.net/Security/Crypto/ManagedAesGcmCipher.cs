@@ -1,7 +1,7 @@
 using System;
 using System.Security.Cryptography;
 
-namespace LiteNet.Transport
+namespace LiteNet.Security.Crypto
 {
     /// <summary>
     /// 托管 AES-GCM（NIST SP 800-38D）——安全信封在**没有平台 AEAD 的运行时**上的等价实现。

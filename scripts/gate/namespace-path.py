@@ -65,7 +65,7 @@ CODE_ROOTS = (
     {"path": "Packages/com.litegame.sync", "ns": "LiteSync", "containers": ()},
 )
 SKIP_DIRS = {"obj", "bin", "__pycache__", "node_modules", "Library", "Temp", "Logs"}
-VENDORED_PREFIXES = ("Packages/com.litegame.net/Adapters/kcp2k",)
+VENDORED_PREFIXES = ("Packages/com.litegame.net/Transport/Kcp/Vendor",)
 # 目录名仅作路径分布统计，不判定功能归属，不计入违规或基线。
 DIR_NAME_REPORT_ONLY = ("Services",)
 # 保留报告字段与统计名称，供现有报告消费方读取。

@@ -5,6 +5,7 @@ using System.Threading;
 using LiteSim;
 using LiteGame;
 using LiteNet.Transport;
+using LiteNet.Security.Crypto;
 using Microsoft.Extensions.DependencyInjection;
 using RoomServer;
 using RoomServer.Application;

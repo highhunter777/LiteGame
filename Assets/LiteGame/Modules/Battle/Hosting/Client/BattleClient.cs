@@ -1,6 +1,9 @@
 using System;
-using LiteNet;
+using LiteNet.Quality;
 using LiteNet.Transport;
+using LiteNet.Transport.Kcp;
+using LiteNet.Security.Envelope;
+using LiteNet.Security.Crypto;
 using LiteFramework;
 
 using LiteSync.Client;

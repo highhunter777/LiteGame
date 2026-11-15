@@ -1,7 +1,7 @@
 using LiteFramework.UI;
 using System;
 using System.Globalization;
-using LiteNet;
+using LiteNet.Quality;
 using TMPro;
 using UnityEngine;
 

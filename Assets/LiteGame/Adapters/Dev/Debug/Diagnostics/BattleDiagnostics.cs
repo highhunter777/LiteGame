@@ -2,7 +2,7 @@
 using System.Text;
 using LiteFramework;
 using LiteFramework.Diagnostics;
-using LiteNet;
+using LiteNet.Quality;
 
 using LiteSync.Client;
 using LiteGame.Modules.Battle.Shared;

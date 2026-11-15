@@ -85,11 +85,11 @@ namespace LiteGame
                 return local.Create(testRoom, rules, roomValues.Value, gameplayDigestBase, maps, roomRules);
             }
 
-            return new LiteNet.Transport.SecureEnvelopeClientTransport(
-                new LiteNet.Transport.KcpTransportClient(),
+            return new LiteNet.Security.Envelope.SecureEnvelopeClientTransport(
+                new LiteNet.Transport.Kcp.KcpTransportClient(),
                 string.IsNullOrEmpty(deploy?.EnvelopeKeyBase64)
-                    ? LiteNet.Transport.SecureEnvelopeOptions.FromEnvironment()   // 既有口（部署侧 env 注入）
-                    : LiteNet.Transport.SecureEnvelopeOptions.FromBase64(deploy.EnvelopeKeyBase64));  // -envelope.key 优先
+                    ? LiteNet.Security.Crypto.SecureEnvelopeOptions.FromEnvironment()   // 既有口（部署侧 env 注入）
+                    : LiteNet.Security.Crypto.SecureEnvelopeOptions.FromBase64(deploy.EnvelopeKeyBase64));  // -envelope.key 优先
         }
     }
 }

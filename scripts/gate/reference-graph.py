@@ -48,7 +48,7 @@ SCAN_ROOTS = tuple(entry["path"] for entry in FEATURE_ROOTS)
 SKIP_DIRS = {"obj", "bin", "__pycache__", "node_modules", "Library", "Temp", "Logs", ".dotnet"}
 VENDORED_PREFIXES = (
     "Packages/com.litegame.framework/Runtime/Adapters/kcp2k",
-    "Packages/com.litegame.net/Adapters/kcp2k",
+    "Packages/com.litegame.net/Transport/Kcp/Vendor",
 )
 GENERATED_SUFFIXES = (".g.cs", ".Generated.cs", ".Designer.cs")
 

@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
+using LiteNet.Security.Crypto;
+using LiteNet.Transport;
 
-namespace LiteNet.Transport
+namespace LiteNet.Security.Envelope
 {
     /// <summary>Server-side secure envelope decorator over the narrow transport port.</summary>
     public sealed class SecureEnvelopeRoomTransport : IRoomTransport

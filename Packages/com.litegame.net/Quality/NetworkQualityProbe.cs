@@ -1,8 +1,8 @@
 using System;
-namespace LiteNet
+namespace LiteNet.Quality
 {
     /// <summary>
-    /// RTT/丢包探针（RoomClient 的行内件，M2 拆分）：1Hz Unreliable 心跳，服务器原样回显 client_time——本端据此配对算 RTT，并按滚动窗口统计丢包千分比。
+    /// RTT/丢包探针：按发送时刻配对回声计算 RTT，并按滚动窗口统计丢包千分比。
     /// </summary>
     internal sealed class NetworkQualityProbe
     {

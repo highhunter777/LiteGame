@@ -1,6 +1,6 @@
 using System;
 using kcp2k;
-using LiteNet.Transport;
+using LiteNet.Security.Envelope;
 
 namespace LiteSync.Protocol
 {

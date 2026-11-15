@@ -1,5 +1,5 @@
 using System;
-using LiteNet;
+using LiteNet.Quality;
 using LiteNet.Transport;
 using LiteSim;
 using Proto = LiteSync.Protocol.Proto;

@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteNet.Transport
+namespace LiteNet.Security.Crypto
 {
     public sealed class SecureEnvelopeOptions
     {

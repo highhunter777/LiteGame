@@ -2,7 +2,7 @@ using System;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace LiteNet.Transport
+namespace LiteNet.Security.Crypto
 {
     internal sealed class SecureEnvelopeKeys
     {

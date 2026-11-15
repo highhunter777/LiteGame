@@ -51,7 +51,7 @@ BUILD_HASH_INPUTS = (
     "Packages/com.litegame.sim/Scripts",
     "Packages/com.litegame.sim/Systems",
     "Packages/com.litegame.sync/Protocol",
-    "Packages/com.litegame.net/Core/Transport/Security",
+    "Packages/com.litegame.net/Security",
     "Packages/com.litegame.sync/Shared",
     "Packages/com.litegame.sync/Snapshot",
     "Packages/com.litegame.sync/Input",

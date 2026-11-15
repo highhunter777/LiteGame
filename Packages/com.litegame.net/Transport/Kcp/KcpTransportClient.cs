@@ -1,7 +1,7 @@
 using System;
 using kcp2k;
 
-namespace LiteNet.Transport
+namespace LiteNet.Transport.Kcp
 {
     /// <summary>
     /// 客户端传输封装（唯一允许碰 kcp2k 的地方）。

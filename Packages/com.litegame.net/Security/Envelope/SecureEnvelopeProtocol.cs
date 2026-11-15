@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteNet.Transport
+namespace LiteNet.Security.Envelope
 {
     internal static class SecureEnvelopeProtocol
     {

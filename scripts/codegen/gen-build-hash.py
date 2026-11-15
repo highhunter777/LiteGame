@@ -61,7 +61,7 @@ SHARED_TARGETS = [
     'Packages/com.litegame.sync/Protocol',
     # 安全信封（2026-10-03）：装饰在 Transport 上的线上协议层——密文帧形状/握手版本
     # 变更即两端 wire 不兼容，必须进 buildHash 闭包（KCP 适配层本体仍不入闭包：纯传输）。
-    'Packages/com.litegame.net/Core/Transport/Security',
+    'Packages/com.litegame.net/Security',
     # 同步协议层（2026-10-31 批 6）：仅共享映射/会话子集进闭包；LiteSync/Client（客户端专属）不入。
     'Packages/com.litegame.sync/Shared',
     'Packages/com.litegame.sync/Snapshot',

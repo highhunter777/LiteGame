@@ -1,5 +1,5 @@
 using System;
-using LiteNet;
+using LiteNet.Quality;
 using LiteSync.Protocol;
 using Proto = LiteSync.Protocol.Proto;
 

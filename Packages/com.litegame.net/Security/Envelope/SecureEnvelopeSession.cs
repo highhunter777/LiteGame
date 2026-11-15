@@ -1,7 +1,8 @@
 using System;
 using System.Security.Cryptography;
+using LiteNet.Security.Crypto;
 
-namespace LiteNet.Transport
+namespace LiteNet.Security.Envelope
 {
     internal sealed class SecureEnvelopeSession : IDisposable
     {

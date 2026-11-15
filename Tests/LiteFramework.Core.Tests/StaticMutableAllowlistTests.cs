@@ -40,8 +40,8 @@ namespace LiteFramework.Core.Tests
                 foreach (string file in Directory.GetFiles(full, "*.cs", SearchOption.AllDirectories))
                 {
                     string rel = Path.GetRelativePath(root, file).Replace('\\', '/');
-                    // kcp2k 是第三方 vendor（Packages/com.litegame.net/Adapters/kcp2k），其静态日志钩子不属自有代码基线。
-                    if (rel.Contains("/Adapters/kcp2k/")) continue;
+                    // kcp2k 是第三方 vendor（Packages/com.litegame.net/Transport/Kcp/Vendor），其静态日志钩子不属自有代码基线。
+                    if (rel.Contains("/Transport/Kcp/Vendor/")) continue;
                     foreach (string line in File.ReadAllLines(file))
                     {
                         string t = line.TrimStart();

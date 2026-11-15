@@ -3,7 +3,7 @@ using LiteSync.Client;
 using System.Threading;
 using LiteFramework;
 using LiteFramework.Diagnostics;
-using LiteNet;
+using LiteNet.Quality;
 using LiteSync.Protocol;
 using LiteSync.Snapshot;
 using LiteSim;

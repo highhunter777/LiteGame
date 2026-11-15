@@ -1,5 +1,5 @@
 using System;
-using LiteNet;
+using LiteNet.Quality;
 using LiteSync.Client;
 
 namespace LiteGame.Modules.Battle.Abstractions.Run

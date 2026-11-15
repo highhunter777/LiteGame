@@ -2,6 +2,9 @@ using System;
 using Microsoft.Extensions.DependencyInjection;
 using LiteSim;
 using LiteNet.Transport;
+using LiteNet.Transport.Kcp;
+using LiteNet.Security.Envelope;
+using LiteNet.Security.Crypto;
 using RoomServer.Application;
 
 namespace RoomServer

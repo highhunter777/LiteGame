@@ -1,7 +1,10 @@
 using System;
 using System.Security.Cryptography;
+using LiteNet.Security.Crypto;
+using LiteNet.Transport;
+using LiteNet.Transport.Kcp;
 
-namespace LiteNet.Transport
+namespace LiteNet.Security.Envelope
 {
     /// <summary>Client-side secure envelope decorator over the narrow transport port.</summary>
     public sealed class SecureEnvelopeClientTransport : IClientTransport

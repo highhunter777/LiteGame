@@ -1,6 +1,6 @@
 ---
 name: build-hash-sync
-description: 共享源集改动后的生成物重生成流程(BuildHash / 协议 / Luban 表)。只要动过或即将动 Packages/com.litegame.sim/{Scripts,Systems}、Packages/com.litegame.sync/{Protocol,Shared,Snapshot,Input,Events}、Packages/com.litegame.net/Core/Transport/Security、Assets/GameData/Generated(生成读码面)、.proto 文件、Luban 表源(Luban/Data、Luban/Defines)、Assets/GameData/Config 表数据,或用户提到 BuildHash、握手、生成物、重生成、出包前检查,就必须先加载本 skill——漏跑 = 出包门禁被拦/两端常量不同步时 Join 拒进房。
+description: 共享源集改动后的生成物重生成流程(BuildHash / 协议 / Luban 表)。只要动过或即将动 Packages/com.litegame.sim/{Scripts,Systems}、Packages/com.litegame.sync/{Protocol,Shared,Snapshot,Input,Events}、Packages/com.litegame.net/Security、Assets/GameData/Generated(生成读码面)、.proto 文件、Luban 表源(Luban/Data、Luban/Defines)、Assets/GameData/Config 表数据,或用户提到 BuildHash、握手、生成物、重生成、出包前检查,就必须先加载本 skill——漏跑 = 出包门禁被拦/两端常量不同步时 Join 拒进房。
 ---
 
 # 共享源集与生成物同步(BuildHash / 协议 / 表)
@@ -16,7 +16,7 @@ description: 共享源集改动后的生成物重生成流程(BuildHash / 协议
 
 | 改了什么 | 必跑 |
 |---|---|
-| `Packages/com.litegame.sim/{Scripts,Systems}`、`Packages/com.litegame.sync/{Protocol,Shared,Snapshot,Input,Events}`、`Packages/com.litegame.net/Core/Transport/Security`、`Assets/GameData/Generated`、源链接共编件(`SHARED_LINK_FILES`) | ★ `python scripts/codegen/toolbox.py build-hash` |
+| `Packages/com.litegame.sim/{Scripts,Systems}`、`Packages/com.litegame.sync/{Protocol,Shared,Snapshot,Input,Events}`、`Packages/com.litegame.net/Security`、`Assets/GameData/Generated`、源链接共编件(`SHARED_LINK_FILES`) | ★ `python scripts/codegen/toolbox.py build-hash` |
 | `Assets/GameData/Config/*.bytes`(表**数值**) | 不必跑(数据面守卫＝运行期摘要)；两端发布顺序见规范 03 的目录搬动行 |
 | `.proto`(源在 `Packages/com.litegame.sync/Protocol/Proto/*.proto`) | ★ `python scripts/codegen/toolbox.py proto --protoc <protoc.exe>` **再** ★ BuildHash 重跑 |
 | 表源(`Luban/Data/*.xlsx`、`Luban/Defines/` schema) | ★ `Luban/gen.bat`(双端重生成 C#/binary/Lua)**再** ★ BuildHash 重跑(读码面在闭包内——只改数值也随 gen.bat 重生成同一份读码,常量不动) |

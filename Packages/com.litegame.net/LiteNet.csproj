@@ -15,9 +15,9 @@
 
   <ItemGroup>
     <Compile Include="Properties/AssemblyInfo.cs" />
-    <Compile Include="Core/Transport/**/*.cs" />
-    <Compile Include="Core/Client/**/*.cs" Exclude="Core/Client/Room*.cs;Core/Client/InputWindow.cs;Core/Client/ReconnectState.cs" />
-    <Compile Include="Adapters/**/*.cs" />
+    <Compile Include="Transport/**/*.cs" />
+    <Compile Include="Security/**/*.cs" />
+    <Compile Include="Quality/**/*.cs" />
   </ItemGroup>
 
 

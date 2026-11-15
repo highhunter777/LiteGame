@@ -1,7 +1,7 @@
-namespace LiteNet
+namespace LiteNet.Quality
 {
     /// <summary>
-    /// 网络质量观测（应用层探针口径——<see cref="RoomClient"/> 的 RTT/丢包推断值，供 HUD 展示）。
+    /// 网络往返时延、丢包与连接状态的只读观测，供表现和诊断消费。
     /// **不是判定输入**：只作表现/诊断，不参与任何游戏逻辑或准入。
     /// </summary>
     public readonly struct NetworkQuality
