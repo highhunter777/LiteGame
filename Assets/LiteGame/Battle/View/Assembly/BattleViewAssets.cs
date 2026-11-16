@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.View.Entities;
 using System;
 using System.Collections.Generic;
@@ -163,7 +164,7 @@ namespace LiteGame.Battle.View.Assembly
             catch (Exception ex) when (!(ex is OperationCanceledException) && !(ex is ObjectDisposedException))
             {
                 ThrowIfCancellationRequested(ct);
-                Log.Warning($"{degradePrefix}:{location}（{ex.Message}）", LogTag.Battle);
+                Log.Warning($"{degradePrefix}:{location}（{ex.Message}）", GameLogTags.Battle);
                 onFail?.Invoke();
                 return null;
             }

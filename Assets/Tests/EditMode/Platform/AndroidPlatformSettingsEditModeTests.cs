@@ -1,3 +1,4 @@
+using LiteGame.Bootstrap.Config;
 using System.IO;
 using LiteFramework;
 using NUnit.Framework;
@@ -96,8 +97,8 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void 帧率档_移动端定格桌面保持引擎默认()
         {
-            Assert.AreEqual(60, AppLifetime.ResolveTargetFrameRate(true));
-            Assert.AreEqual(-1, AppLifetime.ResolveTargetFrameRate(false));
+            Assert.AreEqual(60, StartupFrameRate.ResolveTargetFrameRate(true));
+            Assert.AreEqual(-1, StartupFrameRate.ResolveTargetFrameRate(false));
         }
 
         private static SerializedObject SerializedPlayerSettings()

@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.View.Entities;
 using LiteFramework;
 using LiteSim;
@@ -114,7 +115,7 @@ namespace LiteGame.Battle.View.Reconcile
             int enabledCount = 0;
             for (int i = 0; i < renderers.Length; i++) if (renderers[i] != null && renderers[i].enabled) enabledCount++;
             Log.Info($"local-respawn life={lifeStart} view={view.name} renderers={renderers.Length}/{enabledCount}"
-                + $" animators={animators.Length} culling={CullingOf(animators)}", LogTag.View);
+                + $" animators={animators.Length} culling={CullingOf(animators)}", GameLogTags.View);
         }
 
         private static string CullingOf(Animator[] animators)
@@ -141,7 +142,7 @@ namespace LiteGame.Battle.View.Reconcile
                 cc.enabled = true;
                 TeleportCount++;
                 Log.Info($"local-teleport delta={delta.magnitude:0.00}m hardCut={hardCut}"
-                    + $" view=({target.x:0.0},{target.y:0.0},{target.z:0.0})", LogTag.View);
+                    + $" view=({target.x:0.0},{target.y:0.0},{target.z:0.0})", GameLogTags.View);
             }
             else if (delta.sqrMagnitude > 0.0000001f)
             {

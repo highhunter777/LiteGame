@@ -38,6 +38,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Diagnostics\BattleDiagnosticsBundleWriter.cs" Link="Session\Diagnostics\BattleDiagnosticsBundleWriter.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\IMatchJoin.cs" Link="Session\IMatchJoin.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\IMatchSessionFactory.cs" Link="Session\IMatchSessionFactory.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\IMatchSession.cs" Link="Session\IMatchSession.cs" />

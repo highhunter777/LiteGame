@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteFramework.Adapters.Unity.Objects;
 using LiteFramework.Core.Logging;
 using UnityEngine;
@@ -150,7 +151,7 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
             string reason = $"场景里没有启用的「{AimCameraName}」——ADS 接管 no-op（瞄准相机配置归场景，不由代码自建）";
             if (LastAimResolveReason != reason)               // 只在原因变化时打（防每帧重试刷屏）
             {
-                Log.Warning("[Camera] " + reason, LogTag.Camera);   // 装配缺口＝内容降级口径（Warning 可见化，修审计 L42"静默 no-op"面）
+                Log.Warning("[Camera] " + reason, GameLogTags.Camera);   // 装配缺口＝内容降级口径（Warning 可见化，修审计 L42"静默 no-op"面）
                 LastAimResolveReason = reason;
             }
             return false;

@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.App.Lifecycle;
 using LiteGame.Lobby.RoomFlow;
 using System;
@@ -126,7 +127,7 @@ namespace LiteGame.Battle.Session.Entry
                 _pending = account;                       // 交给 OnUpdate 驱动泵（握手/收发全靠它推进）
 
                 await WaitJoined(account, linkedCts.Token);
-                Log.Info("[Battle] joined (JoinAck)", LogTag.Battle);
+                Log.Info("[Battle] joined (JoinAck)", GameLogTags.Battle);
 
                 _pending = null;                          // 泵交棒给对局运行端口（不双泵）
                 if (!_lifetime.TryQueueBattle(operation, account))

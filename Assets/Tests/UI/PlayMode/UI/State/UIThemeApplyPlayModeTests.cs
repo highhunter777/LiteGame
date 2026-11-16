@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LiteGame.App.Pages;
+using System;
 using System.Collections;
 using System.Linq;
 using System.Threading;
@@ -25,6 +26,9 @@ namespace LiteGame.Tests.UI.PlayMode
     public sealed class UIThemeApplyPlayModeTests
     {
         private const int PageLogin = 11;
+        private const string LoginTitlePath = "Cot_SafeArea/Cot_LoginCard/Txt_Title";
+        private const string DialogPrefabPath = "Assets/ShareResource/UI/Screens/Tmp_Dialog.prefab";
+        private const string DialogOkPath = "Dialog_Confirm/Button_Ok";
 
         private sealed class StaticCatalog : IPageCatalog
         {
@@ -78,7 +82,7 @@ namespace LiteGame.Tests.UI.PlayMode
             }
 #if UNITY_EDITOR
             _theme = UnityEditor.AssetDatabase.LoadAssetAtPath<UIThemeAsset>(
-                global::LiteFramework.Services.UI.Style.Theme.UIThemePaths.DefaultAssetPath);
+                global::LiteGame.App.Pages.UIThemePaths.DefaultAssetPath);
             Assert.IsNotNull(_theme, "编辑器 PlayMode 直载主题 SO（生成物）");
 #endif
         }
@@ -96,10 +100,11 @@ namespace LiteGame.Tests.UI.PlayMode
             yield return _scope.DisposeAsync();
         }
 
-        private UIService BuildService(Func<UIThemeAsset> themeProvider)
+        private UIService BuildService(Func<UIThemeAsset> themeProvider,
+            string prefabPath = "Assets/LiteGame/Account/Content/Page_Login.prefab")
         {
             var catalog = new StaticCatalog();
-            catalog.Add(PageLogin, layer: 0, fullScreen: true, "Assets/LiteGame/Account/Content/Page_Login.prefab");
+            catalog.Add(PageLogin, layer: 0, fullScreen: true, prefabPath);
             return new UIService(catalog,
                 logicResolver: info => new NullLogic(),
                 loadPrefab: LoadLeaseAsync,
@@ -123,7 +128,7 @@ namespace LiteGame.Tests.UI.PlayMode
             var resolver = UIStyleResolver.FromAsset(_theme);
             Assert.IsTrue(resolver.TryColor("color.brand.primary", out Color expected), "令牌应存在");
 
-            Transform title = form.Root.transform.Find("Cot_SafeArea/Txt_Title");
+            Transform title = form.Root.transform.Find(LoginTitlePath);
             Assert.IsNotNull(title, "试点节点应在页面内");
             var styleRef = title.GetComponent<UIStyleRef>();
             Assert.IsNotNull(styleRef, "试点节点应挂 UIStyleRef");
@@ -147,7 +152,7 @@ namespace LiteGame.Tests.UI.PlayMode
                 UnityEditor.AssetDatabase.LoadAssetAtPath<UIThemeAsset>(UIThemePaths.DefaultAssetPath));
             resolver.TryColor("color.brand.primary", out Color tokenValue);
 
-            Transform title = form.Root.transform.Find("Cot_SafeArea/Txt_Title");
+            Transform title = form.Root.transform.Find(LoginTitlePath);
             // 烘焙值＝refs 应用段落盘写入的令牌现值（试点零视觉变化前提），降级路径只是"不再重写"
             Assert.AreEqual(tokenValue, title.GetComponent<Graphic>().color, "降级＝保持 prefab 烘焙值（本例与注入态同值）");
             Assert.IsNotNull(title.GetComponent<UIStyleRef>(), "声明组件仍在（下次注入即恢复应用）");
@@ -164,7 +169,7 @@ namespace LiteGame.Tests.UI.PlayMode
                 if (colors[i].Id == UISelectableTheme.NormalToken) colors[i].Value = custom;
             _themeClone.Colors = colors;
 
-            _ui = BuildService(() => _themeClone);
+            _ui = BuildService(() => _themeClone, DialogPrefabPath);
             var host = _scope.CreateGameObject("Host");
             PlayModeTicker.Attach(host, _ui.Tick);
 
@@ -174,8 +179,11 @@ namespace LiteGame.Tests.UI.PlayMode
             Assert.IsNotNull(form, "页面打开须成功");
 
             var themes = form.Root.GetComponentsInChildren<UISelectableTheme>(true);
-            Assert.IsNotEmpty(themes, "Page_Login 应至少有 1 个 Selectable 状态色接缝（迁移后）");
-            var selectable = themes[0].GetComponent<UnityEngine.UI.Selectable>();
+            Assert.IsNotEmpty(themes, "生产 Tmp_Dialog 应保留 Selectable 状态色接缝");
+            Transform ok = form.Root.transform.Find(DialogOkPath);
+            Assert.IsNotNull(ok, "生产对话框确认按钮必须存在");
+            Assert.IsNotNull(ok.GetComponent<UISelectableTheme>(), "固定确认按钮必须声明状态色接缝");
+            var selectable = ok.GetComponent<UnityEngine.UI.Selectable>();
             Assert.IsNotNull(selectable, "接缝节点应带 Selectable");
             Assert.IsTrue(UIStyleResolver.Hits(selectable.colors.normalColor, custom),
                 $"装配期应按修改后的 selectable token 注入（实得 {selectable.colors.normalColor}）");

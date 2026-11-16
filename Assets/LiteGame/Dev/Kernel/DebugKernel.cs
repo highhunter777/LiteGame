@@ -1,5 +1,6 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using System;
+using LiteGame.App.Diagnostics.Logging;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Text;
@@ -33,6 +34,7 @@ namespace LiteGame.Dev.Kernel
             "commands", "options", "stats", "tunables", "log", "diag", "battle", "audit",
         };
 
+        private readonly BattleLogContext _battleLogContext;
         private readonly CommandBus _commands;
         private readonly InputService _input;
         private readonly DebugStatsDiscovery _stats = new DebugStatsDiscovery();
@@ -45,11 +47,12 @@ namespace LiteGame.Dev.Kernel
         private bool _statsInitialized;
         private bool _tunablesInitialized;
 
-        public DebugKernel(CommandBus commands, InputService input,
+        public DebugKernel(CommandBus commands, InputService input, BattleLogContext battleLogContext,
             IEnumerable<IDebugTunableProvider> tunableProviders = null, WeakNetRuntime weakNet = null,
             NetworkDebug network = null, global::LiteGame.App.Development.IDevSession devSession = null,
             global::LiteGame.Battle.Config.SimParamsOverrides simParams = null)
         {
+            _battleLogContext = battleLogContext ?? throw new ArgumentNullException(nameof(battleLogContext));
             _commands = commands ?? throw new ArgumentNullException(nameof(commands));
             _input = input;
             _weakNet = weakNet;
@@ -163,7 +166,7 @@ namespace LiteGame.Dev.Kernel
         public bool IsTestModeActive => TestModeRuntime.Current.Active;
 
         /// <summary>当前对局日志关联键（日志过滤用；与 RecentLogs 同源的读模型上下文）。</summary>
-        public string CurrentMatchId => Log.CurrentMatchId;
+        public string CurrentMatchId => _battleLogContext.CurrentMatchId;
 
         /// <summary>当前会话日志关联键（现场包/导出面用）。</summary>
         public string CurrentSessionId => Log.CurrentSessionId;

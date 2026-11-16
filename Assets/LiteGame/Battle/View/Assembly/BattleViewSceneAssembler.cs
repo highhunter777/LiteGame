@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.View.Entities;
 using LiteGame.Battle.Camera;
 using System;
@@ -77,18 +78,18 @@ namespace LiteGame.Battle.View.Assembly
             if (laserBeam == null) return;                        // 资产缺失已在取件处降级（警告过）
             if (sim == null)
             {
-                Log.Warning("Sim 未建——瞄准激光本局降级（Attach 早于 StartGame 的装配序）", LogTag.Battle);
+                Log.Warning("Sim 未建——瞄准激光本局降级（Attach 早于 StartGame 的装配序）", GameLogTags.Battle);
                 return;
             }
             var line = laserBeam.GetComponent<UnityEngine.LineRenderer>();
             if (line == null)
             {
-                Log.Warning($"激光束 prefab 缺 LineRenderer——瞄准激光降级:{BattleViewAssets.LaserSightPrefab}", LogTag.Battle);
+                Log.Warning($"激光束 prefab 缺 LineRenderer——瞄准激光降级:{BattleViewAssets.LaserSightPrefab}", GameLogTags.Battle);
                 return;
             }
             // 本局规则随装配注入（爆头带覆写随动；驱动不读 ILocalTestHooks 静态读口）。
             Laser = new BattleLaserDriver(View, input, sim, map, line, rules, dev);
-            Log.Info("laser-attached", LogTag.Battle);
+            Log.Info("laser-attached", GameLogTags.Battle);
         }
 
         /// <summary>挂出生保护壳（保护态内按槽位跟随对应玩家视图显隐；壳件挂视图根，避免回池复用错位）。</summary>
@@ -106,7 +107,7 @@ namespace LiteGame.Battle.View.Assembly
                     shell.SetActive(false);
                     return shell;
                 });
-            Log.Info("protection-fx-attached", LogTag.Battle);
+            Log.Info("protection-fx-attached", GameLogTags.Battle);
         }
 
         /// <summary>移动动画（视图位置已更新，再解析目标姿态）。</summary>

@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.View.Entities;
 using System;
 using System.Collections.Generic;
@@ -94,7 +95,7 @@ namespace LiteGame.Battle.View.Catalog
 
             // 视图回收是对局的罕见事件（死亡/传送/离场），每次留痕便于定位实例归属。
             Log.Warning(
-                $"视图回收 slot={slotIndex} name={view.name} active={view.activeSelf} pos={view.transform.position}", LogTag.View);
+                $"视图回收 slot={slotIndex} name={view.name} active={view.activeSelf} pos={view.transform.position}", GameLogTags.View);
 
             if (_recycler != null)
             {

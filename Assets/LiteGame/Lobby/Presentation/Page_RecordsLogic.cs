@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Lobby.Queries;
 using LiteGame.Account.Http;
 using LiteGame.App.Pages;
@@ -50,7 +51,7 @@ namespace LiteGame.Lobby.Presentation
             catch (OperationCanceledException) { return; }
             catch (Exception ex)
             {
-                Log.Error("战绩查询失败:" + ex.Message, LogTag.Meta);
+                Log.Error("战绩查询失败:" + ex.Message, GameLogTags.Meta);
                 result = MetaResult<IReadOnlyList<MetaRecordRow>>.Fail("Internal");
             }
             if (!Form.IsDisplayCurrent(generation)) return;

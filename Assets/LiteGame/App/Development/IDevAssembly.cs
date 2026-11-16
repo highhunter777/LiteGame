@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.Session.Runtime;
 using LiteGame.Battle.View.Assembly;
 using System;
@@ -30,7 +31,7 @@ namespace LiteGame.App.Development
 
         /// <summary>装配 GM 命令、弱网与调试内核；返回的句柄负责注销并清理本次装饰的运行期读口。</summary>
         IDisposable Decorate(CommandBus commands, IDevSession session, ISceneService scenes,
-            InputService input, global::LiteGame.Battle.Config.SimParamsOverrides simParams);
+            InputService input, global::LiteGame.Battle.Config.SimParamsOverrides simParams, BattleLogContext battleLogContext);
 
         /// <summary>包装本局传输（弱网注入装饰器）：输入测试房标记与原传输，返回装饰后的传输。
         /// **只认传输本身**（<c>IClientTransport</c>）——本局规则实例由会话域持有、不经开发面下发；

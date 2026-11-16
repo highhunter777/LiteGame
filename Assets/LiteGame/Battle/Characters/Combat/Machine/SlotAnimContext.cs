@@ -1,4 +1,5 @@
 using System;
+using LiteGame.Battle.Characters.Combat.Blend;
 using LiteFramework.Services.Animation.Backend;
 using LiteFramework.Services.Animation.Channel;
 using LiteFramework.Services.Animation.Playback;

@@ -1,3 +1,4 @@
+using LiteGame.Battle.Session.Diagnostics;
 using System;
 using System.IO;
 using LiteFramework.Core.Diagnostics;
@@ -11,7 +12,7 @@ namespace LiteNet.Tests
     /// </summary>
     public sealed class ClientBundleTests
     {
-        private static DiagnosticsBundleRequest Request() => new DiagnosticsBundleRequest
+        private static BattleDiagnosticsBundleRequest Request() => new BattleDiagnosticsBundleRequest
         {
             Reason = "checksum-mismatch",
             MatchId = "room:match",
@@ -34,7 +35,7 @@ namespace LiteNet.Tests
             string dir = Path.Combine(Path.GetTempPath(), "client-diag-" + Guid.NewGuid().ToString("N"));
             try
             {
-                var writer = new DiagnosticsBundleWriter(dir, maxBundlesPerMatch: 3,
+                var writer = new BattleDiagnosticsBundleWriter(dir, maxBundlesPerMatch: 3,
                     minInterval: TimeSpan.Zero, maxBytes: 1024 * 1024);
 
                 string path = writer.Write(Request());
@@ -44,11 +45,74 @@ namespace LiteNet.Tests
                 Assert.Contains("log-a", File.ReadAllText(Path.Combine(path, "log-recent.txt")));
                 Assert.Contains("player-tail", File.ReadAllText(Path.Combine(path, "player-log-tail.txt")));
                 Assert.Contains("checksum-mismatch", File.ReadAllText(Path.Combine(path, "manifest.json")));
+                using var manifest = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(path, "manifest.json")));
+                using var mismatch = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(path, "mismatch.json")));
+                Assert.Equal(42, mismatch.RootElement.GetProperty("frame").GetInt32());
+                Assert.Equal("room:match", mismatch.RootElement.GetProperty("matchId").GetString());
+                Assert.Equal("checksum-mismatch", manifest.RootElement.GetProperty("reason").GetString());
             }
             finally
             {
                 if (Directory.Exists(dir)) Directory.Delete(dir, true);
             }
+        }
+
+        [Theory]
+        [InlineData("../escape.txt")]
+        [InlineData("folder/file.txt")]
+        [InlineData("folder\\file.txt")]
+        [InlineData("a:b.txt")]
+        [InlineData("trailing.")]
+        [InlineData("trailing ")]
+        [InlineData("")]
+        [InlineData(null)]
+        public void 通用材料_不安全文件名在触盘前拒绝(string name)
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "generic-diag-" + Guid.NewGuid().ToString("N"));
+            var writer = new DiagnosticsBundleWriter(dir);
+            Assert.Throws<ArgumentException>(() => writer.Write("label", DateTime.UtcNow,
+                new[] { new DiagnosticsTextFile(name, "payload") }));
+            Assert.False(Directory.Exists(dir));
+        }
+
+        [Fact]
+        public void 通用材料_重复名字忽略大小写拒绝且不输出产品文件()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "generic-diag-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                var writer = new DiagnosticsBundleWriter(dir);
+                Assert.Throws<ArgumentException>(() => writer.Write("label", DateTime.UtcNow,
+                    new[] { new DiagnosticsTextFile("A.txt", "a"), new DiagnosticsTextFile("a.txt", "b") }));
+                Assert.False(Directory.Exists(dir));
+                string path = writer.Write("label", new DateTime(2020, 1, 2, 3, 4, 5, DateTimeKind.Utc),
+                    new[] { new DiagnosticsTextFile("own.txt", "caller-owned") });
+                Assert.Equal(new[] { "own.txt" }, Array.ConvertAll(Directory.GetFiles(path), Path.GetFileName));
+                Assert.Equal("caller-owned", File.ReadAllText(Path.Combine(path, "own.txt")));
+                Assert.Contains("20200102-030405", Path.GetFileName(path));
+            }
+            finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+        }
+
+        [Fact]
+        public void 同局时间窗_阻止再次写出且不阻塞其他局()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "client-diag-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                var writer = new BattleDiagnosticsBundleWriter(dir, minInterval: TimeSpan.FromHours(1));
+                var request = Request();
+                Assert.True(writer.CanAccept(request.MatchId));
+                Assert.NotNull(writer.Write(request));
+                Assert.False(writer.CanAccept(request.MatchId));
+                Assert.Null(writer.Write(request));
+                var other = Request();
+                other.MatchId = "other-match";
+                Assert.True(writer.CanAccept(other.MatchId));
+                Assert.NotNull(writer.Write(other));
+                Assert.Equal(2, Directory.GetDirectories(dir).Length);
+            }
+            finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
         }
 
         [Fact]
@@ -57,7 +121,7 @@ namespace LiteNet.Tests
             string dir = Path.Combine(Path.GetTempPath(), "client-diag-" + Guid.NewGuid().ToString("N"));
             try
             {
-                var writer = new DiagnosticsBundleWriter(dir, maxBundlesPerMatch: 2,
+                var writer = new BattleDiagnosticsBundleWriter(dir, maxBundlesPerMatch: 2,
                     minInterval: TimeSpan.Zero, maxBytes: 1024 * 1024);
 
                 Assert.NotNull(writer.Write(Request()));

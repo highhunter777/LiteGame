@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteFramework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -101,7 +102,7 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
             _binding.BindFollowTarget();
             BindAimCamera();
             ApplyRigDerived();
-            Log.Info($"[Camera] 已接线 vcam「{_binding.Main.name}」(scene={_binding.Main.gameObject.scene.name}, priority={_binding.Main.Priority})", LogTag.Camera);
+            Log.Info($"[Camera] 已接线 vcam「{_binding.Main.name}」(scene={_binding.Main.gameObject.scene.name}, priority={_binding.Main.Priority})", GameLogTags.Camera);
         }
 
         /// <summary>解除当前接线（销毁自建目标、还原 vcam 的 Follow 引用）。</summary>
@@ -206,7 +207,7 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
             Rect viewport = CameraAspectLetterbox.Viewport(Screen.width, Screen.height);
             if (camera.rect == viewport) return;
             camera.rect = viewport;
-            Log.Info($"[Camera] letterbox {Screen.width}x{Screen.height} viewport={viewport.width:F3}x{viewport.height:F3} offset=({viewport.x:F3},{viewport.y:F3})", LogTag.Camera);
+            Log.Info($"[Camera] letterbox {Screen.width}x{Screen.height} viewport={viewport.width:F3}x{viewport.height:F3} offset=({viewport.x:F3},{viewport.y:F3})", GameLogTags.Camera);
         }
 
         /// <summary>
@@ -234,7 +235,7 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
                     _aimPriorityAtBind = _binding.Aim.Priority;
                     _binding.Aim.Priority = _binding.Main.Priority + AimPriorityBoost;   // 基准派生：主 vcam 场景优先级 + 本值
                     ApplyRigDerived();
-                    Log.Info($"[Camera] 瞄准机接管「{_binding.Aim.name}」prio={_binding.Aim.Priority}", LogTag.Camera);
+                    Log.Info($"[Camera] 瞄准机接管「{_binding.Aim.name}」prio={_binding.Aim.Priority}", GameLogTags.Camera);
                 }
             }
             else
@@ -245,7 +246,7 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
                 {
                     _binding.Aim.Priority = _aimPriorityAtBind;   // 还原优先级；Follow/LookAt 保持接线（持续预放置）
                     ApplyRigDerived();                        // 近距前移同样还原场景值
-                    Log.Info($"[Camera] 瞄准机释放「{_binding.Aim.name}」prio={_binding.Aim.Priority}", LogTag.Camera);
+                    Log.Info($"[Camera] 瞄准机释放「{_binding.Aim.name}」prio={_binding.Aim.Priority}", GameLogTags.Camera);
                 }
             }
         }
@@ -270,7 +271,7 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
             _rig.CaptureAim(_binding.Aim);
             ApplyRigDerived();
             ApplyLetterbox();
-            Log.Info($"[Camera] 瞄准机预放置「{_binding.Aim.name}」(follow/lookAt=主焦点, standby=Always)", LogTag.Camera);
+            Log.Info($"[Camera] 瞄准机预放置「{_binding.Aim.name}」(follow/lookAt=主焦点, standby=Always)", GameLogTags.Camera);
         }
 
         /// <summary>最近一次瞄准机解析失败的原因（解析成功/未尝试 = null）。诊断/装配检查用。</summary>

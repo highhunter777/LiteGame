@@ -39,9 +39,10 @@ namespace LiteFramework.Tests
         [Fact]
         public void LogTag_词表穷尽_非None项均有显示名()
         {
-            foreach (var tag in Enum.GetValues<LogTag>())
+            foreach (var field in typeof(LogTag).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static))
             {
-                var name = Log.TagName(tag);       // 漏臂的枚举项走到这里即抛（switch 无 default 臂）
+                var tag = (LogTag)field.GetValue(null);
+                var name = Log.TagName(tag);
                 if (tag == LogTag.None) Assert.Equal(string.Empty, name);
                 else Assert.False(string.IsNullOrEmpty(name), $"LogTag.{tag} 缺显示名");
             }
@@ -61,6 +62,18 @@ namespace LiteFramework.Tests
             finally { Log.ResetForTesting(); }
 
             Assert.Equal(new[] { "plain", "[Scene] tagged", "[Entity] warned" }, captured);
+        }
+
+        [Fact]
+        public void LogTag_自定义类别按名称序相等且拒绝空名()
+        {
+            var a = new LogTag("Battle");
+            Assert.Equal(a, new LogTag("Battle"));
+            Assert.Equal(a.GetHashCode(), new LogTag("Battle").GetHashCode());
+            Assert.NotEqual(a, new LogTag("battle"));
+            Assert.Equal(LogTag.None, default(LogTag));
+            Assert.Throws<ArgumentException>(() => new LogTag(" "));
+            Assert.Throws<ArgumentException>(() => new LogTag(null));
         }
 
         private sealed class CaptureHelper : ILogHelper

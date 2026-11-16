@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Lobby.RoomFlow;
 using LiteGame.Account;
 using System;
@@ -54,7 +55,7 @@ namespace LiteGame.App.Lifecycle
                 _navigating = true;
                 _surface.ShowLogin(reason);                                // ④ 单写者替换为登录页
                 if (_surface.IsLoginOpen) _navigating = false;             // 同步落地：无需记忆位
-                Log.Info($"账号重入：已回登录页（reason={reason}, leftMatch={leftMatch}）", LogTag.Meta);
+                Log.Info($"账号重入：已回登录页（reason={reason}, leftMatch={leftMatch}）", GameLogTags.Meta);
                 return true;
             }
             finally

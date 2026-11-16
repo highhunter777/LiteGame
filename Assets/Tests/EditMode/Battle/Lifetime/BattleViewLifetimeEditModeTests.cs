@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.Session.Runtime;
 using LiteGame.Battle.View.Assembly;
 using LiteGame.Battle.View.Entities;
@@ -284,7 +285,7 @@ namespace LiteGame.Tests.EditMode.Battle.Lifetime
                 using var battle = new BattleClient("127.0.0.1", 17777, "view-lifetime", "test", BuildHash.Value, wire);
                 var map = SimMapBuilder.Build(0f, 100f, 100f, Array.Empty<SimObstacle>(), 0,
                     new[] { new SimVector3(0f, 0f, 0f), new SimVector3(10f, 0f, 0f) }, 2);
-                using var context = new BattleContext(battle, account, map: map);
+                using var context = new BattleContext(battle, account, new BattleLogContext(), map: map);
                 wire.Deliver(new JoinAck { PlayerId = 0 }, PacketType.JoinAck);
                 wire.Deliver(new StartGame { Seed = 1, ConfigHash = CombatConfigDigest.WithTestRules(0u, false, false) }, PacketType.StartGame);
                 var input = new InputService();

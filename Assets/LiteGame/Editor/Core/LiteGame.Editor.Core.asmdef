@@ -3,6 +3,7 @@
     "rootNamespace": "LiteGame",
     "references": [
         "LiteFramework",
+        "LiteGame",
         "Unity.TextMeshPro"
     ],
     "includePlatforms": [

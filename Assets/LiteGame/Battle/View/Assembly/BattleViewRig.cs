@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.Session.Runtime;
 using System;
 using System.Threading;
@@ -174,7 +175,7 @@ namespace LiteGame.Battle.View.Assembly
                     ct.ThrowIfCancellationRequested();
                     _rootMotionDigest?.Set(catalog.Digest);   // 首个对局装载成功前摘要为空串（身份面可读）
                     Log.Info("root-motion loaded entries=" + catalog.Entries.Count
-                        + " tickRate=" + catalog.TickRate + " digest=" + catalog.Digest, LogTag.Battle);
+                        + " tickRate=" + catalog.TickRate + " digest=" + catalog.Digest, GameLogTags.Battle);
                     return catalog;
                 }
                 finally
@@ -204,7 +205,7 @@ namespace LiteGame.Battle.View.Assembly
                     byte[] bytes = Convert.FromBase64String(lease.Asset.text);
                     WeaponGripCatalog catalog = WeaponGripCatalog.Load(bytes);
                     ct.ThrowIfCancellationRequested();
-                    Log.Info("grip-catalog loaded digest=" + catalog.Digest, LogTag.Battle);
+                    Log.Info("grip-catalog loaded digest=" + catalog.Digest, GameLogTags.Battle);
                     return catalog;
                 }
                 finally
@@ -216,7 +217,7 @@ namespace LiteGame.Battle.View.Assembly
             {
                 ct.ThrowIfCancellationRequested();
                 Log.Warning("持枪偏移数据缺失/损坏，持枪约束降级（换弹期枪由片段曲线驱动）："
-                    + WeaponGripCatalog.DefaultAssetPath + "（" + ex.Message + "）", LogTag.Battle);
+                    + WeaponGripCatalog.DefaultAssetPath + "（" + ex.Message + "）", GameLogTags.Battle);
                 return null;
             }
         }
@@ -265,7 +266,7 @@ namespace LiteGame.Battle.View.Assembly
                     originOf: ReadLocalOrigin,
                     dispatch: _teleportDispatch));                     // 传送命令化：撤销/重做随命令总线可用
             }
-            Log.Info($"view-attached prefab={BattleViewAssets.EntityPrefab}", LogTag.Battle);
+            Log.Info($"view-attached prefab={BattleViewAssets.EntityPrefab}", GameLogTags.Battle);
         }
 
         /// <summary>每帧驱动视图消费者（<see cref="BattleContext.Tick"/> 之后调用——权威已应用）：
@@ -302,7 +303,7 @@ namespace LiteGame.Battle.View.Assembly
                 cameraSource.EnsureCamera();                       // 视图未建时 Follow 还没跑过——先解析 vcam
                 UnityEngine.Camera renderCamera = cameraSource.TryGetRenderCamera();
                 if (renderCamera != null) aimCamera.SetAimCamera(renderCamera);
-                else Log.Warning("对局渲染相机未解析到——瞄准/移动继续用设备源现持相机", LogTag.Battle);
+                else Log.Warning("对局渲染相机未解析到——瞄准/移动继续用设备源现持相机", GameLogTags.Battle);
             }
 
             _context.AttachInput(_input);

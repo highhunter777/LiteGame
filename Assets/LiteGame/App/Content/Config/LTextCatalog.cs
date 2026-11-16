@@ -1,4 +1,5 @@
 ﻿using System;
+using LiteGame.Settings;
 using LiteFramework;
 using LiteFramework.Services.Localization;
 
@@ -14,12 +15,12 @@ namespace LiteGame.App.Content.Config
         public static LocalizationCatalog Build(cfg.Tables tables)
         {
             if (tables == null) throw new ArgumentNullException(nameof(tables));
-            var catalog = new LocalizationCatalog();
+            var catalog = new LocalizationCatalog(LanguageOptions.Default, LanguageOptions.Default);
             foreach (cfg.ltext row in tables.Tbltext.DataList)
             {
                 if (row == null || string.IsNullOrEmpty(row.Key)) continue;
-                catalog.Add(row.Key, LocalizationCatalog.SourceLocale, row.Zh ?? string.Empty);
-                catalog.Add(row.Key, LocalizationCatalog.EnglishLocale, row.En ?? string.Empty);
+                catalog.Add(row.Key, LanguageOptions.Default, row.Zh ?? string.Empty);
+                catalog.Add(row.Key, LanguageOptions.English, row.En ?? string.Empty);
             }
             return catalog;
         }

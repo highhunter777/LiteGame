@@ -26,7 +26,7 @@ namespace LiteGame.Tests.EditMode
     {
         private static LocalizationCatalog Catalog()
         {
-            var c = new LocalizationCatalog();
+            var c = new LocalizationCatalog("zh-CN", "zh-CN");
             c.Add("UI.Test.Title", "zh-CN", "标题");
             c.Add("UI.Test.Title", "en", "Title");
             return c;

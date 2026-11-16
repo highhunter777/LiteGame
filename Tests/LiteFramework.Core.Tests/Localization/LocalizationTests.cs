@@ -1,3 +1,4 @@
+using LiteGame.App.Content.Config;
 using System;
 using System.Collections.Generic;
 using Xunit;
@@ -14,7 +15,7 @@ namespace LiteFramework.Tests
     {
         private static LocalizationCatalog Catalog()
         {
-            var c = new LocalizationCatalog();
+            var c = new LocalizationCatalog("zh-CN", "zh-CN");
             c.Add("UI.Main.Title", "zh-CN", "主界面");
             c.Add("UI.Main.Title", "en", "Main");
             c.Add("Common.Ok", "zh-CN", "确定");          // 故意只有源语言
@@ -23,6 +24,19 @@ namespace LiteFramework.Tests
             c.Add("UI.Main.Count.one", "en", "{0} item");
             c.Add("UI.Main.Count.other", "en", "{0} items");
             return c;
+        }
+
+        [Fact]
+        public void 目录实例_独立源语言回退与服务默认语言()
+        {
+            var catalog = new LocalizationCatalog("ja", "en");
+            catalog.Add("UI.Hello", "ja", "source").Add("UI.Hello", "en", "fallback");
+            Assert.True(catalog.TryGet("UI.Hello", "fr", out string text, out bool fallback));
+            Assert.Equal("fallback", text);
+            Assert.True(fallback);
+            Assert.Equal("source", new LocalizationService(catalog, null).Get("UI.Hello"));
+            Assert.Throws<ArgumentException>(() => new LocalizationCatalog(null, "en"));
+            Assert.Throws<ArgumentException>(() => new LocalizationCatalog("ja", ""));
         }
 
         // ---- 目录查询与回退链 ----
@@ -63,7 +77,7 @@ namespace LiteFramework.Tests
         [Fact]
         public void 登记去重_同key同locale覆盖()
         {
-            var c = new LocalizationCatalog();
+            var c = new LocalizationCatalog("zh-CN", "zh-CN");
             c.Add("UI.A", "en", "1");
             c.Add("UI.A", "en", "2");
             Assert.Equal(1, c.KeyCount);
@@ -74,7 +88,7 @@ namespace LiteFramework.Tests
         [Fact]
         public void 登记拒绝空key或空locale()
         {
-            var c = new LocalizationCatalog();
+            var c = new LocalizationCatalog("zh-CN", "zh-CN");
             Assert.Throws<ArgumentException>(() => c.Add("", "en", "x"));
             Assert.Throws<ArgumentException>(() => c.Add("UI.A", "", "x"));
             Assert.Throws<ArgumentException>(() => c.Add("UI.A", null, "x"));
@@ -179,7 +193,7 @@ namespace LiteFramework.Tests
         [Fact]
         public void 填参_编号越界原样保留不抛()
         {
-            var c = new LocalizationCatalog();
+            var c = new LocalizationCatalog("zh-CN", "zh-CN");
             c.Add("UI.High", "en", "{5} items");     // 模板要求编号 5
             var svc = new LocalizationService(c, "en");
 
@@ -192,7 +206,7 @@ namespace LiteFramework.Tests
         [Fact]
         public void 填参_未闭合花括号原样()
         {
-            var c = new LocalizationCatalog();
+            var c = new LocalizationCatalog("zh-CN", "zh-CN");
             c.Add("UI.A", "en", "x {0");
             var svc = new LocalizationService(c, "en");
             Assert.Equal("x {0", svc.Format("UI.A", 1));
@@ -221,7 +235,7 @@ namespace LiteFramework.Tests
         public void 复数_无one形式回退other()
         {
             // en 有 .one 时才用 .one；此处构造只有 other 的 key
-            var c = new LocalizationCatalog();
+            var c = new LocalizationCatalog("zh-CN", "zh-CN");
             c.Add("UI.B", "en", "raw");
             c.Add("UI.B.other", "en", "{0} things");
             var svc = new LocalizationService(c, "en");

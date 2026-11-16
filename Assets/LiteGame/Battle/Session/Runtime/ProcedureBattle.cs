@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.Session.Entry;
 using LiteGame.App.Lifecycle;
 using LiteGame.Battle.Session.Room;
@@ -143,14 +144,14 @@ namespace LiteGame.Battle.Session.Runtime
                     _run.AttachView(rig);                // 视图域归运行端口持有（拆除由会话统一逆序）
                     rig = null;                           // 所有权已移交：finally 不再重复释放
                     _roomSession.BindSession(_run.RoomSession);   // 房间会话门面（房主开局批）——页面经 IRoomView 读房主事实/发提前开局；收尾必摘
-                    Log.Info("context-created (Match Scope built)", LogTag.Battle);
+                    Log.Info("context-created (Match Scope built)", GameLogTags.Battle);
 
                     bool started = await _run.WaitStartedOrEndedAsync(workToken);   // Sim 就绪 = 视图可建（SimView 要读预测态）
                     if (!started)
                     {
                         // 未开局即散场（等待超时/运维关闭/排空——MatchEnded 先于 StartGame 到达）：
                         // 跳过视图建立，经下方 WaitEnded 的 earlyResult 立即收尾（回 Main；房间页由页面流替换回大厅）。
-                        Log.Info("room aborted before start (MatchEnded arrived before StartGame)", LogTag.Battle);
+                        Log.Info("room aborted before start (MatchEnded arrived before StartGame)", GameLogTags.Battle);
                     }
                     else if (_run.HasSimulation)
                     {
@@ -159,11 +160,11 @@ namespace LiteGame.Battle.Session.Runtime
                     else
                     {
                         // **StartGame 被拒**（批 E：玩法数据身份不符——运行端口上游已 End(SessionFailed)）： SimView 构造要读预测态，无 Sim 进 Attach 必炸——按会话失败收尾，不把"数据分叉拒局"变成错误态。
-                        Log.Warning("StartGame 未建立解读世界（玩法数据身份不符/被拒）——跳过视图建立，按会话失败收尾", LogTag.Battle);
+                        Log.Warning("StartGame 未建立解读世界（玩法数据身份不符/被拒）——跳过视图建立，按会话失败收尾", GameLogTags.Battle);
                     }
 
                     BattleRunOutcome outcome = await WaitEnded(_run, workToken);
-                    Log.Info($"ended reason={outcome} reconciles={_run.ReconcileCount}", LogTag.Battle);
+                    Log.Info($"ended reason={outcome} reconciles={_run.ReconcileCount}", GameLogTags.Battle);
                     completed = outcome == BattleRunOutcome.Completed;
                     matchResult = _run.MatchResult;              // 冻结结果（运行端口读口 → 结算页数据源；批C-④）
                     localPlayerId = _run.PlayerId;
@@ -189,7 +190,7 @@ namespace LiteGame.Battle.Session.Runtime
                 }
                 else
                 {
-                    Log.Error($"[Battle] 对局准备失败（{kind}），清理后回 Main:{ex.Message}", LogTag.Battle);
+                    Log.Error($"[Battle] 对局准备失败（{kind}），清理后回 Main:{ex.Message}", GameLogTags.Battle);
                     if (tookSession && operation != null)
                         operation.MarkRoomFailure("对局准备失败", "本局准备未能完成，已清理资源，请重试");
                     next = ProcedureId.Main;
@@ -328,7 +329,7 @@ namespace LiteGame.Battle.Session.Runtime
                 Log.Warning($"[Battle] 对局场景已加载但按路径找不到场景对象，活动场景保持现状:{map}", LogTag.Scene);
             }
             _feedback?.ReportLoading("场景就绪", 0.95f);
-            Log.Info($"[Battle] 对局场景组已加载:Rig={BattleScenes.Rig} Map={map}（map_id={mapId} 叠加数 {_scenes.AdditiveCount}）", LogTag.Battle);
+            Log.Info($"[Battle] 对局场景组已加载:Rig={BattleScenes.Rig} Map={map}（map_id={mapId} 叠加数 {_scenes.AdditiveCount}）", GameLogTags.Battle);
         }
 
         /// <summary>加载本局场景并登记持有责任；await 抛取消但场景已落地时也按 IsLoaded 登记，避免漏卸。</summary>
@@ -454,13 +455,13 @@ namespace LiteGame.Battle.Session.Runtime
                 }
                 catch (Exception feedbackError)
                 {
-                    Log.Error($"[Battle] 清理失败反馈未完成:{feedbackError.Message}", LogTag.Battle);
+                    Log.Error($"[Battle] 清理失败反馈未完成:{feedbackError.Message}", GameLogTags.Battle);
                     return feedbackError;
                 }
             }
             else if (_feedback == null)
             {
-                Log.Error("[Battle] 清理失败且未接线 FeedbackService：需重新启动客户端", LogTag.Battle);
+                Log.Error("[Battle] 清理失败且未接线 FeedbackService：需重新启动客户端", GameLogTags.Battle);
             }
             return null;
         }
@@ -493,7 +494,7 @@ namespace LiteGame.Battle.Session.Runtime
             {
                 if (_devSession.Active && _devSession.TeleportEnabled)
                     _commands.RequestTeleportToAim();
-                else Log.Warning("[TestMode] 传送请求忽略（未开测试模式/未启用）", LogTag.Battle);
+                else Log.Warning("[TestMode] 传送请求忽略（未开测试模式/未启用）", GameLogTags.Battle);
             }
         }
 

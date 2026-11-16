@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System;
+using LiteGame.Settings;
 using System.Collections.Generic;
 using System.Globalization;
 using LiteFramework.Services.UI.Input;
@@ -191,7 +192,7 @@ using LiteFramework.Services.Localization;
             if (_localeService == null) return null;
 
             _localeService.SetLocale(string.Equals(locale, "pseudo", System.StringComparison.Ordinal)
-                ? LocalizationCatalog.SourceLocale
+                ? LanguageOptions.Default
                 : locale);
             return string.Equals(locale, "pseudo", System.StringComparison.Ordinal)
                 ? new PseudoLocale(_localeService)

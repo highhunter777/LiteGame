@@ -27,6 +27,8 @@ using LiteGame.Battle.Hud.Crosshair;
 using LiteGame.Battle.Camera;
 using LiteGame.Modules.Config;
 using LiteGame.App.Development;
+using LiteGame.App.Diagnostics.Logging;
+using LiteGame.Bootstrap.Content;
 using LiteGame.Battle.Input;
 using LiteGame.Battle.Map;
 using LiteGame.Account;
@@ -103,6 +105,7 @@ namespace LiteGame.App.Composition
         /// **逆序语义**：后登记的先执行——需要"先 A 后 B"时必须**先登记 B、后登记 A**。</summary>
         private readonly List<Func<CancellationToken, UniTask>> _async = new List<Func<CancellationToken, UniTask>>();
 
+        private readonly BattleLogContext _battleLogContext = new BattleLogContext();
         private readonly List<string> _steps = new List<string>();
         private readonly List<IModuleStats> _stats = new List<IModuleStats>();
         private readonly IReadOnlyList<IModuleStats> _statsView;
@@ -405,6 +408,7 @@ namespace LiteGame.App.Composition
             _steps.Add("PlatformInfrastructure");
             Infrastructure = FrameworkInfrastructure.Create(FrameworkInfrastructureOptions.FromDevBuild());
             Own(Infrastructure);
+            Own(Infrastructure.Logger.BindContextProvider(_battleLogContext.CaptureFields));
         }
 
         /// <summary>② 事件域：根总线唯一产出方（字段保留，供后续 Battle/Procedure 接线）。</summary>
@@ -472,7 +476,7 @@ namespace LiteGame.App.Composition
 
             if (_camera is IRenderCameraSource cameraSource && !cameraSource.HasCamera)
                 Log.Info($"[Camera] 启动场景暂无虚拟相机：{cameraSource.LastResolveReason}——"
-                         + "切到配了 vcam 的场景后会自动接线（相机配置归场景）", LogTag.Camera);
+                         + "切到配了 vcam 的场景后会自动接线（相机配置归场景）", GameLogTags.Camera);
         }
 
         /// <summary>⑦ 开发会话端口（无 Dev 程序集 = 全关空实现）。</summary>
@@ -637,7 +641,7 @@ namespace LiteGame.App.Composition
             _dotweenUIClockDriver = new DotweenUIClockDriver(UIClock);
             _dialogs = new DialogService(_uiService, nav: _nav);
             Own(_dialogs);
-            _feedback = new FeedbackService(_uiService, _dialogs, _nav);
+            _feedback = new FeedbackService(_uiService, _dialogs, _nav, FeedbackConfiguration.Create());
             Own(_feedback);
             _toastTicker = new ToastTicker(() => _feedback.ToastHost);
             _confirmRouter.Bind((title, message, okText, cancelText)
@@ -683,7 +687,7 @@ namespace LiteGame.App.Composition
             var domainFactory = new BattleDomainFactory(
                 Input,
                 () => Config.GameplayDigestBase,
-                Identity.Diagnostics);
+                Identity.Diagnostics, _battleLogContext);
             BattleRuns = new BattleRunFactory(domainFactory, DevSession, _devDiagnostics?.Invoke());
 
             // 结算摘要端口：冻结结果 → 结算页排行行表（全序/名次与局内排行榜同一实现）——流程只认端口。
@@ -872,7 +876,7 @@ namespace LiteGame.App.Composition
         private void WireDevDecoration()
         {
             IDisposable decoration = DevHooks.Current?.Decorate(
-                Infrastructure.Commands, DevSession, Scenes, Input, _simParamsOverrides);
+                Infrastructure.Commands, DevSession, Scenes, Input, _simParamsOverrides, _battleLogContext);
             Own(decoration);
         }
 
@@ -1114,7 +1118,7 @@ namespace LiteGame.App.Composition
 
             // 兜底必须出声：漏配主相机仍给投影面，但不再让"白板相机"冒充配置成功（资产问题不静默）。
             Log.Warning($"[Camera] 场景[{UnityEngine.SceneManagement.SceneManager.GetActiveScene().name}]"
-                        + "无 MainCamera——已建默认相机兜底（构图/跟随全缺，请补场景资产）", LogTag.Camera);
+                        + "无 MainCamera——已建默认相机兜底（构图/跟随全缺，请补场景资产）", GameLogTags.Camera);
 
             _cameraHost = new GameObject("[MainCamera]");
             _cameraHost.AddComponent<UnityEngine.Camera>();
@@ -1160,7 +1164,7 @@ namespace LiteGame.App.Composition
                     bool developmentMode = DevBuildFacts.IsDevelopment;
                     var built = new LocalizationService(LTextCatalog.Build(config.Tables),
                         settings.Language.Get(), developmentMode);
-                    built.OnMissingKey = key => Log.Warning($"LText 缺 key:{key}", LogTag.LText);
+                    built.OnMissingKey = key => Log.Warning($"LText 缺 key:{key}", GameLogTags.LText);
                     service = built;
                 }
                 return service;

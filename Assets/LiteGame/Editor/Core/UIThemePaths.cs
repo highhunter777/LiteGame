@@ -11,8 +11,8 @@ namespace LiteGame.Editor.Core
         /// <summary>令牌源（编辑器目录，不进包；`Assets/GameData/Config` 是 YooAsset 收集路径）。</summary>
         public const string DefaultJsonPath = "Assets/LiteGame/Editor/UITools/UIStyleTokens.json";
 
-        /// <summary>生成物（设计 §8.3 指定的运行时读面落点；单源＝<see cref="LiteFramework.UI.UIThemePaths.DefaultAssetPath"/>——运行期装载与编辑器生成共用）。</summary>
-        public const string DefaultAssetPath = global::LiteFramework.Services.UI.Style.Theme.UIThemePaths.DefaultAssetPath;
+        /// <summary>生成物（设计 §8.3 指定的运行时读面落点；单源＝<see cref="LiteGame.App.Pages.UIThemePaths.DefaultAssetPath"/>——运行期装载与编辑器生成共用）。</summary>
+        public const string DefaultAssetPath = global::LiteGame.App.Pages.UIThemePaths.DefaultAssetPath;
 
         /// <summary>工程根绝对路径（资产/源码相对路径的解析基准，与校验核心同一单源）。</summary>
         public static string ProjectRoot => ToolchainManifestLoader.ProjectRoot;

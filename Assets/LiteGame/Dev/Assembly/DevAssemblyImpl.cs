@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.Session.Runtime;
 using LiteGame.Battle.View.Assembly;
 using System;
@@ -85,13 +86,13 @@ namespace LiteGame.Dev.Assembly
         }
 
         public IDisposable Decorate(CommandBus commands, IDevSession session, ISceneService scenes,
-            InputService input, global::LiteGame.Battle.Config.SimParamsOverrides simParams)
+            InputService input, global::LiteGame.Battle.Config.SimParamsOverrides simParams, BattleLogContext battleLogContext)
         {
             if (commands == null) throw new ArgumentNullException(nameof(commands));
             if (scenes == null) throw new ArgumentNullException(nameof(scenes));
             _decoration?.Dispose();
 
-            var decoration = new Decoration(this, commands, session, scenes, input, simParams);
+            var decoration = new Decoration(this, commands, session, scenes, input, simParams, battleLogContext);
             _decoration = decoration;
             DevRuntime.SetKernel(decoration.Kernel);
             return decoration;
@@ -112,7 +113,7 @@ namespace LiteGame.Dev.Assembly
             public bool IsDisposed { get; private set; }
 
             public Decoration(DevAssemblyImpl owner, CommandBus commands, IDevSession session,
-                ISceneService scenes, InputService input, global::LiteGame.Battle.Config.SimParamsOverrides simParams)
+                ISceneService scenes, InputService input, global::LiteGame.Battle.Config.SimParamsOverrides simParams, BattleLogContext battleLogContext)
             {
                 _owner = owner;
                 try
@@ -139,7 +140,7 @@ namespace LiteGame.Dev.Assembly
                         WeakNet,
                     };
                     if (simParams != null) tunableProviders.Add(new SimParamsDebugTunables(simParams));
-                    Kernel = new DebugKernel(commands, input, tunableProviders, WeakNet, networkDebug, session, simParams);
+                    Kernel = new DebugKernel(commands, input, battleLogContext, tunableProviders, WeakNet, networkDebug, session, simParams);
                 }
                 catch
                 {

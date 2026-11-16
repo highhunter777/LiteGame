@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LiteGame.App.Pages;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -107,7 +108,7 @@ namespace LiteGame.Tests.UI.PlayMode
                 showToast: text => _feedback.ShowToast(text));   // 生产同款（默认已改零动效，见 §5.1）
             _nav = new UINavigationController(_ui);
             _dialogs = new DialogService(_ui);
-            _feedback = new FeedbackService(_ui, _dialogs, _nav);
+            _feedback = new FeedbackService(_ui, _dialogs, _nav, FeedbackConfiguration.Create());
 
             // PlayMode 宿主驱动：转场 runner 由 UIService.Tick 帧末推进（生产里由 GameEntry 驱动）。
             // 不挂驱动 = ShowAsync 停在转场永不完成（IsOpen 却已 true）——UI-U2 记录的同一个坑。

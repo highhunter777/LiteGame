@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.Session.Identity;
 using System;
 using LiteFramework;
@@ -54,6 +55,7 @@ namespace LiteGame.Battle.Session.Runtime
     /// 客户端端口（<see cref="IMatchRuntime.Client"/>）、本局规则与地图委托——不认会话/地图域实现件。</summary>
     public sealed class BattleDomainFactory : IBattleDomainFactory
     {
+        private readonly BattleLogContext _battleLogContext;
         private readonly InputService _input;
         private readonly Func<uint> _gameplayDigestBase;
         private readonly DiagnosticIdentity _diagnostics;
@@ -63,8 +65,9 @@ namespace LiteGame.Battle.Session.Runtime
         /// 首次取值发生在 Create（进房，恒在装载之后）；经 BattleContext 校验 `StartGame.ConfigHash`，
         /// 见该类批 E 校验点）。</param>
         public BattleDomainFactory(InputService input, Func<uint> gameplayDigestBase,
-            DiagnosticIdentity diagnostics)
+            DiagnosticIdentity diagnostics, BattleLogContext battleLogContext)
         {
+            _battleLogContext = battleLogContext ?? throw new ArgumentNullException(nameof(battleLogContext));
             _input = input;
             _gameplayDigestBase = gameplayDigestBase ?? throw new ArgumentNullException(nameof(gameplayDigestBase));
             _diagnostics = diagnostics;
@@ -83,7 +86,7 @@ namespace LiteGame.Battle.Session.Runtime
                 // 单源裁决经 IMatchRuntime.ResolveMapId）——与 Match 加载的地图场景同一行键（视觉=判定同图）。
                 int mapId = account.ResolveMapId(battle.Client.MapId);
                 uint digestBase = _gameplayDigestBase();
-                context = new BattleContext(battle, account.Scope, _input,
+                context = new BattleContext(battle, account.Scope, _battleLogContext, _input,
                     account.Maps(mapId),      // 判定图经端口委托取（Battle 不认 Map 域类型）
                     gameplayDigestBase: digestBase,
                     rules: rules,             // 每局规则随会话显式注入（无静态"当前局"）

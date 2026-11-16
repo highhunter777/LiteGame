@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using System;
 using System.Globalization;
 using System.IO;
@@ -28,9 +29,11 @@ namespace LiteFramework.Tests
                 Log.ResetForTesting();
                 sink.Start();
                 Log.SetSink(sink);
-                Log.SetMatchContext("m1", 3);
-                Log.SetFrame(42);
-                Log.Info("hello \"x\"\nline", LogTag.Battle);
+                var context = new BattleLogContext();
+                context.SetMatchContext("m1", 3);
+                context.SetFrame("m1", 42);
+                using var binding = Log.BindContextProvider(context.CaptureFields);
+                Log.Info("hello \"x\"\nline", GameLogTags.Battle);
                 Assert.True(sink.Flush(TimeSpan.FromSeconds(5)), "flush 超时");
 
                 string file = Directory.GetFiles(dir, "*.jsonl").Single();
@@ -77,10 +80,13 @@ namespace LiteFramework.Tests
             }
         }
 
-        [Fact]
-        public void Sink_单文件达到上限_轮转并只保留上限文件数()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void Sink_单文件达到上限_轮转并只保留上限文件数(bool relativeDirectory)
         {
-            string dir = TempDir();
+            string dir = relativeDirectory ? "relative-log-" + Guid.NewGuid().ToString("N") : TempDir();
+            Directory.CreateDirectory(dir);
             var sink = new StructuredLogSink(dir, capacity: 4096, maxBytesPerFile: 4096, maxFiles: 2);
             try
             {
@@ -95,6 +101,9 @@ namespace LiteFramework.Tests
                 Assert.True(files.Length >= 2, "应至少轮转一次，实际=" + files.Length);
                 Assert.True(files.Length <= 2, "只保留 maxFiles 件，实际=" + files.Length);
                 Assert.Equal(0, sink.Dropped);
+                Assert.Equal(200, sink.Written);
+                Assert.Equal(string.Empty, sink.LastError);
+                Assert.True(File.Exists(sink.CurrentPath));
             }
             finally
             {
@@ -135,6 +144,35 @@ namespace LiteFramework.Tests
                 Log.ResetForTesting();
                 Directory.Delete(dir, true);
             }
+        }
+
+        [Fact]
+        public void Sink_通用字段转义与整数类型_不可覆盖保留字段()
+        {
+            string dir = TempDir();
+            using var sink = new StructuredLogSink(dir);
+            try
+            {
+                sink.Start();
+                var fields = new LogFields(new LogField("quote\"\n", "value\"\n"),
+                    new LogField("integer", long.MinValue), new LogField("msg", "forged"),
+                    new LogField("sid", "forged"), new LogField("tag", "forged"),
+                    new LogField("lvl", "forged"), new LogField("ts", "forged"));
+                sink.Write(new LogEntry(LogLevel.Warning, 0, new LogTag("Custom\"\n"), "actual", "session", fields));
+                Assert.True(sink.Flush(TimeSpan.FromSeconds(5)));
+                using var stream = new FileStream(sink.CurrentPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                using var json = System.Text.Json.JsonDocument.Parse(stream);
+                var root = json.RootElement;
+                Assert.Equal(7, root.EnumerateObject().Count());
+                Assert.Equal("actual", root.GetProperty("msg").GetString());
+                Assert.Equal("session", root.GetProperty("sid").GetString());
+                Assert.Equal("Warning", root.GetProperty("lvl").GetString());
+                Assert.Equal("Custom\"\n", root.GetProperty("tag").GetString());
+                Assert.Equal("value\"\n", root.GetProperty("quote\"\n").GetString());
+                Assert.Equal(long.MinValue, root.GetProperty("integer").GetInt64());
+                Assert.NotEqual("forged", root.GetProperty("ts").GetString());
+            }
+            finally { sink.Dispose(); Directory.Delete(dir, true); }
         }
 
         private sealed class FixedWallClock : IWallClock

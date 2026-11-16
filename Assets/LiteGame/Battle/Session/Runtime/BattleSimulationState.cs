@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using System;
 using LiteFramework.Core.Logging;
 using LiteGame.Battle.Session.Identity;
@@ -68,7 +69,7 @@ namespace LiteGame.Battle.Session.Runtime
                 Log.Error(
                     $"玩法数据身份不符:StartGame.ConfigHash=0x{start.ConfigHash:x8} 本地复算=0x{expectedDigest:x8}" +
                     $"（本地基摘要=0x{_identity.ConfigDigestBase:x8} noDead={values.NoDeath} infiniteAmmo={values.InfiniteAmmo}）" +
-                    "——两端判定面表数据不同源；本局拒绝建立", LogTag.Battle);
+                    "——两端判定面表数据不同源；本局拒绝建立", GameLogTags.Battle);
                 return false;
             }
 

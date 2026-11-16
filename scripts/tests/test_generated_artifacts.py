@@ -284,6 +284,15 @@ class SyncCodeNamespaceTests(unittest.TestCase):
 
 
 class CandidateManifestTests(unittest.TestCase):
+    def test_default_anchor_paths_resolve_product_public_key(self):
+        publisher = _load("publish_candidate_boundary", "scripts/content/publish-candidate.py")
+        expected = "Assets/LiteGame/Bootstrap/Content/ContentTrustAnchors.cs"
+        self.assertEqual(expected, gen_candidate.DEFAULT_ANCHORS)
+        self.assertEqual(expected, publisher.DEFAULT_ANCHORS)
+        anchors = ROOT / expected
+        self.assertTrue(anchors.is_file())
+        self.assertGreaterEqual(gen_candidate.anchor_modulus(anchors).bit_length(), 2048)
+
     def test_candidate_manifest_is_deterministic(self):
         with tempfile.TemporaryDirectory() as temp:
             content = Path(temp) / "content"

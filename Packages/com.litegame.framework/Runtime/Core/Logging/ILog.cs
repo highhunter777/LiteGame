@@ -15,15 +15,11 @@ namespace LiteFramework.Core.Logging
         IReadOnlyList<LogEntry> Recent { get; }
         int ErrorCount { get; }
         string CurrentSessionId { get; }
-        string CurrentMatchId { get; }
-        int CurrentFrame { get; }
-        int CurrentPlayerId { get; }
+
+        IDisposable BindContextProvider(Func<LogFields> provider);
 
         void SetHelper(ILogHelper helper);
         void SetSink(ILogSink sink);
         void SetOutputLevel(LogLevel min);
-        void SetMatchContext(string matchId, int playerId);
-        void SetFrame(int frame);
-        void ClearMatchContext(string matchId);
     }
 }

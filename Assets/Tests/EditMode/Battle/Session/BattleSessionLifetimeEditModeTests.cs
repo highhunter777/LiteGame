@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.Session.Runtime;
 using LiteSim.Combat.Config;
 using System;
@@ -141,7 +142,7 @@ namespace LiteGame.Tests.EditMode.Battle.Session
             {
                 Rules = seed ? new MatchTestRules() : null;
                 Battle = new BattleClient("127.0.0.1", 17777, "B6k-Lifetime", "test", LiteSync.Protocol.BuildHash.Value, Wire);
-                Context = new BattleContext(Battle, Scope, map: Map(), rules: Rules);
+                Context = new BattleContext(Battle, Scope, new BattleLogContext(), map: Map(), rules: Rules);
                 Domain = new BattleDomain(Context, Bus);
             }
             public BattleDomain Create(IMatchRuntime account, MatchTestRules rules = null) => Domain;

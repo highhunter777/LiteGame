@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.View.Entities;
 using LiteSim.Combat.Events;
 using System;
@@ -182,7 +183,7 @@ namespace LiteGame.Battle.Feedback.DamageNumbers
                 }
             }
 
-            Log.Warning($"伤害数字超预算（{Budget}）——淘汰最旧并释放其实例（不静默丢）：目标 {oldest.Item1}", LogTag.Battle);
+            Log.Warning($"伤害数字超预算（{Budget}）——淘汰最旧并释放其实例（不静默丢）：目标 {oldest.Item1}", GameLogTags.Battle);
             Release(oldest);
         }
 

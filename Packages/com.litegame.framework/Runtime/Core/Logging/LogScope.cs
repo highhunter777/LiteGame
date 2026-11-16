@@ -1,22 +1,15 @@
 namespace LiteFramework.Core.Logging
 {
-    /// <summary>
-    /// 日志关联上下文（Session/Match/Frame/Player）。用 <see cref="ILog.BeginScope"/> 压栈，
-    /// 代替静态 SetMatchContext/SetFrame 的散落写入；空串/0/-1 表示沿用外层/默认。
-    /// </summary>
+    /// <summary>异步流日志上下文；null 会话沿用外层，字段按名称覆盖外层。</summary>
     public readonly struct LogScope
     {
         public readonly string SessionId;
-        public readonly string MatchId;
-        public readonly int Frame;
-        public readonly int PlayerId;
+        public readonly LogFields Fields;
 
-        public LogScope(string sessionId, string matchId, int frame, int playerId)
+        public LogScope(string sessionId = null, LogFields fields = null)
         {
             SessionId = sessionId;
-            MatchId = matchId;
-            Frame = frame;
-            PlayerId = playerId;
+            Fields = fields;
         }
     }
 }

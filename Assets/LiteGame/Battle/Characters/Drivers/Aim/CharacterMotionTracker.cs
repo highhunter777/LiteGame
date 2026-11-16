@@ -1,4 +1,4 @@
-using LiteFramework.Services.Animation.Blend;
+using LiteGame.Battle.Characters.Combat.Blend;
 using UnityEngine;
 
 namespace LiteGame.Battle.Characters.Drivers.Aim

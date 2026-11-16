@@ -1,7 +1,8 @@
 using System;
+using LiteGame.Bootstrap.Config;
 using System.Collections.Generic;
 
-namespace LiteFramework.Services.Settings
+namespace LiteGame.Settings
 {
     /// <summary>
     /// 帧率上限档（显示设置）：**平台可选档 + 默认值 + 引擎目标值换算**单源。
@@ -9,19 +10,19 @@ namespace LiteFramework.Services.Settings
     public static class FrameRateOptions
     {
         /// <summary>无限制（引擎侧换算为 -1＝不设 targetFrameRate）。</summary>
-        public const int Unlimited = 0;
+        public const int Unlimited = StartupFrameRate.Unlimited;
 
         /// <summary>移动端既定档：60 帧。</summary>
-        public const int MobileDefault = 60;
+        public const int MobileDefault = StartupFrameRate.MobileDefault;
 
-        private static readonly int[] DesktopOptions = { Unlimited, 30, 60, 90, 120, 144 };
+        private static readonly int[] DesktopOptions = { Unlimited, 30, MobileDefault, 90, 120, 144 };
         private static readonly int[] MobileOptions = { 30, MobileDefault };
 
         /// <summary>当前平台可选档（顺序即 UI 下拉顺序；只读，调用方不得改）。</summary>
         public static IReadOnlyList<int> For(bool isMobile) => isMobile ? MobileOptions : DesktopOptions;
 
         /// <summary>平台默认档（首启与"恢复默认"同源）。</summary>
-        public static int DefaultFor(bool isMobile) => isMobile ? MobileDefault : Unlimited;
+        public static int DefaultFor(bool isMobile) => StartupFrameRate.DefaultFor(isMobile);
 
         /// <summary>值是否在当前平台档位内（门面写入前的第二道闸）。</summary>
         public static bool IsValid(int cap, bool isMobile) => Array.IndexOf(isMobile ? MobileOptions : DesktopOptions, cap) >= 0;
@@ -42,6 +43,6 @@ namespace LiteFramework.Services.Settings
         }
 
         /// <summary>设置值 → 引擎目标帧率（0/负数 → -1＝不设上限；与 <c>Application.targetFrameRate</c> 语义对齐）。</summary>
-        public static int ToAppTarget(int cap) => cap <= Unlimited ? -1 : cap;
+        public static int ToAppTarget(int cap) => StartupFrameRate.ToAppTarget(cap);
     }
 }

@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.View.Assembly;
 using LiteGame.Battle.View.Entities;
 using LiteGame.Battle.Camera;
@@ -141,12 +142,12 @@ namespace LiteGame.Battle.Feedback
             if (_assets.DamageNumberLease.Asset == null
                 || _assets.DamageNumberLease.Asset.GetComponent<TMPro.TextMeshPro>() == null)
             {
-                Log.Warning($"伤害数字底件缺 TextMeshPro——飘字降级:{BattleViewAssets.DamageNumberPrefab}", LogTag.Battle);
+                Log.Warning($"伤害数字底件缺 TextMeshPro——飘字降级:{BattleViewAssets.DamageNumberPrefab}", GameLogTags.Battle);
                 return;
             }
             if (_worldClock == null)
             {
-                Log.Warning("世界钟未注入——伤害数字降级（装配缺口，见 ContainerModule）", LogTag.Battle);
+                Log.Warning("世界钟未注入——伤害数字降级（装配缺口，见 ContainerModule）", GameLogTags.Battle);
                 return;
             }
 
@@ -157,7 +158,7 @@ namespace LiteGame.Battle.Feedback
                 style: new DamageNumberStyleResolver(_strategy.DamageStyle),   // 表驱动四档 + 按值分带
                 motion: _strategy.DamageMotion);   // 表驱动轨道参数
             _dispatcher?.Register(_damageNumbers);
-            Log.Info("damage-numbers-attached", LogTag.Battle);
+            Log.Info("damage-numbers-attached", GameLogTags.Battle);
         }
 
         /// <summary>战斗特效装配（帧事件路由的 VFX 消费者）：火光吃 Fire、命中特效吃本地 Caused 的 Hit/Crit。</summary>
@@ -165,7 +166,7 @@ namespace LiteGame.Battle.Feedback
         {
             if (_vfx == null)
             {
-                Log.Warning("VFX 服务未注入——枪口火光/命中特效降级（装配缺口，见 ContainerModule）", LogTag.Battle);
+                Log.Warning("VFX 服务未注入——枪口火光/命中特效降级（装配缺口，见 ContainerModule）", GameLogTags.Battle);
                 return;
             }
             _muzzleFlash = new BattleMuzzleFlashDriver(view, _vfx);
@@ -179,7 +180,7 @@ namespace LiteGame.Battle.Feedback
         {
             if (_vfx == null) return;                      // VFX 已整体降级（AttachCombatFx 处已警告）
             _remoteFire = new BattleRemoteMuzzleFlashDriver(view, feed, _vfx);
-            Log.Info("remote-fire-attached", LogTag.Battle);
+            Log.Info("remote-fire-attached", GameLogTags.Battle);
         }
 
         /// <summary>挂对局音效（命中反馈消费者；并发预算归 AudioService Effect 组）。</summary>
@@ -187,7 +188,7 @@ namespace LiteGame.Battle.Feedback
         {
             if (_audio == null)
             {
-                Log.Warning("Audio 服务未注入——对局音效降级（装配缺口，见 ContainerModule）", LogTag.Battle);
+                Log.Warning("Audio 服务未注入——对局音效降级（装配缺口，见 ContainerModule）", GameLogTags.Battle);
                 return;
             }
             if (_assets.AudioLeases.Count == 0) return;           // 全缺已在取件处逐条警告

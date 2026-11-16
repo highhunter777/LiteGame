@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -74,7 +75,7 @@ namespace LiteGame.App.Lifecycle
                 return patchError;
 
             RecoveryOutcome outcome = await _recovery.HandleAsync(patchError, "content.patch", RetryPatchAsync, ct);
-            Log.Info($"内容失败恢复：kind={kind} result={outcome.Result} attempts={outcome.Attempts}", LogTag.Patch);
+            Log.Info($"内容失败恢复：kind={kind} result={outcome.Result} attempts={outcome.Attempts}", GameLogTags.Patch);
             return outcome.Recovered ? null : patchError;
         }
 
@@ -82,7 +83,7 @@ namespace LiteGame.App.Lifecycle
         private async UniTask<bool> RetryPatchAsync(CancellationToken ct)
         {
             PatchRunResult retry = await _patchRunner.RunAsync(ct);
-            Log.Info($"内容重试：phase={retry.FinalPhase} succeeded={retry.Succeeded} noWork={retry.NoWork}", LogTag.Patch);
+            Log.Info($"内容重试：phase={retry.FinalPhase} succeeded={retry.Succeeded} noWork={retry.NoWork}", GameLogTags.Patch);
             return retry.Succeeded || retry.NoWork;
         }
 
@@ -94,7 +95,7 @@ namespace LiteGame.App.Lifecycle
                 {
                     // ① 完整内容事务编排（含启动恢复；失败已在编排内留档并回退）。
                     PatchRunResult result = await _patchRunner.RunAsync(ct);
-                    Log.Info($"内容事务：phase={result.FinalPhase} {result}", LogTag.Patch);
+                    Log.Info($"内容事务：phase={result.FinalPhase} {result}", GameLogTags.Patch);
 
                     if (!result.Succeeded && !result.NoWork)
                     {
@@ -114,7 +115,7 @@ namespace LiteGame.App.Lifecycle
                     var record = _activations.RecoverOnStartup();
                     Log.Info(
                         $"内容事务状态（无候选来源）：confirmed={record.ConfirmedReleaseId}#{record.ConfirmedVersion}" +
-                        (record.LastFailure != null ? $" lastFailure={record.LastFailure}" : ""), LogTag.Patch);
+                        (record.LastFailure != null ? $" lastFailure={record.LastFailure}" : ""), GameLogTags.Patch);
                 }
 
                 // ② 资源包初始化（当前 Confirmed 代——ActiveGeneration；失败含根因上抛）。
@@ -150,7 +151,7 @@ namespace LiteGame.App.Lifecycle
                 {
                     // 留档自身写盘失败（确认点写盘被拒/磁盘满等）不得吞掉原始失败并阻断错误流程——
                     // 确定错误态仍须可达（§8：失败 = 留档 + Error 流程；写盘失败时"留档"只剩日志这一条腿）。
-                    Log.Error($"内容失败留档未落盘：{persistEx.GetType().Name}: {persistEx.Message}", LogTag.Patch);
+                    Log.Error($"内容失败留档未落盘：{persistEx.GetType().Name}: {persistEx.Message}", GameLogTags.Patch);
                 }
                 Fail(m, ex, nameof(RunAsyncCore));
                 m.Request(ProcedureId.Error, new ProcedureArgs(ex));

@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteSim.Combat.Config;
 using LiteGame.Modules.Config;
 using LiteGame.App.Lifecycle;
@@ -154,10 +155,10 @@ namespace LiteGame.App.Content.Config
             _tables = candidate;                           // 对外可见（发布成功后）
             Log.Info($"配置快照发布完成:{TableDataFiles.Length} 张表 version={Version} " +
                      $"digest={GameplayDigestBase:x8}（判定面 {TableLayout.JudgmentFiles.Length} 表）" +
-                     $" source={(candidateSource ? "candidate-config" : "bundle")}", LogTag.Config);
+                     $" source={(candidateSource ? "candidate-config" : "bundle")}", GameLogTags.Config);
             Log.Info($"战斗策略装载：规则 {strategy.Rules.DurationFrames}/{strategy.Rules.KillLimit}/" +
                      $"{strategy.Rules.RespawnDelayFrames}/{strategy.Rules.SpawnProtectionFrames} " +
-                     $"rank={strategy.Rank.ToWireValue()} prefix={strategy.ResultNamePrefix}", LogTag.Config);
+                     $"rank={strategy.Rank.ToWireValue()} prefix={strategy.ResultNamePrefix}", GameLogTags.Config);
         }
 
     }

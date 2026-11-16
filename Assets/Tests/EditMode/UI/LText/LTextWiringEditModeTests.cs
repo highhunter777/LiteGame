@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LiteGame.Settings;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using LiteFramework;
@@ -85,7 +86,7 @@ namespace LiteGame.Tests.EditMode
         public void 服务行为_真目录取文案_切语言_缺key占位()
         {
             var service = new LocalizationService(LTextCatalog.Build(LoadRealTables()),
-                LocalizationCatalog.SourceLocale, developmentMode: true);
+                LanguageOptions.Default, developmentMode: true);
 
             Assert.AreEqual("房间 Room-A", service.Format("UI.Room.Info", "Room-A"), "zh 带参文案");
             Assert.AreEqual("游客一键进入", service.Get("UI.Login.GuestEnter"));
@@ -102,7 +103,7 @@ namespace LiteGame.Tests.EditMode
         {
             var tables = LoadRealTables();
             var service = new LocalizationService(LTextCatalog.Build(tables),
-                LocalizationCatalog.SourceLocale, developmentMode: true);
+                LanguageOptions.Default, developmentMode: true);
 
             GameObject root = Scope.CreateGameObject("ltw_root", typeof(Canvas), typeof(CanvasGroup));
             var logic = root.AddComponent<TextBindProbeLogic>();

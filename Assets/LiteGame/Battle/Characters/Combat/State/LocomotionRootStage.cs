@@ -1,7 +1,7 @@
 using LiteSim.Combat.Config;
 using System;
 using LiteFramework;
-using LiteFramework.Services.Animation.Blend;
+using LiteGame.Battle.Characters.Combat.Blend;
 using LiteFramework.Services.Animation.Channel;
 using LiteFramework.Services.Animation.Request;
 using LiteFramework.Services.Animation.Result;

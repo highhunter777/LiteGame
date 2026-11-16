@@ -18,7 +18,7 @@ namespace LiteGame.Tests.EditMode
     {
         private static LocalizationCatalog Catalog()
         {
-            var c = new LocalizationCatalog();
+            var c = new LocalizationCatalog("zh-CN", "zh-CN");
             c.Add("UI.Main.Title", "zh-CN", "主界面");
             c.Add("UI.Main.Title", "en", "Main");
             c.Add("UI.Main.Gold", "zh-CN", "金币 {0}");

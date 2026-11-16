@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.Session.Runtime;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
@@ -230,7 +231,7 @@ namespace LiteGame.Tests.EditMode
             using (var account = new ClientScope("Account"))
             {
                 account.Register(battle);
-                var sized = new BattleContext(battle, account, map: GreyboxMap());
+                var sized = new BattleContext(battle, account, new BattleLogContext(), map: GreyboxMap());
                 Assert.That(sized.ExpectedPlayers, Is.EqualTo(4), "定容依据 = JoinAck 权威事实（四人房）");
             }
 
@@ -238,7 +239,7 @@ namespace LiteGame.Tests.EditMode
             {
                 BattleClient plain = JoinedClient();            // JoinAck 未带 expected_players（= 0）
                 account.Register(plain);
-                var fallback = new BattleContext(plain, account, map: GreyboxMap());
+                var fallback = new BattleContext(plain, account, new BattleLogContext(), map: GreyboxMap());
                 Assert.That(fallback.ExpectedPlayers, Is.EqualTo(BattleContext.DefaultExpectedPlayers),
                     "未标注回落默认座数（2）");
             }
@@ -252,7 +253,7 @@ namespace LiteGame.Tests.EditMode
             using (var account = new ClientScope("Account"))
             {
                 account.Register(battle);                        // 生产形态：Account Scope 拥有会话（离场 Dispose 释放）
-                var context = new BattleContext(battle, account, map: GreyboxMap());
+                var context = new BattleContext(battle, account, new BattleLogContext(), map: GreyboxMap());
                 try
                 {
                     Assert.That(context.Sim, Is.Null);
@@ -292,7 +293,7 @@ namespace LiteGame.Tests.EditMode
             using (var account = new ClientScope("Account"))
             {
                 account.Register(battle);                        // 生产形态：Account Scope 拥有会话（离场 Dispose 释放）
-                var context = new BattleContext(battle, account, map: GreyboxMap());
+                var context = new BattleContext(battle, account, new BattleLogContext(), map: GreyboxMap());
                 try
                 {
                     var sim = new SimWorldState { RngState = 1UL };
@@ -317,7 +318,7 @@ namespace LiteGame.Tests.EditMode
             using (var account = new ClientScope("Account"))
             {
                 account.Register(battle);                        // 生产形态：Account Scope 拥有会话（离场 Dispose 释放）
-                var context = new BattleContext(battle, account, map: GreyboxMap());
+                var context = new BattleContext(battle, account, new BattleLogContext(), map: GreyboxMap());
                 int endedCount = 0;
                 BattleRunOutcome reason = BattleRunOutcome.Leave;
                 context.Ended += r => { endedCount++; reason = r; };
@@ -343,7 +344,7 @@ namespace LiteGame.Tests.EditMode
             using (var account = new ClientScope("Account"))
             {
                 account.Register(battle);                        // 生产形态：Account Scope 拥有会话（离场 Dispose 释放）
-                var context = new BattleContext(battle, account, map: GreyboxMap());
+                var context = new BattleContext(battle, account, new BattleLogContext(), map: GreyboxMap());
                 try
                 {
                     // 兄弟 Scope（非 BattleContext 所有）：验证 BattleContext 的 Dispose 不越权动父级
@@ -385,7 +386,7 @@ namespace LiteGame.Tests.EditMode
             using (var account = new ClientScope("Account"))
             {
                 account.Register(battle);
-                var context = new BattleContext(battle, account, map: GreyboxMap());
+                var context = new BattleContext(battle, account, new BattleLogContext(), map: GreyboxMap());
                 int endedCount = 0;
                 BattleRunOutcome reason = BattleRunOutcome.Leave;
                 context.Ended += r => { endedCount++; reason = r; };
@@ -416,7 +417,7 @@ namespace LiteGame.Tests.EditMode
                 account.Register(battle);                        // 生产形态：Account Scope 拥有会话（离场 Dispose 释放）
                 var inputService = new InputService();
                 inputService.SetSource(new StubIntentSource());      // 设备替身：输入链路完整（null 输入 = 不上行）
-                var context = new BattleContext(battle, account, inputService, map: GreyboxMap());
+                var context = new BattleContext(battle, account, new BattleLogContext(), inputService, map: GreyboxMap());
                 try
                 {
                     context.Tick(1f / 60);                           // StartGame 未达：只泵网络，不抛
@@ -447,7 +448,7 @@ namespace LiteGame.Tests.EditMode
             using (var account = new ClientScope("Account"))
             {
                 account.Register(battle);
-                Assert.Throws<ArgumentException>(() => new BattleContext(battle, account));
+                Assert.Throws<ArgumentException>(() => new BattleContext(battle, account, new BattleLogContext()));
             }
         }
 
@@ -489,7 +490,7 @@ namespace LiteGame.Tests.EditMode
                 using (var account = new ClientScope("Account"))
                 {
                     account.Register(battle);
-                    var context = new BattleContext(battle, account, map: GreyboxMap());
+                    var context = new BattleContext(battle, account, new BattleLogContext(), map: GreyboxMap());
                     try
                     {
                         Assert.IsNull(context.Sim);
@@ -528,7 +529,7 @@ namespace LiteGame.Tests.EditMode
                 using (var account = new ClientScope("Account"))
                 {
                     account.Register(battle);
-                    var context = new BattleContext(battle, account, map: GreyboxMap());
+                    var context = new BattleContext(battle, account, new BattleLogContext(), map: GreyboxMap());
                     try
                     {
                         Assert.IsNull(context.Weapons);
@@ -573,7 +574,7 @@ namespace LiteGame.Tests.EditMode
                     WeaponConfig.Publish(a);
                     BattleClient oldBattle = JoinedClient();
                     oldAccount.Register(oldBattle);
-                    var oldContext = new BattleContext(oldBattle, oldAccount, map: GreyboxMap());
+                    var oldContext = new BattleContext(oldBattle, oldAccount, new BattleLogContext(), map: GreyboxMap());
                     BattleContext newContext = null;
                     try
                     {
@@ -581,7 +582,7 @@ namespace LiteGame.Tests.EditMode
                         WeaponConfig.Publish(b);
                         BattleClient newBattle = JoinedClient();
                         newAccount.Register(newBattle);
-                        newContext = new BattleContext(newBattle, newAccount, map: GreyboxMap());
+                        newContext = new BattleContext(newBattle, newAccount, new BattleLogContext(), map: GreyboxMap());
                         _transport.Deliver(StartGameMessage(2), PacketType.StartGame);
                         Assert.AreSame(a, oldContext.Weapons);
                         Assert.AreSame(b, newContext.Weapons);

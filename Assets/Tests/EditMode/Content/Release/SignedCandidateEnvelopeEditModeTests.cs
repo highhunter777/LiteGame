@@ -1,3 +1,4 @@
+using LiteGame.Bootstrap.Content;
 using System.IO;
 using LiteFramework;
 using LiteGame;

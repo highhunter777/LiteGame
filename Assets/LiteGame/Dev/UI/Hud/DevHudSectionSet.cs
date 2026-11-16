@@ -1,5 +1,6 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using System;
+using LiteGame.App.Diagnostics.Logging;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -213,8 +214,8 @@ namespace LiteGame.Dev.UI.Hud
             if (recent.Count == 0) return;
 
             _filteredLogs.Clear();
-            for (int i = 0; i < recent.Count; i++)
-                if (PassLogFilter(recent[i])) _filteredLogs.Add(recent[i]);
+            foreach (LogEntry entry in recent)
+                if (PassLogFilter(entry)) _filteredLogs.Add(entry);
             if (_filteredLogs.Count == 0) return;
 
             int take = Mathf.Clamp(_options.LogRecentLines, 1, 32);
@@ -227,7 +228,7 @@ namespace LiteGame.Dev.UI.Hud
             if (_options.LogFilter == 1 && entry.Level < LogLevel.Warning) return false;
             if (_options.LogFilter == 2 && entry.Level < LogLevel.Error) return false;
             if (_options.OnlyCurrentMatch && _kernel.CurrentMatchId.Length > 0 &&
-                !string.Equals(entry.MatchId, _kernel.CurrentMatchId)) return false;
+                !string.Equals(BattleLogFields.Read(in entry).MatchId, _kernel.CurrentMatchId)) return false;
             return true;
         }
 
@@ -248,16 +249,17 @@ namespace LiteGame.Dev.UI.Hud
         /// <summary>关联上下文：`[m:对局尾6位 f:帧 p:席位]`；三项都无（未开局日志）时整段省略。</summary>
         private void AppendLogContext(in LogEntry entry)
         {
-            if (entry.MatchId.Length == 0 && entry.Frame == 0 && entry.PlayerId < 0) return;
+            BattleLogSnapshot context = BattleLogFields.Read(in entry);
+            if (context.MatchId.Length == 0 && context.Frame == 0 && context.PlayerId < 0) return;
             _sb.Append('[');
-            if (entry.MatchId.Length > 0)
+            if (context.MatchId.Length > 0)
             {
                 _sb.Append("m:");
-                int start = entry.MatchId.Length > 6 ? entry.MatchId.Length - 6 : 0;
-                _sb.Append(entry.MatchId, start, entry.MatchId.Length - start).Append(' ');
+                int start = context.MatchId.Length > 6 ? context.MatchId.Length - 6 : 0;
+                _sb.Append(context.MatchId, start, context.MatchId.Length - start).Append(' ');
             }
-            _sb.Append('f').Append(entry.Frame);
-            if (entry.PlayerId >= 0) _sb.Append(" p").Append(entry.PlayerId);
+            _sb.Append('f').Append(context.Frame);
+            if (context.PlayerId >= 0) _sb.Append(" p").Append(context.PlayerId);
             _sb.Append(']');
         }
 

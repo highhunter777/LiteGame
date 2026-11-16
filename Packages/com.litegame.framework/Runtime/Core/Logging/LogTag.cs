@@ -1,89 +1,49 @@
+using System;
 
-using LiteFramework.Core.Diagnostics;
-using LiteFramework.Core.IO;
-using LiteFramework.Core.Scope;
-using LiteFramework.Core.Threading;
 namespace LiteFramework.Core.Logging
 {
-    /// <summary>
-    /// 日志标签词表（**单源**）。
-    /// </summary>
-    public enum LogTag
+    /// <summary>稳定日志类别；产品可定义自己的只读词表。</summary>
+    public readonly struct LogTag : IEquatable<LogTag>
     {
-        None = 0,       // 缺省值：无标签（显示面不出 [tag] 前缀）
-        Anim,
-        Audio,
-        Battle,
-        Bootstrap,
-        Camera,
-        Command,
-        Config,
-        Content,
-        DevReload,
-        Entity,
-        Event,
-        FileSystem,
-        Fsm,
-        GameEntry,
-        LText,
-        MainThreadDispatcher,
-        Meta,
-        Patch,
-        Procedure,
-        SafeCall,
-        Scene,
-        Scheduler,
-        Setting,
-        Smoke,
-        SubscriptionBag,
-        Task,
-        UI,
-        View,
-        Vfx,
-        WidgetCheck,
-        Workbench,
+        private readonly string _name;
+        public string Name => _name ?? string.Empty;
+        public static readonly LogTag None = default;
+        public static readonly LogTag Anim = new LogTag("Anim");
+        public static readonly LogTag Audio = new LogTag("Audio");
+        public static readonly LogTag Bootstrap = new LogTag("Bootstrap");
+        public static readonly LogTag Command = new LogTag("Command");
+        public static readonly LogTag Content = new LogTag("Content");
+        public static readonly LogTag Entity = new LogTag("Entity");
+        public static readonly LogTag Event = new LogTag("Event");
+        public static readonly LogTag FileSystem = new LogTag("FileSystem");
+        public static readonly LogTag Fsm = new LogTag("Fsm");
+        public static readonly LogTag GameEntry = new LogTag("GameEntry");
+        public static readonly LogTag MainThreadDispatcher = new LogTag("MainThreadDispatcher");
+        public static readonly LogTag Procedure = new LogTag("Procedure");
+        public static readonly LogTag SafeCall = new LogTag("SafeCall");
+        public static readonly LogTag Scene = new LogTag("Scene");
+        public static readonly LogTag Setting = new LogTag("Setting");
+        public static readonly LogTag SubscriptionBag = new LogTag("SubscriptionBag");
+        public static readonly LogTag Task = new LogTag("Task");
+        public static readonly LogTag UI = new LogTag("UI");
+        public static readonly LogTag Vfx = new LogTag("Vfx");
+
+        public LogTag(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("类别名称不能为空", nameof(name));
+            _name = name;
+        }
+
+        public bool Equals(LogTag other) => string.Equals(Name, other.Name, StringComparison.Ordinal);
+        public override bool Equals(object obj) => obj is LogTag other && Equals(other);
+        public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Name);
+        public override string ToString() => Name;
+        public static bool operator ==(LogTag left, LogTag right) => left.Equals(right);
+        public static bool operator !=(LogTag left, LogTag right) => !left.Equals(right);
     }
 
     public static partial class Log
     {
-        /// <summary>
-        /// 标签显示名单源：枚举名即显示名；<see cref="LogTag.None"/> → 空串（无前缀）。
-        /// 无 default 臂——漏臂即编译告警（CS8509）且穷尽守卫测试报红。
-        /// </summary>
-        public static string TagName(LogTag tag) => tag switch
-        {
-            LogTag.None => "",
-            LogTag.Anim => "Anim",
-            LogTag.Audio => "Audio",
-            LogTag.Battle => "Battle",
-            LogTag.Bootstrap => "Bootstrap",
-            LogTag.Camera => "Camera",
-            LogTag.Command => "Command",
-            LogTag.Config => "Config",
-            LogTag.Content => "Content",
-            LogTag.DevReload => "DevReload",
-            LogTag.Entity => "Entity",
-            LogTag.Event => "Event",
-            LogTag.FileSystem => "FileSystem",
-            LogTag.Fsm => "Fsm",
-            LogTag.GameEntry => "GameEntry",
-            LogTag.LText => "LText",
-            LogTag.MainThreadDispatcher => "MainThreadDispatcher",
-            LogTag.Meta => "Meta",
-            LogTag.Patch => "Patch",
-            LogTag.Procedure => "Procedure",
-            LogTag.SafeCall => "SafeCall",
-            LogTag.Scene => "Scene",
-            LogTag.Scheduler => "Scheduler",
-            LogTag.Setting => "Setting",
-            LogTag.Smoke => "Smoke",
-            LogTag.SubscriptionBag => "SubscriptionBag",
-            LogTag.Task => "Task",
-            LogTag.UI => "UI",
-            LogTag.View => "View",
-            LogTag.Vfx => "Vfx",
-            LogTag.WidgetCheck => "WidgetCheck",
-            LogTag.Workbench => "Workbench",
-        };
+        public static string TagName(LogTag tag) => tag.Name;
     }
 }

@@ -7,21 +7,18 @@ namespace LiteFramework.Core.Logging
     {
         public readonly LogLevel Level;
         // 本环境无 Environment.TickCount64(需 .NET Core 3.0+ / Unity 2021+),故用 TickCount。
-        public readonly long Tick;       // Environment.TickCount(毫秒);显示层格式化,记录期零分配
-        public readonly LogTag Tag;      // 词表见 LogTag(单源);None = 无。Message 不含 tag 前缀——HUD 自行格式化
+        public readonly long Tick;       // Environment.TickCount 毫秒采样；显示层负责格式化
+        public readonly LogTag Tag;      // 词表见 LogTag；None = 无。Message 不含 tag 前缀——HUD 自行格式化
         public readonly string Message;
 
-        // ---- 关联上下文（T1 日志关联批）：记录时快照，零分配（字符串引用 + 两个 int）----。
-        public readonly string SessionId;   // 进程内会话标识（Log 启动时生成一次；空 = 未设）
-        public readonly string MatchId;     // 对局标识（StartGame.MatchId；空 = 无对局）
-        public readonly int Frame;          // 记录时的逻辑帧（0 = 未开局/未知）
-        public readonly int PlayerId;       // 本地席位（-1 = 未知）
+        public readonly string SessionId;
+        public readonly LogFields Fields;
 
         public LogEntry(LogLevel level, long tick, LogTag tag, string message,
-            string sessionId, string matchId, int frame, int playerId)
+            string sessionId, LogFields fields = null)
         {
             Level = level; Tick = tick; Tag = tag; Message = message;
-            SessionId = sessionId; MatchId = matchId; Frame = frame; PlayerId = playerId;
+            SessionId = sessionId; Fields = fields ?? LogFields.Empty;
         }
     }
 
@@ -45,41 +42,28 @@ namespace LiteFramework.Core.Logging
         public static IReadOnlyList<LogEntry> Recent => s_log.Recent;
         public static int ErrorCount => s_log.ErrorCount;
         public static string CurrentSessionId => s_log.CurrentSessionId;
-        public static string CurrentMatchId => s_log.CurrentMatchId;
-        public static int CurrentFrame => s_log.CurrentFrame;
-        public static int CurrentPlayerId => s_log.CurrentPlayerId;
 
         public static void SetHelper(ILogHelper helper) => s_log.SetHelper(helper);
         /// <summary>注入/关闭结构化出口（实现须非阻塞；Log 侧对异常做防御性吞掉，不反噬业务）。</summary>
         public static void SetSink(ILogSink sink) => s_log.SetSink(sink);
         public static void SetOutputLevel(LogLevel min) => s_log.SetOutputLevel(min);
 
-        /// <summary>登记对局上下文（StartGame 建点时调用；帧从 0 起）。</summary>
-        public static void SetMatchContext(string matchId, int playerId)
-            => s_log.SetMatchContext(matchId, playerId);
+        /// <summary>绑定结构化上下文提供者，释放租约恢复之前的绑定。</summary>
+        public static IDisposable BindContextProvider(Func<LogFields> provider) => s_log.BindContextProvider(provider);
 
-        /// <summary>推进逻辑帧（对局 Tick 每帧一次；int 赋值）。</summary>
-        public static void SetFrame(int frame) => s_log.SetFrame(frame);
-
-        /// <summary>清对局上下文（只清自己登记的那一局——防旧局晚拆清掉新局）。</summary>
-        public static void ClearMatchContext(string matchId) => s_log.ClearMatchContext(matchId);
-
-        /// <summary>压入关联上下文（替代散落的 SetMatchContext/SetFrame；using 作用域退出即恢复）。</summary>
         public static IDisposable BeginScope(in LogScope scope) => s_log.BeginScope(scope);
 
-        // tag 契约:稳定词表见 LogTag 枚举(单源,新增 tag = 加枚举项);动态信息(实例名/路径)进 message
-        // 不进 tag——Recent 只有 32 条,tag 集合必须小而稳定。
-        public static void Info(string message, LogTag tag = LogTag.None)
+        public static void Info(string message, LogTag tag = default)
             => s_log.Write(LogLevel.Info, tag, message);
-        public static void Warning(string message, LogTag tag = LogTag.None)
+        public static void Warning(string message, LogTag tag = default)
             => s_log.Write(LogLevel.Warning, tag, message);
-        public static void Error(string message, LogTag tag = LogTag.None)
+        public static void Error(string message, LogTag tag = default)
             => s_log.Write(LogLevel.Error, tag, message);
-        public static void Error(Exception ex, string context = null, LogTag tag = LogTag.None)
+        public static void Error(Exception ex, string context = null, LogTag tag = default)
             => s_log.Write(LogLevel.Error, tag, context, ex);
-        public static void Fatal(string message, LogTag tag = LogTag.None)
+        public static void Fatal(string message, LogTag tag = default)
             => s_log.Write(LogLevel.Fatal, tag, message);
-        public static void Fatal(Exception ex, string context = null, LogTag tag = LogTag.None)
+        public static void Fatal(Exception ex, string context = null, LogTag tag = default)
             => s_log.Write(LogLevel.Fatal, tag, context, ex);
 
         /// <summary>

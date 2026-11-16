@@ -1,4 +1,5 @@
 using System;
+using LiteGame.Settings;
 using System.Collections.Generic;
 using LiteFramework;
 using LiteFramework.Services.UI.Localization;
@@ -40,8 +41,8 @@ namespace LiteGame.Editor.UITools.Text
             {
                 if (rows.TryGetValue(key.stringValue, out cfg.ltext row))
                 {
-                    EditorGUILayout.LabelField("zh-CN", row.Zh ?? string.Empty);
-                    EditorGUILayout.LabelField("en", row.En ?? string.Empty);
+                    EditorGUILayout.LabelField(LanguageOptions.Default, row.Zh ?? string.Empty);
+                    EditorGUILayout.LabelField(LanguageOptions.English, row.En ?? string.Empty);
                 }
                 else
                 {

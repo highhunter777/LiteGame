@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.Session.Runtime;
 using LiteGame.Battle.View.Assembly;
 using LiteSim.Combat.Config;
@@ -98,7 +99,7 @@ namespace LiteGame.Tests.EditMode
                 Transport = new FakeClientTransport();
                 Battle = new BattleClient(Host, Port, RoomId, Token, LiteSync.Protocol.BuildHash.Value, Transport);
                 Account.Register(Battle);        // 传输/客户端随 Account Scope 释放（测试不靠 GC）
-                Context = new BattleContext(Battle, Account, map: GreyboxMap());
+                Context = new BattleContext(Battle, Account, new BattleLogContext(), map: GreyboxMap());
                 var events = new EventBus();
                 var match = new BattleDomain(Context, events);
                 Run = new BattleSession(match);
@@ -240,7 +241,7 @@ namespace LiteGame.Tests.EditMode
             transport.Deliver(new StartGame { Seed = 1 }, PacketType.StartGame);
             var identity = new ThrowingIdentity();
             Assert.AreSame(identity.Failure, Assert.Throws<InvalidOperationException>(() =>
-                new BattleContext(battle, scope, map: GreyboxMap(), matchIdentity: identity)));
+                new BattleContext(battle, scope, new BattleLogContext(), map: GreyboxMap(), matchIdentity: identity)));
             Assert.AreEqual(1, identity.Calls);
             // 失败对象若仍订阅，新开局会再次进入同一身份口并抛异常。
             Assert.DoesNotThrow(() => transport.Deliver(new StartGame { Seed = 2 }, PacketType.StartGame));

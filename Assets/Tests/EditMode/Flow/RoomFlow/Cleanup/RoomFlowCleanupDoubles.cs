@@ -1,3 +1,4 @@
+using LiteGame.App.Pages;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -52,7 +53,7 @@ namespace LiteGame.Tests.EditMode
                 loadPrefab: LoadPrefab);
             Nav = new UINavigationController(Ui);
             Dialogs = new DialogService(Ui, nav: Nav);
-            Feedback = new FeedbackService(Ui, Dialogs, Nav);
+            Feedback = new FeedbackService(Ui, Dialogs, Nav, FeedbackConfiguration.Create());
             Pages = new PageFlow(Nav, Ui, new SettlementSummary());
 
             Register(ErrorFormId, layer: 3, prefab: DialogPrefab(_scope, "roomflow_error"));

@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.Session.Identity;
 using LiteSim.Combat.Config;
 using System;
@@ -110,6 +111,7 @@ namespace LiteGame.Battle.Session.Runtime
         /// <summary>调试口（开发装配消费的开关面；发布形态无写入者，默认值＝产品行为）。</summary>
         public BattleDebugPort DebugPort { get; } = new BattleDebugPort();
 
+        private readonly BattleLogContext _battleLogContext;
         private readonly IBattleClient _battle;
         private readonly BattleSimulationState _state;
         private readonly Action<MatchTestRules> _publishRules;
@@ -143,11 +145,12 @@ namespace LiteGame.Battle.Session.Runtime
         /// <param name="inputProvider">本地输入源（<see cref="InputService"/>：
         /// <param name="map">判定地图（**必填**——装配点经 `IMatchRuntime.Maps` 注入；D22：无回退地图，
         /// <param name="gameplayDigestBase">本地装载产物的玩法数据身份**基摘要**
-        public BattleContext(IBattleClient battle, ClientScope accountScope,
+        public BattleContext(IBattleClient battle, ClientScope accountScope, BattleLogContext battleLogContext,
             InputService inputProvider = null, SimMapData map = null, uint gameplayDigestBase = 0,
             MatchTestRules rules = null, IEventBus events = null,
             IMatchIdentity matchIdentity = null, DiagnosticIdentity? diagnosticsIdentity = null)
         {
+            _battleLogContext = battleLogContext ?? throw new ArgumentNullException(nameof(battleLogContext));
             _battle = battle ?? throw new ArgumentNullException(nameof(battle));
             if (accountScope == null) throw new ArgumentNullException(nameof(accountScope));
             if (map == null) throw new ArgumentException(
@@ -196,7 +199,7 @@ namespace LiteGame.Battle.Session.Runtime
             {
                 var cleanup = new BattleCleanup(failure);
                 cleanup.Try(() => _matchScope?.Dispose(), nameof(ClientScope));
-                cleanup.Try(() => Log.ClearMatchContext(_matchId), nameof(Log.ClearMatchContext));
+                cleanup.Try(() => _battleLogContext.ClearMatchContext(_matchId), nameof(_battleLogContext.ClearMatchContext));
                 cleanup.AttachDiagnostics();
                 throw;
             }
@@ -254,7 +257,7 @@ namespace LiteGame.Battle.Session.Runtime
             if (_state.Sim == null || _ended != 0) return;
 
             _state.Sim.Tick(realDelta);
-            Log.SetFrame(_state.Sim.State.Frame);           // T1 日志关联：帧轴随权威+预测推进（int 赋值，零分配）
+            _battleLogContext.SetFrame(_matchId, _state.Sim.State.Frame);
 
             _inputs.ResendCarriedFrames(_state.Sim, _state.LocalEntityId, inputFrame, viewFrame);
 
@@ -280,7 +283,7 @@ namespace LiteGame.Battle.Session.Runtime
         {
             if (_disposed || _state.Sim != null) return;
             _matchId = sg.MatchId ?? string.Empty;
-            Log.SetMatchContext(_matchId, PlayerId);
+            _battleLogContext.SetMatchContext(_matchId, PlayerId);
             if (!_state.Start(sg, ExpectedPlayers, _publishRules))
             {
                 CaptureDiagnosticsBundle(0, "config-digest-mismatch");
@@ -391,7 +394,7 @@ namespace LiteGame.Battle.Session.Runtime
             if (_disposed) return;
             _disposed = true;
             _state.Clear();
-            Log.ClearMatchContext(_matchId);          // 只清本局（旧局晚拆不清新局）
+            _battleLogContext.ClearMatchContext(_matchId);          // 只清本局（旧局晚拆不清新局）
             _matchScope.Dispose();                        // 订阅退订经 Scope 登记面执行（含 DisposeFailures 聚合）
         }
     }

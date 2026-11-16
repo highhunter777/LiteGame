@@ -20,7 +20,7 @@ namespace LiteFramework.Services.Localization
             bool developmentMode = false)
         {
             _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
-            _locale = string.IsNullOrEmpty(locale) ? LocalizationCatalog.SourceLocale : locale;
+            _locale = string.IsNullOrEmpty(locale) ? _catalog.SourceLocale : locale;
             _developmentMode = developmentMode;
         }
 
@@ -84,7 +84,7 @@ namespace LiteFramework.Services.Localization
         }
 
         /// <summary>
-        /// 复数规则（只覆盖 zh-CN + en）。
+        /// 复数规则（英文区分单复数，其他语言使用 Other）。
         /// </summary>
         public static PluralCategory PluralRule(string locale, long count)
         {

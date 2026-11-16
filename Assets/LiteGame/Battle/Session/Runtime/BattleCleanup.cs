@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using System;
 using System.Collections.Generic;
 using System.Runtime.ExceptionServices;
@@ -41,7 +42,7 @@ namespace LiteGame.Battle.Session.Runtime
                 catch (Exception attachmentFailure)
                 {
                     // 连诊断日志也不得抢走原始释放异常。
-                    try { Log.Error($"[Battle] 清理异常附加诊断失败（{later.Key}）:{attachmentFailure.Message}", LogTag.Battle); }
+                    try { Log.Error($"[Battle] 清理异常附加诊断失败（{later.Key}）:{attachmentFailure.Message}", GameLogTags.Battle); }
                     catch { }
                 }
             }

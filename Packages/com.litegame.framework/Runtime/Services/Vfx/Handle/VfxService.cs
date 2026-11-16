@@ -21,7 +21,7 @@ namespace LiteFramework.Services.Vfx.Handle
     /// </summary>
     public sealed class VfxService : IVfxService, ITickable
     {
-        private const LogTag Tag = LogTag.Vfx;
+        private static readonly LogTag Tag = LogTag.Vfx;
 
         /// <summary>拿不到粒子时长时的兜底生命周期（纯 Mesh/贴片特效）。</summary>
         private const float FallbackLifetime = 1.5f;

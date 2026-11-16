@@ -24,15 +24,16 @@ namespace LiteFramework.Core.Logging
         private LogLevel _minOutput;
         private readonly LogLevel _defaultMinOutput;   // 构造给定的最低级别（ResetForTesting 复位到此）
         private readonly string _sessionId = Guid.NewGuid().ToString("N").Substring(0, 8);
-        private string _matchId = string.Empty;
-        private int _frame;
-        private int _playerId = -1;
+        private Func<LogFields> _contextProvider;
+        private ProviderBinding _binding;
+        private readonly object _contextGate = new object();
         private readonly AsyncLocal<LogScope?> _scope = new AsyncLocal<LogScope?>();
 
         /// <param name="minOutput">最低输出级别：开发形态传 <see cref="LogLevel.Info"/>，发布形态保持默认
         /// <see cref="LogLevel.Warning"/>（装配点按 `DevBuildFacts.IsDevelopment` 传入；默认 = 历史 release 行为）。</param>
-        public LogService(LogLevel minOutput = LogLevel.Warning)
+        public LogService(LogLevel minOutput = LogLevel.Warning, Func<LogFields> contextProvider = null)
         {
+            _contextProvider = contextProvider;
             _recent = new RingView(this);
             _minOutput = minOutput;
             _defaultMinOutput = minOutput;
@@ -45,35 +46,26 @@ namespace LiteFramework.Core.Logging
 
         public string CurrentSessionId =>
             string.IsNullOrEmpty(_scope.Value?.SessionId) ? _sessionId : _scope.Value.Value.SessionId;
-        public string CurrentMatchId => _scope.Value?.MatchId ?? _matchId;
-        public int CurrentFrame => _scope.Value?.Frame ?? _frame;
-        public int CurrentPlayerId => _scope.Value?.PlayerId ?? _playerId;
 
         public void SetHelper(ILogHelper helper) => _helper = helper;
         public void SetSink(ILogSink sink) => _sink = sink;
         public void SetOutputLevel(LogLevel min) => _minOutput = min;
 
-        public void SetMatchContext(string matchId, int playerId)
+        public IDisposable BindContextProvider(Func<LogFields> provider)
         {
-            _matchId = matchId ?? string.Empty;
-            _playerId = playerId;
-            _frame = 0;
-        }
-
-        public void SetFrame(int frame) => _frame = frame;
-
-        public void ClearMatchContext(string matchId)
-        {
-            if (!string.Equals(_matchId, matchId)) return;
-            _matchId = string.Empty;
-            _frame = 0;
-            _playerId = -1;
+            if (provider == null) throw new ArgumentNullException(nameof(provider));
+            lock (_contextGate)
+            {
+                _binding = new ProviderBinding(this, _binding, provider);
+                return _binding;
+            }
         }
 
         public IDisposable BeginScope(in LogScope scope)
         {
             LogScope? previous = _scope.Value;
-            _scope.Value = scope;
+            _scope.Value = new LogScope(scope.SessionId ?? previous?.SessionId,
+                LogFields.Overlay(previous?.Fields, scope.Fields));
             return new Scope(this, previous);
         }
 
@@ -97,9 +89,15 @@ namespace LiteFramework.Core.Logging
             LogEntry entry;
             LogScope? scope = _scope.Value;
             string session = string.IsNullOrEmpty(scope?.SessionId) ? _sessionId : scope.Value.SessionId;
-            string match = scope?.MatchId ?? _matchId;
-            int frame = scope?.Frame ?? _frame;
-            int player = scope?.PlayerId ?? _playerId;
+            LogFields fields = LogFields.Empty;
+            try
+            {
+                Func<LogFields> provider;
+                lock (_contextGate) provider = _binding?.Provider ?? _contextProvider;
+                fields = provider?.Invoke() ?? LogFields.Empty;
+            }
+            catch { /* 上下文故障不影响日志记录。 */ }
+            fields = LogFields.Overlay(fields, scope?.Fields);
 
             lock (_ringGate)
             {
@@ -111,7 +109,7 @@ namespace LiteFramework.Core.Logging
                 }
                 int tail = (_start + _count) % Capacity;
                 entry = new LogEntry(level, Environment.TickCount, tag, message,
-                    session, match, frame, player);
+                    session, fields);
                 _ring[tail] = entry;
                 _count++;
             }
@@ -138,11 +136,31 @@ namespace LiteFramework.Core.Logging
                 _start = 0;
                 _count = 0;
             }
-            _matchId = string.Empty;
-            _frame = 0;
-            _playerId = -1;
+            lock (_contextGate) { _contextProvider = null; _binding = null; }
             _scope.Value = null;
             _minOutput = _defaultMinOutput;   // 复位到装配点给的级别（不再按编译宏猜）
+        }
+
+        private sealed class ProviderBinding : IDisposable
+        {
+            private readonly LogService _owner;
+            private readonly ProviderBinding _previous;
+            private bool _disposed;
+            public Func<LogFields> Provider { get; }
+
+            public ProviderBinding(LogService owner, ProviderBinding previous, Func<LogFields> provider)
+            { _owner = owner; _previous = previous; Provider = provider; }
+
+            public void Dispose()
+            {
+                lock (_owner._contextGate)
+                {
+                    if (_disposed) return;
+                    _disposed = true;
+                    while (_owner._binding != null && _owner._binding._disposed)
+                        _owner._binding = _owner._binding._previous;
+                }
+            }
         }
 
         private sealed class Scope : IDisposable

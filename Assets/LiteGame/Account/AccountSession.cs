@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteFramework.Adapters.Unity.Async;
 using LiteFramework.Core.Logging;
 using LiteGame.Account.Http;
@@ -32,7 +33,7 @@ namespace LiteGame.Account
             await UniTask.Yield();
             if (!IsLoggedIn) return;
             try { await _reentry.ReturnToLoginAsync(reason); }
-            catch (Exception ex) { Log.Error("账号重入失败:" + ex.Message, LogTag.Meta); }
+            catch (Exception ex) { Log.Error("账号重入失败:" + ex.Message, GameLogTags.Meta); }
         }
     }
 }

@@ -28,7 +28,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="Hosting/**/*.cs" Exclude="Hosting/Lifecycle/DevBuildFacts.cs;Hosting/Lifecycle/AppLifetime.cs;Hosting/Lifecycle/FrameworkInfrastructure.cs;Hosting/Diagnostics/StructuredLogInstaller.cs;Hosting/Diagnostics/ClientDiagnosticsBundle.cs" />
+    <Compile Include="Hosting/**/*.cs" Exclude="Hosting/Lifecycle/DevBuildFacts.cs;Hosting/Lifecycle/AppLifetime.cs;Hosting/Lifecycle/FrameworkInfrastructure.cs;Hosting/Diagnostics/StructuredLogInstaller.cs" />
     <Compile Include="Services/Config/**/*.cs" />
     <!-- Unity 资源/组件载体（ScriptableObject/MonoBehaviour/Animator）不入 dotnet 双轨 -->
     <Compile Include="Services/Animation/**/*.cs" Exclude="Services/Animation/Loading/AnimationClipManifest.cs;Services/Animation/Playback/LiteAnimator.cs;Services/Animation/Backend/IAnimationBackendFactory.cs;Services/Animation/Backend/IAnimationPlaybackBackend.cs" />
@@ -84,7 +84,6 @@
     <Compile Include="Services/Content/Health/CandidateConfigHealthProbe.cs" />
     <Compile Include="Services/Content/Release/SignedManifestEnvelope.cs" />
     <Compile Include="Services/Content/Release/TrustedKeyStore.cs" />
-    <Compile Include="Services/Content/Release/ContentTrustAnchors.cs" />
     <Compile Include="Services/Content/Candidate/FileSystemCandidateProvider.cs" />
     <Compile Include="Services/Content/Activation/PatchRunner.cs" />
   </ItemGroup>

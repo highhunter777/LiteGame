@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.View.Entities;
 using System;
 using LiteFramework;
@@ -131,7 +132,7 @@ namespace LiteGame.Battle.Hud.Model
         {
             if (View == null)
             {
-                Log.Warning("HUD prefab 缺失/未实例化——准心静默降级", LogTag.Battle);
+                Log.Warning("HUD prefab 缺失/未实例化——准心静默降级", GameLogTags.Battle);
                 return;
             }
 
@@ -140,7 +141,7 @@ namespace LiteGame.Battle.Hud.Model
                 ads: View.AdsForm,
                 feel: _crosshairFeel);                             // 手感投影（null = 测试装配回落 Default）——位置恒屏心（TPS）
             Add(_crosshair);
-            Log.Info("crosshair-attached", LogTag.Battle);
+            Log.Info("crosshair-attached", GameLogTags.Battle);
         }
 
         /// <summary>挂 HUD 面板（血条/弹药——技能栏静态占位）：驱动读本地**预测态**，值变化才写、未对齐整组隐藏。</summary>
@@ -148,7 +149,7 @@ namespace LiteGame.Battle.Hud.Model
         {
             if (View == null)
             {
-                Log.Warning("HUD prefab 缺失/未实例化——HUD 面板静默降级", LogTag.Battle);
+                Log.Warning("HUD prefab 缺失/未实例化——HUD 面板静默降级", GameLogTags.Battle);
                 return;
             }
 
@@ -159,7 +160,7 @@ namespace LiteGame.Battle.Hud.Model
             if (View.SettingsButton != null && _menuClick != null)
                 View.SettingsButton.onClick.AddListener(_menuClick);   // 对局菜单钮 → 流程层开设置页（退场链）
             Add(_hud);
-            Log.Info("hud-attached", LogTag.Battle);
+            Log.Info("hud-attached", GameLogTags.Battle);
         }
 
         /// <summary>挂局内排行榜（FFA "比分"＝击杀）：读公共事实（权威镜像优先）；格件不齐 → 静默降级。</summary>
@@ -168,7 +169,7 @@ namespace LiteGame.Battle.Hud.Model
             if (View == null) return;                  // HUD 已整体降级（AttachHud/准心处已警告）
             if (!View.HasRankboard)
             {
-                Log.Warning("HUD prefab 排行榜格不齐（格根/名字/击杀/高亮）×8——排行榜静默降级", LogTag.Battle);
+                Log.Warning("HUD prefab 排行榜格不齐（格根/名字/击杀/高亮）×8——排行榜静默降级", GameLogTags.Battle);
                 return;
             }
             _rankboard = new BattleRankboardDriver(_model.Public,
@@ -177,7 +178,7 @@ namespace LiteGame.Battle.Hud.Model
                 View.TeamScoreText,                    // 团队比分预留节点（缺 = 驱动内跳过）
                 _strategy.Rank);                           // 策略表全序（缺表 = 击杀降序→EntityId 升序）
             Add(_rankboard);
-            Log.Info("rankboard-attached", LogTag.Battle);
+            Log.Info("rankboard-attached", GameLogTags.Battle);
         }
 
         /// <summary>挂全局击杀提示：消费会话公共战斗事件面的击杀队列；行件不齐 → 静默降级。</summary>
@@ -186,7 +187,7 @@ namespace LiteGame.Battle.Hud.Model
             if (View == null) return;                  // HUD 已整体降级（AttachHud/准心处已警告）
             if (!View.HasKillFeed)
             {
-                Log.Warning("HUD prefab 击杀提示行件不齐（行四组）×4——击杀提示静默降级", LogTag.Battle);
+                Log.Warning("HUD prefab 击杀提示行件不齐（行四组）×4——击杀提示静默降级", GameLogTags.Battle);
                 return;
             }
             _killFeed = new BattleKillFeedDriver(_model.Predicted,
@@ -194,7 +195,7 @@ namespace LiteGame.Battle.Hud.Model
                 View.WeaponIcons,
                 View.KillFeedRows, View.KillFeedKillers, View.KillFeedWeapons, View.KillFeedVictims);
             Add(_killFeed);
-            Log.Info("kill-feed-attached", LogTag.Battle);
+            Log.Info("kill-feed-attached", GameLogTags.Battle);
         }
 
         /// <summary>挂网络质量显示（会话探针 RTT/丢包千分比）；件缺失 → 静默降级。</summary>
@@ -203,13 +204,13 @@ namespace LiteGame.Battle.Hud.Model
             if (View == null) return;                  // HUD 已整体降级（AttachHud/准心处已警告）
             if (View.NetStatsRoot == null || View.NetStatsText == null)
             {
-                Log.Warning("HUD prefab 网络质量件缺失——网络质量显示静默降级", LogTag.Battle);
+                Log.Warning("HUD prefab 网络质量件缺失——网络质量显示静默降级", GameLogTags.Battle);
                 return;
             }
             _netStats = new BattleNetworkHudDriver(_model.Quality,
                 View.NetStatsRoot.gameObject, View.NetStatsText);
             Add(_netStats);
-            Log.Info("net-stats-attached", LogTag.Battle);
+            Log.Info("net-stats-attached", GameLogTags.Battle);
         }
 
         /// <summary>挂死亡/复活 HUD（中央倒计时 + 归属 + 保护角标）；件不齐 → 静默降级。
@@ -219,7 +220,7 @@ namespace LiteGame.Battle.Hud.Model
             if (View == null) return;                  // HUD 已整体降级（AttachHud/准心处已警告）
             if (!View.HasRespawnHud)
             {
-                Log.Warning("HUD prefab 死亡/复活件不齐（中央面板 3 件）——死亡等待面板静默降级", LogTag.Battle);
+                Log.Warning("HUD prefab 死亡/复活件不齐（中央面板 3 件）——死亡等待面板静默降级", GameLogTags.Battle);
                 return;
             }
             _respawnHud = new BattleRespawnHudDriver(
@@ -228,7 +229,7 @@ namespace LiteGame.Battle.Hud.Model
                 View.ProtectionRoot);
             dispatcher?.Register(_respawnHud);
             Add(_respawnHud);
-            Log.Info("respawn-hud-attached", LogTag.Battle);
+            Log.Info("respawn-hud-attached", GameLogTags.Battle);
         }
     }
 }

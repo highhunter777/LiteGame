@@ -15,6 +15,32 @@ using LiteFramework.Adapters.Unity.Async;
 
 namespace LiteFramework.Services.UI.Feedback
 {
+    /// <summary>反馈页面身份与缺省文案；由应用装配显式提供。</summary>
+    public sealed class FeedbackOptions
+    {
+        public FeedbackOptions(int errorFormId, int confirmFormId, int loadingFormId, int toastFormId,
+            string loadingMessage, string retryText, string confirmText, string exitText)
+        {
+            ErrorFormId = errorFormId;
+            ConfirmFormId = confirmFormId;
+            LoadingFormId = loadingFormId;
+            ToastFormId = toastFormId;
+            LoadingMessage = loadingMessage ?? throw new ArgumentNullException(nameof(loadingMessage));
+            RetryText = retryText ?? throw new ArgumentNullException(nameof(retryText));
+            ConfirmText = confirmText ?? throw new ArgumentNullException(nameof(confirmText));
+            ExitText = exitText ?? throw new ArgumentNullException(nameof(exitText));
+        }
+
+        public int ErrorFormId { get; }
+        public int ConfirmFormId { get; }
+        public int LoadingFormId { get; }
+        public int ToastFormId { get; }
+        public string LoadingMessage { get; }
+        public string RetryText { get; }
+        public string ConfirmText { get; }
+        public string ExitText { get; }
+    }
+
     /// <summary>
     /// 统一反馈入口（《UI框架总设计》§6.1"Loading、空状态、错误/重试、Toast 有统一入口； 请求失败的反馈可观察，关键错误界面必须可从内置资源启动"）。
     /// </summary>
@@ -26,6 +52,7 @@ namespace LiteFramework.Services.UI.Feedback
         private readonly UIService _ui;
         private readonly DialogService _dialogs;
         private readonly UINavigationController _nav;
+        private readonly FeedbackOptions _options;
         private readonly int _errorFormId;
         private readonly int _confirmFormId;
         private readonly int _loadingFormId;
@@ -45,22 +72,18 @@ namespace LiteFramework.Services.UI.Feedback
         private int _loadingEpoch;                    // 开面代次：开场 +1、收场归零 +1——在途开面靠它判"本段是否已结束"
         private CancellationTokenSource _loadingCts;
         private UIForm _loadingForm;
-        private string _loadingMessage = "加载中…";   // 加载文案缓存（首写不丢/开面后写全量——通用加载页 §3）
+        private string _loadingMessage;   // 加载文案缓存（首写不丢/开面后写全量——通用加载页 §3）
         private float? _loadingProgress;               // null = 不定态
         private UIForm _toastForm;
         private Toast _toast;
         private bool _disposed;
 
-        /// <param name="errorFormId">错误弹窗表单（UIDialog 结构的表行——专用 ErrorPage prefab 由制作线替换）。</param>
-        /// <param name="loadingFormId">加载遮罩表单（LoadingMask 结构）。</param>
-        /// <param name="toastFormId">Toast 承载表单（Toast 结构）。</param>
-        /// <param name="confirmFormId">确认弹窗表单（UIDialog 结构、页面层级——206 与 System 层错误弹窗
-        /// 分层：确认/错误互不占组）。</param>
+        /// <param name="options">反馈页面身份与缺省文案。</param>
         /// <param name="open">反馈面打开口（null = 用 <see cref="UIService"/> 真实现）。</param>
         /// <param name="close">反馈面关闭口（null = 用 <see cref="UIService"/> 真实现）。</param>
         /// <param name="isOpen">打开态查询口（null = 用 <see cref="UIService"/> 真实现）。</param>
         public FeedbackService(UIService ui, DialogService dialogs, UINavigationController nav,
-            int errorFormId = 201, int confirmFormId = 206, int loadingFormId = 202, int toastFormId = 203,
+            FeedbackOptions options,
             Func<int, UniTask<UIForm>> open = null,
             Func<int, UniTask> close = null,
             Func<int, bool> isOpen = null)
@@ -68,10 +91,12 @@ namespace LiteFramework.Services.UI.Feedback
             _ui = ui ?? throw new ArgumentNullException(nameof(ui));
             _dialogs = dialogs ?? throw new ArgumentNullException(nameof(dialogs));
             _nav = nav ?? throw new ArgumentNullException(nameof(nav));
-            _errorFormId = errorFormId;
-            _confirmFormId = confirmFormId;
-            _loadingFormId = loadingFormId;
-            _toastFormId = toastFormId;
+            _options = options ?? throw new ArgumentNullException(nameof(options));
+            _errorFormId = options.ErrorFormId;
+            _confirmFormId = options.ConfirmFormId;
+            _loadingFormId = options.LoadingFormId;
+            _toastFormId = options.ToastFormId;
+            _loadingMessage = options.LoadingMessage;
             _open = open ?? (id => _nav.GoAsync(id));
             _close = close ?? (id => _ui.CloseAsync(id, UIService.CloseReason.User));
             _isOpen = isOpen ?? _ui.IsOpen;
@@ -97,7 +122,7 @@ namespace LiteFramework.Services.UI.Feedback
             if (_loadingDepth == 0)
             {
                 _loadingCts = new CancellationTokenSource();
-                _loadingMessage = string.IsNullOrEmpty(message) ? "加载中…" : message;   // 写全量复位（不留上次残留）
+                _loadingMessage = string.IsNullOrEmpty(message) ? _options.LoadingMessage : message;   // 写全量复位（不留上次残留）
                 _loadingProgress = null;                                                  // 开场默认不定态
                 _loadingEpoch++;                                                          // 新代：本段开面以此认领
                 OpenLoadingAsync(_loadingMessage, _loadingEpoch).ForgetLogged("FeedbackService");
@@ -157,7 +182,7 @@ namespace LiteFramework.Services.UI.Feedback
         /// </summary>
         public void ReportLoading(string message, float? progress01)
         {
-            _loadingMessage = string.IsNullOrEmpty(message) ? "加载中…" : message;
+            _loadingMessage = string.IsNullOrEmpty(message) ? _options.LoadingMessage : message;
             _loadingProgress = progress01;
             if (_loadingForm == null) return;
             _loadingForm.Root.GetComponentInChildren<LoadingMask>(true)
@@ -180,7 +205,7 @@ namespace LiteFramework.Services.UI.Feedback
             {
                 _loadingDepth = 0;
                 _loadingEpoch++;                  // 收场换代：在途开面落地时——新段已在场则转认领，否则自收
-                _loadingMessage = "加载中…";      // 复位（下次开面写全量）
+                _loadingMessage = _options.LoadingMessage;      // 复位（下次开面写全量）
                 _loadingProgress = null;
                 _loadingCts?.Dispose();
                 _loadingCts = null;
@@ -227,8 +252,8 @@ namespace LiteFramework.Services.UI.Feedback
         {
             var request = new DialogService.Request(
                 _errorFormId, title, message,
-                okText: retryable ? "重试" : "确认",
-                cancelText: retryable ? "退出" : null,
+                okText: retryable ? _options.RetryText : _options.ConfirmText,
+                cancelText: retryable ? _options.ExitText : null,
                 group: "error", mergeKey: mergeKey);
             return _dialogs.ShowAsync(request, ct).ContinueWith(r => r == DialogResult.Ok);
         }

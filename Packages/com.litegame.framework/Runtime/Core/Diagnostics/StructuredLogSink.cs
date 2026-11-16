@@ -197,14 +197,31 @@ namespace LiteFramework.Core.Diagnostics
                 _line.Clear();
                 _line.Append("{\"ts\":\"").Append(_clock.UtcNow.ToString("O", CultureInfo.InvariantCulture))
                      .Append("\",\"lvl\":\"").Append(LevelName(entry.Level))
-                     .Append("\",\"tag\":\"").Append(Log.TagName(entry.Tag))
-                     .Append("\",\"sid\":\"");
+                     .Append("\",\"tag\":\"");
+                JsonText.AppendEscaped(_line, Log.TagName(entry.Tag));
+                _line.Append("\",\"sid\":\"");
                 JsonText.AppendEscaped(_line, entry.SessionId);
-                _line.Append("\",\"mid\":\"");
-                JsonText.AppendEscaped(_line, entry.MatchId);
-                _line.Append("\",\"f\":").Append(entry.Frame)
-                     .Append(",\"p\":").Append(entry.PlayerId)
-                     .Append(",\"msg\":\"");
+                _line.Append('"');
+                LogFields fields = entry.Fields;
+                if (fields != null)
+                {
+                    for (int i = 0; i < fields.Count; i++)
+                    {
+                        LogField field = fields[i];
+                        if (IsReservedField(field.Name)) continue;
+                        _line.Append(",\"");
+                        JsonText.AppendEscaped(_line, field.Name);
+                        _line.Append("\":");
+                        if (field.IsNumber) _line.Append(field.Number.ToString(CultureInfo.InvariantCulture));
+                        else
+                        {
+                            _line.Append('"');
+                            JsonText.AppendEscaped(_line, field.Text);
+                            _line.Append('"');
+                        }
+                    }
+                }
+                _line.Append(",\"msg\":\"");
                 JsonText.AppendEscaped(_line, entry.Message);
                 _line.Append("\"}\n");
 
@@ -239,6 +256,7 @@ namespace LiteFramework.Core.Diagnostics
             var stream = new FileStream(_currentPath, FileMode.Create, FileAccess.Write, FileShare.Read, 64 * 1024);
             _writer = new StreamWriter(stream, new UTF8Encoding(false));
             _fileBytes = 0;
+            PruneOldFiles();
         }
 
         private void FlushWriter()
@@ -258,10 +276,12 @@ namespace LiteFramework.Core.Diagnostics
                 FileInfo[] files = directory.GetFiles("log-*.jsonl");
                 if (files.Length <= _maxFiles) return;
                 Array.Sort(files, (a, b) => a.LastWriteTimeUtc.CompareTo(b.LastWriteTimeUtc));
+                string activePath = _writer != null ? Path.GetFullPath(_currentPath) : null;
                 int remove = files.Length - _maxFiles;
-                for (int i = 0; i < remove; i++)
+                for (int i = 0; i < files.Length && remove > 0; i++)
                 {
-                    try { files[i].Delete(); } catch { /* 被占用/权限：跳过 */ }
+                    if (activePath != null && string.Equals(files[i].FullName, activePath, StringComparison.OrdinalIgnoreCase)) continue;
+                    try { files[i].Delete(); remove--; } catch { /* 被占用/权限：跳过 */ }
                 }
             }
             catch (Exception ex)
@@ -269,6 +289,9 @@ namespace LiteFramework.Core.Diagnostics
                 _lastError = ex.Message;
             }
         }
+
+        private static bool IsReservedField(string name)
+            => name == "ts" || name == "lvl" || name == "tag" || name == "sid" || name == "msg";
 
         private static string LevelName(LogLevel level)
         {

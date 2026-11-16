@@ -3,7 +3,7 @@ using System.IO;
 using LiteFramework;
 using LiteFramework.Core.Diagnostics;
 using NUnit.Framework;
-using LiteFramework.Hosting.Diagnostics;
+using LiteGame.Battle.Session.Diagnostics;
 
 
 namespace LiteGame.Tests.EditMode
@@ -20,7 +20,7 @@ namespace LiteGame.Tests.EditMode
             string dir = Path.Combine(Path.GetTempPath(), "client-diag-unity-" + Guid.NewGuid().ToString("N"));
             try
             {
-                var writer = new DiagnosticsBundleWriter(dir, maxBundlesPerMatch: 3,
+                var writer = new BattleDiagnosticsBundleWriter(dir, maxBundlesPerMatch: 3,
                     minInterval: TimeSpan.Zero, maxBytes: 1024 * 1024);
 
                 string path = ClientDiagnosticsBundle.Capture(writer, "checksum-mismatch", "match-1",
@@ -43,7 +43,7 @@ namespace LiteGame.Tests.EditMode
             string dir = Path.Combine(Path.GetTempPath(), "client-diag-unity-" + Guid.NewGuid().ToString("N"));
             try
             {
-                var writer = new DiagnosticsBundleWriter(dir, maxBundlesPerMatch: 3,
+                var writer = new BattleDiagnosticsBundleWriter(dir, maxBundlesPerMatch: 3,
                     minInterval: TimeSpan.Zero, maxBytes: 1024 * 1024);
 
                 // Exception 级：落包，reason=unity-exception，异常上下文进 extra.txt

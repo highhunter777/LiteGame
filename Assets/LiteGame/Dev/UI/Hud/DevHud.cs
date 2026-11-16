@@ -1,10 +1,10 @@
+using LiteFramework.Core.Diagnostics;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
 using LiteFramework;
-using LiteFramework.Core.Diagnostics;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using LiteGame.Dev.Assembly;
@@ -14,7 +14,7 @@ using LiteGame.Battle.Dev.Session;
 using LiteGame.Dev.Input;
 using LiteGame.Dev.UI.Hud;
 using LiteFramework.Core.Logging;
-using LiteFramework.Hosting.Diagnostics;
+using LiteGame.Battle.Session.Diagnostics;
 
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
@@ -97,7 +97,7 @@ namespace LiteGame.Dev.UI.Hud
         private int _layoutWidth = -1;
         private float _layoutHeight;
 
-        private DiagnosticsBundleWriter _diagWriter;
+        private BattleDiagnosticsBundleWriter _diagWriter;
         private DevHudUIToolkitHost _ui;          // null = IMGUI 回退
 
         /// <summary>总开关（编辑器 GM 面板投影位；F1 等效翻转——开发包 Player 无 GM 面板时 F1 即唯一入口）。</summary>
@@ -475,7 +475,7 @@ namespace LiteGame.Dev.UI.Hud
             { Toast("无对局上下文，未落盘"); return; }
             try
             {
-                _diagWriter ??= new DiagnosticsBundleWriter(
+                _diagWriter ??= new BattleDiagnosticsBundleWriter(
                     Path.Combine(Application.persistentDataPath, "diagnostics"));
                 string path = ClientDiagnosticsBundle.Capture(_diagWriter, "hud-snapshot", snapshot.MatchId,
                     snapshot.Frame, snapshot.LocalEntityId, (int)Math.Min(snapshot.ReconcileCount, int.MaxValue),

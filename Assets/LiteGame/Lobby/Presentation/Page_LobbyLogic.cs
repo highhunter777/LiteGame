@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Lobby.Queries;
 using LiteGame.Account.Http;
 using LiteGame.App.Pages;
@@ -173,7 +174,7 @@ namespace LiteGame.Lobby.Presentation
             catch (OperationCanceledException) { _refreshPending = false; return; }
             catch (Exception ex)
             {
-                Log.Error("房间列表查询失败:" + ex.Message, LogTag.Meta);
+                Log.Error("房间列表查询失败:" + ex.Message, GameLogTags.Meta);
                 result = MetaResult<IReadOnlyList<MetaRoomRow>>.Fail("Internal");
             }
             _refreshPending = false;
@@ -244,7 +245,7 @@ namespace LiteGame.Lobby.Presentation
             }
             catch (Exception ex)
             {
-                Log.Error("进房失败:" + ex.Message, LogTag.Meta);
+                Log.Error("进房失败:" + ex.Message, GameLogTags.Meta);
                 result = MetaResult<string>.Fail("Internal");
             }
             if (!Form.IsDisplayCurrent(generation)) return;
@@ -286,7 +287,7 @@ namespace LiteGame.Lobby.Presentation
             }
             catch (Exception ex)
             {
-                Log.Error("建房失败:" + ex.Message, LogTag.Meta);
+                Log.Error("建房失败:" + ex.Message, GameLogTags.Meta);
                 result = MetaResult<string>.Fail("Internal");
             }
             if (!Form.IsDisplayCurrent(generation)) return;

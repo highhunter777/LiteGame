@@ -175,7 +175,7 @@ namespace LiteGame.Tests.EditMode
 
         private static LocalizationCatalog Catalog()
         {
-            var c = new LocalizationCatalog();
+            var c = new LocalizationCatalog("zh-CN", "zh-CN");
             c.Add("UI.Dialog.Hello", "zh-CN", "问好中文内容");
             c.Add("UI.Dialog.Hello", "en", "Hello there");
             return c;

@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -226,7 +227,7 @@ namespace LiteGame.Editor.Gm
         private void SetQueryResult(string text)
         {
             _queryResult = text;
-            if (_writeLog) Log.Info(text.Replace("\r\n", " | "), LogTag.Smoke);
+            if (_writeLog) Log.Info(text.Replace("\r\n", " | "), GameLogTags.Smoke);
         }
 
         // ---- 产物核对 ----

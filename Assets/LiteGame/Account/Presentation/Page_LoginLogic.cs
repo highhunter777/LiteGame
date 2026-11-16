@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Account;
 using LiteGame.Account.Http;
 using LiteGame.App.Pages;
@@ -67,7 +68,7 @@ namespace LiteGame.Account.Presentation
             catch (OperationCanceledException) { return; }
             catch (Exception ex)
             {
-                Log.Error("登录失败:" + ex.Message, LogTag.Meta);
+                Log.Error("登录失败:" + ex.Message, GameLogTags.Meta);
                 result = MetaResult<bool>.Fail("Internal");
             }
             if (!Form.IsDisplayCurrent(generation)) return;

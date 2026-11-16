@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.Session.Entry;
 using System;
 using System.Collections.Generic;
@@ -29,6 +30,7 @@ namespace LiteGame.Tests.EditMode
     {
         private CommandBus _commands;
         private DebugKernel _kernel;
+        private BattleLogContext _logContext;
         private readonly List<IDisposable> _registrations = new List<IDisposable>();
         private readonly Dictionary<TestModeOptions.Id, bool> _optionSnapshot = new Dictionary<TestModeOptions.Id, bool>();
         private bool _activeSnapshot;
@@ -37,7 +39,8 @@ namespace LiteGame.Tests.EditMode
         public void SetUp()
         {
             _commands = new CommandBus(true);
-            _kernel = new DebugKernel(_commands, null);
+            _logContext = new BattleLogContext();
+            _kernel = new DebugKernel(_commands, null, _logContext);
             _registrations.Clear();
             _optionSnapshot.Clear();
             foreach (TestModeOptions.Info option in TestModeOptions.All)
@@ -213,7 +216,7 @@ namespace LiteGame.Tests.EditMode
         public void 调参发现_按描述读写与复位()
         {
             var provider = new DebugTunableProbeProvider();
-            var kernel = new DebugKernel(_commands, null, new IDebugTunableProvider[] { provider });
+            var kernel = new DebugKernel(_commands, null, new BattleLogContext(), new IDebugTunableProvider[] { provider });
             kernel.RebuildTunables();
 
             Assert.AreEqual(1, System.Linq.Enumerable.Count(kernel.Tunables, t => t.Id == "probe.value"));
@@ -229,7 +232,7 @@ namespace LiteGame.Tests.EditMode
         public void 运行期调参_只保留白名单且排除Product()
         {
             var provider = new DebugTunableRuntimeProbeProvider();
-            var kernel = new DebugKernel(_commands, null, new IDebugTunableProvider[] { provider });
+            var kernel = new DebugKernel(_commands, null, new BattleLogContext(), new IDebugTunableProvider[] { provider });
             kernel.RebuildTunables();
 
             Assert.IsTrue(System.Linq.Enumerable.Any(kernel.Tunables, t => t.Id == "probe.runtime"));
@@ -242,7 +245,7 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void 产品参数_准心与视角已定档且不进运行期白名单()
         {
-            var kernel = new DebugKernel(_commands, null, new IDebugTunableProvider[] { new FeatureDebugTunables() });
+            var kernel = new DebugKernel(_commands, null, new BattleLogContext(), new IDebugTunableProvider[] { new FeatureDebugTunables() });
             kernel.RebuildTunables();
 
             var productIds = new List<string>();
@@ -272,7 +275,7 @@ namespace LiteGame.Tests.EditMode
             int rpmSnapshot = TestModeRuntime.Current.WeaponRpmOverride;
             try
             {
-                var kernel = new DebugKernel(_commands, null, new IDebugTunableProvider[] { new WeaponDebugTunables() });
+                var kernel = new DebugKernel(_commands, null, new BattleLogContext(), new IDebugTunableProvider[] { new WeaponDebugTunables() });
                 kernel.RebuildTunables();
 
                 Assert.AreEqual(2, kernel.Tunables.Count);
@@ -313,7 +316,7 @@ namespace LiteGame.Tests.EditMode
         public void 测试模式与日志上下文读口_经内核()
         {
             Assert.AreEqual(TestModeRuntime.Current.Active, _kernel.IsTestModeActive);
-            Assert.AreEqual(Log.CurrentMatchId, _kernel.CurrentMatchId);
+            Assert.AreEqual(_logContext.CurrentMatchId, _kernel.CurrentMatchId);
             Assert.AreEqual(Log.CurrentSessionId, _kernel.CurrentSessionId);
         }
 
@@ -334,7 +337,7 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void 性能读模型_帧样本与HUD耗时回填()
         {
-            var kernel = new DebugKernel(_commands, null);
+            var kernel = new DebugKernel(_commands, null, new BattleLogContext());
             for (int i = 0; i < 40; i++) kernel.SampleFrame(0.016f);   // 30 帧预热 + 10 帧样本
 
             Assert.IsTrue(kernel.TryTakePerf(out PerfReading perf));
@@ -354,7 +357,7 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void 性能读模型_无帧样本为空()
         {
-            var kernel = new DebugKernel(_commands, null);
+            var kernel = new DebugKernel(_commands, null, new BattleLogContext());
 
             Assert.IsFalse(kernel.TryTakePerf(out PerfReading perf));
             Assert.IsFalse(perf.HasFrames);

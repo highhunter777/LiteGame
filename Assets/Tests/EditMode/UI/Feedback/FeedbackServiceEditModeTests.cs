@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LiteGame.App.Pages;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -76,7 +77,7 @@ namespace LiteGame.Tests.EditMode
             _ui.RegisterModal(ErrorFormId);              // 错误弹窗是模态；Loading/Toast 走射线阻断不是模态
             _nav = new UINavigationController(_ui);
             _dialogs = new DialogService(_ui);
-            _feedback = new FeedbackService(_ui, _dialogs, _nav);
+            _feedback = new FeedbackService(_ui, _dialogs, _nav, FeedbackConfiguration.Create());
         }
 
         [TearDown]
@@ -229,7 +230,7 @@ namespace LiteGame.Tests.EditMode
             var ui = new UIService(catalog, transitionStrategy: new InstantTransition(),
                 loadPrefab: async (loc, ct) => { await gate.Task; return UIPrefabLeases.Unowned(prefabs[loc]); });
             var dialogs = new DialogService(ui);
-            var feedback = new FeedbackService(ui, dialogs, new UINavigationController(ui));
+            var feedback = new FeedbackService(ui, dialogs, new UINavigationController(ui), FeedbackConfiguration.Create());
             try
             {
                 using (feedback.BeginLoading("进房中")) { }                // Begin 后立刻结束：开面仍未落地
@@ -370,7 +371,7 @@ namespace LiteGame.Tests.EditMode
             var pending = new UniTaskCompletionSource<UIForm>();
             var root = FakeToastPrefab("late-toast");
             var form = new UIForm(new PageDefinition { Id = ToastFormId, Layer = 3 }, root);
-            var feedback = new FeedbackService(_ui, _dialogs, _nav, open: _ => pending.Task);
+            var feedback = new FeedbackService(_ui, _dialogs, _nav, FeedbackConfiguration.Create(), open: _ => pending.Task);
             feedback.ShowToast("不应展示");
             feedback.Dispose();
             pending.TrySetResult(form);
@@ -474,8 +475,7 @@ namespace LiteGame.Tests.EditMode
             var opens = new List<UniTaskCompletionSource<UIForm>>();
             int closes = 0;
             var feedback = new FeedbackService(_ui, _dialogs, _nav,
-                errorFormId: ErrorFormId, confirmFormId: 206,
-                loadingFormId: LoadingFormId, toastFormId: ToastFormId,
+                FeedbackConfiguration.Create(),
                 open: _ => { var src = new UniTaskCompletionSource<UIForm>(); opens.Add(src); return src.Task; },
                 close: _ => { closes++; return UniTask.CompletedTask; },
                 isOpen: _ => true);

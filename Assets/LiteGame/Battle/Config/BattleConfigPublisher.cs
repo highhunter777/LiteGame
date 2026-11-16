@@ -1,3 +1,4 @@
+using LiteGame.App.Diagnostics.Logging;
 using LiteSim.Combat.Config;
 using LiteGame.Modules.Config;
 using LiteFramework.Core.Logging;
@@ -48,7 +49,7 @@ namespace LiteGame.Battle.Config
             {
                 CombatValues merged = _combatOverrides(tableValues);
                 if (!SameGeometry(merged.Geometry, tableValues.Geometry))
-                    Log.Info("判定参数覆写已合并（装载期合并口；落表走 SimParamsExporter）", LogTag.Config);
+                    Log.Info("判定参数覆写已合并（装载期合并口；落表走 SimParamsExporter）", GameLogTags.Config);
                 values = merged;
             }
 
@@ -57,7 +58,7 @@ namespace LiteGame.Battle.Config
             Log.Info(
                 $"玩法数值装载：move={values.MoveSpeed} gravity={values.Gravity} " +
                 $"hitscan={values.HitscanRange} hit={values.Geometry.HitscanRadius}(表) body={values.Geometry.BodyRadius}:{values.Geometry.HitscanHeight}(表) " +
-                $"dmg={values.BaseDamage}±{values.DamageSpread} hp={values.EntityHp}", LogTag.Config);
+                $"dmg={values.BaseDamage}±{values.DamageSpread} hp={values.EntityHp}", GameLogTags.Config);
         }
 
         /// <summary>判定几何逐字段相等（只用于"覆写是否真的改了值"的诊断日志——值语义逐列比较即可）。</summary>
@@ -95,7 +96,7 @@ namespace LiteGame.Battle.Config
             Log.Info(
                 $"移动数值装载：walk={row.WalkSpeed} run={row.RunSpeed} sprint={row.SprintSpeed} " +
                 $"slide={row.SlideSpeed}/{row.SlideFriction} jump={row.JumpSpeed}×{row.DoubleJumpCount + 1} " +
-                $"grapple={row.GrappleDistance}/{row.GrappleSpeed} blink={row.BlinkDistance}", LogTag.Config);
+                $"grapple={row.GrappleDistance}/{row.GrappleSpeed} blink={row.BlinkDistance}", GameLogTags.Config);
         }
 
         /// <summary>武器表装载（表 → <see cref="WeaponTable"/> 实例并**原子发布读口**）：多行逐条 primitive 喂入；
@@ -116,13 +117,13 @@ namespace LiteGame.Battle.Config
                     count++;
                 }
                 else
-                    Log.Warning($"武器表行被忽略（id 越界）：id={row.Id} {row.Name}", LogTag.Config);
+                    Log.Warning($"武器表行被忽略（id 越界）：id={row.Id} {row.Name}", GameLogTags.Config);
             }
             WeaponConfig.Publish(table);   // 原子发布（客户端单世界读口；机制经参数接收——R13 纪律把守）
 
             if (table.TryGet(WeaponConfig.DefaultRifleId, out WeaponDef rifle))
                 Log.Info($"武器表装载：{count} 行（默认步枪 dmg={rifle.Damage} rpm={rifle.Rpm} " +
-                    $"mag={rifle.MagazineSize} 节拍={rifle.FireIntervalFrames}帧）", LogTag.Config);
+                    $"mag={rifle.MagazineSize} 节拍={rifle.FireIntervalFrames}帧）", GameLogTags.Config);
         }
 
         /// <summary>
@@ -136,7 +137,7 @@ namespace LiteGame.Battle.Config
 
             var families = new HashSet<string>();
             foreach (var row in rows) families.Add(row.ModelFamily);
-            Log.Info($"动画 Profile 行装载：{rows.Count} 行/{families.Count} 族（读口 AnimationProfileConfig.Rows）", LogTag.Config);
+            Log.Info($"动画 Profile 行装载：{rows.Count} 行/{families.Count} 族（读口 AnimationProfileConfig.Rows）", GameLogTags.Config);
         }
     }
 }

@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System;
+using LiteGame.Settings;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using LiteFramework;
@@ -19,7 +20,7 @@ namespace LiteGame.Dev.UI.Preview
     {
         /// <summary>预览支持的语言集（zh-CN/en/pseudo）；矩阵/工作台/驱动共用，避免三份字面量。</summary>
         public static IReadOnlyList<string> SupportedLocales { get; } =
-            new ReadOnlyCollection<string>(new[] { "zh-CN", "en", "pseudo" });
+            new ReadOnlyCollection<string>(new[] { LanguageOptions.Default, LanguageOptions.English, "pseudo" });
 
         /// <summary>语言状态词（off/unavailable/ok；pending 由编辑器写入，驱动应用后落终态）。</summary>
         public static string StatusFor(string locale, bool serviceAvailable)
@@ -33,7 +34,7 @@ namespace LiteGame.Dev.UI.Preview
                 cfg.Tables tables = ConfigTableFileSource.Load(
                     string.IsNullOrEmpty(dataDir) ? ConfigService.DataDir : dataDir);
                 LocalizationCatalog catalog = LTextCatalog.Build(tables);
-                return new LocalizationService(catalog, LocalizationCatalog.SourceLocale, developmentMode: true);
+                return new LocalizationService(catalog, LanguageOptions.Default, developmentMode: true);
             }
             catch (Exception error)
             {

@@ -1,10 +1,10 @@
 using System;
 using System.IO;
 using LiteFramework;
-using LiteFramework.Core.Diagnostics;
+using LiteGame.App.Diagnostics.Logging;
 using LiteFramework.Hosting.Identity;
 using LiteFramework.Core.Logging;
-using LiteFramework.Hosting.Diagnostics;
+using LiteGame.Battle.Session.Diagnostics;
 
 
 namespace LiteGame.Battle.Session.Network
@@ -16,7 +16,7 @@ namespace LiteGame.Battle.Session.Network
     internal sealed class BattleDiagnosticsRecorder
     {
         private readonly object _gate = new object();
-        private DiagnosticsBundleWriter _writer;
+        private BattleDiagnosticsBundleWriter _writer;
         private bool _rateLimited;   // 同局限频只提示一次（防 mismatch 刷屏 Warning）
 
         public void Capture(int frame, string reason, string matchId, long localEntityId,
@@ -26,13 +26,13 @@ namespace LiteGame.Battle.Session.Network
             {
                 lock (_gate)
                 {
-                    DiagnosticsBundleWriter writer = EnsureWriter();
+                    BattleDiagnosticsBundleWriter writer = EnsureWriter();
                     if (!writer.CanAccept(matchId))
                     {
                         if (!_rateLimited)
                         {
                             _rateLimited = true;
-                            Log.Info("诊断现场包同局限频，后续不再落包（每局上限由 writer 控制）", LogTag.Battle);
+                            Log.Info("诊断现场包同局限频，后续不再落包（每局上限由 writer 控制）", GameLogTags.Battle);
                         }
                         return;
                     }
@@ -41,13 +41,13 @@ namespace LiteGame.Battle.Session.Network
                         localEntityId, (int)Math.Min(reconcileCount, int.MaxValue), configDigest,
                         identity: identity);
 
-                    if (path != null) Log.Info("诊断现场包已落盘: " + path, LogTag.Battle);
-                    else Log.Warning("诊断现场包写出失败（IO/权限）", LogTag.Battle);
+                    if (path != null) Log.Info("诊断现场包已落盘: " + path, GameLogTags.Battle);
+                    else Log.Warning("诊断现场包写出失败（IO/权限）", GameLogTags.Battle);
                 }
             }
             catch (Exception ex)
             {
-                Log.Warning("诊断现场包异常: " + ex.Message, LogTag.Battle);
+                Log.Warning("诊断现场包异常: " + ex.Message, GameLogTags.Battle);
             }
         }
 
@@ -60,7 +60,7 @@ namespace LiteGame.Battle.Session.Network
             {
                 lock (_gate)
                 {
-                    DiagnosticsBundleWriter writer = EnsureWriter();
+                    BattleDiagnosticsBundleWriter writer = EnsureWriter();
                     ClientDiagnosticsBundle.CaptureUnityException(writer, condition, stackTrace, type,
                         matchId, frame, localEntityId, (int)Math.Min(reconcileCount, int.MaxValue),
                         configDigest, identity);
@@ -72,12 +72,12 @@ namespace LiteGame.Battle.Session.Network
             }
         }
 
-        private DiagnosticsBundleWriter EnsureWriter()
+        private BattleDiagnosticsBundleWriter EnsureWriter()
         {
-            DiagnosticsBundleWriter writer = _writer;
+            BattleDiagnosticsBundleWriter writer = _writer;
             if (writer == null)
             {
-                writer = new DiagnosticsBundleWriter(Path.Combine(
+                writer = new BattleDiagnosticsBundleWriter(Path.Combine(
                     UnityEngine.Application.persistentDataPath, "diagnostics"));
                 _writer = writer;
             }
