@@ -10,6 +10,7 @@ using UnityEngine;
 
 namespace LiteGame.Tests.UI.PlayMode
 {
+    [Category("Contract")]
     public sealed class YooAssetContentServicePlayModeTests
     {
         [UnityEngine.TestTools.UnityTest]
@@ -80,6 +81,82 @@ namespace LiteGame.Tests.UI.PlayMode
             finally { content.Dispose(); }
             yield return package.DestroyPackageAsync();
             YooAsset.YooAssets.RemovePackage(YooAssetContentService.DefaultPackageName);
+        }
+
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator GlobalDestroyBeforeOldServiceReleasePreservesSameNameReplacement()
+        {
+            var old = NewContent();
+            try
+            {
+                yield return old.InitializeAsync().ToCoroutine();
+                YooAsset.YooAssets.Destroy();
+                yield return null;
+                YooAsset.YooAssets.Initialize();
+                var replacement = YooAsset.YooAssets.CreatePackage(YooAssetContentService.DefaultPackageName);
+                yield return old.ShutdownAsync().ToCoroutine();
+                old.Dispose();
+                Assert.IsTrue(YooAsset.YooAssets.TryGetPackage(YooAssetContentService.DefaultPackageName, out var kept));
+                Assert.AreSame(replacement, kept, "旧服务不能移除同名新包");
+                Assert.IsFalse(old.IsInitialized);
+                yield return replacement.DestroyPackageAsync();
+                YooAsset.YooAssets.RemovePackage(YooAssetContentService.DefaultPackageName);
+            }
+            finally { old.Dispose(); YooAsset.YooAssets.Destroy(); }
+        }
+
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator GlobalDestroyDuringRetirementDoesNotRetryDeadScheduler()
+        {
+            var old = NewContent();
+            YooAssetContentService next = null;
+            try
+            {
+                yield return old.InitializeAsync().ToCoroutine();
+                var closing = old.ShutdownAsync();
+                YooAsset.YooAssets.Destroy();
+                yield return closing.ToCoroutine();
+                old.Dispose();
+                Assert.IsFalse(YooAsset.YooAssets.IsInitialized);
+                yield return null;
+                next = NewContent();
+                yield return next.InitializeAsync().ToCoroutine();
+                Assert.IsTrue(next.IsInitialized);
+                yield return next.ShutdownAsync().ToCoroutine();
+            }
+            finally { old.Dispose(); next?.Dispose(); YooAsset.YooAssets.Destroy(); }
+        }
+
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator RuntimeSchedulerFailureIsReportedAndRetryRetainsOwnership()
+        {
+            var content = NewContent();
+            try
+            {
+                yield return content.InitializeAsync().ToCoroutine();
+                var package = YooAsset.YooAssets.GetPackage(YooAssetContentService.DefaultPackageName);
+                var scheduler = typeof(YooAsset.YooAssets).Assembly.GetType("YooAsset.AsyncOperationSystem", true);
+                var initialized = scheduler.GetField("_isInitialized", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                Exception observed = null;
+                try
+                {
+                    initialized.SetValue(null, false);
+                    var closing = content.ShutdownAsync();
+                    Assert.IsTrue(closing.GetAwaiter().IsCompleted);
+                    try { closing.GetAwaiter().GetResult(); }
+                    catch (Exception error) { observed = error; }
+                }
+                finally { initialized.SetValue(null, true); }
+                Assert.IsNotNull(observed, "运行期同包仍登记时，调度器失败必须上报");
+                StringAssert.Contains("not initialized", observed.Message);
+                Assert.AreSame(package, YooAsset.YooAssets.GetPackage(YooAssetContentService.DefaultPackageName));
+                yield return content.ShutdownAsync().ToCoroutine();
+                Assert.IsFalse(YooAsset.YooAssets.TryGetPackage(YooAssetContentService.DefaultPackageName, out _));
+                yield return content.InitializeAsync().ToCoroutine();
+                Assert.IsTrue(content.IsInitialized);
+                yield return content.ShutdownAsync().ToCoroutine();
+            }
+            finally { content.Dispose(); YooAsset.YooAssets.Destroy(); }
         }
 
         private static YooAssetContentService NewContent()

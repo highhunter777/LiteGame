@@ -400,10 +400,12 @@ namespace LiteGame.Tests.UI.PlayMode
         private readonly System.Collections.Generic.HashSet<int> _originalScenes = new System.Collections.Generic.HashSet<int>();
         private bool _ownsBoot;
         private bool _originalTestModeActive;
+        private PlayModeInputLease _inputLease;
 
         [UnityEngine.TestTools.UnitySetUp]
         public System.Collections.IEnumerator RecordSceneOwnership()
         {
+            _inputLease = new PlayModeInputLease();
             System.IO.Directory.CreateDirectory(EvidenceDirectory);
             _originalScenes.Clear(); _ownsBoot = false;
             for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
@@ -415,6 +417,7 @@ namespace LiteGame.Tests.UI.PlayMode
         [UnityEngine.TestTools.UnityTearDown]
         public System.Collections.IEnumerator ReleaseOwnedBootAndScenes()
         {
+            _inputLease?.Dispose();
             if (_ownsBoot)
             {
                 var ownedGame = UnityEngine.Object.FindFirstObjectByType<GameEntry>();
@@ -443,11 +446,12 @@ namespace LiteGame.Tests.UI.PlayMode
         {
             var adsObserver = new AdsReadOnlyObserver();
             const string bootPath = "Assets/Scenes/Boot.unity";
-            var keyboard = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
-            var mouse = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>();
+            var keyboard = _inputLease.AddDevice<UnityEngine.InputSystem.Keyboard>();
+            var mouse = _inputLease.AddDevice<UnityEngine.InputSystem.Mouse>();
             GameEntry game = null;
             try
             {
+                _inputLease.OnCleanup(() => adsObserver.Finish(EvidenceDirectory));
                 adsObserver.Attach(keyboard, mouse);
                 bool bootAbsent = !UnityEngine.SceneManagement.SceneManager.GetSceneByPath(bootPath).isLoaded;
                 Assert.IsTrue(bootAbsent, "Requires isolated Boot ownership; existing scene is preserved");
@@ -597,8 +601,7 @@ namespace LiteGame.Tests.UI.PlayMode
                 }
                 finally
                 {
-                UnityEngine.InputSystem.InputSystem.RemoveDevice(mouse);
-                UnityEngine.InputSystem.InputSystem.RemoveDevice(keyboard);
+                    _inputLease.Dispose();
                 }
             }
         }
@@ -779,20 +782,13 @@ namespace LiteGame.Tests.UI.PlayMode
             return pointer;
         }
 
-        private static System.Collections.IEnumerator ClickAfterRaycast(UnityEngine.UI.Button button,
+        private System.Collections.IEnumerator ClickAfterRaycast(UnityEngine.UI.Button button,
             UnityEngine.InputSystem.Mouse mouse)
         {
             var pointer = AssertRaycast(button);
             Assert.IsInstanceOf<UnityEngine.InputSystem.UI.InputSystemUIInputModule>(
                 UnityEngine.EventSystems.EventSystem.current.currentInputModule);
-            var nativePointers = new System.Collections.Generic.List<UnityEngine.InputSystem.InputDevice>();
-            foreach (var device in UnityEngine.InputSystem.InputSystem.devices)
-            {
-                if (!(device is UnityEngine.InputSystem.Pointer) || !device.native || !device.enabled) continue;
-                nativePointers.Add(device);
-                UnityEngine.InputSystem.InputSystem.DisableDevice(device);
-            }
-            try
+            using (_inputLease.IsolateNativePointers())
             {
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,
                     new UnityEngine.InputSystem.LowLevel.MouseState { position = pointer.position });
@@ -807,18 +803,13 @@ namespace LiteGame.Tests.UI.PlayMode
                 yield return null;
                 Assert.IsFalse(mouse.leftButton.isPressed);
             }
-            finally
-            {
-                foreach (var device in nativePointers)
-                    if (device.added) UnityEngine.InputSystem.InputSystem.EnableDevice(device);
-            }
         }
 
         [UnityEngine.TestTools.UnityTest]
         public System.Collections.IEnumerator DeviceEventsReachMigratedActionsAndIntentThenLifecycleReleasesAsset()
         {
-            var keyboard = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
-            var mouse = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>();
+            var keyboard = _inputLease.AddDevice<UnityEngine.InputSystem.Keyboard>();
+            var mouse = _inputLease.AddDevice<UnityEngine.InputSystem.Mouse>();
             var actions = new LiteGame.Battle.Input.PlayerInputActions();
             var asset = actions.asset;
             var source = new LiteGame.Battle.Input.NewInputIntentSource(actions);
@@ -855,8 +846,7 @@ namespace LiteGame.Tests.UI.PlayMode
             {
                 source.Dispose();
                 if (asset != null) { actions.Disable(); actions.Dispose(); }
-                UnityEngine.InputSystem.InputSystem.RemoveDevice(mouse);
-                UnityEngine.InputSystem.InputSystem.RemoveDevice(keyboard);
+                _inputLease.Dispose();
             }
         }
     }

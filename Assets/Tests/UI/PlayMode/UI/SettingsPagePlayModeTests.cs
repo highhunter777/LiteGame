@@ -162,6 +162,7 @@ namespace LiteGame.Tests.UI.PlayMode
         }
 
         private PlayModeTestScope _scope;
+        private PlayModeInputLease _inputLease;
         private FakeLocale _locale;
         private FakeSettingsPort _settings;
         private UIService _ui;
@@ -172,6 +173,7 @@ namespace LiteGame.Tests.UI.PlayMode
         public IEnumerator SetUp()
         {
             _scope = new PlayModeTestScope(nameof(SettingsPagePlayModeTests));
+            _inputLease = _scope.Core.Track(new PlayModeInputLease());
             _locale = new FakeLocale();
             _settings = new FakeSettingsPort();
 
@@ -207,6 +209,7 @@ namespace LiteGame.Tests.UI.PlayMode
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+            _inputLease?.Dispose();
             if (_ui != null)
             {
                 UniTask shutdown = _ui.ShutdownAsync();
@@ -341,15 +344,17 @@ namespace LiteGame.Tests.UI.PlayMode
         [UnityTest]
         public IEnumerator Language_RealPointerAndKeyboard_SelectCloseReopenAndReset()
         {
-            var keyboard = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
-            var mouse = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>();
-            var nativePointers = new List<UnityEngine.InputSystem.InputDevice>();
+            var keyboard = _inputLease.AddDevice<UnityEngine.InputSystem.Keyboard>();
+            var mouse = _inputLease.AddDevice<UnityEngine.InputSystem.Mouse>();
             var lockBefore = Cursor.lockState;
             var hud = UnityEngine.Object.FindFirstObjectByType<LiteGame.Dev.UI.Hud.DevHud>();
             bool hudWasVisible = hud != null && hud.Visible;
-            foreach (var device in UnityEngine.InputSystem.InputSystem.devices)
-                if (device is UnityEngine.InputSystem.Pointer && device.native && device.enabled)
-                { nativePointers.Add(device); UnityEngine.InputSystem.InputSystem.DisableDevice(device); }
+            _inputLease.OnCleanup(() =>
+            {
+                Cursor.lockState = lockBefore;
+                if (hud != null) hud.Visible = hudWasVisible;
+            });
+            _inputLease.IsolateNativePointers();
             try
             {
                 Cursor.lockState = CursorLockMode.None;
@@ -402,11 +407,7 @@ namespace LiteGame.Tests.UI.PlayMode
             }
             finally
             {
-                foreach (var pointer in nativePointers) if (pointer.added) UnityEngine.InputSystem.InputSystem.EnableDevice(pointer);
-                UnityEngine.InputSystem.InputSystem.RemoveDevice(mouse);
-                UnityEngine.InputSystem.InputSystem.RemoveDevice(keyboard);
-                Cursor.lockState = lockBefore;
-                if (hud != null) hud.Visible = hudWasVisible;
+                _inputLease.Dispose();
             }
         }
 

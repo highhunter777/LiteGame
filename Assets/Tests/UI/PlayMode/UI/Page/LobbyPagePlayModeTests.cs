@@ -41,12 +41,13 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
         private FakeRoom _room;
         private Mouse _mouse;
         private readonly List<string> _toasts = new List<string>();
-        private readonly List<InputDevice> _nativePointers = new List<InputDevice>();
+        private PlayModeInputLease _inputLease;
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
             _scope = new PlayModeTestScope(nameof(LobbyPagePlayModeTests));
+            _inputLease = _scope.Core.Track(new PlayModeInputLease());
             var init = TestContent.InitAsync();
             yield return Wait(init, 60f);
             _lobby = new FakeLobby();
@@ -60,24 +61,16 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
                     : new RoomPageServices(_nav, _ui, _room, _room));
             _nav = new UINavigationController(_ui);
             PlayModeTicker.Attach(_scope.CreateGameObject("LobbyPageHost"), _ui.Tick);
-            foreach (var device in InputSystem.devices)
-            {
-                if (!(device is Pointer) || !device.native || !device.enabled) continue;
-                _nativePointers.Add(device);
-                InputSystem.DisableDevice(device);
-            }
-            _mouse = InputSystem.AddDevice<Mouse>("LobbyPagePointer");
+            _inputLease.IsolateNativePointers();
+            _mouse = _inputLease.AddDevice<Mouse>("LobbyPagePointer");
             yield return null;
         }
 
         [UnityTearDown]
         public IEnumerator TearDown()
         {
-            if (_mouse != null && _mouse.added) InputSystem.RemoveDevice(_mouse);
+            _inputLease?.Dispose();
             _mouse = null;
-            foreach (var device in _nativePointers)
-                if (device.added) InputSystem.EnableDevice(device);
-            _nativePointers.Clear();
             if (_ui != null) yield return Wait(_ui.ShutdownAsync(), 20f);
             _ui = null;
             yield return _scope.DisposeAsync();

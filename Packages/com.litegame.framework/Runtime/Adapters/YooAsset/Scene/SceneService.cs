@@ -19,7 +19,7 @@ namespace LiteFramework.Adapters.YooAsset.Scene
     /// </summary>
     internal sealed class SceneLease : IDisposable
     {
-        private readonly SceneHandle _handle;
+        private SceneHandle _handle;
         private bool _released;
 
         public SceneLease(SceneHandle handle)
@@ -31,7 +31,9 @@ namespace LiteFramework.Adapters.YooAsset.Scene
         {
             if (_released) return;
             _released = true;
-            _handle.Dispose();
+            SceneHandle handle = _handle;
+            _handle = null;
+            if (handle.IsValid) handle.Dispose();
         }
     }
 
@@ -115,7 +117,7 @@ namespace LiteFramework.Adapters.YooAsset.Scene
                 // 迟到检查（§9）：等待期间宿主可能已 ReleaseAll——此时不得回写已释放的服务。
                 if (generation != _generation || IsReleased)
                 {
-                    handle.Dispose();
+                    if (handle.IsValid) handle.Dispose();
                     DiscardedLateLoads++;
                     operation.Cancel();
                     Log.Warning($"单场景加载完成但宿主已释放，结果就地丢弃:{location}", LogTag.Scene);
@@ -208,7 +210,7 @@ namespace LiteFramework.Adapters.YooAsset.Scene
                 // 迟到检查（§9）：等待期间宿主已释放 / 已发生单场景切换清理 → 就地释放引用。
                 if (generation != _generation || IsReleased || _additives.ContainsKey(location))
                 {
-                    handle.Dispose();
+                    if (handle.IsValid) handle.Dispose();
                     DiscardedLateLoads++;
                     operation.Cancel();
                     Log.Warning($"叠加场景加载完成但宿主已释放或登记已变更，结果就地丢弃:{location}", LogTag.Scene);
@@ -288,7 +290,7 @@ namespace LiteFramework.Adapters.YooAsset.Scene
             int released = 0;
             if (_single != null)
             {
-                _single.Dispose();                              // 释放引用（不 Unload——退出路径）
+                if (_single.IsValid) _single.Dispose();          // 释放引用（不 Unload——退出路径）
                 _single = null;
                 _singleLocation = null;
                 released++;
@@ -299,7 +301,8 @@ namespace LiteFramework.Adapters.YooAsset.Scene
             released += _additives.Count;
             if (_additives.Count > 0)
             {
-                foreach (var kv in _additives) kv.Value?.Dispose();   // 领养实例（null 句柄）只清登记
+                foreach (var kv in _additives)
+                    if (kv.Value?.IsValid == true) kv.Value.Dispose();   // 领养实例（null 句柄）只清登记
                 _additives.Clear();
             }
             foreach (var kv in _additiveScopes) kv.Value.Dispose();
@@ -332,12 +335,12 @@ namespace LiteFramework.Adapters.YooAsset.Scene
             }
             catch (OperationCanceledException)
             {
-                handle.Dispose();                              // 取消也立即释放半截句柄
+                if (handle.IsValid) handle.Dispose();          // 取消也立即释放半截句柄
                 throw;
             }
             catch (Exception ex)
             {
-                handle.Dispose();                              // 失败句柄立即释放，不留半截加载
+                if (handle.IsValid) handle.Dispose();          // 失败句柄立即释放，不留半截加载
                 throw new InvalidOperationException($"场景加载失败:{location}", ex);
             }
 
@@ -348,7 +351,7 @@ namespace LiteFramework.Adapters.YooAsset.Scene
         private static async UniTask UnloadHandleAsync(SceneHandle handle, CancellationToken ct)
         {
             await handle.UnloadSceneAsync().AsUniTask(ct);
-            handle.Dispose();
+            if (handle.IsValid) handle.Dispose();
         }
 
         private void ClearAdditiveRegistry()
@@ -356,7 +359,8 @@ namespace LiteFramework.Adapters.YooAsset.Scene
             if (_additives.Count == 0) return;
 
             int count = _additives.Count;
-            foreach (var kv in _additives) kv.Value?.Dispose();  // Unity 已销毁其场景——只释放引用（领养实例 = null 只清登记）
+            foreach (var kv in _additives)
+                if (kv.Value?.IsValid == true) kv.Value.Dispose();  // Unity 已销毁其场景——只释放引用（领养实例 = null 只清登记）
             foreach (var kv in _additiveScopes) kv.Value.Dispose();   // 作用域同步收尾（幂等）
             _additives.Clear();
             _additiveScopes.Clear();

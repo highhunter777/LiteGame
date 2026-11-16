@@ -85,7 +85,7 @@ namespace LiteGame.Tests.EditMode
         }
 
         [Test]
-        public void 退出_刷新钩子执行_线性组合根优雅关闭且资源释放()
+        public void 正常关闭_刷新钩子执行_线性组合根优雅关闭且资源释放()
         {
             var compose = new FlagResource();
             var root = new FlagResource();
@@ -96,7 +96,7 @@ namespace LiteGame.Tests.EditMode
             Pump(_host.InitializeAsync());
             _host.RootScope.Register(root);
             _trace.Clear();
-            Send("OnApplicationQuit");
+            Pump(_host.ShutdownAsync());
 
             Assert.AreEqual(new[] { "flush:settings" }, _trace.ToArray());
             Assert.AreEqual(1, linearRoot.DisposeCount, "退出路径必须跑线性组合根的优雅关闭");
@@ -107,25 +107,29 @@ namespace LiteGame.Tests.EditMode
         }
 
         [Test]
-        public void 退出_关闭挂起时_强制释放根Scope兜底()
+        public void 不可逆退出_不启动跨帧关闭_同步释放根Scope且幂等()
         {
             var gate = new UniTaskCompletionSource();
             var compose = new FlagResource();
             var root = new FlagResource();
             var linearRoot = new GatedLinearRoot(gate.Task, scope => scope.Register(compose));
+            _host.AddPreShutdownFlush("settings", ct => { _trace.Add("flush"); return gate.Task; });
             _host.CompositionRoot(linearRoot);
 
             Pump(_host.InitializeAsync());
             _host.RootScope.Register(root);
-            Send("OnApplicationQuit");                            // 关闭链未同步完成 ⇒ ForceReleaseRoot 确定性兜底
+            Send("OnApplicationQuit");
+            Send("OnApplicationQuit");
 
-            Assert.IsTrue(linearRoot.DisposeStarted);
+            Assert.IsFalse(linearRoot.DisposeStarted);
+            Assert.AreEqual(1, linearRoot.ForceCount);
+            Assert.IsEmpty(_trace, "不可逆退出不得启动需要后续帧的刷新");
             Assert.IsTrue(compose.Disposed, "组合根登记的资源必须释放");
             Assert.IsTrue(root.Disposed, "根 Scope 资源必须释放");
             Assert.AreEqual(HostState.Closed, _host.State);
             Assert.IsEmpty(_host.ShutdownFailures);
 
-            gate.TrySetResult();                                   // 收尾：让在途关闭链跑完，不留挂起续体
+            gate.TrySetResult();
         }
 
         [Test]
@@ -181,7 +185,7 @@ namespace LiteGame.Tests.EditMode
             while (!Directory.Exists(Path.Combine(root, "Packages", "com.litegame.framework")))
                 root = Directory.GetParent(root).FullName;
             return Path.Combine(root, "Packages", "com.litegame.framework",
-                "Runtime", "Hosting", "Host", "AppLifetime.cs");
+                "Runtime", "Hosting", "Lifecycle", "AppLifetime.cs");
         }
 
         private static void Pump(UniTask task)
@@ -216,6 +220,7 @@ namespace LiteGame.Tests.EditMode
             private readonly UniTask _gate;
             private readonly Action<ClientScope> _wire;
             public bool DisposeStarted;
+            public int ForceCount;
             public GatedLinearRoot(UniTask gate, Action<ClientScope> wire = null) { _gate = gate; _wire = wire; }
             public IReadOnlyList<string> Steps => Array.Empty<string>();
             public UniTask BuildAsync(ClientScope rootScope, CancellationToken ct) { _wire?.Invoke(rootScope); return UniTask.CompletedTask; }
@@ -229,7 +234,7 @@ namespace LiteGame.Tests.EditMode
                 return _gate;
             }
             public void Tick(float delta) { }
-            public void ForceDispose() { }
+            public void ForceDispose() => ForceCount++;
         }
     }
 }

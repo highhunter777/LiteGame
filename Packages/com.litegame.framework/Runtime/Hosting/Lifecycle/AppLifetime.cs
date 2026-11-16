@@ -84,20 +84,13 @@ namespace LiteFramework.Hosting.Lifecycle
             _host.RaiseLowMemory();
         }
 
-        /// <summary>Unity 退出消息 → 优雅关闭序列（public 原因同上）。
-        /// **不阻塞主线程**：正常退出已在 <see cref="OnWantsToQuit"/> 拦下并完成关闭；此入口若仍拿到未完成的
-        /// 关闭链（编辑器停播/引擎直接退出），只做确定性兜底——强制释放根 Scope，不再用 sleep 空转。</summary>
+        /// <summary>不可逆退出回调只同步释放根 Scope；可等待的完整关闭由 <see cref="OnWantsToQuit"/> 提前执行。</summary>
         public void OnApplicationQuit()
         {
             if (_host == null || _quitting) return;
             _quitting = true;
 
-            UniTask quitFlow = RunGracefulQuitAsync();
-            if (!quitFlow.GetAwaiter().IsCompleted)
-            {
-                Log.Warning("退出时异步关闭未完成——强制释放根 Scope（刷新钩子可能被跳过）", LogTag.Bootstrap);
-                _host.ForceReleaseRoot();
-            }
+            _host.ForceReleaseRoot();
         }
 
         private async UniTask RunGracefulQuitAsync()

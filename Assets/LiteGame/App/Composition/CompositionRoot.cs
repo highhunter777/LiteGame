@@ -435,6 +435,7 @@ namespace LiteGame.App.Composition
             _steps.Add("Settings");
             _settings = new SettingService(Infrastructure.Files);
             _settings.Load();                                               // 装配期磁盘 IO
+            Own(new DelegatedDisposable(_settings.SaveIfDirty));              // 强制关闭也保存，优雅关闭后已清脏则不重复写盘
 
             GameSettings = new GameSettings(_settings, Application.isMobilePlatform);
 

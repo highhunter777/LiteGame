@@ -14,6 +14,7 @@ namespace LiteTesting.Unity
         private readonly TestScope _core;
         private readonly List<Object> _objects = new List<Object>();
         private bool _disposed;
+        private bool _objectsReleased;
 
         public PlayModeTestScope(string testId, TestRunSettings settings = null)
         {
@@ -58,23 +59,22 @@ namespace LiteTesting.Unity
         public IEnumerator DisposeAsync()
         {
             if (_disposed) yield break;
-            _disposed = true;
-
-            for (int i = _objects.Count - 1; i >= 0; i--)
-                if (_objects[i] != null) Object.Destroy(_objects[i]);
-
-            _objects.Clear();
-            yield return null;                               // 等帧末销毁落地
-
-            _core.Dispose();                                 // 清理失败会抛——与断言失败同等对待
+            List<Exception> failures = ReleaseObjects();
+            try { yield return null; }
+            finally { CompleteDispose(failures); }
         }
 
-        /// <summary>同步兜底（用例异常退出时的 TearDown 路径；不保证帧末销毁已落地）。</summary>
+        /// <summary>同步兜底；协程已发起销毁但未完成核心清理时仍会完成清理。</summary>
         public void Dispose()
         {
             if (_disposed) return;
-            _disposed = true;
+            CompleteDispose(ReleaseObjects());
+        }
 
+        private List<Exception> ReleaseObjects()
+        {
+            if (_objectsReleased) return null;
+            _objectsReleased = true;
             List<Exception> failures = null;
             for (int i = _objects.Count - 1; i >= 0; i--)
             {
@@ -88,16 +88,23 @@ namespace LiteTesting.Unity
                 }
             }
             _objects.Clear();
+            return failures;
+        }
 
-            try { _core.Dispose(); }
-            catch (Exception exception) { (failures ??= new List<Exception>()).Add(exception); }
-
+        private void CompleteDispose(List<Exception> failures)
+        {
+            if (!_disposed)
+            {
+                _disposed = true;
+                try { _core.Dispose(); }
+                catch (Exception exception) { (failures ??= new List<Exception>()).Add(exception); }
+            }
             if (failures != null) throw new AggregateException("PlayMode test cleanup failed.", failures);
         }
 
         private void ThrowIfDisposed()
         {
-            if (_disposed) throw new ObjectDisposedException(nameof(PlayModeTestScope));
+            if (_disposed || _objectsReleased) throw new ObjectDisposedException(nameof(PlayModeTestScope));
         }
     }
 }

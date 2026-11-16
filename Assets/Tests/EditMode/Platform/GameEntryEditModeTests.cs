@@ -348,6 +348,40 @@ namespace LiteGame.Tests.EditMode
             finally { content.ShutdownGate?.TrySetResult(); host.ForceReleaseRoot(); UnityEngine.Object.DestroyImmediate(theme); }
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        [Category("Contract")]
+        public void ProductionRoot_SettingsPersistOnGracefulAndForcedShutdown(bool graceful)
+        {
+            const string file = "settings.json";
+            const string key = "shutdown-regression-value";
+            var files = new FileSystem(new UnityPathProvider(), new NewtonsoftJsonSerializer());
+            var original = files.Exists(file) ? files.ReadAllBytes(file) : null;
+            var theme = UnityEngine.ScriptableObject.CreateInstance<global::LiteFramework.Services.UI.Style.Theme.UIThemeAsset>();
+            var content = new GatedContent(theme);
+            content.Complete();
+            var root = CreateRoot(content);
+            var host = new ClientHost().CompositionRoot(root);
+            try
+            {
+                host.InitializeAsync().GetAwaiter().GetResult();
+                root.Settings.SetString(key, "persisted");
+                if (graceful) host.ShutdownAsync().GetAwaiter().GetResult();
+                host.ForceReleaseRoot();
+                var fresh = new SettingService(files);
+                fresh.Load();
+                Assert.AreEqual("persisted", fresh.GetString(key));
+                Assert.IsEmpty(host.ShutdownFailures);
+            }
+            finally
+            {
+                host.ForceReleaseRoot();
+                UnityEngine.Object.DestroyImmediate(theme);
+                if (original == null) files.Delete(file);
+                else files.WriteAllBytes(file, original);
+            }
+        }
+
         internal sealed class DisposableInput : LiteGame.Battle.Input.IIntentSource, IDisposable
         {
             public int Disposes;
@@ -366,7 +400,7 @@ namespace LiteGame.Tests.EditMode
                 _ => content.Input, app.CameraServiceFactory(), app.RoomBridgeFactory(), app.SimParams());
         }
 
-        internal sealed class GatedContent : IContentService, IGenerationSink
+        internal sealed class GatedContent : IContentService, IGenerationSink, global::LiteFramework.Services.Content.Activation.IContentCandidateRuntime
         {
             public readonly Cysharp.Threading.Tasks.UniTaskCompletionSource<AssetLease<global::LiteFramework.Services.UI.Style.Theme.UIThemeAsset>> Ready = new Cysharp.Threading.Tasks.UniTaskCompletionSource<AssetLease<global::LiteFramework.Services.UI.Style.Theme.UIThemeAsset>>();
             public readonly YooAssetContentService Inner = new YooAssetContentService(new FileSystem(new UnityPathProvider(), new NewtonsoftJsonSerializer()));
@@ -378,6 +412,7 @@ namespace LiteGame.Tests.EditMode
             public bool AcquireStarted;
             public GatedContent(global::LiteFramework.Services.UI.Style.Theme.UIThemeAsset theme) { Lease = new AssetLease<global::LiteFramework.Services.UI.Style.Theme.UIThemeAsset>("theme", theme, _ => Releases++); }
             public void Complete() => Ready.TrySetResult(Lease);
+            public Cysharp.Threading.Tasks.UniTask InitializeCandidateAsync(global::LiteFramework.Services.Content.Release.ReleaseManifest candidate, string candidateRoot, System.Threading.CancellationToken ct = default) => Inner.InitializeCandidateAsync(candidate, candidateRoot, ct);
             public bool IsInitialized => Inner.IsInitialized;
             public Cysharp.Threading.Tasks.UniTask InitializeAsync(System.Threading.CancellationToken ct = default) => Inner.InitializeAsync(ct);
             public async Cysharp.Threading.Tasks.UniTask<AssetLease<T>> AcquireAsync<T>(string path, ContentGeneration generation = default, System.Threading.CancellationToken ct = default) where T : class

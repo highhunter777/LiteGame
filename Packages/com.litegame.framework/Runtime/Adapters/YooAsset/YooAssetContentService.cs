@@ -58,6 +58,7 @@ namespace LiteFramework.Adapters.YooAsset
 
         private SharedLoadCoordinator<LoadKey, AssetHandle> _loads;
         private readonly IFileStore _files;
+        private readonly CancellationToken _applicationExitToken;
         private ResourcePackage _package;
         private bool _ownsPackage;
         private bool _disposed;
@@ -80,6 +81,8 @@ namespace LiteFramework.Adapters.YooAsset
         public YooAssetContentService(IFileStore files = null)
         {
             _files = files ?? throw new System.ArgumentNullException(nameof(files), "IFileStore 未注入");
+            _applicationExitToken = UnityEngine.Application.isPlaying
+                ? UnityEngine.Application.exitCancellationToken : default;
             _loads = new SharedLoadCoordinator<LoadKey, AssetHandle>(LoadHandleAsync, UnloadHandle);
         }
 
@@ -336,15 +339,28 @@ namespace LiteFramework.Adapters.YooAsset
             RetireOwnedPackage().ForgetLogged("YooAssetContentService.Dispose");
         }
 
-        private UniTask RetireOwnedPackage()
+        private async UniTask RetireOwnedPackage()
         {
             ResourcePackage package = _package;
-            if (package != null && ReferenceEquals(s_retiringPackage, package)) return ObserveRetirementAsync();
-            if (!_ownsPackage || package == null) return UniTask.CompletedTask;
-            _ownsPackage = false;
-            s_retiringPackage = package;
-            s_packageRetirement = DestroyOwnedPackageAsync(package).AsTask();
-            return s_packageRetirement.AsUniTask();
+            if (package == null) return;
+            // Unity 退出由 YooAssetsDriver 全局清理包；此时不得再向即将关闭的调度器排入操作。
+            if (_applicationExitToken.IsCancellationRequested || !IsRegisteredPackage(package))
+            {
+                _ownsPackage = false;
+                _package = null;
+                return;
+            }
+            if (ReferenceEquals(s_retiringPackage, package))
+                await ObserveRetirementAsync();
+            else if (_ownsPackage)
+            {
+                _ownsPackage = false;
+                s_retiringPackage = package;
+                s_retirementFailed = false;
+                s_packageRetirement = DestroyOwnedPackageAsync(package).AsTask();
+                await s_packageRetirement;
+            }
+            if (ReferenceEquals(_package, package)) _package = null;
         }
 
         private static async UniTask ObserveRetirementAsync()
@@ -368,19 +384,35 @@ namespace LiteFramework.Adapters.YooAsset
         {
             try
             {
-                if (package.InitializeStatus == EOperationStatus.Processing)
-                    await UniTask.WaitUntil(() => package.InitializeStatus != EOperationStatus.Processing);
-                await package.DestroyPackageAsync().AsUniTask(CancellationToken.None);
-                if (YooAssets.TryGetPackage(DefaultPackageName, out ResourcePackage current)
-                    && ReferenceEquals(current, package)) YooAssets.RemovePackage(DefaultPackageName);
+                if (IsRegisteredPackage(package) && package.InitializeStatus == EOperationStatus.Processing)
+                    await UniTask.WaitUntil(() => !IsRegisteredPackage(package)
+                        || package.InitializeStatus != EOperationStatus.Processing);
+                if (IsRegisteredPackage(package))
+                {
+                    await package.DestroyPackageAsync().AsUniTask(CancellationToken.None);
+                    if (IsRegisteredPackage(package)) YooAssets.RemovePackage(DefaultPackageName);
+                }
+            }
+            catch (Exception) when (!IsRegisteredPackage(package))
+            {
+                // 全局 Destroy 已接管此包的资源管理器和文件系统；不对失效会话重试销毁。
             }
             catch
             {
                 s_retirementFailed = true;
                 throw;
             }
-            if (ReferenceEquals(s_retiringPackage, package)) s_retiringPackage = null;
+            if (ReferenceEquals(s_retiringPackage, package))
+            {
+                s_retiringPackage = null;
+                s_retirementFailed = false;
+            }
         }
+
+        private static bool IsRegisteredPackage(ResourcePackage package)
+            => YooAssets.IsInitialized
+                && YooAssets.TryGetPackage(DefaultPackageName, out ResourcePackage current)
+                && ReferenceEquals(current, package);
 
         private void ThrowIfDisposed()
         {
@@ -399,19 +431,19 @@ namespace LiteFramework.Adapters.YooAsset
             }
             catch (OperationCanceledException)
             {
-                handle.Release();                                // 取消路径：句柄立即归还（不留半截加载）
+                if (handle.IsValid) handle.Release();          // 取消路径：句柄立即归还（不留半截加载）
                 throw;
             }
             catch (Exception ex)
             {
-                handle.Release();
+                if (handle.IsValid) handle.Release();
                 throw new InvalidOperationException($"资源加载失败:{key.Location}", ex);   // 失败含 location（契约）
             }
         }
 
         private static void UnloadHandle(LoadKey key, AssetHandle handle)
         {
-            handle.Release();                                    // YooAsset 引用计数递减——实际卸载由包调度
+            if (handle.IsValid) handle.Release();              // YooAsset 引用计数递减——实际卸载由包调度
         }
     }
 }
