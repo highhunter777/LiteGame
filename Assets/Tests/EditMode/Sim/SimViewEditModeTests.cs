@@ -1,3 +1,5 @@
+using LiteGame.Battle.View.Entities;
+using LiteSim.Combat.Events;
 using LiteSim.Determinism;
 using System.Collections.Generic;
 using LiteSim;
@@ -28,10 +30,12 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void Combat_六类型唯一限定名及程序集归属()
         {
-            System.Type[] types = { typeof(LiteSim.Combat.CombatConfig), typeof(LiteSim.Combat.CombatValues), typeof(LiteSim.Combat.CombatGeometry), typeof(LiteSim.Combat.CombatConfigDigest), typeof(LiteSim.Combat.ShootingSystem), typeof(LiteSim.Combat.DamageSystem) };
-            foreach (var type in types)
+            System.Type[] types = { typeof(LiteSim.Combat.Config.CombatConfig), typeof(LiteSim.Combat.Config.CombatValues), typeof(LiteSim.Combat.Config.CombatGeometry), typeof(LiteSim.Combat.Config.CombatConfigDigest), typeof(LiteSim.Combat.Shooting.ShootingSystem), typeof(LiteSim.Combat.DamageSystem) };
+            string[] expectedNames = { "LiteSim.Combat.Config.CombatConfig", "LiteSim.Combat.Config.CombatValues", "LiteSim.Combat.Config.CombatGeometry", "LiteSim.Combat.Config.CombatConfigDigest", "LiteSim.Combat.Shooting.ShootingSystem", "LiteSim.Combat.DamageSystem" };
+            for (int index = 0; index < types.Length; index++)
             {
-                Assert.AreEqual("LiteSim.Combat." + type.Name, type.FullName);
+                var type = types[index];
+                Assert.AreEqual(expectedNames[index], type.FullName);
                 Assert.AreEqual("LiteSim", type.Assembly.GetName().Name);
                 int owners = 0;
                 foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
@@ -48,7 +52,7 @@ namespace LiteGame.Tests.EditMode
         {
             const string root = "Packages/com.litegame.sim/Combat";
             const string folderGuid = "ab77cfd7873555a4b886dd2da875c62e";
-            string[] paths = { "Packages/com.litegame.sim/Combat/CombatConfig.cs", "Packages/com.litegame.sim/Combat/CombatValues.cs", "Packages/com.litegame.sim/Combat/CombatGeometry.cs", "Packages/com.litegame.sim/Combat/CombatConfigDigest.cs", "Packages/com.litegame.sim/Combat/ShootingSystem.cs", "Packages/com.litegame.sim/Combat/DamageSystem.cs" };
+            string[] paths = { "Packages/com.litegame.sim/Combat/Config/CombatConfig.cs", "Packages/com.litegame.sim/Combat/Config/CombatValues.cs", "Packages/com.litegame.sim/Combat/Config/CombatGeometry.cs", "Packages/com.litegame.sim/Combat/Config/CombatConfigDigest.cs", "Packages/com.litegame.sim/Combat/Shooting/ShootingSystem.cs", "Packages/com.litegame.sim/Combat/DamageSystem.cs" };
             string[] previousPaths = { "Packages/com.litegame.sim/Actions/CombatConfig.cs", "Packages/com.litegame.sim/Actions/CombatValues.cs", "Packages/com.litegame.sim/Actions/CombatGeometry.cs", "Packages/com.litegame.sim/Actions/CombatConfigDigest.cs", "Packages/com.litegame.sim/Systems/Combat/ShootingSystem.cs", "Packages/com.litegame.sim/Systems/Combat/DamageSystem.cs" };
             string[] guids = { "1c7c2fab37389394fbbf5ab3d9e08e90", "eab75183f4b442c1bdf3706a07d727b8", "ea6816baf4d992948ba63ef08d003047", "f209437b21b31584e8265d0b92f7481a", "1b1514197f6d1309f7219532d2f06e7f", "9325fe3221a03011b7ce9b9a288e750b" };
             string[] metas = { "9fed6363d7a9b7d480b603e9c766b6562b8e18258b3bf903017cd777dc4043d9", "6feaac942fcdb5015a2428546c1d4138c04f9a3615fcfc6aaecb00c76adedc36", "3eea0e0edc92f6cde324284729a5ee86d5ba83fe0bae6829d16a44b45e3a82c8", "7a15f8e8789eb8395776016c16629d8cfb744df9bc3c81a31acbd701e2a85753", "86d41360ef55ceb338053dc47bfb908daaf17614191c2879a4b03e787448cfc5", "9f254782e5e50d5cdaf82b524a0104464947ac7e701f0e4b88c59701c584b029" };

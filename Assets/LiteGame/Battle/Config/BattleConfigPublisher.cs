@@ -1,3 +1,4 @@
+using LiteSim.Combat.Config;
 using LiteGame.Modules.Config;
 using LiteFramework.Core.Logging;
 using LiteGame.Battle.Animation.Config;

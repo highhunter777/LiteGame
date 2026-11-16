@@ -35,7 +35,7 @@ from _codegen import digest_text, info, normalize_eol, repo_root, run_tool, sign
 
 TOOL = 'sync-code'
 ROOT = repo_root()
-OUTPUTS = {'EntitySlot': 'Packages/com.litegame.sim/World/EntitySlot.Sync.g.cs', 'WeaponRuntime': 'Packages/com.litegame.sim/Weapons/WeaponRuntime.Sync.g.cs', 'ActionRuntime': 'Packages/com.litegame.sim/Actions/ActionRuntime.Sync.g.cs', 'StatusSlotData': 'Packages/com.litegame.sim/Status/StatusSlotData.Sync.g.cs', 'MatchBagSlot': 'Packages/com.litegame.sim/Inventory/MatchBagSlot.Sync.g.cs', 'ItemState': 'Packages/com.litegame.sim/Inventory/ItemState.Sync.g.cs', 'ProjectileState': 'Packages/com.litegame.sim/Combat/ProjectileState.Sync.g.cs', 'ZoneState': 'Packages/com.litegame.sim/Combat/ZoneState.Sync.g.cs'}
+OUTPUTS = {'EntitySlot': 'Packages/com.litegame.sim/World/EntitySlot.Sync.g.cs', 'WeaponRuntime': 'Packages/com.litegame.sim/Weapons/WeaponRuntime.Sync.g.cs', 'ActionRuntime': 'Packages/com.litegame.sim/Actions/ActionRuntime.Sync.g.cs', 'StatusSlotData': 'Packages/com.litegame.sim/Status/StatusSlotData.Sync.g.cs', 'MatchBagSlot': 'Packages/com.litegame.sim/Inventory/MatchBagSlot.Sync.g.cs', 'ItemState': 'Packages/com.litegame.sim/Inventory/ItemState.Sync.g.cs', 'ProjectileState': 'Packages/com.litegame.sim/Combat/State/ProjectileState.Sync.g.cs', 'ZoneState': 'Packages/com.litegame.sim/Combat/State/ZoneState.Sync.g.cs'}
 
 
 # Structs covered by generation. Slot-index layering (see below) applies to
@@ -50,8 +50,8 @@ TARGETS = [
     ('StatusSlotData',  'Packages/com.litegame.sim/Status/StatusSlotData.cs'),
     ('MatchBagSlot',    'Packages/com.litegame.sim/Inventory/MatchBagSlot.cs'),
     ('ItemState',       'Packages/com.litegame.sim/Inventory/ItemState.cs'),
-    ('ProjectileState', 'Packages/com.litegame.sim/Combat/ProjectileState.cs'),
-    ('ZoneState',       'Packages/com.litegame.sim/Combat/ZoneState.cs'),
+    ('ProjectileState', 'Packages/com.litegame.sim/Combat/State/ProjectileState.cs'),
+    ('ZoneState',       'Packages/com.litegame.sim/Combat/State/ZoneState.cs'),
 ]
 
 

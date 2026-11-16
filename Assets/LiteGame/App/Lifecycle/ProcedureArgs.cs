@@ -1,3 +1,4 @@
+using LiteGame.Battle.Session.Entry;
 using LiteGame.Battle.Session;
 using LiteGame.Lobby.RoomFlow;
 using System;

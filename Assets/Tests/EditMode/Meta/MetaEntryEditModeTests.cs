@@ -1,3 +1,6 @@
+using LiteGame.Lobby.Http;
+using LiteGame.Lobby.Queries;
+using LiteGame.Lobby.RoomFlow;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -218,9 +221,9 @@ namespace LiteGame.Tests.EditMode
 
             public bool Login2() => AccountLogin.GuestLoginAsync().GetAwaiter().GetResult().Ok;
 
-            public global::LiteGame.Lobby.ILobbyAccountSession RequireAccount()
+            public global::LiteGame.Lobby.Http.ILobbyAccountSession RequireAccount()
             {
-                global::LiteGame.Lobby.ILobbyAccountSession account = LobbyAccount;
+                global::LiteGame.Lobby.Http.ILobbyAccountSession account = LobbyAccount;
                 Assert.IsNotNull(account,
                     "登录后账户会话必须可解析（AccountDomain.Open 直接持有 MetaAccountSession）");
                 return account;
@@ -236,13 +239,13 @@ namespace LiteGame.Tests.EditMode
             new BuildIdentity(LiteSync.Protocol.BuildHash.Value, "0.1.0", "WindowsPlayer", string.Empty, 5),
             new SchemaIdentity(0, 0, 0, ActivationRecord.CurrentSchemaVersion));
 
-        private static global::LiteGame.Lobby.LobbyAccountSession NewAccountSession(FakeMetaClient client, IdentityContext identity,
+        private static global::LiteGame.Lobby.Http.LobbyAccountSession NewAccountSession(FakeMetaClient client, IdentityContext identity,
             string accountId, string accessToken, string template = null, string gmKey = null,
             IAccountReentry reentry = null)
         {
             var domain = new AccountDomain(new ClientScope("AccountSessionTest"), reentry: reentry);
             if (accountId != null) domain.Open(accountId, accessToken);
-            return new global::LiteGame.Lobby.LobbyAccountSession(client, identity, domain, template, gmKey);
+            return new global::LiteGame.Lobby.Http.LobbyAccountSession(client, identity, domain, template, gmKey);
         }
 
         [Test]
@@ -285,7 +288,7 @@ namespace LiteGame.Tests.EditMode
         public void 配置测试房_建房带模板与口令_未配置则请求体不变()
         {
             var client = new FakeMetaClient();
-            global::LiteGame.Lobby.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), AccountId, AccessToken,
+            global::LiteGame.Lobby.Http.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), AccountId, AccessToken,
                 RoomTemplates.TestRoomTemplate, "k-1");
 
             session.CreateRoomTicketAsync(mapId: 1, expectedPlayers: 2).GetAwaiter().GetResult();
@@ -294,7 +297,7 @@ namespace LiteGame.Tests.EditMode
             Assert.AreEqual("k-1", client.SeenGmKey, "口令同批带上（服务端比对，不匹配 403）");
 
             var plain = new FakeMetaClient();
-            global::LiteGame.Lobby.LobbyAccountSession plainSession = NewAccountSession(plain, IdentityOf(), AccountId, AccessToken);
+            global::LiteGame.Lobby.Http.LobbyAccountSession plainSession = NewAccountSession(plain, IdentityOf(), AccountId, AccessToken);
             plainSession.CreateRoomTicketAsync(mapId: 1, expectedPlayers: 2).GetAwaiter().GetResult();
 
             Assert.IsNull(plain.SeenTemplate, "未配置 ⇒ 不带 template（普通建房请求体与之前逐字节一致）");
@@ -305,7 +308,7 @@ namespace LiteGame.Tests.EditMode
         public void 显式模板建房_不依赖部署注入_携带地图与口令()
         {
             var client = new FakeMetaClient();
-            global::LiteGame.Lobby.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), AccountId, AccessToken);
+            global::LiteGame.Lobby.Http.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), AccountId, AccessToken);
 
             MetaCall<JoinTicketInfo> call = session.CreateRoomTicketAsync(
                 mapId: 2, expectedPlayers: 0,
@@ -357,7 +360,7 @@ namespace LiteGame.Tests.EditMode
         public void 未登录_取票与建房取票被拒_零票据调用()
         {
             var client = new FakeMetaClient();
-            global::LiteGame.Lobby.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), null, null);
+            global::LiteGame.Lobby.Http.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), null, null);
 
             MetaCall<JoinTicketInfo> enter = session.RequestJoinTicketAsync("Room-A").GetAwaiter().GetResult();
             Assert.IsFalse(enter.Ok);
@@ -375,7 +378,7 @@ namespace LiteGame.Tests.EditMode
         public void 换票成功_返回票据事实_版本与房号原样()
         {
             var client = new FakeMetaClient();
-            global::LiteGame.Lobby.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), AccountId, AccessToken);
+            global::LiteGame.Lobby.Http.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), AccountId, AccessToken);
 
             MetaCall<JoinTicketInfo> call = session.RequestJoinTicketAsync("Room-A").GetAwaiter().GetResult();
 
@@ -391,7 +394,7 @@ namespace LiteGame.Tests.EditMode
         public void 创建房间_服务端出号_透传版本与默认参数()
         {
             var client = new FakeMetaClient();
-            global::LiteGame.Lobby.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), AccountId, AccessToken);
+            global::LiteGame.Lobby.Http.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), AccountId, AccessToken);
 
             MetaCall<JoinTicketInfo> call = session.CreateRoomTicketAsync().GetAwaiter().GetResult();
 
@@ -407,7 +410,7 @@ namespace LiteGame.Tests.EditMode
         public void 创建房间_带地图行键_原样透传给客户端()
         {
             var client = new FakeMetaClient();
-            global::LiteGame.Lobby.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), AccountId, AccessToken);
+            global::LiteGame.Lobby.Http.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), AccountId, AccessToken);
 
             MetaCall<JoinTicketInfo> call = session.CreateRoomTicketAsync(mapId: 2).GetAwaiter().GetResult();
 
@@ -420,7 +423,7 @@ namespace LiteGame.Tests.EditMode
         public void 创建房间_带期望人数_原样透传给客户端()
         {
             var client = new FakeMetaClient();
-            global::LiteGame.Lobby.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), AccountId, AccessToken);
+            global::LiteGame.Lobby.Http.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), AccountId, AccessToken);
 
             MetaCall<JoinTicketInfo> call = session.CreateRoomTicketAsync(mapId: 1, expectedPlayers: 4)
                 .GetAwaiter().GetResult();
@@ -435,7 +438,7 @@ namespace LiteGame.Tests.EditMode
         public void 未登录_创建房间被拒_零create调用()
         {
             var client = new FakeMetaClient();
-            global::LiteGame.Lobby.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), null, null);
+            global::LiteGame.Lobby.Http.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), null, null);
 
             MetaCall<JoinTicketInfo> call = session.CreateRoomTicketAsync().GetAwaiter().GetResult();
 
@@ -448,7 +451,7 @@ namespace LiteGame.Tests.EditMode
         public void 预取消_取票与建房取票均零HTTP()
         {
             var client = new FakeMetaClient();
-            global::LiteGame.Lobby.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), AccountId, AccessToken);
+            global::LiteGame.Lobby.Http.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), AccountId, AccessToken);
             using var cts = new CancellationTokenSource();
             cts.Cancel();
 
@@ -465,7 +468,7 @@ namespace LiteGame.Tests.EditMode
         public void 取票与建房取票_传递caller的token给IMetaClient()
         {
             var client = new FakeMetaClient();
-            global::LiteGame.Lobby.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), AccountId, AccessToken);
+            global::LiteGame.Lobby.Http.LobbyAccountSession session = NewAccountSession(client, IdentityOf(), AccountId, AccessToken);
             using var cts = new CancellationTokenSource();
 
             session.RequestJoinTicketAsync("Room-A", cts.Token).GetAwaiter().GetResult();
@@ -594,7 +597,7 @@ namespace LiteGame.Tests.EditMode
         {
             using var rig = new AccountRig();
             Assert.IsTrue(rig.Login2(), "登录成功（前置）");
-            global::LiteGame.Lobby.ILobbyAccountSession old = rig.RequireAccount();
+            global::LiteGame.Lobby.Http.ILobbyAccountSession old = rig.RequireAccount();
             global::LiteGame.Lobby.LobbySession facade = rig.Facade;
 
             Assert.AreEqual(AccountId, facade.AccountId, "门面读当前账户");
@@ -636,7 +639,7 @@ namespace LiteGame.Tests.EditMode
             Assert.IsFalse(sink.Messages.Any(m => m.IndexOf(AccessToken, StringComparison.Ordinal) >= 0),
                 "令牌不得进日志出口（Log.SetSink）");
 
-            foreach (Type port in new[] { typeof(IAccountDomain), typeof(global::LiteGame.Lobby.ILobbyAccountSession), typeof(global::LiteGame.Lobby.ILobbySession) })
+            foreach (Type port in new[] { typeof(IAccountDomain), typeof(global::LiteGame.Lobby.Http.ILobbyAccountSession), typeof(global::LiteGame.Lobby.ILobbySession) })
             {
                 foreach (MemberInfo member in port.GetMembers(BindingFlags.Public | BindingFlags.Instance))
                 {
@@ -651,7 +654,7 @@ namespace LiteGame.Tests.EditMode
         public System.Collections.IEnumerator 四调用点401_各调度一次_不自拆()
         {
             using var rig = new AccountRig();
-            global::LiteGame.Lobby.LobbyAccountSession session = NewAccountSession(rig.Client, rig.Identity, AccountId, AccessToken,
+            global::LiteGame.Lobby.Http.LobbyAccountSession session = NewAccountSession(rig.Client, rig.Identity, AccountId, AccessToken,
                 reentry: rig.Reentry);
             rig.Client.AuthLost = true;
 

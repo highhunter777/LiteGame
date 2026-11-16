@@ -1,3 +1,4 @@
+using LiteGame.Battle.Session.Entry;
 using System;
 using System.Collections.Generic;
 using LiteFramework;

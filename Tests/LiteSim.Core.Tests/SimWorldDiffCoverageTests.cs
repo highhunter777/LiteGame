@@ -1,3 +1,4 @@
+using LiteSim.Combat.State;
 using LiteSim.Weapons;
 using LiteSim.Determinism;
 using System;

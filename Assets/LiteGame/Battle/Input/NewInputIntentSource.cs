@@ -1,3 +1,5 @@
+using LiteSim.Combat.Config;
+using LiteSim.Combat.Shooting;
 using System;
 using LiteFramework;
 using LiteSim;

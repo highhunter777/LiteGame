@@ -1,3 +1,6 @@
+using LiteGame.Battle.View.Assembly;
+using LiteGame.Battle.View.Entities;
+using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using System;
 using System.Collections;
@@ -464,13 +467,13 @@ namespace LiteGame.Tests.UI.PlayMode
                     if (game != null && game.Entry is ClientEntry entry) root = entry.Composition;
                     adsObserver.Bind(root);
                     if (root != null && root.Procedures.Current == ProcedureId.Battle
-                        && root.BattleViews.LastCreated is global::LiteGame.Battle.View.BattleViewRig built
+                        && root.BattleViews.LastCreated is global::LiteGame.Battle.View.Assembly.BattleViewRig built
                         && built.IsBuilt && built.View.View.LocalEntityId != 0) break;
                     yield return null;
                 }
                 Assert.IsNotNull(root);
                 Assert.AreEqual(ProcedureId.Battle, root.Procedures.Current);
-                var rig = root.BattleViews.LastCreated as global::LiteGame.Battle.View.BattleViewRig;
+                var rig = root.BattleViews.LastCreated as global::LiteGame.Battle.View.Assembly.BattleViewRig;
                 Assert.IsNotNull(rig); Assert.IsTrue(rig.IsBuilt);
                 Assert.IsInstanceOf<LiteGame.Battle.Input.NewInputIntentSource>(root.Input.Source);
                 var playerCamera = System.Array.Find(UnityEngine.Object.FindObjectsByType<Cinemachine.CinemachineVirtualCamera>(

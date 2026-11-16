@@ -1,3 +1,4 @@
+using LiteSim.Combat.Config;
 using System;
 using LiteFramework;
 using LiteFramework.Services.Animation.Blend;

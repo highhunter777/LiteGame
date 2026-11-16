@@ -1,3 +1,6 @@
+using LiteGame.Battle.View.Entities;
+using LiteSim.Combat.Config;
+using LiteSim.Combat.Events;
 using LiteSim.Combat;
 using LiteSim.Weapons;
 using LiteSim.Input;

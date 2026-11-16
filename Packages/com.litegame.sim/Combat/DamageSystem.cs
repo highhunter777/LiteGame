@@ -1,3 +1,4 @@
+using LiteSim.Combat.Events;
 using LiteSim.Match;
 using LiteSim.Simulation;
 using LiteSim.World;

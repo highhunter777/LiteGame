@@ -1016,7 +1016,7 @@ namespace LiteGame.Tests.EditMode
         {
             var service = typeof(LiteGame.Battle.Input.InputService);
             NUnit.Framework.Assert.IsTrue(service.IsSealed);
-            var tick = typeof(global::LiteGame.Battle.Session.IBattleRun).GetMethod("Tick");
+            var tick = typeof(global::LiteGame.Battle.Session.Runtime.IBattleRun).GetMethod("Tick");
             NUnit.Framework.CollectionAssert.AreEqual(new[] { typeof(float), service },
                 System.Linq.Enumerable.Select(tick.GetParameters(), parameter => parameter.ParameterType));
             var port = typeof(LiteGame.Battle.Input.IIntentSource);

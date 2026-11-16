@@ -1,3 +1,4 @@
+using LiteGame.Battle.View.Entities;
 using System.Collections.Generic;
 using Cinemachine;
 using LiteFramework;

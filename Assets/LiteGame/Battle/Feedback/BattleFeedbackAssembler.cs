@@ -1,3 +1,5 @@
+using LiteGame.Battle.View.Assembly;
+using LiteGame.Battle.View.Entities;
 using LiteGame.Battle.Camera;
 using System;
 using LiteFramework;

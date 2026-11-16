@@ -1,3 +1,6 @@
+using LiteGame.Battle.View.Entities;
+using LiteSim.Combat.Config;
+using LiteSim.Combat.Events;
 using LiteFramework.Services.UI.Hud;
 using System;
 using LiteSim;

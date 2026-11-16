@@ -1,3 +1,5 @@
+using LiteGame.Battle.Session.Runtime;
+using LiteGame.Battle.View.Assembly;
 using System;
 using LiteFramework;
 

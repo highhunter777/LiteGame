@@ -1,3 +1,4 @@
+using LiteGame.Battle.Session.Runtime;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using System.Text;
 using LiteFramework;

@@ -1,4 +1,5 @@
-﻿using LiteSim.Combat;
+﻿using LiteSim.Combat.Config;
+using LiteSim.Combat;
 using LiteSim.Input;
 using LiteSim.Determinism;
 using LiteSim.Map;

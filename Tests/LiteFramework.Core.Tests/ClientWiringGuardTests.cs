@@ -67,7 +67,7 @@ namespace LiteFramework.Core.Tests
             string pageFlow = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Lobby/Navigation/PageFlow.cs"));
             string flow = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Lobby/RoomFlow/ProcedureFlow.cs"));
             string login = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Account/MetaLoginService.cs"));
-            string account = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Lobby/LobbyAccountSession.cs"));
+            string account = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Lobby/Http/LobbyAccountSession.cs"));
 
             // 控制权归流程实现；Meta 退为纯票据源，不再拥有阶段切换/后绑定。
             Assert.Matches(@"class\s+ProcedureFlow\s*:[^{]*\bIRoomFlow\b", flow);
@@ -111,7 +111,7 @@ namespace LiteFramework.Core.Tests
             Assert.DoesNotContain("context.Get<", linearRoot);
             Assert.DoesNotContain("BindMetaEntry", composition);
             Assert.Contains("new LiteGame.Account.AccountLogin(_accountDomain, _metaLogin)", linearRoot);
-            Assert.Contains("new LiteGame.Lobby.LobbyAccountSession(lobbyClient, Identity, _accountDomain", linearRoot);
+            Assert.Contains("new LiteGame.Lobby.Http.LobbyAccountSession(lobbyClient, Identity, _accountDomain", linearRoot);
             Assert.Contains("new AccountTicketSource(_accountDomain, _lobbyAccount, _metaLogin)", linearRoot);
             Assert.Contains("new LiteGame.Lobby.LobbySession(Accounts, MetaLogin, _lobbyAccount,", linearRoot);
             string credential = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Account/AccountSession.cs"));

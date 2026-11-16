@@ -1,3 +1,4 @@
+using LiteGame.Battle.View.Entities;
 using System;
 using LiteFramework;
 using LiteFramework.Adapters.Unity.Objects;

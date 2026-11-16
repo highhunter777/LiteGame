@@ -1,4 +1,5 @@
-﻿using LiteSim.Combat;
+﻿using LiteSim.Combat.Config;
+using LiteSim.Combat;
 using LiteSim.Movement;
 using LiteSim.Determinism;
 using System;

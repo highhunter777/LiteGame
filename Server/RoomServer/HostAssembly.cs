@@ -1,3 +1,4 @@
+using LiteSim.Combat.Config;
 using System;
 using Microsoft.Extensions.DependencyInjection;
 using LiteSim;

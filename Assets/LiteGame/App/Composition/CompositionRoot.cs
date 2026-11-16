@@ -1,3 +1,6 @@
+using LiteGame.Battle.Session.Entry;
+using LiteGame.Battle.Session.Runtime;
+using LiteGame.Battle.View.Assembly;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -137,7 +140,7 @@ namespace LiteGame.App.Composition
         private LiteGame.Lobby.Presentation.RoomPageServices _roomPageServices;
         private LiteGame.Settings.Presentation.SettingsPageServices _settingsPageServices;
         private LiteGame.Account.AccountLogin _accountLogin;
-        private LiteGame.Lobby.LobbyAccountSession _lobbyAccount;
+        private LiteGame.Lobby.Http.LobbyAccountSession _lobbyAccount;
         private MetaEntryConfig _metaEntry;
         private MetaLoginService _metaLogin;
         private AccountDomain _accountDomain;
@@ -855,7 +858,7 @@ namespace LiteGame.App.Composition
                 reentryProvider: () => _accountReentry);
             _rootScope.Register(_accountDomain);
             _accountLogin = new LiteGame.Account.AccountLogin(_accountDomain, _metaLogin);
-            _lobbyAccount = new LiteGame.Lobby.LobbyAccountSession(lobbyClient, Identity, _accountDomain,
+            _lobbyAccount = new LiteGame.Lobby.Http.LobbyAccountSession(lobbyClient, Identity, _accountDomain,
                 template: deploy.RoomTemplate, gmKey: deploy.RoomGmKey);
             _roomTickets = new AccountTicketSource(_accountDomain, _lobbyAccount, _metaLogin);
             _async.Add(_ => CloseAccountDomainAsync());

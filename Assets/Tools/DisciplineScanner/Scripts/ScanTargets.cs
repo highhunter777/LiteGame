@@ -118,7 +118,7 @@ namespace Tools.DisciplineScan
         /// + 三个读口定义文件（定义面自含 Publish/Loaded 声明，非消费）。</summary>
         public static readonly string[] ConfigPortExcludes =
         {
-            "Packages/com.litegame.sim/Combat/CombatConfig.cs",
+            "Packages/com.litegame.sim/Combat/Config/CombatConfig.cs",
             "Packages/com.litegame.sim/Movement/MovementConfig.cs",
             "Packages/com.litegame.sim/Weapons/WeaponConfig.cs",
         };

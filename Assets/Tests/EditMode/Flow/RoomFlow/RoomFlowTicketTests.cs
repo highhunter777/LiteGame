@@ -1,3 +1,5 @@
+using LiteGame.Battle.Session.Entry;
+using LiteGame.Lobby.Http;
 using System;
 using System.Collections.Generic;
 using System.Threading;

@@ -1,3 +1,4 @@
+using LiteGame.Battle.View.Assembly;
 using System;
 using LiteFramework;
 using LiteGame;

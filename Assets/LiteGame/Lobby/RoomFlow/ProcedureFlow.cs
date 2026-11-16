@@ -1,3 +1,4 @@
+using LiteGame.Battle.Session.Entry;
 using LiteGame.Account;
 using LiteGame.Account.Http;
 using LiteGame.App.Lifecycle;

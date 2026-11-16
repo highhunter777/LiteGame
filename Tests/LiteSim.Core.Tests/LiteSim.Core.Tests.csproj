@@ -28,7 +28,7 @@
     该文件本身零引擎依赖，故按源**链接编译**——单一来源，语义不可能在两侧漂移。
   -->
   <ItemGroup>
-    <Compile Include="..\..\Assets\LiteGame\Battle\View\ViewTransformMath.cs" Link="Spatial\ViewTransformMath.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\View\Reconcile\ViewTransformMath.cs" Link="Spatial\ViewTransformMath.cs" />
   </ItemGroup>
 
   <!--

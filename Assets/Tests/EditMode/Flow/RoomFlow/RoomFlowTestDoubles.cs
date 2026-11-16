@@ -1,3 +1,7 @@
+using LiteGame.Battle.Session.Entry;
+using LiteGame.Battle.Session.Network;
+using LiteGame.Battle.Session.Room;
+using LiteGame.Battle.Session.Runtime;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using System;

@@ -174,8 +174,8 @@ class BuildPlanTests(unittest.TestCase):
     # ---- client / content / editor / docs ----
 
     def test_client_code(self):
-        plan = self.plan(["Assets/LiteGame/Battle/Session/ProcedureMatch.cs"])
-        item = self.finding(plan, "Assets/LiteGame/Battle/Session/ProcedureMatch.cs")
+        plan = self.plan(["Assets/LiteGame/Battle/Session/Entry/ProcedureMatch.cs"])
+        item = self.finding(plan, "Assets/LiteGame/Battle/Session/Entry/ProcedureMatch.cs")
         self.assertEqual(item["area"], "client_code")
         self.assertIn("rebuild_client_player", item["deliveryActions"])
         self.assertNotIn("publish_server", item["deliveryActions"])
@@ -281,7 +281,7 @@ class BuildPlanTests(unittest.TestCase):
     def test_mixed_changes_are_deduped_in_semantic_order(self):
         plan = self.plan([
             "Packages/com.litegame.sync/Protocol/Wire.cs",
-            "Assets/LiteGame/Battle/Session/ProcedureMatch.cs",
+            "Assets/LiteGame/Battle/Session/Entry/ProcedureMatch.cs",
             "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
             "Docs/项目说明/11-联机测试流程.md",
         ])

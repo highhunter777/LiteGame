@@ -188,7 +188,7 @@ namespace Tools.DisciplineScan
         public static readonly string[] PlatformForkAllowedFiles =
         {
             "Assets/LiteGame/App/Content/Config/DeployBake.cs",
-            "Assets/LiteGame/Battle/View/BattleViewRig.cs",
+            "Assets/LiteGame/Battle/View/Assembly/BattleViewRig.cs",
         };
 
         /// <summary>

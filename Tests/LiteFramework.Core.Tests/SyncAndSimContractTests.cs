@@ -162,7 +162,7 @@ namespace LiteFramework.Core.Tests
         [Fact]
         public void UT16_SimView_SnapshotIntervalIsInstance()
         {
-            string text = ReadRepoText("Assets/LiteGame/Battle/View/SimView.cs");
+            string text = ReadRepoText("Assets/LiteGame/Battle/View/Entities/SimView.cs");
             Match declaration = Regex.Match(text,
                 @"(?m)^[ \t]*(?<decl>(?:public|internal|private|protected)[^\r\n;=]*\bSnapshotInterval\b)",
                 RegexOptions.CultureInvariant);

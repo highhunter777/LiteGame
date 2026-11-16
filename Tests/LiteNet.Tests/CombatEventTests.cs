@@ -1,3 +1,4 @@
+using LiteSim.Combat.Events;
 using LiteSim.Input;
 using LiteSim.Determinism;
 using Proto = LiteSync.Protocol.Proto;

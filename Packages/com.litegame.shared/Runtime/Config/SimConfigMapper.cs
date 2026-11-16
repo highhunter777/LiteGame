@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using LiteSim.Combat.Config;
+using System.IO;
 using LiteSim;
 using LiteSim.Combat;
 

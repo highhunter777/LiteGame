@@ -49,7 +49,7 @@ namespace LiteFramework.Core.Tests
         {
             string root = RepoRoot();
             string battle = StripCommentsAndStrings(File.ReadAllText(Path.Combine(root,
-                "Assets/LiteGame/Battle/Session/ProcedureBattle.cs")));
+                "Assets/LiteGame/Battle/Session/Runtime/ProcedureBattle.cs")));
 
             Assert.Contains("IBattleRunFactory", battle);
             Assert.Contains("_run.Tick(", battle);

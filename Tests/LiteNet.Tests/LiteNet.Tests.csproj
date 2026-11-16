@@ -38,16 +38,16 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\IMatchJoin.cs" Link="Session\IMatchJoin.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\IMatchSessionFactory.cs" Link="Session\IMatchSessionFactory.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\IMatchSession.cs" Link="Session\IMatchSession.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\MatchSessionFactory.cs" Link="Session\MatchSessionFactory.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\IMatchJoin.cs" Link="Session\IMatchJoin.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\IMatchSessionFactory.cs" Link="Session\IMatchSessionFactory.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\IMatchSession.cs" Link="Session\IMatchSession.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\MatchSessionFactory.cs" Link="Session\MatchSessionFactory.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Transport\MatchTransport.cs" Link="Session\MatchTransport.cs" />
     <!-- 端口与客户端工厂（A1 解耦）：Account 会话工厂只经端口建客户端，工厂本体在 Battle 域——
          同一份源码按惯例源链接进本工程（测真实现非复制品；AC1「唯一 new BattleClient 处」在此件）。 -->
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\IBattleClient.cs" Link="Session\IBattleClient.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\IBattleClientFactory.cs" Link="Session\IBattleClientFactory.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\IMatchRuntime.cs" Link="Session\IMatchRuntime.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Network\IBattleClient.cs" Link="Session\IBattleClient.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Network\IBattleClientFactory.cs" Link="Session\IBattleClientFactory.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Runtime\IMatchRuntime.cs" Link="Session\IMatchRuntime.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Network\BattleClientFactory.cs" Link="Session\BattleClientFactory.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Network\BattleClient.cs" Link="Session\BattleClient.cs" />
     <!-- 测试地图夹具源链接：与 LiteSim.Core.Tests 共编同一份 TestMaps（单源）——StandardBattleMap 退役后测试侧地图单源 -->

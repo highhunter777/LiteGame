@@ -1,3 +1,6 @@
+using LiteGame.Battle.Session.Runtime;
+using LiteGame.Battle.View.Assembly;
+using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim.Determinism;
 using LiteSim.Map;
@@ -219,7 +222,7 @@ namespace LiteGame.Tests.EditMode
             Assert.IsNull(f.Run.View);
         }
 
-        private sealed class ThrowingIdentity : global::LiteGame.Battle.Session.IMatchIdentity
+        private sealed class ThrowingIdentity : global::LiteGame.Battle.Session.Identity.IMatchIdentity
         {
             public int Calls;
             public readonly InvalidOperationException Failure = new InvalidOperationException("identity failed");

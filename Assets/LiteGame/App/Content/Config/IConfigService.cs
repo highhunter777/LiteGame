@@ -1,3 +1,4 @@
+using LiteSim.Combat.Config;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;

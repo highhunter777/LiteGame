@@ -1,3 +1,4 @@
+using LiteGame.Battle.Session.Entry;
 using LiteGame.Battle.Session;
 using System;
 using System.Threading;

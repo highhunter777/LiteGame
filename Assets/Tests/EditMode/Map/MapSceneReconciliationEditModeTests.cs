@@ -1,3 +1,4 @@
+using LiteSim.Combat.Shooting;
 using System.Collections.Generic;
 using LiteSim.Map;
 using System.IO;

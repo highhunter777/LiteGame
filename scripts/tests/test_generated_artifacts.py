@@ -272,7 +272,7 @@ class SyncCodeNamespaceTests(unittest.TestCase):
             "EntitySlot": "LiteSim.World", "WeaponRuntime": "LiteSim.Weapons",
             "ActionRuntime": "LiteSim.Actions", "StatusSlotData": "LiteSim.Status",
             "MatchBagSlot": "LiteSim.Inventory", "ItemState": "LiteSim.Inventory",
-            "ProjectileState": "LiteSim.Combat", "ZoneState": "LiteSim.Combat",
+            "ProjectileState": "LiteSim.Combat.State", "ZoneState": "LiteSim.Combat.State",
         }
         for name, source in gen_sync_code.TARGETS:
             built = outputs[gen_sync_code.OUTPUTS[name]]

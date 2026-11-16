@@ -1,3 +1,5 @@
+using LiteGame.Battle.View.Entities;
+using LiteSim.Combat.Events;
 using LiteSim.Determinism;
 using System.Collections.Generic;
 using LiteFramework;

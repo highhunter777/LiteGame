@@ -1,4 +1,5 @@
-﻿using LiteSim.Combat;
+﻿using LiteSim.Combat.Config;
+using LiteSim.Combat;
 using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;

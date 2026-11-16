@@ -1,3 +1,4 @@
+using LiteGame.Battle.View.Entities;
 using System;
 using System.Runtime.ExceptionServices;
 using LiteFramework;

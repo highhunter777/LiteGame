@@ -1,3 +1,4 @@
+using LiteGame.Battle.View.Entities;
 using LiteSim.Determinism;
 using System;
 using LiteFramework.Services.Animation.Blend;

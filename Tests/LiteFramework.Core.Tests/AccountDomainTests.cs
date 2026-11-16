@@ -1,3 +1,5 @@
+using LiteGame.App.Lifecycle;
+using LiteGame.Lobby.RoomFlow;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -85,7 +87,7 @@ namespace LiteFramework.Core.Tests
             }
         }
 
-        private sealed class FakeAccountSession : global::LiteGame.Lobby.ILobbyAccountSession
+        private sealed class FakeAccountSession : global::LiteGame.Lobby.Http.ILobbyAccountSession
         {
             public string AccountId => "acc-1";
             public bool IsLoggedIn => true;

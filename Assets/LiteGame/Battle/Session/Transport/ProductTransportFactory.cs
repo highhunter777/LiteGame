@@ -1,3 +1,5 @@
+using LiteGame.Battle.Session.Runtime;
+using LiteSim.Combat.Config;
 using LiteGame.App.Content.Config;
 using LiteGame.App.Deployment;
 using LiteGame.Battle.Config;
@@ -74,7 +76,7 @@ namespace LiteGame.Battle.Session.Transport
         /// </summary>
         internal static LiteNet.Transport.IClientTransport CreateTransport(bool testRoom,
             global::LiteSim.Match.MatchTestRules rules, MetaEntryConfig deploy = null, Func<uint> gameplayDigestBase = null,
-            IMapProvider maps = null, LiteSim.Combat.CombatValues? roomValues = null,
+            IMapProvider maps = null, LiteSim.Combat.Config.CombatValues? roomValues = null,
             global::LiteSim.Match.MatchRules? roomRules = null)
         {
             if (testRoom && DevBuildFacts.IsDevelopment)

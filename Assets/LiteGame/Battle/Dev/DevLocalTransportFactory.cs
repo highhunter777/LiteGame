@@ -1,3 +1,5 @@
+using LiteGame.Battle.Session.Entry;
+using LiteSim.Combat.Config;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using System;
 using LiteFramework;

@@ -1,3 +1,4 @@
+using LiteSim.Combat.Events;
 using LiteSync.Protocol;
 using LiteSync.Events;
 using LiteSim;

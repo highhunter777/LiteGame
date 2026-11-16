@@ -1,3 +1,4 @@
+using LiteGame.Lobby.Queries;
 using LiteGame.Account.Http;
 using System.Collections.Generic;
 using System.Threading;

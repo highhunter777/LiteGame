@@ -1,3 +1,4 @@
+using LiteGame.Battle.View.Entities;
 using LiteFramework;
 using LiteSim;
 using LiteSim.Determinism;

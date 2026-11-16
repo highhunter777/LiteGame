@@ -44,14 +44,14 @@ namespace LiteGame.Battle.Dev.Tunables
         {
             return TestModeRuntime.Current.HeadHitLineOverride >= 0f
                 ? TestModeRuntime.Current.HeadHitLineOverride
-                : LiteSim.Combat.CombatConfig.Geometry.HeadHitLine;
+                : LiteSim.Combat.Config.CombatConfig.Geometry.HeadHitLine;
         }
 
         public float CurrentHeadRadius()
         {
             return TestModeRuntime.Current.HeadshotRadiusOverride >= 0f
                 ? TestModeRuntime.Current.HeadshotRadiusOverride
-                : LiteSim.Combat.CombatConfig.Geometry.HeadshotRadius;
+                : LiteSim.Combat.Config.CombatConfig.Geometry.HeadshotRadius;
         }
 
         public void SetHead(float line, float radius)
@@ -69,9 +69,9 @@ namespace LiteGame.Battle.Dev.Tunables
                 Label = "爆头线下沿（m）",
                 Kind = DebugTunableKind.Float,
                 Scope = DebugTunableScope.Sandbox,
-                Default = LiteSim.Combat.CombatConfig.Geometry.HeadHitLine,
+                Default = LiteSim.Combat.Config.CombatConfig.Geometry.HeadHitLine,
                 Min = 0.9f,
-                Max = LiteSim.Combat.CombatConfig.Geometry.HitscanHeight,
+                Max = LiteSim.Combat.Config.CombatConfig.Geometry.HitscanHeight,
                 Decimals = 3,
                 RuntimeVisible = true,
                 Get = CurrentHeadLine,
@@ -85,7 +85,7 @@ namespace LiteGame.Battle.Dev.Tunables
                 Label = "爆头柱半径（m）",
                 Kind = DebugTunableKind.Float,
                 Scope = DebugTunableScope.Sandbox,
-                Default = LiteSim.Combat.CombatConfig.Geometry.HeadshotRadius,
+                Default = LiteSim.Combat.Config.CombatConfig.Geometry.HeadshotRadius,
                 Min = 0.15f,
                 Max = 0.45f,
                 Get = CurrentHeadRadius,

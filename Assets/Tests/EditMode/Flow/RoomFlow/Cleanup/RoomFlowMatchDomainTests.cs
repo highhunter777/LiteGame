@@ -1,3 +1,4 @@
+using LiteGame.Battle.Session.Entry;
 using System.Collections;
 using Cysharp.Threading.Tasks;
 using LiteFramework;

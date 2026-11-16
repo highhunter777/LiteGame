@@ -1,3 +1,5 @@
+using LiteGame.Lobby.Queries;
+using LiteGame.Lobby.RoomFlow;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -27,7 +29,7 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
-namespace LiteGame.Tests.UI.PlayMode
+namespace LiteGame.Tests.UI.PlayMode.UI.Page
 {
     [Category(TestCategory.Contract)]
     public sealed class LobbyPagePlayModeTests

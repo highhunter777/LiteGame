@@ -1,3 +1,4 @@
+using LiteGame.Lobby.Queries;
 using LiteGame.Account.Http;
 using LiteGame.App.Pages;
 using LiteGame.App.Pages.Generated;

@@ -25,7 +25,7 @@ namespace LiteFramework.Core.Tests
             // Timeline 用户回调边界（单个回调抛异常不得中断派发）
             ["Packages/com.litegame.framework/Runtime/Core/Clock/GameTimelineRunner.cs"] = 1,
             // 表现降级边界（HUD 主题注入失败保持烘焙值，不阻断对局）
-            ["Assets/LiteGame/Battle/View/BattleViewAssets.cs"] = 1,
+            ["Assets/LiteGame/Battle/View/Assembly/BattleViewAssets.cs"] = 1,
         };
 
         private static readonly string[] ProductRoots =

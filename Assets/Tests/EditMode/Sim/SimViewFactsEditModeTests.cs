@@ -1,3 +1,4 @@
+using LiteGame.Battle.View.Entities;
 using LiteSim;
 using LiteSim.Weapons;
 using LiteGame.Battle.View.Reconcile;

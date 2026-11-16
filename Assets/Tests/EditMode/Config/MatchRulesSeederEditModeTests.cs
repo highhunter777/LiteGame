@@ -1,3 +1,4 @@
+using LiteGame.Battle.Session.Runtime;
 using LiteSim;
 using NUnit.Framework;
 using LiteGame.Battle.Dev.Session;
