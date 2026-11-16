@@ -43,7 +43,6 @@
     按源链接纳入——真件行为在 L1 直测，Unity 面只提供 ILoginSurface/IContentService 实现。
   -->
   <ItemGroup>
-    <Compile Include="..\..\Packages\com.litegame.framework\Runtime\Services\Content\Release\ReleaseLayout.cs" Link="Content\ReleaseLayout.cs" />
     <Compile Include="..\..\Assets\LiteGame\App\Lifecycle\AccountReentry.cs" Link="Procedure\AccountReentry.cs" />
     <Compile Include="..\..\Assets\LiteGame\Account\IAccountLoginControl.cs" Link="Meta\Abstractions\IAccountLoginControl.cs" />
     <Compile Include="..\..\Assets\LiteGame\Account\AccountSession.cs" Link="Meta\AccountSession.cs" />

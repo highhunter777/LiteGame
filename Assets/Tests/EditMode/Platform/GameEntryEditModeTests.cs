@@ -710,6 +710,39 @@ namespace LiteGame.Tests.EditMode
             Assert.Throws<ArgumentNullException>(() => new global::LiteGame.Settings.LookPreferences(null));
             Assert.AreEqual(typeof(global::LiteGame.Settings.LookPreferences), typeof(global::LiteGame.Settings.ProductSettings).GetProperty("Look").PropertyType);
         }
+
+        [Test]
+        public void LanguageSetting_PersistsAcrossFreshStore_NormalizesInvalidAndNull_AndResetPersistsDefault()
+        {
+            string directory = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "litegame-language-" + Guid.NewGuid().ToString("N"));
+            var files = new FileSystem(new LanguageTestPaths(directory), new NewtonsoftJsonSerializer());
+            try
+            {
+                var store = new SettingService(files);
+                var settings = new global::LiteGame.Settings.GameSettings(store);
+                Assert.AreEqual("zh-CN", settings.Language.Get());
+                settings.Language.Set("en"); store.SaveIfDirty();
+                var restarted = new SettingService(files); restarted.Load();
+                var fresh = new global::LiteGame.Settings.GameSettings(restarted);
+                Assert.AreEqual("en", fresh.Language.Get());
+                restarted.SetString("lang", "invalid");
+                Assert.AreEqual("zh-CN", fresh.Language.Get());
+                fresh.Language.Set(null);
+                Assert.AreEqual("zh-CN", fresh.Language.Get());
+                fresh.Language.Set("en"); fresh.ResetAll(); restarted.SaveIfDirty();
+                var resetStore = new SettingService(files); resetStore.Load();
+                Assert.AreEqual("zh-CN", new global::LiteGame.Settings.GameSettings(resetStore).Language.Get());
+                Assert.AreEqual("zh-CN", global::LiteGame.Settings.LanguageOptions.CodeAt(-1));
+                Assert.AreEqual("zh-CN", global::LiteGame.Settings.LanguageOptions.CodeAt(int.MaxValue));
+            }
+            finally { if (System.IO.Directory.Exists(directory)) System.IO.Directory.Delete(directory, true); }
+        }
+
+        private sealed class LanguageTestPaths : LiteFramework.Core.IO.IPathProvider
+        {
+            public LanguageTestPaths(string directory) => RootPath = directory;
+            public string RootPath { get; }
+        }
     }
 }
 

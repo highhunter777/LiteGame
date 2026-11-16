@@ -32,6 +32,39 @@ namespace LiteGame.Tests.EditMode.Battle.Session
 {
     public sealed class BattleSessionLifetimeEditModeTests
     {
+        [Test]
+        public void CleanupAttemptsAllInOrder_ThrowingDataAndLoggerCannotReplaceOriginalStack()
+        {
+            var calls = new List<int>();
+            var original = new ThrowingDataException();
+            var cleanup = new BattleCleanup();
+            var previous = LiteFramework.Core.Logging.Log.Current;
+            var log = new LiteFramework.Core.Logging.LogService();
+            log.SetHelper(new ThrowingLog());
+            LiteFramework.Core.Logging.Log.Install(log);
+            try
+            {
+                cleanup.Try(() => { calls.Add(1); ThrowCleanupFailure(original); }, "first");
+                cleanup.Try(() => { calls.Add(2); throw new ApplicationException("later"); }, "later");
+                cleanup.Try(() => calls.Add(3), "last");
+                var actual = Assert.Throws<ThrowingDataException>(cleanup.ThrowIfFailed);
+                Assert.AreSame(original, actual);
+                Assert.That(actual.StackTrace, Does.Contain(nameof(ThrowCleanupFailure)));
+                CollectionAssert.AreEqual(new[] { 1, 2, 3 }, calls);
+            }
+            finally { LiteFramework.Core.Logging.Log.Install(previous); }
+        }
+
+        private sealed class ThrowingDataException : Exception
+        {
+            public override System.Collections.IDictionary Data => throw new ApplicationException("data unavailable");
+        }
+
+        private sealed class ThrowingLog : LiteFramework.Core.Logging.ILogHelper
+        {
+            public void Log(LiteFramework.Core.Logging.LogLevel level, string message) => throw new ApplicationException("logger failed");
+        }
+
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static void ThrowCleanupFailure(Exception failure) { if (failure != null) throw failure; }
 

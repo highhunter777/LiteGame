@@ -6,6 +6,12 @@ using LiteFramework.Services.Content.Version;
 
 namespace LiteFramework.Services.Content.Activation
 {
+    /// <summary>安全窗口内初始化候选资源；不装载或替换业务程序集。</summary>
+    public interface IContentCandidateRuntime
+    {
+        UniTask InitializeCandidateAsync(ReleaseManifest candidate, string candidateRoot, CancellationToken ct = default);
+    }
+
     /// <summary>
     /// 内容激活端口：安全窗口内"停止接受受影响的新操作，退出相关 Match/Scene/UI Scope， 取消在途请求，解除旧逻辑回调与资源引用"。
     /// </summary>

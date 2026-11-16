@@ -240,7 +240,7 @@ namespace LiteFramework.Services.Content.Release
 
         // ---- 内部 ----。
 
-        private static ReleaseVerdict ValidateReleaseId(string releaseId)
+        internal static ReleaseVerdict ValidateReleaseId(string releaseId)
         {
             if (string.IsNullOrEmpty(releaseId))
                 return ReleaseVerdict.Reject(ReleaseRejectReason.InvalidReleaseId, "releaseId 为空");

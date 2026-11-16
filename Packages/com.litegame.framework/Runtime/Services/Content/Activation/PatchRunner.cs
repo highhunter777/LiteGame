@@ -20,6 +20,8 @@ namespace LiteFramework.Services.Content.Activation
     {
         private readonly IContentService _content;
         private readonly Action _enterSafeWindow;
+        private readonly IContentCandidateRuntime _candidateRuntime;
+        private readonly Func<ReleaseManifest, string> _candidateRoot;
 
         /// <param name="content">内容服务（重建用）。</param>
         /// <param name="enterSafeWindow">进入安全窗口的钩子（可空；Scope 退出/在途取消的接线点）。</param>
@@ -29,10 +31,20 @@ namespace LiteFramework.Services.Content.Activation
             _enterSafeWindow = enterSafeWindow;
         }
 
-        public UniTask ActivateAsync(ReleaseManifest candidate, CancellationToken ct = default)
+        public ContentActivator(IContentService content, IContentCandidateRuntime candidateRuntime,
+            Func<ReleaseManifest, string> candidateRoot, Action enterSafeWindow = null)
+            : this(content, enterSafeWindow)
         {
-            _enterSafeWindow?.Invoke();       // §8：安全窗口在此进入（当前无 Match 运行，为空实现）
-            return UniTask.CompletedTask;
+            _candidateRuntime = candidateRuntime ?? throw new ArgumentNullException(nameof(candidateRuntime));
+            _candidateRoot = candidateRoot ?? throw new ArgumentNullException(nameof(candidateRoot));
+        }
+
+        public async UniTask ActivateAsync(ReleaseManifest candidate, CancellationToken ct = default)
+        {
+            _enterSafeWindow?.Invoke();
+            if (_candidateRuntime == null) return;
+            await _content.ShutdownAsync(ct);
+            await _candidateRuntime.InitializeCandidateAsync(candidate, _candidateRoot(candidate), ct);
         }
 
         public async UniTask RebuildConfirmedAsync(ContentGeneration confirmed, CancellationToken ct = default)
@@ -95,12 +107,10 @@ namespace LiteFramework.Services.Content.Activation
             CancellationToken token = scope.Token;
             try
             {
+                PatchRunResult recovery = await _coordinator.RunAsync(null, null, null, token);
                 CandidateOffer offer = await _provider.TryGetCandidateAsync(token);
                 if (offer.IsEmpty)
                 {
-                    // 无候选：仍走一次编排以执行**启动恢复**（§8 中断/失败阶段表）——
-                    // 上次激活中断的记录必须在本次启动被处理，不能因"这次没有候选"而跳过。
-                    PatchRunResult recovery = await _coordinator.RunAsync(null, null, null, token);
                     MarkResult(scope, recovery);
                     return recovery;
                 }
@@ -156,8 +166,7 @@ namespace LiteFramework.Services.Content.Activation
             else scope.MarkFailed();
         }
 
-        /// <summary>本地通道默认计划：来源仅作诊断标识——<see cref="LocalDirectoryCandidateFetcher"/>
-        /// 清点已落盘文件、不消费来源位置。</summary>
+        /// <summary>本地通道默认计划：来源仅作诊断标识；获取器按注入的源目录将清单文件复制到隔离候选根。</summary>
         private static DownloadPlan DefaultPlan(ReleaseManifest manifest)
             => new DownloadPlan(manifest, new[] { new DownloadSource("candidate-root", "file://candidate") });
 

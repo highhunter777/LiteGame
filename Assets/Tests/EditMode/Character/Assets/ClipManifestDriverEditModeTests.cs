@@ -27,6 +27,79 @@ namespace LiteGame.Tests.EditMode
     /// </summary>
     public sealed class ClipManifestDriverEditModeTests : UnityTestBase
     {
+        [TestCase("register")]
+        [TestCase("duration")]
+        [TestCase("start")]
+        public void InitializationFailure_ReleasesBackendOnce_RemovesFailedSlot_AndPreservesOriginal(string failAt)
+        {
+            var view = ViewWith(NewDirectClipView());
+            var factory = new FaultBackendFactory(failAt);
+            using var driver = new CharacterLocomotionDriver(view, DriverProfile(), FullManifest(), backendFactory: factory);
+            view.Tick(1f / 60f);
+            var original = Assert.Throws<BackendFailure>(() => driver.Tick(1f / 60f));
+            Assert.AreSame(factory.Last.Failure, original);
+            Assert.AreEqual(1, factory.Last.DisposeCalls);
+            Assert.AreEqual(0, driver.AnimatedViews);
+            factory.FailAt = null;
+            Assert.DoesNotThrow(() => driver.Tick(1f / 60f));
+            Assert.AreEqual(2, factory.Created, "failed registry entry must be removed so later initialization can succeed");
+            Assert.AreEqual(1, driver.AnimatedViews);
+        }
+
+        [Test]
+        public void SlotConstructorFailure_AndPlaybackStopFailure_StillDisposeBackendExactlyOnce()
+        {
+            var backend = new FaultBackend(null);
+            var slot = new CharacterAnimationSlot();
+            bool warned = false;
+            Assert.Throws<ArgumentNullException>(() => slot.Initialize(backend, null, new float[3], new float[4],
+                1, 1, null, null, null, 0, null, ref warned));
+            slot.Dispose(); slot.Dispose();
+            Assert.AreEqual(1, backend.DisposeCalls, "player constructor failed before ownership publication");
+
+            backend = new FaultBackend(null);
+            slot = new CharacterAnimationSlot();
+            slot.Initialize(backend, DriverProfile(), new float[3], new float[4], 1, 1, null, null, null, 0, Scope.CreateGameObject("slot"), ref warned);
+            backend.ThrowStop = true;
+            var failure = Assert.Throws<BackendFailure>(slot.Dispose);
+            Assert.AreSame(backend.Failure, failure);
+            Assert.AreEqual(1, backend.DisposeCalls);
+            Assert.IsNull(slot.Player); Assert.IsNull(slot.Backend); Assert.IsNull(slot.Machine);
+            Assert.DoesNotThrow(slot.Dispose);
+        }
+
+        private sealed class BackendFailure : Exception
+        {
+            public override System.Collections.IDictionary Data => throw new ApplicationException("data failure");
+        }
+        private sealed class FaultBackendFactory : LiteFramework.Services.Animation.Backend.IAnimationBackendFactory
+        {
+            public string FailAt; public int Created; public FaultBackend Last;
+            public FaultBackendFactory(string failAt) => FailAt = failAt;
+            public LiteFramework.Services.Animation.Backend.IAnimationPlaybackBackend Create(Animator animator, AnimationProfile profile)
+            { Created++; return Last = new FaultBackend(FailAt); }
+        }
+        private sealed class FaultBackend : LiteFramework.Services.Animation.Backend.IAnimationPlaybackBackend
+        {
+            private readonly string _failAt;
+            public readonly BackendFailure Failure = new BackendFailure();
+            public int DisposeCalls; public bool ThrowStop;
+            public FaultBackend(string failAt) => _failAt = failAt;
+            public LiteFramework.Services.Animation.Backend.AnimationBackendCapabilities Capabilities => (LiteFramework.Services.Animation.Backend.AnimationBackendCapabilities)63;
+            public int ActiveChannels => 1; public int PlayableCount => 1; public int MissingManifestClips => 0; public int UnknownBindings => 0; public int TruncatedBlends => 0;
+            public void RegisterManifest(AnimationClipManifest manifest) { if (_failAt == "register") throw Failure; }
+            public bool TryGetClipSeconds(string binding, out float seconds) { seconds = 1; if (_failAt == "duration") throw Failure; return true; }
+            public bool TryPlay(in LiteFramework.Services.Animation.Result.AnimationResolvedPlayback playback) => true;
+            public bool TryPlayBlend(in AnimationResolvedBlend blend) { if (_failAt == "start") throw Failure; return true; }
+            public bool TrySetBlendWeights(AnimationChannel channel, float[] weights) => true;
+            public bool TrySetBlendSpeed(AnimationChannel channel, float speed) => true;
+            public bool TrySetBlendInputSpeeds(AnimationChannel channel, float[] speeds) => true;
+            public bool TryStop(AnimationChannel channel) { if (ThrowStop) throw Failure; return true; }
+            public bool IsChannelActive(AnimationChannel channel) => true;
+            public AnimationChannelMask Tick(float delta) => AnimationChannelMask.None;
+            public void Dispose() { DisposeCalls++; if (_failAt != null || ThrowStop) throw new ApplicationException("backend cleanup failed"); }
+        }
+
         // ---- 替身与工具 ----
 
         // 基础片段语义：生产词汇表不再声明，用例以测试 ID 引用表行键（绑定仍指向 Walk/Run 片段）。

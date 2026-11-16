@@ -1,11 +1,8 @@
 using LiteFramework;
-using LiteFramework.Adapters.Unity.Objects;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Cinemachine;
 using LiteFramework.Core.Logging;
-
-
 
 namespace LiteGame.Battle.Camera.Adapters.Cinemachine
 {
@@ -14,46 +11,20 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
     /// </summary>
     public sealed class CinemachineCameraService : ICameraService, IRenderCameraSource
     {
-        /// <summary>瞄准 vcam 的场景约定名（Rig 场景 `/Aim Camera`；构图/基础优先级归场景配置）。
-        /// 主相机解析时**排除**它——瞄准接管期间它优先级被抬到主之上，不排除会在场景切换重解析时
-        /// 把主跟随错误地绑到瞄准机上。</summary>
-        private const string AimCameraName = "Aim Camera";
-
         /// <summary>瞄准机接管优先级增量（主 vcam 场景优先级 + 本值）。</summary>
         private const int AimPriorityBoost = 1;
 
-        private CinemachineVirtualCamera _vcam;
-        private Transform _target;               // 当前接线用的跟随目标
-        private bool _ownsTarget;                // 自建的空目标才销毁；场景里的不动
-        private Transform _followAtBind;         // 接线前的 vcam.Follow（解绑时还原，不留指向已销毁对象的引用）
+        private readonly CinemachineSceneBinding _binding;
+        private readonly CinemachineRigProjection _rig = new CinemachineRigProjection();
         private bool _hasFocus;
-        private bool _snapNextFollow;            // Reset 后的下一帧跟随直接 warp（复活/传送硬切）
+        private bool _snapNextFollow;
         private bool _shutdown;
-        private string _lastResolveReason;
-        private readonly System.Collections.Generic.List<Transform> _warpTargets =
-            new System.Collections.Generic.List<Transform>(8);   // warp 目标去重表（复用，零分配）
 
         // ---- 瞄准相机（ADS 接管，持续预放置形态：接线前置到绑定时刻，全程跟着玩家预先就位）----。
-        private CinemachineVirtualCamera _aimVcam;
         private int _aimPriorityAtBind;            // 接管前优先级（场景配置值——抬升基准由主相机派生，释放时还原回场景值）
         private bool _aiming;                      // 当前语义态（变化沿生效）
         private Vector3 _aimPoint;                 // 最近一帧解算的瞄准点（世界）
         private bool _hasAimPoint;                 // 本帧是否有解算结果（false = 不动作，保持现值）
-
-        // ---- 视角派生基准（bind 采集场景 FollowOffset/轨道轴——俯仰派生与还原的端点；解绑/关闭还原场景值）----。
-        private Vector3 _mainFollowOffsetAtBind;   // 主 vcam 场景基准 offset
-        private Vector3 _aimFollowOffsetAtBind;    // 瞄准 vcam 场景基准 offset
-        private bool _hasMainFollowOffset;
-        private bool _hasAimFollowOffset;
-        private float _mainXAxisAtBind;            // 主 vcam 轨道轴场景基准（视角派生/还原端点）
-        private float _aimXAxisAtBind;             // 瞄准 vcam 轨道轴场景基准
-        private bool _hasMainXAxis;
-        private bool _hasAimXAxis;
-        private TpsCameraRigTuning _mainRig;       // 主 vcam 的机位调参（俯仰弧跟随/枢轴/下限；场景单源）
-        private float _aimForwardDelta;            // 主/瞄准场景基座的 z 差（ADS 沿主视线前移距离）
-
-        /// <summary>装配点指定的跟随目标（null = 用 vcam 自己配的 Follow，再没有就自建空目标）。</summary>
-        private readonly Transform _preferredTarget;
 
         // ---- 本地视角状态（第三人称自由视角：AddLookDelta 累进；纯视图侧，不进意图三件/不上行）----。
 
@@ -79,47 +50,33 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
         public Vector3 Focus { get; private set; }
 
         /// <summary>当前是否已解析到可用的虚拟相机（未解析到 = <see cref="Follow"/> 为空操作）。</summary>
-        public bool HasCamera => _vcam != null;
+        public bool HasCamera => _binding.Main != null;
 
         /// <summary>
         /// 确保已接线一台虚拟相机并回报结果（**按需解析**）。
         /// </summary>
         public bool EnsureCamera()
         {
-            if (_vcam == null || ReferenceEquals(_vcam, null)) Resolve();
-            return _vcam != null;
+            if (_binding.Main == null || ReferenceEquals(_binding.Main, null)) Resolve();
+            return _binding.Main != null;
         }
 
         /// <summary>最近一次解析的结果说明（解析成功 = null；失败 = 原因）。诊断/装配检查用。</summary>
-        public string LastResolveReason => _lastResolveReason;
+        public string LastResolveReason => _binding.LastResolveReason;
 
         /// <summary>已解析的虚拟相机所在场景名（诊断用；未解析 = null）。</summary>
-        public string CameraSceneName => _vcam != null ? _vcam.gameObject.scene.name : null;
+        public string CameraSceneName => _binding.Main != null ? _binding.Main.gameObject.scene.name : null;
 
         /// <summary>
         /// 当前接线 vcam 的**渲染相机**（Cinemachine brain 所在 Camera）。
         /// </summary>
-        public UnityEngine.Camera TryGetRenderCamera()
-        {
-            if (_vcam == null || ReferenceEquals(_vcam, null)) return null;
-
-            CinemachineBrain own = _vcam.GetComponentInParent<CinemachineBrain>();
-            if (own != null) return own.OutputCamera;
-
-            var brains = UnityEngine.Object.FindObjectsByType<CinemachineBrain>(
-                FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-            for (int i = 0; i < brains.Length; i++)
-            {
-                if (brains[i] != null && brains[i].IsLive(_vcam)) return brains[i].OutputCamera;
-            }
-            return brains != null && brains.Length > 0 ? brains[0].OutputCamera : null;
-        }
+        public UnityEngine.Camera TryGetRenderCamera() => _binding.TryGetRenderCamera();
 
         /// <param name="followTarget">跟随目标；null = 用 vcam 已设的 Follow，仍未设则自建空目标。
         /// **只在解析时生效**（重新解析后沿用同一个偏好）。</param>
         public CinemachineCameraService(Transform followTarget = null)
         {
-            _preferredTarget = followTarget;
+            _binding = new CinemachineSceneBinding(followTarget);
             Resolve();
 
             // **场景加载完成即重新解析**：启动场景通常不带 vcam（引导场景只放引导件）， 玩法场景才带——没有这个订阅，服务会一直停在"启动场景没 vcam"的结论上， 即使玩法场景已经加载完。
@@ -130,7 +87,7 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
         {
             if (_shutdown) return;
             // 只在"当前没接线"时重解析：已经接上有效 vcam 就不动它（叠加场景加载不该打断正在用的相机）。
-            if (!IsBoundCameraAlive()) Resolve();
+            if (!_binding.IsAlive()) Resolve();
         }
 
         /// <summary>
@@ -139,87 +96,25 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
         private void Resolve()
         {
             Unbind();
-
-            CinemachineVirtualCamera best = null;
-            var all = UnityEngine.Object.FindObjectsByType<CinemachineVirtualCamera>(
-                FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-            for (int i = 0; i < all.Length; i++)
-            {
-                if (all[i] == null || !all[i].gameObject.activeInHierarchy) continue;
-                if (all[i].name == AimCameraName) continue;   // 瞄准机不参与主跟随竞选
-                if (best == null || all[i].Priority > best.Priority) best = all[i];
-            }
-
-            if (best == null)
-            {
-                _lastResolveReason = "场景里没有启用的 CinemachineVirtualCamera"
-                    + "（相机配置归场景/预制，不由代码自建）";
-                return;
-            }
-
-            _vcam = best;
-            _followAtBind = _vcam.Follow;
-            CaptureMainFollowOffset();           // 场景基准（视角派生/还原的端点）
-
-            if (_preferredTarget != null)
-            {
-                _target = _preferredTarget;
-                _ownsTarget = false;
-            }
-            else if (_vcam.Follow != null)
-            {
-                _target = _vcam.Follow;          // 尊重场景配置：目标可自带偏移/阻尼组件
-                _ownsTarget = false;
-            }
-            else
-            {
-                var go = new GameObject("[CameraFocus]");
-                _target = go.transform;
-                _ownsTarget = true;
-            }
-
-            _vcam.Follow = _target;
-            if (_vcam.LookAt == null) _vcam.LookAt = _target;   // 已配置的 LookAt 不覆盖（可能是独立的看向目标）
-
-            BindAimCamera();                     // 瞄准机**绑定即预放置**（接线前置——不等右键）
-            ApplyRigDerived();                   // 重解析/切场景后保持视角派生写入
-
-            _lastResolveReason = null;
-            Log.Info($"[Camera] 已接线 vcam「{_vcam.name}」(scene={_vcam.gameObject.scene.name}, priority={_vcam.Priority})", LogTag.Camera);
+            if (!_binding.ResolveMain()) return;
+            _rig.CaptureMain(_binding.Main);
+            _binding.BindFollowTarget();
+            BindAimCamera();
+            ApplyRigDerived();
+            Log.Info($"[Camera] 已接线 vcam「{_binding.Main.name}」(scene={_binding.Main.gameObject.scene.name}, priority={_binding.Main.Priority})", LogTag.Camera);
         }
 
         /// <summary>解除当前接线（销毁自建目标、还原 vcam 的 Follow 引用）。</summary>
         private void Unbind()
         {
-            if (_aimVcam != null && !ReferenceEquals(_aimVcam, null))
+            if (_binding.Aim != null && !ReferenceEquals(_binding.Aim, null))
             {
-                _aimVcam.Priority = _aimPriorityAtBind;   // 归还场景优先级（Follow/LookAt 保持接线——持续预放置）
+                _binding.Aim.Priority = _aimPriorityAtBind;
                 _aiming = false;
             }
-            RestoreFollowOffsets();                       // 视角派生的写入归还场景基准
-            _aimVcam = null;
-            _mainRig = null;
-            _aimForwardDelta = 0f;
-            if (_vcam != null)
-            {
-                // vcam 可能已随场景销毁（Unity 的伪 null）——用 ReferenceEquals 判真身，避免误碰已销毁对象。
-                if (!ReferenceEquals(_vcam, null) && _vcam.Follow == _target) _vcam.Follow = _followAtBind;
-            }
-            if (_ownsTarget && _target != null && !ReferenceEquals(_target, null))
-            {
-                UnityObjects.Destroy(_target.gameObject);
-            }
-            _vcam = null;
-            _target = null;
-            _ownsTarget = false;
-            _followAtBind = null;
-        }
-
-        /// <summary>接管的 vcam 是否还有效（对象存活 + 场景仍已加载）。</summary>
-        private bool IsBoundCameraAlive()
-        {
-            if (_vcam == null || ReferenceEquals(_vcam, null)) return false;   // 已随场景销毁（伪 null 走 ReferenceEquals）
-            return _vcam.gameObject.scene.IsValid();
+            _rig.Restore();
+            _rig.Clear();
+            _binding.Unbind();
         }
 
         public void Follow(in Vector3 target, in Quaternion facing, float deltaSeconds)
@@ -227,19 +122,19 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
             if (_shutdown) return;
 
             // 场景切换后 vcam 会随旧场景销毁：这里做一次廉价检查并重解析（切场景不需要调用方记得重建）。
-            if (!IsBoundCameraAlive())
+            if (!_binding.IsAlive())
             {
                 Resolve();
-                if (_vcam == null) return;       // 新场景也没有 vcam：如实不动（装配缺口由 HasCamera 暴露）
+                if (_binding.Main == null) return;       // 新场景也没有 vcam：如实不动（装配缺口由 HasCamera 暴露）
             }
 
             Focus = target;                      // 表现空间的目标位置（诊断/HUD 用）
             ApplyLetterbox();                    // 固定 16:9 视口（N1）：X/Y 可见范围不随屏幕画幅变化
-            if (_target != null && !ReferenceEquals(_target, null))
+            if (_binding.Target != null && !ReferenceEquals(_binding.Target, null))
             {
-                Vector3 previous = _target.position;
+                Vector3 previous = _binding.Target.position;
                 // 位置每帧写。
-                _target.position = Focus;   // 阻尼/平滑在 Cinemachine 侧按 vcam 配置生效
+                _binding.Target.position = Focus;   // 阻尼/平滑在 Cinemachine 侧按 vcam 配置生效
 
                 // 复活/传送是瞬移：仅 Reset 后这一帧要求相机**直接 warp**，否则 vcam 阻尼会从上一条命
                 // 的位置慢慢飞过去，模型在镜头追上之前不在画面内（用户实测“复活后模型过一会才出现”）。
@@ -247,36 +142,11 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
                 {
                     _snapNextFollow = false;
                     Vector3 delta = target - previous;
-                    if (delta.sqrMagnitude > 0f) WarpCameras(delta);
+                    if (delta.sqrMagnitude > 0f) _binding.Warp(delta);
                 }
             }
             _hasFocus = true;                     // 先置焦点再派生：首次 Follow 也要落到 vcam
             ApplyRigDerived();                    // 视角派生写入（POV 轴 + 轨道 yaw + 恒定臂长俯仰弧——每拍随焦点喂入）
-        }
-
-        /// <summary>
-        /// 瞬移 warp（主 + 瞄准两台 vcam 的 Follow/LookAt **全量**前移）： 只 warp 主机时。
-        /// </summary>
-        private void WarpCameras(Vector3 delta)
-        {
-            _warpTargets.Clear();
-            AddWarpTarget(_target);
-            if (_vcam != null && !ReferenceEquals(_vcam, null)) { AddWarpTarget(_vcam.Follow); AddWarpTarget(_vcam.LookAt); }
-            if (_aimVcam != null && !ReferenceEquals(_aimVcam, null)) { AddWarpTarget(_aimVcam.Follow); AddWarpTarget(_aimVcam.LookAt); }
-
-            var core = CinemachineCore.Instance;
-            for (int i = 0; i < _warpTargets.Count; i++)
-                core.OnTargetObjectWarped(_warpTargets[i], delta);
-
-        }
-
-        /// <summary>warp 目标登记（同名去重：ReferenceEquals 判 Unity 伪 null 后的同一件）。</summary>
-        private void AddWarpTarget(Transform t)
-        {
-            if (t == null || ReferenceEquals(t, null)) return;
-            for (int i = 0; i < _warpTargets.Count; i++)
-                if (ReferenceEquals(_warpTargets[i], t)) return;
-            _warpTargets.Add(t);
         }
 
         public void Reset()
@@ -320,137 +190,12 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
             ApplyRigDerived();   // 有焦点时输入当帧落到 POV 轴/轨道（不等下一次 Follow；无焦点由 Follow 首拍落）
         }
 
-        /// <summary>记录主 vcam 的场景基准（FollowOffset + 轨道轴 m_XAxis.Value + 机位调参——
-        /// 视角派生/还原的端点；无 transposer = 不参与）。</summary>
-        private void CaptureMainFollowOffset()
-        {
-            _hasMainFollowOffset = TryReadFollowOffset(_vcam, out _mainFollowOffsetAtBind);
-            _hasMainXAxis = TryReadOrbitHeading(_vcam, out _mainXAxisAtBind);
-            _mainRig = _vcam.GetComponent<TpsCameraRigTuning>();
-        }
-
         /// <summary>
         /// 视角派生写入（双机同写）：轨道 yaw 与 POV 水平轴共用 _lookYaw，POV 垂直轴 按 TpsCameraMath.PovVerticalDegrees（pitch 正 = 上仰）。
         /// </summary>
         private void ApplyRigDerived()
-        {
-            if (!_hasFocus) return;
-            float yawDegrees = TpsCameraMath.PovHorizontalDegrees(_lookYaw);
-            ApplyPovAndYaw(_vcam, yawDegrees);
-            ApplyPovAndYaw(_aimVcam, yawDegrees);
-
-            if (!_hasMainFollowOffset || _vcam == null || ReferenceEquals(_vcam, null)) return;
-            Vector3 mainOffset = ResolveMainOffset();
-            ApplyFollowOffset(_vcam, mainOffset);
-            if (_aimVcam == null || ReferenceEquals(_aimVcam, null) || !_hasAimFollowOffset) return;
-            ApplyFollowOffset(_aimVcam, ResolveAimOffset(mainOffset));
-        }
-
-        private void ApplyPovAndYaw(CinemachineVirtualCamera vcam, float yawDegrees)
-        {
-            if (vcam == null || ReferenceEquals(vcam, null)) return;
-            CinemachineOrbitalTransposer orbital = vcam.GetCinemachineComponent<CinemachineOrbitalTransposer>();
-            if (orbital != null && !ReferenceEquals(orbital, null)) orbital.m_XAxis.Value = yawDegrees;
-
-            CinemachinePOV pov = vcam.GetCinemachineComponent<CinemachinePOV>();
-            if (pov != null && !ReferenceEquals(pov, null))
-            {
-                pov.m_HorizontalAxis.Value = yawDegrees;
-                pov.m_VerticalAxis.Value = TpsCameraMath.PovVerticalDegrees(_lookPitch);
-            }
-        }
-
-        private static void ApplyFollowOffset(CinemachineVirtualCamera vcam, in Vector3 offset)
-        {
-            if (vcam == null || ReferenceEquals(vcam, null)) return;
-            CinemachineOrbitalTransposer orbital = vcam.GetCinemachineComponent<CinemachineOrbitalTransposer>();
-            if (orbital == null || ReferenceEquals(orbital, null)) return;
-            orbital.m_FollowOffset = offset;
-        }
-
-        /// <summary>主相机位置：场景基准偏移绕枢轴做恒定臂长俯仰弧。臂长由场景
-        /// <c>FollowOffset</c> 与 <see cref="TpsCameraRigTuning.PivotHeight"/> 决定，服务不另写距离常量。</summary>
-        private Vector3 ResolveMainOffset()
-        {
-            Vector3 offset = _mainFollowOffsetAtBind;
-            offset.x = (_shoulderLeft ? -1f : 1f) * Mathf.Abs(offset.x);   // 肩偏镜像（宽度归场景）
-            if (_mainRig == null) return offset;
-
-            Vector2 arm = TpsCameraMath.PitchArm(
-                _lookPitch, _mainRig.PitchFollow,
-                offset.y - _mainRig.PivotHeight, offset.z);
-            offset.y = _mainRig.PivotHeight + arm.x;
-            offset.z = arm.y;
-            offset.y = Mathf.Max(offset.y, _mainRig.MinBoomHeight);
-            return offset;
-        }
-
-        /// <summary>瞄准机位置：主相机位置沿**当前视线方向**前移
-        /// <see cref="AimOffsetCurve"/> 给出的距离（场景主/瞄准基座差为端点）——ADS 只变焦/贴近，
-        /// 不改变屏心射线（俯仰任意角度都共线）。</summary>
-        private Vector3 ResolveAimOffset(in Vector3 mainOffset)
-        {
-            float forward = _aimForwardDelta;
-            if (_aiming && _hasAimPoint && _target != null && !ReferenceEquals(_target, null))
-            {
-                Vector3 viewWorld = Quaternion.Euler(
-                    0f, TpsCameraMath.PovHorizontalDegrees(_lookYaw), 0f)
-                    * TpsCameraMath.ViewDirection(_lookPitch);
-                float distance = Vector3.Dot(_aimPoint - _target.position, viewWorld);
-                forward = AimOffsetCurve.Z(Mathf.Max(0f, distance), forward);
-            }
-            return mainOffset + TpsCameraMath.ViewDirection(_lookPitch) * forward;
-        }
-
-        /// <summary>解绑/关闭：把派生写入（offset + 轨道轴）还原为场景基准（幂等；对象已销毁则跳过）。</summary>
-        private void RestoreFollowOffsets()
-        {
-            RestoreFollowOffset(_vcam, _hasMainFollowOffset, _mainFollowOffsetAtBind);
-            RestoreFollowOffset(_aimVcam, _hasAimFollowOffset, _aimFollowOffsetAtBind);
-            RestoreOrbitHeading(_vcam, _hasMainXAxis, _mainXAxisAtBind);
-            RestoreOrbitHeading(_aimVcam, _hasAimXAxis, _aimXAxisAtBind);
-            _hasMainFollowOffset = false;
-            _hasAimFollowOffset = false;
-            _hasMainXAxis = false;
-            _hasAimXAxis = false;
-        }
-
-        private static void RestoreFollowOffset(CinemachineVirtualCamera vcam, bool hasOffset, in Vector3 sceneOffset)
-        {
-            if (!hasOffset || vcam == null || ReferenceEquals(vcam, null)) return;
-            CinemachineTransposer transposer = vcam.GetCinemachineComponent<CinemachineTransposer>();
-            if (transposer == null || ReferenceEquals(transposer, null)) return;
-            transposer.m_FollowOffset = sceneOffset;
-        }
-
-        /// <summary>读取轨道轴当前值（非 Orbital rig 返回 false——不参与视角派生）。</summary>
-        private static bool TryReadOrbitHeading(CinemachineVirtualCamera vcam, out float heading)
-        {
-            heading = 0f;
-            if (vcam == null || ReferenceEquals(vcam, null)) return false;
-            CinemachineOrbitalTransposer orbital = vcam.GetCinemachineComponent<CinemachineOrbitalTransposer>();
-            if (orbital == null || ReferenceEquals(orbital, null)) return false;
-            heading = orbital.m_XAxis.Value;
-            return true;
-        }
-
-        private static void RestoreOrbitHeading(CinemachineVirtualCamera vcam, bool hasHeading, float sceneHeading)
-        {
-            if (!hasHeading || vcam == null || ReferenceEquals(vcam, null)) return;
-            CinemachineOrbitalTransposer orbital = vcam.GetCinemachineComponent<CinemachineOrbitalTransposer>();
-            if (orbital == null || ReferenceEquals(orbital, null)) return;
-            orbital.m_XAxis.Value = sceneHeading;
-        }
-
-        private static bool TryReadFollowOffset(CinemachineVirtualCamera vcam, out Vector3 offset)
-        {
-            offset = default;
-            if (vcam == null || ReferenceEquals(vcam, null)) return false;
-            CinemachineTransposer transposer = vcam.GetCinemachineComponent<CinemachineTransposer>();
-            if (transposer == null || ReferenceEquals(transposer, null)) return false;
-            offset = transposer.m_FollowOffset;
-            return true;
-        }
+            => _rig.Apply(_hasFocus, _lookYaw, _lookPitch, _shoulderLeft,
+                _aiming, _hasAimPoint, _aimPoint, _binding.Target);
 
         /// <summary>固定 16:9 信箱式视口（N1）：3D 相机视口居中裁成 16:9，非 16:9 屏幕留黑边；
         /// X/Y 可见范围在任意屏幕上一致。只在视口变化时写 Camera.rect 并留痕。</summary>
@@ -473,34 +218,34 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
 
             if (aiming)
             {
-                if (_aiming && _aimVcam != null && !ReferenceEquals(_aimVcam, null)
-                    && _aimVcam.gameObject.scene.IsValid())
+                if (_aiming && _binding.Aim != null && !ReferenceEquals(_binding.Aim, null)
+                    && _binding.Aim.gameObject.scene.IsValid())
                 {
                     ApplyRigDerived();                        // 已接管：每帧按瞄准点刷新近距前移与 POV 轴
                     return;
                 }
-                if (_vcam == null || ReferenceEquals(_vcam, null)) return;   // 主机未接线：保持未接管重试
+                if (_binding.Main == null || ReferenceEquals(_binding.Main, null)) return;   // 主机未接线：保持未接管重试
                 BindAimCamera();                              // 幂等：未接线则接线（预放置语义见上）
-                if (_aimVcam == null || ReferenceEquals(_aimVcam, null)) return;
+                if (_binding.Aim == null || ReferenceEquals(_binding.Aim, null)) return;
 
                 if (!_aiming)                                 // 上升沿：翻优先级 + 刷新派生写入
                 {
                     _aiming = true;
-                    _aimPriorityAtBind = _aimVcam.Priority;
-                    _aimVcam.Priority = _vcam.Priority + AimPriorityBoost;   // 基准派生：主 vcam 场景优先级 + 本值
+                    _aimPriorityAtBind = _binding.Aim.Priority;
+                    _binding.Aim.Priority = _binding.Main.Priority + AimPriorityBoost;   // 基准派生：主 vcam 场景优先级 + 本值
                     ApplyRigDerived();
-                    Log.Info($"[Camera] 瞄准机接管「{_aimVcam.name}」prio={_aimVcam.Priority}", LogTag.Camera);
+                    Log.Info($"[Camera] 瞄准机接管「{_binding.Aim.name}」prio={_binding.Aim.Priority}", LogTag.Camera);
                 }
             }
             else
             {
                 if (!_aiming) return;
                 _aiming = false;
-                if (_aimVcam != null && !ReferenceEquals(_aimVcam, null))
+                if (_binding.Aim != null && !ReferenceEquals(_binding.Aim, null))
                 {
-                    _aimVcam.Priority = _aimPriorityAtBind;   // 还原优先级；Follow/LookAt 保持接线（持续预放置）
+                    _binding.Aim.Priority = _aimPriorityAtBind;   // 还原优先级；Follow/LookAt 保持接线（持续预放置）
                     ApplyRigDerived();                        // 近距前移同样还原场景值
-                    Log.Info($"[Camera] 瞄准机释放「{_aimVcam.name}」prio={_aimVcam.Priority}", LogTag.Camera);
+                    Log.Info($"[Camera] 瞄准机释放「{_binding.Aim.name}」prio={_binding.Aim.Priority}", LogTag.Camera);
                 }
             }
         }
@@ -510,58 +255,26 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
         /// </summary>
         private void BindAimCamera()
         {
-            if (!EnsureAimCameraResolved()) return;
-            if (_aimVcam.Follow == _target
-                && _aimVcam.m_StandbyUpdate == CinemachineVirtualCameraBase.StandbyUpdateMode.Always) return;
-
-            _aimVcam.Follow = _target;
-            if (_aimVcam.LookAt == null) _aimVcam.LookAt = _target;
-            _aimVcam.m_StandbyUpdate = CinemachineVirtualCameraBase.StandbyUpdateMode.Always;
-            if (!_hasAimFollowOffset)   // 每台瞄准机只采一次场景基准（重绑不把派生值再当基准）
+            if (!_binding.EnsureAimCameraResolved(out bool newlyResolved)) return;
+            if (newlyResolved)
             {
-                _hasAimFollowOffset = TryReadFollowOffset(_aimVcam, out _aimFollowOffsetAtBind);
-                _hasAimXAxis = TryReadOrbitHeading(_aimVcam, out _aimXAxisAtBind);
-                // 主/瞄准场景基座的 z 差 = ADS 沿主视线前移的基座距离（近距由 AimOffsetCurve 收短）。
-                _aimForwardDelta = _hasMainFollowOffset
-                    ? Mathf.Max(0f, _aimFollowOffsetAtBind.z - _mainFollowOffsetAtBind.z)
-                    : 0f;
+                _aimPriorityAtBind = _binding.Aim.Priority;
+                _rig.ResetAim(_binding.Aim);
             }
+            if (_binding.Aim.Follow == _binding.Target
+                && _binding.Aim.m_StandbyUpdate == CinemachineVirtualCameraBase.StandbyUpdateMode.Always) return;
+
+            _binding.Aim.Follow = _binding.Target;
+            if (_binding.Aim.LookAt == null) _binding.Aim.LookAt = _binding.Target;
+            _binding.Aim.m_StandbyUpdate = CinemachineVirtualCameraBase.StandbyUpdateMode.Always;
+            _rig.CaptureAim(_binding.Aim);
             ApplyRigDerived();
             ApplyLetterbox();
-            Log.Info($"[Camera] 瞄准机预放置「{_aimVcam.name}」(follow/lookAt=主焦点, standby=Always)", LogTag.Camera);
-        }
-
-        /// <summary>解析瞄准机（按约定名；已解析且存活直接复用）。返回 false = 场景未配置瞄准机。</summary>
-        private bool EnsureAimCameraResolved()
-        {
-            if (_aimVcam != null && !ReferenceEquals(_aimVcam, null)
-                && _aimVcam.gameObject.scene.IsValid())
-            { LastAimResolveReason = null; return true; }
-
-            _aimVcam = null;
-            var all = UnityEngine.Object.FindObjectsByType<CinemachineVirtualCamera>(
-                FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-            for (int i = 0; i < all.Length; i++)
-            {
-                if (all[i] == null || all[i].name != AimCameraName) continue;
-                _aimVcam = all[i];
-                _hasAimFollowOffset = false;   // 新解析的瞄准机：场景基准从当前值重新采集
-                _aimForwardDelta = 0f;
-                LastAimResolveReason = null;
-                return true;
-            }
-
-            string reason = $"场景里没有启用的「{AimCameraName}」——ADS 接管 no-op（瞄准相机配置归场景，不由代码自建）";
-            if (LastAimResolveReason != reason)               // 只在原因变化时打（防每帧重试刷屏）
-            {
-                Log.Warning("[Camera] " + reason, LogTag.Camera);   // 装配缺口＝内容降级口径（Warning 可见化，修审计 L42"静默 no-op"面）
-                LastAimResolveReason = reason;
-            }
-            return false;
+            Log.Info($"[Camera] 瞄准机预放置「{_binding.Aim.name}」(follow/lookAt=主焦点, standby=Always)", LogTag.Camera);
         }
 
         /// <summary>最近一次瞄准机解析失败的原因（解析成功/未尝试 = null）。诊断/装配检查用。</summary>
-        public string LastAimResolveReason { get; private set; }
+        public string LastAimResolveReason => _binding.LastAimResolveReason;
 
         public bool EnsureReady() => EnsureCamera();
 

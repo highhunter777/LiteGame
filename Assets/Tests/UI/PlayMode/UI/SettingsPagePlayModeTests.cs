@@ -71,10 +71,10 @@ namespace LiteGame.Tests.UI.PlayMode
         /// <summary>语言服务替身：Get 回显 key（用例只验"绑定生效"，不验译文）。</summary>
         private sealed class FakeLocale : ILocalizationService
         {
-            public string Locale => "zh-CN";
+            public string Locale { get; private set; } = "zh-CN";
             public event Action<string> OnLocaleChanged;
             public int MissingKeyCount => 0;
-            public void SetLocale(string locale) => OnLocaleChanged?.Invoke(locale);
+            public void SetLocale(string locale) { Locale = locale; OnLocaleChanged?.Invoke(locale); }
             public string Raw(string key) => key;
             public string Get(string key) => Raw(key);
             public string Format(string key, params object[] args) => Raw(key);
@@ -90,6 +90,7 @@ namespace LiteGame.Tests.UI.PlayMode
             public int ResetDefaultsCount;
             public int SaveCount;
 
+            public string Language { get; private set; } = LanguageOptions.Default;
             public int LastTab => 2;                       // 非首签：证明页面按端口恢复而非停在 prefab 默认
             public int FrameRateOptionCount => 3;
             public int FrameRateOption(int index) => index == 0 ? 0 : index == 1 ? 60 : 120;
@@ -106,6 +107,7 @@ namespace LiteGame.Tests.UI.PlayMode
             public int VSync => 1;
             public bool InvertLookY => false;
 
+            public void SetLanguage(string language) => Language = LanguageOptions.Normalize(language);
             public void SetLastTab(int index) => LastTabWrites.Add(index);
             public void SetVolume(float value01) => VolumeWrites.Add(value01);
             public void SetSoundEnabled(bool on) { }
@@ -117,7 +119,7 @@ namespace LiteGame.Tests.UI.PlayMode
             public void SetLookSensitivity(float multiplier) { }
             public void SetAdsSensitivity(float multiplier) { }
             public void SetInvertLookY(bool on) { }
-            public void ResetDefaults() => ResetDefaultsCount++;
+            public void ResetDefaults() { ResetDefaultsCount++; Language = LanguageOptions.Default; }
             public void Save() => SaveCount++;
         }
 
@@ -334,6 +336,99 @@ namespace LiteGame.Tests.UI.PlayMode
 
             Assert.IsTrue(Control<Button>(form, HeaderPath + "/Btn_Close").interactable, "空端口 Btn_Close 仍可用");
             Assert.AreEqual(0, _settings?.SaveCount ?? 0, "空端口未发生落盘");
+        }
+
+        [UnityTest]
+        public IEnumerator Language_RealPointerAndKeyboard_SelectCloseReopenAndReset()
+        {
+            var keyboard = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
+            var mouse = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>();
+            var nativePointers = new List<UnityEngine.InputSystem.InputDevice>();
+            var lockBefore = Cursor.lockState;
+            var hud = UnityEngine.Object.FindFirstObjectByType<LiteGame.Dev.UI.Hud.DevHud>();
+            bool hudWasVisible = hud != null && hud.Visible;
+            foreach (var device in UnityEngine.InputSystem.InputSystem.devices)
+                if (device is UnityEngine.InputSystem.Pointer && device.native && device.enabled)
+                { nativePointers.Add(device); UnityEngine.InputSystem.InputSystem.DisableDevice(device); }
+            try
+            {
+                Cursor.lockState = CursorLockMode.None;
+                if (hudWasVisible)
+                {
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.F1));
+                    yield return null;
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                    yield return null;
+                    Assert.IsFalse(hud.Visible, "real F1 must dismiss the developer overlay before page interaction");
+                }
+                if (UnityEngine.EventSystems.EventSystem.current == null)
+                {
+                    var events = _scope.CreateGameObject("SettingsInputEvents", typeof(UnityEngine.EventSystems.EventSystem), typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));
+                    events.GetComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>().AssignDefaultActions();
+                }
+                var opening = _ui.ShowAsync(PageIds.Page_Settings);
+                yield return WaitUniTask(opening, 20f);
+                var form = opening.GetAwaiter().GetResult();
+                yield return PointerClick(Control<Toggle>(form, TabsPath + "/Tgl_TabGeneral"), mouse);
+                var language = Control<Dropdown>(form, GeneralPath + "/Ddl_Language");
+                Assert.AreEqual(LanguageOptions.IndexOf(LanguageOptions.Default), language.value);
+                yield return PointerClick(language, mouse);
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.DownArrow));
+                yield return null;
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                yield return null;
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Enter));
+                yield return null;
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                yield return null;
+                Assert.AreEqual("en", _settings.Language, "real dropdown events must reach the settings port");
+                Assert.AreEqual("en", _locale.Locale, "real dropdown events must refresh locale");
+                UnityEngine.ScreenCapture.CaptureScreenshot("Artifacts/client-quality-four-batches/test/language-real-ui-en.png");
+                yield return null;
+                yield return PointerClick(Control<Button>(form, HeaderPath + "/Btn_Close"), mouse);
+                yield return WaitUntilClosed(PageIds.Page_Settings, 20f);
+                Assert.IsFalse(_ui.IsOpen(PageIds.Page_Settings));
+                Assert.Greater(_settings.SaveCount, 0);
+                var reopening = _ui.ShowAsync(PageIds.Page_Settings);
+                yield return WaitUniTask(reopening, 20f); form = reopening.GetAwaiter().GetResult();
+                yield return PointerClick(Control<Toggle>(form, TabsPath + "/Tgl_TabGeneral"), mouse);
+                Assert.AreEqual(LanguageOptions.IndexOf("en"), Control<Dropdown>(form, GeneralPath + "/Ddl_Language").value);
+                yield return PointerClick(Control<Button>(form, GeneralPath + "/Btn_ResetDefaults"), mouse);
+                yield return null;
+                Assert.AreEqual(1, _settings.ResetDefaultsCount);
+                Assert.AreEqual(LanguageOptions.Default, _settings.Language);
+                Assert.AreEqual(LanguageOptions.Default, _locale.Locale);
+                Assert.AreEqual(LanguageOptions.IndexOf(LanguageOptions.Default), Control<Dropdown>(form, GeneralPath + "/Ddl_Language").value);
+            }
+            finally
+            {
+                foreach (var pointer in nativePointers) if (pointer.added) UnityEngine.InputSystem.InputSystem.EnableDevice(pointer);
+                UnityEngine.InputSystem.InputSystem.RemoveDevice(mouse);
+                UnityEngine.InputSystem.InputSystem.RemoveDevice(keyboard);
+                Cursor.lockState = lockBefore;
+                if (hud != null) hud.Visible = hudWasVisible;
+            }
+        }
+
+        private static IEnumerator PointerClick(Selectable control, UnityEngine.InputSystem.Mouse mouse)
+        {
+            yield return new WaitForSecondsRealtime(0.25f);
+            Assert.IsTrue(control.IsActive() && control.IsInteractable(), "requested control must be clickable");
+            Canvas.ForceUpdateCanvases();
+            var rect = (RectTransform)control.transform;
+            var canvas = control.GetComponentInParent<Canvas>();
+            Vector2 position = RectTransformUtility.WorldToScreenPoint(canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera, rect.TransformPoint(rect.rect.center));
+            var pointer = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = position };
+            var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+            UnityEngine.EventSystems.EventSystem.current.RaycastAll(pointer, hits);
+            Assert.Greater(hits.Count, 0, "control must receive UI raycasts");
+            Assert.AreSame(control.gameObject, UnityEngine.EventSystems.ExecuteEvents.GetEventHandler<UnityEngine.EventSystems.IPointerClickHandler>(hits[0].gameObject), "control must be the topmost click handler; hit=" + hits[0].gameObject.name);
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, new UnityEngine.InputSystem.LowLevel.MouseState { position = position });
+            yield return null;
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, new UnityEngine.InputSystem.LowLevel.MouseState { position = position }.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left));
+            yield return null;
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, new UnityEngine.InputSystem.LowLevel.MouseState { position = position });
+            yield return null;
         }
 
         private static Transform FindNode(UIForm form, string path)

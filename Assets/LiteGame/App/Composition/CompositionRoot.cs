@@ -520,20 +520,20 @@ namespace LiteGame.App.Composition
             ContentCdnConfig deploy = ContentDeployConfig.Load(
                 Environment.GetCommandLineArgs(), DeployBake.ReadArgs());
             string candidateRoot = ReleaseLayout.CandidateRootRelative;
-            ICandidateFetcher fetcher;
+            Func<string, ICandidateFetcher> fetcherFactory;
             ICandidateProvider provider;
             Func<ReleaseManifest, DownloadPlan> planFactory;
             if (deploy.HasCdn)
             {
                 var source = new DownloadSource("cdn", deploy.BaseUrl);
-                fetcher = new HttpCandidateFetcher(candidateRoot, deploy.TimeoutSeconds, files);
+                fetcherFactory = root => new HttpCandidateFetcher(root, deploy.TimeoutSeconds, files);
                 provider = new HttpCandidateProvider(deploy.BaseUrl, deploy.OfferPath, json, deploy.TimeoutSeconds);
                 planFactory = manifest => new DownloadPlan(manifest, new[] { source });
                 Log.Info($"内容通道：CDN {deploy.BaseUrl}（信封 {deploy.OfferPath}）", LogTag.Content);
             }
             else
             {
-                fetcher = new LocalDirectoryCandidateFetcher(candidateRoot, files);
+                fetcherFactory = root => new LocalDirectoryCandidateFetcher(root, files, sourceRoot: candidateRoot);
                 provider = new FileSystemCandidateProvider(json, files: files);
                 planFactory = null;                       // PatchRunner 默认计划（本地通道只清点落盘、不消费来源）
                 Log.Info("内容通道：本地信封（未配置 CDN）", LogTag.Content);
@@ -543,18 +543,20 @@ namespace LiteGame.App.Composition
             int anchors = ContentTrustAnchors.ApplyTo(trustedKeys);                  // 锚点已 provisioning
             Log.Info($"内容信任锚：{anchors} 个（keyId → 验签器；未登记/已撤销 → 拒）", LogTag.Content);
 
+            var storage = new ReleaseCandidateStorage(candidateRoot, files, Activation, fetcherFactory);
             var coordinator = new PatchCoordinator(
                 Activation,
-                new FileSystemCandidateFileSource(candidateRoot, files),
+                storage,
                 // 空间预检探**内容将写入的卷**——候选根即写入目标（FileSystem 相对路径，
                 // 卷归属与 RootPath 同卷：RootPath = Application.persistentDataPath）。
                 new WriteProbeDiskSpaceProbe(candidateRoot, files: files),
-                fetcher,
-                new CompositeHealthCheck(
-                    new CandidateConfigHealthProbe(candidateRoot, ReleaseLayout.ConfigPaths, json, files),
-                    _configHealthProbeFactory(candidateRoot, files),
-                    _codeHealthProbeFactory?.Invoke(candidateRoot, files)),
-                new ContentActivator(Content),
+                storage,
+                new ReleaseCandidateHealthCheck(storage, root => new CompositeHealthCheck(
+                    new CandidateConfigHealthProbe(root, ReleaseLayout.ConfigPaths, json, files),
+                    _configHealthProbeFactory(root, files),
+                    _codeHealthProbeFactory?.Invoke(root, files),
+                    new AssetsHealthProbe(Content, new[] { BattleViewPaths.DefaultEntityPrefab }))),
+                new ContentActivator(Content, (IContentCandidateRuntime)Content, storage.RootFor),
                 generationSink);                                                 // 确认/回退时推进加载代次
 
             // 流程阶段共用补丁编排器；协调器只由编排器持有。
@@ -615,7 +617,7 @@ namespace LiteGame.App.Composition
 
             _confirmRouter = new ConfirmDialogRouter();                     // 确认缝：本单元产口，反馈服务装配后绑定实现
 
-            Func<ILocalizationService> localeProvider = BuildLocaleProvider(Config);
+            Func<ILocalizationService> localeProvider = BuildLocaleProvider(Config, GameSettings);
             Func<UIThemeAsset> themeProvider = await TryLoadThemeProviderAsync(Content, ct);   // 失败降级 null（页面保持烘焙值）
             ThrowIfUnavailable(ct);
             _uiService = new UIService(PageDirectory,
@@ -748,7 +750,8 @@ namespace LiteGame.App.Composition
                 new AppRecoveryActions(cache: _cacheMaintenance));
 
             var lifetime = new RoomFlowLifetime(rootToken);
-            lifetime.RecoveryStep = operation => RecoverRoomAsync(operation, _pageFlow, Feedback, rootToken);
+            var roomRecovery = new RoomRecoveryFlow(_pageFlow, Feedback, rootToken);
+            lifetime.RecoveryStep = roomRecovery.RecoverAsync;
             ProcedureFlow flow = null;
             try
             {
@@ -794,44 +797,6 @@ namespace LiteGame.App.Composition
                     feedback: Feedback,
                     devSession: DevSession)),
                 (ProcedureId.Error, new ProcedureError(rootToken, recovery)));
-        }
-
-        /// <summary>房间操作清理完成后的唯一页面恢复：失败先反馈再大厅；正常终态按 completed 进结算/大厅。</summary>
-        private static async UniTask RecoverRoomAsync(RoomFlowOperation operation, PageFlow pages,
-            FeedbackService feedback, CancellationToken rootToken)
-        {
-            if (rootToken.IsCancellationRequested || operation == null || operation.RecoverySuppressed) return;
-            if (pages == null || pages.IsLoginOpen
-                || !pages.IsRecoveryGenerationCurrent(operation.RecoveryGeneration)) return;
-
-            if (operation.RecoveryFailed)
-            {
-                if (feedback != null)
-                {
-                    using CancellationTokenSource feedbackCts =
-                        CancellationTokenSource.CreateLinkedTokenSource(rootToken, operation.Token);
-                    try
-                    {
-                        await feedback.ShowErrorAsync(operation.RecoveryErrorTitle, operation.RecoveryErrorMessage,
-                            retryable: false, mergeKey: "room.recovery", ct: feedbackCts.Token);
-                    }
-                    catch (OperationCanceledException) { }
-                    catch (Exception ex)
-                    {
-                        Log.Error($"[Procedure] 房间失败反馈未完成（继续回大厅）:{ex.Message}", LogTag.Procedure);
-                    }
-                }
-                else
-                {
-                    Log.Warning($"[Procedure] 房间失败反馈未接线（FeedbackService 缺失）："
-                        + $"{operation.RecoveryErrorTitle}/{operation.RecoveryErrorMessage}", LogTag.Procedure);
-                }
-            }
-
-            if (rootToken.IsCancellationRequested || operation.RecoverySuppressed || pages.IsLoginOpen) return;
-            if (!pages.IsRecoveryGenerationCurrent(operation.RecoveryGeneration)) return;
-            pages.OnMatchEnded(operation.RecoveryCompleted, operation.RecoveryResult,
-                operation.RecoveryPlayerId, operation.RecoveryGeneration);
         }
 
         /// <summary>⑭ 联机入口（局外业务）：部署快照 + 登录域 + 端口面（房间/登录/重入的上游）。
@@ -1185,7 +1150,7 @@ namespace LiteGame.App.Composition
         /// <summary>语言服务工厂（懒建 + 单实例——SetLocale 订阅者要求实例稳定）：tbltext 行经
         /// <see cref="LTextCatalog"/> 投射为目录；缺 key 开发期显 <c>[key]</c>（发布期回退占位）。
         /// 表未装载时访问 Tables 会抛——首次消费在 Show，Show 在 Preload 后。</summary>
-        private static Func<ILocalizationService> BuildLocaleProvider(IConfigService config)
+        private static Func<ILocalizationService> BuildLocaleProvider(IConfigService config, GameSettings settings)
         {
             ILocalizationService service = null;
             return () =>
@@ -1194,7 +1159,7 @@ namespace LiteGame.App.Composition
                 {
                     bool developmentMode = DevBuildFacts.IsDevelopment;
                     var built = new LocalizationService(LTextCatalog.Build(config.Tables),
-                        LocalizationCatalog.SourceLocale, developmentMode);
+                        settings.Language.Get(), developmentMode);
                     built.OnMissingKey = key => Log.Warning($"LText 缺 key:{key}", LogTag.LText);
                     service = built;
                 }

@@ -45,6 +45,9 @@
     <Compile Include="Services/Content/Candidate/ICandidateProvider.cs" />
     <Compile Include="Services/Content/Candidate/CandidateContentVerifier.cs" />
     <Compile Include="Services/Content/Candidate/CandidateFetchResult.cs" />
+    <Compile Include="Services/Content/Candidate/ReleaseCandidateStorage.cs" />
+    <Compile Include="Services/Content/Candidate/FileSystemCandidateFileSource.cs" />
+    <Compile Include="Services/Content/Candidate/LocalDirectoryCandidateFetcher.cs" />
     <Compile Include="Services/Content/Candidate/CandidateOffer.cs" />
     <Compile Include="Services/Content/Candidate/CodeEntry.cs" />
     <Compile Include="Services/Content/Health/ICandidateHealthCheck.cs" />

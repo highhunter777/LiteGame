@@ -37,6 +37,7 @@ namespace LiteFramework.Tests
                 SchemaVersion = record.SchemaVersion,
                 ConfirmedReleaseId = record.ConfirmedReleaseId,
                 ConfirmedVersion = record.ConfirmedVersion,
+                ConfirmedRevision = record.ConfirmedRevision,
                 PendingReleaseId = record.PendingReleaseId,
                 PendingState = record.PendingState,
                 RecoveryAttempts = record.RecoveryAttempts,

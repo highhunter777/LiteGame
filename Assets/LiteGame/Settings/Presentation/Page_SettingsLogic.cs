@@ -20,8 +20,6 @@ namespace LiteGame.Settings.Presentation
         private AccountLogin Meta => Context.Account;
         private IConfirmDialog Confirm => Context.Confirm;
 
-        private static readonly string[] Locales = { "zh-CN", "en" };
-        private static readonly string[] LocaleKeys = { "UI.Settings.Language.Zh", "UI.Settings.Language.En" };
         private static readonly string[] QualityKeys =
             { "UI.Settings.Quality.Low", "UI.Settings.Quality.Medium", "UI.Settings.Quality.High" };
         private static readonly string[] TabTextKeys =
@@ -110,7 +108,8 @@ namespace LiteGame.Settings.Presentation
             Index.OnToggleChanged("Tgl_InvertLookY", on => settings.SetInvertLookY(on));
             Index.OnDropdownChanged("Ddl_Language", index =>
             {
-                Locale?.SetLocale(Locales[index]);
+                settings.SetLanguage(LanguageOptions.CodeAt(index));
+                Locale?.SetLocale(settings.Language);
                 PushAllOptions();                          // 新语言下重建全部下拉文本
             });
             OnButtonClick("Btn_ResetDefaults", ConfirmReset);
@@ -198,10 +197,10 @@ namespace LiteGame.Settings.Presentation
             PushFrameRateOptions();
             RefreshResolutionRow();
 
-            var locales = new string[LocaleKeys.Length];
-            for (int i = 0; i < LocaleKeys.Length; i++) locales[i] = Text(LocaleKeys[i]);
+            var locales = new string[LanguageOptions.Count];
+            for (int i = 0; i < LanguageOptions.Count; i++) locales[i] = Text(LanguageOptions.LabelKeyAt(i));
             Index.SetDropdownOptions("Ddl_Language", locales);
-            Index.SetDropdownValue("Ddl_Language", IndexOf(Locales, Locale != null ? Locale.Locale : Locales[0], 0));
+            Index.SetDropdownValue("Ddl_Language", LanguageOptions.IndexOf(Settings.Language));
         }
 
         private void PushFrameRateOptions()
@@ -279,12 +278,6 @@ namespace LiteGame.Settings.Presentation
             return fallback;
         }
 
-        private static int IndexOf(string[] list, string value, int fallback)
-        {
-            for (int i = 0; i < list.Length; i++) if (string.Equals(list[i], value, StringComparison.Ordinal)) return i;
-            return fallback;
-        }
-
         private string Text(string key) => Locale != null ? Locale.Get(key) : key;
 
         private void ConfirmReset() => ConfirmResetAsync().ForgetLogged("Page_Settings.reset");
@@ -297,6 +290,7 @@ namespace LiteGame.Settings.Presentation
                 Text("UI.Settings.ResetConfirmMessage"), Text("Common.Confirm"), Text("Common.Cancel"));
             if (!ok || !Form.IsDisplayCurrent(generation)) return;
             Settings.ResetDefaults();
+            Locale?.SetLocale(Settings.Language);
             PushAllOptions();
             RefreshControls();
         }

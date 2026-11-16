@@ -6,8 +6,9 @@ namespace LiteGame.Settings
     /// </summary>
     public interface ISettingsPagePort
     {
-        // ---- 读（15）----
+        // ---- 读 ----
 
+        string Language { get; }
         int LastTab { get; }
         int FrameRateOptionCount { get; }
         int FrameRateOption(int index);
@@ -24,8 +25,9 @@ namespace LiteGame.Settings
         int VSync { get; }
         bool InvertLookY { get; }
 
-        // ---- 写/动作（13）----
+        // ---- 写/动作 ----
 
+        void SetLanguage(string language);
         void SetLastTab(int index);
         void SetVolume(float value01);
         void SetSoundEnabled(bool on);

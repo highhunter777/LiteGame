@@ -34,60 +34,37 @@ namespace LiteGame.Lobby.Http
         public string AccountId => _domain.AccountId;
         public bool IsLoggedIn => _domain.IsOpen;
 
-        public async UniTask<MetaCall<IReadOnlyList<LobbyInstanceView>>> ListRoomsAsync(CancellationToken ct = default)
-        {
-            if (!IsConfigured) return NotConfigured<IReadOnlyList<LobbyInstanceView>>();
-            AccountSession account = _domain.Account;
-            if (!_domain.IsOpen || account == null || !account.TryGetAccessToken(out string token)) return NotLoggedIn<IReadOnlyList<LobbyInstanceView>>();
-            MetaCall<IReadOnlyList<LobbyInstanceView>> call = await _client.ListRoomsAsync(token, ct);
-            ct.ThrowIfCancellationRequested();
-            if (!ReferenceEquals(_domain.Account, account) || !account.IsLoggedIn) return NotLoggedIn<IReadOnlyList<LobbyInstanceView>>();
-            account.ObserveFailure(call.Failure);
-            return call;
-        }
+        public UniTask<MetaCall<IReadOnlyList<LobbyInstanceView>>> ListRoomsAsync(CancellationToken ct = default)
+            => ExecuteAuthorizedAsync((token, cancellation) => _client.ListRoomsAsync(token, cancellation), ct);
 
-        public async UniTask<MetaCall<JoinTicketInfo>> RequestJoinTicketAsync(string roomId,
+        public UniTask<MetaCall<JoinTicketInfo>> RequestJoinTicketAsync(string roomId,
             CancellationToken ct = default)
-        {
-            if (!IsConfigured) return NotConfigured<JoinTicketInfo>();
-            AccountSession account = _domain.Account;
-            if (!_domain.IsOpen || account == null || !account.TryGetAccessToken(out string token)) return NotLoggedIn<JoinTicketInfo>();
-            ct.ThrowIfCancellationRequested();
-            MetaCall<JoinTicketInfo> call = await _client.RequestJoinTicketAsync(
-                token, roomId ?? "", _identity.Handshake.BuildHash, ct);
-            ct.ThrowIfCancellationRequested();
-            if (!ReferenceEquals(_domain.Account, account) || !account.IsLoggedIn) return NotLoggedIn<JoinTicketInfo>();
-            account.ObserveFailure(call.Failure);
-            return call;
-        }
+            => ExecuteAuthorizedAsync((token, cancellation) => _client.RequestJoinTicketAsync(
+                token, roomId ?? "", _identity.Handshake.BuildHash, cancellation), ct);
 
         public UniTask<MetaCall<JoinTicketInfo>> CreateRoomTicketAsync(int mapId = 0, int expectedPlayers = 0,
             CancellationToken ct = default)
             => CreateRoomTicketAsync(mapId, expectedPlayers, NullIfEmpty(_template), NullIfEmpty(_gmKey), ct);
 
-        public async UniTask<MetaCall<JoinTicketInfo>> CreateRoomTicketAsync(int mapId, int expectedPlayers,
+        public UniTask<MetaCall<JoinTicketInfo>> CreateRoomTicketAsync(int mapId, int expectedPlayers,
             string template, string gmKey, CancellationToken ct = default)
-        {
-            if (!IsConfigured) return NotConfigured<JoinTicketInfo>();
-            AccountSession account = _domain.Account;
-            if (!_domain.IsOpen || account == null || !account.TryGetAccessToken(out string token)) return NotLoggedIn<JoinTicketInfo>();
-            ct.ThrowIfCancellationRequested();
-            MetaCall<JoinTicketInfo> call = await _client.CreateRoomAsync(token, _identity.Handshake.BuildHash,
-                mapId, expectedPlayers, template, gmKey, ct);
-            ct.ThrowIfCancellationRequested();
-            if (!ReferenceEquals(_domain.Account, account) || !account.IsLoggedIn) return NotLoggedIn<JoinTicketInfo>();
-            account.ObserveFailure(call.Failure);
-            return call;
-        }
+            => ExecuteAuthorizedAsync((token, cancellation) => _client.CreateRoomAsync(token,
+                _identity.Handshake.BuildHash, mapId, expectedPlayers, template, gmKey, cancellation), ct);
 
-        public async UniTask<MetaCall<IReadOnlyList<MatchRecordInfo>>> ListRecordsAsync(int limit, CancellationToken ct = default)
+        public UniTask<MetaCall<IReadOnlyList<MatchRecordInfo>>> ListRecordsAsync(int limit, CancellationToken ct = default)
+            => ExecuteAuthorizedAsync((token, cancellation) => _client.ListRecentMatchesAsync(token, limit, cancellation), ct);
+
+        private async UniTask<MetaCall<T>> ExecuteAuthorizedAsync<T>(
+            Func<string, CancellationToken, UniTask<MetaCall<T>>> request, CancellationToken ct)
         {
-            if (!IsConfigured) return NotConfigured<IReadOnlyList<MatchRecordInfo>>();
+            if (!IsConfigured) return NotConfigured<T>();
             AccountSession account = _domain.Account;
-            if (!_domain.IsOpen || account == null || !account.TryGetAccessToken(out string token)) return NotLoggedIn<IReadOnlyList<MatchRecordInfo>>();
-            MetaCall<IReadOnlyList<MatchRecordInfo>> call = await _client.ListRecentMatchesAsync(token, limit, ct);
+            if (!_domain.IsOpen || account == null || !account.TryGetAccessToken(out string token))
+                return NotLoggedIn<T>();
             ct.ThrowIfCancellationRequested();
-            if (!ReferenceEquals(_domain.Account, account) || !account.IsLoggedIn) return NotLoggedIn<IReadOnlyList<MatchRecordInfo>>();
+            MetaCall<T> call = await request(token, ct);
+            ct.ThrowIfCancellationRequested();
+            if (!ReferenceEquals(_domain.Account, account) || !account.IsLoggedIn) return NotLoggedIn<T>();
             account.ObserveFailure(call.Failure);
             return call;
         }

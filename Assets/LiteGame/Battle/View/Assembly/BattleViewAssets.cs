@@ -110,11 +110,17 @@ namespace LiteGame.Battle.View.Assembly
             return null;
         }
 
-        /// <summary>离场清引用（租约本体随视图作用域归还；HUD 实例已由 HUD 装配器销毁）。</summary>
+        /// <summary>把 HUD 根件移交给 HUD 装配器；移交后取件域只保留借用的视图读口。</summary>
+        public GameObject TakeHudInstance()
+        {
+            GameObject instance = HudInstance;
+            HudInstance = null;
+            return instance;
+        }
+
+        /// <summary>归还前清引用；尚未移交的 HUD 根件由取件域销毁。</summary>
         public void ClearReferences()
         {
-            // 未 Attach 即离场（房间未开局/场景加载或相机门失败）时 HUD 实例无人接管——此处兜底销毁；
-            // 已 Attach 的路径由 BattleHudAssembler.DisposeRoot 先销毁（Unity 伪空判等跳过，不会双杀）。
             if (HudInstance != null)
             {
                 UnityObjects.Destroy(HudInstance);
@@ -212,7 +218,7 @@ namespace LiteGame.Battle.View.Assembly
                     ApplyHudTheme();
                 }, ct, onFail: () =>
                 {
-                    if (HudInstance != null) UnityEngine.Object.Destroy(HudInstance);
+                    if (HudInstance != null) UnityObjects.Destroy(HudInstance);
                     HudInstance = null;
                     HudView = null;
                 });

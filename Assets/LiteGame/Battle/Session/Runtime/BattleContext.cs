@@ -54,35 +54,35 @@ namespace LiteGame.Battle.Session.Runtime
         /// <summary>本局标识（StartGame.MatchId；空 = 未开局）——日志关联/现场包共用。</summary>
         public string MatchId => _matchId;
         /// <summary>本局玩法配置摘要（ConfigHash 复算值；0 = 未校验）——现场包身份面。</summary>
-        public uint ConfigDigest => _configDigest;
+        public uint ConfigDigest => _state.ConfigDigest;
 
         /// <summary>现场包身份（BuildHash/AppVersion/Platform；装配注入，测试可为空）。</summary>
         public DiagnosticIdentity DiagnosticsIdentity => _diagnosticsIdentity;
         public LiteSync.Protocol.Proto.MatchEnded MatchResult => _battle.Client.MatchResult;
 
         /// <summary>本地玩家实体 Id（0 = 尚未对齐——首份快照按 Slot==PlayerId 解析）。</summary>
-        public long LocalEntityId => _localEntityId;
+        public long LocalEntityId => _state.LocalEntityId;
 
         /// <summary>本地预测/和解 Sim（StartGame 后可用；null = 对局尚未建立）。</summary>
-        public RollbackSim Sim => _sim;
+        public RollbackSim Sim => _state.Sim;
 
         /// <summary>本局预测与表现共用的武器表引用；StartGame 成功建 Sim 后可用，建局前或 Dispose 后为 null。</summary>
-        internal WeaponTable Weapons => _weapons;
+        internal WeaponTable Weapons => _state.Weapons;
 
         /// <summary>权威快照镜像（首份快照落地前为 null）。**公共事实 HUD 的读源**（排行榜 KDA/
         /// 阵亡复活帧/保护期等）——预测态只服务本地手感，不得回灌公共展示（否则预测击杀会先上板、
         /// 预测死亡会驱动阵亡面板）。</summary>
-        public SimWorldState AuthorityState => _mirror.State;
+        public SimWorldState AuthorityState => _state.AuthorityState;
 
         /// <summary>判定用地图（两端单源：同一份 `Map/tbmap.bytes` 经共享投影 `MapTableProjection` 产出
         /// ——服务端 `ServerMapLoader`／客户端 `IMatchRuntime.Maps` 同代码同数据；表现消费者读它——
         /// 瞄准激光的障碍射线等 View 侧判定共享同一份，不另建第二事实源）。</summary>
-        public SimMapData Map => _map;
+        public SimMapData Map => _state.Map;
 
         /// <summary>本局规则持有件（进房装配带入的种子规则；StartGame 绑定后同实例；null = 无测试规则）。
         /// **表现消费者经构造注入本引用**（如瞄准激光的爆头带覆写）——不读静态读口，
         /// 常规房/正式包的静态差异不会漏进表现判定。</summary>
-        public MatchTestRules MatchRules => _matchRules ?? _seedRules;
+        public MatchTestRules MatchRules => _state.Rules;
 
         /// <summary>最近一次收到的快照帧号（诊断/兜底——视点帧请用 <see cref="ViewRenderFrame"/>）。</summary>
         public int LastSnapshotFrame => _battle.Client.LastSnapshotFrame;
@@ -94,7 +94,7 @@ namespace LiteGame.Battle.Session.Runtime
             : (LastSnapshotFrame >= 0 ? LastSnapshotFrame : 0);
 
         /// <summary>和解次数（本地预测被权威覆盖的次数；诊断/DevHud）。</summary>
-        public long ReconcileCount => _reconcileCount;
+        public long ReconcileCount => _state.ReconcileCount;
 
         /// <summary>公共战斗事件面（命中/击杀/开火的统一入口；独立事件批 <c>PacketType.CombatEvents</c>）。
         /// 取代原 <c>KillFeed</c>/<c>FireFeed</c>/<c>HitFeed</c> 三件——一条去重分发路径，按 kind 分流。</summary>
@@ -111,35 +111,27 @@ namespace LiteGame.Battle.Session.Runtime
         public BattleDebugPort DebugPort { get; } = new BattleDebugPort();
 
         private readonly IBattleClient _battle;
+        private readonly BattleSimulationState _state;
+        private readonly Action<MatchTestRules> _publishRules;
         private readonly ClientScope _matchScope;
-        private readonly SimMapData _map;
-        private readonly IMatchIdentity _identity;        // 本局玩法数据身份（基摘要 + 规则位）
         private readonly DiagnosticIdentity _diagnosticsIdentity;
         private readonly BattleInputPipeline _inputs;      // 输入三件（顺序与上行）
         private readonly IEventBus _events;                // 局内事件总线（Match Scope；null = 测试直构）
 
         /// <summary>局内事件总线（Match 作用域；null = 测试直构，表现层据此判空）。</summary>
         public IEventBus Events => _events;
-        private readonly BattleSnapshotMirror _mirror = new BattleSnapshotMirror();   // 持久镜像 + 和解 + 插值源
         private readonly PublicCombatFeed _combatFeed = new PublicCombatFeed();       // 公共战斗事件面（独立事件批 → 按 kind 分流入队）
 
-        private RollbackSim _sim;
-        private WeaponTable _weapons;
         private IBattleView _wiredView;                    // 已接线的视图（重复绑定先摘旧——event 叠加防重）
-        private MatchTestRules _matchRules;               // 本局规则引用（StartGame 绑定；表现面注入源）
-        private readonly MatchTestRules _seedRules;       // 进房装配带入的本局规则（与权威侧同实例；常规房 null）
 
         /// <summary>本局规则实例绑定/更新通知（Session 据此把实例绑定到 `IDevSession`，供调试投影读）。</summary>
         public event Action<MatchTestRules> RulesBound;
 
-        private long _localEntityId;
-        private long _reconcileCount;
         private bool _disposed;
         private int _ended;
 
         // ---- 诊断现场包（mismatch/配置身份不符/托管异常时落本地；不在正常路径产生 IO）----。
         private string _matchId = string.Empty;
-        private uint _configDigest;
         private readonly BattleDiagnosticsRecorder _diagnostics = new BattleDiagnosticsRecorder();
 
         /// <summary>表现视图端口（视图建后挂上；null = 无视图——纯会话/测试形态仍完整可跑）。</summary>
@@ -158,12 +150,13 @@ namespace LiteGame.Battle.Session.Runtime
         {
             _battle = battle ?? throw new ArgumentNullException(nameof(battle));
             if (accountScope == null) throw new ArgumentNullException(nameof(accountScope));
-            _map = map ?? throw new ArgumentException(
+            if (map == null) throw new ArgumentException(
                 "地图必填——装配经 IMatchRuntime.Maps 注入（D22：无回退地图）", nameof(map));
-            _identity = matchIdentity ?? new GameplayMatchIdentity(gameplayDigestBase);
+            _publishRules = PublishRules;
+            _state = new BattleSimulationState(map,
+                matchIdentity ?? new GameplayMatchIdentity(gameplayDigestBase), rules);
             _diagnosticsIdentity = diagnosticsIdentity ?? new DiagnosticIdentity(string.Empty,
                 UnityEngine.Application.version, UnityEngine.Application.platform.ToString());
-            _seedRules = rules;      // 本局规则随会话显式带入（路线图 §4.4：无全局"当前局"登记口）
             _events = events;         // 局内事件总线（Match Scope 持有；null = 测试直构）
             // 定容依据＝**JoinAck 权威事实**（开房参数批：玩家开房时可选人数；0 = 未标注 → 默认 2 座回落）。
             // 构造点晚于 JoinAck（同地图：MapId 已定值）——见 BattleDomainFactory 装配序。
@@ -201,10 +194,10 @@ namespace LiteGame.Battle.Session.Runtime
             }
             catch (Exception failure)
             {
-                try { _matchScope?.Dispose(); }
-                catch (Exception cleanupFailure) { failure.Data[nameof(ClientScope)] = cleanupFailure; }
-                try { Log.ClearMatchContext(_matchId); }
-                catch (Exception cleanupFailure) { failure.Data[nameof(Log.ClearMatchContext)] = cleanupFailure; }
+                var cleanup = new BattleCleanup(failure);
+                cleanup.Try(() => _matchScope?.Dispose(), nameof(ClientScope));
+                cleanup.Try(() => Log.ClearMatchContext(_matchId), nameof(Log.ClearMatchContext));
+                cleanup.AttachDiagnostics();
                 throw;
             }
         }
@@ -219,10 +212,10 @@ namespace LiteGame.Battle.Session.Runtime
             View = view ?? throw new ArgumentNullException(nameof(view));
 
             // 回滚/和解 → 视图静默闸；帧事件在**逻辑帧边界**交付（事件是帧内瞬态，事后轮询读不到）。
-            if (_sim != null)
+            if (_state.Sim != null)
             {
                 WireSimView(view);
-                View.AlignLocal(_localEntityId);
+                View.AlignLocal(_state.LocalEntityId);
             }
         }
 
@@ -234,14 +227,7 @@ namespace LiteGame.Battle.Session.Runtime
 
         /// <summary>本地玩家**预测**位置（诊断/瞄准原点族——不读视图 Transform，避免平滑误差回灌输入）。
         /// 未对齐/未开局时返回原点。</summary>
-        public SimVector3 LocalPosition
-        {
-            get
-            {
-                if (_sim == null || _localEntityId == 0) return default;
-                return _sim.State.TryResolve(_localEntityId, out int slot) ? _sim.State.Entities[slot].Pos : default;
-            }
-        }
+        public SimVector3 LocalPosition => _state.LocalPosition;
 
         /// <summary>
         /// 客户端输入提前量（帧）：本地采样后按 Frame + 本值 提前上行，服务器 InputGate 预存未来帧。
@@ -259,18 +245,18 @@ namespace LiteGame.Battle.Session.Runtime
 
             // ① 输入三件（采样入史 → 同一份上行 → 沿用帧预发）——必须**先于**本地服步进（顺序理由见管线类注释）。
             // viewFrame = 视图当前渲染帧（jitter buffer 帧轴）：开火回溯必须以"玩家看到的过去"为锚。
-            int inputFrame = _sim != null ? _sim.State.Frame + InputLeadFrames : -1;
+            int inputFrame = _state.Sim != null ? _state.Sim.State.Frame + InputLeadFrames : -1;
             int viewFrame = ViewRenderFrame;
-            if (_sim != null) _inputs.FeedAndSendInputs(_sim, _localEntityId, inputFrame, realDelta, viewFrame);
+            if (_state.Sim != null) _inputs.FeedAndSendInputs(_state.Sim, _state.LocalEntityId, inputFrame, realDelta, viewFrame);
 
             _battle.TickOutgoing();          // ② 本地服步进（含快照同步投递）
 
-            if (_sim == null || _ended != 0) return;
+            if (_state.Sim == null || _ended != 0) return;
 
-            _sim.Tick(realDelta);
-            Log.SetFrame(_sim.State.Frame);           // T1 日志关联：帧轴随权威+预测推进（int 赋值，零分配）
+            _state.Sim.Tick(realDelta);
+            Log.SetFrame(_state.Sim.State.Frame);           // T1 日志关联：帧轴随权威+预测推进（int 赋值，零分配）
 
-            _inputs.ResendCarriedFrames(_sim, _localEntityId, inputFrame, viewFrame);
+            _inputs.ResendCarriedFrames(_state.Sim, _state.LocalEntityId, inputFrame, viewFrame);
 
             View?.Tick(realDelta);               // 表现视图（网络/Sim 之后：本帧权威已应用）
         }
@@ -292,107 +278,56 @@ namespace LiteGame.Battle.Session.Runtime
         /// 见方法内注释），再按服务器 seed 重建同构世界（预测的前提——两端世界构造必须逐位一致）。</summary>
         private void OnStartGame(LiteSync.Protocol.Proto.StartGame sg)
         {
-            if (_disposed || _sim != null) return;   // 幂等（重连不重发 StartGame）
+            if (_disposed || _state.Sim != null) return;
             _matchId = sg.MatchId ?? string.Empty;
-            // T1 日志关联：开局即登记对局/席位，此后同局日志都带得上（清理在 Dispose，只清自己那局）。
             Log.SetMatchContext(_matchId, PlayerId);
-
-            CombatValues values = CombatConfig.Loaded;   // 装载实例（技术债 #1：房间/世界构造按实例取值）
-            WeaponTable weapons = WeaponConfig.Loaded;   // 武器表实例（同链显式传递）
-
-            // 活动局规则持有件：一次性绑定（StartGame 建点）——此后热路径只读注入实例，判定不碰静态。
-            int gmFlags = sg.Match?.GmFlags ?? 0;
-            MatchTestRules rules = _seedRules;
-            if (gmFlags != 0)
+            if (!_state.Start(sg, ExpectedPlayers, _publishRules))
             {
-                rules ??= new MatchTestRules();
-                rules.NoDeath = (gmFlags & MatchTestRules.FlagNoDeath) != 0;
-                rules.InfiniteAmmo = (gmFlags & MatchTestRules.FlagInfiniteAmmo) != 0;
-                RulesBound?.Invoke(rules);               // 发布给 Session（唯一写者）
-            }
-            else if (rules != null)
-            {
-                // 本地服形态（无权威位）：入口初值盖进本地数值副本（与本地服房间快照同口径）。
-                values.NoDeath = rules.NoDeath;
-                values.InfiniteAmmo = rules.InfiniteAmmo;
-            }
-
-            // 表现面（瞄准激光等）注入的是**本局同一个引用**：此后规则字段更新（GM 中局开合）
-            // 驱动侧可见，且驱动不再每帧读 ILocalTestHooks 静态读口。
-            _matchRules = rules;
-
-            // **玩法数据身份校验（批 E）**：服务端 `StartGame.ConfigHash` = 房间固定快照摘要 （判定面表字节 + 本局规则位，见 `CombatConfigDigest`）。
-            uint expectedDigest = _identity.Compute(values.NoDeath, values.InfiniteAmmo);
-            if (sg.ConfigHash != expectedDigest)
-            {
-                Log.Error(
-                    $"玩法数据身份不符:StartGame.ConfigHash=0x{sg.ConfigHash:x8} 本地复算=0x{expectedDigest:x8}" +
-                    $"（本地基摘要=0x{_identity.ConfigDigestBase:x8} noDead={values.NoDeath} infiniteAmmo={values.InfiniteAmmo}）" +
-                    "——两端判定面表数据不同源（服务端换表重启与客户端内容热更未同批？）；本局拒绝建立", LogTag.Battle);
                 CaptureDiagnosticsBundle(0, "config-digest-mismatch");
                 End(BattleRunOutcome.SessionFailed);
                 return;
             }
-
-            _configDigest = expectedDigest;
-
-            SimWorldState world = MatchWorldFactory.Build(sg, _map, values, ExpectedPlayers, out var template);
-
-            // resolveCombat:false = 客户端预测模式：开火/开火窗/弹药照常预测，但命中/伤害/死亡/
-            // 击杀不落本地态（《状态同步专项设计》§6.1/§6.2——权威结果只由快照/权威反馈面驱动）。
-            _sim = new RollbackSim(world, _map, template, values, weapons, rules, resolveCombat: false);
-            _weapons = weapons;
-
-            // 视图若已挂（AttachView 早于 StartGame），补上回滚/和解/帧事件接线。
-            if (View != null)
-            {
-                WireSimView(View);
-            }
+            if (View != null) WireSimView(View);
         }
+
+        private void PublishRules(MatchTestRules rules) => RulesBound?.Invoke(rules);
 
         /// <summary>Sim → 视图接线（单写者：重复绑定先摘旧视图，避免 event 叠加重复投递）。</summary>
         private void WireSimView(IBattleView view)
         {
             view.SetSnapshotHz(_battle.Client.SnapshotHz > 0 ? _battle.Client.SnapshotHz : global::LiteSync.Protocol.ProtocolConstants.DefaultSnapshotHz);
-            if (_sim == null) return;
+            if (_state.Sim == null) return;
             if (_wiredView != null)
             {
-                _sim.OnRollback -= _wiredView.OnRollback;
-                _sim.OnReconcile -= _wiredView.OnReconcile;
-                _sim.OnFrameEvents -= _wiredView.OnFrameEvents;
+                _state.Sim.OnRollback -= _wiredView.OnRollback;
+                _state.Sim.OnReconcile -= _wiredView.OnReconcile;
+                _state.Sim.OnFrameEvents -= _wiredView.OnFrameEvents;
             }
             _wiredView = view;
             if (view == null) return;
-            _sim.OnRollback += view.OnRollback;
-            _sim.OnReconcile += view.OnReconcile;
-            _sim.OnFrameEvents += view.OnFrameEvents;
+            _state.Sim.OnRollback += view.OnRollback;
+            _state.Sim.OnReconcile += view.OnReconcile;
+            _state.Sim.OnFrameEvents += view.OnFrameEvents;
         }
 
         private void OnMatchEnded(LiteSync.Protocol.Proto.MatchEnded result)
         {
             if (_disposed) return;
             // 未开局即收到终局（Sim 未建）＝等待期房间被服务器中止：按 Aborted 收尾——流程层 回 Main、房间页替换回大厅（页面流对非 Completed 的处置），不进结算页（空结果无从展示）。
-            End(_sim == null ? BattleRunOutcome.Aborted : BattleRunOutcome.Completed);
+            End(_state.Sim == null ? BattleRunOutcome.Aborted : BattleRunOutcome.Completed);
         }
 
         /// <summary>快照：镜像重建 → 和解（比对/覆盖/重放）→ 视图插值源推进。首份快照对齐本地实体 Id。</summary>
         private void OnSnapshot(LiteSync.Protocol.Proto.StateSnapshot snapshot)
         {
-            if (_disposed || _sim == null) return;   // Sim 未建：丢弃（Reliable StartGame 随后即到）
+            if (_disposed || _state.Sim == null) return;   // Sim 未建：丢弃（Reliable StartGame 随后即到）
 
-            ResolveLocalEntity(snapshot);
-            // 联机测试房批：权威规则位随每份快照下发——同步到活动规则实例（RollbackSim 持同一引用，
-            // 改字段即生效）。联机形态下这是唯一写口：客户端面板动本地副本不会自行生效。
-            ApplyAuthoritativeGmFlags(snapshot.Match?.GmFlags ?? 0);
-
-            if (_mirror.ApplyAndReconcile(_sim, snapshot))
+            if (_state.ApplySnapshot(snapshot, PlayerId, View, _publishRules))
             {
-                _reconcileCount++;
                 _battle.Client.SendMismatch(snapshot.Frame);
                 CaptureDiagnosticsBundle(snapshot.Frame, "checksum-mismatch");
             }
-
-            _mirror.PushToView(View);                // 视图插值源：上一份/最新一份轮转
+            _state.PushToView(View);
         }
 
         /// <summary>
@@ -402,11 +337,11 @@ namespace LiteGame.Battle.Session.Runtime
         {
             if (_disposed) return;
             _diagnostics.CaptureException(condition, stackTrace, type, _matchId,
-                _sim?.State?.Frame ?? 0, _localEntityId, _reconcileCount, _configDigest, _diagnosticsIdentity);
+                _state.Sim?.State?.Frame ?? 0, _state.LocalEntityId, _state.ReconcileCount, _state.ConfigDigest, _diagnosticsIdentity);
         }
 
         private void CaptureDiagnosticsBundle(int frame, string reason)
-            => _diagnostics.Capture(frame, reason, _matchId, _localEntityId, _reconcileCount, _configDigest, _diagnosticsIdentity);
+            => _diagnostics.Capture(frame, reason, _matchId, _state.LocalEntityId, _state.ReconcileCount, _state.ConfigDigest, _diagnosticsIdentity);
 
         /// <summary>
         /// 公共战斗事件批（独立包）：去重后按 kind 分流到表现面队列。
@@ -415,24 +350,6 @@ namespace LiteGame.Battle.Session.Runtime
         {
             if (_disposed) return;
             _combatFeed.Ingest(batch);
-        }
-
-        /// <summary>
-        /// 权威 GM 规则位 → 活动规则实例（联机测试房批）。常规房（flags=0）不创建规则对象——热路径零分配。
-        /// 复用同一实例改字段是**有意**的：<see cref="RollbackSim"/> 构造时持有该引用，运行期无需重建。
-        /// </summary>
-        private void ApplyAuthoritativeGmFlags(int flags)
-        {
-            MatchTestRules rules = _matchRules;
-            if (rules == null)
-            {
-                if (flags == 0) return;
-                rules = new MatchTestRules();
-                RulesBound?.Invoke(rules);               // 发布给 Session（唯一写者）
-            }
-            rules.NoDeath = (flags & MatchTestRules.FlagNoDeath) != 0;
-            rules.InfiniteAmmo = (flags & MatchTestRules.FlagInfiniteAmmo) != 0;
-            _matchRules = rules;               // 表现面注入引用同源（同实例，字段已更新）
         }
 
         /// <summary>
@@ -447,14 +364,7 @@ namespace LiteGame.Battle.Session.Runtime
             // 重连：不重播断线前事件（恢复后的第一份事件批按"首份"处理——只标记已见）。
             _combatFeed.Reset();
 
-            if (_localEntityId == 0 && _battle.Client.PlayerId >= 0)
-                ResolveLocalEntity(response.Snapshot);
-
-            _mirror.ApplyReconnect(_sim, response.Snapshot);
-
-            View?.ResetInterpolation();              // 旧时间线快照作废：重连后从恢复快照重新起锚
-            _mirror.PushToView(View);                // 恢复快照同样是插值源（重连后不跳帧）
-            View?.AlignLocal(_localEntityId);        // 重连可能换了实体/复活的命：重新落位
+            _state.Restore(response.Snapshot, PlayerId, View);
 
             _battle.Client.CompleteRestore();
         }
@@ -475,30 +385,13 @@ namespace LiteGame.Battle.Session.Runtime
             }
         }
 
-        /// <summary>首份快照按 <c>Slot == PlayerId</c> 解析本地实体 Id（视图首帧直接落位——不从上一条命的位置飞过去）。</summary>
-        private void ResolveLocalEntity(LiteSync.Protocol.Proto.StateSnapshot snapshot)
-        {
-            if (_localEntityId != 0 || _battle.Client.PlayerId < 0) return;
-            foreach (LiteSync.Protocol.Proto.SlotDelta slot in snapshot.Slots)
-            {
-                if (slot.Slot == _battle.Client.PlayerId)
-                {
-                    _localEntityId = slot.Id;
-                    View?.AlignLocal(_localEntityId);
-                    break;
-                }
-            }
-        }
-
         /// <summary>拆订阅 → Battle Scope.Dispose（LIFO 释放对局资源）。不触发 <see cref="Ended"/>。</summary>
         public void Dispose()
         {
             if (_disposed) return;
             _disposed = true;
-            _sim = null;
-            _weapons = null;
+            _state.Clear();
             Log.ClearMatchContext(_matchId);          // 只清本局（旧局晚拆不清新局）
-            _mirror.Reset();
             _matchScope.Dispose();                        // 订阅退订经 Scope 登记面执行（含 DisposeFailures 聚合）
         }
     }

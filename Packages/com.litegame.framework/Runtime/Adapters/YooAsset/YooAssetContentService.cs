@@ -6,6 +6,8 @@ using LiteFramework;
 using UnityEngine.SceneManagement;
 using YooAsset;
 using LiteFramework.Core.IO;
+using LiteFramework.Core.Logging;
+using LiteFramework.Adapters.Unity.Async;
 using LiteFramework.Services.Content.Activation;
 using LiteFramework.Services.Content.Candidate;
 using LiteFramework.Services.Content.Loading;
@@ -20,7 +22,7 @@ namespace LiteFramework.Adapters.YooAsset
     /// <summary>
     /// IContentService 的 YooAsset 适配（《商业级通用客户端框架总设计》§8.1"用可注入 IContentService 取代静态所有权，YooAsset 作为后端" + §8.2 资源租约）。
     /// </summary>
-    public sealed class YooAssetContentService : IContentService, IGenerationSink, IContentLocationCatalog
+    public sealed class YooAssetContentService : IContentService, IGenerationSink, IContentLocationCatalog, IContentCandidateRuntime
     {
         /// <summary>默认资源包名（包创建/冒烟/候选根判定共用）。</summary>
         public const string DefaultPackageName = "DefaultPackage";
@@ -54,9 +56,15 @@ namespace LiteFramework.Adapters.YooAsset
             public override string ToString() => $"{Generation}|{Location}|{Type?.Name}";
         }
 
-        private readonly SharedLoadCoordinator<LoadKey, AssetHandle> _loads;
+        private SharedLoadCoordinator<LoadKey, AssetHandle> _loads;
         private readonly IFileStore _files;
         private ResourcePackage _package;
+        private bool _ownsPackage;
+        private bool _disposed;
+        private static ResourcePackage s_retiringPackage;
+        private static System.Threading.Tasks.Task s_packageRetirement;
+        private static bool s_retirementFailed;
+        private int _transitioning;
         private ContentGeneration _generation = ContentGeneration.Default;
         private int _initialized;                                 // 0=未 1=已
 
@@ -77,13 +85,67 @@ namespace LiteFramework.Adapters.YooAsset
 
         public async UniTask InitializeAsync(CancellationToken ct = default)
         {
-            if (IsInitialized) return;                            // 幂等：重复初始化不改代次/不重建包
-            // 包根选择（真实资产包段）：激活记录给出**已确认候选**且候选资产包版本文件已就位时， 以候选 `content/candidate/bundle` 为包根（绝对路径）；否则沿用内置包根（StreamingAssets/yoo）。
-            ActivationRecord record = new FileActivationRecordIO(files: _files).TryLoad();
-            string bundleRoot = ResolveConfirmedBundleRoot(record);
-            await InitializePackageAsync(bundleRoot, ct);
-            _generation = GenerationOf(record, bundleRoot);
-            Interlocked.Exchange(ref _initialized, 1);
+            ThrowIfDisposed();
+            if (IsInitialized) return;
+            await BeginInitializeAsync(null, null, ct);
+        }
+
+        public async UniTask InitializeCandidateAsync(ReleaseManifest candidate, string candidateRoot,
+            CancellationToken ct = default)
+        {
+            ThrowIfDisposed();
+            if (candidate == null) throw new ArgumentNullException(nameof(candidate));
+            if (IsInitialized) throw new InvalidOperationException("候选初始化必须先停止当前内容运行时");
+            await BeginInitializeAsync(candidate, ReleaseLayout.RequireCandidateRoot(candidateRoot, nameof(candidateRoot)), ct);
+        }
+
+        private async UniTask BeginInitializeAsync(ReleaseManifest candidate, string candidateRoot, CancellationToken ct)
+        {
+            if (Interlocked.Exchange(ref _transitioning, 1) != 0)
+                throw new InvalidOperationException("内容运行时正在切换");
+            try
+            {
+                ct.ThrowIfCancellationRequested();
+                if (s_retiringPackage != null) await ObserveRetirementAsync();
+                ThrowIfDisposed();
+                ActivationRecord record = new FileActivationRecordIO(files: _files).TryLoad();
+                string bundleRoot = candidate == null ? ResolveConfirmedBundleRoot(record)
+                    : ResolveCandidateBundleRoot(candidate, candidateRoot);
+                if (candidate != null && YooAssets.IsInitialized
+                    && YooAssets.TryGetPackage(DefaultPackageName, out _))
+                    throw new InvalidOperationException("候选不能替换外部拥有的资源包");
+                await InitializePackageAsync(bundleRoot, ct);
+                ct.ThrowIfCancellationRequested();
+                ThrowIfDisposed();
+                _generation = candidate == null ? GenerationOf(record)
+                    : new ContentGeneration(candidate.ReleaseId, (record?.ConfirmedVersion ?? 0) + 1);
+                Interlocked.Exchange(ref _initialized, 1);
+            }
+            catch
+            {
+                Interlocked.Exchange(ref _initialized, 0);
+                _loads.Dispose();
+                try { await RetireOwnedPackage(); }
+                catch (Exception cleanupError)
+                {
+                    Log.Warning($"候选初始化失败后的资源清理未完成：{cleanupError.Message}", LogTag.Content);
+                }
+                if (!_disposed) _loads = new SharedLoadCoordinator<LoadKey, AssetHandle>(LoadHandleAsync, UnloadHandle);
+                throw;
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _transitioning, 0);
+            }
+        }
+
+        private string ResolveCandidateBundleRoot(ReleaseManifest candidate, string candidateRoot)
+        {
+            if (ReleaseLayout.BundleFiles(candidate).Count == 0) return null;
+            string root = candidateRoot + "/" + ReleaseLayout.BundleRootRelative;
+            if (!_files.Exists(root + "/" + CandidateBundleRootResolver.VersionFileName(DefaultPackageName)))
+                throw new InvalidOperationException("候选资源包缺少版本文件");
+            return string.Concat(UnityEngine.Application.persistentDataPath, "/", root);
         }
 
         /// <summary>资源包初始化（编辑器模拟 / Player 内置包）：版本与清单就绪后置包句柄。</summary>
@@ -91,7 +153,11 @@ namespace LiteFramework.Adapters.YooAsset
         {
             if (!YooAssets.IsInitialized) YooAssets.Initialize();
             if (!YooAssets.TryGetPackage(DefaultPackageName, out ResourcePackage package))
+            {
                 package = YooAssets.CreatePackage(DefaultPackageName);
+                _ownsPackage = true;
+            }
+            _package = package;
 
             // 另一实例正在初始化：等它结束后再决定认领（引导与用例可能同帧起跑）。
             if (package.InitializeStatus == EOperationStatus.Processing)
@@ -107,27 +173,33 @@ namespace LiteFramework.Adapters.YooAsset
 
             InitializePackageOptions initializeOptions;
 #if UNITY_EDITOR
-            // 编辑器模拟：先执行模拟构建生成虚拟包根目录，再用编辑器文件系统加载。
-            PackageBuildResult simulateResult =
-                EditorSimulateBuildInvoker.Build(DefaultPackageName, (int)EBundleType.VirtualAssetBundle);
-            initializeOptions = new EditorSimulateModeOptions
+            if (string.IsNullOrEmpty(builtinPackageRoot))
             {
-                EditorFileSystemParameters =
-                    FileSystemParameters.CreateDefaultEditorFileSystemParameters(simulateResult.PackageRootDirectory),
-            };
-#else
-            // Player：OfflinePlayMode——内置文件系统从包根应答版本/清单/Bundle。
-            // 包根二选一：非空 = 已确认候选的 bundle/ 镜像（自定义根）；空 = StreamingAssets 内置包。
-            initializeOptions = new OfflinePlayModeOptions
-            {
-                BuiltinFileSystemParameters = string.IsNullOrEmpty(builtinPackageRoot)
-                    ? FileSystemParameters.CreateDefaultBuiltinFileSystemParameters()
-                    : FileSystemParameters.CreateDefaultBuiltinFileSystemParameters(builtinPackageRoot),
-            };
+                PackageBuildResult simulateResult =
+                    EditorSimulateBuildInvoker.Build(DefaultPackageName, (int)EBundleType.VirtualAssetBundle);
+                initializeOptions = new EditorSimulateModeOptions
+                {
+                    EditorFileSystemParameters =
+                        FileSystemParameters.CreateDefaultEditorFileSystemParameters(simulateResult.PackageRootDirectory),
+                };
+            }
+            else
 #endif
+            {
+                initializeOptions = new OfflinePlayModeOptions
+                {
+                    BuiltinFileSystemParameters = string.IsNullOrEmpty(builtinPackageRoot)
+                        ? FileSystemParameters.CreateDefaultBuiltinFileSystemParameters()
+                        : FileSystemParameters.CreateDefaultBuiltinFileSystemParameters(builtinPackageRoot),
+                };
+            }
             await package.InitializePackageAsync(initializeOptions).AsUniTask(ct);
+            ct.ThrowIfCancellationRequested();
+            ThrowIfDisposed();
             RequestPackageVersionOperation versionOp = package.RequestPackageVersionAsync();
             await versionOp.AsUniTask(ct);
+            ct.ThrowIfCancellationRequested();
+            ThrowIfDisposed();
             LoadPackageManifestOperation manifestOp = package.LoadPackageManifestAsync(
                 new LoadPackageManifestOptions(versionOp.PackageVersion, 60));
             await manifestOp.AsUniTask(ct);
@@ -143,20 +215,21 @@ namespace LiteFramework.Adapters.YooAsset
         /// </summary>
         private string ResolveConfirmedBundleRoot(ActivationRecord record)
         {
-            if (!CandidateBundleRootResolver.IsCandidateBundleReady(record?.ConfirmedReleaseId,
-                ReleaseLayout.CandidateBundleRootRelative, DefaultPackageName, _files.Exists))
-                return null;
-            return string.Concat(UnityEngine.Application.persistentDataPath, "/",
-                ReleaseLayout.CandidateBundleRootRelative);
+            if (record == null || string.IsNullOrEmpty(record.ConfirmedReleaseId)
+                || record.ConfirmedReleaseId == ContentGeneration.BuiltinReleaseId) return null;
+            string root = ReleaseLayout.ConfirmedRoot(_files, record.ConfirmedReleaseId)
+                + "/" + ReleaseLayout.BundleRootRelative;
+            if (!CandidateBundleRootResolver.IsCandidateBundleReady(record.ConfirmedReleaseId,
+                root, DefaultPackageName, _files.Exists)) return null;
+            return string.Concat(UnityEngine.Application.persistentDataPath, "/", root);
         }
 
         /// <summary>
-        /// 启动代次 = 实际生效的已确认身份：以候选包根启动才用记录里的确认代次；
-        /// 退回内置包根时一律 <see cref="ContentGeneration.Default"/>（不把“候选”写进加载键）。
+        /// 启动代次固定到已确认内容；config-only 发布可使用内置资源包。
         /// </summary>
-        private static ContentGeneration GenerationOf(ActivationRecord record, string bundleRoot)
+        private static ContentGeneration GenerationOf(ActivationRecord record)
         {
-            if (record == null || bundleRoot == null) return ContentGeneration.Default;
+            if (record == null) return ContentGeneration.Default;
             string releaseId = string.IsNullOrEmpty(record.ConfirmedReleaseId)
                 ? ContentGeneration.BuiltinReleaseId
                 : record.ConfirmedReleaseId;
@@ -168,6 +241,7 @@ namespace LiteFramework.Adapters.YooAsset
         /// </summary>
         public void Advise(ContentGeneration generation)
         {
+            ThrowIfDisposed();
             if (generation.ReleaseId == null) return;             // 未指定 = 不改动（防御：default 无身份）
             _generation = generation;
         }
@@ -175,6 +249,7 @@ namespace LiteFramework.Adapters.YooAsset
         public async UniTask<AssetLease<T>> AcquireAsync<T>(string location, ContentGeneration generation = default, CancellationToken ct = default)
             where T : class
         {
+            ThrowIfDisposed();
             if (string.IsNullOrEmpty(location)) throw new ArgumentNullException(nameof(location));
             if (Volatile.Read(ref _initialized) == 0)
                 throw new InvalidOperationException($"YooAssetContentService 未初始化——先 InitializeAsync（{location}）");
@@ -182,7 +257,13 @@ namespace LiteFramework.Adapters.YooAsset
             // generation 为 default（未指定）= 取当前代；显式携带 = 固定代（旧 Scope 不从 Current 混取新内容，§8.2）。
             ContentGeneration gen = generation.ReleaseId == null ? _generation : generation;
 
-            AssetLease<AssetHandle> handleLease = await _loads.AcquireAsync(new LoadKey(gen, location, typeof(T)), ct);
+            SharedLoadCoordinator<LoadKey, AssetHandle> loads = _loads;
+            AssetLease<AssetHandle> handleLease = await loads.AcquireAsync(new LoadKey(gen, location, typeof(T)), ct);
+            if (_disposed || !ReferenceEquals(loads, _loads) || !IsInitialized)
+            {
+                handleLease.Dispose();
+                throw new ObjectDisposedException(nameof(YooAssetContentService));
+            }
             AssetHandle handle = handleLease.Asset;
             if (handle.AssetObject is T typed)
             {
@@ -198,6 +279,7 @@ namespace LiteFramework.Adapters.YooAsset
         /// <summary>按 tag 列内容路径（YooAsset 侧：<c>GetAssetInfos</c>；3.0.5 该重载即按 tag 查询）。</summary>
         public IReadOnlyList<string> ListAssetPathsByTag(string tag)
         {
+            ThrowIfDisposed();
             if (string.IsNullOrEmpty(tag)) return Array.Empty<string>();
             var infos = RequirePackage().GetAssetInfos(tag);
             if (infos == null || infos.Length == 0) return Array.Empty<string>();
@@ -217,23 +299,92 @@ namespace LiteFramework.Adapters.YooAsset
         /// <summary>包句柄取件：未初始化即抛（内容问题显性失败，不静默给空）。</summary>
         private ResourcePackage RequirePackage()
         {
+            ThrowIfDisposed();
             ResourcePackage package = _package;
             if (Volatile.Read(ref _initialized) == 0 || package == null)
                 throw new InvalidOperationException("内容服务未初始化——先 InitializeAsync（ProcedurePreload 驱动）");
             return package;
         }
 
-        public UniTask ShutdownAsync(CancellationToken ct = default)
+        public async UniTask ShutdownAsync(CancellationToken ct = default)
         {
-            Dispose();
-            return UniTask.CompletedTask;
+            ThrowIfDisposed();
+            ct.ThrowIfCancellationRequested();
+            if (Interlocked.Exchange(ref _transitioning, 1) != 0)
+                throw new InvalidOperationException("内容运行时正在切换");
+            try
+            {
+                Interlocked.Exchange(ref _initialized, 0);
+                _loads.Dispose();
+                await RetireOwnedPackage();
+                _package = null;
+                if (!_disposed) _loads = new SharedLoadCoordinator<LoadKey, AssetHandle>(LoadHandleAsync, UnloadHandle);
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _transitioning, 0);
+            }
         }
 
-        /// <summary>同步释放全部句柄与在途加载；迟到结果由加载协调器丢弃。</summary>
+        /// <summary>永久关闭；重建只允许通过 ShutdownAsync 的可重启停机路径。</summary>
         public void Dispose()
         {
-            _loads.Dispose();                                    // 释放面：已加载句柄 Release、在途尽力取消、迟到丢弃（幂等）
+            if (_disposed) return;
+            _disposed = true;
+            _loads.Dispose();
             Interlocked.Exchange(ref _initialized, 0);
+            RetireOwnedPackage().ForgetLogged("YooAssetContentService.Dispose");
+        }
+
+        private UniTask RetireOwnedPackage()
+        {
+            ResourcePackage package = _package;
+            if (package != null && ReferenceEquals(s_retiringPackage, package)) return ObserveRetirementAsync();
+            if (!_ownsPackage || package == null) return UniTask.CompletedTask;
+            _ownsPackage = false;
+            s_retiringPackage = package;
+            s_packageRetirement = DestroyOwnedPackageAsync(package).AsTask();
+            return s_packageRetirement.AsUniTask();
+        }
+
+        private static async UniTask ObserveRetirementAsync()
+        {
+            try { await s_packageRetirement; }
+            catch (Exception error)
+            {
+                Log.Warning($"资源包清理失败，重试前保留所有权：{error.Message}", LogTag.Content);
+                ResourcePackage package = s_retiringPackage;
+                if (package == null) throw;
+                if (s_retirementFailed)
+                {
+                    s_retirementFailed = false;
+                    s_packageRetirement = DestroyOwnedPackageAsync(package).AsTask();
+                }
+                await s_packageRetirement;
+            }
+        }
+
+        private static async UniTask DestroyOwnedPackageAsync(ResourcePackage package)
+        {
+            try
+            {
+                if (package.InitializeStatus == EOperationStatus.Processing)
+                    await UniTask.WaitUntil(() => package.InitializeStatus != EOperationStatus.Processing);
+                await package.DestroyPackageAsync().AsUniTask(CancellationToken.None);
+                if (YooAssets.TryGetPackage(DefaultPackageName, out ResourcePackage current)
+                    && ReferenceEquals(current, package)) YooAssets.RemovePackage(DefaultPackageName);
+            }
+            catch
+            {
+                s_retirementFailed = true;
+                throw;
+            }
+            if (ReferenceEquals(s_retiringPackage, package)) s_retiringPackage = null;
+        }
+
+        private void ThrowIfDisposed()
+        {
+            if (_disposed) throw new ObjectDisposedException(nameof(YooAssetContentService));
         }
 
         // ---- 底层加载/卸载（协调器回调，主线程）----。

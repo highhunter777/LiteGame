@@ -5,7 +5,6 @@ using LiteGame.Lobby.Navigation;
 using LiteGame.Lobby.RoomFlow;
 using System;
 using System.Collections.Generic;
-using System.Runtime.ExceptionServices;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
@@ -155,24 +154,7 @@ namespace LiteGame.Battle.Session.Runtime
                     }
                     else if (_run.HasSimulation)
                     {
-                        // 开局入场（加载链修订）：**对局场景组在本阶段、StartGame 之后加载**（Rig ＋ 地图，行键取 JoinAck 权威事实）——本阶段独有装载与卸载（不在 Match 载、避免"未开局即付费"与跨阶段 所有权分叉）。
-                        FeedbackService.LoadingScope entry = _feedback?.BeginLoading("正在进入对局…") ?? default;
-                        try
-                        {
-                            await LoadBattleScenesAsync(_run.MapId, workToken);
-                            // 相机缺失 = 装配缺口（场景没配 vcam / 没切到玩法场景）：不静默降级成"跑得动但看不见"
-                            // 的对局，在开打前显性失败——vcam 随 Rig 场景，故硬门必须在场景就位之后裁决。
-                            if (_requireCamera && !CameraReady())
-                                throw new InvalidOperationException(
-                                    "对局相机未就绪：场景里没有接上的 CinemachineVirtualCamera"
-                                    + "（相机配置归场景——确认已切到配了 vcam 的玩法场景）");
-                            _run.ActivateView(openBattleMenu: () => _pages?.OpenBattleSettings());
-                            _pages?.EnableBattleMenuBack();       // 对局中"ESC＝菜单"（与 HUD 菜单钮同源）
-                        }
-                        finally { entry.Dispose(); }              // 视图建成才收遮罩；失败路径遮罩一并收（异常走 Error）
-
-                        // **先收加载系统面，再关房间页**：反序（先关 Bottom 房间页、后关 System 加载面）会让 房间页关闭卡在被加载面挡住的模态队列里，整局留着全屏阻断、人物移不动 （实测日志 Form[13]/Form[202] 直到对局结束 1529/1540 才关闭）。
-                        _pages?.CloseRoomIfOpen();                // 开局 → 关房间页（批C-④；对局场景接管画面）
+                        await ActivateBattleViewAsync(_run, workToken);
                     }
                     else
                     {
@@ -213,12 +195,12 @@ namespace LiteGame.Battle.Session.Runtime
                     next = ProcedureId.Main;
                 }
             }
-            ExceptionDispatchInfo cleanupFailure = null;
-            List<KeyValuePair<string, Exception>> laterFailures = null;
+            var cleanup = new BattleCleanup();
             bool resourceCleanupFailed = false;
 
             // 关闭序：操作清理通知 → 输入接线 → 视图 → 运行端口 → Match → 场景 → CTS。
-            if (operation != null && !operation.CleanupDone) _lifetime.BeginCleanup(operation);
+            if (operation != null && !operation.CleanupDone)
+                Cleanup(() => _lifetime.BeginCleanup(operation), nameof(RoomFlowLifetime.BeginCleanup));
             ReleaseBattleResources(ref rig, ref matchSession, Cleanup);
 
             // 清理失败仍离开 Battle；操作占用与恢复抑制阻断下一局和结算导航。
@@ -242,8 +224,9 @@ namespace LiteGame.Battle.Session.Runtime
                 catch (Exception ex)
                 {
                     unloadFailed = true;
-                    RecordFailure(nameof(UnloadBattleScenesAsync), ex);
-                    Log.Error($"[Battle] 离场必要场景卸载失败，保留操作占用:{ex.Message}", LogTag.Scene);
+                    cleanup.Record(nameof(UnloadBattleScenesAsync), ex);
+                    cleanup.Try(() => Log.Error(
+                        $"[Battle] 离场必要场景卸载失败，保留操作占用:{ex.Message}", LogTag.Scene), nameof(Log.Error));
                 }
             }
             CancellationTokenSource finishedWork = workCts;
@@ -256,14 +239,14 @@ namespace LiteGame.Battle.Session.Runtime
                 try
                 {
                     Exception feedbackFailure = await ShowCleanupFailureAsync(operation, message);
-                    if (feedbackFailure != null) RecordFailure(nameof(FeedbackService), feedbackFailure);
+                    if (feedbackFailure != null) cleanup.Record(nameof(FeedbackService), feedbackFailure);
                 }
                 catch (Exception feedbackFailure)
                 {
-                    RecordFailure(nameof(FeedbackService), feedbackFailure);
+                    cleanup.Record(nameof(FeedbackService), feedbackFailure);
                 }
                 // 所有释放与反馈均已尝试；附加诊断失败也不得替换首异常对象和原栈。
-                if (resourceCleanupFailed) ThrowCleanupFailure(cleanupFailure, laterFailures);
+                if (resourceCleanupFailed) cleanup.ThrowIfFailed();
                 return;                                        // 不 NotifyCleaned：清理未完成，禁止下一局入场
             }
 
@@ -287,24 +270,30 @@ namespace LiteGame.Battle.Session.Runtime
 
             void Cleanup(Action release, string resource)
             {
-                try { release(); }
-                catch (Exception failure)
-                {
-                    resourceCleanupFailed = true;
-                    RecordFailure(resource, failure);
-                }
+                if (!cleanup.Try(release, resource)) resourceCleanupFailed = true;
             }
+        }
 
-            void RecordFailure(string resource, Exception failure)
+        /// <summary>场景就绪后激活视图；先释放加载遮罩，再关闭房间页。</summary>
+        private async UniTask ActivateBattleViewAsync(IBattleRun run, CancellationToken ct)
+        {
+            FeedbackService.LoadingScope entry = _feedback?.BeginLoading("正在进入对局…") ?? default;
+            try
             {
-                if (cleanupFailure == null) cleanupFailure = ExceptionDispatchInfo.Capture(failure);
-                else
-                {
-                    laterFailures ??= new List<KeyValuePair<string, Exception>>();
-                    laterFailures.Add(new KeyValuePair<string, Exception>(resource, failure));
-                }
+                await LoadBattleScenesAsync(run.MapId, ct);
+                // 相机缺失 = 装配缺口（场景没配 vcam / 没切到玩法场景）：不静默降级成"跑得动但看不见"
+                // 的对局，在开打前显性失败——vcam 随 Rig 场景，故硬门必须在场景就位之后裁决。
+                if (_requireCamera && !CameraReady())
+                    throw new InvalidOperationException(
+                        "对局相机未就绪：场景里没有接上的 CinemachineVirtualCamera"
+                        + "（相机配置归场景——确认已切到配了 vcam 的玩法场景）");
+                run.ActivateView(openBattleMenu: () => _pages?.OpenBattleSettings());
+                _pages?.EnableBattleMenuBack();       // 对局中"ESC＝菜单"（与 HUD 菜单钮同源）
             }
+            finally { entry.Dispose(); }              // 视图建成才收遮罩；失败路径遮罩一并收（异常走 Error）
 
+            // **先收加载系统面，再关房间页**：反序（先关 Bottom 房间页、后关 System 加载面）会让 房间页关闭卡在被加载面挡住的模态队列里，整局留着全屏阻断、人物移不动 （实测日志 Form[13]/Form[202] 直到对局结束 1529/1540 才关闭）。
+            _pages?.CloseRoomIfOpen();                // 开局 → 关房间页（批C-④；对局场景接管画面）
         }
 
         /// <summary>
@@ -474,24 +463,6 @@ namespace LiteGame.Battle.Session.Runtime
                 Log.Error("[Battle] 清理失败且未接线 FeedbackService：需重新启动客户端", LogTag.Battle);
             }
             return null;
-        }
-
-        private static void ThrowCleanupFailure(ExceptionDispatchInfo failure,
-            List<KeyValuePair<string, Exception>> laterFailures)
-        {
-            try
-            {
-                if (laterFailures == null) return;
-                foreach (KeyValuePair<string, Exception> laterFailure in laterFailures)
-                {
-                    try { failure.SourceException.Data[laterFailure.Key] = laterFailure.Value; }
-                    catch (Exception attachmentFailure)
-                    {
-                        Log.Error($"[Battle] 清理异常附加诊断失败（{laterFailure.Key}）:{attachmentFailure.Message}", LogTag.Battle);
-                    }
-                }
-            }
-            finally { failure.Throw(); }
         }
 
         public override void OnUpdate(IStageHost<ProcedureId, ProcedureArgs> m, float elapseSeconds)

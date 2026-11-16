@@ -25,17 +25,21 @@ namespace LiteFramework.Core.Tests
         }
 
         [Fact]
-        public void 内容缓存清理_先关运行时_再删产物_最后回退记录()
+        public void 内容缓存清理_先关运行时_仅删在途产物_保留Confirmed()
         {
             string text = File.ReadAllText(Path.Combine(RepoRoot(),
                 "Packages/com.litegame.framework/Runtime/Services/Content/Activation/ContentCacheMaintenance.cs"));
 
             int shutdown = text.IndexOf("ShutdownAsync(", StringComparison.Ordinal);
-            int delete = text.IndexOf("DeleteDirectory(ReleaseLayout.CandidateRootRelative", StringComparison.Ordinal);
-            int rollback = text.IndexOf("RollbackToBuiltin(", StringComparison.Ordinal);
+            int delete = text.IndexOf("DeleteDirectory(root)", StringComparison.Ordinal);
+            int abandon = text.IndexOf("AbandonCandidate(", StringComparison.Ordinal);
 
-            Assert.True(shutdown > 0 && delete > shutdown, "必须先释放运行时句柄再删候选产物");
-            Assert.True(rollback > delete, "必须先删产物再回退激活记录（记录与磁盘一致）");
+            Assert.True(shutdown > 0 && delete > shutdown, "必须先释放运行时句柄再删在途产物");
+            Assert.True(abandon > delete, "必须先删在途产物再放弃在途记录");
+            Assert.Contains("ReleaseLayout.ReleaseRoot(ReleaseLayout.CandidateRootRelative, pending)", text);
+            Assert.Contains("string.Equals(pending, confirmed, StringComparison.Ordinal)", text);
+            Assert.DoesNotContain("RollbackToBuiltin(", text);
+            Assert.DoesNotContain("DeleteDirectory(ReleaseLayout.CandidateRootRelative", text);
         }
 
         [Fact]

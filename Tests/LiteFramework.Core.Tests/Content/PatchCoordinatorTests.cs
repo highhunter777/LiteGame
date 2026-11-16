@@ -111,8 +111,8 @@ namespace LiteFramework.Tests
             Assert.Equal(PatchPhase.Fetching, r.FinalPhase);
             // §8 表行 1：Candidate 事务在下载开始前已落盘——下载/校验中中断时记录持有临时归属
             Assert.Equal("rel-2", pendingAtFetchStart);
-            Assert.Equal("rel-2", store.Current.PendingReleaseId);
-            Assert.Equal(ActivationState.Candidate, store.Current.PendingState);
+            Assert.Null(store.Current.PendingReleaseId);
+            Assert.Contains("Fetching", store.Current.LastFailure);
             // 失败收尾即回收该候选的临时文件（不等下次启动）；已确认版本保留不动
             Assert.Contains("rel-2", fetcher.Cleaned);
             Assert.Equal("rel-1", store.Current.ConfirmedReleaseId);

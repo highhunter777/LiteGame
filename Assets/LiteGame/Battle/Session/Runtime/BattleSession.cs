@@ -1,7 +1,6 @@
 using LiteGame.Battle.Session.Room;
 using LiteGame.Battle.View.Assembly;
 using System;
-using System.Runtime.ExceptionServices;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
@@ -91,12 +90,10 @@ namespace LiteGame.Battle.Session.Runtime
             catch (Exception failure)
             {
                 _disposed = true;
-                try { DetachBindings(failure); }
-                finally
-                {
-                    try { _waitCancellation.Dispose(); }
-                    catch (Exception cleanupFailure) { KeepFirstFailure(failure, nameof(CancellationTokenSource), cleanupFailure); }
-                }
+                var cleanup = new BattleCleanup(failure);
+                DetachBindings(cleanup);
+                cleanup.Try(_waitCancellation.Dispose, nameof(CancellationTokenSource));
+                cleanup.AttachDiagnostics();
                 throw;
             }
         }
@@ -191,46 +188,32 @@ namespace LiteGame.Battle.Session.Runtime
         {
             if (_disposed) return;
             _disposed = true;
-            Exception failure = null;
-            try { _waitCancellation.Cancel(); }
-            catch (Exception cleanupFailure) { failure = KeepFirstFailure(failure, nameof(_waitCancellation), cleanupFailure); }
-            failure = DetachBindings(failure);
-            try { DetachView(); }
-            catch (Exception cleanupFailure) { failure = KeepFirstFailure(failure, nameof(View), cleanupFailure); }
-            try { Match.Dispose(); }
-            catch (Exception cleanupFailure) { failure = KeepFirstFailure(failure, nameof(Match), cleanupFailure); }
-            try { _waitCancellation.Dispose(); }
-            catch (Exception cleanupFailure) { failure = KeepFirstFailure(failure, nameof(CancellationTokenSource), cleanupFailure); }
-            if (failure != null) ExceptionDispatchInfo.Capture(failure).Throw();
+            var cleanup = new BattleCleanup();
+            cleanup.Try(_waitCancellation.Cancel, nameof(_waitCancellation));
+            DetachBindings(cleanup);
+            cleanup.Try(DetachView, nameof(View));
+            cleanup.Try(Match.Dispose, nameof(Match));
+            cleanup.Try(_waitCancellation.Dispose, nameof(CancellationTokenSource));
+            cleanup.ThrowIfFailed();
         }
 
         // 构造回滚只撤自己的绑定；Match 由工厂在构造失败时释放。
-        private Exception DetachBindings(Exception failure = null)
+        private void DetachBindings(BattleCleanup cleanup)
         {
             Context.RulesBound -= PublishRules;
             Context.Ended -= OnContextEnded;
             MatchTestRules rules = _devRules;
             _devRules = null;
-            try
+            cleanup.Try(() =>
             {
                 if (rules != null) _dev?.DetachMatchRules(rules);
-            }
-            catch (Exception cleanupFailure) { failure = KeepFirstFailure(failure, nameof(IDevSession), cleanupFailure); }
+            }, nameof(IDevSession));
             bool detachDiagnostics = _diagnosticsAttachAttempted;
             _diagnosticsAttachAttempted = false;
-            try
+            cleanup.Try(() =>
             {
                 if (detachDiagnostics) _diagnostics.Detach(Context);
-            }
-            catch (Exception cleanupFailure) { failure = KeepFirstFailure(failure, nameof(IBattleDevDiagnostics), cleanupFailure); }
-            return failure;
-        }
-
-        private static Exception KeepFirstFailure(Exception failure, string resource, Exception cleanupFailure)
-        {
-            if (failure == null) return cleanupFailure;
-            failure.Data[resource] = cleanupFailure;
-            return failure;
+            }, nameof(IBattleDevDiagnostics));
         }
     }
 }

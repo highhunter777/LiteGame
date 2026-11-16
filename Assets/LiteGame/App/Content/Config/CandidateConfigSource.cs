@@ -28,21 +28,24 @@ namespace LiteGame.App.Content.Config
             get
             {
                 ContentGeneration generation = _generation();
-                if (string.Equals(generation.ReleaseId, ContentGeneration.BuiltinReleaseId, StringComparison.Ordinal))
+                if (string.IsNullOrEmpty(generation.ReleaseId)
+                    || string.Equals(generation.ReleaseId, ContentGeneration.BuiltinReleaseId, StringComparison.Ordinal))
                     return false;
-                return HasConfigDirectory(_files, ReleaseLayout.CandidateRootRelative);
+                return HasConfigDirectory(_files, ReleaseLayout.ConfirmedRoot(_files, generation.ReleaseId));
             }
         }
 
         public bool TryReadAll(out IReadOnlyDictionary<string, byte[]> tables, out string problem)
         {
-            if (!HasConfigSegment)
+            ContentGeneration generation = _generation();
+            if (string.Equals(generation.ReleaseId, ContentGeneration.BuiltinReleaseId, StringComparison.Ordinal)
+                || string.IsNullOrEmpty(generation.ReleaseId))
             {
                 tables = null;
                 problem = "无已确认候选的 config/ 段";
                 return false;
             }
-            return TryReadAllAt(_files, ReleaseLayout.CandidateRootRelative, out tables, out problem);
+            return TryReadAllAt(_files, ReleaseLayout.ConfirmedRoot(_files, generation.ReleaseId), out tables, out problem);
         }
 
         /// <summary>候选根 config/ 是否存在（健康探针在确认前使用——不依赖激活代次）。</summary>

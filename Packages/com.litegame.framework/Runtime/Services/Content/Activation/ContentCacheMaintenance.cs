@@ -42,7 +42,7 @@ namespace LiteFramework.Services.Content.Activation
     /// </summary>
     public sealed class ContentCacheMaintenance : IContentCacheMaintenance
     {
-        /// <summary>激活记录回退原因（写入 <see cref="ActivationRecord.LastFailure"/>，可诊断）。</summary>
+        /// <summary>恢复动作原因（写入 <see cref="ActivationRecord.LastFailure"/>，可诊断）。</summary>
         public const string RollbackReason = "恢复动作：清理受控内容缓存";
 
         private readonly IContentService _content;
@@ -61,24 +61,25 @@ namespace LiteFramework.Services.Content.Activation
         {
             ct.ThrowIfCancellationRequested();
 
-            // ① 释放运行时句柄（幂等）——候选包根的 YooAsset 句柄必须先归零再删文件。
+            // 恢复动作在内容安全窗口执行；先释放运行时，再回收有明确在途身份的目录。
             await _content.ShutdownAsync(ct);
-
-            // ② 清点后删除候选根（下载产物；不存在 = 空清，幂等）。
-            string[] files = _files.GetFilesRecursive(ReleaseLayout.CandidateRootRelative);
+            string pending = _activations.Current.PendingReleaseId;
+            string confirmed = _activations.Current.ConfirmedReleaseId;
+            string root = string.IsNullOrEmpty(pending)
+                || string.Equals(pending, confirmed, StringComparison.Ordinal)
+                ? null : ReleaseLayout.ReleaseRoot(ReleaseLayout.CandidateRootRelative, pending);
+            string[] files = root == null ? Array.Empty<string>() : _files.GetFilesRecursive(root);
             long bytes = 0;
             for (int i = 0; i < files.Length; i++)
             {
                 long length = _files.GetFileLength(files[i]);
                 if (length > 0) bytes += length;
             }
-            _files.DeleteDirectory(ReleaseLayout.CandidateRootRelative);
+            if (root != null) _files.DeleteDirectory(root);
+            _activations.AbandonCandidate(RollbackReason);
 
-            // ③ 激活记录回退 builtin（记录与磁盘一致；序号/完整性照常落盘）。
-            _activations.RollbackToBuiltin(RollbackReason);
-
-            var result = new ContentCacheClearResult(files.Length > 0, files.Length, bytes, true);
-            Log.Info($"受控内容缓存已清理（{result}）——下次启动以内置内容为准", LogTag.Content);
+            var result = new ContentCacheClearResult(files.Length > 0, files.Length, bytes, false);
+            Log.Info($"受控内容缓存已清理（{result}），保留已确认内容 {confirmed}", LogTag.Content);
             return result;
         }
     }

@@ -283,6 +283,7 @@ namespace LiteFramework.Tests
                 store.BeginCandidate($"rel-cand-{i}");
                 var rec = new ActivationTransactionStore(io).RecoverOnStartup();
                 Assert.Null(rec.PendingReleaseId);
+                store = new ActivationTransactionStore(io);
             }
 
             // 再来一次：已超上限

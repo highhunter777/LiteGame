@@ -1,5 +1,7 @@
 using System;
 using System.Threading;
+using LiteFramework;
+using LiteFramework.Core.Logging;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Services.Content.Candidate;
 using LiteFramework.Services.Content.Health;
@@ -98,6 +100,8 @@ namespace LiteFramework.Services.Content.Activation
         /// <summary>本次编排已开始候选事务的发布身份（BeginCandidate 之后非空）——
         /// 失败收尾按它回收该候选的临时文件；预检/依赖阶段失败时为 null（尚无临时归属）。</summary>
         private string _activeReleaseId;
+        private bool _activationStarted;
+        private int _running;
 
         /// <summary>当前进行到的阶段（诊断；失败后保留失败阶段供定位）。</summary>
         public PatchPhase Phase { get; private set; } = PatchPhase.Idle;
@@ -136,10 +140,59 @@ namespace LiteFramework.Services.Content.Activation
             SpaceCheckRequest spaceRequest,
             CancellationToken ct = default)
         {
+            if (Interlocked.Exchange(ref _running, 1) != 0)
+                throw new InvalidOperationException("内容事务已在运行");
+            _activeReleaseId = null;
+            LastFailure = default;
+            try
+            {
+                ct.ThrowIfCancellationRequested();
+                if (_activationStarted)
+                {
+                    await _activator.RebuildConfirmedAsync(_store.ActiveGeneration, CancellationToken.None);
+                    _activationStarted = false;
+                }
+                return await RunCoreAsync(candidate, plan, spaceRequest, ct);
+            }
+            catch (Exception ex)
+            {
+                if (_activeReleaseId != null)
+                {
+                    var confirmed = _store.Current;
+                    try
+                    {
+                        await FailAsync(Phase, confirmed,
+                            new DownloadFailureInfo(ex is OperationCanceledException
+                                ? DownloadFailureKind.Canceled : DownloadFailureKind.ReadError,
+                                detail: ex.Message), CancellationToken.None);
+                    }
+                    catch (Exception recoveryError)
+                    {
+                        Log.Warning($"内容失败补偿未完成：{recoveryError.GetType().Name}：{recoveryError.Message}", LogTag.Content);
+                    }
+                }
+                throw;
+            }
+            finally
+            {
+                _activeReleaseId = null;
+                Interlocked.Exchange(ref _running, 0);
+            }
+        }
+
+        private async UniTask<PatchRunResult> RunCoreAsync(ReleaseManifest candidate,
+            DownloadPlan plan, SpaceCheckRequest spaceRequest, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
             // ── ① 启动恢复：在途事务回退（持久化；尝试有上限）──。
             SetPhase(PatchPhase.Recovering);
             string pendingBeforeRecovery = _store.Current.PendingReleaseId;
-            ActivationRecord recovered = _store.RecoverOnStartup();
+            ActivationRecord current = _store.RecoverOnStartup();
+            var recovered = new ActivationRecord
+            {
+                ConfirmedReleaseId = current.ConfirmedReleaseId,
+                ConfirmedVersion = current.ConfirmedVersion,
+            };
 
             // 上次在途候选（下载/校验/激活窗口中断）——按记录回收其临时归属。
             // 清理是恢复的次要目标（端口契约不抛），不得阻断"以 Confirmed 继续"的主流程。
@@ -185,11 +238,13 @@ namespace LiteFramework.Services.Content.Activation
 
             // ── ⑥ 安全窗口内激活 ──。
             SetPhase(PatchPhase.Activating);
+            _activationStarted = true;
             await _activator.ActivateAsync(candidate, ct);
 
             // ── ⑦ 健康确认 ──。
             SetPhase(PatchPhase.HealthChecking);
             string unhealthy = await _health.CheckAsync(candidate, ct);
+            ct.ThrowIfCancellationRequested();
             if (!string.IsNullOrEmpty(unhealthy))
                 return await FailAsync(PatchPhase.HealthChecking, recovered,
                     new DownloadFailureInfo(DownloadFailureKind.ReadError, detail: unhealthy), ct);
@@ -197,6 +252,7 @@ namespace LiteFramework.Services.Content.Activation
             // ── ⑧ 确认提交（写盘失败由 IO 实现方抛出，本类不吞）──。
             _store.Confirm(candidate.ReleaseId, recovered.ConfirmedVersion + 1, candidate.Revision);
             _generationSink.Advise(_store.ActiveGeneration);
+            _activationStarted = false;
             SetPhase(PatchPhase.Confirmed);
             return PatchRunResult.Ok(PatchPhase.Confirmed, candidate.ReleaseId);
         }
@@ -233,32 +289,34 @@ namespace LiteFramework.Services.Content.Activation
             PatchPhase phase, ActivationRecord recovered, DownloadFailureInfo failure, CancellationToken ct)
         {
             LastFailure = failure;
-            _store.RecordFailure($"{phase}：{failure}");
-
-            // 该候选的获取/校验已终止——立即回收其临时文件，不等下次启动（清理义务；
-            // 幂等：获取成功后的失败此处已无可清理 = no-op）。
-            if (_activeReleaseId != null)
-                await _fetcher.CleanupTempAsync(_activeReleaseId, ct);
-
             ContentGeneration confirmed = new ContentGeneration(recovered.ConfirmedReleaseId, recovered.ConfirmedVersion);
-            _generationSink.Advise(confirmed);
+            Exception persistenceFailure = null;
+            try { _store.AbandonCandidate($"{phase}：{failure}"); }
+            catch (Exception ex) { persistenceFailure = ex; }
 
-            // 已激活过候选才需要重建；未进入激活链路时已确认内容本就在运行，重建是多余的清缓存。
-            if (phase == PatchPhase.HealthChecking)
+            bool mayClean = !_activationStarted;
+            if (_activationStarted)
             {
+                // 补偿不受已取消的调用方令牌影响；文件仍可能在用时保留候选目录。
                 try
                 {
-                    await _activator.RebuildConfirmedAsync(confirmed, ct);
+                    await _activator.RebuildConfirmedAsync(confirmed, CancellationToken.None);
+                    mayClean = true;
+                    _activationStarted = false;
                 }
                 catch (Exception ex)
                 {
-                    // 重建失败不向上抛：失败原因已留档，向上抛会掩盖真正的失败阶段。
-                    _store.RecordFailure($"{phase}：回退重建失败 {ex.GetType().Name}：{ex.Message}");
+                    try { _store.RecordFailure($"{phase}：回退重建失败 {ex.GetType().Name}：{ex.Message}"); }
+                    catch (Exception saveError) { persistenceFailure ??= saveError; }
                 }
             }
+            if (mayClean) _generationSink.Advise(confirmed);
+            if (mayClean && _activeReleaseId != null)
+                await _fetcher.CleanupTempAsync(_activeReleaseId, CancellationToken.None);
+            _activeReleaseId = null;
 
             SetPhase(PatchPhase.Failed);
-            return PatchRunResult.Fail(phase, failure, null);
+            return PatchRunResult.Fail(phase, failure, persistenceFailure?.Message);
         }
 
         private void SetPhase(PatchPhase phase) => Phase = phase;

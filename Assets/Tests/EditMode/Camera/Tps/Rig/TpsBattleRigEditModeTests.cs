@@ -46,6 +46,24 @@ namespace LiteGame.Tests.EditMode
         }
 
         [Test]
+        public void ShutdownWithoutAiming_PreservesSceneAimPriority()
+        {
+            var aim = _vcams.Find(camera => camera.name == "Aim Camera");
+            Assert.IsNotNull(aim);
+            int originalPriority = aim.Priority;
+            CinemachineCameraService service = null;
+            try
+            {
+                aim.Priority = 7;
+                service = new CinemachineCameraService();
+                Assert.IsTrue(service.EnsureReady());
+                service.Shutdown();
+                Assert.AreEqual(7, aim.Priority, "binding without ADS must preserve the scene priority");
+            }
+            finally { service?.Shutdown(); aim.Priority = originalPriority; }
+        }
+
+        [Test]
         public void 越肩rig_双机轨道无输入源且不回正()
         {
             foreach (var vcam in _vcams)

@@ -28,6 +28,47 @@ namespace LiteFramework.Services.Content.Release
         /// <summary>候选资产包根（FileSystem 相对路径；资源层解析根与存在性探测共用单源）。</summary>
         public const string CandidateBundleRootRelative = CandidateRootRelative + "/" + BundleRootRelative;
 
+        /// <summary>不可变发布目录；发布身份来自已验证清单。</summary>
+        public const string ReleasesDirectory = ".releases";
+        public const string LegacyConfirmedReleaseFile = ".legacy-confirmed";
+
+        public static string ReleaseRoot(string candidateRoot, string releaseId)
+        {
+            string root = RequireCandidateRoot(candidateRoot, nameof(candidateRoot));
+            if (!ReleaseManifestValidator.ValidateReleaseId(releaseId).Accepted)
+                throw new System.ArgumentException("发布身份非法", nameof(releaseId));
+            const string alphabet = "0123456789abcdefghijklmnopqrstuv";
+            var directory = new System.Text.StringBuilder("r-");
+            int bits = 0;
+            int buffer = 0;
+            foreach (char c in releaseId)
+            {
+                buffer = (buffer << 8) | c;
+                bits += 8;
+                while (bits >= 5)
+                {
+                    bits -= 5;
+                    directory.Append(alphabet[(buffer >> bits) & 31]);
+                }
+            }
+            if (bits > 0) directory.Append(alphabet[(buffer << (5 - bits)) & 31]);
+            return root + "/" + ReleasesDirectory + "/" + directory;
+        }
+
+        /// <summary>已确认内容优先读隔离目录；旧安装的根布局继续只读使用。</summary>
+        public static string ConfirmedRoot(LiteFramework.Core.IO.IFileStore files,
+            string releaseId, string candidateRoot = CandidateRootRelative)
+        {
+            if (files == null) throw new System.ArgumentNullException(nameof(files));
+            string isolated = ReleaseRoot(candidateRoot, releaseId);
+            if (files.DirectoryExists(isolated)) return isolated;
+            string root = RequireCandidateRoot(candidateRoot, nameof(candidateRoot));
+            string legacyIdentity = root + "/" + LegacyConfirmedReleaseFile;
+            if (!files.Exists(legacyIdentity)) return root;
+            return string.Equals(files.ReadAllText(legacyIdentity), releaseId, System.StringComparison.Ordinal)
+                ? root : isolated;
+        }
+
         /// <summary>候选根守卫：空串抛 <see cref="System.ArgumentException"/>，否则去尾斜杠（各候选实现构造点共用）。</summary>
         /// <param name="value">候选根（IFileStore 相对路径）。</param>
         /// <param name="paramName">调用方参数名（<c>nameof(...)</c>）。</param>

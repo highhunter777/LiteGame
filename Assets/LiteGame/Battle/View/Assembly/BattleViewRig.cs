@@ -1,7 +1,5 @@
 using LiteGame.Battle.Session.Runtime;
 using System;
-using System.Collections.Generic;
-using System.Runtime.ExceptionServices;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
@@ -91,15 +89,33 @@ namespace LiteGame.Battle.View.Assembly
             _strategy = strategy ?? BattleStrategyProfile.Default;
 
             _viewScope = account.CreateChild("BattleView");
-            _viewRootGo = new GameObject("[BattleView]");
-            if (Application.isPlaying) UnityEngine.Object.DontDestroyOnLoad(_viewRootGo);
-            _viewRoot = _viewRootGo.transform;
+            try
+            {
+                _viewRootGo = new GameObject("[BattleView]");
+                if (Application.isPlaying) UnityEngine.Object.DontDestroyOnLoad(_viewRootGo);
+                _viewRoot = _viewRootGo.transform;
 
-            _assets = new BattleViewAssets(content, _viewScope, _viewRoot, themeProvider);
-            _hudAssembler = new BattleHudAssembler(crosshairFeel, _strategy);
-            _feedbackAssembler = new BattleFeedbackAssembler(vfx, audio, worldClock, camera, _assets, _viewRoot, dev,
-                _strategy);
-            _lookController = new BattleLookController(input, camera, lookPreferences);   // 视角偏好（可空 = 纯机制常量）
+                _assets = new BattleViewAssets(content, _viewScope, _viewRoot, themeProvider);
+                _hudAssembler = new BattleHudAssembler(crosshairFeel, _strategy);
+                _feedbackAssembler = new BattleFeedbackAssembler(vfx, audio, worldClock, camera, _assets, _viewRoot, dev,
+                    _strategy);
+                _lookController = new BattleLookController(input, camera, lookPreferences);   // 视角偏好（可空 = 纯机制常量）
+            }
+            catch (Exception failure)
+            {
+                var cleanup = new BattleCleanup(failure);
+                cleanup.Try(() => _assets?.ClearReferences(), nameof(BattleViewAssets));
+                GameObject root = _viewRootGo;
+                _viewRootGo = null;
+                _viewRoot = null;
+                cleanup.Try(() =>
+                {
+                    if (root != null) UnityObjects.Destroy(root);
+                }, nameof(_viewRootGo));
+                cleanup.Try(_viewScope.Dispose, nameof(ClientScope));
+                cleanup.AttachDiagnostics();
+                throw;
+            }
         }
 
         // ---- 诊断观测面（**仅测试/诊断用**：冒烟用例核对"视图组已建/挂载点/准心"；产品路径不读）----。
@@ -231,7 +247,7 @@ namespace LiteGame.Battle.View.Assembly
             var hudModel = new BattleHudModel(predictedFacts, publicFacts, respawnFacts, localEntityIdOf,
                 () => _context.NetworkQuality, _context.CombatFeed);
             _hudAssembler.Attach(_viewAssembler.View, _input,
-                _assets.HudView, _assets.HudInstance, menuClick, dispatcher, hudModel);
+                _assets.HudView, _assets.TakeHudInstance(), menuClick, dispatcher, hudModel);
 
             _viewAssembler.AttachLaser(_input, _assets.LaserBeam, _context.Sim, _context.Map, _context.MatchRules, _dev);
             _viewAssembler.AttachProtectionFx(_assets.ProtectionShellLease);
@@ -298,68 +314,48 @@ namespace LiteGame.Battle.View.Assembly
         {
             if (_disposed) return;
             _disposed = true;
-            ExceptionDispatchInfo failure = null;
-            List<KeyValuePair<string, Exception>> laterFailures = null;
+            var cleanup = new BattleCleanup();
 
-            Cleanup(_viewScope.Cancel, nameof(ClientScope.Cancel));
-            Cleanup(_viewAssembler.DisposeMovement, nameof(BattleViewSceneAssembler.DisposeMovement));
-            Cleanup(_hudAssembler.DisposeRankboard, nameof(BattleHudAssembler.DisposeRankboard));
-            Cleanup(_hudAssembler.DisposeKillFeed, nameof(BattleHudAssembler.DisposeKillFeed));
-            Cleanup(_feedbackAssembler.DisposeRemoteFire, nameof(BattleFeedbackAssembler.DisposeRemoteFire));
-            Cleanup(_hudAssembler.DisposeNetworkHud, nameof(BattleHudAssembler.DisposeNetworkHud));
-            Cleanup(_hudAssembler.DisposePanel, nameof(BattleHudAssembler.DisposePanel));
-            Cleanup(_hudAssembler.DisposeRespawnHud, nameof(BattleHudAssembler.DisposeRespawnHud));
-            Cleanup(_hudAssembler.DisposeCrosshair, nameof(BattleHudAssembler.DisposeCrosshair));
-            Cleanup(_viewAssembler.DisposeLaser, nameof(BattleViewSceneAssembler.DisposeLaser));
-            Cleanup(_viewAssembler.DisposeProtectionFx, nameof(BattleViewSceneAssembler.DisposeProtectionFx));
-            Cleanup(_hudAssembler.DisposeRoot, nameof(BattleHudAssembler.DisposeRoot));
-            Cleanup(_feedbackAssembler.DisposeDamageNumbers, nameof(BattleFeedbackAssembler.DisposeDamageNumbers));
-            Cleanup(_feedbackAssembler.DisposeCombatFx, nameof(BattleFeedbackAssembler.DisposeCombatFx));
-            Cleanup(_feedbackAssembler.DisposeAuthority, nameof(BattleFeedbackAssembler.DisposeAuthority));
-            Cleanup(_feedbackAssembler.DisposeAudio, nameof(BattleFeedbackAssembler.DisposeAudio));
+            cleanup.Try(_viewScope.Cancel, nameof(ClientScope.Cancel));
+            cleanup.Try(_viewAssembler.DisposeMovement, nameof(BattleViewSceneAssembler.DisposeMovement));
+            cleanup.Try(_hudAssembler.DisposeRankboard, nameof(BattleHudAssembler.DisposeRankboard));
+            cleanup.Try(_hudAssembler.DisposeKillFeed, nameof(BattleHudAssembler.DisposeKillFeed));
+            cleanup.Try(_feedbackAssembler.DisposeRemoteFire, nameof(BattleFeedbackAssembler.DisposeRemoteFire));
+            cleanup.Try(_hudAssembler.DisposeNetworkHud, nameof(BattleHudAssembler.DisposeNetworkHud));
+            cleanup.Try(_hudAssembler.DisposePanel, nameof(BattleHudAssembler.DisposePanel));
+            cleanup.Try(_hudAssembler.DisposeRespawnHud, nameof(BattleHudAssembler.DisposeRespawnHud));
+            cleanup.Try(_hudAssembler.DisposeCrosshair, nameof(BattleHudAssembler.DisposeCrosshair));
+            cleanup.Try(_viewAssembler.DisposeLaser, nameof(BattleViewSceneAssembler.DisposeLaser));
+            cleanup.Try(_viewAssembler.DisposeProtectionFx, nameof(BattleViewSceneAssembler.DisposeProtectionFx));
+            cleanup.Try(_hudAssembler.DisposeRoot, nameof(BattleHudAssembler.DisposeRoot));
+            cleanup.Try(_feedbackAssembler.DisposeDamageNumbers, nameof(BattleFeedbackAssembler.DisposeDamageNumbers));
+            cleanup.Try(_feedbackAssembler.DisposeCombatFx, nameof(BattleFeedbackAssembler.DisposeCombatFx));
+            cleanup.Try(_feedbackAssembler.DisposeAuthority, nameof(BattleFeedbackAssembler.DisposeAuthority));
+            cleanup.Try(_feedbackAssembler.DisposeAudio, nameof(BattleFeedbackAssembler.DisposeAudio));
             IDisposable teleportReg = _teleportReg;
             _teleportReg = null;
-            Cleanup(() => teleportReg?.Dispose(), nameof(_teleportReg));
+            cleanup.Try(() => teleportReg?.Dispose(), nameof(_teleportReg));
             IBattleDevOverlay devOverlay = _devOverlay;
             _devOverlay = null;
-            Cleanup(() => devOverlay?.Detach(), nameof(_devOverlay));
-            Cleanup(_feedbackAssembler.DisposeDispatcher, nameof(BattleFeedbackAssembler.DisposeDispatcher));
-            Cleanup(_lookController.Dispose, nameof(BattleLookController));
+            cleanup.Try(() => devOverlay?.Detach(), nameof(_devOverlay));
+            cleanup.Try(_feedbackAssembler.DisposeDispatcher, nameof(BattleFeedbackAssembler.DisposeDispatcher));
+            cleanup.Try(_lookController.Dispose, nameof(BattleLookController));
             BattleContext context = _context;
             _context = null;
-            Cleanup(() => context?.AttachInput(null), nameof(BattleContext.AttachInput));
-            Cleanup(_viewAssembler.Detach, nameof(BattleViewSceneAssembler.Detach));
+            cleanup.Try(() => context?.AttachInput(null), nameof(BattleContext.AttachInput));
+            cleanup.Try(_viewAssembler.Detach, nameof(BattleViewSceneAssembler.Detach));
             GameObject viewRootGo = _viewRootGo;
             _viewRootGo = null;
             _viewRoot = null;
-            Cleanup(() =>
+            cleanup.Try(() =>
             {
                 if (viewRootGo != null) UnityObjects.Destroy(viewRootGo);
             }, nameof(_viewRootGo));
-            Cleanup(_assets.ClearReferences, nameof(BattleViewAssets.ClearReferences));
-            Cleanup(_viewScope.Dispose, nameof(ClientScope));
+            cleanup.Try(_assets.ClearReferences, nameof(BattleViewAssets.ClearReferences));
+            cleanup.Try(_viewScope.Dispose, nameof(ClientScope));
             _gripCatalog = null;
             _rootMotionCatalog = null;
-            if (laterFailures != null)
-            {
-                foreach (KeyValuePair<string, Exception> laterFailure in laterFailures)
-                    failure.SourceException.Data[laterFailure.Key] = laterFailure.Value;
-            }
-            failure?.Throw();
-
-            void Cleanup(Action release, string resource)
-            {
-                try { release(); }
-                catch (Exception cleanupFailure)
-                {
-                    if (failure == null) failure = ExceptionDispatchInfo.Capture(cleanupFailure);
-                    else
-                    {
-                        laterFailures ??= new List<KeyValuePair<string, Exception>>();
-                        laterFailures.Add(new KeyValuePair<string, Exception>(resource, cleanupFailure));
-                    }
-                }
-            }
+            cleanup.ThrowIfFailed();
         }
 
         // ---- 装配细节 ----。

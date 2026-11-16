@@ -49,6 +49,8 @@ namespace LiteFramework.Services.Content.Health
                 if (catalog != null && !catalog.IsLocationValid(location))
                 {
                     LastSkipped++;
+                    if (candidate != null && ReleaseLayout.BundleFiles(candidate).Count > 0)
+                        problems.Add(location + "：候选资源清单缺少入口");
                     continue;
                 }
                 LastChecked++;

@@ -16,7 +16,7 @@ using LiteFramework.Services.Content.Version;
 namespace LiteFramework.Core.Tests
 {
     /// <summary>
-    /// M3-5c 恢复动作「清缓存」（《客户端依赖注入专项设计》§6.2 / 《热更与内容发布专项设计》§8）： 受控内容缓存清理 = 先关内容运行时 → 删候选根（下载产物）→ 激活记录回退 builtin； 内置包根不动。
+    /// M3-5c 恢复动作「清缓存」（《客户端依赖注入专项设计》§6.2 / 《热更与内容发布专项设计》§8）： 受控内容缓存清理 = 先关内容运行时 → 仅删在途隔离产物 → 放弃在途记录；保留已确认内容和内置包。
     /// </summary>
     public sealed class ContentCacheMaintenanceTests : IDisposable
     {
@@ -37,14 +37,16 @@ namespace LiteFramework.Core.Tests
         }
 
         [Fact]
-        public async Task 清缓存_删候选产物_记录回退builtin_内置不动()
+        public async Task 清缓存_仅删在途隔离产物_保留Confirmed和内置()
         {
-            _files.WriteAllText("content/candidate/config/tbconfig.bytes", "cfg");
-            _files.WriteAllText("content/candidate/bundle/yoo/version.txt", "v");
+            _files.WriteAllText(ReleaseLayout.ReleaseRoot(ReleaseLayout.CandidateRootRelative, "pending") + "/config/tbconfig.bytes", "cfg");
+            _files.WriteAllText(ReleaseLayout.ReleaseRoot(ReleaseLayout.CandidateRootRelative, "pending") + "/bundle/yoo/version.txt", "v");
             _files.WriteAllText("builtin/yoo/version.txt", "内置包根");     // 内置包根（StreamingAssets 形态）不在删除范围
 
             var io = new MemoryIO { Preloaded = Confirmed("release-2", 5UL) };
             var store = new ActivationTransactionStore(io);
+            store.BeginCandidate("pending");
+            _files.WriteAllText(ReleaseLayout.ReleaseRoot(ReleaseLayout.CandidateRootRelative, "release-2") + "/confirmed", "A");
             var content = new FakeContent();
             var maintenance = new ContentCacheMaintenance(content, _files, store);
 
@@ -53,16 +55,18 @@ namespace LiteFramework.Core.Tests
             Assert.True(result.Cleared);
             Assert.Equal(2, result.DeletedFiles);
             Assert.Equal(4, result.DeletedBytes);                          // "cfg"(3) + "v"(1)
-            Assert.True(result.RolledBackToBuiltin);
-            Assert.False(_files.DirectoryExists(ReleaseLayout.CandidateRootRelative));
+            Assert.False(result.RolledBackToBuiltin);
+            Assert.False(_files.DirectoryExists(ReleaseLayout.ReleaseRoot(ReleaseLayout.CandidateRootRelative, "pending")));
+            Assert.Equal("A", _files.ReadAllText(ReleaseLayout.ReleaseRoot(ReleaseLayout.CandidateRootRelative, "release-2") + "/confirmed"));
+            Assert.Null(store.Current.PendingReleaseId);
             Assert.True(_files.Exists("builtin/yoo/version.txt"));         // 内置包根不动
             Assert.Equal(1, content.ShutdownCount);                        // 先关运行时再删
-            Assert.Equal(new ContentGeneration("builtin", 0UL), store.ActiveGeneration);
+            Assert.Equal(new ContentGeneration("release-2", 5UL), store.ActiveGeneration);
             Assert.Equal(ContentCacheMaintenance.RollbackReason, store.Current.LastFailure);
         }
 
         [Fact]
-        public async Task 清缓存_空目录_幂等_仍回退记录()
+        public async Task 清缓存_空目录_幂等_保留已确认记录()
         {
             var store = new ActivationTransactionStore(new MemoryIO { Preloaded = Confirmed("release-3", 1UL) });
             var maintenance = new ContentCacheMaintenance(new FakeContent(), _files, store);
@@ -72,10 +76,10 @@ namespace LiteFramework.Core.Tests
 
             Assert.False(first.Cleared);
             Assert.Equal(0, first.DeletedFiles);
-            Assert.True(first.RolledBackToBuiltin);
+            Assert.False(first.RolledBackToBuiltin);
             Assert.False(second.Cleared);
-            Assert.True(second.RolledBackToBuiltin);
-            Assert.Equal(new ContentGeneration("builtin", 0UL), store.ActiveGeneration);
+            Assert.False(second.RolledBackToBuiltin);
+            Assert.Equal(new ContentGeneration("release-3", 1UL), store.ActiveGeneration);
         }
 
         [Fact]

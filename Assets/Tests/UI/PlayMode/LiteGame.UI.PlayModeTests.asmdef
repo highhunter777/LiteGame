@@ -12,6 +12,7 @@
         "LiteTesting.Core",
         "LiteTesting.Runtime",
         "UniTask",
+        "YooAsset",
         "Unity.InputSystem",
         "Unity.TextMeshPro",
         "UnityEngine.TestRunner",

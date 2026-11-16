@@ -9,6 +9,7 @@ using LiteFramework.Core.Scope;
 using LiteFramework.Services.Content.Activation;
 using LiteFramework.Services.Content.Candidate;
 using LiteFramework.Services.Content.Release;
+using LiteFramework.Services.Content.Version;
 
 
 namespace LiteFramework.Services.Content.Candidate.Http
@@ -95,7 +96,8 @@ namespace LiteFramework.Services.Content.Candidate.Http
         {
             // 已完整落盘（长度一致）则跳过——幂等重跑不重复下载。
             string target = _candidateRoot + "/" + entry.Path;
-            if (_files.GetFileLength(target) == entry.Length)
+            if (_files.GetFileLength(target) == entry.Length
+                && ContentHash.HexEquals(ContentHash.Sha256Hex(_files.ReadAllBytes(target)), entry.Sha256))
                 return default;
 
             // 临时文件归属到 Release（§7：换 Release 不误用旧半截）。

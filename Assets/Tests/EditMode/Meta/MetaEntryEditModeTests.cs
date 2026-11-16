@@ -71,6 +71,13 @@ namespace LiteGame.Tests.EditMode
             public int ListRoomsCalls;
             public int ListRecordsCalls;
 
+            public Func<CancellationToken, UniTask> BeforeReturn;
+            private async UniTask<MetaCall<T>> Complete<T>(MetaCall<T> result, CancellationToken ct)
+            {
+                if (BeforeReturn != null) await BeforeReturn(ct);
+                return result;
+            }
+
             public int TokenCalls => TicketCalls + CreateRoomCalls + ListRoomsCalls + ListRecordsCalls;
 
             public static MetaCall<JoinTicketInfo> Ticket(string roomId, string instanceId, string address,
@@ -98,7 +105,7 @@ namespace LiteGame.Tests.EditMode
                 SeenRoomId = roomId;
                 SeenBuildHash = buildHash;
                 SeenTicketToken = ct;
-                return UniTask.FromResult(AuthLost ? AuthLostCall<JoinTicketInfo>() : JoinTicket);
+                return Complete(AuthLost ? AuthLostCall<JoinTicketInfo>() : JoinTicket, ct);
             }
 
             public UniTask<MetaCall<JoinTicketInfo>> CreateRoomAsync(string accessToken, string buildHash, int mapId = 0,
@@ -113,7 +120,7 @@ namespace LiteGame.Tests.EditMode
                 SeenTemplate = template;
                 SeenGmKey = gmKey;
                 SeenCreateToken = ct;
-                return UniTask.FromResult(AuthLost ? AuthLostCall<JoinTicketInfo>() : CreateRoomResult);
+                return Complete(AuthLost ? AuthLostCall<JoinTicketInfo>() : CreateRoomResult, ct);
             }
 
             public UniTask<MetaCall<IReadOnlyList<LobbyInstanceView>>> ListRoomsAsync(string accessToken,
@@ -121,7 +128,7 @@ namespace LiteGame.Tests.EditMode
             {
                 ListRoomsCalls++;
                 SeenAccessToken = accessToken;
-                return UniTask.FromResult(AuthLost ? AuthLostCall<IReadOnlyList<LobbyInstanceView>>() : Rooms);
+                return Complete(AuthLost ? AuthLostCall<IReadOnlyList<LobbyInstanceView>>() : Rooms, ct);
             }
 
             public UniTask<MetaCall<IReadOnlyList<MatchRecordInfo>>> ListRecentMatchesAsync(string accessToken, int limit,
@@ -129,7 +136,7 @@ namespace LiteGame.Tests.EditMode
             {
                 ListRecordsCalls++;
                 SeenAccessToken = accessToken;
-                return UniTask.FromResult(AuthLost ? AuthLostCall<IReadOnlyList<MatchRecordInfo>>() : Records);
+                return Complete(AuthLost ? AuthLostCall<IReadOnlyList<MatchRecordInfo>>() : Records, ct);
             }
 
             private static MetaCall<T> AuthLostCall<T>()
@@ -232,6 +239,49 @@ namespace LiteGame.Tests.EditMode
             public void Dispose()
             {
                 RootScope.Dispose();
+            }
+        }
+
+        [TestCase(0)] [TestCase(1)] [TestCase(2)] [TestCase(3)]
+        public void AuthorizedEndpoint_CancelAndAccountReplacementRejectLateSuccessAnd401(int endpoint)
+        {
+            using var rig = new AccountRig();
+            rig.Domain.Open(AccountId, AccessToken);
+            using var preCanceled = new CancellationTokenSource(); preCanceled.Cancel();
+            Assert.Throws<OperationCanceledException>(() => Endpoint(rig.LobbyAccount, endpoint, preCanceled.Token).GetAwaiter().GetResult());
+            Assert.AreEqual(0, rig.Client.TokenCalls);
+            using var lateCancel = new CancellationTokenSource();
+            var ready = new UniTaskCompletionSource();
+            rig.Client.BeforeReturn = _ => ready.Task;
+            var canceled = Endpoint(rig.LobbyAccount, endpoint, lateCancel.Token);
+            lateCancel.Cancel(); ready.TrySetResult();
+            Assert.Throws<OperationCanceledException>(() => canceled.GetAwaiter().GetResult());
+            for (int i = 0; i < 2; i++)
+            {
+                rig.Client.AuthLost = i == 1;
+                ready = new UniTaskCompletionSource();
+                var late = Endpoint(rig.LobbyAccount, endpoint, default);
+                rig.Domain.Close(AccountCloseReason.Logout);
+                rig.Domain.Open("new-" + i, "new-token");
+                ready.TrySetResult();
+                Assert.AreEqual(NotLoggedInCode, late.GetAwaiter().GetResult());
+                Assert.AreEqual("new-" + i, rig.Domain.AccountId);
+                Assert.AreEqual(0, rig.Reentry.Calls, "stale 401 must not revoke the replacement account");
+            }
+            ready = new UniTaskCompletionSource();
+            var revoked = Endpoint(rig.LobbyAccount, endpoint, default);
+            rig.Domain.Revoke(AccountCloseReason.Logout); ready.TrySetResult();
+            Assert.AreEqual(NotLoggedInCode, revoked.GetAwaiter().GetResult());
+        }
+
+        private static async UniTask<string> Endpoint(LobbyAccountSession session, int endpoint, CancellationToken ct)
+        {
+            switch (endpoint)
+            {
+                case 0: return (await session.ListRoomsAsync(ct)).Failure?.Code ?? "ok";
+                case 1: return (await session.RequestJoinTicketAsync("room", ct)).Failure?.Code ?? "ok";
+                case 2: return (await session.CreateRoomTicketAsync(0, 0, ct)).Failure?.Code ?? "ok";
+                default: return (await session.ListRecordsAsync(20, ct)).Failure?.Code ?? "ok";
             }
         }
 

@@ -74,7 +74,7 @@ namespace LiteGame.Settings
             InvertLookY = new Setting<bool>(svc, "invertY", false);
             Bindings = new Setting<string>(svc, "bindings", string.Empty);
 
-            Language = new Setting<string>(svc, "lang", "zh-CN");
+            Language = new Setting<string>(svc, "lang", LanguageOptions.Default, LanguageOptions.Normalize);
             LastTab = new Setting<int>(svc, "settingsTab", 0, v => Math.Clamp(v, 0, SettingsTabCount - 1));
 
             Settings = new ISetting[]

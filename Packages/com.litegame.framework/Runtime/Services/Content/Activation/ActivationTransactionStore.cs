@@ -116,6 +116,7 @@ namespace LiteFramework.Services.Content.Activation
 
         private readonly IActivationRecordIO _io;
         private readonly Func<long> _nowMs;
+        private ActivationRecord _persisted;
 
         /// <summary>当前记录（构造时读入；启动恢复后为确定态）。</summary>
         public ActivationRecord Current { get; private set; }
@@ -129,6 +130,7 @@ namespace LiteFramework.Services.Content.Activation
             _io = io ?? throw new ArgumentNullException(nameof(io));
             _nowMs = nowMs ?? DefaultNowMs;
             Current = _io.TryLoad() ?? new ActivationRecord();   // 无记录/不可信 = 全新安装（builtin 起点）
+            _persisted = Clone(Current);
         }
 
         private static long DefaultNowMs()
@@ -200,6 +202,7 @@ namespace LiteFramework.Services.Content.Activation
             Current.ConfirmedReleaseId = releaseId;
             Current.ConfirmedVersion = version;
             Current.ConfirmedRevision = revision;
+            Current.RecoveryAttempts = 0;
             Current.PendingReleaseId = null;
             Current.PendingState = default;
             Current.LastFailure = null;
@@ -237,7 +240,46 @@ namespace LiteFramework.Services.Content.Activation
         {
             Current.RecordSequence++;
             ActivationRecordIntegrity.Stamp(Current);
-            _io.Save(Current);
+            try
+            {
+                _io.Save(Clone(Current));
+                _persisted = Clone(Current);
+            }
+            catch
+            {
+                ActivationRecord disk = null;
+                try { disk = _io.TryLoad(); }
+                catch (Exception) { }
+                Current = Clone(disk ?? _persisted);
+                _persisted = Clone(Current);
+                throw;
+            }
         }
+
+        /// <summary>放弃在途候选；保留已确认身份及其恢复文件。</summary>
+        public void AbandonCandidate(string reason)
+        {
+            Current.PendingReleaseId = null;
+            Current.PendingState = default;
+            Current.TransactionId = null;
+            Current.LastFailure = reason ?? "";
+            Save();
+        }
+
+        private static ActivationRecord Clone(ActivationRecord record)
+            => new ActivationRecord
+            {
+                SchemaVersion = record.SchemaVersion,
+                ConfirmedReleaseId = record.ConfirmedReleaseId,
+                ConfirmedVersion = record.ConfirmedVersion,
+                ConfirmedRevision = record.ConfirmedRevision,
+                PendingReleaseId = record.PendingReleaseId,
+                PendingState = record.PendingState,
+                RecoveryAttempts = record.RecoveryAttempts,
+                LastFailure = record.LastFailure,
+                RecordSequence = record.RecordSequence,
+                TransactionId = record.TransactionId,
+                Integrity = record.Integrity,
+            };
     }
 }

@@ -142,6 +142,10 @@ namespace LiteGame.Settings
 
         // ---- 常规 ----。
 
+        public string Language => _settings.Language.Get();
+
+        public void SetLanguage(string language) => _settings.Language.Set(language);
+
         /// <summary>上次停留的页签（0..4；越界由 <see cref="GameSettings.LastTab"/> 钳制）。</summary>
         public int LastTab => _settings.LastTab.Get();
 
