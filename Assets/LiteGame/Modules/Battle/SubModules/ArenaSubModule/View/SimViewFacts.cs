@@ -31,62 +31,43 @@ namespace LiteGame.Modules.Battle.SubModules.ArenaSubModule.View
 
         public bool IsAiming(int slotIndex)
         {
-            if (slotIndex < 0 || slotIndex >= SimConfig.MaxEntities) return false;
-            if (IsLocal(slotIndex))
-                return (_sim.Entities[slotIndex].Flags & EntityFlags.Aiming) != 0u;
-
-            if (!_snapshots.TryGetRenderSnapshot(out SimWorldStateSnapshot snapshot)) return false;
-            if (!AliveIn(snapshot, slotIndex)) return false;
-            return (snapshot.Entities[slotIndex].Flags & EntityFlags.Aiming) != 0u;
+            if (!TryGetFactSource(slotIndex, out bool isLocal, out SimWorldStateSnapshot snapshot)) return false;
+            return isLocal
+                ? (_sim.Entities[slotIndex].Flags & EntityFlags.Aiming) != 0u
+                : (snapshot.Entities[slotIndex].Flags & EntityFlags.Aiming) != 0u;
         }
 
         public bool IsFireStance(int slotIndex)
         {
-            if (slotIndex < 0 || slotIndex >= SimConfig.MaxEntities) return false;
-            if (IsLocal(slotIndex))
-                return _sim.Entities[slotIndex].FireStanceFrames > 0;
-
-            if (!_snapshots.TryGetRenderSnapshot(out SimWorldStateSnapshot snapshot)) return false;
-            if (!AliveIn(snapshot, slotIndex)) return false;
-            return snapshot.Entities[slotIndex].FireStanceFrames > 0;
+            if (!TryGetFactSource(slotIndex, out bool isLocal, out SimWorldStateSnapshot snapshot)) return false;
+            return isLocal
+                ? _sim.Entities[slotIndex].FireStanceFrames > 0
+                : snapshot.Entities[slotIndex].FireStanceFrames > 0;
         }
 
         public bool IsDead(int slotIndex)
         {
-            if (slotIndex < 0 || slotIndex >= SimConfig.MaxEntities) return false;
-            if (IsLocal(slotIndex))
-                return _sim.Entities[slotIndex].Hp <= 0;
-
-            if (!_snapshots.TryGetRenderSnapshot(out SimWorldStateSnapshot snapshot)) return false;
-            if (!AliveIn(snapshot, slotIndex)) return false;
-            return snapshot.Entities[slotIndex].Hp <= 0;
+            if (!TryGetFactSource(slotIndex, out bool isLocal, out SimWorldStateSnapshot snapshot)) return false;
+            return isLocal
+                ? _sim.Entities[slotIndex].Hp <= 0
+                : snapshot.Entities[slotIndex].Hp <= 0;
         }
 
         public bool IsProtected(int slotIndex)
         {
-            if (slotIndex < 0 || slotIndex >= SimConfig.MaxEntities) return false;
-            if (IsLocal(slotIndex))
-                return _sim.Frame < _sim.Entities[slotIndex].InvulnerableUntilFrame;
-
-            if (!_snapshots.TryGetRenderSnapshot(out SimWorldStateSnapshot snapshot)) return false;
-            if (!AliveIn(snapshot, slotIndex)) return false;
-            return snapshot.Frame < snapshot.Entities[slotIndex].InvulnerableUntilFrame;
+            if (!TryGetFactSource(slotIndex, out bool isLocal, out SimWorldStateSnapshot snapshot)) return false;
+            return isLocal
+                ? _sim.Frame < _sim.Entities[slotIndex].InvulnerableUntilFrame
+                : snapshot.Frame < snapshot.Entities[slotIndex].InvulnerableUntilFrame;
         }
 
         public bool TryGetLifeStartFrame(int slotIndex, out int lifeStartFrame)
         {
             lifeStartFrame = 0;
-            if (slotIndex < 0 || slotIndex >= SimConfig.MaxEntities) return false;
-
-            if (IsLocal(slotIndex))
-            {
-                lifeStartFrame = _sim.Entities[slotIndex].LifeStartFrame;
-                return true;
-            }
-
-            if (!_snapshots.TryGetRenderSnapshot(out SimWorldStateSnapshot snapshot)) return false;
-            if (!AliveIn(snapshot, slotIndex)) return false;
-            lifeStartFrame = snapshot.Entities[slotIndex].LifeStartFrame;
+            if (!TryGetFactSource(slotIndex, out bool isLocal, out SimWorldStateSnapshot snapshot)) return false;
+            lifeStartFrame = isLocal
+                ? _sim.Entities[slotIndex].LifeStartFrame
+                : snapshot.Entities[slotIndex].LifeStartFrame;
             return true;
         }
 
@@ -95,9 +76,9 @@ namespace LiteGame.Modules.Battle.SubModules.ArenaSubModule.View
 
         public bool IsReloading(int slotIndex)
         {
-            if (slotIndex < 0 || slotIndex >= SimConfig.MaxEntities) return false;
+            if (!TryGetFactSource(slotIndex, out bool isLocal, out SimWorldStateSnapshot snapshot)) return false;
 
-            if (IsLocal(slotIndex))
+            if (isLocal)
             {
                 int sel = _sim.Entities[slotIndex].SelectedWeapon;
                 if (sel < 0 || sel >= SimConfig.WeaponSlotsPerEntity) return false;
@@ -105,8 +86,6 @@ namespace LiteGame.Modules.Battle.SubModules.ArenaSubModule.View
                     == WeaponSlotState.Reloading;   // lint-allow R3（枚举判等，非浮点精度比较）
             }
 
-            if (!_snapshots.TryGetRenderSnapshot(out SimWorldStateSnapshot snapshot)) return false;
-            if (!AliveIn(snapshot, slotIndex)) return false;
             return snapshot.Entities[slotIndex].ActionId == ActionIds.Reload;   // lint-allow R3（整型判等）
         }
 
@@ -130,8 +109,17 @@ namespace LiteGame.Modules.Battle.SubModules.ArenaSubModule.View
             return true;
         }
 
-        private bool IsLocal(int slotIndex)
-            => _localEntityId() != 0 && _sim.TryResolve(_localEntityId(), out int localSlot) && localSlot == slotIndex;
+        private bool TryGetFactSource(int slotIndex, out bool isLocal, out SimWorldStateSnapshot snapshot)
+        {
+            isLocal = false;
+            snapshot = null;
+            if (slotIndex < 0 || slotIndex >= SimConfig.MaxEntities) return false;
+
+            isLocal = IsLocalSlot(slotIndex);
+            if (isLocal) return true;
+
+            return _snapshots.TryGetRenderSnapshot(out snapshot) && AliveIn(snapshot, slotIndex);
+        }
 
         private static bool AliveIn(SimWorldStateSnapshot snapshot, int slotIndex)
             => (snapshot.AliveBitmap[slotIndex >> 5] & (1u << (slotIndex & 31))) != 0u;

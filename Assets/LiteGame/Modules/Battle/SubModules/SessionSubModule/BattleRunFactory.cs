@@ -29,10 +29,11 @@ namespace LiteGame.Modules.Battle.SubModules.SessionSubModule
                 match = _matchSessions.Create(account, account.Rules);
                 return new BattleSession(match, _dev, _diagnostics);
             }
-            catch
+            catch (Exception failure)
             {
-                // Match 域已建但运行端口构造失败：就地释放，避免服务域/上下文悬挂（文档承诺）。
-                match?.Dispose();
+                // 工厂持有构造失败的 Match；释放失败不得覆盖原始失败。
+                try { match?.Dispose(); }
+                catch (Exception cleanupFailure) { failure.Data[nameof(BattleDomain)] = cleanupFailure; }
                 throw;
             }
         }

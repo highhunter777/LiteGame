@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.ExceptionServices;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
@@ -23,6 +24,8 @@ namespace LiteGame.Modules.Battle.SubModules.SessionSubModule
         private readonly IBattleDevDiagnostics _diagnostics;
         private readonly IBattleClient _battle;
         private IRoomSessionFace _roomSession;
+        private MatchTestRules _devRules;
+        private bool _diagnosticsAttachAttempted;
         private bool _disposed;
 
         public BattleDomain Match { get; }
@@ -69,10 +72,21 @@ namespace LiteGame.Modules.Battle.SubModules.SessionSubModule
             _battle = Match.BattleClient;
             _dev = dev;
             _diagnostics = diagnostics;
-            Context.RulesBound += PublishRules;
-            Context.Ended += OnContextEnded;
-            if (Rules != null) _dev?.AttachMatchRules(Rules);   // 进房即有种子规则（StartGame 前投影也可读）
-            _diagnostics?.Attach(Context);               // 诊断读口登记（开发装配实现；发布无实现 = 不登记）
+            try
+            {
+                Context.RulesBound += PublishRules;
+                Context.Ended += OnContextEnded;
+                MatchTestRules rules = Rules;
+                if (rules != null) PublishRules(rules);
+                _diagnosticsAttachAttempted = _diagnostics != null;
+                _diagnostics?.Attach(Context);
+            }
+            catch (Exception failure)
+            {
+                _disposed = true;
+                DetachBindings(failure);
+                throw;
+            }
         }
 
         /// <summary>挂入视图域（Battle 阶段 StartGame 后建立；生命周期随本会话，先于 Match 域释放）。</summary>
@@ -143,7 +157,12 @@ namespace LiteGame.Modules.Battle.SubModules.SessionSubModule
         public void Leave() => Context.Leave();
 
         /// <summary>规则实例变化（StartGame/权威 GM 位）→ 绑定到 dev 端口（投影读同一实例）。</summary>
-        private void PublishRules(MatchTestRules rules) => _dev?.AttachMatchRules(rules);
+        private void PublishRules(MatchTestRules rules)
+        {
+            // Attach 即使部分成功后抛错，仍按同实例契约补偿。
+            _devRules = rules;
+            _dev?.AttachMatchRules(rules);
+        }
 
         private void OnContextEnded(BattleContext.EndReason reason) => Ended?.Invoke(Map(reason));
 
@@ -165,13 +184,41 @@ namespace LiteGame.Modules.Battle.SubModules.SessionSubModule
         {
             if (_disposed) return;
             _disposed = true;
+            Exception failure = DetachBindings();
+            try { DetachView(); }
+            catch (Exception cleanupFailure) { failure = KeepFirstFailure(failure, nameof(View), cleanupFailure); }
+            try { Match.Dispose(); }
+            catch (Exception cleanupFailure) { failure = KeepFirstFailure(failure, nameof(Match), cleanupFailure); }
+            if (failure != null) ExceptionDispatchInfo.Capture(failure).Throw();
+        }
+
+        // 构造回滚只撤自己的绑定；Match 由工厂在构造失败时释放。
+        private Exception DetachBindings(Exception failure = null)
+        {
             Context.RulesBound -= PublishRules;
             Context.Ended -= OnContextEnded;
-            MatchTestRules rules = Rules;
-            if (rules != null) _dev?.DetachMatchRules(rules);   // 离场解绑（只解绑本会话的实例）
-            _diagnostics?.Detach(Context);               // 诊断读口注销（只注销本局实例——防误注下一局）
-            DetachView();
-            Match.Dispose();
+            MatchTestRules rules = _devRules;
+            _devRules = null;
+            try
+            {
+                if (rules != null) _dev?.DetachMatchRules(rules);
+            }
+            catch (Exception cleanupFailure) { failure = KeepFirstFailure(failure, nameof(IDevSession), cleanupFailure); }
+            bool detachDiagnostics = _diagnosticsAttachAttempted;
+            _diagnosticsAttachAttempted = false;
+            try
+            {
+                if (detachDiagnostics) _diagnostics.Detach(Context);
+            }
+            catch (Exception cleanupFailure) { failure = KeepFirstFailure(failure, nameof(IBattleDevDiagnostics), cleanupFailure); }
+            return failure;
+        }
+
+        private static Exception KeepFirstFailure(Exception failure, string resource, Exception cleanupFailure)
+        {
+            if (failure == null) return cleanupFailure;
+            failure.Data[resource] = cleanupFailure;
+            return failure;
         }
     }
 }
