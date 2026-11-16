@@ -3,6 +3,7 @@ using System;
 using LiteFramework;
 using LiteNet.Transport;
 using LiteSim;
+using LiteSim.Combat;
 using UnityEngine;
 using LiteGame.Modules.Dev;
 using LiteGame.Battle.Map;

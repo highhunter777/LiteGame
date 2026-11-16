@@ -1,6 +1,7 @@
 using System;
 using Microsoft.Extensions.DependencyInjection;
 using LiteSim;
+using LiteSim.Combat;
 using LiteSim.Weapons;
 using LiteSim.Map;
 using LiteNet.Transport;

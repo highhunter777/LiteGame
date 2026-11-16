@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LiteSim.Combat;
+using System;
 using System.IO;
 using LiteSim;
 using RoomServer;

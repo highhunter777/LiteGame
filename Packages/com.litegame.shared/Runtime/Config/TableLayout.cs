@@ -70,16 +70,16 @@ namespace LiteGame.Modules.Config
         {
             if (bytesByTableName == null) throw new ArgumentNullException(nameof(bytesByTableName));
             string[] files = JudgmentFiles;
-            var tables = new LiteSim.CombatConfigDigest.Entry[files.Length];
+            var tables = new LiteSim.Combat.CombatConfigDigest.Entry[files.Length];
             for (int i = 0; i < files.Length; i++)
             {
                 string name = TableName(files[i]);
                 if (!bytesByTableName.TryGetValue(name, out byte[] bytes) || bytes == null)
                     throw new InvalidOperationException(
                         $"判定面表缺字节：{files[i]}——装载缓存的键/清单口径漂移（键应为 TableName 派生的裸表名）");
-                tables[i] = new LiteSim.CombatConfigDigest.Entry(files[i], bytes);
+                tables[i] = new LiteSim.Combat.CombatConfigDigest.Entry(files[i], bytes);
             }
-            return LiteSim.CombatConfigDigest.ComputeBase(tables);
+            return LiteSim.Combat.CombatConfigDigest.ComputeBase(tables);
         }
 
         /// <summary>表数据文件完整 location（<see cref="DataDir"/> + file + ".bytes" 拼接口径单源）——

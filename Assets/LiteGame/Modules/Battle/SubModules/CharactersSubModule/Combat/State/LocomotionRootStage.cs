@@ -2,6 +2,7 @@ using System;
 using LiteFramework;
 using LiteFramework.Animation;
 using LiteSim;
+using LiteSim.Combat;
 using UnityEngine;
 using LiteGame.Modules.Battle.SubModules.CharactersSubModule.Combat.Locomotion;
 using LiteGame.Modules.Battle.SubModules.CharactersSubModule.Combat.Machine;

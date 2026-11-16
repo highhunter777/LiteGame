@@ -1,6 +1,7 @@
 using LiteSync.Protocol.Proto;
 using LiteSync.Snapshot;
 using LiteSim;
+using LiteSim.Combat;
 using LiteSim.Input;
 using LiteSim.Map;
 using LiteSim.Determinism;

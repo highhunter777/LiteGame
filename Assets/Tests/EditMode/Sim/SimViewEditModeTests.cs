@@ -20,6 +20,65 @@ namespace LiteGame.Tests.EditMode
     public sealed class SimViewEditModeTests : UnityTestBase
     {
         [Test]
+        public void Combat_六类型唯一限定名及程序集归属()
+        {
+            System.Type[] types = { typeof(LiteSim.Combat.CombatConfig), typeof(LiteSim.Combat.CombatValues), typeof(LiteSim.Combat.CombatGeometry), typeof(LiteSim.Combat.CombatConfigDigest), typeof(LiteSim.Combat.ShootingSystem), typeof(LiteSim.Combat.DamageSystem) };
+            foreach (var type in types)
+            {
+                Assert.AreEqual("LiteSim.Combat." + type.Name, type.FullName);
+                Assert.AreEqual("LiteSim", type.Assembly.GetName().Name);
+                int owners = 0;
+                foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    if (assembly.GetType(type.FullName, false) != null) owners++;
+                    Assert.IsNull(assembly.GetType("LiteSim." + type.Name, false), assembly.FullName);
+                }
+                Assert.AreEqual(1, owners, type.FullName);
+            }
+        }
+
+        [Test]
+        public void Combat_六原GUID及Meta规范LF内容与原生目录唯一编译属主()
+        {
+            const string root = "Packages/com.litegame.sim/Combat";
+            const string folderGuid = "ab77cfd7873555a4b886dd2da875c62e";
+            string[] paths = { "Packages/com.litegame.sim/Combat/CombatConfig.cs", "Packages/com.litegame.sim/Combat/CombatValues.cs", "Packages/com.litegame.sim/Combat/CombatGeometry.cs", "Packages/com.litegame.sim/Combat/CombatConfigDigest.cs", "Packages/com.litegame.sim/Combat/ShootingSystem.cs", "Packages/com.litegame.sim/Combat/DamageSystem.cs" };
+            string[] previousPaths = { "Packages/com.litegame.sim/Scripts/Config/Combat/CombatConfig.cs", "Packages/com.litegame.sim/Scripts/Config/Combat/CombatValues.cs", "Packages/com.litegame.sim/Scripts/Config/Combat/CombatGeometry.cs", "Packages/com.litegame.sim/Scripts/Config/Combat/CombatConfigDigest.cs", "Packages/com.litegame.sim/Systems/Combat/ShootingSystem.cs", "Packages/com.litegame.sim/Systems/Combat/DamageSystem.cs" };
+            string[] guids = { "1c7c2fab37389394fbbf5ab3d9e08e90", "eab75183f4b442c1bdf3706a07d727b8", "ea6816baf4d992948ba63ef08d003047", "f209437b21b31584e8265d0b92f7481a", "1b1514197f6d1309f7219532d2f06e7f", "9325fe3221a03011b7ce9b9a288e750b" };
+            string[] metas = { "9fed6363d7a9b7d480b603e9c766b6562b8e18258b3bf903017cd777dc4043d9", "6feaac942fcdb5015a2428546c1d4138c04f9a3615fcfc6aaecb00c76adedc36", "3eea0e0edc92f6cde324284729a5ee86d5ba83fe0bae6829d16a44b45e3a82c8", "7a15f8e8789eb8395776016c16629d8cfb744df9bc3c81a31acbd701e2a85753", "86d41360ef55ceb338053dc47bfb908daaf17614191c2879a4b03e787448cfc5", "9f254782e5e50d5cdaf82b524a0104464947ac7e701f0e4b88c59701c584b029" };
+            Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder(root));
+            Assert.AreEqual(folderGuid, UnityEditor.AssetDatabase.AssetPathToGUID(root));
+            Assert.AreEqual(root, UnityEditor.AssetDatabase.GUIDToAssetPath(folderGuid));
+            var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
+            using (var hash = System.Security.Cryptography.SHA256.Create())
+            {
+                Assert.AreEqual("4800863e6395c7daa58fa3639afa823ae0e2d60ce573255e5e4c953fe0182341", System.BitConverter.ToString(hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(System.Text.Encoding.UTF8.GetString(System.IO.File.ReadAllBytes(root + ".meta")).Replace("\r\n", "\n")))).Replace("-", "").ToLowerInvariant());
+                for (int i = 0; i < paths.Length; i++)
+                {
+                    Assert.AreEqual(guids[i], UnityEditor.AssetDatabase.AssetPathToGUID(paths[i]));
+                    Assert.AreEqual(paths[i], UnityEditor.AssetDatabase.GUIDToAssetPath(guids[i]));
+                    Assert.AreEqual(metas[i], System.BitConverter.ToString(hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(System.Text.Encoding.UTF8.GetString(System.IO.File.ReadAllBytes(paths[i] + ".meta")).Replace("\r\n", "\n")))).Replace("-", "").ToLowerInvariant());
+                    Assert.IsFalse(System.IO.File.Exists(previousPaths[i]));
+                    Assert.IsFalse(System.IO.File.Exists(previousPaths[i] + ".meta"));
+                    int owners = 0;
+                    foreach (var assembly in assemblies)
+                    {
+                        foreach (string file in assembly.sourceFiles)
+                        {
+                            if (file.Replace('\\', '/') != paths[i]) continue;
+                            owners++;
+                            Assert.AreEqual("LiteSim", assembly.name, paths[i]);
+                        }
+                    }
+                    Assert.AreEqual(1, owners, paths[i]);
+                }
+            }
+            Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder("Packages/com.litegame.sim/Scripts/Config/Combat"));
+            Assert.IsTrue(System.IO.File.Exists("Packages/com.litegame.sim/Scripts/Config/Combat/ActionIds.cs"));
+            Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder("Packages/com.litegame.sim/Systems/Combat"));
+        }
+
+        [Test]
         public void Simulation_帧执行类型唯一限定名及程序集归属()
         {
             System.Type[] types = { typeof(LiteSim.Simulation.FrameDriver), typeof(LiteSim.Simulation.FramePump), typeof(LiteSim.Simulation.SimStep) };

@@ -3,7 +3,7 @@ using LiteSim.Determinism;
 using LiteSim.Input;
 using LiteSim.Map;
 
-namespace LiteSim
+namespace LiteSim.Combat
 {
     /// <summary>
     /// 射击判定系统（§3.3 顺序第 3 位，§3.4 hitscan）： 实体圆柱 + **静态障碍**取最近交点（几何单源 <see cref="SimRaycast"/>，与瞄准激光同源）。

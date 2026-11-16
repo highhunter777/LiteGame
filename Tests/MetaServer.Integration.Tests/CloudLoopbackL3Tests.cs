@@ -1,4 +1,5 @@
-﻿using LiteSim.Input;
+﻿using LiteSim.Combat;
+using LiteSim.Input;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using LiteNet.Security.Crypto;

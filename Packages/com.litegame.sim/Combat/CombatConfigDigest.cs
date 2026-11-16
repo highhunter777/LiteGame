@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace LiteSim
+namespace LiteSim.Combat
 {
     /// <summary>
     /// 战斗/玩法配置规范化摘要（《商业级通用服务端框架总设计》§5 P0-5：协议字段 configHash 的**唯一合法来源**—— SHA-256；禁止运行时哈希（GetHashCode 有进程随机种子。））。

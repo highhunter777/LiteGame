@@ -1,3 +1,4 @@
+using LiteSim.Combat;
 using LiteSim.Determinism;
 using System;
 using System.Text;

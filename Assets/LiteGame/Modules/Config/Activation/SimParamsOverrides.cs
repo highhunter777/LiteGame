@@ -1,5 +1,6 @@
 using System;
 using LiteSim;
+using LiteSim.Combat;
 
 namespace LiteGame.Modules.Config
 {

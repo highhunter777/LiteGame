@@ -5,6 +5,7 @@ using LiteGame.Modules.Dev;
 using LiteGame.Battle.Map;
 using LiteNet.Transport;
 using LiteSim;
+using LiteSim.Combat;
 using LiteGame.Modules.Meta.Config;
 using LiteGame.Modules.Dev.Abstractions;
 
@@ -70,7 +71,7 @@ namespace LiteGame
         /// </summary>
         internal static LiteNet.Transport.IClientTransport CreateTransport(bool testRoom,
             LiteSim.MatchTestRules rules, MetaEntryConfig deploy = null, Func<uint> gameplayDigestBase = null,
-            IMapProvider maps = null, LiteSim.CombatValues? roomValues = null,
+            IMapProvider maps = null, LiteSim.Combat.CombatValues? roomValues = null,
             LiteSim.MatchRules? roomRules = null)
         {
             if (testRoom && DevBuildFacts.IsDevelopment)

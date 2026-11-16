@@ -1,3 +1,4 @@
+using LiteSim.Combat;
 using LiteSim.Weapons;
 using System.Collections.Generic;
 using LiteSim;

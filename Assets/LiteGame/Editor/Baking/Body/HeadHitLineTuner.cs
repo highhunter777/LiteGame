@@ -47,7 +47,7 @@ namespace LiteGame.EditorTools
         public void DrawGUI()
         {
             if (!_tableLoaded) ReloadTable();
-            float height = _tableLoaded ? _tableHeight : LiteSim.CombatConfig.Geometry.HitscanHeight;
+            float height = _tableLoaded ? _tableHeight : LiteSim.Combat.CombatConfig.Geometry.HitscanHeight;
 
             EditorGUILayout.LabelField("爆头柱切片（下沿高 × 水平半径）", EditorStyles.boldLabel);
             EditorGUI.BeginChangeCheck();
@@ -183,8 +183,8 @@ namespace LiteGame.EditorTools
         {
             if (_preview == null) return;
             Vector3 foot = _preview.transform.position;
-            float hitR = LiteSim.CombatConfig.Geometry.HitscanRadius;
-            float height = LiteSim.CombatConfig.Geometry.HitscanHeight;
+            float hitR = LiteSim.Combat.CombatConfig.Geometry.HitscanRadius;
+            float height = LiteSim.Combat.CombatConfig.Geometry.HitscanHeight;
 
             DrawAnchorLines();                                                      // 模型锚点（蓝细线+标签）
 
@@ -230,7 +230,7 @@ namespace LiteGame.EditorTools
             if (_preview == null) return;
             var an = _preview.GetComponentInChildren<Animator>();
             Vector3 foot = _preview.transform.position;
-            float radius = LiteSim.CombatConfig.Geometry.HitscanRadius * 1.35f;
+            float radius = LiteSim.Combat.CombatConfig.Geometry.HitscanRadius * 1.35f;
 
             void Anchor(float y, string label)
             {

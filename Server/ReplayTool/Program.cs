@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using LiteNet;
 using LiteSim;
+using LiteSim.Combat;
 using LiteSim.Weapons;
 using LiteSim.Map;
 using RoomServer;

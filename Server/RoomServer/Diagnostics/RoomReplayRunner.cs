@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using LiteSim;
+using LiteSim.Combat;
 using LiteSim.Weapons;
 using LiteSim.Map;
 using LiteSim.Determinism;

@@ -1,3 +1,4 @@
+using LiteSim.Combat;
 using System;
 using System.Globalization;
 using Xunit;
@@ -11,6 +12,27 @@ namespace LiteSim.Tests
     {
         private static CombatConfigDigest.Entry[] Table(string path, params byte[] bytes)
             => new[] { new CombatConfigDigest.Entry(path, bytes) };
+
+        [Fact]
+        public void Combat_开批摘要黄金文本与四规则终值不变()
+        {
+            var tables = new[]
+            {
+                new CombatConfigDigest.Entry("Combat/tbcombatnum", new byte[] { 0, 1, 2, 254, 255 }),
+                new CombatConfigDigest.Entry("Combat/tbcombatgeom", new byte[] { 17, 34, 51 }),
+            };
+            Assert.Equal("gameplay-digest-v1\nCombat/tbcombatnum 103597c5abb6113da596c18e9d1da69364eafe00a2bfaa8b12e53c44bd6b0429\nCombat/tbcombatgeom 49ee2bf93aac3b1fb4117e59095e07abe555c3383b38d608da37680a406096e8\n", CombatConfigDigest.CanonicalBaseText(tables));
+            Assert.Equal(3331582769u, CombatConfigDigest.ComputeBase(tables));
+            uint[] rules = { 3089884072u, 2398384380u, 3776060329u, 2525629738u };
+            for (int i = 0; i < rules.Length; i++)
+            {
+                bool noDeath = (i & 2) != 0;
+                bool infiniteAmmo = (i & 1) != 0;
+                string expected = "gameplay-rules-v1\nc693eb31\n" + (noDeath ? "1" : "0") + "\n" + (infiniteAmmo ? "1" : "0");
+                Assert.Equal(expected, CombatConfigDigest.CanonicalRulesText(3331582769u, noDeath, infiniteAmmo));
+                Assert.Equal(rules[i], CombatConfigDigest.WithTestRules(3331582769u, noDeath, infiniteAmmo));
+            }
+        }
 
         [Fact]
         public void 基摘要_同字节跨调用一致_非零()

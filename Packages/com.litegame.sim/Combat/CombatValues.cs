@@ -1,6 +1,6 @@
 using LiteSim.Movement;
 
-namespace LiteSim
+namespace LiteSim.Combat
 {
     /// <summary>
     /// 玩法数值实例（**技术债 #1 根治面**）：装载面 8 字段从"全局可变静态 + LoadFrom 回填" 改为**按值传递的实例**——装载链（服务端 `ServerTableLoader`／客户端 `ConfigS。）。

@@ -1,4 +1,4 @@
-namespace LiteSim
+namespace LiteSim.Combat
 {
     /// <summary>
     /// 玩法常量与数值读口（**手感参数与协议常量分离**——本类装"一局战斗怎么打"的编译期常量 与装载面读口；SimConfig 只装"确定性架构怎么搭"；两者生命周期不同：前者可调表迭代，后者编译期锁死）。

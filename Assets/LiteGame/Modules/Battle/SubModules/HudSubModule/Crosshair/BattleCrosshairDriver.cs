@@ -1,6 +1,7 @@
 using LiteFramework.UI;
 using System;
 using LiteSim;
+using LiteSim.Combat;
 using UnityEngine;
 using LiteFramework;
 using LiteGame;

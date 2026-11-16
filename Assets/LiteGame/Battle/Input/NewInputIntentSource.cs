@@ -1,6 +1,7 @@
 using System;
 using LiteFramework;
 using LiteSim;
+using LiteSim.Combat;
 using LiteSim.Input;
 using LiteSim.Determinism;
 using UnityEngine;

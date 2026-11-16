@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using LiteGame.Modules.Config;
 using LiteSim;
+using LiteSim.Combat;
 
 namespace LiteGame.Adapters.Dev.Debug.Tunables
 {

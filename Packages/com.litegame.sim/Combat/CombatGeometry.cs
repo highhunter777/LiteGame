@@ -1,6 +1,6 @@
 using LiteSim.Determinism;
 
-namespace LiteSim
+namespace LiteSim.Combat
 {
     /// <summary>
     /// 判定几何（表 `#combatgeom` 的 13 列投影）：随 <see cref="CombatValues"/> 按值传递，

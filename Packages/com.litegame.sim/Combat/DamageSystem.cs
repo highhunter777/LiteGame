@@ -1,4 +1,4 @@
-namespace LiteSim
+namespace LiteSim.Combat
 {
     /// <summary>
     /// 伤害结算系统（§3.3 顺序第 4 位，§3.7 当帧延迟命令的消费者）： 结算 Damage 命令 → 扣血 → 跨越死亡线（Hp 由正变非正）时写 Kill 命令 + Death 帧事件。

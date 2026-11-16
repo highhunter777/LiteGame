@@ -7,6 +7,7 @@ using LiteNet.Quality;
 using LiteSync.Protocol;
 using LiteSync.Snapshot;
 using LiteSim;
+using LiteSim.Combat;
 using LiteSim.Weapons;
 using LiteSim.Map;
 using LiteSim.Determinism;

@@ -13,7 +13,7 @@
 | 5 | [Docs/规范/07-审计与债登记.md](Docs/规范/07-审计与债登记.md) · [客户端登记](Docs/审计/客户端/登记/) · [服务端登记](Docs/审计/服务端/登记/) | 改文件前查该文件有没有已登记债；新代码禁止产生同型问题 |
 | 6 | [Docs/说明/README.md](Docs/说明/README.md)（先 01/02） | 项目是什么、怎么跑、数据怎么流、怎么分层 |
 | 7 | [Docs/设计文档/README.md](Docs/设计文档/README.md) | 目标架构裁决（与本文件/代码冲突时以设计文档为准） |
-| 8 | [客户端目标架构总设计](Docs/设计文档/架构/客户端目标架构总设计.md) | **客户端架构唯一现行裁决**（v1.3，2026-11-15；产品与共享包目录、业务归属、功能内技术分层、装配、模块依赖与通信、AOT/hot 与共享业务边界、程序集、接口和内聚验收）。旧客户端架构稿仅留追溯 |
+| 8 | [客户端目标架构总设计](Docs/设计文档/架构/客户端目标架构总设计.md) | **客户端架构唯一现行裁决**（v1.4，2026-11-16；短链路修改、低心智负担与现有实现优化、产品与共享包目录、业务归属、功能内技术分层、装配、模块依赖与通信、AOT/hot 与共享业务边界、程序集、接口和内聚验收）。旧客户端架构稿仅留追溯 |
 | 9 | [Docs/说明/14-代码地图与根目录.md](Docs/说明/14-代码地图与根目录.md) | 代码地图、根目录每个条目是什么 |
 | 10 | [Docs/说明/12-云侧部署与联机测试.md](Docs/说明/12-云侧部署与联机测试.md) | 云侧现行形态与"从改完代码到云上打完一局"的主线 |
 
@@ -64,7 +64,7 @@
 
 ## 核心红线速查
 
-1. **BuildHash 源集**：改 `Packages/com.litegame.sim/{Determinism,Input,Map,Movement,Scripts,Simulation,Systems,Weapons}`、`Packages/com.litegame.sync/{Protocol,Shared,Snapshot,Input,Events}`、`Packages/com.litegame.net/Security`、`Assets/GameData/Generated`（Luban 生成表行类/读取器）、脚本 `SHARED_LINK_FILES` 登记的两端源链接共编件→ ★ `python scripts/codegen/toolbox.py build-hash`（权威清单＝该脚本 `SHARED_TARGETS/SHARED_LINK_FILES`；摘要按源码归一——注释/空白不计入，代码与字符串任一变化仍会改）；漏跑＝出包门禁被拦、两端常量不同步时 Join 握手拒进房（2026-10-07 起开发期不校验，守卫在 build-player.py 门禁步 `--check-shared`）。**表数据（`.bytes` 数值）已移出闭包**（2026-10-14 批 E）——数据面守卫＝装载后**运行期摘要**（`CombatConfigDigest`：判定面表字节 + 本局规则；客户端按 `StartGame.ConfigHash` 复算比对，不等拒局），表值可两端热更不出包；但**改表源跑完 `Luban/gen.bat` 后仍要重跑本脚本**（生成读码面在闭包内），再走 `ConfigService.GameplayDigestBase` 侧的两端发布顺序。**同一脚本还产出第二个目标**：`Server/MetaServer/Host/BuildHash.g.cs`（Meta 构建身份＝`META_TARGETS` 源集摘要，启动日志 `build=` 用它；**不参与准入判定**，故不挂出包门禁——发布 Meta 产物前跑 `--check` 复算两个常量）。
+1. **BuildHash 源集**：改 `Packages/com.litegame.sim/{Combat,Determinism,Input,Map,Movement,Scripts,Simulation,Systems,Weapons}`、`Packages/com.litegame.sync/{Protocol,Shared,Snapshot,Input,Events}`、`Packages/com.litegame.net/Security`、`Assets/GameData/Generated`（Luban 生成表行类/读取器）、脚本 `SHARED_LINK_FILES` 登记的两端源链接共编件→ ★ `python scripts/codegen/toolbox.py build-hash`（权威清单＝该脚本 `SHARED_TARGETS/SHARED_LINK_FILES`；摘要按源码归一——注释/空白不计入，代码与字符串任一变化仍会改）；漏跑＝出包门禁被拦、两端常量不同步时 Join 握手拒进房（2026-10-07 起开发期不校验，守卫在 build-player.py 门禁步 `--check-shared`）。**表数据（`.bytes` 数值）已移出闭包**（2026-10-14 批 E）——数据面守卫＝装载后**运行期摘要**（`CombatConfigDigest`：判定面表字节 + 本局规则；客户端按 `StartGame.ConfigHash` 复算比对，不等拒局），表值可两端热更不出包；但**改表源跑完 `Luban/gen.bat` 后仍要重跑本脚本**（生成读码面在闭包内），再走 `ConfigService.GameplayDigestBase` 侧的两端发布顺序。**同一脚本还产出第二个目标**：`Server/MetaServer/Host/BuildHash.g.cs`（Meta 构建身份＝`META_TARGETS` 源集摘要，启动日志 `build=` 用它；**不参与准入判定**，故不挂出包门禁——发布 Meta 产物前跑 `--check` 复算两个常量）。
 2. **R11 房间内核纯度**：`Assets/RoomServer/Core/` 禁 Console/系统时钟/文件 IO/proto/LiteNet。
 3. **R13 数值读口**：机制面禁读静态读口可变值，数值经实例参数传递（consts 豁免）。
 4. **Unity 序列化资产**（场景/Prefab/Material/.meta）：一律走 unity-pipeline CLI（[说明 15 工具链手册](Docs/说明/15-工具链手册.md)），禁直改文件。

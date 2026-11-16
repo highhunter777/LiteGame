@@ -1,3 +1,4 @@
+using LiteSim.Combat;
 using LiteSim.Weapons;
 using LiteSim.Input;
 using LiteSim.Simulation;
@@ -14,6 +15,68 @@ namespace LiteSim.Tests
     /// </summary>
     public sealed class ValuesParameterizationTests
     {
+        [Fact]
+        public void Combat_值与几何字段声明及互操作布局不变()
+        {
+            AssertCombatLayout<CombatValues>(new[] { "MoveSpeed", "Gravity", "HitscanRange", "BaseDamage", "DamageSpread", "EntityHp", "NoDeath", "InfiniteAmmo", "AimMoveSpeed", "FireStanceFrames", "Geometry" }, new[] { typeof(float), typeof(float), typeof(float), typeof(int), typeof(int), typeof(int), typeof(bool), typeof(bool), typeof(float), typeof(int), typeof(CombatGeometry) }, 92);
+            AssertCombatLayout<CombatGeometry>(new[] { "BodyRadius", "HitscanHeight", "HitscanRadius", "HeadRatio", "HeadRadius", "MuzzleForward", "MuzzleRight", "MuzzleHeight", "HeadshotDamageShift", "HipSpreadFactor", "CorpseFrames", "HardMaxSpeed", "FaceTurnRadPerSec" }, new[] { typeof(float), typeof(float), typeof(float), typeof(float), typeof(float), typeof(float), typeof(float), typeof(float), typeof(int), typeof(float), typeof(int), typeof(float), typeof(float) }, 52);
+            foreach (var field in typeof(CombatGeometry).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public))
+                Assert.True(field.IsInitOnly, field.Name);
+        }
+
+        [Fact]
+        public void Combat_默认值逐位与副本隔离()
+        {
+            int[] valueBits = { unchecked((int)0x40a00000), unchecked((int)0xc1a00000), unchecked((int)0x42c80000), unchecked((int)0x00000019), unchecked((int)0x00000001), unchecked((int)0x00000064), unchecked((int)0x00000000), unchecked((int)0x00000000), unchecked((int)0x40200000), unchecked((int)0x0000003c) };
+            int[] geometryBits = { unchecked((int)0x3ea3d70a), unchecked((int)0x3fe66666), unchecked((int)0x3ee66666), unchecked((int)0x3f4e147b), unchecked((int)0x3e19999a), unchecked((int)0x3f4623f1), unchecked((int)0x3da9d22f), unchecked((int)0x3fa5bce7), unchecked((int)0x00000001), unchecked((int)0x40800000), unchecked((int)0x000000b4), unchecked((int)0x41c80000), unchecked((int)0x41400000) };
+            var first = CombatValues.Default;
+            var retained = first;
+            AssertCombatBits(first, valueBits);
+            AssertCombatBits(first.Geometry, geometryBits);
+            first.MoveSpeed = -101.25f;
+            first.NoDeath = true;
+            first.InfiniteAmmo = true;
+            first.Geometry = default;
+            var fresh = CombatValues.Default;
+            AssertCombatBits(fresh, valueBits);
+            AssertCombatBits(fresh.Geometry, geometryBits);
+            AssertCombatBits(retained, valueBits);
+            AssertCombatBits(retained.Geometry, geometryBits);
+            Assert.NotEqual(first.MoveSpeed, fresh.MoveSpeed);
+            Assert.False(fresh.NoDeath);
+            Assert.False(fresh.InfiniteAmmo);
+        }
+
+        private static void AssertCombatLayout<T>(string[] names, System.Type[] types, int size) where T : struct
+        {
+            var fields = typeof(T).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
+            System.Array.Sort(fields, (a, b) => a.MetadataToken.CompareTo(b.MetadataToken));
+            Assert.Equal(names.Length, fields.Length);
+            Assert.True(typeof(T).IsLayoutSequential);
+            Assert.Equal(size, System.Runtime.InteropServices.Marshal.SizeOf<T>());
+            for (int i = 0; i < names.Length; i++)
+            {
+                Assert.Equal(names[i], fields[i].Name);
+                Assert.Equal(types[i], fields[i].FieldType);
+                Assert.Equal(i * 4, System.Runtime.InteropServices.Marshal.OffsetOf<T>(names[i]).ToInt32());
+            }
+        }
+
+        private static void AssertCombatBits<T>(T values, int[] bits) where T : struct
+        {
+            var fields = typeof(T).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
+            System.Array.Sort(fields, (a, b) => a.MetadataToken.CompareTo(b.MetadataToken));
+            int index = 0;
+            foreach (var field in fields)
+            {
+                if (field.FieldType == typeof(CombatGeometry)) continue;
+                object value = field.GetValue(values);
+                int actual = value is float f ? System.BitConverter.SingleToInt32Bits(f) : value is bool flag ? (flag ? 1 : 0) : (int)value;
+                Assert.Equal(bits[index++], actual);
+            }
+            Assert.Equal(bits.Length, index);
+        }
+
         [Fact]
         public void Movement_字段类型顺序及原始布局不变()
         {

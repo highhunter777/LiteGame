@@ -334,10 +334,10 @@ namespace LiteGame.Editor
                 EditorGUILayout.HelpBox("DebugKernel 未装配——先进入 Play（当前值读数经内核调参发现面）。", MessageType.Warning);
                 return;
             }
-            float height = LiteSim.CombatConfig.Geometry.HitscanHeight;
+            float height = LiteSim.Combat.CombatConfig.Geometry.HitscanHeight;
             float shown = TunableValue(kernel, "head.line");
             float radiusShown = TunableValue(kernel, "head.radius");
-            EditorGUILayout.LabelField($"比例 {shown / height:F3}    带高 {height - shown:F3} m    当前导出值：下沿 {LiteSim.CombatConfig.Geometry.HeadHitLine:F3} m / 半径 {LiteSim.CombatConfig.Geometry.HeadshotRadius:F3} m");
+            EditorGUILayout.LabelField($"比例 {shown / height:F3}    带高 {height - shown:F3} m    当前导出值：下沿 {LiteSim.Combat.CombatConfig.Geometry.HeadHitLine:F3} m / 半径 {LiteSim.Combat.CombatConfig.Geometry.HeadshotRadius:F3} m");
             if (GUILayout.Button("导出当前爆头区到 #combatgeom 表"))
             {
                 string report = LiteGame.EditorTools.HeadHitLineTuner.Export(shown / height, radiusShown);
