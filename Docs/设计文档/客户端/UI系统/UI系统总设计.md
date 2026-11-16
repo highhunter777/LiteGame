@@ -374,6 +374,7 @@ Page Logic (C#：PageLogicBase 派生 Page_<Name>Logic)
 
 - **错误契约**：已关闭服务再调用抛 `ObjectDisposedException`；程序员错误 fail-fast；内容缺失 `Log.Warning` + 默认值。
 - **反馈面统一**：Dialog/Loading/Toast/Error 全部归 System 层，由 `FeedbackService` 驱动；不得在服务内自建 Canvas/Toast，与模板并存。
+- **反馈配置**：产品 `App/Pages/FeedbackConfiguration` 用生成 PageIds 选择四类承载，并显式提供缺省文案；`FeedbackService` 的必填 `FeedbackOptions` 只消费这些材料。运行期与编辑器共用产品 `App/Pages/UIThemePaths` 定位主题资产。
 - **Toast 单入口**：`UIBindIndex.ShowToast` 经所属 `UIForm` 转发到装配注入的 `FeedbackService.ShowToast`；`UIService` 的回调在页面初始化前绑定，首条提示按需打开承载。禁止场景搜索/静态 Toast 实例；缺少装配按程序员错误显性失败，已释放服务不得消费迟到开面结果。
 - **Toast 多条并存**：按序堆叠、各自计时、上限淘汰；承载控件负责排布，服务不逐条摆位。
 - **Loading**：可由启动预载/场景加载/进房等待复用；必须支持不定态、阶段文案、取消与失败重试。
@@ -448,7 +449,7 @@ Page Logic (C#：PageLogicBase 派生 Page_<Name>Logic)
 
 - prefab 上的颜色/字号/间距优先挂**引用组件**（`UIStyleRef`〔颜色，P2-3 B2〕/`UITextStyleRef`〔文字档〕），而不是裸值；`UIStyleRef` 只声明不驱动，值由应用核心单写。`UITextStyleRef.UseInstanceOverrides` 供模板实例保留自身属性（合法覆盖，工具不应用/不判 Mismatch，仍计未标记债）。
 - 编辑期 Applier 按令牌批量应用（`ui.style.colors-refresh` 三段式：refs 声明应用 → widget 状态 token 迁移 → 裸值最近匹配收敛〔跳过已声明与 `IThemeGraphicWriter` 认领的目标 Graphic〕）。批量工具的"可回退"＝**幂等重跑零变更＋变更仅经工具落盘（版本管理可回退）**——Unity Undo 记录在 PrefabUtility 批量模式下不跨资产落盘生效，交互式单页 Undo 如未来需要另批上机制。
-- 运行期只读解析（`UIStyleResolver`，核心住 LiteFramework.UI、编辑器 `UITokenCatalog` 委托）；主题由 bootstrap 一次装载 `UITheme.asset`，经 `UIService` ctor 形参 → `UIForm.ThemeProvider` 注入，页面装配期（PrepareForShow）**统一走 `UIThemeBinder`**（`IThemeBound` 注入 → `UIStyleRef` 应用 → writer 自身/祖先跳过 → 未知令牌 Warning 一次）——装载缺失降级＝保持烘焙值＋Warning 一次。HUD 经 `UIService.ThemeAssetProvider` → `ProcedureBattle` → `BattleViewAssets` 在实例化后调用同一 binder。主题切换的驱动点即该注入缝（换资产重注入＋重开页面重应用）。不允许页面自行改全局材质/颜色。
+- 运行期只读解析（`UIStyleResolver`，核心住 LiteFramework.UI、编辑器 `UITokenCatalog` 委托）；主题由产品组合根按 `App/Pages/UIThemePaths.DefaultAssetPath` 一次装载 `UITheme.asset`，经 `UIService` ctor 形参 → `UIForm.ThemeProvider` 注入，页面装配期（PrepareForShow）**统一走 `UIThemeBinder`**（`IThemeBound` 注入 → `UIStyleRef` 应用 → writer 自身/祖先跳过 → 未知令牌 Warning 一次）——装载缺失降级＝保持烘焙值＋Warning 一次。HUD 经 `UIService.ThemeAssetProvider` → `ProcedureBattle` → `BattleViewAssets` 在实例化后调用同一 binder。主题切换的驱动点即该注入缝（换资产重注入＋重开页面重应用）。不允许页面自行改全局材质/颜色。
 - 状态色（Normal/Pressed/Disabled/Selected）**已令牌化**：自研三 widget（StateButton/TabGroup/StarRating）以伴生 token 字段声明、装配期经 `IThemeBound` 解析，取值序＝token 可解析→令牌现值，否则序列化 fallback；uGUI 原生 `Selectable.colors` 由 `UISelectableTheme` 接缝覆盖（5 枚 `color.state.selectable.*`，46 个 ColorTint Selectable = 33 直挂组件 + 13 模板继承；只写状态 tint、保留 multiplier/fade，仅 ColorTint 生效）。不在业务代码里写 RGB。
 - 裸值必须能被校验器识别并登记例外（Owner/原因/到期），不得静默通过；引用对账由 `ui.style.ref` 五判据（未知令牌 Error/值漂移 Warning/无目标 Error/widget 三态/`IThemeGraphicWriter` 自身或祖先双写者 Error）；Selectable 状态色由 `ui.style.selectable`（缺组件 Warning/无 Selectable Error/未知令牌 Error/ColorBlock 漂移 Warning/非 ColorTint 跳过）。
 
