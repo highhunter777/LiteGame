@@ -1,5 +1,6 @@
 using LiteSim.Determinism;
 using LiteSim;
+using LiteSim.Weapons;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
@@ -37,7 +38,7 @@ namespace LiteGame.Tests.EditMode
 
         private SimView BuildLocalView(SimWorldState world, long selfId)
         {
-            SimView view = new SimView(world, null,
+            SimView view = new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),
                 recycler: null);
             view.AlignLocal(selfId);

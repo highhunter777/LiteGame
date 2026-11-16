@@ -2,6 +2,7 @@ using LiteSim.Determinism;
 using System.Collections.Generic;
 using LiteFramework;
 using LiteSim;
+using LiteSim.Weapons;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
@@ -65,7 +66,7 @@ namespace LiteGame.Tests.EditMode
             long self = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 1f, 0f) }, out _);
             long bot = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(5f, 0f, 0f) }, out _);
 
-            SimView view = new SimView(world, null,
+            SimView view = new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),
                 recycler: null);
             view.AlignLocal(self);

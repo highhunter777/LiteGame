@@ -191,7 +191,7 @@ namespace LiteGame.Modules.Battle.SubModules.SetupSubModule
             UnityEngine.Events.UnityAction menuClick =
                 openBattleMenu != null ? new UnityEngine.Events.UnityAction(openBattleMenu) : null;
 
-            _viewAssembler.AttachCore(_context.Sim.State, _context.Events, _context.AttachView,
+            _viewAssembler.AttachCore(_context.Sim.State, _context.Weapons, _context.Events, _context.AttachView,
                 _viewRoot, _assets.Prefab, _camera,
                 _assets.ClipManifestLease?.Asset, _backendFactory, aimPointOf: () => _lookController.AimPoint,
                 gripCatalog: _gripCatalog);

@@ -2,6 +2,7 @@ using LiteSim.Determinism;
 using System;
 using LiteFramework.Animation;
 using LiteSim;
+using LiteSim.Weapons;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
@@ -150,7 +151,7 @@ namespace LiteGame.Tests.EditMode
         {
             var world = new SimWorldState { RngState = 1UL };
             world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
-            return new SimView(world, null,
+            return new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) =>
                 {
                     viewGo.name = loc;

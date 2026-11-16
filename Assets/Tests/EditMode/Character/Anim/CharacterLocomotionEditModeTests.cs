@@ -824,7 +824,7 @@ namespace LiteGame.Tests.EditMode
             world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
 
             var viewBus = new EventBus();
-            SimView view = new SimView(world, null,
+            SimView view = new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) =>
                 {
                     var go = Object.Instantiate(prefab, parent);
@@ -885,7 +885,7 @@ namespace LiteGame.Tests.EditMode
             long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
 
             var viewBus = new EventBus();
-            SimView view = new SimView(world, null,
+            SimView view = new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) =>
                 {
                     var go = Object.Instantiate(prefab, parent);
@@ -959,7 +959,7 @@ namespace LiteGame.Tests.EditMode
             long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
 
             var viewBus = new EventBus();
-            SimView view = new SimView(world, null,
+            SimView view = new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) =>
                 {
                     var go = Object.Instantiate(prefab, parent);
@@ -1035,7 +1035,7 @@ namespace LiteGame.Tests.EditMode
             long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
 
             var viewBus = new EventBus();
-            SimView view = new SimView(world, null,
+            SimView view = new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) =>
                 {
                     var go = Object.Instantiate(prefab, parent);
@@ -1108,7 +1108,7 @@ namespace LiteGame.Tests.EditMode
             long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
 
             var viewBus = new EventBus();
-            SimView view = new SimView(world, null,
+            SimView view = new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) =>
                 {
                     var go = Object.Instantiate(prefab, parent);
@@ -1168,7 +1168,7 @@ namespace LiteGame.Tests.EditMode
             long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
 
             var viewBus = new EventBus();
-            SimView view = new SimView(world, null,
+            SimView view = new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) =>
                 {
                     var go = Object.Instantiate(prefab, parent);
@@ -1223,7 +1223,7 @@ namespace LiteGame.Tests.EditMode
             long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
 
             var viewBus = new EventBus();
-            SimView view = new SimView(world, null,
+            SimView view = new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) =>
                 {
                     var go = Object.Instantiate(prefab, parent);
@@ -1288,7 +1288,7 @@ namespace LiteGame.Tests.EditMode
             long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
 
             var viewBus = new EventBus();
-            SimView view = new SimView(world, null,
+            SimView view = new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) =>
                 {
                     var go = Object.Instantiate(prefab, parent);
@@ -1371,7 +1371,7 @@ namespace LiteGame.Tests.EditMode
             long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out int slot);
 
             var viewBus = new EventBus();
-            SimView view = new SimView(world, null,
+            SimView view = new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) =>
                 {
                     var go = Object.Instantiate(prefab, parent);
@@ -1443,7 +1443,7 @@ namespace LiteGame.Tests.EditMode
             long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out int slot);
 
             var viewBus = new EventBus();
-            SimView view = new SimView(world, null,
+            SimView view = new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) =>
                 {
                     var go = Object.Instantiate(prefab, parent);
@@ -1595,7 +1595,7 @@ namespace LiteGame.Tests.EditMode
             var world = new SimWorldState { RngState = 1UL };
             world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
 
-            SimView view = new SimView(world, null,
+            SimView view = new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),      // 灰盒形态：无 Animator
                 recycler: null);
             var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory());
@@ -1620,7 +1620,7 @@ namespace LiteGame.Tests.EditMode
             long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
 
             var viewBus = new EventBus();
-            SimView view = new SimView(world, null,
+            SimView view = new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) =>
                 {
                     var go = Object.Instantiate(prefab, parent);

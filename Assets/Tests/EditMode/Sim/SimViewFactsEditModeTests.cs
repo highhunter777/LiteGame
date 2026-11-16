@@ -22,7 +22,7 @@ namespace LiteGame.Tests.EditMode.Sim
             _buffer = new SnapshotInterpolationBuffer { RenderDelayFrames = 0 };
             _local = 0;
             _identityCalls = _distanceCalls = 0;
-            _facts = new SimViewFacts(_sim, _buffer, () => { _identityCalls++; return _local; },
+            _facts = new SimViewFacts(_sim, _buffer, WeaponConfig.Loaded, () => { _identityCalls++; return _local; },
                 () => { _distanceCalls++; return 1f; });
         }
 
@@ -168,5 +168,118 @@ namespace LiteGame.Tests.EditMode.Sim
             snapshot.Entities[slot].ActionId = ActionIds.None;
             Assert.IsFalse(_facts.IsReloading(slot));
         }
+
+        private static WeaponTable WeaponTableFor(int id, float spread, int magazine = 7)
+        {
+            var table = new WeaponTable();
+            Assert.IsTrue(table.SetRow(id, 16, 480, magazine, 21, 21, 12, 100f, spread, 1, 3, true));
+            Assert.IsTrue(table.SetSlotDefault(0, id));
+            return table;
+        }
+
+        private static SimWorldState EquippedWorld(int id, out int slot)
+        {
+            var world = new SimWorldState();
+            world.Spawn(new EntitySlot { Hp = 100, SelectedWeapon = 0 }, out slot);
+            world.Weapons[slot * SimConfig.WeaponSlotsPerEntity] = new WeaponRuntime
+                { State = WeaponSlotState.Ready, WeaponDefId = id };
+            return world;
+        }
+
+        [Test]
+        public void RequiredWeaponTableNullFailsAtBothViewBoundaries()
+        {
+            var factsError = Assert.Throws<System.ArgumentNullException>(() =>
+                new SimViewFacts(_sim, _buffer, null, () => 0, () => 1f));
+            Assert.AreEqual("weapons", factsError.ParamName);
+            var viewError = Assert.Throws<System.ArgumentNullException>(() =>
+                new SimView(_sim, null, null, (location, parent) => null));
+            Assert.AreEqual("weapons", viewError.ParamName);
+        }
+
+        [Test]
+        public void ExplicitTableSurvivesGlobalReplacementForFactsAndViewWhileNewViewUsesNewTable()
+        {
+            WeaponTable original = WeaponConfig.Loaded;
+            try
+            {
+                WeaponTable a = WeaponTableFor(3, 1.25f);
+                WeaponTable b = WeaponTableFor(4, 7.5f);
+                SimWorldState oldWorld = EquippedWorld(3, out int oldSlot);
+                WeaponConfig.Publish(a);
+                var facts = new SimViewFacts(oldWorld, _buffer, a, () => 0, () => 1f);
+                var oldView = new SimView(oldWorld, a, null, (location, parent) => null);
+                WeaponConfig.Publish(b);
+                Assert.IsTrue(facts.TryGetSpreadDegrees(oldSlot, out float spread));
+                Assert.AreEqual(1.25f, spread);
+                Assert.IsTrue(facts.TryGetWeaponDefId(oldSlot, out int id));
+                Assert.AreEqual(3, id);
+                Assert.IsTrue(oldView.TryGetSpreadDegrees(oldSlot, out spread));
+                Assert.AreEqual(1.25f, spread);
+                Assert.IsTrue(oldView.TryGetWeaponDefId(oldSlot, out id));
+                Assert.AreEqual(3, id);
+
+                SimWorldState newWorld = EquippedWorld(4, out int newSlot);
+                var newView = new SimView(newWorld, WeaponConfig.Loaded, null, (location, parent) => null);
+                Assert.IsTrue(newView.TryGetSpreadDegrees(newSlot, out spread));
+                Assert.AreEqual(7.5f, spread);
+                Assert.IsTrue(newView.TryGetWeaponDefId(newSlot, out id));
+                Assert.AreEqual(4, id);
+                Assert.IsTrue(oldView.TryGetWeaponDefId(oldSlot, out id));
+                Assert.AreEqual(3, id, "新局构造不替换旧局依赖");
+
+                Assert.IsTrue(a.SetRow(3, 16, 480, 7, 21, 21, 12, 100f, 2.5f, 1, 3, true));
+                Assert.IsTrue(facts.TryGetSpreadDegrees(oldSlot, out spread));
+                Assert.AreEqual(2.5f, spread, "捕获表引用，不复制仍可写的 WeaponTable");
+                Assert.IsTrue(oldView.TryGetSpreadDegrees(oldSlot, out spread));
+                Assert.AreEqual(2.5f, spread);
+            }
+            finally { WeaponConfig.Publish(original); }
+            Assert.AreSame(original, WeaponConfig.Loaded);
+        }
+
+        [Test]
+        public void WeaponQueriesInvalidSlotKeepFailureOutputs()
+        {
+            WeaponTable table = WeaponTableFor(3, 1.25f);
+            var facts = new SimViewFacts(_sim, _buffer, table, () => { Assert.Fail("身份提供者不应被调用"); return 0; },
+                () => { Assert.Fail("距离提供者不应被调用"); return 1f; });
+            var view = new SimView(_sim, table, null, (location, parent) => null);
+            foreach (int slot in new[] { -1, SimConfig.MaxEntities })
+                AssertWeaponUnavailable(facts, view, slot);
+        }
+
+        [Test]
+        public void WeaponQueriesMissingEquipmentOrDefinitionKeepFailureOutputs()
+        {
+            WeaponTable table = WeaponTableFor(3, 1.25f);
+            SimWorldState world = EquippedWorld(3, out int slot);
+            var facts = new SimViewFacts(world, _buffer, table, () => 0, () => 1f);
+            var view = new SimView(world, table, null, (location, parent) => null);
+            foreach (int selected in new[] { -1, SimConfig.WeaponSlotsPerEntity })
+            {
+                world.Entities[slot].SelectedWeapon = selected;
+                AssertWeaponUnavailable(facts, view, slot);
+            }
+            world.Entities[slot].SelectedWeapon = 0;
+            world.Weapons[slot * SimConfig.WeaponSlotsPerEntity].State = WeaponSlotState.Unequipped;
+            AssertWeaponUnavailable(facts, view, slot);
+            world.Weapons[slot * SimConfig.WeaponSlotsPerEntity].State = WeaponSlotState.Ready;
+            world.Weapons[slot * SimConfig.WeaponSlotsPerEntity].WeaponDefId = 4;
+            AssertWeaponUnavailable(facts, view, slot);
+        }
+
+        private static void AssertWeaponUnavailable(SimViewFacts facts, SimView view, int slot)
+        {
+            Assert.IsFalse(facts.TryGetSpreadDegrees(slot, out float spread));
+            Assert.AreEqual(0f, spread);
+            Assert.IsFalse(facts.TryGetWeaponDefId(slot, out int id));
+            Assert.AreEqual(-1, id);
+            Assert.IsFalse(view.TryGetSpreadDegrees(slot, out spread));
+            Assert.AreEqual(0f, spread);
+            Assert.IsFalse(view.TryGetWeaponDefId(slot, out id));
+            Assert.AreEqual(-1, id);
+        }
+
     }
 }

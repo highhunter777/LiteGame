@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using LiteFramework;
 using LiteSim;
+using LiteSim.Weapons;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
@@ -50,7 +51,7 @@ namespace LiteGame.Tests.EditMode
                 botB = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(bots[1].x, bots[1].y, bots[1].z) }, out _);
 
             _bus = new EventBus();
-            SimView view = new SimView(world, null,
+            SimView view = new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),
                 recycler: null,
                 events: _bus);

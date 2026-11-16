@@ -29,7 +29,7 @@ namespace LiteGame.Tests.EditMode
         /// <summary>灰盒视图 + 本地对齐（IsAiming 走预测态分支，同 CharacterLocomotionEditModeTests 形态）。</summary>
         private SimView BuildLocalView(SimWorldState world, long selfId)
         {
-            SimView view = new SimView(world, null,
+            SimView view = new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),
                 recycler: null);
             view.AlignLocal(selfId);
@@ -168,7 +168,7 @@ namespace LiteGame.Tests.EditMode
         {
             var world = new SimWorldState { RngState = 1UL };
             world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
-            SimView view = new SimView(world, null,
+            SimView view = new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),
                 recycler: null);                                  // 未 AlignLocal/未 Tick：LocalEntityId=0、HasLocalDisplay=false
             var (plane, reticle) = BuildCanvasRects();

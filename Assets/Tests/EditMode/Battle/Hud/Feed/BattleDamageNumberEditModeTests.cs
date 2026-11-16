@@ -2,6 +2,7 @@ using LiteSim.Determinism;
 using System.Collections.Generic;
 using LiteFramework;
 using LiteSim;
+using LiteSim.Weapons;
 using LiteGame.Feedback.DamageNumbers;
 using LiteTesting;
 using LiteTesting.Unity;
@@ -42,7 +43,7 @@ namespace LiteGame.Tests.EditMode
             if (bots.Length > 0)
                 botA = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(bots[0].x, bots[0].y, bots[0].z) }, out _);
 
-            SimView view = new SimView(world, null,
+            SimView view = new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),
                 recycler: null);
             view.AlignLocal(self);

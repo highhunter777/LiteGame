@@ -3,8 +3,8 @@ using LiteFramework;
 using LiteFramework.Animation;
 using LiteSim;
 using LiteSim.Map;
+using LiteSim.Weapons;
 using UnityEngine;
-using LiteFramework;
 using LiteGame;
 using LiteGame.Modules.Battle.Abstractions.View;
 using LiteGame.Modules.Battle.Shared;
@@ -36,14 +36,14 @@ namespace LiteGame.Modules.Battle.SubModules.SetupSubModule
 
         /// <summary>建视图 + 挂本局数据源 + 移动动画驱动（须在 StartGame 之后调用）。</summary>
         /// <param name="attachView">视图端口挂载口（把建好的视图交给对局上下文接线；本件不认识上下文）。</param>
-        public void AttachCore(SimWorldState predictedState, IEventBus events, Action<IBattleView> attachView,
+        public void AttachCore(SimWorldState predictedState, WeaponTable weapons, IEventBus events, Action<IBattleView> attachView,
             Transform viewRoot, GameObject prefab, ICameraService camera, AnimationClipManifest manifest,
             IAnimationBackendFactory backendFactory = null, Func<Vector3?> aimPointOf = null,
             WeaponGripCatalog gripCatalog = null)
         {
             _viewRoot = viewRoot;
             _prefab = prefab;
-            View = new SimView(predictedState, viewRoot,
+            View = new SimView(predictedState, weapons, viewRoot,
                 factory: InstantiateView,
                 recycler: null,                                   // 自有池（EntityService 接线归表现域批）
                 camera: camera,

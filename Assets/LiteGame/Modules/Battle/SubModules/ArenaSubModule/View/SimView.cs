@@ -1,6 +1,7 @@
 using System;
 using LiteFramework;
 using LiteSim;
+using LiteSim.Weapons;
 using LiteSim.Determinism;
 using UnityEngine;
 using LiteGame;
@@ -122,7 +123,7 @@ namespace LiteGame.Modules.Battle.SubModules.ArenaSubModule.View
         /// <summary>已派发的帧事件数（诊断）。</summary>
         public int DeliveredEvents => _silence.DeliveredEvents;
 
-        public SimView(SimWorldState sim, Transform root, ViewFactory factory, ViewRecycler recycler = null,
+        public SimView(SimWorldState sim, WeaponTable weapons, Transform root, ViewFactory factory, ViewRecycler recycler = null,
             ICameraService camera = null, Func<EntitySlot, string> prefabLocationOf = null, IEventBus events = null)
         {
             _sim = sim ?? throw new ArgumentNullException(nameof(sim));
@@ -133,7 +134,7 @@ namespace LiteGame.Modules.Battle.SubModules.ArenaSubModule.View
             _snapshots = new SnapshotInterpolationBuffer();
             _silence = new FrameEventSilenceGate();
             _local = new LocalReconciler();
-            _facts = new SimViewFacts(_sim, _snapshots, () => _localEntityId, () => SnapDistance);
+            _facts = new SimViewFacts(_sim, _snapshots, weapons, () => _localEntityId, () => SnapDistance);
         }
 
         /// <summary>权威快照到达：入帧号有序缓冲；旧帧/重复帧丢弃。</summary>

@@ -1,6 +1,7 @@
 using LiteSim.Determinism;
 using System.Collections.Generic;
 using LiteSim;
+using LiteSim.Weapons;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
@@ -289,12 +290,12 @@ namespace LiteGame.Tests.EditMode
         private static SimView NewView(SimWorldState world, ViewCounter counter,
             ICameraService camera = null, System.Func<EntitySlot, string> locationOf = null,
             IEventBus events = null)
-            => new SimView(world, null, Factory(counter), counter.Recycled.Add, camera, locationOf, events);
+            => new SimView(world, WeaponConfig.Loaded, null, Factory(counter), counter.Recycled.Add, camera, locationOf, events);
 
         /// <summary>无回收方形态：EntityViewMap 走**自有池**（生产接 EntityService 时池归它所有，
         /// 两份池不重复记账——这是设计口径）。</summary>
         private static SimView NewViewOwnPool(SimWorldState world, ViewCounter counter)
-            => new SimView(world, null, Factory(counter), recycler: null);
+            => new SimView(world, WeaponConfig.Loaded, null, Factory(counter), recycler: null);
 
         // ---- 槽位镜像 ----
 
@@ -734,7 +735,7 @@ namespace LiteGame.Tests.EditMode
             // 会在中间有障碍时把视图拦在墙上——复活必须无条件硬切 + 关 CC 直写（与地图几何无关）。
             var world = NewWorld(new SimVector3(0f, 0f, 0f));
             var counter = new ViewCounter();
-            var view = new SimView(world, null, BodyFactory(counter), counter.Recycled.Add);
+            var view = new SimView(world, WeaponConfig.Loaded, null, BodyFactory(counter), counter.Recycled.Add);
             view.AlignLocal(world.Entities[0].Id);
             view.Tick(1f / 60f);
             int teleports = view.LocalTeleportCount;

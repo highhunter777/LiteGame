@@ -1,4 +1,5 @@
 using LiteSim.Combat;
+using LiteSim.Weapons;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using System;
@@ -14,7 +15,6 @@ using LiteSim;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
-using LiteFramework;
 using LiteGame;
 using LiteGame.Modules.Battle.Hosting.Client;
 using LiteGame.Modules.Battle.Shared;
@@ -459,5 +459,142 @@ namespace LiteGame.Tests.EditMode
 
             return SimMapBuilder.Build(0f, 100f, 100f, obstacles, obstacles.Length, spawns, spawns.Length);
         }
+
+        private static WeaponTable SessionWeapons(int id, int magazine)
+        {
+            var table = new WeaponTable();
+            Assert.IsTrue(table.SetRow(id, 16, 480, magazine, 21, 21, 12, 100f, 1.25f, 1, 3, true));
+            Assert.IsTrue(table.SetSlotDefault(0, id));
+            return table;
+        }
+
+        [Test]
+        [Category(TestCategory.Contract)]
+        public void WeaponsLifetimeBeforeStartAfterRejectedStartAndDisposeStaysEmpty()
+        {
+            WeaponTable original = WeaponConfig.Loaded;
+            try
+            {
+                WeaponConfig.Publish(SessionWeapons(3, 7));
+                BattleClient battle = JoinedClient();
+                using (var account = new ClientScope("Account"))
+                {
+                    account.Register(battle);
+                    var context = new BattleContext(battle, account, map: GreyboxMap());
+                    try
+                    {
+                        Assert.IsNull(context.Sim);
+                        Assert.IsNull(context.Weapons);
+                        uint expected = StartGameMessage(1).ConfigHash;
+                        _transport.Deliver(StartGameMessage(1, configHashOverride: expected ^ 1u), PacketType.StartGame);
+                        Assert.AreEqual(BattleContext.EndReason.SessionFailed, context.EndedReason);
+                        Assert.IsNull(context.Sim);
+                        Assert.IsNull(context.Weapons, "拒局不发布捕获引用");
+                        context.Dispose();
+                        Assert.IsNull(context.Sim);
+                        Assert.IsNull(context.Weapons);
+                        _transport.Deliver(StartGameMessage(2), PacketType.StartGame);
+                        Assert.IsNull(context.Sim);
+                        Assert.IsNull(context.Weapons, "Dispose 后退订 StartGame");
+                    }
+                    finally { context.Dispose(); }
+                }
+            }
+            finally { WeaponConfig.Publish(original); }
+            Assert.AreSame(original, WeaponConfig.Loaded);
+        }
+
+        [Test]
+        [Category(TestCategory.Contract)]
+        public void StartCapturesCurrentTableOnceAndDuplicateStartDoesNotReplaceSimOrWeapons()
+        {
+            WeaponTable original = WeaponConfig.Loaded;
+            try
+            {
+                WeaponTable before = SessionWeapons(2, 5);
+                WeaponTable a = SessionWeapons(3, 7);
+                WeaponTable b = SessionWeapons(4, 13);
+                WeaponConfig.Publish(before);
+                BattleClient battle = JoinedClient();
+                using (var account = new ClientScope("Account"))
+                {
+                    account.Register(battle);
+                    var context = new BattleContext(battle, account, map: GreyboxMap());
+                    try
+                    {
+                        Assert.IsNull(context.Weapons);
+                        WeaponConfig.Publish(a);
+                        _transport.Deliver(StartGameMessage(12345), PacketType.StartGame);
+                        RollbackSim captured = context.Sim;
+                        Assert.IsNotNull(captured);
+                        Assert.AreSame(a, context.Weapons, "读表时点是 StartGame，非 Context 构造");
+                        WeaponConfig.Publish(b);
+                        _transport.Deliver(StartGameMessage(67890), PacketType.StartGame);
+                        Assert.AreSame(captured, context.Sim);
+                        Assert.AreSame(a, context.Weapons);
+                        Assert.IsTrue(a.SetRow(3, 16, 480, 11, 21, 21, 12, 100f, 2.5f, 1, 3, true));
+                        captured.Tick(1f / SimConfig.TickRate);
+                        Assert.AreEqual(1, captured.State.Frame);
+                        Assert.AreEqual(3, captured.State.Weapons[0].WeaponDefId);
+                        Assert.AreEqual(11, captured.State.Weapons[0].MagAmmo,
+                            "RollbackSim 从同一 A 引用懒装备，不读新发布 B 或捕获副本");
+                        context.Dispose();
+                        Assert.IsNull(context.Sim);
+                        Assert.IsNull(context.Weapons);
+                    }
+                    finally { context.Dispose(); }
+                }
+            }
+            finally { WeaponConfig.Publish(original); }
+            Assert.AreSame(original, WeaponConfig.Loaded);
+        }
+
+        [Test]
+        [Category(TestCategory.Contract)]
+        public void OldAndNewContextsRetainIndependentTablesAndDisposingOldDoesNotClearNew()
+        {
+            WeaponTable original = WeaponConfig.Loaded;
+            try
+            {
+                WeaponTable a = SessionWeapons(3, 7);
+                WeaponTable b = SessionWeapons(4, 13);
+                using (var oldAccount = new ClientScope("OldAccount"))
+                using (var newAccount = new ClientScope("NewAccount"))
+                {
+                    WeaponConfig.Publish(a);
+                    BattleClient oldBattle = JoinedClient();
+                    oldAccount.Register(oldBattle);
+                    var oldContext = new BattleContext(oldBattle, oldAccount, map: GreyboxMap());
+                    BattleContext newContext = null;
+                    try
+                    {
+                        _transport.Deliver(StartGameMessage(1), PacketType.StartGame);
+                        WeaponConfig.Publish(b);
+                        BattleClient newBattle = JoinedClient();
+                        newAccount.Register(newBattle);
+                        newContext = new BattleContext(newBattle, newAccount, map: GreyboxMap());
+                        _transport.Deliver(StartGameMessage(2), PacketType.StartGame);
+                        Assert.AreSame(a, oldContext.Weapons);
+                        Assert.AreSame(b, newContext.Weapons);
+                        oldContext.Sim.Tick(1f / SimConfig.TickRate);
+                        newContext.Sim.Tick(1f / SimConfig.TickRate);
+                        Assert.AreEqual(3, oldContext.Sim.State.Weapons[0].WeaponDefId);
+                        Assert.AreEqual(7, oldContext.Sim.State.Weapons[0].MagAmmo);
+                        Assert.AreEqual(4, newContext.Sim.State.Weapons[0].WeaponDefId);
+                        Assert.AreEqual(13, newContext.Sim.State.Weapons[0].MagAmmo);
+                        oldContext.Dispose();
+                        Assert.IsNull(oldContext.Weapons);
+                        Assert.AreSame(b, newContext.Weapons);
+                        Assert.IsNotNull(newContext.Sim);
+                    }
+                    finally { oldContext.Dispose(); newContext?.Dispose(); }
+                    Assert.IsNull(newContext.Weapons);
+                    Assert.IsNull(newContext.Sim);
+                }
+            }
+            finally { WeaponConfig.Publish(original); }
+            Assert.AreSame(original, WeaponConfig.Loaded);
+        }
+
     }
 }

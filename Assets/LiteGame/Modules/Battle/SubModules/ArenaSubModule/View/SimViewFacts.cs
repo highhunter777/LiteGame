@@ -14,14 +14,16 @@ namespace LiteGame.Modules.Battle.SubModules.ArenaSubModule.View
     {
         private readonly SimWorldState _sim;
         private readonly SnapshotInterpolationBuffer _snapshots;
+        private readonly WeaponTable _weapons;
         private readonly Func<long> _localEntityId;
         private readonly Func<float> _snapDistance;
 
-        public SimViewFacts(SimWorldState sim, SnapshotInterpolationBuffer snapshots,
+        public SimViewFacts(SimWorldState sim, SnapshotInterpolationBuffer snapshots, WeaponTable weapons,
             Func<long> localEntityId, Func<float> snapDistance)
         {
             _sim = sim ?? throw new ArgumentNullException(nameof(sim));
             _snapshots = snapshots ?? throw new ArgumentNullException(nameof(snapshots));
+            _weapons = weapons ?? throw new ArgumentNullException(nameof(weapons));
             _localEntityId = localEntityId ?? throw new ArgumentNullException(nameof(localEntityId));
             _snapDistance = snapDistance ?? throw new ArgumentNullException(nameof(snapDistance));
         }
@@ -93,7 +95,7 @@ namespace LiteGame.Modules.Battle.SubModules.ArenaSubModule.View
         {
             degrees = 0f;
             if (slotIndex < 0 || slotIndex >= SimConfig.MaxEntities) return false;
-            if (!WeaponSystem.IsEquipped(_sim, slotIndex, WeaponConfig.Loaded, out WeaponDef def, out int _))
+            if (!WeaponSystem.IsEquipped(_sim, slotIndex, _weapons, out WeaponDef def, out int _))
                 return false;
             degrees = def.Spread;
             return true;
@@ -103,7 +105,7 @@ namespace LiteGame.Modules.Battle.SubModules.ArenaSubModule.View
         {
             weaponDefId = -1;
             if (slotIndex < 0 || slotIndex >= SimConfig.MaxEntities) return false;
-            if (!WeaponSystem.IsEquipped(_sim, slotIndex, WeaponConfig.Loaded, out WeaponDef def, out int _))
+            if (!WeaponSystem.IsEquipped(_sim, slotIndex, _weapons, out WeaponDef def, out int _))
                 return false;
             weaponDefId = def.Id;
             return true;

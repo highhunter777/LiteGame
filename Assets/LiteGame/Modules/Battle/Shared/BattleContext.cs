@@ -11,7 +11,6 @@ using LiteSim.Combat;
 using LiteSim.Weapons;
 using LiteSim.Map;
 using LiteSim.Determinism;
-using LiteFramework;
 using LiteGame;
 using LiteGame.Modules.Battle.Hosting.Client;
 using LiteGame.Modules.Battle.Hosting.World;
@@ -70,6 +69,9 @@ namespace LiteGame.Modules.Battle.Shared
         /// <summary>本地预测/和解 Sim（StartGame 后可用；null = 对局尚未建立）。</summary>
         public RollbackSim Sim => _sim;
 
+        /// <summary>本局预测与表现共用的武器表引用；StartGame 成功建 Sim 后可用，建局前或 Dispose 后为 null。</summary>
+        internal WeaponTable Weapons => _weapons;
+
         /// <summary>权威快照镜像（首份快照落地前为 null）。**公共事实 HUD 的读源**（排行榜 KDA/
         /// 阵亡复活帧/保护期等）——预测态只服务本地手感，不得回灌公共展示（否则预测击杀会先上板、
         /// 预测死亡会驱动阵亡面板）。</summary>
@@ -125,6 +127,7 @@ namespace LiteGame.Modules.Battle.Shared
         private readonly PublicCombatFeed _combatFeed = new PublicCombatFeed();       // 公共战斗事件面（独立事件批 → 按 kind 分流入队）
 
         private RollbackSim _sim;
+        private WeaponTable _weapons;
         private IBattleView _wiredView;                    // 已接线的视图（重复绑定先摘旧——event 叠加防重）
         private MatchTestRules _matchRules;               // 本局规则引用（StartGame 绑定；表现面注入源）
         private readonly MatchTestRules _seedRules;       // 进房装配带入的本局规则（与权威侧同实例；常规房 null）
@@ -341,6 +344,7 @@ namespace LiteGame.Modules.Battle.Shared
             // resolveCombat:false = 客户端预测模式：开火/开火窗/弹药照常预测，但命中/伤害/死亡/
             // 击杀不落本地态（《状态同步专项设计》§6.1/§6.2——权威结果只由快照/权威反馈面驱动）。
             _sim = new RollbackSim(world, _map, template, values, weapons, rules, resolveCombat: false);
+            _weapons = weapons;
 
             // 视图若已挂（AttachView 早于 StartGame），补上回滚/和解/帧事件接线。
             if (View != null)
@@ -495,6 +499,7 @@ namespace LiteGame.Modules.Battle.Shared
             if (_disposed) return;
             _disposed = true;
             _sim = null;
+            _weapons = null;
             Log.ClearMatchContext(_matchId);          // 只清本局（旧局晚拆不清新局）
             _mirror.Reset();
             _matchScope.Dispose();                        // 订阅退订经 Scope 登记面执行（含 DisposeFailures 聚合）
