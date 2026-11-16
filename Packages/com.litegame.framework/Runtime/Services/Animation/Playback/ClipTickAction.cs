@@ -1,4 +1,4 @@
-namespace LiteFramework.Animation
+namespace LiteFramework.Services.Animation.Playback
 {
     /// <summary>一次推进判定的动作（<see cref="ClipCompletionTracker.Advance"/> 的输出）。</summary>
     public enum ClipTickAction

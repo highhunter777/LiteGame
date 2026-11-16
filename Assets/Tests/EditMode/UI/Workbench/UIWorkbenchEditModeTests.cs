@@ -5,12 +5,18 @@ using System.Linq;
 using LiteGame.Editor.UITools.Compose;
 using LiteGame.Editor.UITools.Page;
 using LiteGame.Editor.UITools.Workbench;
-using LiteGame.Toolchain;
+using LiteGame.Editor.Core;
+using LiteGame.Editor.Toolchain.Registry;
 using LiteTesting;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using UnityEditor.SceneManagement;
+using UnityEditor.SceneManagement;
+using LiteGame.Editor.UITools.Page.Manifest;
+using LiteGame.Editor.UITools.Workbench.Pages;
+using LiteGame.Editor.UITools.Workbench.Sections;
+using LiteGame.Editor.UITools.Workbench.State;
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -113,7 +119,7 @@ namespace LiteGame.Tests.EditMode
             Assert.AreEqual(UIWorkbenchLane.Engineering, state.Lane, "默认工程 Lane");
             Assert.AreEqual(UIWorkbenchPerspectiveId.Page, state.Perspective, "默认页面透视");
 
-            const string prefab = "Assets/LiteGame/Modules/UI/Content/Screens/Page_Login.prefab";
+            const string prefab = "Assets/LiteGame/Account/Content/Page_Login.prefab";
             state.SelectPage("Page_Login");
             state.SetTarget(prefab);
             state.MarkDirty();
@@ -300,7 +306,7 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void 目标解析_Stage打开时指向Stage根()
         {
-            const string path = "Assets/LiteGame/Modules/UI/Content/Screens/Page_Login.prefab";
+            const string path = "Assets/LiteGame/Account/Content/Page_Login.prefab";
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             Assert.IsNotNull(prefab, path);
 

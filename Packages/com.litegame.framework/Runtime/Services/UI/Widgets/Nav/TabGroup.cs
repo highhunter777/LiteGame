@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteFramework.Services.UI.Style;
+using LiteFramework.Services.UI.Style.Theme;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Widgets.Nav
 {
     /// <summary>页签组：N 个按钮互斥选中；选中态 = 可交互反转 + 高亮色。onTabChanged(index)。
     /// 状态色令牌化（P2-3 B2）：伴生 token 字段（空＝未令牌化用序列化色；装配期经 <see cref="IThemeBound"/> 注入解析）。</summary>

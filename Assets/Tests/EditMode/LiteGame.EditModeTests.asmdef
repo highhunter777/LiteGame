@@ -1,47 +1,46 @@
 {
-    "name": "LiteGame.EditModeTests",
-    "rootNamespace": "LiteGame.Tests.EditMode",
-    "references": [
-        "LiteGame",
-        "LiteFramework",
-        "Unity.InputSystem",
-        "Cinemachine",
-        "LiteFramework.Editor",
-        "LiteGame.Bootstrap",
-        "LiteGame.Adapters.Dev",
-        "LiteGame.Editor",
-        "LiteGame.Editor.Core",
-        "LiteGame.Editor.UITools",
-        "LiteNet",
-        "LiteSync",
-        "LiteSim",
-        "LiteSim.Editor",
-        "RoomServer.Runtime",
-        "LiteTesting.Core",
-        "LiteTesting.Unity.Editor",
-        "Luban.Runtime",
-        "Luban.Tables",
-        "UniTask",
-        "Unity.TextMeshPro",
-        "UnityEditor.TestRunner",
-        "UnityEngine.TestRunner",
-        "UnityEngine.UI"
-    ],
-    "includePlatforms": [
-        "Editor"
-    ],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": true,
-    "precompiledReferences": [
-        "nunit.framework.dll",
-        "Google.Protobuf.dll",
-        "DOTween.dll"
-    ],
-    "autoReferenced": false,
-    "defineConstraints": [
-        "UNITY_INCLUDE_TESTS"
-    ],
-    "versionDefines": [],
-    "noEngineReferences": false
+  "name": "LiteGame.EditModeTests",
+  "rootNamespace": "LiteGame.Tests.EditMode",
+  "references": [
+    "LiteGame",
+    "LiteFramework",
+    "Unity.InputSystem",
+    "Cinemachine",
+    "LiteFramework.Editor",
+    "LiteGame.Bootstrap",
+    "LiteGame.Adapters.Dev",
+    "LiteGame.Editor",
+    "LiteGame.Editor.Core",
+    "LiteGame.Editor.UITools",
+    "LiteNet",
+    "LiteSync",
+    "LiteSim",
+    "LiteSim.Editor",
+    "RoomServer.Runtime",
+    "LiteTesting.Core",
+    "LiteTesting.Unity.Editor",
+    "Luban.Runtime",
+    "UniTask",
+    "Unity.TextMeshPro",
+    "UnityEditor.TestRunner",
+    "UnityEngine.TestRunner",
+    "UnityEngine.UI"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll",
+    "Google.Protobuf.dll",
+    "DOTween.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
 }

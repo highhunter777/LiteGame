@@ -1,6 +1,8 @@
-using System;
+using System;
+using LiteFramework.Services.UI.Form;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Form.Logic
 {
 
     /// <summary>空逻辑（无 C# 逻辑时的占位——前壳可独立运行）。</summary>

@@ -1,11 +1,13 @@
 using System;
 using System.Globalization;
-using LiteGame.Toolchain;
+using LiteGame.Editor.Toolchain.Contracts;
 using UnityEditor;
 using UnityEngine;
-using LiteGame.Modules.Battle.SubModules.CharactersSubModule;
+using LiteGame.Battle.Characters;
+using LiteGame.Editor.Baking.Targets;
 
-namespace LiteGame.EditorTools
+
+namespace LiteGame.Editor.Baking.Weapon
 {
     /// <summary>
     /// 持枪偏移烘焙工具（烘焙工具箱「持枪偏移」页，或 run_script 调用）： 在**参考持枪姿态**下采样。

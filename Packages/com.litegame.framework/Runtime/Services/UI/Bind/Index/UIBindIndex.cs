@@ -2,9 +2,20 @@ using System;
 using System.Collections.Generic;
 using LiteFramework;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Services.Localization;
+using LiteFramework.Services.UI.Anim;
+using LiteFramework.Services.UI.Feedback;
+using LiteFramework.Services.UI.Widgets.Bar;
+using LiteFramework.Services.UI.Widgets.Core;
+using LiteFramework.Services.UI.Widgets.Display;
+using LiteFramework.Services.UI.Widgets.Input;
+using LiteFramework.Services.UI.Widgets.List;
+using LiteFramework.Services.UI.Widgets.Panel;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Bind.Index
 {
     /// <summary>
     /// 名字 → 控件索引：受控 API 的查询底座。

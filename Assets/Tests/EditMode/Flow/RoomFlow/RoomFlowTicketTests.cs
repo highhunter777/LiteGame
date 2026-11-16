@@ -6,17 +6,27 @@ using LiteFramework;
 using LiteGame;
 using MetaWire;
 using NUnit.Framework;
-using LiteGame.Modules.Meta.Abstractions;
-using LiteGame.Modules.Meta.Abstractions.Account;
-using LiteGame.Modules.Meta.Abstractions.Room;
-using LiteGame.Modules.Meta.Client.Account;
+
+
+using LiteGame.Account.Http;
+using LiteGame.Account;
+using LiteGame.Lobby;
+using LiteGame.App.Lifecycle;
+using LiteGame.Battle.Session;
+using LiteGame.Lobby.RoomFlow;
+using LiteFramework.Core.Fsm;
+using LiteFramework.Core.Scope;
+using LiteFramework.Hosting.Identity;
+using LiteFramework.Services.Content.Activation;
+
+
 
 namespace LiteGame.Tests.EditMode
 {
     /// <summary>流程取票边界：真实 ProcedureFlow + StageMachine 观察 Match 排队与精确入场参数。</summary>
     public sealed class RoomFlowTicketTests
     {
-        private sealed class TicketMetaClient : IMetaClient
+        private sealed class TicketMetaClient : global::LiteGame.Lobby.Http.ILobbyMetaClient, IAccountMetaClient
         {
             public MetaCall<GuestLoginInfo> GuestLogin = MetaCall<GuestLoginInfo>.OkResult(
                 new GuestLoginInfo { AccountId = "acc-1", AccessToken = "tok-1", ExpiresAtMs = 1 });
@@ -101,8 +111,8 @@ namespace LiteGame.Tests.EditMode
                 IdentityContext identity = Identity();
                 var login = new MetaLoginService(configured ? Client : null, () => "device-1", "http://meta.test",
                     identity);
-                Domain = new AccountDomain(RootScope, identity, Client, login);
-                Tickets = new AccountTicketSource(Domain);
+                Domain = new AccountDomain(RootScope, login);
+                Tickets = new AccountTicketSource(Domain, new LobbyAccountSession(Client, identity, Domain), login);
 
                 Machine = new StageMachine<ProcedureId, ProcedureArgs>("RoomFlowTicketTest",
                     (ProcedureId.Main, Main),
@@ -231,7 +241,8 @@ namespace LiteGame.Tests.EditMode
         public void 流程构造_缺必要端口_当场fail_fast()
         {
             var root = new ClientScope("Root");
-            var tickets = new AccountTicketSource(new AccountDomain(root, Identity()));
+            var domain = new AccountDomain(root);
+            var tickets = new AccountTicketSource(domain, new LobbyAccountSession(new TicketMetaClient(), Identity(), domain));
             var machine = new StageMachine<ProcedureId, ProcedureArgs>("RoomFlowTicketCtor",
                 (ProcedureId.Main, new ProbeStage()),
                 (ProcedureId.Match, new ProbeStage()));

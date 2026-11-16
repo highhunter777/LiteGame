@@ -2,18 +2,27 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Widgets.Core;
 using LiteFramework.Services.UI.Bind.Markers;
 using LiteGame.Editor.UITools.Binding;
 using LiteGame.Editor.UITools.Page;
 using LiteGame.Editor.UITools.Validation;
 using LiteGame.Editor.UITools.Workbench;
-using LiteGame.Toolchain;
+using LiteGame.Editor.Core;
+using LiteGame.Editor.Toolchain.Registry;
 using LiteTesting;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteGame.Editor.UITools.Page.Manifest;
+using LiteGame.Editor.UITools.Page.Registration;
+using LiteGame.Editor.UITools.Page.Scaffold;
+using LiteGame.Editor.UITools.Page.Table;
+using LiteGame.Editor.UITools.Workbench.Pages;
+using LiteGame.Editor.UITools.Workbench.Sections;
+using LiteGame.Editor.UITools.Workbench.State;
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -27,8 +36,8 @@ namespace LiteGame.Tests.EditMode
         private const string TempManifest = TempRoot + "/PageManifest.json";
         private const string TempBindManifest = TempRoot + "/UIBindManifest.json";
         private const string TableCopyRelative = "Temp/ui-page-split/uiform.xlsx";
-        private const string BaselineA = "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_BaselineA.prefab";
-        private const string BaselineList = "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_ListScreen.prefab";
+        private const string BaselineA = "Assets/LiteGame/Dev/UI/Content/Tmp_BaselineA.prefab";
+        private const string BaselineList = "Assets/LiteGame/Dev/UI/Content/Tmp_ListScreen.prefab";
         private const int ValidId = 21;   // 17 已被产品页 Page_ButtonDemo 占用；21 为空闲区
 
         private static string RealTableFullPath
@@ -40,7 +49,7 @@ namespace LiteGame.Tests.EditMode
         private static string FullPath(string assetPath)
             => Path.Combine(UIValidator.ProjectRoot, assetPath.Replace('/', Path.DirectorySeparatorChar));
 
-        private static string PrefabPath(string pageName) => UIValidator.ScreensDir + "/" + pageName + ".prefab";
+        private static string PrefabPath(string pageName) => LiteGame.Editor.Core.UIAssetPaths.PagePath(pageName);
 
         private byte[] _realTableBytes;
         private byte[] _realManifestBytes;
@@ -561,7 +570,7 @@ namespace LiteGame.Tests.EditMode
 
         private static void CleanupTestPages()
         {
-            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { UIValidator.ScreensDir }))
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", LiteGame.Editor.Core.UIAssetPaths.GetPageRoots()))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 string name = Path.GetFileNameWithoutExtension(path);

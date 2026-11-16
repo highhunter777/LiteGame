@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using LiteFramework;
 
-namespace LiteFramework
+namespace LiteFramework.Services.Content.Release
 {
     /// <summary>
     /// 内置信任锚表（《热更与内容发布专项设计》§6"内置锚点 + 可选外部撤销清单"）： **根信任编入应用本体**（随应用签名分发——不放可写存储，否则攻击者加入自己的公钥 + 自签候选即绕过整条验签链）。

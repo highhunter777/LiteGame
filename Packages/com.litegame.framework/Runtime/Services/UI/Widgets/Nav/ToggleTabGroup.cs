@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace LiteFramework.UI
+namespace LiteFramework.Services.UI.Widgets.Nav
 {
     /// <summary>Toggle 页签组：新仓 prefab 的 Toggle 页签适配到旧 UI 的 SetTab/OnTabChanged 语义。</summary>
     public sealed class ToggleTabGroup : MonoBehaviour

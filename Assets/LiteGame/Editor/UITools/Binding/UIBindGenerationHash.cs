@@ -329,7 +329,7 @@ namespace LiteGame.Editor.UITools.Binding
         private static List<string> CollectBindRootPrefabs()
         {
             var paths = new List<string>();
-            foreach (var dir in new[] { UIValidator.ScreensDir, UIValidator.WidgetsDir, UIValidator.HudDir })
+            foreach (var dir in LiteGame.Editor.Core.UIAssetPaths.GetStyleScanRoots(includeHud: true))
             {
                 if (!AssetDatabase.IsValidFolder(dir)) continue;
                 foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { dir }))

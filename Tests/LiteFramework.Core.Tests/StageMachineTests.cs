@@ -1,5 +1,7 @@
 using System;
-using Xunit;
+using Xunit;
+using LiteFramework.Core.Fsm;
+
 
 namespace LiteFramework.Tests
 {

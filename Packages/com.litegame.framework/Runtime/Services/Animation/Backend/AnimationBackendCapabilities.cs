@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteFramework.Animation
+namespace LiteFramework.Services.Animation.Backend
 {
     /// <summary>
     /// 后端能力标记（缺失能力要"拒绝、回退或保持"三选一，**不能静默降级**）。

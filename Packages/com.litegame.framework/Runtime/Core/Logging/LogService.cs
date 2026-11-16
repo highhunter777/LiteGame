@@ -2,8 +2,10 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
+using LiteFramework.Core.Diagnostics;
 
-namespace LiteFramework
+
+namespace LiteFramework.Core.Logging
 {
     /// <summary>
     /// 日志实例实现（B0）：环形缓冲 + 输出 helper + 结构化 sink + 作用域上下文。

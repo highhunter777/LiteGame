@@ -2,13 +2,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Localization;
 using LiteGame.Editor.UITools.Reference;
 using LiteGame.Editor.UITools.Text;
 using UnityEditor;
 using UnityEngine;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+namespace LiteGame.Editor.UITools.Validation.Rules.Copy
 {
     /// <summary>
     /// 文本族：占位符使用相符（工具链设计 §6.2「占位符不符」）。

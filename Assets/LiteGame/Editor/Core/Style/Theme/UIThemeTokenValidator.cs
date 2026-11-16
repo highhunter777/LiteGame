@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
+using System.Text.RegularExpressions;
+using LiteGame.Editor.Core.Style.Model;
 
-namespace LiteGame.EditorTools.UI
+
+namespace LiteGame.Editor.Core.Style.Theme
 {
     /// <summary>
     /// 令牌源校验（《UI 编辑器工具链专项设计》§8.1；规则对齐 `UIStyleTokens.schema.json` 2.0 的约束面）： 七组必须存在、令牌 ID 文法与组归属、颜色格式、字号/行高/时长范围。

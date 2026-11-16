@@ -1,9 +1,7 @@
-using LiteSim;
 using LiteSim.Determinism;
-using LiteSync.Shared;
+using LiteSim.World;
 using Proto = LiteSync.Protocol.Proto;
 
-using LiteSync.Snapshot;
 namespace LiteSync.Snapshot
 {
     /// <summary>

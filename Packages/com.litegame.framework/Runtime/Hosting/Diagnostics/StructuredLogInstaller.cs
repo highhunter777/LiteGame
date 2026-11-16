@@ -1,9 +1,12 @@
 using System.IO;
 using LiteFramework;
-using LiteFramework.Diagnostics;
+using LiteFramework.Core.Diagnostics;
 using UnityEngine;
+using LiteFramework.Core.Clock;
+using LiteFramework.Core.Logging;
 
-namespace LiteFramework
+
+namespace LiteFramework.Hosting.Diagnostics
 {
     /// <summary>
     /// 结构化日志的安装/卸载（**开发形态**由装配点经 <see cref="DevBuildFacts.IsDevelopment"/> 门控安装）。

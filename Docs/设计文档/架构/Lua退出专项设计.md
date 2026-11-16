@@ -76,7 +76,7 @@
 ### 4.2 寻址与目录（D2）
 
 - **寻址分两段收口，顺序是硬的**：C# 侧（`PageFlow` 与预载期模态登记）在 P1-0 先切到 `PageIds` 的 `int`；字符串键 `PageDefinition.LuaPath`、`IPageDirectory.Resolve(string)`、`UIPageResolver` **留到 P2a 才删**——未迁移的 Lua 页面之间仍靠它互相导航（`Bridge.ui.Show("UI.Page_Settings")` 一类共 11 处），先删＝页面链当场断。
-- 新增生成物 `Assets/LiteGame/Modules/UI/Generated/PageIds.g.cs`：由 `gen-ui-page.py` 与 `UIPageCatalog.g.cs` **同源同次运行**产出，形如 `public const int Page_Login = 11;`；重名行按 `<名字>_<id>` 消歧（`Tmp_Dialog_201`/`Tmp_Dialog_206`），产品页名保持 `Page_<语义>` 形态可 grep。
+- 新增生成物 `Assets/LiteGame/App/Pages/Generated/PageIds.g.cs`：由 `gen-ui-page.py` 与 `UIPageCatalog.g.cs` **同源同次运行**产出，形如 `public const int Page_Login = 11;`；重名行按 `<名字>_<id>` 消歧（`Tmp_Dialog_201`/`Tmp_Dialog_206`），产品页名保持 `Page_<语义>` 形态可 grep。
 - `PageFlow` 的 `LuaKeys.UI.Page_Login` 全量改为 `PageIds.Page_Login`；`OpenLanding`/`ShowLogin`/`CloseRoomIfOpen`/`OnMatchEnded`/`OpenBattleSettings` 的签名与语义**保持不变**（仍是 int 进导航单写者）。
 - 删除 `LuaKeys`（`Modules/Shared/Generated/`）与 `gen_lua_keys.py`；`RegistryFiller.KnownUIKey` 这类"启动期路径自检"随 P2a 消失，其价值由 4.7 的"登记页必须有逻辑件"校验承接。
 

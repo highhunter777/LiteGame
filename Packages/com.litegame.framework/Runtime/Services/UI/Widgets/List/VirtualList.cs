@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace LiteFramework.UI
+namespace LiteFramework.Services.UI.Widgets.List
 {
     /// <summary>
     /// 虚拟列表（《UI框架总设计》§8.2）：**窗口复用**——节点数由"可见容量 + overscan"决定， 不随数据总量线性创建；滚动只做"窗口平移 + 索引重绑"，窗口外的节点收回、再滚回来重新入窗。

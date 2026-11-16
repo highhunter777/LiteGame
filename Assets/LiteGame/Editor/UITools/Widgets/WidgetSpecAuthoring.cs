@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Spec;
 using LiteGame.Editor.UITools.Binding;
 using UnityEngine;
 

@@ -5,9 +5,7 @@ using Xunit;
 
 namespace LiteFramework.Core.Tests
 {
-    /// <summary>
-    /// 表现层读模型守卫（《客户端架构重构演进路线图》§3.5 接缝 2 / §4.11 第 8 条 / M2 退出条件）： <c>App/Presentation/Hud</c> 的 HUD 驱动只经 <see cref="L。
-    /// </summary>
+    /// <summary>Battle/Hud 仅经 IBattleReadModel 读取事实，Sim 布局只由 BattleReadModel 翻译。</summary>
     public sealed class PresentationReadModelGuardTests
     {
         /// <summary>允许直读 Sim 布局的文件（适配器单点；新增即失败）。</summary>
@@ -20,7 +18,7 @@ namespace LiteFramework.Core.Tests
         public void Hud驱动不得直读SimWorldState()
         {
             string root = RepoRoot();
-            string dir = Path.Combine(root, "Assets", "LiteGame", "Modules", "Battle", "SubModules", "HudSubModule");
+            string dir = Path.Combine(root, "Assets", "LiteGame", "Battle", "Hud");
             Assert.True(Directory.Exists(dir), "读模型守卫目标目录不存在：" + dir);
 
             var offenders = new List<string>();

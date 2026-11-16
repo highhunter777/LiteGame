@@ -2,9 +2,13 @@ using System;
 using System.Collections.Generic;
 using LiteFramework;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteFramework.Core.Logging;
+using LiteFramework.Hosting.Lifecycle;
+using LiteFramework.Services.UI.Anim;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Widgets.Display
 {
     /// <summary>
     /// LTextLabel：本地化文本控件的**打字机表现行为**（《UI框架总设计》§9——"LTextLabel 打字机为 表现行为，关闭/语言变化取消旧任务；不改变业务数据"；U2-⑤d）。

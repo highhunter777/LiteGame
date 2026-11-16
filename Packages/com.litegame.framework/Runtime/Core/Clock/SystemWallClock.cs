@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteFramework
+namespace LiteFramework.Core.Clock
 {
     public sealed class SystemWallClock : IWallClock
     {   // Core 默认实现，DateTime.UtcNow 直通

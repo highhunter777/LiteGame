@@ -1,7 +1,7 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 
-namespace LiteFramework
+namespace LiteFramework.Adapters.Newtonsoft
 {
     /// <summary>
     /// 网络契约 JSON 的**唯一行为定义**（双端共用：客户端直接引用，服务端源链接共编）。

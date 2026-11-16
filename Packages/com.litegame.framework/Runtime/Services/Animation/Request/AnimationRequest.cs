@@ -1,4 +1,6 @@
-namespace LiteFramework.Animation
+
+using LiteFramework.Services.Animation.Channel;
+namespace LiteFramework.Services.Animation.Request
 {
     /// <summary>
     /// 播放请求。<b>业务不能传任意资源路径绕过 Profile</b>——只有 <see cref="AnimationId"/>，

@@ -21,10 +21,6 @@ MonoBehaviour:
   - LiteSim
   - LiteSync
   - LiteGame
-  - Luban.Tables
-  - LiteGame.Adapters.Dev
-  - RoomServer.Runtime
-  - RoomServer.Application.Runtime
   preserveHotUpdateAssemblies: []
   externalHotUpdateAssembliyDirs: []
   linkPreserveLevel: 0

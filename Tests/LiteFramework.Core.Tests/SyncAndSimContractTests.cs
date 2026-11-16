@@ -45,7 +45,7 @@ namespace LiteFramework.Core.Tests
         // ---- UT-02：BuildHash 共享源集增 LiteSync 共享子目录、排除 Client ----
 
         [Fact]
-        public void UT02_SharedTargets_ContainLiteSyncSharedNotClient()
+        public void UT02_SharedTargets_ContainProtocolAndPredictionWithoutClientHost()
         {
             string text = ReadRepoText("scripts/codegen/gen-build-hash.py");
             int start = text.IndexOf("SHARED_TARGETS = [", StringComparison.Ordinal);
@@ -60,7 +60,7 @@ namespace LiteFramework.Core.Tests
 
             foreach (string required in new[]
                      {
-                         "Packages/com.litegame.sync/Shared", "Packages/com.litegame.sync/Snapshot",
+                         "Packages/com.litegame.sync/Protocol", "Packages/com.litegame.sync/Client/Prediction", "Packages/com.litegame.sync/Snapshot",
                          "Packages/com.litegame.sync/Input", "Packages/com.litegame.sync/Events",
                      })
             {
@@ -70,10 +70,11 @@ namespace LiteFramework.Core.Tests
 
             var offenders = new List<string>();
             foreach (string entry in entries)
-                if (entry.StartsWith("Packages/com.litegame.sync/Client", StringComparison.Ordinal))
+                if (entry.StartsWith("Packages/com.litegame.sync/Client", StringComparison.Ordinal)
+                    && entry != "Packages/com.litegame.sync/Client/Prediction")
                     offenders.Add(entry);
             Assert.True(offenders.Count == 0,
-                "SHARED_TARGETS 不得包含 LiteSync/Client（客户端专属改动不应迫使服务端重建，B4）："
+                "SHARED_TARGETS 不得包含 LiteSync/Client 宿主（Prediction 除外）（客户端专属改动不应迫使服务端重建，B4）："
                 + string.Join(" | ", offenders));
         }
 
@@ -161,7 +162,7 @@ namespace LiteFramework.Core.Tests
         [Fact]
         public void UT16_SimView_SnapshotIntervalIsInstance()
         {
-            string text = ReadRepoText("Assets/LiteGame/Modules/Battle/SubModules/ArenaSubModule/View/SimView.cs");
+            string text = ReadRepoText("Assets/LiteGame/Battle/View/SimView.cs");
             Match declaration = Regex.Match(text,
                 @"(?m)^[ \t]*(?<decl>(?:public|internal|private|protected)[^\r\n;=]*\bSnapshotInterval\b)",
                 RegexOptions.CultureInvariant);
@@ -198,7 +199,7 @@ namespace LiteFramework.Core.Tests
         [Fact]
         public void UT18_AoiSettings_InLiteSyncShared()
         {
-            const string relative = "Packages/com.litegame.sync/Shared/AoiSettings.cs";
+            const string relative = "Packages/com.litegame.sync/Snapshot/AoiSettings.cs";
             string path = RepoPath(relative);
             Assert.True(File.Exists(path), "缺少 " + relative + "（B15）");
 

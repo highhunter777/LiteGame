@@ -3,15 +3,28 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Feedback;
 using LiteGame.Modules.Config;
 using LiteGame.Battle.Map;
-using LiteGame.Modules.UI;
+
 using NUnit.Framework;
-using LiteGame.Modules.Meta.Abstractions;
-using LiteGame.Modules.Meta.Abstractions.Account;
-using LiteGame.Modules.Meta.Client.Account;
-using LiteGame.Modules.Meta.Client.Session;
+
+
+using LiteGame.Account;
+using LiteGame.Lobby;
+
+using LiteGame.App.Lifecycle;
+using LiteGame.Battle.Session;
+using LiteGame.Battle.Session.Room;
+using LiteGame.Lobby.Navigation;
+using LiteGame.Lobby.RoomFlow;
+using LiteFramework.Core.Fsm;
+using LiteFramework.Core.Scope;
+using LiteFramework.Hosting.Identity;
+using LiteFramework.Services.Content.Activation;
+using LiteFramework.Services.Scene;
+
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -35,7 +48,7 @@ namespace LiteGame.Tests.EditMode
         public readonly AccountDomain Domain;
         public readonly MetaLoginService LoginService;
         public readonly AccountTicketSource Tickets;
-        public readonly MetaSession Session;
+        public readonly global::LiteGame.Lobby.LobbySession Session;
         public readonly ProcedureFlow Flow;
         public readonly RecordingLoginSurface Surface = new();
         public readonly AccountReentry Reentry;
@@ -46,9 +59,10 @@ namespace LiteGame.Tests.EditMode
         {
             Lifetime = new RoomFlowLifetime(rootToken);
             LoginService = new MetaLoginService(Client, () => "device-roomflow", "http://meta.test", Identity());
-            Domain = new AccountDomain(RootScope, Identity(), Client, LoginService, ReentryPort);
+            Domain = new AccountDomain(RootScope, LoginService, ReentryPort);
             RootScope.Register(Domain);
-            Tickets = new AccountTicketSource(Domain);
+            var lobbyAccount = new LobbyAccountSession(Client, Identity(), Domain);
+            Tickets = new AccountTicketSource(Domain, lobbyAccount, LoginService);
 
             Accounts = accounts ?? new ControlledMatchSessionFactory(RootScope);
             Match = new ProcedureMatch(Accounts, Lifetime, feedback);
@@ -62,13 +76,13 @@ namespace LiteGame.Tests.EditMode
             Machine.Start(ProcedureId.Main);
 
             Flow = new ProcedureFlow(Machine, Tickets, Lifetime, rootToken);
-            Session = new MetaSession(Domain, LoginService, Flow);
+            Session = new global::LiteGame.Lobby.LobbySession(Domain, LoginService, lobbyAccount, Flow);
             Reentry = new AccountReentry(Flow, Flow, Domain, Surface);
         }
 
         public void Login()
         {
-            Session.GuestLoginAsync().GetAwaiter().GetResult();                 // 真实门面登录路径
+            new AccountLogin(Domain, LoginService).GuestLoginAsync().GetAwaiter().GetResult();                 // 真实门面登录路径
             if (!Domain.IsOpen) Domain.Open("acc-roomflow", "tok-roomflow");    // 账户域直开（装配等价于登录收口）
             Assert.IsTrue(Domain.IsOpen, "登录后账户域必须开启（前置）");
         }

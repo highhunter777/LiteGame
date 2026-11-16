@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using LiteGame.Editor.UITools.Widgets;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+namespace LiteGame.Editor.UITools.Validation.Rules.Structure
 {
     /// <summary>
     /// 契约族：控件清单与磁盘生成物一致（《UI 编辑器工具链专项设计》§6.2「契约」+ §8.4）。

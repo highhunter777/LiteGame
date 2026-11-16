@@ -1,6 +1,8 @@
-using System.Collections.Generic;
+using System.Collections.Generic;
+using LiteFramework.Services.UI.Layer;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Form
 {
     /// <summary>
     /// 界面实例注册表（从 <see cref="UIService"/> 外提的"缓存实例 + 租约 + LRU 记账"域）： id → 实例（含池中）／实例租约（持到实例真正销毁）／最近使用序号（LRU 判据）。

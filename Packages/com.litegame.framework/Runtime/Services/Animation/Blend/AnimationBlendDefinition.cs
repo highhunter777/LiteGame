@@ -1,4 +1,7 @@
-namespace LiteFramework.Animation
+
+using LiteFramework.Services.Animation.Channel;
+using LiteFramework.Services.Animation.Request;
+namespace LiteFramework.Services.Animation.Blend
 {
     /// <summary>
     /// 混合定义：语义 ID → 有序的绑定槽位集合（槽位序 = 请求权重次序）。

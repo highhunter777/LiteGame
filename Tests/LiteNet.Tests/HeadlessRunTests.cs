@@ -7,7 +7,7 @@ using System.Diagnostics;
 using System.Threading;
 using LiteTesting;
 using LiteNet;
-using LiteGame.Adapters.Dev.Debug.WeakNet;
+
 using LiteNet.Transport;
 using LiteSim;
 using LiteSim.Tests;
@@ -16,8 +16,11 @@ using RoomServer.Runtime;
 using Xunit;
 
 using LiteSync.Client;
-using LiteGame.Adapters.Dev.Debug.WeakNet.Profile;
-using LiteGame.Adapters.Dev.Debug.WeakNet.Transport;
+using LiteGame.Dev.WeakNet.Profile;
+using LiteGame.Dev.WeakNet.Transport;
+using LiteSim.Simulation;
+using LiteSync.Client.Session;
+
 namespace LiteNet.Tests
 {
     /// <summary>

@@ -1,10 +1,13 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
+using System.Globalization;
+using LiteFramework.Core.IO;
+using LiteFramework.Core.Logging;
 
 
-namespace LiteFramework
+
+namespace LiteFramework.Services.Settings
 {
     /// <summary>
     /// 玩家偏好服务(音量/画质/语言:**存档不经过它**,存档结构业务自持走 FileSystem + TryReadJson 迁移)。

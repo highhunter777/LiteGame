@@ -1,6 +1,7 @@
 using System.Linq;
 using LiteGame.Editor.UITools.Compose;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Style;
+using LiteFramework.Services.UI.Widgets.Bar;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -79,7 +80,7 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void 真实资产_模板受控行存在()
         {
-            const string path = "Assets/LiteGame/Modules/UI/Content/Widgets/Tmp_HpBar.prefab";
+            const string path = "Assets/ShareResource/UI/Widgets/Tmp_HpBar.prefab";
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             Assert.IsNotNull(asset, "模板资产缺失：" + path);
 

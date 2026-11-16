@@ -1,7 +1,11 @@
 using System;
-using System.Collections.Generic;
+using System.Collections.Generic;
+using LiteFramework.Services.Animation.Blend;
+using LiteFramework.Services.Animation.Definition;
+using LiteFramework.Services.Animation.Request;
 
-namespace LiteFramework.Animation
+
+namespace LiteFramework.Services.Animation.Loading
 {
     /// <summary>
     /// 行装载器（配置面唯一装载路径）：模型族过滤 → **两遍扫**逐行调用 <see cref="AnimationProfile"/> 的登记 API—— ①定义遍（Single/Blend 登记与校验：区间/两栖/空绑定。

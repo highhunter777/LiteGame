@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Widgets.Core;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+namespace LiteGame.Editor.UITools.Validation.Rules.Structure
 {
     /// <summary>
     /// 结构族：根契约（《UI 编辑器工具链专项设计》§6.2「结构」+《UI 制作规范》§3.1/§3.3 根契约——按制作规范 对齐实况口径的裁决版）：三类根各有 MUST 面—— `Page_*`：Canvas/Canva。

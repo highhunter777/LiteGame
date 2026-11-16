@@ -1,0 +1,230 @@
+using System;
+using LiteFramework.Services.Animation.Backend;
+using LiteFramework.Services.Animation.Channel;
+using LiteFramework.Services.Animation.Playback;
+using LiteFramework.Services.Animation.Request;
+using LiteFramework.Services.Animation.Result;
+using LiteSim;
+
+using LiteGame.Battle.Characters.Profiles;
+
+namespace LiteGame.Battle.Characters.Combat.Machine
+{
+    /// <summary>
+    /// 驱动器每帧喂入的跨层事实（不可变值——**唯一写入入口** SlotAnimContext.Feed）。
+    /// </summary>
+    public readonly struct SlotAnimFacts
+    {
+        /// <summary>瞄准中（SimView.IsAiming——Sim 权威；战斗根活跃判据之一）。</summary>
+        public readonly bool IsAiming;
+
+        /// <summary>射击语境窗在场（SimView.IsFireStance——Sim 权威 <see cref="EntitySlot.FireStanceFrames"/>
+        /// 投影：瞄准/扣扳机/成功开火统一进窗，扣扳机不问武器门结果——空仓/换弹/冷却被拦同进语境；
+        /// 战斗根进根与续窗判据之一——MoveBlend 无方向性，语境缺席即"面朝反向播前进走"的倒滑）。</summary>
+        public readonly bool IsFireStance;
+
+        /// <summary>换弹中（SimView.IsReloading——Sim 权威，武器私有面投影）：真时由
+        /// <see cref="SlotAnimContext.UpdateReloadUpper"/> 提交 Overlay 上半身叠加（**不进战斗根**）。</summary>
+        public readonly bool IsReloading;
+
+        /// <summary>死亡事实（SimView.IsDead——Hp≤0 快照可重建；战斗根死亡裁决判据）。
+        /// **只由权威状态驱动**（本地经快照和解、远端取快照渲染态）：死亡事件不置锁存，
+        /// 复活（Hp 回满）即自然退出死亡叶；不再依赖 LifeStartFrame 复位。</summary>
+        public readonly bool IsDead;
+
+        /// <summary>移动事实锁存（迟滞公式单源 <see cref="LocomotionBlendMath.UpdateLatch"/>）。</summary>
+        public readonly bool IsMoving;
+
+        /// <summary>视图帧间位移速度（m/s）。</summary>
+        public readonly float Speed;
+
+        /// <summary>移动方向 vs 朝向的夹角（度；正 = 朝向右侧——AimWalk 四向权重）。</summary>
+        public readonly float MoveRelAngleDeg;
+
+        public SlotAnimFacts(bool isAiming = false, bool isReloading = false, bool isDead = false,
+            bool isMoving = false, float speed = 0f, float moveRelAngleDeg = 0f,
+            bool isFireStance = false)
+        {
+            IsAiming = isAiming;
+            IsReloading = isReloading;
+            IsDead = isDead;
+            IsMoving = isMoving;
+            Speed = speed;
+            MoveRelAngleDeg = moveRelAngleDeg;
+            IsFireStance = isFireStance;
+        }
+    }
+
+    /// <summary>
+    /// 槽位上下文（各态对"播放器 + 事实 + 双通道形态跟踪 + 射击窗"的窄面——按槽位新建，不持槽数组引用）。
+    /// </summary>
+    public sealed class SlotAnimContext
+    {
+        /// <summary>播放器（构造期注入；本类不拥有其生命周期）。</summary>
+        public AnimationPlayer Player { get; }
+
+        /// <summary>射击窗长（秒）＝ <see cref="CombatConfig.FireStanceFrames"/> / SimConfig.TickRate（1s 单源派生）。</summary>
+        public float FireHoldSeconds { get; }
+
+        /// <summary>换弹片段播放倍率——片段时长对齐 Sim 换弹时长（<c>WeaponConfig.Default.ReloadFrames</c>
+        /// / TickRate），钳制在 Profile 登记的速度区间内（越界会被播放器拒绝）；未知片段时长 ⇒ 1×。</summary>
+        public float ReloadPlaybackSpeed { get; }
+
+        /// <summary>MoveBlend 槽位权重容器（序 <c>{Idle, Walk, Run}</c>；驱动器复用数组，零分配）。</summary>
+        internal float[] MoveWeights { get; }
+
+        /// <summary>AimMoveBlend 槽位权重容器（序 {F, R, B, L}；同上）。</summary>
+        internal float[] AimWeights { get; }
+
+        /// <summary>最近一次提交/更新的权重副本（诊断读回——<c>TryGetMotion</c> 的读值）。</summary>
+        internal readonly float[] LocoWeightsCopy = new float[3];
+        internal readonly float[] BodyWeightsCopy = new float[4];
+
+        private SlotAnimFacts _facts;
+
+        /// <summary>事实唯一写入口（驱动器每帧调；整体替换，不提供逐项写口）。</summary>
+        public void Feed(in SlotAnimFacts facts) => _facts = facts;
+
+        /// <summary>瞄准中（读口——见 <see cref="SlotAnimFacts.IsAiming"/>）。</summary>
+        public bool IsAiming => _facts.IsAiming;
+
+        /// <summary>射击语境窗在场（读口——见 <see cref="SlotAnimFacts.IsFireStance"/>）。</summary>
+        public bool IsFireStance => _facts.IsFireStance;
+
+        /// <summary>换弹中（读口——见 <see cref="SlotAnimFacts.IsReloading"/>）。</summary>
+        public bool IsReloading => _facts.IsReloading;
+
+        /// <summary>死亡事实（读口——见 <see cref="SlotAnimFacts.IsDead"/>）。</summary>
+        public bool IsDead => _facts.IsDead;
+
+        /// <summary>移动事实锁存（读口——见 <see cref="SlotAnimFacts.IsMoving"/>）。</summary>
+        public bool IsMoving => _facts.IsMoving;
+
+        /// <summary>视图帧间位移速度 m/s（读口——见 <see cref="SlotAnimFacts.Speed"/>）。</summary>
+        public float Speed => _facts.Speed;
+
+        /// <summary>移动方向 vs 朝向夹角（读口——见 <see cref="SlotAnimFacts.MoveRelAngleDeg"/>）。</summary>
+        public float MoveRelAngleDeg => _facts.MoveRelAngleDeg;
+
+        // ---- 射击窗（战斗根裁决单点；本类只存状态 + 提供三态入口）----。
+
+        /// <summary>射击窗剩余（秒）——0 = 窗不在（诊断/测试读值）。</summary>
+        public float FireWindow { get; private set; }
+
+        /// <summary>事件刷新＝重置满窗（上限即窗长，不累加）。</summary>
+        internal void RefreshFireWindow() => FireWindow = FireHoldSeconds;
+
+        /// <summary>按帧递减（钳制到 0——窗不欠账）。</summary>
+        internal void AdvanceFireWindow(float elapsedSeconds)
+            => FireWindow = Math.Max(0f, FireWindow - elapsedSeconds);
+
+        /// <summary>窗清零（退根/离场收口）。</summary>
+        internal void ClearFireWindow() => FireWindow = 0f;
+
+        // ---- 通道状态（状态机写、外部只读）----。
+
+        /// <summary>Base 通道句柄（移动根独占：进根建、离根收）。</summary>
+        internal AnimationHandle LocoHandle { get; set; }
+
+        /// <summary>Override 通道当前形态 id（战斗根叶共用："同 ID 在播即续播、异 ID 提交替换"）。</summary>
+        public AnimationId BodyForm { get; internal set; }
+
+        /// <summary>Override 通道当前句柄。</summary>
+        public AnimationHandle BodyHandle { get; internal set; }
+
+        /// <summary>Override 当前形态是否为混合形态（诊断/权重就地更新判据）。</summary>
+        public bool BodyIsBlend { get; internal set; }
+
+        /// <summary>换弹叠加层句柄（default = 未提交）；<see cref="ReloadSubmitted"/> 才是权威在播标志
+        /// （句柄在自然完成后仍留作持帧占位，单看句柄判不出"还在不在换弹"）。</summary>
+        public AnimationHandle ReloadHandle { get; private set; }
+
+        private bool _reloadSubmitted;
+
+        /// <summary>换弹叠加层已提交且未释放（诊断/测试读值）。</summary>
+        public bool ReloadSubmitted => _reloadSubmitted;
+
+        public SlotAnimContext(AnimationPlayer player, float[] moveWeights, float[] aimWeights,
+            float fireHoldSeconds, float reloadPlaybackSpeed = 1f)
+        {
+            Player = player ?? throw new ArgumentNullException(nameof(player));
+            MoveWeights = moveWeights ?? throw new ArgumentNullException(nameof(moveWeights));
+            AimWeights = aimWeights ?? throw new ArgumentNullException(nameof(aimWeights));
+            if (moveWeights.Length < 3) throw new ArgumentException("MoveBlend 权重容器至少 3 槽（Idle/Walk/Run）", nameof(moveWeights));
+            if (aimWeights.Length < 4) throw new ArgumentException("AimMoveBlend 权重容器至少 4 槽", nameof(aimWeights));
+            FireHoldSeconds = fireHoldSeconds;
+            ReloadPlaybackSpeed = reloadPlaybackSpeed;
+        }
+
+        // ---- Override 形态提交（战斗根叶共用）----。
+
+        /// <summary>提交单片段形态（Override）：同 ID **仍在播** → 续播保相位（不重提交——重提交会按
+        /// 第 0 帧并刷终态）；不在播/异 ID → 提交（旧形态由通道仲裁替换）。拒绝返回 false（调用方自愈重试）。</summary>
+        public bool PlayBodySingle(AnimationId id, float speed = 1f)
+        {
+            if (BodyForm.Equals(id) && BodyHandle.IsValid
+                && (!Player.TryGetState(BodyHandle, out var st) || st.IsPlaying))
+                return true;
+            var r = Player.Play(new AnimationRequest(id, AnimationChannel.Override, speed: speed));
+            if (!r.Accepted) return false;
+            BodyForm = id;
+            BodyHandle = r.Handle;
+            BodyIsBlend = false;
+            return true;
+        }
+
+        /// <summary>提交混合形态（Override）：同 ID 在播 → **就地调权重续播**（跨态同形态——
+        /// AimWalk↔FireWalk、窗尽降级，不换句柄零淡化）；否则提交。拒绝返回 false。</summary>
+        public bool PlayBodyBlend(AnimationId id, float[] weights)
+        {
+            if (BodyForm.Equals(id) && UpdateBodyBlendWeights(weights)) return true;
+            var r = Player.PlayBlend(new AnimationBlendRequest(id, AnimationChannel.Override, weights));
+            if (!r.Accepted) return false;
+            BodyForm = id;
+            BodyHandle = r.Handle;
+            BodyIsBlend = true;
+            Array.Copy(weights, BodyWeightsCopy, weights.Length);
+            return true;
+        }
+
+        /// <summary>Override 混合权重就地更新（句柄失效/非混合 → false）。</summary>
+        public bool UpdateBodyBlendWeights(float[] weights)
+        {
+            if (!BodyIsBlend || !BodyHandle.IsValid) return false;
+            if (!Player.UpdateBlendWeights(BodyHandle, weights)) return false;
+            Array.Copy(weights, BodyWeightsCopy, weights.Length);
+            return true;
+        }
+
+        // ---- 换弹：Overlay 通道一次性上半身叠加（**不进战斗根**）----。
+
+        /// <summary>
+        /// 换弹事实 → 上半身叠加层的一次性提交（Overlay 通道），由驱动器每帧喂事实调用。
+        /// </summary>
+        public void UpdateReloadUpper(bool isReloading, bool isDead)
+        {
+            if (isDead || !isReloading)
+            {
+                ReleaseReloadUpper();
+                return;
+            }
+            if (_reloadSubmitted) return;
+
+            var r = Player.Play(new AnimationRequest(
+                CharacterAnimationIds.Reload, AnimationChannel.Overlay, speed: ReloadPlaybackSpeed));
+            if (!r.Accepted) return;                    // 被拒：保持"未提交"，下一渲染帧重试
+            ReloadHandle = r.Handle;
+            _reloadSubmitted = true;
+        }
+
+        /// <summary>释放换弹叠加层（事实清除/死亡）：权重淡出、露出下方姿态。幂等——
+        /// 未提交时 no-op；已自然完成（持帧占位）时经播放器释放通道占位，等效权重淡出。</summary>
+        public void ReleaseReloadUpper()
+        {
+            if (!_reloadSubmitted) return;
+            _reloadSubmitted = false;
+            if (ReloadHandle.IsValid) Player.Stop(ReloadHandle, AnimationStopReason.Cancelled);
+            ReloadHandle = default;
+        }
+    }
+}

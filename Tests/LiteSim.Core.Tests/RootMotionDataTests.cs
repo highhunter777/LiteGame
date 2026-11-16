@@ -3,7 +3,7 @@ using System.Buffers.Binary;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.RootMotion;
+using LiteGame.Battle.Characters.RootMotion;
 using Xunit;
 
 namespace LiteGame.Tests
@@ -22,7 +22,7 @@ namespace LiteGame.Tests
             byte[] bytes = Build(new[] { 101 }, sampleCount: 2);
             RootMotionCatalog catalog = RootMotionCatalog.Load(bytes);
 
-            Assert.Equal(LiteSim.SimConfig.TickRate, catalog.TickRate);
+            Assert.Equal(global::LiteSim.Simulation.SimConfig.TickRate, catalog.TickRate);
             Assert.Equal(1, catalog.Entries.Count);
             RootMotionEntry entry = catalog.Entries[0];
             Assert.Equal(101, entry.ActionId);
@@ -45,7 +45,7 @@ namespace LiteGame.Tests
             AssertBad(bytes => BinaryPrimitives.WriteInt32LittleEndian(
                 bytes.AsSpan(4, 4), RootMotionCatalog.FormatVersion + 1));
             AssertBad(bytes => BinaryPrimitives.WriteInt32LittleEndian(
-                bytes.AsSpan(8, 4), LiteSim.SimConfig.TickRate + 1));
+                bytes.AsSpan(8, 4), global::LiteSim.Simulation.SimConfig.TickRate + 1));
             AssertBad(bytes => BinaryPrimitives.WriteInt32LittleEndian(
                 bytes.AsSpan(12, 4), RootMotionCatalog.MaxEntries + 1));
             AssertBad(bytes => BinaryPrimitives.WriteInt32LittleEndian(
@@ -83,7 +83,7 @@ namespace LiteGame.Tests
                     DeltaYawCentiDeg = new short[] { 5, -6 },
                 },
             };
-            byte[] encoded = RootMotionCatalog.Encode(LiteSim.SimConfig.TickRate, entries);
+            byte[] encoded = RootMotionCatalog.Encode(global::LiteSim.Simulation.SimConfig.TickRate, entries);
             Assert.Equal(EncodeIndependent(entries), encoded);
 
             RootMotionCatalog catalog = RootMotionCatalog.Load(encoded);
@@ -105,11 +105,11 @@ namespace LiteGame.Tests
                 new RootMotionEntry { ActionId = 1, MotionVersion = 1, SampleCount = 1, YPeakMm = 0,
                     DeltaLocalXzMm = new short[] { 11, 0 }, DeltaYawCentiDeg = new short[] { 0 } },
             };
-            string textA = RootMotionDigest.CanonicalText(a, LiteSim.SimConfig.TickRate);
+            string textA = RootMotionDigest.CanonicalText(a, global::LiteSim.Simulation.SimConfig.TickRate);
             Assert.Equal(RootMotionDigest.Compute(textA),
-                RootMotionDigest.Compute(RootMotionDigest.CanonicalText(a, LiteSim.SimConfig.TickRate)));
+                RootMotionDigest.Compute(RootMotionDigest.CanonicalText(a, global::LiteSim.Simulation.SimConfig.TickRate)));
             Assert.NotEqual(RootMotionDigest.Compute(textA),
-                RootMotionDigest.Compute(RootMotionDigest.CanonicalText(b, LiteSim.SimConfig.TickRate)));
+                RootMotionDigest.Compute(RootMotionDigest.CanonicalText(b, global::LiteSim.Simulation.SimConfig.TickRate)));
         }
 
         // ---- 测试侧独立格式实现（格式回归的一道闸）----
@@ -143,7 +143,7 @@ namespace LiteGame.Tests
             var bytes = new byte[size];
             Encoding.ASCII.GetBytes("RMO1").CopyTo(bytes, 0);
             BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(4, 4), RootMotionCatalog.FormatVersion);
-            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(8, 4), LiteSim.SimConfig.TickRate);
+            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(8, 4), global::LiteSim.Simulation.SimConfig.TickRate);
             BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(12, 4), entries.Length);
             int offset = HeaderSize;
             foreach (RootMotionEntry entry in entries)

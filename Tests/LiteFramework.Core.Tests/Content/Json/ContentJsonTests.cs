@@ -6,7 +6,13 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using LiteFramework;
 using LiteFramework.Core.Tests.Meta;
-using Xunit;
+using Xunit;
+using LiteFramework.Core.IO;
+using LiteFramework.Core.Serialization;
+using LiteFramework.Services.Content.Candidate;
+using LiteFramework.Services.Content.Health;
+using LiteFramework.Services.Content.Release;
+
 
 namespace LiteFramework.Tests.Content
 {

@@ -3,7 +3,9 @@ using LiteFramework;
 using LiteTesting;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.TestTools;
+using UnityEngine.TestTools;
+using LiteFramework.Services.Content.Release;
+
 
 namespace LiteGame.Tests.EditMode
 {

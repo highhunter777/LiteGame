@@ -1,10 +1,15 @@
 using System.Collections.Generic;
-using LiteFramework.Animation;
+using LiteFramework.Adapters.Unity.AnimationBackends.Animator;
+using LiteFramework.Adapters.Unity.AnimationBackends.Channel;
+using LiteFramework.Services.Animation.Blend;
+using LiteFramework.Services.Animation.Channel;
+using LiteFramework.Services.Animation.Definition;
+using LiteFramework.Services.Animation.Playback;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
 
-namespace LiteFramework.Animation
+namespace LiteFramework.Adapters.Unity.AnimationBackends.Channel
 {
     /// <summary>
     /// 通道上的一个节点（当前/尾部共用同一表示）：**单片段**（<see cref="AnimationClipPlayable"/>）或 **同通道多片段混合**（普通 <see cref="AnimationMixerP。

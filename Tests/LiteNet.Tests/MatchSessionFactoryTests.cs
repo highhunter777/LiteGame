@@ -1,13 +1,17 @@
 using System;
 using System.Collections.Generic;
 using LiteFramework;
-using LiteFramework;
 using LiteGame;
 using LiteNet;
 using LiteNet.Transport;
 using Xunit;
-using LiteGame.Modules.Battle.Abstractions.Run;
-using LiteGame.Modules.Battle.Hosting.Client;
+using LiteGame.Battle.Session;
+using LiteGame.Battle.Session.Network;
+using LiteGame.Battle.Session.Transport;
+using LiteFramework.Core.Scope;
+using LiteFramework.Hosting.Identity;
+
+
 
 namespace LiteNet.Tests
 {

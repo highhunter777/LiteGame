@@ -3,9 +3,12 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using LiteFramework;
-using UnityEngine;
+using UnityEngine;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Transition;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Anim
 {
 
     /// <summary>

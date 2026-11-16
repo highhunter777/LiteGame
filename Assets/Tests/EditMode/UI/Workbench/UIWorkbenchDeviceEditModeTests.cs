@@ -1,7 +1,10 @@
 using System.Linq;
 using LiteGame.Editor.UITools.Preview;
 using LiteGame.Editor.UITools.Workbench;
-using NUnit.Framework;
+using NUnit.Framework;
+using LiteGame.Editor.UITools.Workbench.State;
+using LiteGame.Editor.UITools.Workbench.Window;
+
 
 namespace LiteGame.Tests.EditMode
 {

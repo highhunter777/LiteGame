@@ -1,4 +1,6 @@
-namespace LiteFramework.Animation
+
+using LiteFramework.Services.Animation.Channel;
+namespace LiteFramework.Services.Animation.Request
 {
     /// <summary>
     /// 混合播放请求（"淡入淡出、层权重"的请求侧）： **语义 ID + 槽位权重**——与 <see cref="AnimationRequest"/> 同规矩，业务只给语义 ID。

@@ -1,4 +1,5 @@
-using LiteSync.Shared;
+using LiteSync.Protocol;
+using LiteSync.Snapshot;
 
 namespace RoomServer.Runtime
 {
@@ -31,7 +32,7 @@ namespace RoomServer.Runtime
         public long WaitingTimeoutMs = 0;
 
         /// <summary>玩法规则；创建时复制到 Runtime，再通过开局/公共快照下发。</summary>
-        public LiteSim.MatchRules Rules = LiteSim.MatchRules.Default;
+        public global::LiteSim.Match.MatchRules Rules = global::LiteSim.Match.MatchRules.Default;
 
         /// <summary>
         /// 判定地图（**必填注入**——D22：回退位已删）。

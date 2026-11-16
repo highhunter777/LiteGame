@@ -5,8 +5,10 @@ using LiteFramework.Services.UI.Bind.Markers;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using LiteFramework.Binding;
 
-namespace LiteCodeGen.EditorTools
+
+namespace LiteFramework.Inspectors
 {
     [CustomEditor(typeof(BindNode))]
     public sealed class BindNodeInspector : Editor

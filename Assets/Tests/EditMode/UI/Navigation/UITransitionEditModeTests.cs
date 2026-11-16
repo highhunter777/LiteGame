@@ -3,7 +3,11 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteTesting;
 using LiteTesting.Unity;
-using LiteFramework.UI;   // FadeSlideTransition 在适配器边界（§5.1）
+using LiteFramework.Services.UI.Anim;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Layer;
+using LiteFramework.Services.UI.Navigation;
+using LiteFramework.Services.UI.Transition;
 using NUnit.Framework;
 using UnityEngine;
 

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace LiteFramework.UI
+namespace LiteFramework.Services.UI.Spec
 {
     /// <summary>
     /// 控件模板插槽声明（《UI 系统总设计》§6.5「模板插槽用命名容器（`Cot_Header`/`Cot_Body`/ `Cot_Footer`），插槽内容由页面填充」）：声明"页面可以把内容放进哪个容器"。

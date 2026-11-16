@@ -3,8 +3,11 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Threading;
+using LiteFramework.Core.Clock;
+using LiteFramework.Core.Logging;
 
-namespace LiteFramework.Diagnostics
+
+namespace LiteFramework.Core.Diagnostics
 {
     /// <summary>
     /// 结构化日志出口：把 <see cref="LogEntry"/> 写成 **JSON Lines**（每行一个对象，UTF-8 无 BOM）。

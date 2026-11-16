@@ -1,8 +1,10 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
+using System.Collections.Generic;
+using LiteFramework.Core.Logging;
 
-namespace LiteFramework
+
+namespace LiteFramework.Core.Event
 {
 
     /// <summary>

@@ -1,4 +1,7 @@
-namespace LiteFramework.UI
+
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Navigation;
+namespace LiteFramework.Services.UI.Dialog
 {
     /// <summary>默认出栈拦截：全放行（灰盒；具体界面的"未保存拦截"由业务替换策略实现）。</summary>
     public sealed class DefaultPopInterceptor : IPopInterceptor

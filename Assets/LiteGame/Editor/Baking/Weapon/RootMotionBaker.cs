@@ -1,12 +1,16 @@
 using System;
 using System.Collections.Generic;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.RootMotion;
-using LiteGame.Toolchain;
+using LiteGame.Battle.Characters.RootMotion;
+using LiteGame.Editor.Toolchain.Contracts;
 using LiteSim;
 using UnityEditor;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.Baking.Targets;
+using LiteSim.Simulation;
 
-namespace LiteGame.EditorTools
+
+
+namespace LiteGame.Editor.Baking.Weapon
 {
     /// <summary>烘焙条目（配置资产里逐动作登记；字段语义见 <see cref="RootMotionEntry"/>）。</summary>
     [Serializable]

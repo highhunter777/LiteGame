@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using LiteFramework;
-using Xunit;
+using Xunit;
+using LiteFramework.Core.Scope;
+
 
 namespace LiteFramework.Tests
 {

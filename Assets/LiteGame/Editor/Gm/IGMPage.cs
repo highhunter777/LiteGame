@@ -1,6 +1,6 @@
-using LiteGame.Toolchain;
+using LiteGame.Editor.Toolchain.Pages;
 
-namespace LiteGame.Editor
+namespace LiteGame.Editor.Gm
 {
     /// <summary>
     /// GM 工具箱页件契约：继承平台 <see cref="IEditorToolPage"/>，生命周期与轮询由宿主壳驱动。

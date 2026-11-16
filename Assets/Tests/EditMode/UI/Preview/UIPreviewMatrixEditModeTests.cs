@@ -5,7 +5,7 @@ using LiteGame.Editor.UITools.Preview;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
-using LiteGame.Adapters.Dev.Projection.Preview;
+using LiteGame.Dev.UI.Preview;
 
 namespace LiteGame.Tests.EditMode
 {
@@ -80,7 +80,7 @@ namespace LiteGame.Tests.EditMode
         {
             var options = new UIPreviewMatrixOptions
             {
-                PagePath = "Assets/LiteGame/Modules/UI/Content/Screens/Page_Login.prefab",
+                PagePath = "Assets/LiteGame/Account/Content/Page_Login.prefab",
                 ProfileIds = new List<string> { "pc.16-9" },
                 Locales = new List<string> { "zh-CN" },
                 FontScales = new List<float> { 1f },
@@ -96,7 +96,7 @@ namespace LiteGame.Tests.EditMode
         {
             var options = new UIPreviewMatrixOptions
             {
-                PagePath = "Assets/LiteGame/Modules/UI/Content/Screens/Page_Login.prefab",
+                PagePath = "Assets/LiteGame/Account/Content/Page_Login.prefab",
                 OutputDir = "Artifacts/../Assets/PreviewMatrix",
             };
             Assert.IsFalse(UIPreviewMatrixPlanner.TryCreatePlan(options, out _, out string error));
@@ -108,7 +108,7 @@ namespace LiteGame.Tests.EditMode
         {
             var options = new UIPreviewMatrixOptions
             {
-                PagePath = "Assets/LiteGame/Modules/UI/Content/Screens/Page_Login.prefab",
+                PagePath = "Assets/LiteGame/Account/Content/Page_Login.prefab",
                 Locales = new List<string> { "fr" },
             };
             Assert.IsFalse(UIPreviewMatrixPlanner.TryCreatePlan(options, out _, out string error));

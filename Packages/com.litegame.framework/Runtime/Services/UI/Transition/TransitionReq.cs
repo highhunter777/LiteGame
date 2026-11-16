@@ -1,8 +1,12 @@
 using System;
 using Cysharp.Threading.Tasks;
-using LiteFramework;
+using LiteFramework;
+using LiteFramework.Core.Scope;
+using LiteFramework.Services.UI.Anim;
+using LiteFramework.Services.UI.Form;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Transition
 {
     /// <summary>
     /// 一次转场事务的可变状态 + 表现入口（§1.5.2 的 payload 载荷）。

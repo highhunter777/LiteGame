@@ -1,6 +1,9 @@
-using System;
+using System;
+using LiteGame.Editor.UITools.Page.Process;
+using LiteGame.Editor.UITools.Page.Registration;
 
-namespace LiteGame.Editor.UITools.Page
+
+namespace LiteGame.Editor.UITools.Page.Scaffold
 {
     /// <summary>
     /// 代码生成链的生产实现（红线 1）：Luban 重生成表链 → BuildHash 复算两端握手常量。

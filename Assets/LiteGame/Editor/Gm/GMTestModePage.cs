@@ -2,22 +2,24 @@ using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.UI;
-using LiteFramework;
+
 using UnityEditor;
 using UnityEngine;
 using MetaWire;
 using LiteGame.Modules.Config;
-using LiteGame.Modules.Meta.Abstractions;
-using LiteGame.Modules.Meta.Abstractions.Account;
-using LiteGame.Modules.Meta.Abstractions.Room;
-using LiteGame.Modules.Meta.Client.Account;
-using LiteGame.Modules.Meta.Config;
-using LiteGame.Adapters.Dev.Debug.Kernel;
-using LiteGame.Adapters.Dev.Debug.Session;
-using LiteGame.Adapters.Dev.Debug.Tunables;
+using LiteGame.Lobby;
+using LiteGame.Account;
+using LiteGame.Account.Http;
+using LiteGame.App.Deployment;
+using LiteGame.Dev.Kernel;
+using LiteGame.Battle.Dev.Session;
+using LiteGame.Dev.Tunables;
+using LiteGame.App.Content.Config;
+using LiteFramework.Adapters.Unity.Async;
 
-namespace LiteGame.Editor
+
+
+namespace LiteGame.Editor.Gm
 {
     /// <summary>
     /// GM 工具箱·测试模式页：进入/退出/传送到准心 + 现场开关（即时生效）+ 爆头区/持枪幅度实时调。
@@ -121,16 +123,16 @@ namespace LiteGame.Editor
 
             using (new EditorGUILayout.HorizontalScope())
             {
-                bool noDeath = (_gmFlags & LiteSim.MatchTestRules.FlagNoDeath) != 0;
+                bool noDeath = (_gmFlags & global::LiteSim.Match.MatchTestRules.FlagNoDeath) != 0;
                 if (GUILayout.Button((noDeath ? "✓ " : "") + "免死"))
                 {
-                    _gmFlags ^= LiteSim.MatchTestRules.FlagNoDeath;
+                    _gmFlags ^= global::LiteSim.Match.MatchTestRules.FlagNoDeath;
                     SendGmRules();
                 }
-                bool infinite = (_gmFlags & LiteSim.MatchTestRules.FlagInfiniteAmmo) != 0;
+                bool infinite = (_gmFlags & global::LiteSim.Match.MatchTestRules.FlagInfiniteAmmo) != 0;
                 if (GUILayout.Button((infinite ? "✓ " : "") + "无限弹药"))
                 {
-                    _gmFlags ^= LiteSim.MatchTestRules.FlagInfiniteAmmo;
+                    _gmFlags ^= global::LiteSim.Match.MatchTestRules.FlagInfiniteAmmo;
                     SendGmRules();
                 }
                 if (GUILayout.Button("关闭全部 GM"))
@@ -159,7 +161,7 @@ namespace LiteGame.Editor
             _testRoomMapIndex = Mathf.Clamp(_testRoomMapIndex, 0, Mathf.Max(0, _testRoomMaps.Count - 1));
         }
 
-        /// <summary>显式 sandbox 建房：模板固定 <see cref="MetaLoginService.TestRoomTemplate"/>，口令取部署注入；
+        /// <summary>显式 sandbox 建房：模板固定 <see cref="RoomTemplates.TestRoomTemplate"/>，口令取部署注入；
         /// 成功后服务端票据即达、流程机进房，房号回填到 GM 规则区。</summary>
         private async UniTask CreateTestRoomAsync()
         {
@@ -177,11 +179,11 @@ namespace LiteGame.Editor
 
             int mapId = _testRoomMaps[_testRoomMapIndex].Id;
             _testRoomBusy = true;
-            _testRoomStatus = $"创建中（{MetaLoginService.TestRoomTemplate}，地图 #{mapId}）……";
+            _testRoomStatus = $"创建中（{RoomTemplates.TestRoomTemplate}，地图 #{mapId}）……";
             try
             {
                 MetaCall<JoinTicketInfo> call = await rooms.CreateRoomAsync(
-                    mapId, 0, MetaLoginService.TestRoomTemplate, deploy.RoomGmKey);
+                    mapId, 0, RoomTemplates.TestRoomTemplate, deploy.RoomGmKey);
                 if (call.Ok)
                 {
                     _gmRoom = call.Value.RoomId;
@@ -340,7 +342,7 @@ namespace LiteGame.Editor
             EditorGUILayout.LabelField($"比例 {shown / height:F3}    带高 {height - shown:F3} m    当前导出值：下沿 {LiteSim.Combat.CombatConfig.Geometry.HeadHitLine:F3} m / 半径 {LiteSim.Combat.CombatConfig.Geometry.HeadshotRadius:F3} m");
             if (GUILayout.Button("导出当前爆头区到 #combatgeom 表"))
             {
-                string report = LiteGame.EditorTools.HeadHitLineTuner.Export(shown / height, radiusShown);
+                string report = global::LiteGame.Editor.Baking.Body.HeadHitLineTuner.Export(shown / height, radiusShown);
                 EditorUtility.DisplayDialog("爆头区导出", report, "OK");
             }
             EditorGUILayout.HelpBox(

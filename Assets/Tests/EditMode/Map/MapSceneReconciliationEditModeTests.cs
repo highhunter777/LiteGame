@@ -11,7 +11,9 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using LiteGame.Modules.Config;
-using LiteGame.Battle.Map;
+using LiteGame.Battle.Map;
+using LiteSim.Combat;
+
 
 namespace LiteGame.Tests.EditMode
 {

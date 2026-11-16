@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace LiteFramework
+namespace LiteFramework.Core.Event
 {
     /// <summary>值型信号通道：同步派发、异常上抛中断、同优先级注册序。</summary>
     internal sealed class SignalChannel<T> : IEventChannel where T : struct

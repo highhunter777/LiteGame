@@ -1,10 +1,8 @@
-using System;
-using LiteSync.Input;
-using LiteSim;
 using LiteSim.Input;
+using LiteSync.Input;
+using System;
 
-using LiteSync.Client;
-namespace LiteSync.Client
+namespace LiteSync.Client.Session
 {
     /// <summary>
     /// 输入冗余窗口（RoomClient 的行内件，M2 拆分）：记录本帧输入并生成"本帧 + 往回连续历史帧" 的打包窗口——只向前、只取连续段；跳帧绝不用陈旧帧冒充缺失帧。

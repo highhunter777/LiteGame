@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using LiteFramework.UI;
-using UnityEngine;
+using LiteFramework.Services.UI.Style.Theme;
+using UnityEngine;
+using LiteGame.Editor.Core.Style.Model;
 
-namespace LiteGame.EditorTools.UI
+
+namespace LiteGame.Editor.Core.Style.Theme
 {
     /// <summary>
     /// 主题快照（纯数据）：从令牌源或从盘上 `UIThemeAsset` 读出同一形状，供两处共用—— 生成器的"是否需要写盘"判定与校验规则 `ui.style.token-drift` 的"SO 是否过期/被手改"判定。

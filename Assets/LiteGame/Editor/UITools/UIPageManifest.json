@@ -7,7 +7,7 @@
   "pages": [
     {
       "name": "Page_ButtonDemo",
-      "prefabPath": "Assets/LiteGame/Modules/UI/Content/Screens/Page_ButtonDemo.prefab",
+      "prefabPath": "Assets/LiteGame/Dev/UI/Content/Page_ButtonDemo.prefab",
       "forms": [
         {
           "formId": 17,
@@ -22,7 +22,7 @@
     },
     {
       "name": "Page_Lobby",
-      "prefabPath": "Assets/LiteGame/Modules/UI/Content/Screens/Page_Lobby.prefab",
+      "prefabPath": "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
       "forms": [
         {
           "formId": 12,
@@ -37,7 +37,7 @@
     },
     {
       "name": "Page_Login",
-      "prefabPath": "Assets/LiteGame/Modules/UI/Content/Screens/Page_Login.prefab",
+      "prefabPath": "Assets/LiteGame/Account/Content/Page_Login.prefab",
       "forms": [
         {
           "formId": 11,
@@ -52,7 +52,7 @@
     },
     {
       "name": "Page_Records",
-      "prefabPath": "Assets/LiteGame/Modules/UI/Content/Screens/Page_Records.prefab",
+      "prefabPath": "Assets/LiteGame/Lobby/Content/Page_Records.prefab",
       "forms": [
         {
           "formId": 16,
@@ -67,7 +67,7 @@
     },
     {
       "name": "Page_Result",
-      "prefabPath": "Assets/LiteGame/Modules/UI/Content/Screens/Page_Result.prefab",
+      "prefabPath": "Assets/LiteGame/Battle/Settlement/Content/Page_Result.prefab",
       "forms": [
         {
           "formId": 14,
@@ -82,7 +82,7 @@
     },
     {
       "name": "Page_Room",
-      "prefabPath": "Assets/LiteGame/Modules/UI/Content/Screens/Page_Room.prefab",
+      "prefabPath": "Assets/LiteGame/Lobby/Content/Page_Room.prefab",
       "forms": [
         {
           "formId": 13,
@@ -97,7 +97,7 @@
     },
     {
       "name": "Page_Settings",
-      "prefabPath": "Assets/LiteGame/Modules/UI/Content/Screens/Page_Settings.prefab",
+      "prefabPath": "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
       "forms": [
         {
           "formId": 15,
@@ -112,7 +112,7 @@
     },
     {
       "name": "Tmp_BaselineA",
-      "prefabPath": "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_BaselineA.prefab",
+      "prefabPath": "Assets/LiteGame/Dev/UI/Content/Tmp_BaselineA.prefab",
       "forms": [
         {
           "formId": 204,
@@ -127,7 +127,7 @@
     },
     {
       "name": "Tmp_BaselineB",
-      "prefabPath": "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_BaselineB.prefab",
+      "prefabPath": "Assets/LiteGame/Dev/UI/Content/Tmp_BaselineB.prefab",
       "forms": [
         {
           "formId": 205,
@@ -142,7 +142,7 @@
     },
     {
       "name": "Tmp_Dialog",
-      "prefabPath": "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_Dialog.prefab",
+      "prefabPath": "Assets/ShareResource/UI/Screens/Tmp_Dialog.prefab",
       "forms": [
         {
           "formId": 201,
@@ -162,7 +162,7 @@
     },
     {
       "name": "Tmp_Loading",
-      "prefabPath": "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_Loading.prefab",
+      "prefabPath": "Assets/ShareResource/UI/Screens/Tmp_Loading.prefab",
       "forms": [
         {
           "formId": 202,
@@ -177,7 +177,7 @@
     },
     {
       "name": "Tmp_Toast",
-      "prefabPath": "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_Toast.prefab",
+      "prefabPath": "Assets/ShareResource/UI/Screens/Tmp_Toast.prefab",
       "forms": [
         {
           "formId": 203,

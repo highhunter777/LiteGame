@@ -13,8 +13,8 @@ namespace LiteFramework.Core.Tests
     public sealed class SettingsPortMigrationTests
     {
         private const string AsmdefPath = "Assets/LiteGame/LiteGame.asmdef";
-        private const string PagePath = "Assets/LiteGame/Modules/UI/Pages/Screens/Settings/Page_SettingsLogic.cs";
-        private const string ServicesPath = "Assets/LiteGame/Modules/UI/Pages/PageServices.cs";
+        private const string PagePath = "Assets/LiteGame/Settings/Presentation/Page_SettingsLogic.cs";
+        private const string ServicesPath = "Assets/LiteGame/Settings/Presentation/SettingsPageServices.cs";
         private const string PortPath = "Assets/LiteGame/Settings/ISettingsPagePort.cs";
         private const string ImplPath = "Assets/LiteGame/Settings/ProductSettings.cs";
         private const string LegacyContextPath = "Assets/LiteGame/Modules/UI/Abstractions/IPageContext.cs";
@@ -60,6 +60,10 @@ namespace LiteFramework.Core.Tests
                 "PageServices 未声明设置端口类型：" + ServicesPath);
             Assert.True(Regex.IsMatch(code, @"\bSettings\s*\{"),
                 "PageServices 缺 Settings 属性：" + ServicesPath);
+            string common = StripComments(File.ReadAllText(Path.Combine(root, "Assets/LiteGame/App/Pages/PageServices.cs")));
+            Assert.DoesNotContain("ISettingsPagePort", common);
+            Assert.DoesNotContain("ILobbySession", common);
+            Assert.DoesNotContain("AccountLogin", common);
             Assert.False(File.Exists(Path.Combine(root, LegacyContextPath)),
                 "IPageContext 已由 IPageServices 取代，不得回涨：" + LegacyContextPath);
         }

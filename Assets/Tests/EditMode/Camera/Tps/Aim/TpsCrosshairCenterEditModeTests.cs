@@ -5,8 +5,10 @@ using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;
-using LiteGame.Modules.Battle.SubModules.HudSubModule.Crosshair;
+using LiteGame.Battle.View;
+using LiteGame.Battle.Hud.Crosshair;
+using LiteSim.World;
+
 
 namespace LiteGame.Tests.EditMode
 {

@@ -85,14 +85,14 @@ def bundles_cs(profile):
         "{\n"
         "    public static string Start()\n"
         "    {\n"
-        f"        LiteGame.EditorTools.BuiltinBundleBuildInvoker.RunAsync(UnityEditor.BuildTarget.{platform});\n"
-        "        return LiteGame.EditorTools.BuiltinBundleBuildInvoker.Status;\n"
+        f"        LiteGame.Editor.Resource.BuiltinBundleBuildInvoker.RunAsync(UnityEditor.BuildTarget.{platform});\n"
+        "        return LiteGame.Editor.Resource.BuiltinBundleBuildInvoker.Status;\n"
         "    }\n"
         "\n"
         "    public static string Status()\n"
         "    {\n"
-        "        return LiteGame.EditorTools.BuiltinBundleBuildInvoker.Status\n"
-        "             + \" | out=\" + LiteGame.EditorTools.BuiltinBundleBuildInvoker.LastOutputDirectory;\n"
+        "        return LiteGame.Editor.Resource.BuiltinBundleBuildInvoker.Status\n"
+        "             + \" | out=\" + LiteGame.Editor.Resource.BuiltinBundleBuildInvoker.LastOutputDirectory;\n"
         "    }\n"
         "}\n"
     )
@@ -209,7 +209,7 @@ def build_bundles_batchmode(project, profile):
     cmd = [
         str(unity_exe), "-batchmode", "-quit",
         "-projectPath", str(project),
-        "-executeMethod", "LiteGame.EditorTools.BuiltinBundleBuildInvoker.RunStandaloneWindows64",
+        "-executeMethod", "LiteGame.Editor.Resource.BuiltinBundleBuildInvoker.RunStandaloneWindows64",
         "-logFile", str(log),
     ]
     info("build/player", "batchmode bundle build -> " + target)
@@ -326,45 +326,6 @@ def main(argv=None):
         info("build/player", "== hot boundary (H2) ==")
         builder.run_gate("gate/hot-boundary-check.py", [])
 
-        hybridclr_settings = project / "ProjectSettings" / "HybridCLRSettings.asset"
-        if args.skip_hybridclr:
-            info("build/player", "== hybridclr: SKIPPED (--skip-hybridclr) ==")
-        elif hybridclr_settings.is_file():
-            info("build/player", "== hybridclr generate ==")
-            builder.eval_file(
-                "hybridclr-generate.cs",
-                "bool installed = new HybridCLR.Installer.InstallerController().HasInstalledHybridCLR();\n"
-                "if (!installed)\n"
-                "{\n"
-                "    UnityEngine.Debug.LogError(\"[hclr] not installed; run: python scripts/build/hybridclr.py install\");\n"
-                "}\n"
-                "else\n"
-                "{\n"
-                "    HybridCLR.Commands.PrebuildCommand.GenerateAll();\n"
-                "    UnityEngine.Debug.Log(\"[hclr] generate all ok\");\n"
-                "}\n"
-                "return \"hybridclr generate ok\";",
-            )
-            hot_target = project / "Library" / "HybridCLR" / "HotUpdateDlls" / str(profile.get("platform") or "")
-            hot_dest = project / "Assets" / "StreamingAssets" / "HybridCLR" / "hot"
-            if hot_target.is_dir():
-                hot_dest.mkdir(parents=True, exist_ok=True)
-                builtin_dest = project / "Assets" / "StreamingAssets" / "HybridCLR" / "hot.builtin"
-                builtin_dest.mkdir(parents=True, exist_ok=True)
-                dlls = sorted(hot_target.glob("*.dll"))
-                for dll in dlls:
-                    shutil.copy2(dll, hot_dest / (dll.name + ".bytes"))
-                    shutil.copy2(dll, builtin_dest / (dll.name + ".bytes"))
-                info("build/player", f"hot dlls: {len(dlls)} -> {hot_dest} + builtin")
-                builder.eval_file(
-                    "hybridclr-refresh.cs",
-                    "UnityEditor.AssetDatabase.Refresh();\nreturn \"refreshed\";",
-                )
-            else:
-                info("build/player", f"hot dll dir missing: {hot_target}")
-        else:
-            info("build/player", "== hybridclr: skipped (no ProjectSettings/HybridCLRSettings.asset) ==")
-
         info(
             "build/player",
             f"BuildProfile: {profile.get('profileName')} | platform={profile.get('platform')} "
@@ -385,6 +346,24 @@ def main(argv=None):
             player_settings = load_json(builder.pipeline("get_player_settings"))
             if ((player_settings.get("values") or {}).get("scriptingBackend")) != profile.get("backend"):
                 raise RuntimeError("backend switch did not persist")
+
+        hybridclr_settings = project / "ProjectSettings" / "HybridCLRSettings.asset"
+        if args.skip_hybridclr:
+            info("build/player", "== hybridclr: SKIPPED (--skip-hybridclr) ==")
+        elif hybridclr_settings.is_file():
+            info("build/player", "== hybridclr generate + exact hot DLL publication ==")
+            development = "true" if profile.get("channel") == "development" else "false"
+            result = load_json(builder.eval_file(
+                "hybridclr-generate.cs",
+                "return LiteGame.Editor.HybridCLRTool.GenerateAndPublish("
+                f"UnityEditor.BuildTarget.{profile['platform']}, {development});",
+            ))
+            published = result.get("result")
+            if result.get("success") is not True or not isinstance(published, str) or not published.startswith("published:"):
+                raise RuntimeError(f"hybridclr generation/publication failed: {result}")
+            info("build/player", "hot dlls: " + published.removeprefix("published:"))
+        else:
+            info("build/player", "== hybridclr: skipped (no ProjectSettings/HybridCLRSettings.asset) ==")
 
         build_settings = load_json(builder.pipeline("get_build_settings"))
         existing = {scene.get("path") for scene in build_settings.get("scenes") or []}

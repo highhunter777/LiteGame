@@ -1,20 +1,22 @@
+using LiteFramework.Core.Dispatch;
 using System;
 using System.Collections.Generic;
-using System.Threading;
+using System.Threading;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Logging;
 
-namespace LiteFramework
+
+namespace LiteFramework.Core.Event
 {
     public sealed class EventBus : IEventBus, IMatchEventBus, IModuleStats
     {
         private readonly Dictionary<Type, IEventChannel> _channels = new Dictionary<Type, IEventChannel>(32);
         private readonly Dictionary<Type, IEventChannel> _signals = new Dictionary<Type, IEventChannel>(8);
-        private readonly Queue<PendingEvent> _queue = new Queue<PendingEvent>(16);
-        private readonly int _maxQueued;
+        private readonly FrameDispatchQueue<Action> _queue;
         private long _published;
         private long _strictWarnings;                      // StrictMode 告警累计（没人听的事件信号）
         private long _queuedDropped;
         private int _queuedPeak;
-        private long _tickCount;
         private readonly int _mainThreadId = Thread.CurrentThread.ManagedThreadId;
         private bool _disposed;
 
@@ -24,13 +26,13 @@ namespace LiteFramework
 
         public bool IsDisposed => _disposed;
 
-        public int MaxQueued => _maxQueued;
+        public int MaxQueued => _queue.Capacity;
 
         public EventBus(bool strictMode = false, int maxQueued = QueueLimits.DefaultCapacity)
         {
             if (maxQueued < 1) throw new ArgumentOutOfRangeException(nameof(maxQueued));
             StrictMode = strictMode;
-            _maxQueued = maxQueued;
+            _queue = new FrameDispatchQueue<Action>(maxQueued, DispatchQueued);
         }
 
         /// <summary>订阅（§3.1 优先级派发：小值先派发，同优先级保持注册序）。priority 默认 0 = 既有调用零改动。</summary>
@@ -85,17 +87,12 @@ namespace LiteFramework
             ThrowIfDisposed();
             if (e == null) throw new ArgumentNullException(nameof(e));
             if (delayFrames < 1) delayFrames = 1;
-            if (_queue.Count >= _maxQueued)
+            if (!_queue.TryEnqueue(() => Publish(e), delayFrames))
             {
                 _queuedDropped++;
-                Log.Error($"事件队列溢出丢弃（MaxQueued={_maxQueued}）: {typeof(T).Name}", LogTag.Event);
+                Log.Error($"事件队列溢出丢弃（MaxQueued={MaxQueued}）: {typeof(T).Name}", LogTag.Event);
                 return;
             }
-            _queue.Enqueue(new PendingEvent
-            {
-                DueTick = _tickCount + delayFrames,
-                Dispatch = () => Publish(e),
-            });
             if (_queue.Count > _queuedPeak) _queuedPeak = _queue.Count;
         }
 
@@ -104,19 +101,13 @@ namespace LiteFramework
         {
             EnsureMainThread();
             ThrowIfDisposed();
-            _tickCount++;
-            int n = _queue.Count;
-            for (int i = 0; i < n; i++)
-            {
-                PendingEvent pending = _queue.Dequeue();
-                if (pending.DueTick > _tickCount)
-                {
-                    _queue.Enqueue(pending);
-                    continue;
-                }
-                try { pending.Dispatch(); }
-                catch (Exception ex) { Log.Error(ex, "EventBus.Tick", LogTag.Event); }
-            }
+            _queue.Tick();
+        }
+
+        private void DispatchQueued(Action dispatch)
+        {
+            try { dispatch(); }
+            catch (Exception ex) { Log.Error(ex, "EventBus.Tick", LogTag.Event); }
         }
 
         public void Dispose()
@@ -206,11 +197,6 @@ namespace LiteFramework
             return list;
         }
 
-        private struct PendingEvent
-        {
-            public long DueTick;
-            public Action Dispatch;
-        }
     }
 
 

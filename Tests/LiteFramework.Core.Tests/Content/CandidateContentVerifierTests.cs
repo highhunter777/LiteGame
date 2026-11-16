@@ -1,6 +1,12 @@
 using System;
 using System.Collections.Generic;
 using Xunit;
+using LiteFramework.Services.Content.Activation;
+using LiteFramework.Services.Content.Candidate;
+using LiteFramework.Services.Content.Health;
+using LiteFramework.Services.Content.Health.Space;
+using LiteFramework.Services.Content.Release;
+
 
 namespace LiteFramework.Tests
 {

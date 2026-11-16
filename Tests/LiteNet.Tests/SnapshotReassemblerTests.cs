@@ -5,6 +5,11 @@ using System;
 using LiteSync.Snapshot;
 using LiteSim;
 using Xunit;
+using LiteSim.Actions;
+using LiteSim.Match;
+using LiteSim.Simulation;
+using LiteSim.World;
+
 
 namespace LiteNet.Tests
 {

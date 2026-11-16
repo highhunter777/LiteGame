@@ -1,12 +1,20 @@
 using System;
 using System.Collections.Generic;
 using LiteFramework;
-using LiteFramework.Animation;
+using LiteFramework.Adapters.Unity.AnimationBackends.Animator;
+using LiteFramework.Adapters.Unity.AnimationBackends.Channel;
+using LiteFramework.Services.Animation.Backend;
+using LiteFramework.Services.Animation.Blend;
+using LiteFramework.Services.Animation.Channel;
+using LiteFramework.Services.Animation.Definition;
+using LiteFramework.Services.Animation.Loading;
+using LiteFramework.Services.Animation.Playback;
+using LiteFramework.Services.Animation.Result;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;   // PlayableExtensions：GetTime/SetTime/SetInputWeight/Pause 等扩展方法都在这
 
-namespace LiteFramework.Animation
+namespace LiteFramework.Adapters.Unity.AnimationBackends.Animator
 {
     /// <summary>
     /// Animator 后端（《动画模块专项设计》§7"PlayableGraph 采用 Manual 更新"）：**Clip 直驱**—— 绑定键 → <see cref="AnimationClip"/> → 片段 Pla。
@@ -24,7 +32,7 @@ namespace LiteFramework.Animation
         /// <summary>完成/回卷判定容差（秒）。</summary>
         private const float TimeEpsilon = 1e-4f;
 
-        private readonly Animator _animator;
+        private readonly UnityEngine.Animator _animator;
         private readonly AnimationLayerGraph _layers;
         private readonly Dictionary<string, AnimationClip> _clips = new Dictionary<string, AnimationClip>(StringComparer.Ordinal);
         private readonly bool _layered;
@@ -46,7 +54,7 @@ namespace LiteFramework.Animation
         /// <param name="blendSeconds">淡入/淡出时长（秒）：**当作必填对待**——默认值只是常见手感的兜底，
         /// <param name="overlayMaskExclusions">叠加层 Mask 的排除子树（Profile 登记面，见
         /// <param name="layered">构造模式：true（默认）＝三通道分层图＋Mask 叠加；false＝仅基础通道
-        public AnimatorAnimationBackend(Animator animator, float blendSeconds = DefaultBlendSeconds,
+        public AnimatorAnimationBackend(UnityEngine.Animator animator, float blendSeconds = DefaultBlendSeconds,
             IReadOnlyList<string> overlayMaskExclusions = null, bool layered = true)
         {
             _animator = animator ?? throw new ArgumentNullException(nameof(animator));

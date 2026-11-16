@@ -2,8 +2,10 @@ using System;
 using System.Diagnostics;
 using LiteSim.Editor;
 using UnityEditor;
+using LiteGame.Editor.Toolchain.Contracts;
 
-namespace LiteGame.Toolchain
+
+namespace LiteGame.Editor.Toolchain.Actions
 {
     internal static class SimTrigToolActions
     {

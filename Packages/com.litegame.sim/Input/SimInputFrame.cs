@@ -40,7 +40,7 @@ namespace LiteSim.Input
             ButtonReload | ButtonSwitchWeapon | ButtonSkill1 | ButtonSkill2 | ButtonSkill3 | ButtonPickup | ButtonUseItem;
 
         /// <summary>
-        /// **预测帧保留位集**（<c>RollbackSim</c> 的"沿用上一帧"口径）：连续意图可预测（与移动同性质）， 开火与离散意图不预测（猜错代价极大）。
+        /// **预测帧保留位集**（沿用上一帧输入时的玩法规则）：连续意图可预测（与移动同性质）， 开火与离散意图不预测（猜错代价极大）。
         /// </summary>
         public const uint PredictedButtons = ButtonAim;
 

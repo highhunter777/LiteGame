@@ -2,7 +2,9 @@ using System;
 using LiteFramework;
 using LiteTesting.Unity;
 using NUnit.Framework;
-using UnityEngine;
+using UnityEngine;
+using LiteFramework.Services.Entity;
+
 
 namespace LiteGame.Tests.EditMode
 {

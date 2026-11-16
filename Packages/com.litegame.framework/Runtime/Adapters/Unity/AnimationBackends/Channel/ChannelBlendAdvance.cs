@@ -1,6 +1,8 @@
-using UnityEngine;
+using UnityEngine;
+using LiteFramework.Adapters.Unity.AnimationBackends.Animator;
 
-namespace LiteFramework.Animation
+
+namespace LiteFramework.Adapters.Unity.AnimationBackends.Channel
 {
     /// <summary>
     /// 通道层权重的推进与回收（《动画模块专项设计》§5 淡入淡出、§12"混合尾部必须有固定上限"）： 基础层尾部淡出、上层通道当前淡入、落位回收、通道释放后的收尾。

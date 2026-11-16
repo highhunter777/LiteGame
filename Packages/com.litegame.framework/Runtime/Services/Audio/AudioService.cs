@@ -2,10 +2,16 @@ using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.Services.UnityObjects;
-using UnityEngine;
+using LiteFramework.Adapters.Unity.Objects;
+using UnityEngine;
+using LiteFramework.Core.Clock;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Logging;
+using LiteFramework.Adapters.Unity.Async;
 
-namespace LiteFramework
+
+
+namespace LiteFramework.Services.Audio
 {
     /// <summary>
     /// 音频服务：**组 + 代理模型**。

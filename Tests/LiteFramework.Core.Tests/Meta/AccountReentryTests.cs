@@ -6,8 +6,9 @@ using Cysharp.Threading.Tasks;
 using MetaWire;
 using LiteGame;
 using Xunit;
-using LiteGame.Modules.Meta.Abstractions;
-using LiteGame.Modules.Meta.Abstractions.Room;
+using LiteGame.Account;
+using LiteGame.Lobby;
+using LiteGame.Account.Http;
 
 namespace LiteFramework.Core.Tests
 {

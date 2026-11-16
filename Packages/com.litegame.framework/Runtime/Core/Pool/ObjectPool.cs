@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using LiteFramework.Core.Logging;
 
-namespace LiteFramework
+
+namespace LiteFramework.Core.Pool
 {
     /// <summary>泛型实例池（机制件：取还 + 池策略回调 + 借出验证）。</summary>
     public sealed class ObjectPool<T> where T : class

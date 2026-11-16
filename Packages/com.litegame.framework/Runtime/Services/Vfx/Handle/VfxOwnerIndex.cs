@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace LiteFramework
+namespace LiteFramework.Services.Vfx.Handle
 {
     /// <summary>
     /// 归属人 → 活跃特效 id 的索引（《VFX服务实施指导》§2.2 簿记件）：对局反馈件拆除时按归属人一次收回 自己播过的弹着/火光，不必等各自自然到期；空集即摘键（不给归属人留强引用），键表 O(键数) 有界。

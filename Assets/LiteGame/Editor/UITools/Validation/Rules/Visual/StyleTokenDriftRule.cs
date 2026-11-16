@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using LiteFramework.UI;
-using LiteGame.EditorTools.UI;
+using LiteFramework.Services.UI.Style.Theme;
+using LiteGame.Editor.Core.Style.Model;
+using LiteGame.Editor.Core.Style.Theme;
 using UnityEditor;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+namespace LiteGame.Editor.UITools.Validation.Rules.Visual
 {
     /// <summary>
     /// 样式族：令牌源与主题资产一致性（《UI 编辑器工具链专项设计》§6/§8.1/§8.3）。
@@ -20,11 +21,11 @@ namespace LiteGame.Editor.UITools.Validation.Rules
         {
             var issues = new List<UIIssue>();
             string jsonPath = string.IsNullOrEmpty(context.ThemeJsonPath)
-                ? LiteGame.EditorTools.UI.UIThemePaths.DefaultJsonPath : context.ThemeJsonPath;
+                ? global::LiteGame.Editor.Core.UIThemePaths.DefaultJsonPath : context.ThemeJsonPath;
             string assetPath = string.IsNullOrEmpty(context.ThemeAssetPath)
-                ? LiteGame.EditorTools.UI.UIThemePaths.DefaultAssetPath : context.ThemeAssetPath;
+                ? global::LiteGame.Editor.Core.UIThemePaths.DefaultAssetPath : context.ThemeAssetPath;
 
-            string fullJson = LiteGame.EditorTools.UI.UIThemePaths.FullPath(jsonPath);
+            string fullJson = global::LiteGame.Editor.Core.UIThemePaths.FullPath(jsonPath);
             if (!File.Exists(fullJson))
             {
                 issues.Add(Error(jsonPath, "令牌源不存在：" + jsonPath));

@@ -3,8 +3,11 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using UnityEngine;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Hosting.Lifecycle;
 
-namespace LiteGame
+
+namespace LiteGame.Bootstrap
 {
     /// <summary>
     /// 进程壳 → 游戏装配的入口契约（B1.5）：AOT 侧只认本接口， 具体实现（LiteGame.ClientEntry）经 ClientEntryLoader 反射装载。

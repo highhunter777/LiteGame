@@ -2,9 +2,13 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteGame.Editor.Core;
+using LiteGame.Editor.Core.Style.Apply;
+using LiteGame.Editor.Core.Style.Model;
 
-namespace LiteGame.EditorTools.UI
+
+namespace LiteGame.Editor.Core.Style.Tool
 {
     /// <summary>
     /// 样式工具（"统一色板"的落地执行件；**仅编辑器批量工具**）。
@@ -12,14 +16,10 @@ namespace LiteGame.EditorTools.UI
     public static class UIStyleTool
     {
         /// <summary>颜色对账作用域（§3.2——控件模板 + 页面夹具；扫描根可注入，测试用）。</summary>
-        public static readonly string[] DefaultScanDirs =
-        {
-            "Assets/LiteGame/Modules/UI/Content/Widgets",
-            "Assets/LiteGame/Modules/UI/Content/Screens",
-        };
+        public static readonly string[] DefaultScanDirs = LiteGame.Editor.Core.UIAssetPaths.GetStyleScanRoots();
 
         /// <summary>命中阈值（单源＝<see cref="LiteFramework.UI.UIStyleResolver.HitEpsilon"/>：工具/规则/阈值面同源）。</summary>
-        private const float HitEpsilon = LiteFramework.UI.UIStyleResolver.HitEpsilon;
+        private const float HitEpsilon = global::LiteFramework.Services.UI.Style.UIStyleResolver.HitEpsilon;
 
         public static void ApplyColors() => ApplyColors(DefaultScanDirs);
 
@@ -50,8 +50,8 @@ namespace LiteGame.EditorTools.UI
                 foreach (var graphic in root.GetComponentsInChildren<Graphic>(true))
                 {
                     // 单写者：已声明 refs 的节点归 refs 段；writer 只跳过其真正认领的 Graphic（UISelectableTheme 只写 tint，不跳过基色）
-                    if (graphic.GetComponent<LiteFramework.UI.UIStyleRef>() != null) continue;
-                    if (LiteFramework.UI.UIThemeBinder.IsGraphicOwnedByWidget(graphic)) continue;
+                    if (graphic.GetComponent<global::LiteFramework.Services.UI.Style.UIStyleRef>() != null) continue;
+                    if (global::LiteFramework.Services.UI.Style.Theme.UIThemeBinder.IsGraphicOwnedByWidget(graphic)) continue;
                     if (TryMatch(graphic.color, catalog, out Color value) && UIStyle.Distance(graphic.color, value) > 0f)
                     {
                         graphic.color = value;

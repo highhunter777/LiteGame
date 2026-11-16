@@ -1,13 +1,15 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Localization;
 using LiteGame.Editor.UITools.Text;
 using LiteGame.Editor.UITools.Validation;
 using LiteGame.Editor.UITools.Validation.Rules;
 using NUnit.Framework;
 using UnityEditor;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.UITools.Validation.Rules.Copy;
+
 
 namespace LiteGame.Tests.EditMode
 {

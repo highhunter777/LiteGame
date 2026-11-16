@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace LiteFramework
+namespace LiteFramework.Services.Settings
 {
     /// <summary>
     /// 帧率上限档（显示设置）：**平台可选档 + 默认值 + 引擎目标值换算**单源。

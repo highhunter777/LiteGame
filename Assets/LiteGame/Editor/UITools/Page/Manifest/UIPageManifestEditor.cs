@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace LiteGame.Editor.UITools.Page
+namespace LiteGame.Editor.UITools.Page.Manifest
 {
     /// <summary>
     /// 页面清单的编辑 API（《UI 编辑器工具链专项设计》§3.1/§3.6/§8.5）：起页草稿、状态流转、 维护字段更新。

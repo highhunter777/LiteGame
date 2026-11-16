@@ -3,8 +3,11 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
-using LiteFramework.Diagnostics;
+using LiteFramework.Core.Diagnostics;
 using Xunit;
+using LiteFramework.Core.Clock;
+using LiteFramework.Core.Logging;
+
 
 namespace LiteFramework.Tests
 {

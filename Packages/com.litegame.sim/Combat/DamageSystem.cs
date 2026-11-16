@@ -1,3 +1,6 @@
+using LiteSim.Match;
+using LiteSim.Simulation;
+using LiteSim.World;
 namespace LiteSim.Combat
 {
     /// <summary>

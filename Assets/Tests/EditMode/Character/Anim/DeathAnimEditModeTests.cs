@@ -1,17 +1,27 @@
 using LiteSim.Combat;
 using System.Collections.Generic;
 using LiteFramework;
-using LiteFramework;
-using LiteFramework.Animation;
+using LiteFramework.Adapters.Unity.AnimationBackends.Animator;
+using LiteFramework.Services.Animation.Backend;
+using LiteFramework.Services.Animation.Channel;
+using LiteFramework.Services.Animation.Loading;
+using LiteFramework.Services.Animation.Playback;
+using LiteFramework.Services.Animation.Result;
 using LiteSim;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using LiteFramework.UI;
-using LiteGame.Modules.Battle.SubModules.CharactersSubModule.Combat.Machine;
-using LiteGame.Modules.Battle.SubModules.CharactersSubModule.Profiles;
+
+using LiteGame.Battle.Characters.Combat.Machine;
+using LiteGame.Battle.Characters.Profiles;
+using LiteGame.App.Content.Config;
+using LiteGame.Battle.Animation.Config;
+using LiteFramework.Core.Fsm;
+using LiteSim.Simulation;
+
+
 
 namespace LiteGame.Tests.EditMode
 {

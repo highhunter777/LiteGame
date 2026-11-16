@@ -1,10 +1,10 @@
+using LiteSync.Client.Session;
+using LiteSync.Protocol;
 using System;
 using LiteNet.Quality;
-using LiteSync.Protocol;
 using Proto = LiteSync.Protocol.Proto;
 
-using LiteSync.Client;
-namespace LiteSync.Client
+namespace LiteSync.Client.Wire
 {
     /// <summary>
     /// 入站协议分发（RoomClient 的行内件，M3-6 拆分）：解码 → 按包型落到会话件 （<see cref="RoomSession"/> / <see cref="ReconnectState"/> / <see。）。

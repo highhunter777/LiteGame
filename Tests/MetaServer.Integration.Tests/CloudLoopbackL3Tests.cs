@@ -32,6 +32,10 @@ using RoomServer.Application;
 using RoomServer.Runtime;
 using Xunit;
 using LiteGame.Modules.Config;
+using LiteSim.Match;
+using LiteSim.World;
+using LiteSync.Client.Session;
+
 
 namespace MetaServer.IntegrationTests
 {

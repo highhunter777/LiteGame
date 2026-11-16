@@ -1,10 +1,9 @@
+using LiteSim.Determinism;
+using LiteSim.Simulation;
+using LiteSim.World;
 using System;
 using System.Collections.Generic;
-using LiteSim;
-using LiteSim.Determinism;
-using LiteSync.Shared;
 
-using LiteSync.Snapshot;
 namespace LiteSync.Snapshot
 {
     /// <summary>

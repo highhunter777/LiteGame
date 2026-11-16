@@ -1,7 +1,7 @@
 using System.IO;
-using LiteGame.Toolchain;
+using LiteGame.Editor.Core;
 
-namespace LiteGame.EditorTools.UI
+namespace LiteGame.Editor.Core
 {
     /// <summary>
     /// 主题生成链的路径单源（《UI 编辑器工具链专项设计》§8.1/§8.3）： 令牌源 JSON 是**设计态源**，放编辑器目录、不进包；`UIThemeAsset` 是生成物。
@@ -12,7 +12,7 @@ namespace LiteGame.EditorTools.UI
         public const string DefaultJsonPath = "Assets/LiteGame/Editor/UITools/UIStyleTokens.json";
 
         /// <summary>生成物（设计 §8.3 指定的运行时读面落点；单源＝<see cref="LiteFramework.UI.UIThemePaths.DefaultAssetPath"/>——运行期装载与编辑器生成共用）。</summary>
-        public const string DefaultAssetPath = LiteFramework.UI.UIThemePaths.DefaultAssetPath;
+        public const string DefaultAssetPath = global::LiteFramework.Services.UI.Style.Theme.UIThemePaths.DefaultAssetPath;
 
         /// <summary>工程根绝对路径（资产/源码相对路径的解析基准，与校验核心同一单源）。</summary>
         public static string ProjectRoot => ToolchainManifestLoader.ProjectRoot;

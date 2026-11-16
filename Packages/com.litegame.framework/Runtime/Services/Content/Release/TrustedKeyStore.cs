@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteFramework
+namespace LiteFramework.Services.Content.Release
 {
     /// <summary>
     /// 受信公钥库（《热更与内容发布专项设计》§6"客户端只带信任公钥，私钥由受控发布签名环境持有"、 "必须定义根信任、密钥轮换/撤销"）。

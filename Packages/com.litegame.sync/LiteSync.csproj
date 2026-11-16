@@ -19,7 +19,6 @@
 
   <ItemGroup>
     <Compile Include="Protocol/**/*.cs" />
-    <Compile Include="Shared/**/*.cs" />
     <Compile Include="Snapshot/**/*.cs" />
     <Compile Include="Input/**/*.cs" />
     <Compile Include="Events/**/*.cs" />

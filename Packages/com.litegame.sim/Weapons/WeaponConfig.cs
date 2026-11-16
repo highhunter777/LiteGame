@@ -1,3 +1,4 @@
+using LiteSim.Simulation;
 namespace LiteSim.Weapons
 {
     /// <summary>武器定义（表驱——《游戏业务系统总设计》§5.2 tb_weapon 的 Sim 侧投影；纯 primitives）。</summary>

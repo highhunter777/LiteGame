@@ -3,7 +3,7 @@ using System.IO;
 using System.Text;
 using UnityEditor;
 
-namespace LiteGame.Editor.UITools.Page
+namespace LiteGame.Editor.UITools.Page.Manifest
 {
     /// <summary>页面清单 JSON 的确定性读写（口径单源＝<see cref="UIDeterministicJson"/>）。</summary>
     public static class UIPageManifestJson

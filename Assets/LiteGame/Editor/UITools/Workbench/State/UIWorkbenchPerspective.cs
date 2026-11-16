@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace LiteGame.Editor.UITools.Workbench
+namespace LiteGame.Editor.UITools.Workbench.State
 {
     /// <summary>
     /// 一条透视声明（《UI 编辑器工具链专项设计》§2.2）：id/显示名/顺序/启用态/能力标签。

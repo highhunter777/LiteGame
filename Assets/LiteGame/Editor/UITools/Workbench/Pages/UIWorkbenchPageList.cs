@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using LiteGame.Editor.UITools.Page;
+using LiteGame.Editor.UITools.Page;
+using LiteGame.Editor.UITools.Page.Manifest;
 
-namespace LiteGame.Editor.UITools.Workbench
+
+namespace LiteGame.Editor.UITools.Workbench.Pages
 {
     /// <summary>页面透视的一行：清单条目投影（窗口只读展示，编辑走 <see cref="UIWorkbenchPageEditor"/>）。</summary>
     public sealed class UIWorkbenchPageRow

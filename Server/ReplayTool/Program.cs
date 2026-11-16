@@ -10,6 +10,9 @@ using LiteSim.Map;
 using RoomServer;
 using RoomServer.Diagnostics;
 using RoomServer.Runtime;
+using LiteSim.Diagnostics;
+using LiteSim.Match;
+
 
 namespace ReplayTool
 {

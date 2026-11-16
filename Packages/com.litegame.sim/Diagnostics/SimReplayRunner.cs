@@ -1,14 +1,16 @@
 using LiteSim.Combat;
-using LiteSim.Weapons;
-using System;
-using System.Collections.Generic;
-
 using LiteSim.Determinism;
 using LiteSim.Input;
 using LiteSim.Map;
+using LiteSim.Match;
 using LiteSim.Simulation;
+using LiteSim.Weapons;
+using LiteSim.World;
+using System;
+using System.Collections.Generic;
 
-namespace LiteSim
+
+namespace LiteSim.Diagnostics
 {
     /// <summary>
     /// 离线回放器：把 <see cref="SimRunRecord"/> 在**当前运行时**上重跑一遍， 找出**首个分歧帧**并给出该帧的字段级差异。

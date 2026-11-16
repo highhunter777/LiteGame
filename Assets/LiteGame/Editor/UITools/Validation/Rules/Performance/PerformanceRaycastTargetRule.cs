@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+namespace LiteGame.Editor.UITools.Validation.Rules.Performance
 {
     /// <summary>
     /// 性能族：`raycastTarget` 预算（工具链设计 §6.2「raycastTarget 过多」；总设计 §11.6「静态规则」）。

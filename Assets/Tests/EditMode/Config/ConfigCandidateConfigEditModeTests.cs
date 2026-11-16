@@ -5,7 +5,13 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteGame.Modules.Config;
-using NUnit.Framework;
+using NUnit.Framework;
+using LiteGame.App.Content.Config;
+using LiteFramework.Core.IO;
+using LiteFramework.Services.Content.Release;
+using LiteFramework.Services.Content.Version;
+
+
 
 namespace LiteGame.Tests.EditMode
 {

@@ -1,6 +1,9 @@
-using LiteFramework;
+using LiteFramework;
+using LiteFramework.Core.Fsm;
+using LiteFramework.Services.UI.Transition;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Transition.Stages
 {
     /// <summary>Out：离场（Pop）。<c>OnEnter</c> = 关交互门 + 启动 PlayClose。
     /// 轮询与收尾刻意留空——那两件事要读 payload 而 <c>OnUpdate/OnLeave</c> 拿不到（Runner 在帧末做）。</summary>

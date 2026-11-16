@@ -6,7 +6,10 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteGame;
 using Xunit;
-using LiteGame.Adapters.Dev.Commands;
+using LiteGame.Dev.Commands;
+using LiteFramework.Core.Command;
+using LiteFramework.Services.Scene;
+
 
 namespace LiteFramework.Tests
 {

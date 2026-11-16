@@ -1,5 +1,5 @@
 {
-  "_source": "measured from Library/PackageCache .cs.meta for the component guids referenced by Assets/LiteGame/Modules/UI/Content/** and Assets/LiteGame/Modules/Battle/Content/** prefabs",
+  "_source": "measured from Library/PackageCache .cs.meta for the component guids referenced by Assets/LiteGame/Modules/UI/Content/** and Assets/LiteGame/Battle/Content/** prefabs",
   "_packages": [
     "com.unity.textmeshpro@3.0.7",
     "com.unity.ugui@1.0.0"

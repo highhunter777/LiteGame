@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using LiteGame.Editor.UITools.Binding;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+namespace LiteGame.Editor.UITools.Validation.Rules.Structure
 {
     /// <summary>
     /// 规则：生成物 hash（《UI编辑器工具专项设计》§2.1.5/§4"绑定"族）。

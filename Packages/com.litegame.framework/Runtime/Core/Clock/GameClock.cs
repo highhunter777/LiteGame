@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 
 
-namespace LiteFramework
+namespace LiteFramework.Core.Clock
 {
     /// <summary>
     /// 时钟唯一实现(表现层,变步长——确定性归 Sim 的 FrameDriver,见回写 5)。

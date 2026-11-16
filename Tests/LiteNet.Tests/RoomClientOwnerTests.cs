@@ -5,6 +5,8 @@ using LiteNet.Transport;
 using Xunit;
 
 using LiteSync.Client;
+using LiteSync.Client.Session;
+
 namespace LiteNet.Tests
 {
     /// <summary>

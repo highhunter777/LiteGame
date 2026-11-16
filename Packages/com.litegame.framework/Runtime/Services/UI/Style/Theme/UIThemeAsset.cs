@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace LiteFramework.UI
+namespace LiteFramework.Services.UI.Style.Theme
 {
     /// <summary>
     /// 主题颜色令牌（《UI 编辑器工具链专项设计》§8.1/§8.3）：`UIThemeAsset` 内的一条记录。

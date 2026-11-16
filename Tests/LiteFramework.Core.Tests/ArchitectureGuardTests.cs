@@ -35,7 +35,7 @@ namespace LiteFramework.Core.Tests
             // 路线图 §4.8/§4.11 7：DEVELOPMENT_BUILD / LITEFRAMEWORK_DEBUG 只允许出现在 LiteGame.Adapters.Dev*；
             // release 依赖图不得含 Dev / RoomServer.*——asmdef 引用是程序集级的，#if 挡不住。
             string root = RepoRoot();
-            string devAsmdef = Path.Combine(root, "Assets", "LiteGame", "Adapters", "Dev", "LiteGame.Adapters.Dev.asmdef");
+            string devAsmdef = Path.Combine(root, "Assets", "LiteGame", "Dev", "LiteGame.Adapters.Dev.asmdef");
             Assert.True(File.Exists(devAsmdef), "LiteGame.Adapters.Dev.asmdef 缺失（开发装配层是 M1 的单一开发边界）");
 
             string devText = File.ReadAllText(devAsmdef);
@@ -54,7 +54,7 @@ namespace LiteFramework.Core.Tests
                 {
                     string rel = Path.GetRelativePath(root, asmdef).Replace('\\', '/');
                     // 开发面登记目录：Adapters/Dev（发布剔除的开发程序集）。
-                    if (rel.StartsWith("Assets/LiteGame/Adapters/Dev/", StringComparison.Ordinal)) continue;
+                    if (rel.StartsWith("Assets/LiteGame/Dev/", StringComparison.Ordinal)) continue;
                     string text = File.ReadAllText(asmdef);
                     if (text.Contains("\"RoomServer.", StringComparison.Ordinal)) offenders.Add(rel);
                 }

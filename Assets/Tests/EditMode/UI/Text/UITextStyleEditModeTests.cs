@@ -1,6 +1,8 @@
 using System.Linq;
-using LiteGame.EditorTools.UI;
-using LiteFramework.UI;
+using LiteGame.Editor.Core;
+using LiteGame.Editor.Core.Style.Model;
+using LiteGame.Editor.Core.Style.Tool;
+using LiteFramework.Services.UI.Style;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using LiteFramework.Services.UI.Bind.Markers;
-using LiteCodeGen.EditorTools;
+using LiteFramework.Binding;
 using UnityEngine;
 
 namespace LiteGame.Editor.UITools.Binding

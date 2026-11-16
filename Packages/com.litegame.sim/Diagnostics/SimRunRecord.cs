@@ -1,11 +1,12 @@
-using System;
-using System.Collections.Generic;
-
 using LiteSim.Determinism;
 using LiteSim.Input;
 using LiteSim.Map;
+using LiteSim.World;
+using System;
+using System.Collections.Generic;
 
-namespace LiteSim
+
+namespace LiteSim.Diagnostics
 {
     /// <summary>
     /// 一局确定性跑批的**完整可复现记录**：种子 + 初始世界 + 逐帧输入 + 逐帧 checksum。

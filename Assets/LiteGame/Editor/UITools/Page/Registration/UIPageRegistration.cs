@@ -5,9 +5,13 @@ using System.Text;
 using LiteGame.Editor.UITools.Binding;
 using LiteGame.Editor.UITools.Validation;
 using UnityEditor;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.UITools.Page.Manifest;
+using LiteGame.Editor.UITools.Page.Scaffold;
+using LiteGame.Editor.UITools.Page.Table;
 
-namespace LiteGame.Editor.UITools.Page
+
+namespace LiteGame.Editor.UITools.Page.Registration
 {
     /// <summary>登记失败步（结果可核验：夹具按步断言，不能只断言 Ok=false）。</summary>
     public enum UIPageRegisterFailure
@@ -91,7 +95,7 @@ namespace LiteGame.Editor.UITools.Page
                 return Fail(result, UIPageRegisterFailure.Validate, "登记请求为空");
 
             string pageName = request.PageName ?? string.Empty;
-            string prefabPath = UIValidator.ScreensDir + "/" + pageName + ".prefab";
+            string prefabPath = LiteGame.Editor.Core.UIAssetPaths.PagePath(pageName);
             string manifestPath = string.IsNullOrEmpty(request.ManifestPath)
                 ? UIPageManifestPaths.DefaultPath
                 : request.ManifestPath;

@@ -4,7 +4,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-namespace LiteGame.Toolchain
+namespace LiteGame.Editor.Core
 {
     public static class ToolchainKinds
     {

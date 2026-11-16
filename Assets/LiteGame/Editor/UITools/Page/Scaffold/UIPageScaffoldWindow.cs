@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-namespace LiteGame.Editor.UITools.Page
+namespace LiteGame.Editor.UITools.Page.Scaffold
 {
     /// <summary>
     /// 起页窗口（美术，`ui.page-scaffold`）：页面名 + 视觉基线 → prefab + 草稿清单；不写表。
@@ -15,6 +15,7 @@ namespace LiteGame.Editor.UITools.Page
 
         private string _pageName = "Page_";
         private int _baseline;
+        private int _targetRoot = 5;
         private bool _openStage = true;
         private Vector2 _scroll;
         private UIPageScaffold.ScaffoldResult _result;
@@ -35,6 +36,8 @@ namespace LiteGame.Editor.UITools.Page
             EditorGUILayout.Space();
 
             _pageName = EditorGUILayout.TextField("页面名", _pageName);
+            string[] pageRoots = LiteGame.Editor.Core.UIAssetPaths.GetPageRoots();
+            _targetRoot = EditorGUILayout.Popup("所属功能目录", _targetRoot, pageRoots);
             if (!UIPageScaffold.IsValidPageName(_pageName))
                 EditorGUILayout.HelpBox("页面名须为 Page_<PascalCase>（ASCII 字母数字，首字母大写）。", MessageType.Warning);
 
@@ -50,7 +53,7 @@ namespace LiteGame.Editor.UITools.Page
                 if (GUILayout.Button("创建页面", GUILayout.Height(26f)))
                 {
                     string baseline = baselines.Count > 0 ? baselines[_baseline].Path : null;
-                    _result = UIPageScaffold.Scaffold(_pageName, baseline, null, _openStage);
+                    _result = UIPageScaffold.Scaffold(_pageName, baseline, null, _openStage, pageRoots[_targetRoot]);
                     if (_result.Ok) _pageName = "Page_";
                 }
             }

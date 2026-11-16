@@ -3,7 +3,9 @@ using LiteTesting.Unity;
 using NUnit.Framework;
 
 using LiteSync.Client;
-using LiteGame.Adapters.Dev.Debug.Diagnostics;
+using LiteGame.Battle.Dev.Diagnostics;
+using LiteSync.Client.Session;
+
 namespace LiteGame.Tests.EditMode
 {
     /// <summary>

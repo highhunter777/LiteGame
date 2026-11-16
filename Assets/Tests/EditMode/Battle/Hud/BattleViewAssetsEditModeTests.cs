@@ -5,8 +5,12 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using NUnit.Framework;
 using UnityEngine;
-using LiteGame.Modules.Battle.Shared;
-using LiteGame.Modules.Battle.SubModules.HudSubModule.Model;
+using LiteGame.Battle.View;
+using LiteGame.Battle.Hud.Model;
+using LiteFramework.Core.Scope;
+using LiteFramework.Services.Content.Loading;
+using LiteFramework.Services.Content.Version;
+
 
 namespace LiteGame.Tests.EditMode
 {

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Spec;
 using UnityEditor;
 using UnityEngine;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+namespace LiteGame.Editor.UITools.Validation.Rules.Structure
 {
     /// <summary>
     /// 契约族：控件模板必须声明 `WidgetSpec`（《UI 编辑器工具链专项设计》§6.2「契约」+ §8.4）。

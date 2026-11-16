@@ -1,4 +1,8 @@
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Style;
+using LiteFramework.Services.UI.Style.Theme;
+using LiteFramework.Services.UI.Widgets.Bar;
+using LiteFramework.Services.UI.Widgets.Input;
+using LiteFramework.Services.UI.Widgets.Nav;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -16,7 +20,7 @@ namespace LiteGame.Tests.EditMode
         private static UIStyleResolver RealResolver()
         {
             var asset = AssetDatabase.LoadAssetAtPath<UIThemeAsset>(
-                LiteGame.EditorTools.UI.UIThemePaths.DefaultAssetPath);
+                global::LiteGame.Editor.Core.UIThemePaths.DefaultAssetPath);
             return UIStyleResolver.FromAsset(asset);
         }
 

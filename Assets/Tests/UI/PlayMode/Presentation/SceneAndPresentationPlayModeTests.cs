@@ -9,9 +9,20 @@ using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
-using LiteFramework;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.Catalog;
-using LiteGame.Modules.Battle.SubModules.CombatSubModule.Feedback;
+using LiteGame.Battle.View.Catalog;
+using LiteGame.Battle.Feedback;
+using LiteFramework.Adapters.Newtonsoft;
+using LiteFramework.Adapters.Unity.IO;
+using LiteFramework.Adapters.YooAsset;
+using LiteFramework.Adapters.YooAsset.Scene;
+using LiteFramework.Core.Clock;
+using LiteFramework.Core.IO;
+using LiteFramework.Core.Logging;
+using LiteFramework.Services.Audio;
+using LiteFramework.Services.Content.Loading;
+using LiteFramework.Services.Vfx.Handle;
+using LiteFramework.Services.Vfx.Model;
+
 
 namespace LiteGame.Tests.UI.PlayMode
 {
@@ -346,7 +357,7 @@ namespace LiteGame.Tests.UI.PlayMode
             yield return Wait(init, 60f);
             Assert.IsFalse(init.Status == UniTaskStatus.Pending, "内容服务初始化超时");
 
-            const string location = "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_BaselineA.prefab";
+            const string location = "Assets/LiteGame/Dev/UI/Content/Tmp_BaselineA.prefab";
             var cache = new PrefabLeaseCache(content);
 
             var first = cache.GetAsync(location);
@@ -392,7 +403,7 @@ namespace LiteGame.Tests.UI.PlayMode
             // 先释放，再取 —— 走的是「已释放」分支（与竞态分支同样必须上抛）
             cache.ReleaseAll();
             Assert.Throws<InvalidOperationException>(
-                () => cache.GetAsync("Assets/LiteGame/Modules/UI/Content/Screens/Tmp_BaselineA.prefab").GetAwaiter().GetResult(),
+                () => cache.GetAsync("Assets/LiteGame/Dev/UI/Content/Tmp_BaselineA.prefab").GetAwaiter().GetResult(),
                 "已释放后取 prefab 必须上抛（含 location 诊断）");
 
             var shutdown = content.ShutdownAsync();

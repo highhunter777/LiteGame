@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 
-namespace LiteFramework
+namespace LiteFramework.Core.Scope
 {
     /// <summary>
     /// 客户端作用域原语：Cancellation、Disposable 和 资源租约的 **LIFO 释放**。

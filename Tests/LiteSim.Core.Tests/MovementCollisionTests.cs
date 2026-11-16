@@ -6,7 +6,9 @@ using LiteSim.Movement;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using System;
-using Xunit;
+using Xunit;
+using LiteSim.World;
+
 
 namespace LiteSim.Tests
 {

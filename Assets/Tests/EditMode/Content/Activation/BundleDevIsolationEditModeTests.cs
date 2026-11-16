@@ -1,4 +1,4 @@
-using LiteGame.EditorTools;
+using LiteGame.Editor.Resource;
 using LiteTesting;
 using NUnit.Framework;
 using UnityEditor;
@@ -19,10 +19,10 @@ namespace LiteGame.Tests.EditMode
         {
             Assert.IsTrue(BuiltinBundleBuildInvoker.IsDevAssetPath("Assets/LiteGame/Editor/Gm/GmPanel.cs"));
             Assert.IsTrue(BuiltinBundleBuildInvoker.IsDevAssetPath("Assets/LiteGame/Modules/UI/Content/Screens/Editor/Preview.prefab"));
-            Assert.IsTrue(BuiltinBundleBuildInvoker.IsDevAssetPath("Assets/LiteGame/Adapters/Dev/Projection/Hud/DevHud.prefab"));
-            Assert.IsTrue(BuiltinBundleBuildInvoker.IsDevAssetPath("Assets/LiteGame/Adapters/Dev/LocalServer/Room.prefab"));
+            Assert.IsTrue(BuiltinBundleBuildInvoker.IsDevAssetPath("Assets/LiteGame/Dev/UI/Hud/DevHud.prefab"));
+            Assert.IsTrue(BuiltinBundleBuildInvoker.IsDevAssetPath("Assets/LiteGame/Battle/Dev/LocalServer/Room.prefab"));
 
-            Assert.IsFalse(BuiltinBundleBuildInvoker.IsDevAssetPath("Assets/LiteGame/Modules/UI/Content/Screens/Page_Login.prefab"));
+            Assert.IsFalse(BuiltinBundleBuildInvoker.IsDevAssetPath("Assets/LiteGame/Account/Content/Page_Login.prefab"));
             Assert.IsFalse(BuiltinBundleBuildInvoker.IsDevAssetPath(null));
         }
 
@@ -43,7 +43,7 @@ namespace LiteGame.Tests.EditMode
             {
                 SerializedProperty package = packages.GetArrayElementAtIndex(p);
                 string packageName = package.FindPropertyRelative("PackageName").stringValue;
-                Assert.AreEqual(nameof(LiteGame.Editor.LiteGameIgnoreRule),
+                Assert.AreEqual(nameof(global::LiteGame.Editor.CollectRules.LiteGameIgnoreRule),
                     package.FindPropertyRelative("IgnoreRuleName").stringValue,
                     $"包 {packageName} 必须使用工程忽略规则（Editor 资源排除的单一来源）");
 

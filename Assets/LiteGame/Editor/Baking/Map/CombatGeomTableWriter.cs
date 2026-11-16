@@ -5,11 +5,14 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
-using LiteGame.Toolchain;
+using LiteGame.Editor.Core;
+using LiteGame.Editor.Toolchain.Contracts;
 using Newtonsoft.Json.Linq;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.Baking.Targets;
 
-namespace LiteGame.EditorTools
+
+namespace LiteGame.Editor.Baking.Map
 {
     /// <summary>
     /// `#combatgeom` 表行的编辑器侧读写边界（烘焙工具箱三件几何工具与地图烘焙的唯一表源入口）： 进程边界 `<c>python scripts/codegen/_combatgeom_row.py</c>`。

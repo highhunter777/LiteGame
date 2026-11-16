@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
-using LiteGame.Adapters.Dev.Debug.Kernel;
-using LiteGame.Adapters.Dev.Debug.NetDebug;
-using LiteGame.Adapters.Dev.Debug.Session;
-using LiteGame.Adapters.Dev.Projection;
+using LiteGame.Dev.Kernel;
+using LiteGame.Dev.NetDebug;
+using LiteGame.Battle.Dev.Session;
+using LiteGame.Dev.UI.Hud;
 
-namespace LiteGame.Editor
+namespace LiteGame.Editor.Gm
 {
     /// <summary>
     /// GM 工具箱·联机诊断页：DevHud 联机诊断面的编辑器投影（《GM 与调试工具分层设计》§5 双入口形态）—— ①HUD 控制：总开关/段开关/模块 Stats 白名单（编辑器工具豁免形态直改 DevHud 实例 p。）。

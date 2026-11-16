@@ -4,8 +4,10 @@
 using LiteFramework.Services.UI.Bind.Markers;
 using UnityEditor;
 using UnityEngine;
+using LiteFramework.Binding;
 
-namespace LiteCodeGen.EditorTools
+
+namespace LiteFramework.Inspectors
 {
     [CustomEditor(typeof(BindRoot))]
     public sealed class BindRootInspector : Editor

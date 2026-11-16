@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
+using System.Linq;
+using LiteGame.Editor.UITools.Page.Table;
 
-namespace LiteGame.Editor.UITools.Page
+
+namespace LiteGame.Editor.UITools.Page.Manifest
 {
     /// <summary>对账结果：成功时带 <see cref="Manifest"/>；失败时 <see cref="Errors"/> 逐条可读、不写盘。</summary>
     public sealed class UIPageManifestSyncResult

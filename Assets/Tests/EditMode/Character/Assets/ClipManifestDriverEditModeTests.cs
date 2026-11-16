@@ -1,6 +1,11 @@
 using LiteSim.Determinism;
 using System;
-using LiteFramework.Animation;
+using LiteFramework.Services.Animation.Blend;
+using LiteFramework.Services.Animation.Channel;
+using LiteFramework.Services.Animation.Definition;
+using LiteFramework.Services.Animation.Loading;
+using LiteFramework.Services.Animation.Playback;
+using LiteFramework.Services.Animation.Request;
 using LiteSim;
 using LiteSim.Weapons;
 using LiteTesting;
@@ -8,9 +13,11 @@ using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;
-using LiteGame.Modules.Battle.SubModules.CharactersSubModule.Drivers.Aim;
-using LiteGame.Modules.Battle.SubModules.CharactersSubModule.Profiles;
+using LiteGame.Battle.View;
+using LiteGame.Battle.Characters.Drivers.Aim;
+using LiteGame.Battle.Characters.Profiles;
+using LiteSim.World;
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -78,7 +85,7 @@ namespace LiteGame.Tests.EditMode
             var full = FullManifest();
             SetManifest(go.GetComponent<LiteAnimator>(), full);   // 面板上声明的清单（组件序列化引用）
 
-            using var driver = new CharacterLocomotionDriver(view, DriverProfile(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory());   // 不传清单参数
+            using var driver = new CharacterLocomotionDriver(view, DriverProfile(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory());   // 不传清单参数
             const float dt = 1f / 60f;
             view.Tick(dt);
             driver.Tick(dt);
@@ -201,7 +208,7 @@ namespace LiteGame.Tests.EditMode
                 ("AimWalk_F", Clip("AimWalk_F", 1f)), ("AimWalk_R", Clip("AimWalk_R", 1f)),
                 ("AimWalk_B", Clip("AimWalk_B", 1f)));
 
-            Assert.Throws<ArgumentException>(() => new CharacterLocomotionDriver(view, profile, broken, backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory()),
+            Assert.Throws<ArgumentException>(() => new CharacterLocomotionDriver(view, profile, broken, backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory()),
                 "缺键必须装配期失败——不等到运行时逐提交静默失败");
 
             // 键全齐（引用可有缺失——资源态不拦装配）：构造成立
@@ -210,7 +217,7 @@ namespace LiteGame.Tests.EditMode
                 ("AimIdle", Clip("AimIdle", 1f)), ("Reload", Clip("Reload", 1f)),
                 ("AimWalk_F", Clip("AimWalk_F", 1f)), ("AimWalk_R", Clip("AimWalk_R", 1f)),
                 ("AimWalk_B", Clip("AimWalk_B", 1f)), ("AimWalk_L", null));
-            using (var driver = new CharacterLocomotionDriver(view, profile, resourceBroken, backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory()))
+            using (var driver = new CharacterLocomotionDriver(view, profile, resourceBroken, backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory()))
             {
                 Assert.IsNotNull(driver, "键覆盖成立即放行（引用缺失归槽位登记计数，不拦装配）");
             }
@@ -226,7 +233,7 @@ namespace LiteGame.Tests.EditMode
             Assert.IsNull(go.GetComponent<Animator>().runtimeAnimatorController, "前置：直 Clip 模型——无控制器资产");
             var view = ViewWith(go);
 
-            using var driver = new CharacterLocomotionDriver(view, DriverProfile(), FullManifest(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory());
+            using var driver = new CharacterLocomotionDriver(view, DriverProfile(), FullManifest(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory());
             const float dt = 1f / 60f;
             view.Tick(dt);
             driver.Tick(dt);
@@ -238,7 +245,7 @@ namespace LiteGame.Tests.EditMode
 
             // 后端真值（非 ctx 记账）：IModuleStats 聚合的激活通道数——MoveBlend 真提交进了图
             var stats = new System.Collections.Generic.Dictionary<string, string>();
-            ((LiteFramework.IModuleStats)driver).Snapshot(stats);
+            ((global::LiteFramework.Core.Diagnostics.IModuleStats)driver).Snapshot(stats);
             Assert.GreaterOrEqual(int.Parse(stats["channels"]), 1,
                 "Base 通道激活——清单片段在直驱图上真在播（无控制器供片成立）");
 
@@ -265,7 +272,7 @@ namespace LiteGame.Tests.EditMode
                 ("AimWalk_F", Clip("AimWalk_F", 1f)), ("AimWalk_R", Clip("AimWalk_R", 1f)),
                 ("AimWalk_B", Clip("AimWalk_B", 1f)), ("AimWalk_L", null));
 
-            using var driver = new CharacterLocomotionDriver(view, DriverProfile(), manifest, backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory());
+            using var driver = new CharacterLocomotionDriver(view, DriverProfile(), manifest, backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory());
             const float dt = 1f / 60f;
             view.Tick(dt);
             driver.Tick(dt);
@@ -285,7 +292,7 @@ namespace LiteGame.Tests.EditMode
             // ① 无绑定组件（纯 GameObject）：真灰盒——清单在场也不建（发现面＝组件，唯一判据）
             var plain = new GameObject("plain");
             var viewA = ViewWith(plain);
-            using (var driver = new CharacterLocomotionDriver(viewA, DriverProfile(), FullManifest(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory()))
+            using (var driver = new CharacterLocomotionDriver(viewA, DriverProfile(), FullManifest(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory()))
             {
                 viewA.Tick(1f / 60f);
                 driver.Tick(1f / 60f);
@@ -296,7 +303,7 @@ namespace LiteGame.Tests.EditMode
             //    （防误挂：任何带 Animator 的物体不再被建播放器）
             var bare = new GameObject("bare", typeof(Animator));
             var viewB = ViewWith(bare);
-            using (var driver = new CharacterLocomotionDriver(viewB, DriverProfile(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory()))
+            using (var driver = new CharacterLocomotionDriver(viewB, DriverProfile(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory()))
             {
                 viewB.Tick(1f / 60f);
                 driver.Tick(1f / 60f);
@@ -306,7 +313,7 @@ namespace LiteGame.Tests.EditMode
             // ③ 绑定组件在场、但既无控制器又无清单：无任何片源——同样不建
             var bindingOnly = NewDirectClipView();
             var viewC = ViewWith(bindingOnly);
-            using (var driver = new CharacterLocomotionDriver(viewC, DriverProfile(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory()))
+            using (var driver = new CharacterLocomotionDriver(viewC, DriverProfile(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory()))
             {
                 viewC.Tick(1f / 60f);
                 driver.Tick(1f / 60f);

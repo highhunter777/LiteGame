@@ -8,12 +8,17 @@ using LiteNet;
 using LiteNet.Transport;
 using LiteSim;
 using NUnit.Framework;
-using LiteGame.Modules.Battle.Hosting.Client;
-using LiteGame.Modules.Battle.Shared;
+using LiteGame.Battle.Session.Network;
+using LiteGame.Battle.Session;
 using LiteGame.Battle.Map;
-using LiteGame.Modules.Battle.SubModules.SessionSubModule;
-using LiteGame.Adapters.Dev.Assembly;
-using LiteGame.Adapters.Dev.Debug.Diagnostics;
+using LiteGame.Battle.Dev;
+using LiteGame.Battle.Dev.Diagnostics;
+using LiteGame.Battle.Session.Transport;
+using LiteFramework.Core.Scope;
+using LiteFramework.Hosting.Identity;
+using LiteSim.Match;
+
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -90,7 +95,7 @@ namespace LiteGame.Tests.EditMode
                 new BattleClientFactory(),                       // 客户端只经端口工厂建（A1：会话域不 new）
                 maps.GetMap, BattleScenes.ResolveMapId);         // 地图委托：装配根从 Map 域投影进会话端口
             var matches = new BattleDomainFactory(input: null, gameplayDigestBase: () => 0u,
-                diagnostics: new LiteFramework.Diagnostics.DiagnosticIdentity(
+                diagnostics: new global::LiteFramework.Hosting.Identity.DiagnosticIdentity(
                     LiteSync.Protocol.BuildHash.Value, "test", "Editor"));
 
             var diagnostics = new DevBattleDiagnostics();

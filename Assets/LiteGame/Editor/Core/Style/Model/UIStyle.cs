@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace LiteGame.EditorTools.UI
+namespace LiteGame.Editor.Core.Style.Model
 {
     /// <summary>UI 颜色工具：颜色距离（旧名读口已退役——颜色一律经 <see cref="UITokenCatalog"/> 按令牌 ID 读取）。</summary>
     public static class UIStyle

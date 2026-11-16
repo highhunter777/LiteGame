@@ -1,6 +1,8 @@
 using LiteGame.Editor.UITools.Page;
+using LiteGame.Editor.UITools.Page.Manifest;
 
-namespace LiteGame.Editor.UITools.Workbench
+
+namespace LiteGame.Editor.UITools.Workbench.Pages
 {
     /// <summary>
     /// 页面透视的编辑门面：只改内存清单并经 <see cref="UIPageManifestEditor" /> 校验，**不自动落盘**。

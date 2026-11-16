@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using LiteFramework;
 using UnityEditor;
 using UnityEngine;
-using LiteGame.Adapters.Dev.Debug.Kernel;
+using LiteGame.Dev.Kernel;
+using LiteFramework.Core.Command;
 
-namespace LiteGame.Editor
+
+namespace LiteGame.Editor.Gm
 {
     /// <summary>
     /// GM 工具箱·命令与审计页：调试内核（DebugKernel）的命令发现/无参执行/审计投影。

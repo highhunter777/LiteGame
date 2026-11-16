@@ -5,10 +5,11 @@ using LiteSim.Simulation;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using System.Collections.Generic;
-using LiteSync.Shared;
 using LiteSync.Snapshot;
 using LiteSim;
-using Xunit;
+using Xunit;
+using LiteSim.World;
+
 
 namespace LiteNet.Tests
 {

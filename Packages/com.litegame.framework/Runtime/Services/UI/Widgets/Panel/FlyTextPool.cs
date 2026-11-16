@@ -5,9 +5,14 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using UnityEngine;
 using TMPro;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteFramework.Core.Pool;
+using LiteFramework.Hosting.Lifecycle;
+using LiteFramework.Adapters.Unity.Async;
 
-namespace LiteFramework.UI
+
+
+namespace LiteFramework.Services.UI.Widgets.Panel
 {
     /// <summary>飘字池：屏幕坐标文本上飘淡出，池化复用（规格：池深 16——经 <see cref="ObjectPool{T}"/>
     /// 内核收编，《对象池专项设计》§5：复位动作映射进 onRelease 回调，maxIdle=PoolDepth 语义保留）。

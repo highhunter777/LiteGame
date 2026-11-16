@@ -1,5 +1,7 @@
 using LiteGame;
 using Xunit;
+using LiteGame.Battle.Ranking;
+
 
 namespace LiteSim.Tests
 {

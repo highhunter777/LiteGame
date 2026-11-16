@@ -4,7 +4,7 @@ using LiteGame.Editor.UITools.Naming;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+namespace LiteGame.Editor.UITools.Validation.Rules.Structure
 {
     /// <summary>
     /// 规则：绑定命名（《UI制作规范》§9；《UI编辑器工具专项设计》§2.1.3 硬约束子集）。

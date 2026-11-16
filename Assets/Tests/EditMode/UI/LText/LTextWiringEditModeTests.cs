@@ -8,9 +8,15 @@ using Luban;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
-using LiteFramework;
-using LiteFramework.UI;
-using LiteGame.Modules.Config;
+using LiteFramework.Services.UI.Bind.Index;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Layer;
+using LiteFramework.Services.UI.Localization;
+using LiteGame.Modules.Config;
+using LiteGame.App.Content.Config;
+using LiteFramework.Services.Localization;
+
+
 
 namespace LiteGame.Tests.EditMode
 {

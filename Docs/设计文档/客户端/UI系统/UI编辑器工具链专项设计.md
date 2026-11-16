@@ -339,7 +339,7 @@
 
 | 生成物 | 路径 | 消费者 |
 | --- | --- | --- |
-| `UIPageCatalog` / `PageIds` | `Assets/LiteGame/Modules/UI/Generated/`（`toolbox.py ui-page` 生成） | 运行时页面目录与页面 id 常量 |
+| `UIPageCatalog` / `PageIds` | `Assets/LiteGame/App/Pages/Generated/`（`toolbox.py ui-page` 生成） | 运行时页面目录与页面 id 常量 |
 | `UiBindManifest` | `Assets/LiteGame/Editor/UITools/UIBindManifest.json` | 绑定 hash 对账 |
 | `UIPageManifest` | `Assets/LiteGame/Editor/UITools/UIPageManifest.json` | 工作台页面清单/Owner/状态/设计稿 |
 | `UIWidgetManifest` | `Assets/LiteGame/Editor/UITools/UIWidgetManifest.json` | 控件库/文档/校验 |
@@ -363,7 +363,7 @@
   "widgets": [
     {
       "template": "Tmp_HpBar",
-      "prefabPath": "Assets/LiteGame/Modules/UI/Content/Widgets/Tmp_HpBar.prefab",
+      "prefabPath": "Assets/ShareResource/UI/Widgets/Tmp_HpBar.prefab",
       "prefabGuid": "…",
       "usageSegment": "HpBar_",
       "specPresent": true,
@@ -416,7 +416,7 @@
   "pages": [
     {
       "name": "Page_Lobby",
-      "prefabPath": "Assets/LiteGame/Modules/UI/Content/Screens/Page_Lobby.prefab",
+      "prefabPath": "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
       "forms": [{ "formId": 12, "layer": 0, "fullScreen": true }],
       "cacheStrategy": "Lru",
       "owner": "art.ui",
@@ -427,7 +427,7 @@
     },
     {
       "name": "Tmp_Dialog",
-      "prefabPath": "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_Dialog.prefab",
+      "prefabPath": "Assets/ShareResource/UI/Screens/Tmp_Dialog.prefab",
       "forms": [
         { "formId": 201, "layer": 3, "fullScreen": false },
         { "formId": 206, "layer": 1, "fullScreen": false }

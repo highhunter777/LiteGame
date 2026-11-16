@@ -1,15 +1,18 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Style;
 using LiteGame.Editor.UITools.Validation;
 using LiteGame.Editor.UITools.Validation.Rules;
-using LiteGame.EditorTools.UI;
+using LiteGame.Editor.Core;
+using LiteGame.Editor.Core.Style.Tool;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteGame.Editor.UITools.Validation.Rules.Visual;
+
 
 namespace LiteGame.Tests.EditMode
 {

@@ -14,10 +14,13 @@ using LiteFramework;
 using LiteGame;
 using LiteGame.Modules.Config;
 using LiteGame.Battle.Input;
-using LiteGame.Feedback;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;
-using LiteGame.Modules.Battle.SubModules.CombatSubModule.Feedback;
-using LiteGame.Modules.Battle.SubModules.HudSubModule.Crosshair;
+using LiteGame.Battle.Feedback;
+using LiteGame.Battle.View;
+using LiteGame.Battle.Hud.Crosshair;
+using LiteGame.App.Content.Config;
+using LiteSim.World;
+
+
 
 namespace LiteGame.Tests.EditMode
 {

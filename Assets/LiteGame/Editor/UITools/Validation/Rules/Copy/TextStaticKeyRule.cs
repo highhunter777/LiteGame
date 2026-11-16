@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Localization;
 using LiteGame.Editor.UITools.Reference;
 using LiteGame.Editor.UITools.Text;
 using UnityEditor;
 using UnityEngine;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+namespace LiteGame.Editor.UITools.Validation.Rules.Copy
 {
     /// <summary>
     /// 文本族：静态文案 key 必须在 <c>tbltext</c>（工具链设计 §6.2「key 缺失」）。

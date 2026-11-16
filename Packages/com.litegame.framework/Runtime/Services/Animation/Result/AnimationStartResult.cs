@@ -1,4 +1,6 @@
-namespace LiteFramework.Animation
+
+using LiteFramework.Services.Animation.Playback;
+namespace LiteFramework.Services.Animation.Result
 {
     /// <summary>
     /// 启动结果（区分接受与拒绝）。拒绝**不改变现有播放**（提交前失败保持原姿态）。

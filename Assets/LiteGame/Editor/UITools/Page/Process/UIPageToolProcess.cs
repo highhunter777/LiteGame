@@ -2,10 +2,12 @@ using System;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
-using LiteGame.Toolchain;
-using UnityEngine;
+using LiteGame.Editor.Core;
+using UnityEngine;
+using LiteGame.Editor.UITools.Page.Table;
 
-namespace LiteGame.Editor.UITools.Page
+
+namespace LiteGame.Editor.UITools.Page.Process
 {
     /// <summary>外部进程结果（stdout/stderr 已解码；超时/异常都显式返回）。</summary>
     internal sealed class UIPageProcessRun
@@ -122,7 +124,7 @@ namespace LiteGame.Editor.UITools.Page
                 start.Environment["PYTHONIOENCODING"] = "utf-8";
                 start.Environment["PYTHONUTF8"] = "1";
 
-                using (var process = new Process { StartInfo = start })
+                using (var process = new System.Diagnostics.Process { StartInfo = start })
                 {
                     process.OutputDataReceived += (_, args) => { if (args.Data != null) output.AppendLine(args.Data); };
                     process.ErrorDataReceived += (_, args) => { if (args.Data != null) error.AppendLine(args.Data); };

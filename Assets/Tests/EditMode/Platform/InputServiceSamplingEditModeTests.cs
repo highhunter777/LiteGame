@@ -4,7 +4,6 @@ using LiteFramework;
 using LiteTesting;
 using LiteSim;
 using NUnit.Framework;
-using LiteFramework;
 using LiteGame;
 using LiteGame.Battle.Input;
 

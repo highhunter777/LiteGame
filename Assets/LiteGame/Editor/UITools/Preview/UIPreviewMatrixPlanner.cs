@@ -6,7 +6,7 @@ using LiteGame;
 using LiteGame.Editor.UITools.Validation;
 using UnityEditor;
 using UnityEngine;
-using LiteGame.Adapters.Dev.Projection.Preview;
+using LiteGame.Dev.UI.Preview;
 
 namespace LiteGame.Editor.UITools.Preview
 {
@@ -101,7 +101,7 @@ namespace LiteGame.Editor.UITools.Preview
             }
             else
             {
-                string[] guids = AssetDatabase.FindAssets("t:Prefab", new[] { UIValidator.ScreensDir });
+                string[] guids = AssetDatabase.FindAssets("t:Prefab", LiteGame.Editor.Core.UIAssetPaths.GetPageRoots());
                 List<string> hits = guids
                     .Select(AssetDatabase.GUIDToAssetPath)
                     .Where(path => string.Equals(Path.GetFileNameWithoutExtension(path), input,

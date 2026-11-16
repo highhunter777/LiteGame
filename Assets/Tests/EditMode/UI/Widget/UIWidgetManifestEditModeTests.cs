@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Spec;
+using LiteFramework.Services.UI.Widgets.Bar;
 using LiteGame.Editor.UITools.Widgets;
 using NUnit.Framework;
 using UnityEditor;
@@ -15,7 +16,7 @@ namespace LiteGame.Tests.EditMode
     /// </summary>
     public sealed class UIWidgetManifestEditModeTests
     {
-        private const string WidgetsDir = "Assets/LiteGame/Modules/UI/Content/Widgets";
+        private const string WidgetsDir = "Assets/ShareResource/UI/Widgets";
         private const string DirA = WidgetsDir + "/TempUiWidgetManifestA";
         private const string DirB = WidgetsDir + "/TempUiWidgetManifestB";
 

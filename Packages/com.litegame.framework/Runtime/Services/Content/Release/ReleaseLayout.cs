@@ -1,7 +1,9 @@
 using System.Collections.Generic;
-using LiteFramework;
+using LiteFramework;
+using LiteFramework.Services.Content.Candidate;
 
-namespace LiteFramework
+
+namespace LiteFramework.Services.Content.Release
 {
     /// <summary>
     /// 发布布局约定（《热更与内容发布专项设计》§7/§8 的单源——探针装配与候选校验共用， "哪些清单文件是配置/脚本/资产包"属发布约定，不散写）。

@@ -3,9 +3,17 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using UnityEngine;
+using UnityEngine;
+using LiteFramework.Core.Clock;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Navigation;
+using LiteFramework.Services.UI.Service;
+using LiteFramework.Services.UI.Widgets.Panel;
+using LiteFramework.Adapters.Unity.Async;
 
-namespace LiteFramework.UI
+
+
+namespace LiteFramework.Services.UI.Dialog
 {
     /// <summary>弹窗结果（§4.3"返回确认/取消/关闭原因"）。</summary>
     public enum DialogResult

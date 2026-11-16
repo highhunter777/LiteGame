@@ -1,7 +1,6 @@
 using LiteSync.Diagnostics;
 
-using LiteSync.Client;
-namespace LiteSync.Client
+namespace LiteSync.Client.Session
 {
     /// <summary>
     /// RoomClient 的会话诊断发射点（M3-6 拆分的行内件）：进房尝试/未获应答两条记录—— 与服务器 RejectJoin 的拒绝记录**同键**（<see cref="DiagTrace.JoinKey"/> 单。）。

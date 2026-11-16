@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using LiteFramework;
-using UnityEngine;
+using UnityEngine;
+using LiteFramework.Core.Logging;
 
-namespace LiteFramework.Animation
+
+namespace LiteFramework.Adapters.Unity.AnimationBackends.Animator
 {
     /// <summary>
     /// 叠加层 LayerMask 的构造工厂（《动画模块专项设计》§6"通道之间的 Mask、覆盖和混合关系由 Profile 固定"）。
@@ -13,7 +15,7 @@ namespace LiteFramework.Animation
         /// <summary>按动画机构造叠加层 Mask；非 humanoid 返回 null（不静默降级）。
         /// <paramref name="excludedPaths"/> 为 Profile 登记的排除子树（可 null = 无排除；
         /// 子树语义：命中路径自身与全部后代一并排除，路径书写与片段曲线路径同规——相对动画机根）。</summary>
-        public static AvatarMask TryBuild(Animator animator, IReadOnlyList<string> excludedPaths = null)
+        public static AvatarMask TryBuild(UnityEngine.Animator animator, IReadOnlyList<string> excludedPaths = null)
         {
             if (animator == null || animator.avatar == null || !animator.avatar.isHuman) return null;
 
@@ -107,7 +109,7 @@ namespace LiteFramework.Animation
         /// <summary>人形根骨 = Hips 沿父链上溯到动画机直系的那一节（根位移语义归基础层——叠加层的
         /// transform 项不得触达它，防 humanoid 根运动曲线经 transform 段渗入叠加层）。
         /// Hips 未映射或直挂动画机（罕见）时返回 null（无从排，全收其余）。</summary>
-        private static Transform FindHumanRootBone(Animator animator)
+        private static Transform FindHumanRootBone(UnityEngine.Animator animator)
         {
             var hips = animator.GetBoneTransform(HumanBodyBones.Hips);
             if (hips == null) return null;

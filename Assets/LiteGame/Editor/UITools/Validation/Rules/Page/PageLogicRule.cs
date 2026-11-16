@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Form;
 using LiteGame.Editor.UITools.Page;
 using LiteGame.Editor.UITools.Reference;
 using UnityEditor;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.UITools.Page.Manifest;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+
+namespace LiteGame.Editor.UITools.Validation.Rules.Page
 {
     /// <summary>
     /// 契约族：页面逻辑件与 prefab 载体对账（《Lua 退出专项设计》§4.7）——逻辑件存在则 prefab 必须挂载体，

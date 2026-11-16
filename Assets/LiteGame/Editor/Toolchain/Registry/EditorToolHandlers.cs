@@ -9,13 +9,23 @@ using LiteGame.Editor.UITools.Preview;
 using LiteGame.Editor.UITools.Validation;
 using LiteGame.Editor.UITools.Widgets;
 using LiteGame.Editor.UITools.Workbench;
-using LiteGame.EditorTools;
-using LiteGame.EditorTools.UI;
+using LiteGame.Editor.Baking.Tooling;
+using LiteGame.Editor.Resource;
+using LiteGame.Editor.Core.Style.Theme;
+using LiteGame.Editor.Core.Style.Tool;
 using LiteSim.Editor;
 using Tools.DisciplineScan.Editor;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.Gm;
+using LiteGame.Editor.Toolchain.Actions;
+using LiteGame.Editor.Toolchain.Contracts;
+using LiteGame.Editor.UITools.Page.Manifest;
+using LiteGame.Editor.UITools.Page.Registration;
+using LiteGame.Editor.UITools.Page.Scaffold;
+using LiteGame.Editor.UITools.Workbench.Window;
 
-namespace LiteGame.Toolchain
+
+namespace LiteGame.Editor.Toolchain.Registry
 {
     internal static partial class EditorToolHandlers
     {

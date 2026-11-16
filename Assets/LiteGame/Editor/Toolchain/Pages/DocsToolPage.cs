@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
 using UnityEditor;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.Toolchain.Registry;
+using LiteGame.Editor.Toolchain.Utility;
 
-namespace LiteGame.Toolchain
+
+namespace LiteGame.Editor.Toolchain.Pages
 {
     public sealed class DocsToolPage : EditorToolPageBase
     {

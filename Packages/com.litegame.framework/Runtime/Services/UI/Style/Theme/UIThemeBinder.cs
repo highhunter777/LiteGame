@@ -1,9 +1,13 @@
 using System.Collections.Generic;
 using LiteFramework;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Logging;
+using LiteFramework.Services.UI.Style;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Style.Theme
 {
     /// <summary>
     /// 主题应用核心（P2-3 B4）：页面/HUD/未来克隆体的唯一应用入口。

@@ -1,6 +1,8 @@
-using System.Collections.Generic;
+using System.Collections.Generic;
+using LiteFramework.Services.UI.Transition;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Form
 {
     /// <summary>
     /// UI 运行统计投影（从 <see cref="UIService"/> 外提的"统计"域，M3-6 §4.5）： 把实例状态分布、待换表数、转场相位/队列摊平成 HUD/诊断读数的键值对。

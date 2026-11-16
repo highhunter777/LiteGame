@@ -1,4 +1,4 @@
-namespace LiteFramework
+namespace LiteFramework.Core.Diagnostics
 {
     /// <summary>
     /// 诊断环共享缺省（命令审计 / FSM 审计 / 日志回放三环同容量）：

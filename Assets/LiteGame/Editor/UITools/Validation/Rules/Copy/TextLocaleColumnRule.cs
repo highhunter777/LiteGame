@@ -3,7 +3,7 @@ using System.Linq;
 using LiteGame.Editor.UITools.Text;
 using UnityEngine;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+namespace LiteGame.Editor.UITools.Validation.Rules.Copy
 {
     /// <summary>
     /// 文本族：语言列完整性（工具链设计 §6.2「语言列缺失」）。

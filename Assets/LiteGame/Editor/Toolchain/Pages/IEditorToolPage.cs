@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace LiteGame.Toolchain
+namespace LiteGame.Editor.Toolchain.Pages
 {
     /// <summary>
     /// 开发工具页件契约：一页一职责，生命周期由 Hub 壳驱动。

@@ -4,7 +4,10 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using LiteFramework;
-using Xunit;
+using Xunit;
+using LiteFramework.Core.Command;
+using LiteFramework.Core.Diagnostics;
+
 
 namespace LiteFramework.Tests
 {

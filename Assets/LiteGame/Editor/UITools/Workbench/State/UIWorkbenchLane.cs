@@ -1,4 +1,4 @@
-namespace LiteGame.Editor.UITools.Workbench
+namespace LiteGame.Editor.UITools.Workbench.State
 {
     /// <summary>
     /// 工作台角色 Lane（《UI 编辑器工具链专项设计》§2.3）：**UX 分层与默认动作集，不是权限系统**。

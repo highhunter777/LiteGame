@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteFramework
+namespace LiteFramework.Services.Config
 {
     /// <summary>
     /// 配置快照服务（"先验证后原子提交"）： 配置以**不可变快照**形态发布——消费方持有引用即持有完整一致视图； 发布 = 候选校验通过后**原子替换**当前快照（lock 互斥的单写者发布点），失败保留已发布版本。

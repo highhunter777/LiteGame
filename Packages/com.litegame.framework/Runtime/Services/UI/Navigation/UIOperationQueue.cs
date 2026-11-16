@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace LiteFramework.UI
+namespace LiteFramework.Services.UI.Navigation
 {
 
     /// <summary>

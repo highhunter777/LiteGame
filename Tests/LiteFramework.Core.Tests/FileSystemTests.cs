@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using Xunit;
+using LiteFramework.Core.IO;
+using LiteFramework.Core.Logging;
+
 
 namespace LiteFramework.Tests
 {

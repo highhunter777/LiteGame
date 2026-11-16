@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Style.Theme;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace LiteGame.EditorTools.UI
+namespace LiteGame.Editor.Core.Style.Apply
 {
     /// <summary>
     /// Selectable 状态色接缝的编辑期迁移件（P2-3 B4）：只给直挂 ColorTint Selectable 补 `UISelectableTheme`，
@@ -23,12 +23,7 @@ namespace LiteGame.EditorTools.UI
         }
 
         /// <summary>迁移默认扫描面：控件模板 + 页面 + HUD（与校验核心同三面）。</summary>
-        public static readonly string[] DefaultScanDirs =
-        {
-            "Assets/LiteGame/Modules/UI/Content/Widgets",
-            "Assets/LiteGame/Modules/UI/Content/Screens",
-            "Assets/LiteGame/Modules/Battle/Content/Hud",
-        };
+        public static readonly string[] DefaultScanDirs = LiteGame.Editor.Core.UIAssetPaths.GetStyleScanRoots(includeHud: true);
 
         /// <summary>按目录补组件（幂等）；真实面预期 Added=33、Direct=33、Inherited=13。</summary>
         public static EnsureReport EnsureAll(IReadOnlyList<string> scanDirs = null)

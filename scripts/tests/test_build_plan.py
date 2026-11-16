@@ -174,8 +174,8 @@ class BuildPlanTests(unittest.TestCase):
     # ---- client / content / editor / docs ----
 
     def test_client_code(self):
-        plan = self.plan(["Assets/LiteGame/Modules/Procedure/SubModules/StagesSubModule/Play/ProcedureMatch.cs"])
-        item = self.finding(plan, "Assets/LiteGame/Modules/Procedure/SubModules/StagesSubModule/Play/ProcedureMatch.cs")
+        plan = self.plan(["Assets/LiteGame/Battle/Session/ProcedureMatch.cs"])
+        item = self.finding(plan, "Assets/LiteGame/Battle/Session/ProcedureMatch.cs")
         self.assertEqual(item["area"], "client_code")
         self.assertIn("rebuild_client_player", item["deliveryActions"])
         self.assertNotIn("publish_server", item["deliveryActions"])
@@ -184,8 +184,8 @@ class BuildPlanTests(unittest.TestCase):
         paths = [
             "Assets/Art/weapons/rifle.png",
             "Assets/Animation/aim.anim",
-            "Assets/LiteGame/Modules/UI/Content/Widgets/Tmp_Toast.prefab",
-            "Assets/LiteGame/Modules/UI/Content/Screens/Page_Lobby.prefab",
+            "Assets/ShareResource/UI/Widgets/Tmp_Toast.prefab",
+            "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
             "Assets/Scenes/Boot.unity",
             "Assets/GameData/Config/UI/UITheme.asset",
         ]
@@ -255,11 +255,11 @@ class BuildPlanTests(unittest.TestCase):
     def test_priority_conflicts(self):
         plan = self.plan([
             "Packages/com.litegame.sim/Scripts/Editor/Helper.cs",
-            "Assets/LiteGame/Modules/UI/Content/Screens/Page_Lobby.prefab",
+            "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
             "Assets/LiteGame/Editor/Toolchain/Registry/EditorToolHandlers.cs",
         ])
         self.assertEqual(self.finding(plan, "Packages/com.litegame.sim/Scripts/Editor/Helper.cs")["area"], "editor_code")
-        self.assertEqual(self.finding(plan, "Assets/LiteGame/Modules/UI/Content/Screens/Page_Lobby.prefab")["area"], "content")
+        self.assertEqual(self.finding(plan, "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab")["area"], "content")
         self.assertEqual(self.finding(plan, "Assets/LiteGame/Editor/Toolchain/Registry/EditorToolHandlers.cs")["area"], "editor_code")
 
 
@@ -281,8 +281,8 @@ class BuildPlanTests(unittest.TestCase):
     def test_mixed_changes_are_deduped_in_semantic_order(self):
         plan = self.plan([
             "Packages/com.litegame.sync/Protocol/Wire.cs",
-            "Assets/LiteGame/Modules/Procedure/SubModules/StagesSubModule/Play/ProcedureMatch.cs",
-            "Assets/LiteGame/Modules/UI/Content/Screens/Page_Lobby.prefab",
+            "Assets/LiteGame/Battle/Session/ProcedureMatch.cs",
+            "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
             "Docs/项目说明/11-联机测试流程.md",
         ])
         self.assertEqual(plan["delivery"], [
@@ -315,7 +315,7 @@ class BuildPlanTests(unittest.TestCase):
 
     def test_release_matrix_six_rows(self):
         rows = [
-            ("Assets/LiteGame/Modules/UI/Content/Screens/Page_Lobby.prefab", {"rebuild_content_bundle", "rebuild_client_player"}),
+            ("Assets/LiteGame/Lobby/Content/Page_Lobby.prefab", {"rebuild_content_bundle", "rebuild_client_player"}),
             ("Server/RoomServer/Program.cs", {"rebuild_server_room", "publish_server"}),
             ("Packages/com.litegame.sync/Protocol/Wire.cs", {"rebuild_client_player", "rebuild_server_room", "publish_server"}),
             ("Assets/RoomServer/Core/Ghost.cs", {"rebuild_server_room", "publish_server"}),

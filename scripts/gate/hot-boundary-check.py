@@ -7,7 +7,7 @@
         · AOT＝LiteFramework（单程序集；内部 Core/Services/Adapters/Hosting 四层目录）
           + LiteNet + Bootstrap；
         · hot＝LiteGame（产品单程序集，含经 asmref 同编的 21 份共享契约源）
-          + LiteSim + LiteSync + Luban.Tables（表值可热更，仍为独立程序集）；
+          + LiteSim + LiteSync（Luban 生成读码经 asmref 同编进 LiteGame）；
         · 不参与分区（非玩家侧）＝RoomServer*、MetaServer*、LiteTesting*、LiteCodeGen.Editor、
           DisciplineScanner*、ReplayTool、测试工程、Unity.Pipeline*、MCPForUnity*。
           非玩家侧不在玩家包的热更面上，把它算成 hot 只会产出「分区定义产物」而非实锤。
@@ -69,11 +69,10 @@ PARTITION = {
             "Assets/LiteGame/Bootstrap/",
         ),
     },
-    # 玩家侧热更面：产品单件 LiteGame（含共享契约源）+ 独立内核/表程序集；Dev 条件件保持独立，Editor-only 扫描时跳过。
+    # 玩家侧热更面：产品单件 LiteGame（含共享契约源）+ 独立共享业务程序集；Dev 条件件保持独立，Editor-only 扫描时跳过。
     "hot": {
         "assemblies": (
             "LiteGame",
-            "Luban.Tables",
         ),
         "assemblyPrefixes": ("LiteGame.", "LiteSim", "LiteSync"),
         "assemblySuffixes": (),

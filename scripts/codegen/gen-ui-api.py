@@ -25,8 +25,8 @@ from _codegen import signature as artifact_signature  # noqa: E402
 ROOT = Path(repo_root())
 TOOL = "ui-api"
 SPEC_PATH = ROOT / "Assets" / "LiteGame" / "Editor" / "UITools" / "UIApi" / "UIApiSpec.json"
-OUT_INDEX = ROOT / "Packages" / "com.litegame.framework" / "Runtime" / "Services" / "UI" / "Bind" / "Generated" / "UIBindIndex.Api.g.cs"
-OUT_BASE = ROOT / "Packages" / "com.litegame.framework" / "Runtime" / "Services" / "UI" / "Bind" / "Generated" / "UIBindBase.Api.g.cs"
+OUT_INDEX = ROOT / "Packages" / "com.litegame.framework" / "Runtime" / "Services" / "UI" / "Bind" / "Index" / "UIBindIndex.Api.g.cs"
+OUT_BASE = ROOT / "Packages" / "com.litegame.framework" / "Runtime" / "Services" / "UI" / "Bind" / "Index" / "UIBindBase.Api.g.cs"
 OUT_MANIFEST = ROOT / "Packages" / "com.litegame.framework" / "Runtime" / "Services" / "UI" / "Bind" / "Generated" / "UIApiManifest.g.cs"
 
 
@@ -141,8 +141,10 @@ def render_index(spec):
         "using System;",
         "using System.Collections.Generic;",
         "using UnityEngine;",
+        "using LiteFramework.Services.UI.Anim;",
+        "using LiteFramework.Services.UI.Widgets.List;",
         "",
-        "namespace LiteFramework.UI",
+        "namespace LiteFramework.Services.UI.Bind.Index",
         "{",
         "    /// <summary>UIBindIndex 的受控 API 声明（生成；实现体在 UIBindIndex.cs）。</summary>",
         "    public sealed partial class UIBindIndex",
@@ -178,7 +180,7 @@ def render_base(spec):
         "using System;",
         "using UnityEngine;",
         "",
-        "namespace LiteFramework.UI",
+        "namespace LiteFramework.Services.UI.Bind.Index",
         "{",
         "    /// <summary>UIBindBase 的受控 API 转发（生成；生命周期回调与索引装配在 UIBindBase.cs）。</summary>",
         "    public abstract partial class UIBindBase",
@@ -209,7 +211,7 @@ def render_manifest(spec):
         header(),
         "using System.Collections.Generic;",
         "",
-        "namespace LiteFramework.UI",
+        "namespace LiteFramework.Services.UI.Bind.Generated",
         "{",
         "    /// <summary>UI API 清单（生成）：版本与门面名清单，供能力声明与守卫测试比对。</summary>",
         "    public static class UIApiManifest",

@@ -4,7 +4,11 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteGame;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Layer;
+using LiteFramework.Services.UI.Navigation;
+using LiteFramework.Services.UI.Service;
+using LiteFramework.Services.UI.Transition;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
@@ -109,11 +113,11 @@ namespace LiteGame.Tests.UI.PlayMode
                 new StaticCatalog(new[]
                 {
                     new PageDefinition { Id = PageMain, Layer = 0, FullScreen = true,
-                         Location = "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_UITestPage.prefab" },
+                         Location = "Assets/LiteGame/Dev/UI/Content/Tmp_UITestPage.prefab" },
                     new PageDefinition { Id = PageA, Layer = 1, FullScreen = true,
-                         Location = "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_BaselineA.prefab" },
+                         Location = "Assets/LiteGame/Dev/UI/Content/Tmp_BaselineA.prefab" },
                     new PageDefinition { Id = PageB, Layer = 1, FullScreen = true,
-                         Location = "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_BaselineB.prefab" },
+                         Location = "Assets/LiteGame/Dev/UI/Content/Tmp_BaselineB.prefab" },
                 }),
                 transitionStrategy: _transition,
                 logicResolver: _ => null,   // 导航用例不依赖页面回调（逻辑探针只服务生命周期用例）

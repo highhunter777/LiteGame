@@ -3,10 +3,18 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.Services.UnityObjects;
-using UnityEngine;
+using LiteFramework.Adapters.Unity.Objects;
+using UnityEngine;
+using LiteFramework.Core.Clock;
+using LiteFramework.Core.Logging;
+using LiteFramework.Services.Entity;
+using LiteFramework.Services.Vfx;
+using LiteFramework.Services.Vfx.Model;
+using LiteFramework.Adapters.Unity.Async;
 
-namespace LiteFramework
+
+
+namespace LiteFramework.Services.Vfx.Handle
 {
     /// <summary>
     /// VFX 服务实现（《VFX服务实施指导》§2）：加载 / 池化 / 挂点跟随 / 预算降级 / 到期回收 / 关闭释放面。

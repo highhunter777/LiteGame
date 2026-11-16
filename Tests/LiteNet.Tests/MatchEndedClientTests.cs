@@ -7,6 +7,9 @@ using LiteSim;
 using Xunit;
 
 using LiteSync.Client;
+using LiteSim.Match;
+using LiteSync.Client.Session;
+
 namespace LiteNet.Tests
 {
     public sealed class MatchEndedClientTests

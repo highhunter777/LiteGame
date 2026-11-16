@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using YooAsset.Editor;
 
-namespace LiteGame.Editor
+namespace LiteGame.Editor.CollectRules
 {
     /// <summary>
     /// 工程忽略规则：复刻 NormalIgnoreRule 全部行为（脚本资源收集面已随脚本宿主退出，无特殊放行）。
@@ -29,7 +29,7 @@ namespace LiteGame.Editor
                 return true;
 
             // 忽略编辑器专属资源
-            if (assetInfo.AssetPath.Contains("/Editor/") || assetInfo.AssetPath.Contains("/Editor Resources/"))
+            if (assetInfo.AssetPath.Contains("/Editor/") || assetInfo.AssetPath.Contains("/Editor Resources/") || assetInfo.AssetPath.Contains("/Dev/"))
                 return true;
 
             // 忽略编辑器下的类型资源

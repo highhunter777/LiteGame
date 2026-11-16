@@ -3,42 +3,75 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.Animation;
-using LiteFramework.Hosting.Abstractions;
-using LiteFramework.UI;
-using LiteGame.Modules.Battle;
-using LiteGame.Modules.Battle.Abstractions.Run;
-using LiteGame.Modules.Battle.Abstractions.Settlement;
-using LiteGame.Modules.Battle.Abstractions.View;
-using LiteGame.Modules.Battle.Hosting.Client;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.Catalog;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.RootMotion;
-using LiteGame.Modules.Battle.SubModules.CommandsSubModule;
-using LiteGame.Modules.Battle.SubModules.CombatSubModule.Abstractions;
-using LiteGame.Modules.Battle.SubModules.HudSubModule.Crosshair;
-using LiteGame.Modules.Battle.SubModules.SessionSubModule;
-using LiteGame.Modules.Battle.SubModules.SettlementSubModule;
-using LiteGame.Modules.Battle.SubModules.SetupSubModule;
+using LiteFramework.Services.Animation.Backend;
+using LiteFramework.Hosting.Lifecycle;
+using LiteFramework.Services.UI.Anim;
+using LiteFramework.Services.UI.Bind.Generated;
+using LiteFramework.Services.UI.Dialog;
+using LiteFramework.Services.UI.Feedback;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Navigation;
+using LiteFramework.Services.UI.Service;
+using LiteFramework.Services.UI.Style.Theme;
+using LiteGame.Battle.Session;
+using LiteGame.Battle.Commands;
+using LiteGame.Battle.Settlement;
+using LiteGame.Battle.View;
+using LiteGame.Battle.Session.Network;
+using LiteGame.Battle.View.Catalog;
+using LiteGame.Battle.Characters.RootMotion;
+using LiteGame.Battle.Hud.Crosshair;
 using LiteGame.Battle.Camera;
 using LiteGame.Modules.Config;
-using LiteGame.Modules.Dev;
-using LiteGame.Modules.Dev.FallbacksSubModule;
+using LiteGame.App.Development;
 using LiteGame.Battle.Input;
 using LiteGame.Battle.Map;
-using LiteGame.Modules.Meta.Abstractions;
-using LiteGame.Modules.Meta.Abstractions.Account;
-using LiteGame.Modules.Meta.Client;
-using LiteGame.Modules.Meta.Client.Account;
-using LiteGame.Modules.Meta.Client.Session;
-using LiteGame.Modules.Meta.Config;
+using LiteGame.Account;
+using LiteGame.Lobby;
+
+
+using LiteGame.App.Deployment;
 using LiteGame.Settings;
-using LiteGame.Modules.Shared;
-using LiteGame.Modules.UI;
-using LiteGame.Modules.UI.Pages;
+using LiteGame.App.Pages;
 using LiteNet;
 using LiteSim;
 using LiteSim.Map;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.App.Content.Config;
+using LiteGame.App.Lifecycle;
+using LiteGame.Battle;
+using LiteGame.Battle.Config;
+using LiteGame.Battle.Session.Room;
+using LiteGame.Battle.Session.Transport;
+using LiteGame.Lobby.Navigation;
+using LiteGame.Lobby.RoomFlow;
+using LiteFramework.Core.Clock;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Event;
+using LiteFramework.Core.Fsm;
+using LiteFramework.Core.IO;
+using LiteFramework.Core.Logging;
+using LiteFramework.Core.Scope;
+using LiteFramework.Core.Serialization;
+using LiteFramework.Hosting.Identity;
+using LiteFramework.Hosting.Recovery;
+using LiteFramework.Services.Audio;
+using LiteFramework.Services.Content.Activation;
+using LiteFramework.Services.Content.Candidate;
+using LiteFramework.Services.Content.Candidate.Http;
+using LiteFramework.Services.Content.Config;
+using LiteFramework.Services.Content.Health;
+using LiteFramework.Services.Content.Health.Space;
+using LiteFramework.Services.Content.Loading;
+using LiteFramework.Services.Content.Release;
+using LiteFramework.Services.Entity;
+using LiteFramework.Services.Localization;
+using LiteFramework.Services.Scene;
+using LiteFramework.Services.Settings;
+using LiteFramework.Services.Vfx.Handle;
+using LiteFramework.Services.Vfx.Model;
+
+
 
 namespace LiteGame.App.Composition
 {
@@ -98,6 +131,13 @@ namespace LiteGame.App.Composition
         private IDisposable _themeLease;
         private UIThemeAsset _themeAsset;
         private PageServices _pageServices;
+        private LiteGame.Account.Presentation.LoginPageServices _loginPageServices;
+        private LiteGame.Lobby.Presentation.LobbyPageServices _lobbyPageServices;
+        private LiteGame.Lobby.Presentation.RecordsPageServices _recordsPageServices;
+        private LiteGame.Lobby.Presentation.RoomPageServices _roomPageServices;
+        private LiteGame.Settings.Presentation.SettingsPageServices _settingsPageServices;
+        private LiteGame.Account.AccountLogin _accountLogin;
+        private LiteGame.Lobby.LobbyAccountSession _lobbyAccount;
         private MetaEntryConfig _metaEntry;
         private MetaLoginService _metaLogin;
         private AccountDomain _accountDomain;
@@ -227,7 +267,7 @@ namespace LiteGame.App.Composition
         internal FeedbackService Feedback => _feedback;
 
         /// <summary>页面装配面（<see cref="WireAsync"/> 才成型——它依赖 Meta/Battle/Procedure 的产物）。</summary>
-        internal PageServices Pages => _pageServices;
+        internal LiteGame.Settings.Presentation.SettingsPageServices SettingsPage => _settingsPageServices;
 
         /// <summary>联机入口部署快照（单一实例；会话段消费同一份）。</summary>
         internal MetaEntryConfig MetaEntry => _metaEntry;
@@ -562,7 +602,7 @@ namespace LiteGame.App.Composition
 
         /// <summary>⑬ UI 能力：页面目录 + <see cref="UIService"/>（页面逻辑＝prefab 自带 C# 组件）+ 导航/弹窗/反馈/提示。
         /// 主题资产是**装配期装载**（异步 + 租约）：页面装配时零等待，租约在页面全关之后归还。
-        /// <c>pageContextProvider</c> 传闭包读本类字段 <see cref="_pageServices"/>——页面装配面在
+        /// <c>pageContextProvider</c> 传按页面身份选择专属上下文——页面装配面在
         /// <see cref="WireAsync"/> 才成型（它依赖 Meta/Battle/Procedure 的产物），首次页面打开远在其后。</summary>
         private async UniTask BuildUIAsync(CancellationToken ct)
         {
@@ -581,7 +621,7 @@ namespace LiteGame.App.Composition
                 transitionStrategy: new FadeSlideTransition(),
                 localeProvider: localeProvider,                          // 页面索引 BindLocale 注入缝
                 themeProvider: themeProvider,                            // 主题注入缝（UIStyleRef/IThemeBound）
-                pageContextProvider: _ => _pageServices,                  // 页面上下文注入缝（WireAsync 后才有值）
+                pageContextProvider: info => PageServicesFor(info.Id),                  // 页面上下文注入缝（WireAsync 后才有值）
                 showToast: text => (_feedback ?? throw new InvalidOperationException("反馈服务尚未装配")).ShowToast(text));
             Own(new DelegatedDisposable(DisposeUIService));
             _nav = new UINavigationController(_uiService);                   // 产品导航的单写者入口
@@ -796,25 +836,28 @@ namespace LiteGame.App.Composition
         private void BuildMeta()
         {
             _steps.Add("Meta");
-            _metaEntry = MetaDeployConfig.Load(Environment.GetCommandLineArgs(), DeployBake.ReadArgs());   // 单实例（会话段消费）
-
+            _metaEntry = MetaDeployConfig.Load(Environment.GetCommandLineArgs(), DeployBake.ReadArgs());
             MetaEntryConfig deploy = _metaEntry;
             Func<string> accountDeviceId = string.IsNullOrEmpty(deploy.DeviceId)
                 ? (Func<string>)(() => SystemInfo.deviceUniqueIdentifier)
                 : () => deploy.DeviceId;
-            IMetaClient client = deploy.HasMeta
-                ? new UnityMetaClient(deploy.MetaUrl, deploy.TimeoutSeconds, Infrastructure.Json)
+            LiteGame.Account.Http.MetaHttpClient http = deploy.HasMeta
+                ? new LiteGame.Account.Http.MetaHttpClient(deploy.MetaUrl, deploy.TimeoutSeconds, Infrastructure.Json)
                 : null;
-            _metaLogin = new MetaLoginService(client, accountDeviceId, deploy.MetaUrl, Identity);
-
-            // 重入口由 BuildProcedure 产出，开账户时才求值；网络与身份均显式注入同一实例。
-            _accountDomain = new AccountDomain(_rootScope, Identity, client, _metaLogin,
-                template: deploy.RoomTemplate, gmKey: deploy.RoomGmKey,
+            LiteGame.Account.Http.IAccountMetaClient accountClient = http != null
+                ? new LiteGame.Account.Http.AccountMetaClient(http, Infrastructure.Json)
+                : null;
+            LiteGame.Lobby.Http.ILobbyMetaClient lobbyClient = http != null
+                ? new LiteGame.Lobby.Http.LobbyMetaClient(http, Infrastructure.Json)
+                : null;
+            _metaLogin = new MetaLoginService(accountClient, accountDeviceId, deploy.MetaUrl, Identity);
+            _accountDomain = new AccountDomain(_rootScope, _metaLogin,
                 reentryProvider: () => _accountReentry);
-            _rootScope.Register(_accountDomain);                      // 根作用域登记（保留原语义）
-
-            _roomTickets = new AccountTicketSource(_accountDomain, _metaLogin);
-
+            _rootScope.Register(_accountDomain);
+            _accountLogin = new LiteGame.Account.AccountLogin(_accountDomain, _metaLogin);
+            _lobbyAccount = new LiteGame.Lobby.LobbyAccountSession(lobbyClient, Identity, _accountDomain,
+                template: deploy.RoomTemplate, gmKey: deploy.RoomGmKey);
+            _roomTickets = new AccountTicketSource(_accountDomain, _lobbyAccount, _metaLogin);
             _async.Add(_ => CloseAccountDomainAsync());
         }
 
@@ -865,19 +908,37 @@ namespace LiteGame.App.Composition
             Own(decoration);
         }
 
-        /// <summary>页面装配面成环点：<see cref="UIService"/> 构造时 <c>pageContextProvider</c> 只捕获本类，
-        /// 页面打开时才读 <see cref="_pageServices"/>；本方法把环闭在此处（依赖 Meta/Battle/Procedure 的产物）。
+        /// <summary>页面专属上下文装配：<see cref="UIService"/> 按生成页面身份选择必要能力，
+        /// 页面打开时才读已完成绑定的上下文；本方法把环闭在此处（依赖 Meta/Battle/Procedure 的产物）。
         /// 设置门面（<see cref="ProductSettings"/>）同点构造：构造即全量应用持久化值（启动生效点），
         /// 同一实例即页面端口（<c>ISettingsPagePort</c>）。</summary>
         private void WirePageServices()
         {
-            var settings = new ProductSettings(
-                GameSettings, Settings, _audio, Look);
+            var settings = new ProductSettings(GameSettings, Settings, _audio, Look);
+            var lobby = new LiteGame.Lobby.LobbySession(Accounts, MetaLogin, _lobbyAccount,
+                _procedureFlow, () => Config.Tables);
+            _pageServices = new PageServices(_nav, _uiService);
+            _loginPageServices = new LiteGame.Account.Presentation.LoginPageServices(_nav, _uiService, _accountLogin);
+            _lobbyPageServices = new LiteGame.Lobby.Presentation.LobbyPageServices(_nav, _uiService, lobby, Map);
+            _recordsPageServices = new LiteGame.Lobby.Presentation.RecordsPageServices(_nav, _uiService, lobby);
+            _roomPageServices = new LiteGame.Lobby.Presentation.RoomPageServices(_nav, _uiService,
+                _procedureFlow, (IRoomView)_roomBridge);
+            _settingsPageServices = new LiteGame.Settings.Presentation.SettingsPageServices(_nav, _uiService,
+                settings, _accountLogin, _confirmRouter, _procedureFlow);
+        }
 
-            var meta = new MetaSession(Accounts, MetaLogin, _procedureFlow, () => Config.Tables);
-            // RoomBridge 同时实现 IRoomSessionBridge 与 IRoomView——页面读口用同一实例（同源同帧）。
-            _pageServices = new PageServices(_nav, _uiService, _confirmRouter, meta, Map,
-                (IRoomView)_roomBridge, settings);
+        /// <summary>页面上下文按生成的页面身份选择；首次页面打开在 WireAsync 完成之后。</summary>
+        private PageServices PageServicesFor(int pageId)
+        {
+            switch (pageId)
+            {
+                case LiteGame.App.Pages.Generated.PageIds.Page_Login: return _loginPageServices;
+                case LiteGame.App.Pages.Generated.PageIds.Page_Lobby: return _lobbyPageServices;
+                case LiteGame.App.Pages.Generated.PageIds.Page_Records: return _recordsPageServices;
+                case LiteGame.App.Pages.Generated.PageIds.Page_Room: return _roomPageServices;
+                case LiteGame.App.Pages.Generated.PageIds.Page_Settings: return _settingsPageServices;
+                default: return _pageServices;
+            }
         }
 
         /// <summary>按声明顺序传递同一真实帧间隔；关闭开始后停止后续调用。</summary>
@@ -1042,6 +1103,11 @@ namespace LiteGame.App.Composition
             _themeLease = null;
             _themeAsset = null;
             _pageServices = null;
+            _loginPageServices = null;
+            _lobbyPageServices = null;
+            _recordsPageServices = null;
+            _roomPageServices = null;
+            _settingsPageServices = null;
         }
 
         /// <summary>账户域关闭（宿主关停）：<c>Close(Shutdown)</c> 清空账户会话并释放作用域。</summary>
@@ -1067,7 +1133,7 @@ namespace LiteGame.App.Composition
             _camera = null;
             if (_cameraHost != null)
             {
-                LiteFramework.Services.UnityObjects.UnityObjects.Destroy(_cameraHost);
+                global::LiteFramework.Adapters.Unity.Objects.UnityObjects.Destroy(_cameraHost);
                 _cameraHost = null;
             }
         }

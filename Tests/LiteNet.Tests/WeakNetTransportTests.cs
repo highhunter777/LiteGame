@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using LiteNet.Transport;
 using Xunit;
-using LiteGame.Adapters.Dev.Debug.WeakNet.Profile;
-using LiteGame.Adapters.Dev.Debug.WeakNet.Transport;
+using LiteGame.Dev.WeakNet.Profile;
+using LiteGame.Dev.WeakNet.Transport;
 
 namespace LiteNet.Tests
 {

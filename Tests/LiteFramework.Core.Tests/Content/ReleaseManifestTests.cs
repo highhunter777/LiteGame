@@ -2,7 +2,11 @@ using System;
 using System.Security.Cryptography;
 using System.Text;
 using LiteFramework;
-using Xunit;
+using Xunit;
+using LiteFramework.Services.Content.Config;
+using LiteFramework.Services.Content.Release;
+using LiteFramework.Services.Content.Version;
+
 
 namespace LiteFramework.Tests.Content
 {

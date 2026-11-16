@@ -1,7 +1,10 @@
 using System;
-using System.Text;
+using System.Text;
+using LiteFramework.Core.Serialization;
+using LiteFramework.Services.Content.Candidate;
 
-namespace LiteFramework
+
+namespace LiteFramework.Services.Content.Release
 {
     /// <summary>候选信封解析：签名覆盖 JSON 节点的紧凑字节，发布字段交给内容校验器。</summary>
     public static class SignedManifestEnvelope

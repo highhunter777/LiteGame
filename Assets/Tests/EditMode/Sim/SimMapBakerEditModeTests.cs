@@ -1,4 +1,5 @@
-using LiteGame.EditorTools;
+using LiteGame.Editor.Baking.Map;
+using LiteGame.Editor.Baking.Targets;
 using LiteSim.Map;
 using LiteSim;
 using NUnit.Framework;

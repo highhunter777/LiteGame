@@ -5,7 +5,7 @@ using System.Reflection;
 using LiteFramework;
 using LiteGame.Modules.Config;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+namespace LiteGame.Editor.UITools.Validation.Rules.Structure
 {
     /// <summary>
     /// 规则：表内资源路径必须存在（《UI编辑器工具专项设计》§4 资源族 + 步 5 登记—— uiform 悬空两次实锤〔201 出生即悬空、批 2 改名漏跟表引用〕的机制化）。

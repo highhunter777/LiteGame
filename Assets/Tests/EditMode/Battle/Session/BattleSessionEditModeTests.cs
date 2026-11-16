@@ -16,12 +16,19 @@ using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using LiteGame;
-using LiteGame.Modules.Battle.Hosting.Client;
-using LiteGame.Modules.Battle.Shared;
+using LiteGame.Battle.Session.Network;
+using LiteGame.Battle.Session;
 using LiteGame.Battle.Input;
 using LiteGame.Battle.Map;
 
 using LiteSync.Client;
+using LiteFramework.Core.Scope;
+using LiteSim.Match;
+using LiteSim.Simulation;
+using LiteSim.World;
+using LiteSync.Client.Prediction;
+using LiteSync.Client.Session;
+
 namespace LiteGame.Tests.EditMode
 {
     /// <summary>
@@ -310,7 +317,7 @@ namespace LiteGame.Tests.EditMode
                 account.Register(battle);                        // 生产形态：Account Scope 拥有会话（离场 Dispose 释放）
                 var context = new BattleContext(battle, account, map: GreyboxMap());
                 int endedCount = 0;
-                BattleContext.EndReason reason = BattleContext.EndReason.Leave;
+                BattleRunOutcome reason = BattleRunOutcome.Leave;
                 context.Ended += r => { endedCount++; reason = r; };
 
                 _transport.Deliver(StartGameMessage(1), PacketType.StartGame);
@@ -320,7 +327,7 @@ namespace LiteGame.Tests.EditMode
                 _transport.Deliver(new ReconnectResponse { Ok = false, Reason = "票据无效" }, PacketType.ReconnectResponse);
                 Assert.That(battle.Phase, Is.EqualTo(ClientSessionPhase.Failed));
                 Assert.That(endedCount, Is.EqualTo(1));
-                Assert.That(reason, Is.EqualTo(BattleContext.EndReason.SessionFailed));
+                Assert.That(reason, Is.EqualTo(BattleRunOutcome.SessionFailed));
 
                 context.Dispose();
             }
@@ -378,7 +385,7 @@ namespace LiteGame.Tests.EditMode
                 account.Register(battle);
                 var context = new BattleContext(battle, account, map: GreyboxMap());
                 int endedCount = 0;
-                BattleContext.EndReason reason = BattleContext.EndReason.Leave;
+                BattleRunOutcome reason = BattleRunOutcome.Leave;
                 context.Ended += r => { endedCount++; reason = r; };
                 try
                 {
@@ -388,7 +395,7 @@ namespace LiteGame.Tests.EditMode
 
                     Assert.That(context.Sim, Is.Null, "数据身份不符：不建立解释世界（防带分叉数据开局）");
                     Assert.That(endedCount, Is.EqualTo(1));
-                    Assert.That(reason, Is.EqualTo(BattleContext.EndReason.SessionFailed));
+                    Assert.That(reason, Is.EqualTo(BattleRunOutcome.SessionFailed));
                 }
                 finally
                 {
@@ -487,7 +494,7 @@ namespace LiteGame.Tests.EditMode
                         Assert.IsNull(context.Weapons);
                         uint expected = StartGameMessage(1).ConfigHash;
                         _transport.Deliver(StartGameMessage(1, configHashOverride: expected ^ 1u), PacketType.StartGame);
-                        Assert.AreEqual(BattleContext.EndReason.SessionFailed, context.EndedReason);
+                        Assert.AreEqual(BattleRunOutcome.SessionFailed, context.EndedReason);
                         Assert.IsNull(context.Sim);
                         Assert.IsNull(context.Weapons, "拒局不发布捕获引用");
                         context.Dispose();

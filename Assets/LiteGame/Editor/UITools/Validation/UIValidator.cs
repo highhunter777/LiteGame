@@ -2,7 +2,13 @@ using System.Collections.Generic;
 using System.IO;
 using LiteGame.Editor.UITools.Validation.Rules;
 using UnityEditor;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.UITools.Validation.Rules.Copy;
+using LiteGame.Editor.UITools.Validation.Rules.Page;
+using LiteGame.Editor.UITools.Validation.Rules.Performance;
+using LiteGame.Editor.UITools.Validation.Rules.Structure;
+using LiteGame.Editor.UITools.Validation.Rules.Visual;
+
 
 namespace LiteGame.Editor.UITools.Validation
 {
@@ -14,15 +20,13 @@ namespace LiteGame.Editor.UITools.Validation
         /// <summary>UI 源码扫描面（视觉单一来源规则用——与《修改指南》§7 约束面一致）。</summary>
         public static readonly string[] SourceScanDirs =
         {
-            "Assets/LiteGame/App",
-            "Packages/com.litegame.framework/Runtime",
-            "Assets/LiteGame/Modules/Battle",
+            "Assets/LiteGame/App", "Assets/LiteGame/Account", "Assets/LiteGame/Lobby",
+            "Assets/LiteGame/Battle", "Assets/LiteGame/Settings", "Packages/com.litegame.framework/Runtime",
         };
 
         /// <summary>UI 资产扫描面（模板 prefab 所在，供资产面规则用）。</summary>
-        public const string ScreensDir = "Assets/LiteGame/Modules/UI/Content/Screens";
-        public const string WidgetsDir = "Assets/LiteGame/Modules/UI/Content/Widgets";
-        public const string HudDir = "Assets/LiteGame/Modules/Battle/Content/Hud";
+        public const string WidgetsDir = LiteGame.Editor.Core.UIAssetPaths.WidgetsDir;
+        public const string HudDir = LiteGame.Editor.Core.UIAssetPaths.HudDir;
 
         /// <summary>规则族全表（设计 §6.2 九族 + 项目自定义「渲染/适配」）。已接入＝有真实执行面；族内未落地子项在描述里列明原因。</summary>
         public static readonly UIRuleFamily[] Families =
@@ -91,7 +95,7 @@ namespace LiteGame.Editor.UITools.Validation
         public static UIValidationContext BuildDefaultContext()
         {
             var assets = new List<string>();
-            assets.AddRange(FindPrefabs(ScreensDir));
+            foreach (string root in LiteGame.Editor.Core.UIAssetPaths.GetPageRoots()) assets.AddRange(FindPrefabs(root));
             assets.AddRange(FindPrefabs(WidgetsDir));
             assets.AddRange(FindPrefabs(HudDir));
             return new UIValidationContext(ProjectRoot, SourceScanDirs, assets);

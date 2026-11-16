@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
-using LiteFramework.UI;
 
-namespace LiteGame.Editor
+
+namespace LiteGame.Editor.Core
 {
     /// <summary>
     /// 运行时视觉构建扫描器（《UI框架总设计》§7"视觉单一来源"；《UI制作规范》§8 资产静态检查）。

@@ -2,7 +2,11 @@ using LiteSim;
 using LiteSim.Combat;
 using LiteSim.Weapons;
 using LiteSim.Input;
-using LiteSim.Map;
+using LiteSim.Map;
+using LiteSim.Replay;
+using LiteSim.Simulation;
+using LiteSim.World;
+
 
 namespace RoomServer.Runtime
 {
@@ -37,7 +41,7 @@ namespace RoomServer.Runtime
         private readonly WeaponTable _weapons;
 
         /// <summary>历史输入：玩家 → 帧号 → 该帧实际消费的输入（窗口容量 = LagCompHistory + 1）。</summary>
-        private readonly InputHistory[] _history;
+        private readonly global::LiteSim.Replay.InputFrameHistory[] _history;
         /// <summary>权威态暂存（回溯前拷贝、回溯后还原——复用一份，零运行期分配）。</summary>
         private readonly SimWorldState _scratch;
         /// <summary>单系统执行用的输入槽（长度 = 玩家数，只放开火者那一条——其余玩家不参与判定）。</summary>
@@ -62,8 +66,8 @@ namespace RoomServer.Runtime
             _scratch = new SimWorldState();
             _fireInputs = new SimInputFrame[playerCount];
             _historyCapacity = SimConfig.LagCompHistory + 1;
-            _history = new InputHistory[playerCount];
-            for (int i = 0; i < playerCount; i++) _history[i] = new InputHistory(_historyCapacity, playerCount);
+            _history = new global::LiteSim.Replay.InputFrameHistory[playerCount];
+            for (int i = 0; i < playerCount; i++) _history[i] = new global::LiteSim.Replay.InputFrameHistory(_historyCapacity, playerCount);
         }
 
         /// <summary>
@@ -71,7 +75,7 @@ namespace RoomServer.Runtime
         /// </summary>
         public void RecordInputs(int frame, SimInputFrame[] consumed)
         {
-            for (int i = 0; i < _playerCount; i++) _history[i].Record(frame, consumed, null);
+            for (int i = 0; i < _playerCount; i++) _history[i].Record(frame, consumed);
         }
 
         /// <summary>
@@ -226,7 +230,7 @@ namespace RoomServer.Runtime
         private bool TryGetHistorical(int playerId, long entityId, int frame, out SimInputFrame input)
         {
             input = default;
-            if (!_history[playerId].TryGet(frame, out SimInputFrame[] inputs, out bool[] _)) return false;
+            if (!_history[playerId].TryGet(frame, out SimInputFrame[] inputs)) return false;
             // SimStep 将输入按 EntityId 排序；缺席玩家的默认输入会移到前面，数组下标不再等于 playerId。
             for (int i = 0; i < inputs.Length; i++)
             {

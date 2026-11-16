@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+namespace LiteGame.Editor.UITools.Validation.Rules.Performance
 {
     /// <summary>
     /// 性能族：布局重建深度（工具链设计 §6.2「LayoutGroup/ContentSizeFitter 过深」）。

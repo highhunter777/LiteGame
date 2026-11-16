@@ -1,12 +1,12 @@
 using System;
 using System.IO;
-using LiteGame.Toolchain;
+using LiteGame.Editor.Toolchain.Contracts;
 using UnityEditor;
 using UnityEngine;
 using LiteGame.Modules.Config;
 using LiteGame.Battle.Map;
 
-namespace LiteGame.EditorTools
+namespace LiteGame.Editor.Baking.Targets
 {
         /// <summary>
         /// 烘焙工具箱共享单源：目标资产路径、参考片段、层级查找与预制体编辑域。
@@ -17,7 +17,7 @@ namespace LiteGame.EditorTools
 
         /// <summary>烘焙唯一来源 prefab（**不入版本管理**——重烘需本地还原；运行时同值见
         /// SimView.DefaultEntityPrefab / CombatGirlsAnimationProfile.ViewPrefabPath，属运行时面另行登记）。</summary>
-        public const string PrefabPath = "Assets/LiteGame/Modules/Battle/Content/Characters/Player(Rifle).prefab";
+        public const string PrefabPath = "Assets/LiteGame/Battle/Content/Characters/Player(Rifle).prefab";
 
         /// <summary>参考姿态控制器（采样参考片段用；换包/换控制器后全工具箱重烘）。</summary>
         public const string ControllerPath = "Assets/ThirdParty/CombatGirlsCharacterPack/RifleGirl/Animations/Rifle_Controller.controller";

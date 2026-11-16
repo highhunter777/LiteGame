@@ -1,7 +1,11 @@
 using LiteSim.Determinism;
 using System;
 using LiteSim;
-using Xunit;
+using Xunit;
+using LiteSim.Combat;
+using LiteSim.Inventory;
+using LiteSim.World;
+
 
 namespace LiteSim.Tests
 {

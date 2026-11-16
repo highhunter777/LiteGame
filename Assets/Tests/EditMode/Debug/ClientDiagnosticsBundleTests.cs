@@ -1,8 +1,10 @@
 using System;
 using System.IO;
 using LiteFramework;
-using LiteFramework.Diagnostics;
-using NUnit.Framework;
+using LiteFramework.Core.Diagnostics;
+using NUnit.Framework;
+using LiteFramework.Hosting.Diagnostics;
+
 
 namespace LiteGame.Tests.EditMode
 {

@@ -14,16 +14,16 @@ namespace LiteFramework.Core.Tests
         /// <summary>存量基线（路径 :: 字段名）。</summary>
         private static readonly HashSet<string> Allowed = new HashSet<string>(StringComparer.Ordinal)
         {
-            "Assets/LiteGame/Adapters/Dev/Debug/Session/DevStartupConfig.cs :: DirectToTrainingEnabled",
-            "Assets/LiteGame/Modules/Battle/SubModules/AimSubModule/LookTuning.cs :: AdsScaleDevOverride",
-            "Assets/LiteGame/Modules/Battle/SubModules/AimSubModule/LookTuning.cs :: SensitivityDevOverride",
-            "Assets/LiteGame/Modules/Battle/SubModules/HudSubModule/Crosshair/CrosshairFeel.cs :: BurstCapDevOverride",
-            "Assets/LiteGame/Modules/Battle/SubModules/HudSubModule/Crosshair/CrosshairFeel.cs :: BurstGrowthDevOverride",
-            "Assets/LiteGame/Modules/Battle/SubModules/HudSubModule/Crosshair/CrosshairFeel.cs :: BurstRecoverDevOverride",
-            "Assets/LiteGame/Modules/Battle/SubModules/HudSubModule/Crosshair/CrosshairFeel.cs :: KickDevOverride",
-            "Assets/LiteGame/Modules/Battle/SubModules/HudSubModule/Crosshair/CrosshairFeel.cs :: KickRecoverDevOverride",
-            "Assets/LiteGame/Modules/Battle/SubModules/HudSubModule/Crosshair/CrosshairFeel.cs :: StaticMaxDevOverride",
-            "Assets/LiteGame/Modules/Battle/SubModules/CharactersSubModule/Drivers/Grip/GripTuning.cs :: TorsoWeightDevOverride",
+            "Assets/LiteGame/Battle/Dev/Session/DevStartupConfig.cs :: DirectToTrainingEnabled",
+            "Assets/LiteGame/Battle/Camera/LookTuning.cs :: AdsScaleDevOverride",
+            "Assets/LiteGame/Battle/Camera/LookTuning.cs :: SensitivityDevOverride",
+            "Assets/LiteGame/Battle/Hud/Crosshair/CrosshairFeel.cs :: BurstCapDevOverride",
+            "Assets/LiteGame/Battle/Hud/Crosshair/CrosshairFeel.cs :: BurstGrowthDevOverride",
+            "Assets/LiteGame/Battle/Hud/Crosshair/CrosshairFeel.cs :: BurstRecoverDevOverride",
+            "Assets/LiteGame/Battle/Hud/Crosshair/CrosshairFeel.cs :: KickDevOverride",
+            "Assets/LiteGame/Battle/Hud/Crosshair/CrosshairFeel.cs :: KickRecoverDevOverride",
+            "Assets/LiteGame/Battle/Hud/Crosshair/CrosshairFeel.cs :: StaticMaxDevOverride",
+            "Assets/LiteGame/Battle/Characters/Drivers/Grip/GripTuning.cs :: TorsoWeightDevOverride",
         };
 
         [Fact]

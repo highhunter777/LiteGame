@@ -17,15 +17,15 @@ namespace LiteFramework.Core.Tests
         {
             // UI 逻辑/控件回调边界（页面生命周期、控件事件、主题/静态文案绑定、红点规则）
             ["Packages/com.litegame.framework/Runtime/Services/UI/Form/UIForm.cs"] = 13,
-            ["Packages/com.litegame.framework/Runtime/Services/UI/Bind/Runtime/UIBindEvents.cs"] = 4,
+            ["Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindEvents.cs"] = 4,
             ["Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindIndex.cs"] = 1,
-            ["Packages/com.litegame.framework/Runtime/Services/UI/Bind/Runtime/UIBindListSource.cs"] = 1,
+            ["Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindListSource.cs"] = 1,
             ["Packages/com.litegame.framework/Runtime/Services/UI/Localization/UIStaticTextBinder.cs"] = 1,
             ["Packages/com.litegame.framework/Runtime/Services/UI/Style/Theme/UIThemeBinder.cs"] = 1,
             // Timeline 用户回调边界（单个回调抛异常不得中断派发）
             ["Packages/com.litegame.framework/Runtime/Core/Clock/GameTimelineRunner.cs"] = 1,
             // 表现降级边界（HUD 主题注入失败保持烘焙值，不阻断对局）
-            ["Assets/LiteGame/Modules/Battle/Shared/BattleViewAssets.cs"] = 1,
+            ["Assets/LiteGame/Battle/View/BattleViewAssets.cs"] = 1,
         };
 
         private static readonly string[] ProductRoots =

@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteFramework
+namespace LiteFramework.Core.Errors
 {
     /// <summary>
     /// 统一错误分类（《客户端依赖注入专项设计》§6.2）：分类在**抛出点**声明，不在 catch 点猜测。

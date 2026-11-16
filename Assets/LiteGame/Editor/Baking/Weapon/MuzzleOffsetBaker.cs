@@ -1,9 +1,12 @@
 using System.Globalization;
 using System.Text;
-using LiteGame.Toolchain;
-using UnityEngine;
+using LiteGame.Editor.Toolchain.Contracts;
+using UnityEngine;
+using LiteGame.Editor.Baking.Map;
+using LiteGame.Editor.Baking.Targets;
 
-namespace LiteGame.EditorTools
+
+namespace LiteGame.Editor.Baking.Weapon
 {
     /// <summary>
     /// 逻辑枪口偏移烘焙工具（烘焙工具箱「枪口偏移」页，或 run_script 调用；《固定斜视角射击方案专项设计》： "逻辑枪口 = 本体 + 朝向系常量偏移"，常量来源从手调改为**烘焙 prefab 锚点**）。

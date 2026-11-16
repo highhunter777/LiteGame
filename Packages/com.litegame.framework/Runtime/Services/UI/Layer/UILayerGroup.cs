@@ -1,8 +1,10 @@
 using System;
 using LiteFramework;
-using UnityEngine;
+using UnityEngine;
+using LiteFramework.Services.UI.Navigation;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Layer
 {
     /// <summary>
     /// 层级组：组内栈 + Depth 分配（分配规则经 <see cref="DefaultLayerStrategy"/> 注入）。

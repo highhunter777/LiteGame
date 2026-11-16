@@ -1,4 +1,4 @@
-namespace LiteFramework
+namespace LiteFramework.Services.Content.Config
 {
     /// <summary>
     /// 运行时可接受的能力下限（版本元组里"当前 Player 实际具备"的一侧）。

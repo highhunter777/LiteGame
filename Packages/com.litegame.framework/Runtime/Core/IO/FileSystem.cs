@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using LiteFramework.Core.Logging;
 
-namespace LiteFramework
+
+namespace LiteFramework.Core.IO
 {
     /// <summary>
     /// 本地持久化实现（<see cref="IFileStore"/> 的生产实现）。

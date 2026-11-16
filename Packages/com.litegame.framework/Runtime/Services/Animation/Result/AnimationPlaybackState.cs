@@ -1,4 +1,8 @@
-namespace LiteFramework.Animation
+
+using LiteFramework.Services.Animation.Channel;
+using LiteFramework.Services.Animation.Playback;
+using LiteFramework.Services.Animation.Request;
+namespace LiteFramework.Services.Animation.Result
 {
     /// <summary>
     /// 播放状态快照（<c>TryGetState</c> 的输出）。终态记录**有界保留**——过期后查询返回未找到，

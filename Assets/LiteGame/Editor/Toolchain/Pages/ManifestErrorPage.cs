@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-namespace LiteGame.Toolchain
+namespace LiteGame.Editor.Toolchain.Pages
 {
     public sealed class ManifestErrorPage : EditorToolPageBase
     {

@@ -1,4 +1,4 @@
-namespace LiteFramework.UI
+namespace LiteFramework.Services.UI.Form
 {
     /// <summary>
     /// 界面七态（GF UIManager 同款）：Loading→OnInit→Active⇄Covered/Paused→Closing→Recycled。

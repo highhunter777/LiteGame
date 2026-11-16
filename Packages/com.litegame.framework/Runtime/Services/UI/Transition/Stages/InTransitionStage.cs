@@ -1,6 +1,9 @@
-using LiteFramework;
+using LiteFramework;
+using LiteFramework.Core.Fsm;
+using LiteFramework.Services.UI.Transition;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Transition.Stages
 {
     /// <summary>In：入场（Push）/ 切换（Replace，两组并发在 Runner 绑定的 Play 里；**不设第四态**）。</summary>
     internal sealed class InTransitionStage : IStage<TransitionId, TransitionReq>

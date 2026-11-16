@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 using LiteGame.Editor.UITools.Text;
 using UnityEngine;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+namespace LiteGame.Editor.UITools.Validation.Rules.Copy
 {
     /// <summary>
     /// 文本族：富文本标签白名单（工具链设计 §6.2「富文本越界」；制作规范 UI-TEXT-05「作者文本只允许白名单标签」）。

@@ -3,12 +3,23 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Dialog;
+using LiteFramework.Services.UI.Feedback;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Layer;
+using LiteFramework.Services.UI.Navigation;
+using LiteFramework.Services.UI.Service;
+using LiteFramework.Services.UI.Transition;
+using LiteFramework.Services.UI.Widgets.Panel;
 using LiteTesting.Unity;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using LiteGame.Modules.Battle.SubModules.SettlementSubModule;
+using LiteGame.Battle.Settlement;
+using LiteGame.Lobby.Navigation;
+using LiteFramework.Services.Scene;
+
+
 
 namespace LiteGame.Tests.EditMode
 {

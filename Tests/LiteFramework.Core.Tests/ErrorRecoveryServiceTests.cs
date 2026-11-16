@@ -5,6 +5,9 @@ using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using Xunit;
+using LiteFramework.Core.Errors;
+using LiteFramework.Hosting.Recovery;
+
 
 namespace LiteFramework.Core.Tests
 {

@@ -5,15 +5,19 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteGame;
-using LiteFramework;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Anim;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Layer;
+using LiteFramework.Services.UI.Service;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
 using UnityEngine.TestTools;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteFramework.Services.Localization;
+
 
 namespace LiteGame.Tests.UI.PlayMode
 {
@@ -119,8 +123,8 @@ namespace LiteGame.Tests.UI.PlayMode
                 new Dictionary<string, string> { ["UI.Login.Title"] = "English Title" });
 
             var catalog = new StaticCatalog();
-            catalog.Add(PageLogin, layer: 0, fullScreen: true, "Assets/LiteGame/Modules/UI/Content/Screens/Page_Login.prefab");
-            catalog.Add(Dialog, layer: 3, fullScreen: false, "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_Dialog.prefab");
+            catalog.Add(PageLogin, layer: 0, fullScreen: true, "Assets/LiteGame/Account/Content/Page_Login.prefab");
+            catalog.Add(Dialog, layer: 3, fullScreen: false, "Assets/ShareResource/UI/Screens/Tmp_Dialog.prefab");
 
             _loginLogic = new CountingLogic();
             _ui = new UIService(catalog,

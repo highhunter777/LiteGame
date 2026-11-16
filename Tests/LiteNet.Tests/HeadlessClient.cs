@@ -14,6 +14,11 @@ using RoomServer;
 using RoomServer.Runtime;
 
 using LiteSync.Client;
+using LiteSim.Simulation;
+using LiteSim.World;
+using LiteSync.Client.Prediction;
+using LiteSync.Client.Session;
+
 namespace LiteNet.Tests
 {
     /// <summary>

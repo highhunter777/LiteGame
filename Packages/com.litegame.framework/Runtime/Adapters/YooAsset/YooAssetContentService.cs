@@ -4,9 +4,18 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using UnityEngine.SceneManagement;
-using YooAsset;
+using YooAsset;
+using LiteFramework.Core.IO;
+using LiteFramework.Services.Content.Activation;
+using LiteFramework.Services.Content.Candidate;
+using LiteFramework.Services.Content.Loading;
+using LiteFramework.Services.Content.Release;
+using LiteFramework.Services.Content.Version;
+using LiteFramework.Adapters.YooAsset;
 
-namespace LiteFramework
+
+
+namespace LiteFramework.Adapters.YooAsset
 {
     /// <summary>
     /// IContentService 的 YooAsset 适配（《商业级通用客户端框架总设计》§8.1"用可注入 IContentService 取代静态所有权，YooAsset 作为后端" + §8.2 资源租约）。

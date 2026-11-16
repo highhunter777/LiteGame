@@ -3,7 +3,7 @@ using System.IO;
 using UnityEditor.AssetImporters;
 using UnityEngine;
 
-namespace LiteGame.Editor
+namespace LiteGame.Editor.Baking.Tooling
 {
     /// <summary>
     /// 烘焙数据产物 `.bin` 的导入器：把原生字节以 **Base64 文本**承载为 <see cref="TextAsset"/>。

@@ -13,6 +13,8 @@ using RoomServer.Diagnostics;
 using RoomServer.Runtime;
 using RoomServer.Runtime.Diagnostics;
 using Xunit;
+using LiteSim.Match;
+
 
 namespace LiteNet.Tests
 {

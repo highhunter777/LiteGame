@@ -15,7 +15,7 @@ namespace LiteFramework.Core.Tests
         /// <summary>共享能力域各自保持命名空间树；组合根由 App/Composition 持有。</summary>
         private static readonly string[] SharedDomains =
         {
-            "Modules/UI", "Battle/Input", "Settings", "Modules/Config", "Battle/Camera", "Battle/Map", "Modules/Dev",
+            "App/Pages", "Battle/Input", "Settings", "Battle/Config", "Battle/Camera", "Battle/Map", "Dev",
         };
 
         /// <summary>批 2 后战斗域 `Abstractions/` 必须包含的业务端口。</summary>
@@ -36,7 +36,7 @@ namespace LiteFramework.Core.Tests
 
             foreach (string name in new[] { "View", "Presentation" })
             {
-                string path = Path.Combine(root, "Assets", "LiteGame", "Modules", name);
+                string path = Path.Combine(root, "Assets", "LiteGame", name);
                 if (Directory.Exists(path)) offenders.Add(Relative(root, path));
             }
 
@@ -58,7 +58,8 @@ namespace LiteFramework.Core.Tests
         public void 战斗域Abstractions必须齐备()
         {
             string root = RepoRoot();
-            string abstractions = Path.Combine(root, "Assets", "LiteGame", "Modules", "Battle", "Abstractions");
+            string abstractions = Path.Combine(root, "Assets", "LiteGame", "Battle");
+            Assert.True(Directory.Exists(abstractions));
 
             var missing = BattleAbstractions
                 .Where(name => !Directory.EnumerateFiles(abstractions, name, SearchOption.AllDirectories).Any())
@@ -114,98 +115,47 @@ namespace LiteFramework.Core.Tests
                 + string.Join(" | ", offenders));
         }
 
-        /// <summary>
-        /// `LiteGame.Core` 准入章程：**只放跨域共享契约 + 纯计算**（域自持业务端口仍住 `Modules/<域>/Abstractions/`），按类别分目录。
-        /// </summary>
-        // Strategy = 配置侧生产、战斗/表现/Lua 侧共读的**不可变策略事实**（规则/排行/伤害数字参数），
-        // 不是战斗业务端口（业务端口仍住 Modules/Battle/Abstractions）。
-        private static readonly string[] CoreDirectories = { "Dev", "Feedback", "Flow", "Lua", "Spatial", "Strategy", "UI" };
-
         [Fact]
-        public void Core目录必须落在准入章程内()
+        public void 产品无全局技术桶且框架保持四区()
         {
             string root = RepoRoot();
-            string core = Path.Combine(root, "Assets", "LiteGame", "Core");
-            Assert.True(Directory.Exists(core), "缺 LiteGame/Core 目录");
-
-            var offenders = Directory.GetDirectories(core)
-                .Select(Path.GetFileName)
-                .Where(name => !CoreDirectories.Contains(name, StringComparer.Ordinal))
-                .ToArray();
-
-            Assert.True(offenders.Length == 0,
-                "LiteGame.Core 只放跨域契约/纯计算（登记在 CoreDirectories）；常量归 LiteGame.Shared。未登记目录："
-                + string.Join(", ", offenders));
+            foreach (string name in new[] { "Core", "Modules", "Adapters", "View", "Presentation", "Services", "Interfaces", "Abstractions" })
+                Assert.False(Directory.Exists(Path.Combine(root, "Assets/LiteGame", name)), name);
+            string framework = Path.Combine(root, "Packages/com.litegame.framework/Runtime");
+            foreach (string layer in new[] { "Core", "Services", "Adapters", "Hosting" })
+            {
+                string directory = Path.Combine(framework, layer);
+                Assert.True(Directory.Exists(directory), layer);
+                Assert.NotEmpty(Directory.GetFiles(directory, "*.cs", SearchOption.AllDirectories));
+                Assert.Empty(Directory.GetFiles(directory, "*.asmdef", SearchOption.AllDirectories));
+            }
         }
 
-        /// <summary>
-        /// 战斗包图守卫：叶子子模块不得依赖装配包 `Setup/`——那会形成包级回边。
-        /// </summary>
         [Fact]
-        public void 战斗叶子子模块不得引用装配包()
+        public void 业务叶子不得反向引用应用组合根()
         {
             string root = RepoRoot();
-            string battle = Path.Combine(root, "Assets", "LiteGame", "Modules", "Battle");
-            string setup = Path.Combine(battle, "SubModules", "SetupSubModule");
-            if (!Directory.Exists(setup)) return;
-
-            HashSet<string> setupTypes = TopLevelTypeNames(setup);
-            string[] leaves = { "Aim", "Arena", "Characters", "Combat", "Commands", "Hud", "Session", "Settlement" };
-
-            var offenders = new List<string>();
-            foreach (string leaf in leaves)
+            foreach (string feature in new[] { "Account", "Lobby", "Battle", "Settings" })
             {
-                string dir = Path.Combine(battle, "SubModules", leaf + "SubModule");
-                if (!Directory.Exists(dir)) continue;
-
-                foreach (string file in Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories))
+                string[] files = Directory.GetFiles(Path.Combine(root, "Assets/LiteGame", feature), "*.cs", SearchOption.AllDirectories);
+                Assert.NotEmpty(files);
+                foreach (string file in files)
                 {
+                    if (file.Replace('\\', '/').Contains("/Dev/", StringComparison.Ordinal)) continue;
                     string code = StripComments(File.ReadAllText(file));
-                    foreach (string type in setupTypes)
-                    {
-                        if (Regex.IsMatch(code, @"\b" + Regex.Escape(type) + @"\b"))
-                            offenders.Add(Relative(root, file) + " → " + type);
-                    }
+                    Assert.DoesNotMatch(@"\b(?:CompositionRoot|AppComposition)\b", code);
                 }
             }
-
-            Assert.True(offenders.Count == 0,
-                "叶子子模块不得依赖装配包 Setup（会形成包级回边，按 R-D 把共用件下移域根）："
-                + string.Join("; ", offenders));
         }
 
-        /// <summary>
-        /// 共享子模块（`Arena/`）不得依赖叶子子模块：它被 4 个包消费，只应认识域根与 `Abstractions/`。
-        /// </summary>
         [Fact]
-        public void 共享子模块不得引用叶子包()
+        public void Sim不得依赖Net与Sync或Unity()
         {
-            string root = RepoRoot();
-            string battle = Path.Combine(root, "Assets", "LiteGame", "Modules", "Battle");
-            string shared = Path.Combine(battle, "SubModules", "ArenaSubModule");
-            if (!Directory.Exists(shared)) return;
-
-            string[] leaves = { "Aim", "Characters", "Combat", "Commands", "Hud", "Session", "Settlement", "Setup" };
-            var leafTypes = new HashSet<string>(StringComparer.Ordinal);
-            foreach (string leaf in leaves)
-            {
-                string dir = Path.Combine(battle, "SubModules", leaf + "SubModule");
-                if (Directory.Exists(dir)) foreach (string t in TopLevelTypeNames(dir)) leafTypes.Add(t);
-            }
-
-            var offenders = new List<string>();
-            foreach (string file in Directory.GetFiles(shared, "*.cs", SearchOption.AllDirectories))
-            {
-                string code = StripComments(File.ReadAllText(file));
-                foreach (string type in leafTypes)
-                {
-                    if (Regex.IsMatch(code, @"\b" + Regex.Escape(type) + @"\b"))
-                        offenders.Add(Relative(root, file) + " → " + type);
-                }
-            }
-
-            Assert.True(offenders.Count == 0,
-                "共享子模块 Arena 只许依赖域根与 Abstractions；引用叶子包会制造回边：" + string.Join("; ", offenders));
+            string text = File.ReadAllText(Path.Combine(RepoRoot(), "Packages/com.litegame.sim/LiteSim.asmdef"));
+            using var json = System.Text.Json.JsonDocument.Parse(text);
+            Assert.True(json.RootElement.GetProperty("noEngineReferences").GetBoolean());
+            foreach (var reference in json.RootElement.GetProperty("references").EnumerateArray())
+                Assert.DoesNotContain(reference.GetString(), new[] { "LiteNet", "LiteSync", "LiteGame", "UnityEngine" });
         }
 
         private static HashSet<string> TopLevelTypeNames(string dir)

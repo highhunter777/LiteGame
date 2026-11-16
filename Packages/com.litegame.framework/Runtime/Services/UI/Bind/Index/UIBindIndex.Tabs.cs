@@ -1,6 +1,8 @@
-using System;
+using System;
+using LiteFramework.Services.UI.Widgets.Nav;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Bind.Index
 {
     /// <summary>
     /// 受控索引的**页签族**（G18）：<see cref="TabGroup"/> 的设值/取值/变化订阅。

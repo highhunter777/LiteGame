@@ -5,13 +5,16 @@ using LiteFramework;
 using LiteNet.Transport;
 using NUnit.Framework;
 
-using LiteGame.Adapters.Dev.Debug.WeakNet;
-using LiteGame.Adapters.Dev.Debug.Kernel;
-using LiteGame.Adapters.Dev.Debug.Tunables;
-using LiteGame.Adapters.Dev.Debug.WeakNet.Commands;
-using LiteGame.Adapters.Dev.Debug.WeakNet.Profile;
-using LiteGame.Adapters.Dev.Debug.WeakNet.Stats;
-using LiteGame.Adapters.Dev.Debug.WeakNet.Transport;
+
+using LiteGame.Dev.Kernel;
+using LiteGame.Dev.Tunables;
+using LiteGame.Dev.WeakNet.Commands;
+using LiteGame.Dev.WeakNet.Profile;
+using LiteGame.Dev.WeakNet.Stats;
+using LiteGame.Dev.WeakNet.Transport;
+using LiteFramework.Core.Command;
+using LiteFramework.Services.Scene;
+
 namespace LiteGame.Tests.EditMode
 {
     /// <summary>弱网注入装配/写口/快照/曲线/静态状态守卫。</summary>
@@ -64,17 +67,17 @@ namespace LiteGame.Tests.EditMode
         [TestCase(3)]
         public void Dev装配_每个命令冲突均完整回滚_不替换原内核(int position)
         {
-            var saved = LiteGame.Adapters.Dev.Assembly.DevRuntime.Kernel;
+            var saved = global::LiteGame.Dev.Assembly.DevRuntime.Kernel;
             var bus = new CommandBus(true);
             using IDisposable conflict = position switch
             {
                 0 => bus.Register(new ConflictHandler<SetWeakNetPresetCommand>()),
-                1 => bus.Register(new ConflictHandler<LiteGame.Adapters.Dev.Debug.NetDebug.ForceDisconnectCommand>()),
-                2 => bus.Register(new ConflictHandler<LiteGame.Adapters.Dev.Debug.NetDebug.ForceReconnectCommand>()),
-                _ => bus.Register(new ConflictHandler<LiteGame.Adapters.Dev.Debug.NetDebug.SetAutoReconnectSuppressedCommand>()),
+                1 => bus.Register(new ConflictHandler<global::LiteGame.Dev.NetDebug.ForceDisconnectCommand>()),
+                2 => bus.Register(new ConflictHandler<global::LiteGame.Dev.NetDebug.ForceReconnectCommand>()),
+                _ => bus.Register(new ConflictHandler<global::LiteGame.Dev.NetDebug.SetAutoReconnectSuppressedCommand>()),
             };
             Type original = bus.GetRegisteredInfos()[0].CommandType;
-            var assembly = new LiteGame.Adapters.Dev.Assembly.DevAssemblyImpl();
+            var assembly = new global::LiteGame.Dev.Assembly.DevAssemblyImpl();
             try
             {
                 var error = Assert.Throws<InvalidOperationException>(() =>
@@ -82,36 +85,36 @@ namespace LiteGame.Tests.EditMode
                 StringAssert.Contains(original.Name, error.Message);
                 Assert.AreEqual(1, bus.GetRegisteredInfos().Count, "仅保留预登记处理器");
                 Assert.AreEqual(original, bus.GetRegisteredInfos()[0].CommandType);
-                Assert.AreSame(saved, LiteGame.Adapters.Dev.Assembly.DevRuntime.Kernel);
+                Assert.AreSame(saved, global::LiteGame.Dev.Assembly.DevRuntime.Kernel);
                 var transport = new FakeTransport();
                 Assert.AreSame(transport, assembly.WrapTransport(false, transport), "失败装配不注入弱网");
             }
-            finally { LiteGame.Adapters.Dev.Assembly.DevRuntime.SetKernel(saved); }
+            finally { global::LiteGame.Dev.Assembly.DevRuntime.SetKernel(saved); }
         }
 
         [Test]
         public void Dev重装配_旧句柄与旧闭包不能操作新会话_新句柄释放清空()
         {
-            var saved = LiteGame.Adapters.Dev.Assembly.DevRuntime.Kernel;
+            var saved = global::LiteGame.Dev.Assembly.DevRuntime.Kernel;
             var bus = new CommandBus(true);
-            var assembly = new LiteGame.Adapters.Dev.Assembly.DevAssemblyImpl();
+            var assembly = new global::LiteGame.Dev.Assembly.DevAssemblyImpl();
             IDisposable first = null, second = null;
             try
             {
                 first = assembly.Decorate(bus, assembly.CreateSession(), new SceneStub(), null, null);
-                var oldKernel = LiteGame.Adapters.Dev.Assembly.DevRuntime.Kernel;
+                var oldKernel = global::LiteGame.Dev.Assembly.DevRuntime.Kernel;
                 var oldWrap = assembly.WrapTransport;
                 var firstInner = new FakeTransport();
                 Assert.AreNotSame(firstInner, oldWrap(false, firstInner));
                 second = assembly.Decorate(bus, assembly.CreateSession(), new SceneStub(), null, null);
-                var current = LiteGame.Adapters.Dev.Assembly.DevRuntime.Kernel;
+                var current = global::LiteGame.Dev.Assembly.DevRuntime.Kernel;
                 Assert.AreNotSame(oldKernel, current);
                 Assert.IsNull(current.SimParams);
                 foreach (DebugTunable tunable in current.Tunables)
                     Assert.IsFalse(tunable.Id.StartsWith("simparam.", StringComparison.Ordinal), "空覆写不提供判定参数组");
                 first.Dispose();
                 first.Dispose();
-                Assert.AreSame(current, LiteGame.Adapters.Dev.Assembly.DevRuntime.Kernel);
+                Assert.AreSame(current, global::LiteGame.Dev.Assembly.DevRuntime.Kernel);
                 Assert.AreEqual(8, bus.GetRegisteredInfos().Count);
                 var oldInner = new FakeTransport();
                 Assert.AreSame(oldInner, oldWrap(false, oldInner), "旧闭包不得绑定新弱网运行态");
@@ -124,7 +127,7 @@ namespace LiteGame.Tests.EditMode
                 Assert.IsTrue(bus.GetAuditLog()[0].Ok);
                 second.Dispose();
                 second.Dispose();
-                Assert.IsNull(LiteGame.Adapters.Dev.Assembly.DevRuntime.Kernel);
+                Assert.IsNull(global::LiteGame.Dev.Assembly.DevRuntime.Kernel);
                 Assert.IsEmpty(bus.GetRegisteredInfos());
                 var releasedInner = new FakeTransport();
                 Assert.AreSame(releasedInner, newWrap(false, releasedInner));
@@ -133,31 +136,31 @@ namespace LiteGame.Tests.EditMode
             finally
             {
                 second?.Dispose(); first?.Dispose();
-                LiteGame.Adapters.Dev.Assembly.DevRuntime.SetKernel(saved);
+                global::LiteGame.Dev.Assembly.DevRuntime.SetKernel(saved);
             }
         }
 
         [Test]
         public void Dev调参_修改直接注入的同一覆写对象_不经容器()
         {
-            var saved = LiteGame.Adapters.Dev.Assembly.DevRuntime.Kernel;
+            var saved = global::LiteGame.Dev.Assembly.DevRuntime.Kernel;
             var bus = new CommandBus(true);
-            var assembly = new LiteGame.Adapters.Dev.Assembly.DevAssemblyImpl();
-            var overrides = new LiteGame.Modules.Config.SimParamsOverrides();
+            var assembly = new global::LiteGame.Dev.Assembly.DevAssemblyImpl();
+            var overrides = new global::LiteGame.Battle.Config.SimParamsOverrides();
             try
             {
                 using IDisposable decoration = assembly.Decorate(bus, assembly.CreateSession(), new SceneStub(), null, overrides);
-                var kernel = LiteGame.Adapters.Dev.Assembly.DevRuntime.Kernel;
+                var kernel = global::LiteGame.Dev.Assembly.DevRuntime.Kernel;
                 Assert.AreSame(overrides, kernel.SimParams, "烘焙导出与调参使用同一对象");
                 kernel.RebuildTunables();
-                string id = "simparam." + LiteGame.Modules.Config.SimParamsOverrides.BodyRadiusColumn;
+                string id = "simparam." + global::LiteGame.Battle.Config.SimParamsOverrides.BodyRadiusColumn;
                 Assert.IsTrue(kernel.TrySetTunable(id, 0.75f, out string error), error);
-                Assert.IsTrue(overrides.TryGet(LiteGame.Modules.Config.SimParamsOverrides.BodyRadiusColumn, out float value));
+                Assert.IsTrue(overrides.TryGet(global::LiteGame.Battle.Config.SimParamsOverrides.BodyRadiusColumn, out float value));
                 Assert.AreEqual(0.75f, value);
                 Assert.IsTrue(kernel.ResetTunable(id, out error), error);
                 Assert.IsFalse(overrides.HasAny);
             }
-            finally { LiteGame.Adapters.Dev.Assembly.DevRuntime.SetKernel(saved); }
+            finally { global::LiteGame.Dev.Assembly.DevRuntime.SetKernel(saved); }
         }
         [Test]
         public void Wrap_LeavesTestRoomUntouched()

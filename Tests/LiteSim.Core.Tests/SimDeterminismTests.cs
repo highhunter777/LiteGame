@@ -6,7 +6,9 @@ using LiteSim.Determinism;
 using System;
 using System.IO;
 using System.Text;
-using Xunit;
+using Xunit;
+using LiteSim.World;
+
 
 namespace LiteSim.Tests
 {

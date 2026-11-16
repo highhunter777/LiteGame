@@ -3,9 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using LiteGame.Editor.UITools.Page;
 using UnityEditor;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.UITools.Page.Manifest;
+using LiteGame.Editor.UITools.Workbench.Pages;
+using LiteGame.Editor.UITools.Workbench.State;
 
-namespace LiteGame.Editor.UITools.Workbench
+
+namespace LiteGame.Editor.UITools.Workbench.Sections
 {
     /// <summary>
     /// 页面透视（《UI 编辑器工具链专项设计》§2.2 / §3.1 / §3.6）：页面清单只读列表 + 维护字段编辑 +

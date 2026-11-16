@@ -1,9 +1,11 @@
 using LiteSim.Input;
 using LiteSync.Input;
-using LiteSync.Shared;
+using LiteSync.Protocol;
 using LiteSim;
 using RoomServer.Runtime;
-using Xunit;
+using Xunit;
+using LiteSim.Simulation;
+
 
 namespace LiteNet.Tests
 {

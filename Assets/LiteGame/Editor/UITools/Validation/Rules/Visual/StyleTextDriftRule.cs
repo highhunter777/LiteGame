@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using LiteGame.EditorTools.UI;
+using LiteGame.Editor.Core.Style.Tool;
 using UnityEngine;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+namespace LiteGame.Editor.UITools.Validation.Rules.Visual
 {
     /// <summary>
     /// 样式族：文字档对账（工具链设计 §6.2「裸字号」；§8.1 文字枚举/字号精确应用）。

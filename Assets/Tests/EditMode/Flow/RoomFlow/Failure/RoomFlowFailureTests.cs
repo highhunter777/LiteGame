@@ -1,11 +1,12 @@
 using System;
 using System.Collections;
-using LiteGame.Modules.UI;
+
 using MetaWire;
 using NUnit.Framework;
 using UnityEngine.TestTools;
-using LiteGame.Modules.Meta.Abstractions.Room;
-using LiteGame.Modules.Meta.Abstractions.Session;
+using LiteGame.Account.Http;
+using LiteGame.App.Lifecycle;
+
 
 namespace LiteGame.Tests.EditMode
 {

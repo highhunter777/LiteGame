@@ -1,8 +1,13 @@
 using System;
 using UnityEditor;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.Baking.Body;
+using LiteGame.Editor.Baking.Map;
+using LiteGame.Editor.Baking.Targets;
+using LiteGame.Editor.Baking.Weapon;
 
-namespace LiteGame.EditorTools
+
+namespace LiteGame.Editor.Baking.Tooling
 {
     /// <summary>
     /// 烘焙工具箱（菜单 <c>LiteGame/烘焙工具箱</c>——六件烘焙/调带工具的**统一入口与统一形态**）： 每件工具一页（说明 + 执行 + 报告）。
@@ -154,8 +159,8 @@ namespace LiteGame.EditorTools
         /// <summary>判定参数导出（读取当前调试内核的覆写实例；未装配即空态报告）。</summary>
         private static string ExportSimParams(bool confirm)
         {
-            LiteGame.Modules.Config.SimParamsOverrides overrides =
-                LiteGame.Editor.GMEditorResolve.Kernel?.SimParams;
+            global::LiteGame.Battle.Config.SimParamsOverrides overrides =
+                global::LiteGame.Editor.Gm.GMEditorResolve.Kernel?.SimParams;
             return SimParamsExporter.TryExport(overrides, confirm, out string report, out string error)
                 ? report
                 : "ABORT " + error;

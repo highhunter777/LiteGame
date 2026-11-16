@@ -1,10 +1,15 @@
 using System.Linq;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Style;
+using LiteFramework.Services.UI.Style.Theme;
+using LiteFramework.Services.UI.Widgets.Input;
+using LiteFramework.Services.UI.Widgets.Nav;
 using LiteFramework;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteFramework.Core.Logging;
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -151,7 +156,7 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void Apply_真HUD_ButtonSettings变色_Slider不抛()
         {
-            const string hudPath = "Assets/LiteGame/Modules/Battle/Content/Hud/Hud_Battle.prefab";
+            const string hudPath = "Assets/LiteGame/Battle/Content/Hud/Hud_Battle.prefab";
             GameObject hud = PrefabUtility.LoadPrefabContents(hudPath);
             try
             {

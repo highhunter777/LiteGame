@@ -1,11 +1,14 @@
 using System.Collections.Generic;
 using LiteFramework;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Bind.Index;
+using LiteFramework.Services.UI.Widgets.Display;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteFramework.Services.Localization;
+
 
 namespace LiteGame.Tests.EditMode
 {

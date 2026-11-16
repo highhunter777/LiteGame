@@ -1,13 +1,12 @@
-using System;
-using LiteSync.Protocol;
-using LiteNet.Transport;
-using LiteSim;
 using LiteSim.Input;
+using LiteSync.Client.Session;
 using LiteSync.Input;
+using LiteSync.Protocol;
+using System;
+using LiteNet.Transport;
 using Proto = LiteSync.Protocol.Proto;
 
-using LiteSync.Client;
-namespace LiteSync.Client
+namespace LiteSync.Client.Wire
 {
     /// <summary>
     /// C→S 协议动作的打包与发送（RoomClient 的行内件，M3-6 拆分）：Join / 逐帧输入 / 和解上报 / 开局请求 / 离场 / 恢复宣告 / 重拨 / 探针心跳——每条动作只做"按协议单源编码 + 交给。

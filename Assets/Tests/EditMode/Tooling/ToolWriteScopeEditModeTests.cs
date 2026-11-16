@@ -1,6 +1,6 @@
 using System;
 using System.IO;
-using LiteGame.Toolchain;
+using LiteGame.Editor.Toolchain.Contracts;
 using LiteTesting;
 using NUnit.Framework;
 

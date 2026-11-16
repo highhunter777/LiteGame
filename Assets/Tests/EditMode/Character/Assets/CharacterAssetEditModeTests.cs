@@ -6,8 +6,12 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
-using LiteFramework.Animation;
-using LiteGame.Modules.Battle.SubModules.CharactersSubModule.Profiles;
+using LiteFramework.Services.Animation.Loading;
+using LiteFramework.Services.Animation.Playback;
+using LiteGame.Battle.Characters.Profiles;
+using LiteGame.App.Content.Config;
+using LiteGame.Battle.Animation.Config;
+
 
 namespace LiteGame.Tests.EditMode
 {

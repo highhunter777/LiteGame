@@ -1,5 +1,10 @@
 using System;
 using System.Collections.Generic;
+using LiteFramework.Services.Content.Candidate;
+using LiteFramework.Services.Content.Health.Space;
+using LiteFramework.Services.Content.Release;
+using LiteFramework.Services.Content.Version;
+
 
 namespace LiteFramework.Tests
 {

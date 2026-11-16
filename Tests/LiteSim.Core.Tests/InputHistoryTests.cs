@@ -2,6 +2,8 @@ using LiteSim.Input;
 using System;
 using LiteSim;
 using Xunit;
+using LiteSync.Client.Prediction;
+
 
 namespace LiteSim.Tests
 {

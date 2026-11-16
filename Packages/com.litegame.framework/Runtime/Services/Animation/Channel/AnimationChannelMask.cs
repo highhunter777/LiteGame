@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteFramework.Animation
+namespace LiteFramework.Services.Animation.Channel
 {
     public enum AnimationChannelMask
     {

@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteFramework.Animation
+namespace LiteFramework.Services.Animation.Playback
 {
     /// <summary>
     /// 片段结束边界的**纯判定逻辑**（Completed 的判定方式必须写入定义， 不读资产 loop 设置；时间归属分离）。

@@ -1,4 +1,5 @@
 using LiteSim.Movement;
+using LiteSim.World;
 
 namespace LiteSim.Combat
 {

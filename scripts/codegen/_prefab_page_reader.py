@@ -36,7 +36,7 @@ BUILTIN_MAP_REGEN = ("python scripts/codegen/_prefab_page_reader.py "
                      "--builtin-map-out scripts/codegen/ui_builtin_component_types.json")
 BUILTIN_CONTENT_ROOTS = (
     "Assets/LiteGame/Modules/UI/Content",
-    "Assets/LiteGame/Modules/Battle/Content",
+    "Assets/LiteGame/Battle/Content",
 )
 
 # UITextRole -> 样式角色拼写（词表单源；改枚举须同批改本表）。
@@ -88,12 +88,12 @@ AUTO_TYPE_CANDIDATES = (
 COMMAND_BASE_TYPES = frozenset((
     "UnityEngine.UI.Selectable",
     "UnityEngine.UI.ScrollRect",
-    "LiteFramework.UI.VirtualList",
-    "LiteFramework.UI.SimpleListView",
-    "LiteFramework.UI.UIWidget",
-    "LiteFramework.UI.ProgressBar",
-    "LiteFramework.UI.Stepper",
-    "LiteFramework.UI.UIDropdownWrap",
+    "LiteFramework.Services.UI.Widgets.List.VirtualList",
+    "LiteFramework.Services.UI.Widgets.List.SimpleListView",
+    "LiteFramework.Services.UI.Widgets.Core.UIWidget",
+    "LiteFramework.Services.UI.Widgets.Bar.ProgressBar",
+    "LiteFramework.Services.UI.Widgets.Bar.Stepper",
+    "LiteFramework.Services.UI.Widgets.Input.UIDropdownWrap",
 ))
 
 # Component class ids that can win BindNode auto-detection without a script guid.
@@ -617,7 +617,7 @@ def write_builtin_map(path, repo_root=None):
     payload = {
         "_source": "measured from Library/PackageCache .cs.meta for the component guids "
                    "referenced by Assets/LiteGame/Modules/UI/Content/** and "
-                   "Assets/LiteGame/Modules/Battle/Content/** prefabs",
+                   "Assets/LiteGame/Battle/Content/** prefabs",
         "_packages": measured["package_roots"],
         "_regenerate": BUILTIN_MAP_REGEN,
         "_note": "components = script guid -> C# type; bases = measured class bases "

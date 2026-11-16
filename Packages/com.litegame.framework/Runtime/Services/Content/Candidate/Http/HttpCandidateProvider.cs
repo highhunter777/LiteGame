@@ -2,9 +2,13 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using UnityEngine.Networking;
+using UnityEngine.Networking;
+using LiteFramework.Core.Serialization;
+using LiteFramework.Services.Content.Candidate;
+using LiteFramework.Services.Content.Release;
 
-namespace LiteFramework
+
+namespace LiteFramework.Services.Content.Candidate.Http
 {
     /// <summary>
     /// CDN 信封提供者（《热更与内容发布专项设计》§7"各源必须提供同一摘要文件"）： 从部署基址取候选信封 <c>{baseUrl}/{offerPath}</c>。

@@ -1,12 +1,18 @@
+using LiteSim.Actions;
+using LiteSim.Combat;
+using LiteSim.Determinism;
+using LiteSim.Inventory;
+using LiteSim.Simulation;
+using LiteSim.Status;
 using LiteSim.Weapons;
+using LiteSim.World;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-using LiteSim.Determinism;
 
-namespace LiteSim
+namespace LiteSim.Diagnostics
 {
     /// <summary>
     /// 两个 <see cref="SimWorldState"/> 的**字段级差异报告**——把"checksum 不符"翻译成 "哪个槽位、哪个字段、从什么变成什么"。
@@ -277,8 +283,8 @@ namespace LiteSim
         /// 报告同时给字面量与位型十六进制：字面量看不出差别时（1-ulp）位型就是证据。</summary>
         private static void F(string prefix, string field, float left, float right, AddFn add)
         {
-            if (!BitUtil.Equal(left, right))       // 位级比较唯一入口（确定性分歧就是位级分歧——不做容差）
-                add($"{prefix}.{field}", FloatText(left, BitUtil.Bits(left)), FloatText(right, BitUtil.Bits(right)));
+            if (!BitMath.Equal(left, right))       // 位级比较唯一入口（确定性分歧就是位级分歧——不做容差）
+                add($"{prefix}.{field}", FloatText(left, BitMath.Bits(left)), FloatText(right, BitMath.Bits(right)));
         }
 
         private static string FloatText(float v, int bits)

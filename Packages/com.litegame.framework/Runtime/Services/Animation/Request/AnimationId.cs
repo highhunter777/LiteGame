@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteFramework.Animation
+namespace LiteFramework.Services.Animation.Request
 {
     /// <summary>
     /// 动画语义 ID：稳定语义 ID；Idle/Reload/Death 等枚举或常量

@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Spec;
 using LiteFramework.Services.UI.Bind.Markers;
 using LiteGame.Editor.UITools.Widgets;
 using NUnit.Framework;

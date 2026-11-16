@@ -3,9 +3,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using LiteFramework;
-using LiteFramework.Diagnostics;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Hosting.Identity;
+using LiteFramework.Core.Logging;
 
-namespace LiteFramework
+
+namespace LiteFramework.Hosting.Diagnostics
 {
     /// <summary>
     /// 客户端 mismatch 现场包的请求组装：从 Unity/Log 面取现场，写盘交给

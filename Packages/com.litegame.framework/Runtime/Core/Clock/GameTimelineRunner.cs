@@ -1,7 +1,9 @@
 using System;
-using System.Collections.Generic;
+using System.Collections.Generic;
+using LiteFramework.Core.Diagnostics;
 
-namespace LiteFramework
+
+namespace LiteFramework.Core.Clock
 {
     /// <summary>
     /// 时间轴执行器。时间轴由注入时钟的 ScaledDelta 推进；运行列表用 HashSet 做去重判断，

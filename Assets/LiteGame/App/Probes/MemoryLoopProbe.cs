@@ -4,8 +4,13 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using UnityEngine;
 using UnityEngine.Profiling;
+using LiteFramework.Services.Content.Loading;
+using LiteFramework.Services.Entity;
+using LiteFramework.Adapters.Unity.Async;
 
-namespace LiteGame
+
+
+namespace LiteGame.App.Probes
 {
     /// <summary>
     /// Player 循环内存与驻留上限实测探针（准入项「资源与缓存稳定」的"内存趋势/Player 循环记录"）。
@@ -29,7 +34,7 @@ namespace LiteGame
         {
             try
             {
-                string location = LiteGame.Modules.Shared.BattleViewPaths.DefaultEntityPrefab;
+                string location = global::LiteGame.Battle.View.BattleViewPaths.DefaultEntityPrefab;
 
                 // 就绪段：首个成功 Show 即就绪（该次占用作为第 1 循环的借出）。
                 EntityHandle handle = null;

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace LiteFramework.UI
+namespace LiteFramework.Services.UI.Hud
 {
     /// <summary>
     /// HUD 装配器基类：只收“视图根绑定 + 驱动列表 + 同帧派发”三件事；

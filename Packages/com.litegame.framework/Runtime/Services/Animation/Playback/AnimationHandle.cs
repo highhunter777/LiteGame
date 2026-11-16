@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteFramework.Animation
+namespace LiteFramework.Services.Animation.Playback
 {
     /// <summary>
     /// 播放句柄（至少能验证播放器身份、Owner 代次与请求身份）：

@@ -1,4 +1,4 @@
-namespace LiteFramework.Animation
+namespace LiteFramework.Services.Animation.Result
 {
     /// <summary>
     /// 播放终态（一个已接受请求只产生一次终态）。

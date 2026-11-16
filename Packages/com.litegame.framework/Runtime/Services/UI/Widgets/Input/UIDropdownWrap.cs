@@ -5,9 +5,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteFramework.Services.UI.Widgets.Core;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Widgets.Input
 {
     /// <summary>下拉选择封装：SetOptions 重建选项；onIndexChanged 出索引。</summary>
     public class UIDropdownWrap : MonoBehaviour, IUIInteractable

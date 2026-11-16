@@ -28,13 +28,43 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="Hosting/**/*.cs" Exclude="Hosting/Host/AppLifetime.cs;Hosting/Host/FrameworkInfrastructure.cs;Hosting/Diagnostics/StructuredLogInstaller.cs;Hosting/Diagnostics/ClientDiagnosticsBundle.cs" />
+    <Compile Include="Hosting/**/*.cs" Exclude="Hosting/Lifecycle/DevBuildFacts.cs;Hosting/Lifecycle/AppLifetime.cs;Hosting/Lifecycle/FrameworkInfrastructure.cs;Hosting/Diagnostics/StructuredLogInstaller.cs;Hosting/Diagnostics/ClientDiagnosticsBundle.cs" />
     <Compile Include="Services/Config/**/*.cs" />
     <!-- Unity 资源/组件载体（ScriptableObject/MonoBehaviour/Animator）不入 dotnet 双轨 -->
-    <Compile Include="Services/Animation/**/*.cs" Exclude="Services/Animation/Loading/AnimationClipManifest.cs;Services/Animation/Playback/LiteAnimator.cs;Services/Animation/Abstractions/IAnimationBackendFactory.cs;Services/Animation/Abstractions/IAnimationPlaybackBackend.cs" />
+    <Compile Include="Services/Animation/**/*.cs" Exclude="Services/Animation/Loading/AnimationClipManifest.cs;Services/Animation/Playback/LiteAnimator.cs;Services/Animation/Backend/IAnimationBackendFactory.cs;Services/Animation/Backend/IAnimationPlaybackBackend.cs" />
     <Compile Include="Services/Localization/**/*.cs" />
     <Compile Include="Services/Settings/**/*.cs" />
-    <Compile Include="Services/Content/Abstractions/**/*.cs" />
+    <Compile Include="Services/Content/Loading/AssetLease.cs" />
+    <Compile Include="Services/Content/Activation/DownloadFailureInfo.cs" />
+    <Compile Include="Services/Content/Activation/DownloadFailureKind.cs" />
+    <Compile Include="Services/Content/Activation/DownloadPlan.cs" />
+    <Compile Include="Services/Content/Activation/IActivationRecordIO.cs" />
+    <Compile Include="Services/Content/Candidate/ICandidateFetcher.cs" />
+    <Compile Include="Services/Content/Candidate/ICandidateFile.cs" />
+    <Compile Include="Services/Content/Candidate/ICandidateFileSource.cs" />
+    <Compile Include="Services/Content/Candidate/ICandidateProvider.cs" />
+    <Compile Include="Services/Content/Candidate/CandidateContentVerifier.cs" />
+    <Compile Include="Services/Content/Candidate/CandidateFetchResult.cs" />
+    <Compile Include="Services/Content/Candidate/CandidateOffer.cs" />
+    <Compile Include="Services/Content/Candidate/CodeEntry.cs" />
+    <Compile Include="Services/Content/Health/ICandidateHealthCheck.cs" />
+    <Compile Include="Services/Content/Health/IHealthProbe.cs" />
+    <Compile Include="Services/Content/Health/Space/IDiskSpaceProbe.cs" />
+    <Compile Include="Services/Content/Health/Space/SpacePrecheck.cs" />
+    <Compile Include="Services/Content/Health/SpaceCheckRequest.cs" />
+    <Compile Include="Services/Content/Health/SpaceCheckResult.cs" />
+    <Compile Include="Services/Content/Release/ISignatureVerifier.cs" />
+    <Compile Include="Services/Content/Release/ReleaseManifest.cs" />
+    <Compile Include="Services/Content/Release/ReleaseManifestValidator.cs" />
+    <Compile Include="Services/Content/Release/RsaSignatureVerifier.cs" />
+    <Compile Include="Services/Content/Release/TrustedKeyRing.cs" />
+    <Compile Include="Services/Content/Activation/IContentActivator.cs" />
+    <Compile Include="Services/Content/Activation/IContentCacheMaintenance.cs" />
+    <Compile Include="Services/Content/Loading/IContentLocationCatalog.cs" />
+    <Compile Include="Services/Content/Loading/IContentService.cs" />
+    <Compile Include="Services/Content/Loading/IGenerationSink.cs" />
+    <Compile Include="Services/Content/Version/ContentGeneration.cs" />
+    <Compile Include="Services/Content/Version/ContentHash.cs" />
     <Compile Include="Services/Content/Activation/ActivationTransactionStore.cs" />
     <Compile Include="Services/Content/Health/CompositeHealthCheck.cs" />
     <Compile Include="Services/Content/Activation/PatchCoordinator.cs" />
@@ -47,7 +77,7 @@
     <Compile Include="Services/Content/Release/ReleaseLayout.cs" />
     <Compile Include="Services/Content/Candidate/CandidateBundleRootResolver.cs" />
     <Compile Include="Services/Content/Config/PlayerCapabilities.cs" />
-    <Compile Include="Services/TaskObservation.cs" />
+    <Compile Include="Adapters/Unity/Async/TaskObservation.cs" />
     <Compile Include="Services/Content/Health/CandidateConfigHealthProbe.cs" />
     <Compile Include="Services/Content/Release/SignedManifestEnvelope.cs" />
     <Compile Include="Services/Content/Release/TrustedKeyStore.cs" />

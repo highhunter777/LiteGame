@@ -1,6 +1,9 @@
-using LiteFramework;
+using LiteFramework;
+using LiteFramework.Core.Fsm;
+using LiteFramework.Services.UI.Transition;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Transition.Stages
 {
     /// <summary>Idle：无事务。收尾（恢复交互门 / 完成 TCS / 取队列）由 <see cref="UITransitionRunner"/> 在本阶段做。</summary>
     internal sealed class IdleTransitionStage : IStage<TransitionId, TransitionReq>

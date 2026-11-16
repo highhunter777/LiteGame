@@ -14,12 +14,12 @@ using LiteNet.Transport;
 using LiteSim;
 using LiteTesting;
 using NUnit.Framework;
-using LiteGame.Modules.Battle;
-using LiteGame.Modules.Battle.Abstractions.Run;
-using LiteGame.Modules.Battle.Abstractions.View;
-using LiteGame.Modules.Battle.Hosting.Client;
-using LiteGame.Modules.Battle.Shared;
-using LiteGame.Modules.Battle.SubModules.SessionSubModule;
+using LiteGame.Battle.View;
+using LiteGame.Battle.Session;
+using LiteGame.Battle.Session.Network;
+using LiteFramework.Core.Event;
+using LiteFramework.Core.Scope;
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -219,7 +219,7 @@ namespace LiteGame.Tests.EditMode
             Assert.IsNull(f.Run.View);
         }
 
-        private sealed class ThrowingIdentity : LiteGame.Modules.Battle.Abstractions.Session.IMatchIdentity
+        private sealed class ThrowingIdentity : global::LiteGame.Battle.Session.IMatchIdentity
         {
             public int Calls;
             public readonly InvalidOperationException Failure = new InvalidOperationException("identity failed");
@@ -244,7 +244,7 @@ namespace LiteGame.Tests.EditMode
             Assert.AreEqual(1, identity.Calls, "构造失败的上下文不得残留 OnStartGame 订阅");
             foreach (string name in new[] { "OnStartGame", "OnSnapshot", "OnCombatEvents", "OnMatchEnded", "OnReconnectResponse", "OnPhaseChanged" })
             {
-                var field = typeof(LiteSync.Client.RoomClient).GetField(name,
+                var field = typeof(global::LiteSync.Client.Session.RoomClient).GetField(name,
                     System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
                 Assert.IsNotNull(field, name);
                 var callbacks = field.GetValue(battle.Client) as Delegate;

@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
+using LiteGame.Editor.UITools.Validation.Rules.Structure;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+
+namespace LiteGame.Editor.UITools.Validation.Rules.Performance
 {
     /// <summary>
     /// 性能族：UI 禁 Animator（工具链设计 §6.2「Animator」；制作规范 UI-PREFAB-03「页面根不得挂 Animator——动效走 UIFx/转场」）。

@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
+using System.Collections.Generic;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Logging;
 
-namespace LiteFramework
+
+namespace LiteFramework.Core.Threading
 {
     public sealed class MainThreadDispatcher : IMainThreadDispatcher, IModuleStats
     {

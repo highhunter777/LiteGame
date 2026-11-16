@@ -4,12 +4,14 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.TestTools;
+using UnityEngine.TestTools;
+using LiteFramework.Core.Scope;
+using LiteFramework.Services.Entity;
+
 
 namespace LiteGame.Tests.UI.PlayMode
 {

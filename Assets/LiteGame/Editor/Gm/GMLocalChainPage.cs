@@ -4,11 +4,13 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
-using LiteGame.Toolchain;
+using LiteGame.Editor.Toolchain.Window;
 using UnityEditor;
 using UnityEngine;
+using LiteGame.Battle.Session;
 
-namespace LiteGame.Editor
+
+namespace LiteGame.Editor.Gm
 {
     /// <summary>
     /// GM 工具箱·本地联测页（第五页件）：自开服务器 × 编辑器/exe 联测的**图形化一键面** （《项目说明/07-本地联测》§5 的一键链图形版）。

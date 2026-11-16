@@ -1,8 +1,12 @@
 using System;
 using System.Threading;
-using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
+using LiteFramework.Core.IO;
+using LiteFramework.Core.Serialization;
+using LiteFramework.Services.Content.Release;
 
-namespace LiteFramework
+
+namespace LiteFramework.Services.Content.Candidate
 {
     /// <summary>
     /// 从 FileSystem 读候选信封（§6）。只读**一个**约定路径：存在即返回提案，不存在即无候选。

@@ -1,12 +1,19 @@
 using System;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.UI;
-using LiteGame.Modules.Shared;
-using LiteGame.Modules.UI;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Layer;
+using LiteFramework.Services.UI.Navigation;
+using LiteFramework.Services.UI.Service;
+using LiteFramework.Services.UI.Transition.Stages;
+
+using LiteGame.App.Pages.Generated;
 using NUnit.Framework;
 using UnityEngine;
-using LiteGame.Modules.Battle.SubModules.SettlementSubModule;
+using LiteGame.Battle.Settlement;
+using LiteGame.App.Lifecycle;
+using LiteGame.Lobby.Navigation;
+
 
 namespace LiteGame.Tests.EditMode
 {

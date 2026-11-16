@@ -2,8 +2,10 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
+using LiteFramework.Core.Errors;
 
-namespace LiteFramework
+
+namespace LiteFramework.Hosting.Recovery
 {
     /// <summary>
     /// 错误恢复执行器（《客户端依赖注入专项设计》§6.2）：分类 → 动作 → **执行**。

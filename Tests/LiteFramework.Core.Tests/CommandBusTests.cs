@@ -3,6 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using LiteFramework;
 using Xunit;
+using LiteFramework.Core.Command;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Logging;
+
 
 namespace LiteFramework.Tests
 {

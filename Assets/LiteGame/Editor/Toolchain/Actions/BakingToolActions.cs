@@ -1,8 +1,12 @@
 using System;
 using System.Diagnostics;
-using LiteGame.EditorTools;
+using LiteGame.Editor.Baking.Body;
+using LiteGame.Editor.Baking.Map;
+using LiteGame.Editor.Baking.Weapon;
+using LiteGame.Editor.Toolchain.Contracts;
 
-namespace LiteGame.Toolchain
+
+namespace LiteGame.Editor.Toolchain.Actions
 {
     internal static class BakingToolActions
     {

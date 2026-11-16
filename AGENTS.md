@@ -54,17 +54,17 @@
 
 - 代码与脚本资源可纳入版本管理。
 - **入库判定只看资源类型、不看所在目录**：只有**配置资源、预制体模板资源、场景资源**三类入库；这三类落在共享目录/模块目录里同样入库，非这三类的资源落在共享目录/模块目录里同样不入库（收集目录是"进包来源"、不是"入库理由"）。
-  - **例外（2026-10-13 用户裁决）**：**TMP 中文字体 NotoSansSC SDF**（`Assets/LiteGame/Modules/UI/Content/Fonts/`，含 OFL 许可文件）入库——它是 75 处文本引用的视觉单一来源，7 个 EditMode 用例按真实字体资产加载；**URP 管线资产**（`Assets/Settings/`、`Assets/UniversalRenderPipelineGlobalSettings.asset`）入库——两者均为 ScriptableObject 配置资源，且已入库的 `ProjectSettings/GraphicsSettings.asset` 按 GUID 引用 URP 这批。金楷系列字体（110MB、零引用）与其余素材维持不入库。
+  - **例外（2026-10-13 用户裁决）**：**TMP 中文字体 NotoSansSC SDF**（`Assets/ShareResource/Fonts/`，含 OFL 许可文件）入库——它是 75 处文本引用的视觉单一来源，7 个 EditMode 用例按真实字体资产加载；**URP 管线资产**（`Assets/Settings/`、`Assets/UniversalRenderPipelineGlobalSettings.asset`）入库——两者均为 ScriptableObject 配置资源，且已入库的 `ProjectSettings/GraphicsSettings.asset` 按 GUID 引用 URP 这批。金楷系列字体（110MB、零引用）与其余素材维持不入库。
 - 第三方付费资源不纳入版本管理。
 - **第三方资源引用规范**：产品资产**不得直接引用第三方资源**；须先把用到的第三方资源**复制进我们自己的收集目录**（模块内使用资源目录或 `Assets/ShareResource`，见下条目录分层），再引用**复制后的这份**。复制件按类型判定——第三方付费资源不入库，故其复制件也不入库（随打包机本地还原）；第三方原始库（如 `Assets/ThirdParty/Synty/`）只作可复制的来源、不直接消费。
 - 其他资源不纳入版本管理。
-- **目录分层（2026-10-11 裁决）**：Assets 顶层只放原始资源；进包资源只放两类收集来源——**模块内使用资源目录**（模块聚合，样板 `Assets/LiteGame/Modules/UI/Content`）与**共享资源目录 `Assets/ShareResource`**（其下自建顶层子目录分类）；映射与迁移面见 [Docs/设计文档/客户端/内容/资源收集目录专项设计.md](Docs/设计文档/客户端/内容/资源收集目录专项设计.md) §2/§5。
+- **目录分层（2026-10-11 裁决）**：Assets 顶层只放原始资源；进包资源只放两类收集来源——**模块内使用资源目录**（模块聚合，样板 `Assets/LiteGame/Account/Content`）与**共享资源目录 `Assets/ShareResource`**（其下自建顶层子目录分类）；映射与迁移面见 [Docs/设计文档/客户端/内容/资源收集目录专项设计.md](Docs/设计文档/客户端/内容/资源收集目录专项设计.md) §2/§5。
 
 > 以上原则的落地细则与审计反例见 [规范 02](Docs/规范/02-代码与修改规范.md) §1 与[审计与债登记](Docs/规范/07-审计与债登记.md)。
 
 ## 核心红线速查
 
-1. **BuildHash 源集**：改 `Packages/com.litegame.sim/{Combat,Determinism,Input,Map,Movement,Scripts,Simulation,Systems,Weapons}`、`Packages/com.litegame.sync/{Protocol,Shared,Snapshot,Input,Events}`、`Packages/com.litegame.net/Security`、`Assets/GameData/Generated`（Luban 生成表行类/读取器）、脚本 `SHARED_LINK_FILES` 登记的两端源链接共编件→ ★ `python scripts/codegen/toolbox.py build-hash`（权威清单＝该脚本 `SHARED_TARGETS/SHARED_LINK_FILES`；摘要按源码归一——注释/空白不计入，代码与字符串任一变化仍会改）；漏跑＝出包门禁被拦、两端常量不同步时 Join 握手拒进房（2026-10-07 起开发期不校验，守卫在 build-player.py 门禁步 `--check-shared`）。**表数据（`.bytes` 数值）已移出闭包**（2026-10-14 批 E）——数据面守卫＝装载后**运行期摘要**（`CombatConfigDigest`：判定面表字节 + 本局规则；客户端按 `StartGame.ConfigHash` 复算比对，不等拒局），表值可两端热更不出包；但**改表源跑完 `Luban/gen.bat` 后仍要重跑本脚本**（生成读码面在闭包内），再走 `ConfigService.GameplayDigestBase` 侧的两端发布顺序。**同一脚本还产出第二个目标**：`Server/MetaServer/Host/BuildHash.g.cs`（Meta 构建身份＝`META_TARGETS` 源集摘要，启动日志 `build=` 用它；**不参与准入判定**，故不挂出包门禁——发布 Meta 产物前跑 `--check` 复算两个常量）。
+1. **BuildHash 源集**：改 `Packages/com.litegame.sim/{World,Match,Replay,Actions,Status,Inventory,Simulation,Determinism,Map,Input,Movement,Weapons,Combat,Diagnostics}`、`Packages/com.litegame.sync/{Protocol,Snapshot,Input,Events,Client/Prediction}`、`Packages/com.litegame.net/Security`、`Assets/GameData/Generated`（Luban 生成表行类/读取器）、脚本 `SHARED_LINK_FILES` 登记的两端源链接共编件→ ★ `python scripts/codegen/toolbox.py build-hash`（权威清单＝该脚本 `SHARED_TARGETS/SHARED_LINK_FILES`；摘要按源码归一——注释/空白不计入，代码与字符串任一变化仍会改）；漏跑＝出包门禁被拦、两端常量不同步时 Join 握手拒进房（2026-10-07 起开发期不校验，守卫在 build-player.py 门禁步 `--check-shared`）。**表数据（`.bytes` 数值）已移出闭包**（2026-10-14 批 E）——数据面守卫＝装载后**运行期摘要**（`CombatConfigDigest`：判定面表字节 + 本局规则；客户端按 `StartGame.ConfigHash` 复算比对，不等拒局），表值可两端热更不出包；但**改表源跑完 `Luban/gen.bat` 后仍要重跑本脚本**（生成读码面在闭包内），再走 `ConfigService.GameplayDigestBase` 侧的两端发布顺序。**同一脚本还产出第二个目标**：`Server/MetaServer/Host/BuildHash.g.cs`（Meta 构建身份＝`META_TARGETS` 源集摘要，启动日志 `build=` 用它；**不参与准入判定**，故不挂出包门禁——发布 Meta 产物前跑 `--check` 复算两个常量）。
 2. **R11 房间内核纯度**：`Assets/RoomServer/Core/` 禁 Console/系统时钟/文件 IO/proto/LiteNet。
 3. **R13 数值读口**：机制面禁读静态读口可变值，数值经实例参数传递（consts 豁免）。
 4. **Unity 序列化资产**（场景/Prefab/Material/.meta）：一律走 unity-pipeline CLI（[说明 15 工具链手册](Docs/说明/15-工具链手册.md)），禁直改文件。
@@ -79,7 +79,7 @@
 13. **真机验证必须模拟人类操作**：真机/Play 端到端验证必须走真实操作路径（真实指针/键盘模拟驱动界面与流程：入口 → 操作 → 副作用断言）；UI 面先"可点性自检"（交互控件射线命中）再模拟点击；禁以直调 API/桩调用冒充"操作过"——结论必须覆盖"可操作"，全绿 ≠ 可点（细则见 [规范 02](Docs/规范/02-代码与修改规范.md) §2.3）。
 14. **注释只写结论与指针**（不做行数判定）：代码注释写「做什么 + 调用方必须知道的约束」，设计理由/历史迁 `Docs/`。**注释行数预算已废除（2026-11-13 裁决）**，`python scripts/gate/comment-lint.py` 退化为报告工具（只统计块长分布，永远退出 0，不再拦任何东西）；存量形状见[注释债登记](Docs/审计/客户端/登记/注释债.md)。
 15. **路径 = 命名空间**（身份规则，零例外）：代码目录路径与命名空间路径**逐段相等**；功能内允许技术子目录，技术子目录同样参与命名空间。细则见[规范 02](Docs/规范/02-代码与修改规范.md) §1.12/§1.13；守卫 `scripts/gate/namespace-path.py`（**已接入 L1**，默认棘轮：基线 872 条不动、只拦新增）。**预算类判据已废除（2026-11-13 裁决）**：改动单元 ≤5 文件 / 总行数 ≤600 / 入口文件与目录同名 / 0 个跨单元接口、目录平铺计数——原 `change-unit.py`、`dir-flat-lint.py` 与两本基线均已删除，不再有任何预算门禁（存量登记见[目录平铺债登记](Docs/审计/客户端/登记/目录平铺债.md)）。
-16. **AOT/hot 唯一硬边界**：AOT 不得引用 hot。目标职责与分区以[客户端目标总设计 §4](Docs/设计文档/架构/客户端目标架构总设计.md#4-程序集)为准：AOT 为 `LiteFramework`、**净化后的** `LiteNet`、`LiteGame.Bootstrap`；hot 为产品 `LiteGame`、两端共享业务 `LiteSim`/`LiteSync`，产品协议归入 LiteSync。`Luban.Tables` 目标并入 LiteGame；源码共享不等于通用框架。当前编译归属以 asmdef/asmref 与构建配置为实现事实，不得把目标当现状。Dev 不进发布包；服务器、编辑器与测试件不参与玩家 AOT/hot 分区。守卫 `python scripts/gate/hot-boundary-check.py` 默认 error，只检验 AOT→hot；`LiteGame.Adapters.Dev`→`RoomServer.*` 为允许的本地服依赖。共享源包调整仍须同步两端工程、生成物与 BuildHash；细则见[规范 02](Docs/规范/02-代码与修改规范.md) §1.14。
+16. **AOT/hot 唯一硬边界**：AOT 不得引用 hot。目标职责与分区以[客户端目标总设计 §4](Docs/设计文档/架构/客户端目标架构总设计.md#4-程序集)为准：AOT 为 `LiteFramework`、**净化后的** `LiteNet`、`LiteGame.Bootstrap`；hot 为产品 `LiteGame`、两端共享业务 `LiteSim`/`LiteSync`，产品协议归入 LiteSync。表读码由 `Assets/GameData/Generated/LiteGame.Tables.asmref` 同编进 LiteGame；源码共享不等于通用框架。当前编译归属以 asmdef/asmref 与构建配置为实现事实，不得把目标当现状。Dev 不进发布包；服务器、编辑器与测试件不参与玩家 AOT/hot 分区。守卫 `python scripts/gate/hot-boundary-check.py` 默认 error，只检验 AOT→hot；`LiteGame.Adapters.Dev`→`RoomServer.*` 为允许的本地服依赖。共享源包调整仍须同步两端工程、生成物与 BuildHash；细则见[规范 02](Docs/规范/02-代码与修改规范.md) §1.14。
 
 ## Skill 索引（按任务触发，ZCode）
 

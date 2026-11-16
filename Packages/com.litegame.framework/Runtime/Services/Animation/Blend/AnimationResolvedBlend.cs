@@ -1,4 +1,7 @@
-namespace LiteFramework.Animation
+
+using LiteFramework.Services.Animation.Channel;
+using LiteFramework.Services.Animation.Request;
+namespace LiteFramework.Services.Animation.Blend
 {
     /// <summary>
     /// 已解析的混合方案（Profile/Resolver 的输出；后端只认这个，不认 AnimationId）。

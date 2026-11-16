@@ -241,7 +241,7 @@ namespace Tools.DisciplineScan
             new ScanEntry("Assets/RoomServer/Modules", "ConfigPortRules", null, false),
             new ScanEntry("Server/RoomServer", "ConfigPortRules", null, false),
             new ScanEntry("Server/MetaServer", "MetaPurityRules", "MetaHostExcludes", false),
-            new ScanEntry("Assets/LiteGame/Adapters/Dev/Projection", "ProjectionRules", null, false),
+            new ScanEntry("Assets/LiteGame/Dev/UI", "ProjectionRules", null, false),
             new ScanEntry("Assets/LiteGame/Editor/Gm", "ProjectionRules", null, true),
         };
 
@@ -304,7 +304,7 @@ namespace Tools.DisciplineScan
         public static readonly string[] DevHostMayReferenceServerAssemblies =
         {
             // 唯一合法档位：开发装配层（离线隔离开发的本地服 + 本地传输工厂 + 投影件）。
-            "Assets/LiteGame/Adapters/Dev",
+            "Assets/LiteGame/Dev",
         };
 
         /// <summary>客户端侧禁止出现的服务端程序集名（引它们必须落在上表的登记目录里）。</summary>

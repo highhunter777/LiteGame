@@ -1,6 +1,6 @@
+using LiteSim.Determinism;
 using System;
 
-using LiteSim.Determinism;
 
 namespace LiteSim.Map
 {

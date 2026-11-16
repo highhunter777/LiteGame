@@ -3,13 +3,12 @@
 # 用途：Join 握手 buildHash 校验 + 启动期断言——两端 hash 不等 → 拒绝进房（《状态同步实施方案》§40/§380）。
 #
 # 覆盖范围（**两端必须逐字节一致的东西**）：
-#   Packages/com.litegame.sim/{Scripts,Simulation,Systems,Determinism,Map,Input,Movement,Weapons,Combat}/** —— 判定逻辑与确定性基础能力
+#   Packages/com.litegame.sim/{World,Match,Replay,Actions,Status,Inventory,Simulation,Determinism,Map,Input,Movement,Weapons,Combat,Diagnostics}/** —— 判定逻辑与确定性基础能力
 #   Packages/com.litegame.sync/Protocol/Proto/**          —— 协议单源（.proto + 生成物）
 #   Packages/com.litegame.sync/Protocol/**       —— 打包解包纯函数
 #   SHARED_LINK_FILES                —— 两端源链接共编的映射/布局件（RoomServer.csproj <Compile Include>；
 #                                       csproj 每加一条出树链接，这里必须同批加对应条目）
-#   注：Systems/ 与 Scripts/ 平级（2026-09-19 目录收纳的最终形态），同属判定源集，
-#       漏了会让两端 System 分叉不被握手校验出来，故必须显式列入 TARGETS。
+#   Sync/Client/Prediction 同属确定性输入重演闭包；移动职责时同步此处目录清单。
 #   **清单与实际不符即 fail-fast**（2026-11-11）：extra_files 声明的文件不存在时直接失败，报出清单名 +
 #       缺失相对路径——静默跳过会让"清单写错/文件被重构掉"变成少算，且永不报错（缺口永远发现不了）。
 # 不覆盖：表现层/业务/UI（客户端差异不影响判定与协议）；**表数据**（2026-10-14 批 E 移出——
@@ -56,10 +55,15 @@ from _codegen import fail, info, repo_root, run_tool, signature  # noqa: E402
 TOOL = 'build-hash'
 ROOT = repo_root()
 SHARED_TARGETS = [
-    'Packages/com.litegame.sim/Scripts',
+    'Packages/com.litegame.sim/World',
+    'Packages/com.litegame.sim/Match',
+    'Packages/com.litegame.sim/Replay',
+    'Packages/com.litegame.sim/Actions',
+    'Packages/com.litegame.sim/Status',
+    'Packages/com.litegame.sim/Inventory',
+    'Packages/com.litegame.sim/Diagnostics',
     'Packages/com.litegame.sim/Simulation',
     'Packages/com.litegame.sim/Determinism',
-    'Packages/com.litegame.sim/Systems',
     'Packages/com.litegame.sim/Map',
     'Packages/com.litegame.sim/Input',
     'Packages/com.litegame.sim/Movement',
@@ -69,13 +73,13 @@ SHARED_TARGETS = [
     # 安全信封（2026-10-03）：装饰在 Transport 上的线上协议层——密文帧形状/握手版本
     # 变更即两端 wire 不兼容，必须进 buildHash 闭包（KCP 适配层本体仍不入闭包：纯传输）。
     'Packages/com.litegame.net/Security',
-    # 同步协议层（2026-10-31 批 6）：仅共享映射/会话子集进闭包；LiteSync/Client（客户端专属）不入。
-    'Packages/com.litegame.sync/Shared',
+    # 同步协议层（2026-10-31 批 6）：共享映射与预测纠偏进闭包；Client 其余宿主会话代码不入。
+    'Packages/com.litegame.sync/Client/Prediction',
     'Packages/com.litegame.sync/Snapshot',
     'Packages/com.litegame.sync/Input',
     'Packages/com.litegame.sync/Events',
     # Luban 生成的表行类/读取器（gen.bat Pass 2 产出）：两端共编（服务端 csproj 通配 include 全目录、
-    # 客户端 `Luban.Tables.asmdef`）——**生成读码身份**（列/类型/schema）在此钉住；表**数值**不在这里
+    # 客户端 `LiteGame.Tables.asmref`）——**生成读码身份**（列/类型/schema）在此钉住；表**数值**不在这里
     # （.bytes 不进闭包，见头部"不覆盖"段——值面守卫 = CombatConfigDigest 运行期摘要）。
     'Assets/GameData/Generated',
 ]

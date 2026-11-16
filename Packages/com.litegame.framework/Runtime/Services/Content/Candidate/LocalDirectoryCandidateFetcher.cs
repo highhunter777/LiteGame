@@ -1,9 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
+using LiteFramework.Core.IO;
+using LiteFramework.Services.Content.Activation;
+using LiteFramework.Services.Content.Release;
 
-namespace LiteFramework
+
+namespace LiteFramework.Services.Content.Candidate
 {
     /// <summary>
     /// 本地目录候选获取（§7 的最小实现）。

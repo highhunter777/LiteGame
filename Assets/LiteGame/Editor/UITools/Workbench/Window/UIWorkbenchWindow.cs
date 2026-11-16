@@ -6,9 +6,15 @@ using LiteGame.Editor.UITools.Page;
 using LiteGame.Editor.UITools.Preview;
 using UnityEditor;
 using UnityEditor.SceneManagement;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.UITools.Page.Registration;
+using LiteGame.Editor.UITools.Page.Scaffold;
+using LiteGame.Editor.UITools.Workbench.Pages;
+using LiteGame.Editor.UITools.Workbench.Sections;
+using LiteGame.Editor.UITools.Workbench.State;
 
-namespace LiteGame.Editor.UITools.Workbench
+
+namespace LiteGame.Editor.UITools.Workbench.Window
 {
     /// <summary>
     /// UI 工作台（《UI 编辑器工具链专项设计》§2）：**唯一制作入口**——一个宿主窗口 + 四个透视 （页面/控件库/绑定/校验）+ 共享上下文（页面/目标 prefab/Lane）。

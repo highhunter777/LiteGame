@@ -1,4 +1,4 @@
-namespace LiteGame.Editor.UITools.Workbench
+namespace LiteGame.Editor.UITools.Workbench.State
 {
     /// <summary>
     /// 工作台共享上下文（《UI 编辑器工具链专项设计》§2.1）：页面选择、目标 prefab、Lane、透视与未保存标记。

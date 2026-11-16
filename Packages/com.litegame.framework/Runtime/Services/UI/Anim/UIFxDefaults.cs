@@ -1,4 +1,4 @@
-namespace LiteFramework.UI
+namespace LiteFramework.Services.UI.Anim
 {
     /// <summary>
     /// 动效默认值单源表：C# 原语默认参（<see cref="UIFx"/>）、绑定索引默认参（<see cref="UIBindIndex"/>）、 控件调用点（<see cref="UIWidget"/> 按压微动效）。

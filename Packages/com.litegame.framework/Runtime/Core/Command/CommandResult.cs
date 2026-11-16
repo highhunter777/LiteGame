@@ -1,4 +1,4 @@
-namespace LiteFramework
+namespace LiteFramework.Core.Command
 {
     /// <summary>命令拒绝原因（《命令总线专项设计》§2）：审计与诊断的归因面。</summary>
     public enum CommandReject

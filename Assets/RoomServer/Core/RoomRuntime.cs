@@ -7,8 +7,12 @@ using LiteSim.Simulation;
 using LiteSim.Input;
 using LiteSim.Map;
 using LiteSim.Determinism;
-using LiteSync.Shared;
-using RoomServer.Runtime.Diagnostics;
+using LiteSync.Protocol;
+using RoomServer.Runtime.Diagnostics;
+using LiteSim.Match;
+using LiteSim.Replay;
+using LiteSim.World;
+
 
 namespace RoomServer.Runtime
 {
@@ -62,7 +66,7 @@ namespace RoomServer.Runtime
         /// <summary>本帧聚合输入槽（Step 前重灌）。</summary>
         private readonly SimInputFrame[] _frameInputs;
         /// <summary>全体输入历史（重连补发用；§5.6——环容量 <see cref="SimConfig.MaxInputHistory"/>）。</summary>
-        private readonly InputHistory _recentInputs;
+        private readonly global::LiteSim.Replay.InputFrameHistory _recentInputs;
 
         /// <summary>待回溯判定的开火输入——按玩家分槽（多人同 tick 开火不能互相覆盖）。</summary>
         private readonly int[] _pendingFireView;
@@ -165,7 +169,7 @@ namespace RoomServer.Runtime
             _pendingFireAck = new int[players];
             _hasPendingFire = new bool[players];
             _pendingFireFrame = new int[players];
-            _recentInputs = new InputHistory(SimConfig.MaxInputHistory, players);
+            _recentInputs = new global::LiteSim.Replay.InputFrameHistory(SimConfig.MaxInputHistory, players);
         }
 
         /// <summary>席位（null = 未占）；越界 playerId 返回 null。</summary>
@@ -214,7 +218,7 @@ namespace RoomServer.Runtime
 
         /// <summary>该帧全体玩家的历史输入（重连补发用——§5.6：权威快照 + 后续输入历史）。</summary>
         public bool HistoryFor(int frame, out SimInputFrame[] inputs)
-            => _recentInputs.TryGet(frame, out inputs, out bool[] _);
+            => _recentInputs.TryGet(frame, out inputs);
 
         /// <summary>
         /// 命令入口（§8.1：Runtime 的**唯一**入口）。输出追加到 <paramref name="outputs"/>
@@ -615,7 +619,7 @@ namespace RoomServer.Runtime
             CaptureEvents(AuthSim.Frame, fireOnly: true);
             int steppedFrame = AuthSim.Frame;
             SnapshotHistory.Capture(steppedFrame, AuthSim);   // 每帧捕获（回溯基料）
-            _recentInputs.Record(steppedFrame, _frameInputs, null);   // 重连补发基料（Step 已就地排序 → 规范形）
+            _recentInputs.Record(steppedFrame, _frameInputs);   // 重连补发基料（Step 已就地排序 → 规范形）
             LagComp.RecordInputs(steppedFrame, _frameInputs);
 
             ConsumePendingFire(steppedFrame);                 // 回溯判定（本步产生开火输入时；结算死亡即刻入窗）

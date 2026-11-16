@@ -1,9 +1,12 @@
 using System.IO;
 using System.Linq;
 using LiteGame.Editor.UITools.Page;
-using LiteGame.Toolchain;
+using LiteGame.Editor.Core;
+using LiteGame.Editor.Toolchain.Registry;
 using NUnit.Framework;
-using UnityEditor;
+using UnityEditor;
+using LiteGame.Editor.UITools.Page.Manifest;
+
 
 namespace LiteGame.Tests.EditMode
 {

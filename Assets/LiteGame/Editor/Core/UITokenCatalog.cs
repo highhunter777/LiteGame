@@ -2,11 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Style;
+using LiteFramework.Services.UI.Style.Theme;
 using UnityEditor;
 using UnityEngine;
 
-namespace LiteGame.EditorTools.UI
+namespace LiteGame.Editor.Core
 {
     /// <summary>
     /// 令牌读面（《UI 编辑器工具链专项设计》§8.1「工具只读生成物与 prefab 引用」）： 从盘上 `UIThemeAsset` 装载颜色/文字令牌，供样式工具、校验规则与夹具共用。

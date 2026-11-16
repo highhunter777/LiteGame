@@ -3,6 +3,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using LiteFramework;
 using Xunit;
+using LiteFramework.Core.Logging;
+
 
 namespace LiteFramework.Tests
 {

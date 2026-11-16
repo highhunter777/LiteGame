@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using LiteFramework.Hosting.Abstractions;
-using Xunit;
+using LiteFramework.Hosting.Lifecycle;
+using Xunit;
+using LiteFramework.Core.Scope;
+
 
 namespace LiteFramework.Tests
 {

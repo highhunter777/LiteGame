@@ -1,10 +1,10 @@
 using System;
 using UnityEditor;
 using UnityEngine;
-using LiteGame.Adapters.Dev.Debug.Kernel;
-using LiteGame.Adapters.Dev.Debug.Tunables;
+using LiteGame.Dev.Kernel;
+using LiteGame.Dev.Tunables;
 
-namespace LiteGame.Editor
+namespace LiteGame.Editor.Gm
 {
     /// <summary>
     /// GM 工具箱·调试参数页：按 <see cref="IDebugTunableProvider"/> 的描述自动渲染开关/滑杆/复位， 不按功能写专用面板；默认值/范围来自功能 provider（烘焙/表/机制常量）。

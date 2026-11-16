@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
-using LiteFramework.Services.UnityObjects;
-using UnityEngine;
+using LiteFramework.Adapters.Unity.Objects;
+using UnityEngine;
+using LiteFramework.Core.Pool;
+using LiteFramework.Hosting.Lifecycle;
 
-namespace LiteFramework
+
+namespace LiteFramework.Services.Entity
 {
     /// <summary>
     /// GameObject 对象池（三池分工的第三件：**包 Core ObjectPool&lt;T&gt; 做底层， 不自研第二套池逻辑**；纯数据对象 → ReferencePool。）。

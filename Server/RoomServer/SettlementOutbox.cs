@@ -413,7 +413,7 @@ namespace RoomServer
             for (int i = 0; i < players.Length; i++)
                 players[i] = new PlayerMatchResult(source[i].PlayerId, source[i].EntityId, source[i].Kills, source[i].Deaths);
             return new MatchResultSummary(e.MatchId, e.Seed, e.FinalFrame, (ShutdownReason)e.EndReason,
-                e.SeatPlayerIds ?? Array.Empty<int>(), e.WinnerEntityId, (LiteSim.MatchEndReason)e.GameplayEndReason, players);
+                e.SeatPlayerIds ?? Array.Empty<int>(), e.WinnerEntityId, (global::LiteSim.Match.MatchEndReason)e.GameplayEndReason, players);
         }
     }
 }

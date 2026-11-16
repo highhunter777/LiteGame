@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using LiteSim;
 using LiteSim.Input;
+using LiteSim.Match;
+using LiteSim.World;
+
 
 namespace RoomServer.Runtime.Diagnostics
 {

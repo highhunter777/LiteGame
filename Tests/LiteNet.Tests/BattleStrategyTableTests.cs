@@ -7,6 +7,8 @@ using LiteSim;
 using RoomServer;
 using RoomServer.Runtime;
 using Xunit;
+using LiteSim.Match;
+
 
 namespace LiteNet.Tests
 {

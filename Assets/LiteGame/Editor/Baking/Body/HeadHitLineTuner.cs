@@ -5,9 +5,12 @@ using UnityEditor;
 using UnityEngine;
 using LiteFramework;
 using LiteGame;
-using LiteGame.Adapters.Dev.Debug.Session;
+using LiteGame.Battle.Dev.Session;
+using LiteGame.Editor.Baking.Map;
+using LiteGame.Editor.Baking.Targets;
 
-namespace LiteGame.EditorTools
+
+namespace LiteGame.Editor.Baking.Body
 {
     /// <summary>
     /// 爆头区调带器（烘焙工具箱「爆头带」页承载——《固定斜视角射击方案专项设计》§5 的视觉调带裁决工具）： Scene 视图里对 <see cref="BakeTargets.PrefabPath"/>（AimIdle 参考。）。

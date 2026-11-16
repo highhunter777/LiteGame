@@ -4,7 +4,12 @@ using LiteSim.Input;
 using LiteSim.Simulation;
 using LiteSim.Determinism;
 using System;
-using Xunit;
+using Xunit;
+using LiteSim.Inventory;
+using LiteSim.Match;
+using LiteSim.Replay;
+using LiteSim.World;
+
 
 namespace LiteSim.Tests
 {

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json;
 
-namespace LiteGame.EditorTools.UI
+namespace LiteGame.Editor.Core.Style.Model
 {
     /// <summary>
     /// 令牌源模型（《UI 编辑器工具链专项设计》§8.1；格式以 `Docs/设计文档/客户端/UI系统/UIStyleTokens.schema.json` 2.0 为准）。

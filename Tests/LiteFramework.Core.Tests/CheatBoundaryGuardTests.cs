@@ -63,10 +63,10 @@ namespace LiteFramework.Core.Tests
         public void 开发作弊实现必须住LiteGameDev()
         {
             string root = RepoRoot();
-            Assert.True(File.Exists(Path.Combine(root, "Assets/LiteGame/Adapters/Dev/Debug/Session/TestModeRuntime.cs")));
-            Assert.True(File.Exists(Path.Combine(root, "Assets/LiteGame/Adapters/Dev/Debug/Kernel/DebugKernel.cs")));
+            Assert.True(File.Exists(Path.Combine(root, "Assets/LiteGame/Battle/Dev/Session/TestModeRuntime.cs")));
+            Assert.True(File.Exists(Path.Combine(root, "Assets/LiteGame/Dev/Kernel/DebugKernel.cs")));
             Assert.False(File.Exists(Path.Combine(root, "Assets/LiteGame/App/Debug/TestModeRuntime.cs")));
-            Assert.True(File.Exists(Path.Combine(root, "Assets/LiteGame/Core/Dev/ILocalTestHooks.cs")));
+            Assert.True(File.Exists(Path.Combine(root, "Assets/LiteGame/App/Development/ILocalTestHooks.cs")));
         }
 
         private static string StripCommentAndStrings(string line)

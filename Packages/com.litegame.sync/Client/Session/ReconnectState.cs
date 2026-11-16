@@ -1,7 +1,6 @@
 using System;
 
-using LiteSync.Client;
-namespace LiteSync.Client
+namespace LiteSync.Client.Session
 {
     /// <summary>
     /// 会话相位与重连凭据（RoomClient 的行内件，M2 拆分）：相位迁移、一次性票据、版本确认基准 与重连等待线。

@@ -26,7 +26,7 @@ namespace LiteFramework.Core.Tests
         public void MatchSessionFactory_不直接新建BattleClient()
         {
             string root = RepoRoot();
-            const string relative = "Assets/LiteGame/Modules/Session/MatchSessionFactory.cs";
+            const string relative = "Assets/LiteGame/Battle/Session/MatchSessionFactory.cs";
             string path = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
             Assert.True(File.Exists(path),
                 "守卫目标文件不存在（搬迁后须同步更新守卫路径）：" + relative);
@@ -47,12 +47,17 @@ namespace LiteFramework.Core.Tests
         public void Session域具体类型引用仅白名单()
         {
             string root = RepoRoot();
-            string sessionRoot = Path.Combine(root, "Assets", "LiteGame", "Modules", "Session");
-            Assert.True(Directory.Exists(sessionRoot),
-                "Session 域目录不存在（搬迁后须同步更新守卫根路径）：Assets/LiteGame/Modules/Session");
-
+            string[] accountRoots = { "Assets/LiteGame/Account", "Assets/LiteGame/Lobby" };
+            var files = new List<string>();
+            foreach (string relativeRoot in accountRoots)
+            {
+                string directory = Path.Combine(root, relativeRoot);
+                Assert.True(Directory.Exists(directory), relativeRoot);
+                files.AddRange(Directory.GetFiles(directory, "*.cs", SearchOption.AllDirectories));
+            }
+            Assert.NotEmpty(files);
             var offenders = new List<string>();
-            foreach (string file in Directory.GetFiles(sessionRoot, "*.cs", SearchOption.AllDirectories))
+            foreach (string file in files)
             {
                 string relative = Relative(root, file);
                 if (A2Allowlist.Contains(relative)) continue;

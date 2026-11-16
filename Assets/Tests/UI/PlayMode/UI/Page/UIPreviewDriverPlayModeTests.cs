@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System.Collections;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Localization;
+using LiteFramework.Services.UI.Widgets.Core;
 using LiteFramework;
 using LiteGame;
 using NUnit.Framework;
@@ -9,7 +10,9 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
-using LiteGame.Adapters.Dev.Projection;
+using LiteGame.Dev.UI.Preview;
+using LiteFramework.Services.Localization;
+
 
 namespace LiteGame.Tests.UI.PlayMode
 {

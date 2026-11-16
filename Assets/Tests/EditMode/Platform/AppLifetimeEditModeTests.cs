@@ -8,7 +8,10 @@ using LiteFramework;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
-using UnityEngine;
+using UnityEngine;
+using LiteFramework.Core.Scope;
+using LiteFramework.Hosting.Lifecycle;
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -188,7 +191,7 @@ namespace LiteGame.Tests.EditMode
             awaiter.GetResult();
         }
 
-        private sealed class ObservedLinearRoot : LiteFramework.Hosting.Abstractions.IClientCompositionRoot
+        private sealed class ObservedLinearRoot : global::LiteFramework.Hosting.Lifecycle.IClientCompositionRoot
         {
             private readonly Action<ClientScope> _wire;
             public int DisposeCount;
@@ -208,7 +211,7 @@ namespace LiteGame.Tests.EditMode
             public void ForceDispose() { }
         }
 
-        private sealed class GatedLinearRoot : LiteFramework.Hosting.Abstractions.IClientCompositionRoot
+        private sealed class GatedLinearRoot : global::LiteFramework.Hosting.Lifecycle.IClientCompositionRoot
         {
             private readonly UniTask _gate;
             private readonly Action<ClientScope> _wire;

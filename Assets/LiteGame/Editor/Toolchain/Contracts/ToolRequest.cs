@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using LiteGame.Editor.Core;
 
-namespace LiteGame.Toolchain
+
+namespace LiteGame.Editor.Toolchain.Contracts
 {
     public sealed class ToolRequest
     {

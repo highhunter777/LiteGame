@@ -2,6 +2,11 @@ using System;
 using System.Text;
 using LiteFramework;
 using Xunit;
+using LiteFramework.Hosting.Identity;
+using LiteFramework.Services.Content.Activation;
+using LiteFramework.Services.Content.Config;
+using LiteFramework.Services.Content.Release;
+
 
 namespace LiteFramework.Core.Tests
 {

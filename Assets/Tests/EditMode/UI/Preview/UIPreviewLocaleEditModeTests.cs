@@ -2,7 +2,9 @@ using LiteFramework;
 using LiteGame;
 using NUnit.Framework;
 using UnityEngine;
-using LiteGame.Adapters.Dev.Projection.Preview;
+using LiteGame.Dev.UI.Preview;
+using LiteFramework.Services.Localization;
+
 
 namespace LiteGame.Tests.EditMode
 {

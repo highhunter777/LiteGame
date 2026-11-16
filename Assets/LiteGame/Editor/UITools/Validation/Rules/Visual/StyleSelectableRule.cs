@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
-using LiteFramework.UI;
-using LiteGame.EditorTools.UI;
+using LiteFramework.Services.UI.Style;
+using LiteFramework.Services.UI.Style.Theme;
+using LiteGame.Editor.Core;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+namespace LiteGame.Editor.UITools.Validation.Rules.Visual
 {
     /// <summary>
     /// 样式族：uGUI Selectable 状态色接缝（《UI 系统总设计》§6.2/§6.5，P2-3 B4）。

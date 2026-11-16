@@ -45,7 +45,7 @@ namespace LiteFramework.Core.Tests
             string service = File.ReadAllText(Path.Combine(root,
                 "Packages/com.litegame.framework/Runtime/Hosting/Recovery/ErrorRecoveryService.cs"));
             string actions = File.ReadAllText(Path.Combine(root,
-                "Assets/LiteGame/Modules/Procedure/SubModules/RecoverySubModule/AppRecoveryActions.cs"));
+                "Assets/LiteGame/App/Lifecycle/AppRecoveryActions.cs"));
             string content = File.ReadAllText(Path.Combine(root,
                 "Assets/LiteGame/App/Composition/CompositionRoot.cs"));
             string procedure = File.ReadAllText(Path.Combine(root,
@@ -64,10 +64,10 @@ namespace LiteFramework.Core.Tests
             string procedure = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/App/Composition/CompositionRoot.cs"));
             string composition = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/App/AppComposition.cs"));
             string linearRoot = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/App/Composition/CompositionRoot.cs"));
-            string pageFlow = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Modules/Procedure/Flow/PageFlow.cs"));
-            string flow = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Modules/Procedure/Flow/ProcedureFlow.cs"));
-            string login = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Modules/Meta/Client/Account/MetaLoginService.cs"));
-            string account = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Modules/Meta/Client/Account/MetaAccountSession.cs"));
+            string pageFlow = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Lobby/Navigation/PageFlow.cs"));
+            string flow = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Lobby/RoomFlow/ProcedureFlow.cs"));
+            string login = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Account/MetaLoginService.cs"));
+            string account = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Lobby/LobbyAccountSession.cs"));
 
             // 控制权归流程实现；Meta 退为纯票据源，不再拥有阶段切换/后绑定。
             Assert.Matches(@"class\s+ProcedureFlow\s*:[^{]*\bIRoomFlow\b", flow);
@@ -110,7 +110,13 @@ namespace LiteFramework.Core.Tests
             Assert.DoesNotContain("context.Require<", linearRoot);
             Assert.DoesNotContain("context.Get<", linearRoot);
             Assert.DoesNotContain("BindMetaEntry", composition);
-            Assert.Matches(@"new\s+MetaSession\s*\(\s*Accounts\s*,\s*MetaLogin", linearRoot);
+            Assert.Contains("new LiteGame.Account.AccountLogin(_accountDomain, _metaLogin)", linearRoot);
+            Assert.Contains("new LiteGame.Lobby.LobbyAccountSession(lobbyClient, Identity, _accountDomain", linearRoot);
+            Assert.Contains("new AccountTicketSource(_accountDomain, _lobbyAccount, _metaLogin)", linearRoot);
+            Assert.Contains("new LiteGame.Lobby.LobbySession(Accounts, MetaLogin, _lobbyAccount,", linearRoot);
+            string credential = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Account/AccountSession.cs"));
+            Assert.Contains("_reentry.ReturnToLoginAsync(reason)", credential);
+            Assert.Contains("account.ObserveFailure(call.Failure)", account);
         }
 
         private static string RepoRoot()

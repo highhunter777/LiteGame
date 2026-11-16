@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace LiteFramework.UI
+namespace LiteFramework.Services.UI.Style
 {
     /// <summary>
     /// 颜色令牌引用（《UI 系统总设计》§6.2「prefab 上的颜色优先挂引用组件，而不是裸值」）： 挂本组件＝声明"该 Graphic 的颜色＝<see cref="ColorToken"/> 令牌现值"——编辑期由样式。

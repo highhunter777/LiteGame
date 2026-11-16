@@ -1,6 +1,8 @@
 using LiteSim.Combat;
 using LiteSim.Determinism;
 using LiteSim.Map;
+using LiteSim.Simulation;
+using LiteSim.World;
 
 namespace LiteSim.Movement
 {

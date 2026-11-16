@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteFramework
+namespace LiteFramework.Core.IO
 {
     /// <summary>
     /// 相对路径语法校验单源（本地持久化 / 内容清单 / 脚本路径共用）：

@@ -1,6 +1,8 @@
-using System;
+using System;
+using LiteFramework.Core.IO;
 
-namespace LiteFramework
+
+namespace LiteFramework.Services.Content.Health.Space
 {
     /// <summary>
     /// 写探针（**通用实现**；<see cref="DriveInfoSpaceProbe"/> 探不到时的回退）。

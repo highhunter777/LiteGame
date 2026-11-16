@@ -10,6 +10,10 @@ using LiteSim.Tests;
 using RoomServer.Application;
 using RoomServer.Runtime;
 using Xunit;
+using LiteSim.Combat;
+using LiteSim.Match;
+using LiteSim.Simulation;
+
 
 namespace LiteNet.Tests
 {

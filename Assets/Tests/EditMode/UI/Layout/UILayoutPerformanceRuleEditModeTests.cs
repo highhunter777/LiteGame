@@ -6,7 +6,10 @@ using LiteGame.Editor.UITools.Validation.Rules;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteGame.Editor.UITools.Validation.Rules.Performance;
+using LiteGame.Editor.UITools.Validation.Rules.Visual;
+
 
 namespace LiteGame.Tests.EditMode
 {

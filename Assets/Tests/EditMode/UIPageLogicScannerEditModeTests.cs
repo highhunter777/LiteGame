@@ -6,7 +6,10 @@ using LiteGame.Editor.UITools.Reference;
 using LiteGame.Editor.UITools.Validation;
 using LiteGame.Editor.UITools.Validation.Rules;
 using NUnit.Framework;
-using UnityEditor;
+using UnityEditor;
+using LiteGame.Editor.UITools.Page.Manifest;
+using LiteGame.Editor.UITools.Validation.Rules.Page;
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -88,7 +91,7 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void 页面逻辑规则_模板页豁免()
         {
-            string manifestPath = ManifestFor("Tmp_Dialog", "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_Dialog.prefab");
+            string manifestPath = ManifestFor("Tmp_Dialog", "Assets/ShareResource/UI/Screens/Tmp_Dialog.prefab");
             CollectionAssert.IsEmpty(new PageLogicRule().Check(ContextFor(manifestPath)).ToList());
         }
 

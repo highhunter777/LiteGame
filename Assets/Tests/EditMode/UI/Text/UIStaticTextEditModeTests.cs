@@ -1,13 +1,20 @@
 ﻿using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Form.Logic;
+using LiteFramework.Services.UI.Layer;
+using LiteFramework.Services.UI.Localization;
+using LiteFramework.Services.UI.Service;
+using LiteFramework.Services.UI.Transition.Stages;
 using LiteFramework;
 using LiteGame.Editor.UITools.Text;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteFramework.Services.Localization;
+
 
 namespace LiteGame.Tests.EditMode
 {

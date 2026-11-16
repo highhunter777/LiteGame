@@ -6,7 +6,12 @@ using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.Catalog;
+using LiteGame.Battle.View.Catalog;
+using LiteFramework.Core.Clock;
+using LiteFramework.Services.Vfx;
+using LiteFramework.Services.Vfx.Handle;
+using LiteFramework.Services.Vfx.Model;
+
 
 namespace LiteGame.Tests.EditMode
 {

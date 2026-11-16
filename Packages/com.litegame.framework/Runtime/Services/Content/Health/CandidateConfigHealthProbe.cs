@@ -1,9 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
+using LiteFramework.Core.IO;
+using LiteFramework.Core.Serialization;
+using LiteFramework.Services.Content.Release;
 
-namespace LiteFramework
+
+namespace LiteFramework.Services.Content.Health
 {
     /// <summary>
     /// 候选配置健康探针（《热更与内容发布专项设计》§8"健康确认至少覆盖候选 ConfigSnapshot…"； §11"候选先解析与验证，再构造不可变 Snapshot"）。

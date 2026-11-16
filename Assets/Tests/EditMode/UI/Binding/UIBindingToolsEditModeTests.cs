@@ -7,7 +7,9 @@ using LiteGame.Editor.UITools.Validation;
 using LiteGame.Editor.UITools.Validation.Rules;
 using NUnit.Framework;
 using UnityEditor;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.UITools.Validation.Rules.Structure;
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -69,8 +71,8 @@ namespace LiteGame.Tests.EditMode
                 nodeCount += nodes.Length;
             }
             Assert.Greater(nodeCount, 0);
-            var login = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/LiteGame/Modules/UI/Content/Screens/Page_Login.prefab");
-            var index = LiteFramework.UI.BindIndexBuilder.Build(login);
+            var login = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/LiteGame/Account/Content/Page_Login.prefab");
+            var index = global::LiteFramework.Services.UI.Bind.Index.BindIndexBuilder.Build(login);
             foreach (var marker in login.GetComponentsInChildren<BindNode>(true).Where(n => !string.IsNullOrWhiteSpace(n.BindName)))
                 Assert.AreSame(marker.ResolveTarget() ?? marker.transform, index.Get<Component>(marker.BindName));
             Assert.IsNotNull(index.Get<UnityEngine.UI.Button>("Btn_GuestLogin"));

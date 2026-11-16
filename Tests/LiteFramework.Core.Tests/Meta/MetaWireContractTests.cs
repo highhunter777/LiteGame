@@ -5,8 +5,8 @@ using System.Text.Json.Nodes;
 using LiteGame;
 using MetaWire;
 using Xunit;
-using LiteGame.Modules.Meta.Abstractions.Room;
-using LiteGame.Modules.Meta.Wire;
+using LiteGame.Account.Http;
+using LiteGame.Lobby.Http;
 
 namespace LiteFramework.Core.Tests.Meta
 {
@@ -107,7 +107,7 @@ namespace LiteFramework.Core.Tests.Meta
             {
                 case Root.GuestLogin:
                 {
-                    MetaCall<GuestLoginInfo> call = api.ParseGuestLogin(json);
+                    MetaCall<GuestLoginInfo> call = new AccountJson(new StjJsonCodec()).ParseGuestLogin(json);
                     reason = call.Ok ? null : call.Failure.Detail;
                     return call.Ok;
                 }

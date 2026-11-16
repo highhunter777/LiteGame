@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Xunit;
+using Xunit;
+using LiteFramework.Core.Fsm;
+using LiteFramework.Core.Fsm.Spec;
+using LiteFramework.Core.Logging;
+
 
 namespace LiteFramework.Tests
 {

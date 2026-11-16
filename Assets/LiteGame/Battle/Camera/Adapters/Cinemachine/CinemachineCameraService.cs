@@ -1,9 +1,11 @@
 using LiteFramework;
-using LiteFramework.Services.UnityObjects;
+using LiteFramework.Adapters.Unity.Objects;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Cinemachine;
-using LiteGame.Battle.Camera;
+using LiteFramework.Core.Logging;
+
+
 
 namespace LiteGame.Battle.Camera.Adapters.Cinemachine
 {

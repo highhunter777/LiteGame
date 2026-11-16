@@ -1,6 +1,10 @@
 using LiteFramework;
-using NUnit.Framework;
-using LiteFramework;
+using NUnit.Framework;
+using LiteFramework.Adapters.YooAsset;
+using LiteFramework.Services.Content.Candidate;
+using LiteFramework.Services.Content.Release;
+using LiteFramework.Services.Content.Version;
+
 
 namespace LiteGame.Tests.EditMode
 {

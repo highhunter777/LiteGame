@@ -1,9 +1,17 @@
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using LiteFramework;
+using LiteFramework;
+using LiteFramework.Core.Scope;
+using LiteFramework.Services.Content.Candidate;
+using LiteFramework.Services.Content.Config;
+using LiteFramework.Services.Content.Health;
+using LiteFramework.Services.Content.Loading;
+using LiteFramework.Services.Content.Release;
+using LiteFramework.Services.Content.Version;
 
-namespace LiteFramework
+
+namespace LiteFramework.Services.Content.Activation
 {
     /// <summary>
     /// 内容激活器（§8 安全窗口）。

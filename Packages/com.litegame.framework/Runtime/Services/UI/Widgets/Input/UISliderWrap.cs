@@ -4,9 +4,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteFramework.Services.UI.Widgets.Core;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Widgets.Input
 {
     /// <summary>滑条封装：Set（免回调）与 onChanged 分离。</summary>
     public class UISliderWrap : MonoBehaviour, IUIInteractable

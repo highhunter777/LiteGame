@@ -6,8 +6,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using LiteGame.Adapters.Dev.Projection;
-using LiteGame.Adapters.Dev.Projection.Preview;
+using LiteGame.Dev.UI.Preview;
 
 namespace LiteGame.Editor.UITools.Preview
 {

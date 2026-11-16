@@ -5,7 +5,7 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using UnityEngine;
 
-namespace LiteFramework
+namespace LiteFramework.Services.Content.Loading
 {
     /// <summary>
     /// 表现域 prefab 租约缓存（《商业级通用客户端总设计》§8.2——"Prefab 租约从加载完成持有至 最后一个依赖实例销毁"）：VFX/Entity 等表现服务的加载口适配。

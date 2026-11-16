@@ -1,9 +1,14 @@
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using LiteFramework;
+using LiteFramework;
+using LiteFramework.Core.IO;
+using LiteFramework.Core.Logging;
+using LiteFramework.Services.Content.Loading;
+using LiteFramework.Services.Content.Release;
 
-namespace LiteFramework
+
+namespace LiteFramework.Services.Content.Activation
 {
     /// <summary>受控内容缓存清理结果（恢复链诊断面——如实记录删了什么、记录是否回退）。</summary>
     public readonly struct ContentCacheClearResult

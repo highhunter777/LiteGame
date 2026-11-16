@@ -8,8 +8,16 @@ using LiteFramework;
 using LiteGame;
 using LiteTesting.Unity;
 using NUnit.Framework;
-using UnityEngine.TestTools;
-using LiteFramework;
+using UnityEngine.TestTools;
+using LiteFramework.Adapters.Newtonsoft;
+using LiteFramework.Adapters.Unity.IO;
+using LiteFramework.Core.IO;
+using LiteFramework.Services.Content.Activation;
+using LiteFramework.Services.Content.Candidate;
+using LiteFramework.Services.Content.Candidate.Http;
+using LiteFramework.Services.Content.Release;
+using LiteFramework.Services.Content.Version;
+
 
 namespace LiteGame.Tests.EditMode
 {

@@ -1,4 +1,9 @@
-using LiteFramework.Animation;
+using LiteFramework.Adapters.Unity.AnimationBackends.Animator;
+using LiteFramework.Services.Animation.Backend;
+using LiteFramework.Services.Animation.Blend;
+using LiteFramework.Services.Animation.Channel;
+using LiteFramework.Services.Animation.Request;
+using LiteFramework.Services.Animation.Result;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;

@@ -6,6 +6,8 @@ using RoomServer;
 using RoomServer.Application;
 using RoomServer.Runtime;
 using Xunit;
+using LiteSim.World;
+
 
 namespace LiteNet.Tests
 {

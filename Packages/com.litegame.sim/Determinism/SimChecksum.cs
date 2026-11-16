@@ -1,4 +1,11 @@
+using LiteSim.Actions;
+using LiteSim.Combat;
+using LiteSim.Inventory;
+using LiteSim.Match;
+using LiteSim.Simulation;
+using LiteSim.Status;
 using LiteSim.Weapons;
+using LiteSim.World;
 using System;
 namespace LiteSim.Determinism
 {
@@ -201,8 +208,8 @@ namespace LiteSim.Determinism
 
         internal static uint MixFloat(uint h, float v)
         {
-            // 位型哈希：跨运行时逐位一致（取位走 BitUtil.Bits——位型转换唯一入口）
-            return MixUInt32(h, (uint)BitUtil.Bits(v));
+            // 位型哈希：跨运行时逐位一致（取位走 BitMath.Bits——位型转换唯一入口）
+            return MixUInt32(h, (uint)BitMath.Bits(v));
         }
     }
 }

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace LiteGame.Editor.UITools.Page
+namespace LiteGame.Editor.UITools.Page.Table
 {
     /// <summary>
     /// 表写/回滚/核验的端口（《UI 编辑器工具链专项设计》§3.6）：生产实现＝<see cref="UIPageTableHelper"/>；

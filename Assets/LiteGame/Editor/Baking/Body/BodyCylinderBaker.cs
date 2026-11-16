@@ -3,10 +3,13 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
-using LiteGame.Toolchain;
-using UnityEngine;
+using LiteGame.Editor.Toolchain.Contracts;
+using UnityEngine;
+using LiteGame.Editor.Baking.Map;
+using LiteGame.Editor.Baking.Targets;
 
-namespace LiteGame.EditorTools
+
+namespace LiteGame.Editor.Baking.Body
 {
     /// <summary>
     /// 身位圆柱烘焙工具（烘焙工具箱「身位圆柱」页，与 <see cref="MuzzleOffsetBaker"/> 同构）：把 <see cref="BakeTargets.PrefabPath"/> 根上的 **Chara。

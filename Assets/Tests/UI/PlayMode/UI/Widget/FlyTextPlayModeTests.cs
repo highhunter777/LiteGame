@@ -1,5 +1,5 @@
 using System.Collections;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Widgets.Panel;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;

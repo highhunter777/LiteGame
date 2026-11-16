@@ -3,8 +3,12 @@ using LiteFramework;
 using LiteGame;
 using LiteTesting.Unity;
 using NUnit.Framework;
-using UnityEngine;
-using LiteFramework;
+using UnityEngine;
+using LiteFramework.Adapters.Newtonsoft;
+using LiteFramework.Adapters.Unity.IO;
+using LiteFramework.Adapters.YooAsset;
+using LiteFramework.Core.IO;
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -18,8 +22,8 @@ namespace LiteGame.Tests.EditMode
         {
             var content = new YooAssetContentService(new FileSystem(new UnityPathProvider(), new NewtonsoftJsonSerializer()));
             var ex = Assert.Throws<InvalidOperationException>(() =>
-                content.AcquireAsync<GameObject>("Assets/LiteGame/Modules/UI/Content/Widgets/any.prefab").GetAwaiter().GetResult());
-            StringAssert.Contains("Assets/LiteGame/Modules/UI/Content/Widgets/any.prefab", ex.Message);   // 契约：失败含 location
+                content.AcquireAsync<GameObject>("Assets/ShareResource/UI/Widgets/any.prefab").GetAwaiter().GetResult());
+            StringAssert.Contains("Assets/ShareResource/UI/Widgets/any.prefab", ex.Message);   // 契约：失败含 location
         }
 
         [Test]

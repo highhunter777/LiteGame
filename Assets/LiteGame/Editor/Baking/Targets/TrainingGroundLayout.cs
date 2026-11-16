@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using LiteGame.Battle.Map;
 
-namespace LiteGame.EditorTools
+namespace LiteGame.Editor.Baking.Targets
 {
     /// <summary>
     /// 训练场布点工具（多图批；第三批 III-b 的一次性构建器 <c>AgentScripts/BuildTrainingGroundMap.cs</c> **版本化迁入本件**——《地图数据专项设计》地图场景约定）。

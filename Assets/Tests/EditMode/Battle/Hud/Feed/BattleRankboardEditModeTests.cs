@@ -5,9 +5,11 @@ using LiteTesting.Unity;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
-using LiteGame.Modules.Battle.Shared;
-using LiteGame.Modules.Battle.SubModules.HudSubModule.Drivers;
-using LiteGame.Modules.Battle.SubModules.HudSubModule.Model;
+using LiteGame.Battle.Characters;
+using LiteGame.Battle.Hud.Drivers;
+using LiteGame.Battle.Hud.Model;
+using LiteSim.World;
+
 
 namespace LiteGame.Tests.EditMode
 {

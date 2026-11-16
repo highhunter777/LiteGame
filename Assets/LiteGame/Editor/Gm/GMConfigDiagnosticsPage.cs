@@ -3,13 +3,19 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using LiteFramework;
-using LiteFramework;
 using UnityEditor;
 using UnityEngine;
 using LiteGame.Modules.Config;
-using LiteGame.Adapters.Dev.Debug.Kernel;
+using LiteGame.Dev.Kernel;
+using LiteGame.App.Content.Config;
+using LiteGame.App.Lifecycle;
+using LiteFramework.Core.Fsm;
+using LiteFramework.Core.Logging;
+using LiteFramework.Services.Content.Loading;
 
-namespace LiteGame.Editor
+
+
+namespace LiteGame.Editor.Gm
 {
     /// <summary>
     /// GM 工具箱·配置诊断页（原三区合一）：运行状态（FSM/内容服务/配置装载）+ 表查询 （cfg.Tables 反射自动发现。）。

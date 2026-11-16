@@ -1,8 +1,13 @@
 using LiteSim;
 using LiteSim.Weapons;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.Reconcile;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;
+using LiteGame.Battle.View.Reconcile;
+using LiteGame.Battle.View;
 using NUnit.Framework;
+using LiteSim.Actions;
+using LiteSim.Simulation;
+using LiteSim.World;
+using LiteSync.Snapshot;
+
 
 namespace LiteGame.Tests.EditMode.Sim
 {

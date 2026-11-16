@@ -1,4 +1,4 @@
-namespace LiteFramework
+namespace LiteFramework.Core.Command
 {
     /// <summary>命令注册配置（《命令总线专项设计》§2）：
     /// GmOnly = 权限门（三宏之外 release 一律 GmBlocked——GM 能力物理上进不了发布版）；

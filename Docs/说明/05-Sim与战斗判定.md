@@ -8,6 +8,8 @@
 
 判定代码位于 `Packages/com.litegame.sim/`：`Determinism/`（`LiteSim.Determinism`）持数学、向量、随机、三角函数、三角表、校验与 IEEE 探针；三角表由 Editor 生成器经 `toolbox.py trig` 生成到 `Determinism/SimTrigTables.cs`；`Map/`（`LiteSim.Map`）持逻辑地图数据、障碍、构建、规范摘要与出生点选择；`Input/SimInputFrame.cs`（`LiteSim.Input`）持演算消费的纯输入字段、按钮与预测保留位，设备采集与网络同步各归其所属能力；`Simulation/`（`LiteSim.Simulation`）持 `FrameDriver`、`FramePump` 与 `SimStep`，负责帧推进及显式执行顺序；`Movement/`（`LiteSim.Movement`）聚合 `MovementConfig`、`MovementValues` 与 `MovementSystem`，机制仍经实例数值传入；`Weapons/`（`LiteSim.Weapons`）聚合武器定义、装载表实例、槽运行态/枚举与武器系统，世界数组仍由 `SimWorldState` 单一持有；`Combat/`（`LiteSim.Combat`）聚合战斗配置/实例数值、判定几何、配置规范摘要和射击/伤害系统，机制仍只读传入实例，摘要方案与步骤顺序不变。纯 C#、零引擎依赖，客户端（Unity）与服务端（RoomServer，.NET 8）**引用同一份源**。战斗的"真相"只在这一层产生：网络层搬运差异与摘要，表现层只读。
 
+世界状态、快照环与纯输入历史分别位于 `World/`、`Replay/`；`LiteSim.Replay.SimReplay` 统一执行世界保存、恢复与重演。`LiteSync.Client.Prediction.RollbackSim` 和 InputHistory 负责输入预测/确认、权威比较与纠偏时机，网络投影 `SimWorldStateSnapshot`、`AuthoritativeFrameInfo` 属 `LiteSync.Snapshot`。
+
 联机模型是**服务器权威 + 客户端预测**：
 
 - 服务端跑唯一权威 Sim；客户端本地跑同一份 Sim 来"猜"自己的移动与开火，从而隐藏 RTT；
@@ -18,7 +20,7 @@
 
 ## 2. 逻辑帧：60Hz 定长 + 累加器追帧
 
-`Packages/com.litegame.sim/Simulation/FrameDriver.cs` 是客户端预测路径的帧推进器（`RollbackSim` 持有）：
+`Packages/com.litegame.sim/Simulation/FrameDriver.cs` 是客户端预测路径的帧推进器（`SimReplay` 持有，Sync 的 `RollbackSim` 显式调用）：
 
 ```text
 _accumulator += realDelta
@@ -130,11 +132,11 @@ SimStep.Step(..., advanceMatch: false)
 
 公共口径只覆盖"全量快照可重建、客户端可预测"的层：私有面（他人弹药/技能 CD/背包/资源）、`RngState`、状态效果明细**不进比对**——客户端永远无法重建，进了只会制造永假和解。
 
-字段清单不手写：实体与运行态结构的公开/全量字段由 `[StateLayer]` 标注生成到 `Packages/com.litegame.sim/Diagnostics/Generated/EntitySlot.Sync.g.cs`（生成器 `scripts/codegen/toolbox.py sync-code`）。给结构体加判定字段后必须重跑生成器，漏改表现为"该层分叉但和解不报"的静默漂移。
+字段清单不手写：实体与运行态结构的公开/全量字段由 `[StateLayer]` 标注生成到 `Packages/com.litegame.sim/World/EntitySlot.Sync.g.cs`（生成器 `scripts/codegen/toolbox.py sync-code`）。给结构体加判定字段后必须重跑生成器，漏改表现为"该层分叉但和解不报"的静默漂移。
 
 ## 6. 客户端预测、回滚、和解
 
-`Packages/com.litegame.sim/Scripts/Pipeline/Frame/RollbackSim.cs`：
+`Packages/com.litegame.sync/Client/Prediction/RollbackSim.cs`：
 
 - **环与历史**：快照环容量 `MaxRollbackFrames+1 = 9`，输入历史 32 帧；构造期 `Capture(0)` 锚定帧 0，第 1 步回滚天然可用。
 - **每渲染帧**：`Tick` 先 `PrepareNext(Frame+1)`、重置 `_rollbacksThisFrame`，再 `FrameDriver.Tick`；停预测期不推进。

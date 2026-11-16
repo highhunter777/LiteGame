@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteFramework.Animation
+namespace LiteFramework.Services.Animation.Blend
 {
     /// <summary>
     /// 移动混合权重数学（《动画模块专项设计》§4"权重由 Driver 给"的**纯计算面**）： 速度轴三段线性插值 + 瞄准方向轴四向相邻插值——只有 float 入参，不读 Transform、不碰播放器。

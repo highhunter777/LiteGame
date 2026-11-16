@@ -1,25 +1,24 @@
 {
-    "name": "LiteGame.Editor.UITools",
-    "rootNamespace": "LiteGame",
-    "references": [
-        "LiteGame",
-        "LiteFramework",
-        "LiteFramework.Editor",
-        "LiteGame.Adapters.Dev",
-        "LiteGame.Editor.Core",
-        "Luban.Runtime",
-        "Luban.Tables",
-        "Unity.TextMeshPro"
-    ],
-    "includePlatforms": [
-        "Editor"
-    ],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "autoReferenced": false,
-    "defineConstraints": [],
-    "versionDefines": [],
-    "noEngineReferences": false
+  "name": "LiteGame.Editor.UITools",
+  "rootNamespace": "LiteGame",
+  "references": [
+    "LiteGame",
+    "LiteFramework",
+    "LiteFramework.Editor",
+    "LiteGame.Adapters.Dev",
+    "LiteGame.Editor.Core",
+    "Luban.Runtime",
+    "Unity.TextMeshPro"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
 }

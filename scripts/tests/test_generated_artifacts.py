@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Generated-artifact contracts: uniform toolbox signature + deterministic regen.
 
-Covers the 10 toolbox-owned text artifacts (plan v8 assumption 1) and the
+Covers the 15 toolbox-owned text artifacts (plan v8 assumption 1) and the
 content envelope's canonical manifest.
 
 Pinned by this file (tests-first, implementation task T3):
@@ -42,17 +42,16 @@ gen_candidate = _load("gen_candidate", "scripts/content/gen-candidate.py")
 gen_luban = _load("gen_luban", "scripts/codegen/gen_luban.py")
 gen_sync_code = _load("gen_sync_code", "scripts/codegen/gen_sync_code.py")
 
-SYNC_OUTPUT = ROOT / "Packages" / "com.litegame.sim" / "Diagnostics" / "Generated" / "EntitySlot.Sync.g.cs"
+SYNC_OUTPUTS = tuple(ROOT / relative for relative in gen_sync_code.OUTPUTS.values())
 
-# artifact path -> toolbox tool token (8 artifacts; ui-page emits catalog + PageIds)
-GENERATED = {
+# artifact path -> toolbox tool token (per-owner sync partials plus hash/page/API outputs)
+GENERATED = {**{relative: "sync-code" for relative in gen_sync_code.OUTPUTS.values()},
     "Packages/com.litegame.sync/Protocol/BuildHash.g.cs": "build-hash",
     "Server/MetaServer/Host/BuildHash.g.cs": "build-hash",
-    "Packages/com.litegame.sim/Diagnostics/Generated/EntitySlot.Sync.g.cs": "sync-code",
-    "Assets/LiteGame/Modules/UI/Generated/UIPageCatalog.g.cs": "ui-page",
-    "Assets/LiteGame/Modules/UI/Generated/PageIds.g.cs": "ui-page",
-    "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Generated/UIBindIndex.Api.g.cs": "ui-api",
-    "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Generated/UIBindBase.Api.g.cs": "ui-api",
+    "Assets/LiteGame/App/Pages/Generated/UIPageCatalog.g.cs": "ui-page",
+    "Assets/LiteGame/App/Pages/Generated/PageIds.g.cs": "ui-page",
+    "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindIndex.Api.g.cs": "ui-api",
+    "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindBase.Api.g.cs": "ui-api",
     "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Generated/UIApiManifest.g.cs": "ui-api",
 }
 
@@ -75,7 +74,7 @@ def signature_block(path):
 
 class SignatureTests(unittest.TestCase):
     def test_every_toolbox_artifact_carries_the_uniform_signature(self):
-        self.assertEqual(len(GENERATED), 8)
+        self.assertEqual(len(GENERATED), 15)
         tracked = subprocess.run(
             ["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.cs"], cwd=ROOT, capture_output=True,
             text=True, encoding="utf-8", check=True).stdout.splitlines()
@@ -112,10 +111,12 @@ class SignatureTests(unittest.TestCase):
 
 class IdempotenceTests(unittest.TestCase):
     def test_sync_code_regeneration_is_byte_identical(self):
-        built = gen_sync_code.build()
-        on_disk = SYNC_OUTPUT.read_bytes().decode("utf-8-sig")
-        self.assertEqual(built, on_disk)
-        self.assertIn("\r\n", built, "generated artifact keeps CRLF")
+        outputs = gen_sync_code.build()
+        self.assertEqual(set(gen_sync_code.OUTPUTS.values()), set(outputs))
+        for relative, built in outputs.items():
+            with self.subTest(artifact=relative):
+                self.assertEqual(built, (ROOT / relative).read_bytes().decode("utf-8-sig"))
+                self.assertIn("\r\n", built, "generated artifact keeps CRLF")
 
     def test_build_hash_constants_match_sources_via_toolbox(self):
         result = subprocess.run(
@@ -127,14 +128,14 @@ class IdempotenceTests(unittest.TestCase):
         self.assertIn("CHECK OK", result.stdout)
 
     def test_sync_code_check_accepts_the_crlf_workspace_without_rewriting(self):
-        before = SYNC_OUTPUT.read_bytes()
+        before = {path: path.read_bytes() for path in SYNC_OUTPUTS}
         result = subprocess.run(
             [sys.executable, str(CODEGEN / "toolbox.py"), "sync-code", "--check"],
             cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=120,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(SYNC_OUTPUT.read_bytes(), before,
+        self.assertEqual({path: path.read_bytes() for path in SYNC_OUTPUTS}, before,
                          "--check must not rewrite the checked-in artifact")
 
     def test_luban_reads_the_live_table_layout(self):
@@ -181,7 +182,7 @@ class SyncCodeFingerprintTests(unittest.TestCase):
             (root / "EntitySlot.cs").write_text(source_text, encoding="utf-8")
             with mock.patch.object(gen_sync_code, "ROOT", str(root)), \
                  mock.patch.object(gen_sync_code, "TARGETS", [("EntitySlot", "EntitySlot.cs")]):
-                return gen_sync_code.build()
+                return next(iter(gen_sync_code.build().values()))
 
     def test_non_state_layer_edits_do_not_change_the_head(self):
         baseline = self.build_with(self.SOURCE)
@@ -257,21 +258,29 @@ class SyncCodeNamespaceTests(unittest.TestCase):
             for (name, path), namespace in zip(targets, ("Game", "Game.Weapons", "Game")):
                 Path(temp, path).write_text(self.SOURCE.replace("EntitySlot", name).replace("LiteSim", namespace), encoding="utf-8")
             with mock.patch.object(gen_sync_code, "ROOT", temp), mock.patch.object(gen_sync_code, "TARGETS", targets):
-                built = gen_sync_code.build()
+                outputs = gen_sync_code.build()
+                built = "".join(outputs.values())
             self.assertEqual(["Game", "Game.Weapons", "Game"], re.findall(r"^namespace ([\w.]+)", built, re.M))
             self.assertEqual([name for name, _ in targets], re.findall(r"public partial struct (\w+)", built))
             self.assertTrue(built.endswith("\r\n"))
             self.assertNotIn("\n", built.replace("\r\n", ""))
 
     def test_repository_targets_generate_exactly_one_matching_partial_each(self):
-        built = gen_sync_code.build()
-        self.assertEqual(["LiteSim", "LiteSim.Weapons", "LiteSim"], re.findall(r"^namespace ([\w.]+)", built, re.M))
-        self.assertEqual([name for name, _ in gen_sync_code.TARGETS], re.findall(r"public partial struct (\w+)", built))
-        self.assertEqual("c0be3943", re.search(r"sha256:([0-9a-f]{8})", signature_block_text(built)).group(1))
+        outputs = gen_sync_code.build()
+        self.assertEqual(set(gen_sync_code.OUTPUTS.values()), set(outputs))
+        expected_namespaces = {
+            "EntitySlot": "LiteSim.World", "WeaponRuntime": "LiteSim.Weapons",
+            "ActionRuntime": "LiteSim.Actions", "StatusSlotData": "LiteSim.Status",
+            "MatchBagSlot": "LiteSim.Inventory", "ItemState": "LiteSim.Inventory",
+            "ProjectileState": "LiteSim.Combat", "ZoneState": "LiteSim.Combat",
+        }
         for name, source in gen_sync_code.TARGETS:
-            expected = "LiteSim.Weapons" if name == "WeaponRuntime" else "LiteSim"
+            built = outputs[gen_sync_code.OUTPUTS[name]]
+            expected = expected_namespaces[name]
+            self.assertEqual([expected], re.findall(r"^namespace ([\w.]+)", built, re.M))
+            self.assertEqual("c0be3943", re.search(r"sha256:([0-9a-f]{8})", signature_block_text(built)).group(1))
             self.assertEqual(expected, gen_sync_code.source_namespace(str(ROOT / source), name))
-            self.assertEqual(1, len(re.findall(r"public partial struct " + name + r"\b", built)))
+            self.assertEqual([name], re.findall(r"public partial struct (\w+)", built))
 
 
 class CandidateManifestTests(unittest.TestCase):

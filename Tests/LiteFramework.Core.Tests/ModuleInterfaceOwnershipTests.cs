@@ -11,9 +11,9 @@ namespace LiteFramework.Core.Tests
     public sealed class ModuleInterfaceOwnershipTests
     {
         [Theory]
-        [InlineData("Assets/LiteGame/Modules/Battle/Abstractions/Run/IBattleRun.cs", "LiteGame")]
+        [InlineData("Assets/LiteGame/Battle/Session/IBattleRun.cs", "LiteGame")]
         [InlineData("Assets/LiteGame/Battle/Input/IIntentSource.cs", "LiteGame")]
-        [InlineData("Packages/com.litegame.framework/Runtime/Core/Command/Abstractions/ICommand.cs", "LiteFramework")]
+        [InlineData("Packages/com.litegame.framework/Runtime/Core/Command/ICommand.cs", "LiteFramework")]
         public void ExistingPublicPortsResolveToDeclaredAssembly(string relative, string owner)
         {
             string root = RepoRoot();
@@ -36,13 +36,13 @@ namespace LiteFramework.Core.Tests
             try
             {
                 Write(root, "Assets/LiteGame/LiteGame.asmdef", "{\"name\":\"LiteGame\"}");
-                Write(root, "Assets/LiteGame/Modules/Battle/Hud/Presentation/IPanel.cs", "namespace LiteGame.Modules.Battle.Hud.Presentation { public interface IPanel {} }");
-                Write(root, "Assets/LiteGame/Modules/Battle/Hud/Abstractions/IReadModel.cs", "namespace LiteGame.Modules.Battle.Hud.Abstractions { public interface IReadModel {} }");
-                Write(root, "Assets/LiteGame/Modules/Battle/Hud/Services/IBadge.cs", "namespace LiteGame.Modules.Battle.Hud.Services { public interface IBadge {} }");
+                Write(root, "Assets/LiteGame/Battle/Hud/Presentation/IPanel.cs", "namespace LiteGame.Battle.Hud.Presentation { public interface IPanel {} }");
+                Write(root, "Assets/LiteGame/Battle/Hud/Abstractions/IReadModel.cs", "namespace LiteGame.Battle.Hud.Abstractions { public interface IReadModel {} }");
+                Write(root, "Assets/LiteGame/Battle/Hud/Services/IBadge.cs", "namespace LiteGame.Battle.Hud.Services { public interface IBadge {} }");
                 Assert.Empty(ProductOwnershipViolations(root));
-                Write(root, "Assets/LiteGame/Modules/Services/Battle/IPanel.cs", "namespace LiteGame.Modules.Services.Battle { public interface IPanel {} }");
+                Write(root, "Assets/LiteGame/Services/Battle/IPanel.cs", "namespace LiteGame.Services.Battle { public interface IPanel {} }");
                 Assert.Contains(ProductOwnershipViolations(root), item => item.Contains("horizontal:Services"));
-                Write(root, "Assets/LiteGame/Modules/Battle/Hud/Presentation/Split.asmdef", "{\"name\":\"SplitPresentation\"}");
+                Write(root, "Assets/LiteGame/Battle/Hud/Presentation/Split.asmdef", "{\"name\":\"SplitPresentation\"}");
                 Assert.Contains(ProductOwnershipViolations(root), item => item.Contains("SplitPresentation"));
             }
             finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
@@ -50,8 +50,9 @@ namespace LiteFramework.Core.Tests
 
         private static string[] ProductOwnershipViolations(string root)
         {
-            string modules = Path.Combine(root, "Assets/LiteGame/Modules");
+            string modules = Path.Combine(root, "Assets/LiteGame");
             var ports = Directory.EnumerateFiles(modules, "*.cs", SearchOption.AllDirectories)
+                .Where(file => !new[] { "/Bootstrap/", "/Editor/", "/Dev/" }.Any(part => file.Replace('\\', '/').Contains(part, StringComparison.Ordinal)))
                 .Where(file => Regex.IsMatch(File.ReadAllText(file), @"\bpublic\s+interface\s+\w")).ToArray();
             Assert.NotEmpty(ports);
             var offenders = ports.Select(port => new { File = port, Owner = DeclaredAssemblyOwner(port) })

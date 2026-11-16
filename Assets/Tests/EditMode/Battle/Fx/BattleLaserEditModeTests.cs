@@ -11,9 +11,13 @@ using UnityEngine;
 using LiteFramework;
 using LiteGame;
 using LiteGame.Battle.Input;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;
-using LiteGame.Modules.Battle.SubModules.CombatSubModule.Fx;
-using LiteGame.Adapters.Dev.Debug.Session;
+using LiteGame.Battle.View;
+using LiteGame.Battle.Weapons.Fx;
+using LiteGame.Battle.Dev.Session;
+using LiteSim.Match;
+using LiteSim.World;
+using LiteSync.Client.Prediction;
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -89,7 +93,7 @@ namespace LiteGame.Tests.EditMode
 
         private (InputService Input, BattleLaserDriver Driver, LineRenderer Beam) BuildDriver(
             SimView view, RollbackSim sim, SimMapData map, MatchTestRules rules = null,
-            LiteGame.IDevSession dev = null)
+            global::LiteGame.App.Development.IDevSession dev = null)
         {
             var input = new InputService();
             input.SetSource(new FixedAimSource());           // 只用被拦门；激光不读瞄准输入

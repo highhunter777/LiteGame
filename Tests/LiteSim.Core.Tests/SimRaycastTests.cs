@@ -3,6 +3,8 @@ using LiteSim.Determinism;
 using LiteSim.Map;
 using LiteSim;
 using Xunit;
+using LiteSim.World;
+
 
 namespace LiteSim.Tests
 {

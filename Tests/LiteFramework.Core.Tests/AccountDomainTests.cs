@@ -7,9 +7,11 @@ using LiteFramework;
 using LiteGame;
 using MetaWire;
 using Xunit;
-using LiteGame.Modules.Meta.Abstractions;
-using LiteGame.Modules.Meta.Abstractions.Account;
-using LiteGame.Modules.Meta.Abstractions.Room;
+using LiteGame.Account;
+using LiteGame.Lobby;
+using LiteGame.Account.Http;
+using LiteFramework.Core.Scope;
+
 
 namespace LiteFramework.Core.Tests
 {
@@ -83,12 +85,12 @@ namespace LiteFramework.Core.Tests
             }
         }
 
-        private sealed class FakeAccountSession : IMetaAccountSession
+        private sealed class FakeAccountSession : global::LiteGame.Lobby.ILobbyAccountSession
         {
             public string AccountId => "acc-1";
             public bool IsLoggedIn => true;
 
-            public UniTask<MetaCall<IReadOnlyList<LobbyInstanceView>>> ListRoomsAsync()
+            public UniTask<MetaCall<IReadOnlyList<LobbyInstanceView>>> ListRoomsAsync(CancellationToken ct = default)
                 => UniTask.FromResult(MetaCall<IReadOnlyList<LobbyInstanceView>>.OkResult(new LobbyInstanceView[0]));
 
             public UniTask<MetaCall<JoinTicketInfo>> RequestJoinTicketAsync(string roomId, CancellationToken ct = default)
@@ -102,7 +104,7 @@ namespace LiteFramework.Core.Tests
                 string template, string gmKey, CancellationToken ct = default)
                 => UniTask.FromResult(MetaCall<JoinTicketInfo>.Failed(MetaFailure.Network("unused")));
 
-            public UniTask<MetaCall<IReadOnlyList<MatchRecordInfo>>> ListRecordsAsync(int limit)
+            public UniTask<MetaCall<IReadOnlyList<MatchRecordInfo>>> ListRecordsAsync(int limit, CancellationToken ct = default)
                 => UniTask.FromResult(MetaCall<IReadOnlyList<MatchRecordInfo>>.OkResult(new MatchRecordInfo[0]));
 
             public void Logout(string reason) { }
@@ -122,7 +124,7 @@ namespace LiteFramework.Core.Tests
             public bool IsOpen { get; private set; } = true;
             public string AccountId => "acc-1";
             public ClientScope Scope => _scope;
-            public IMetaAccountSession Account { get; } = new FakeAccountSession();
+            public AccountSession Account { get; } = new AccountSession("acc-1", "tok-1");
 
             /// <summary>Close 时账户域是否仍在开（调度期不得自拆）。</summary>
             public bool OpenWhenClosed { get; private set; }

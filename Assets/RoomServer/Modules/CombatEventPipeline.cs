@@ -3,6 +3,8 @@ using LiteSync.Events;
 using LiteSim;
 using RoomServer.Runtime;
 using Proto = LiteSync.Protocol.Proto;
+using LiteSim.Combat;
+
 
 namespace RoomServer.Application
 {

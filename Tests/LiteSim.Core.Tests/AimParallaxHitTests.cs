@@ -4,6 +4,8 @@ using System;
 using System.Text;
 using LiteSim;
 using Xunit;
+using LiteSim.World;
+
 
 namespace LiteSim.Tests
 {

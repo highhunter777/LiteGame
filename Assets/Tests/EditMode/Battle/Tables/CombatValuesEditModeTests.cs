@@ -10,7 +10,9 @@ using Luban;
 using NUnit.Framework;
 using UnityEngine;
 using LiteFramework;
-using LiteGame.Modules.Config;
+using LiteGame.Modules.Config;
+using LiteGame.App.Content.Config;
+
 
 namespace LiteGame.Tests.EditMode
 {

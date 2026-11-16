@@ -3,10 +3,26 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.Services.UnityObjects;
-using UnityEngine;
+using LiteFramework.Adapters.Unity.Objects;
+using UnityEngine;
+using LiteFramework.Core.Clock;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Logging;
+using LiteFramework.Core.Scope;
+using LiteFramework.Services.Localization;
+using LiteFramework.Services.UI.Dialog;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Form.Logic;
+using LiteFramework.Services.UI.Layer;
+using LiteFramework.Services.UI.Navigation;
+using LiteFramework.Services.UI.Style.Theme;
+using LiteFramework.Services.UI.Transition;
+using LiteFramework.Services.UI.Transition.Stages;
+using LiteFramework.Adapters.Unity.Async;
 
-namespace LiteFramework.UI
+
+
+namespace LiteFramework.Services.UI.Service
 {
     /// <summary>
     /// UI 服务：栈 / 层级组 / 状态机 / 实例化管线 + 策略三件（构造注入，默认实现服务内自带——服务零策略硬编码） + 转场编排层（§1.5：状态机 + 排队 1 + 超时兜底 + 服务统一管交互门。）。

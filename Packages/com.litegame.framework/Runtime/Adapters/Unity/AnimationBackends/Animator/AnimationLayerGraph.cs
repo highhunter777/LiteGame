@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
 
-namespace LiteFramework.Animation
+namespace LiteFramework.Adapters.Unity.AnimationBackends.Animator
 {
     /// <summary>
     /// 分层混合图（《动画模块专项设计》§7"PlayableGraph 采用 Manual 更新"、§12"节点数有界"）： **图拓扑、层序常量、连/断线与层权重的唯一持有者**——后端本体只按通道角色调用它。
@@ -32,7 +32,7 @@ namespace LiteFramework.Animation
         /// "机 Start 即提交 MoveBlend(Idle=1)" 的同帧落位兜底；控制器存在时仍占基础层作默认姿态）。
         /// 缺 Animator 的灰盒视图不建后端，由驱动层跳过，表现为无动画而非报错。</param>
         /// <param name="layered">分层＝三通道 6 输入；不分层＝仅基础通道 2 输入（与后端构造模式同源同参）。</param>
-        public AnimationLayerGraph(Animator animator, bool layered = true)
+        public AnimationLayerGraph(UnityEngine.Animator animator, bool layered = true)
         {
             InputCount = layered ? OverlayCurrent + 1 : BaseTail + 1;
 

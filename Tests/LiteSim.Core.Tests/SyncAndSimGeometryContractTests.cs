@@ -7,6 +7,8 @@ using System.Text;
 using System.Text.RegularExpressions;
 using LiteSim;
 using Xunit;
+using LiteSim.Match;
+
 
 namespace LiteSim.Tests
 {
@@ -162,7 +164,7 @@ namespace LiteSim.Tests
         public void UT11_SimConfigMapper_HasCombatGeomParameter()
         {
             string text = ReadRepoText("Packages/com.litegame.shared/Runtime/Config/SimConfigMapper.cs");
-            Match signature = Regex.Match(text,
+            System.Text.RegularExpressions.Match signature = Regex.Match(text,
                 @"public\s+static\s+CombatValues\s+BuildCombatValues\s*\((?<params>[^)]*)\)",
                 RegexOptions.CultureInvariant);
             Assert.True(signature.Success, "SimConfigMapper 缺少 BuildCombatValues 声明");
@@ -179,7 +181,7 @@ namespace LiteSim.Tests
                 @"\bCombatConfig\s*\.\s*(?:" + string.Join("|", OldGeometryMembers) + @")\b";
             var offenders = new List<string>();
 
-            foreach (string relativeRoot in new[] { "Packages/com.litegame.sim/Scripts", "Packages/com.litegame.sim/Systems" })
+            foreach (string relativeRoot in new[] { "Packages/com.litegame.sim" })
             {
                 string dir = RepoPath(relativeRoot);
                 Assert.True(Directory.Exists(dir), "缺少判定面目录：" + relativeRoot);
@@ -187,7 +189,7 @@ namespace LiteSim.Tests
                 {
                     if (IsBuildArtifact(file)) continue;
                     string code = StripCommentsAndStrings(File.ReadAllText(file));
-                    foreach (Match match in Regex.Matches(code, pattern, RegexOptions.CultureInvariant))
+                    foreach (System.Text.RegularExpressions.Match match in Regex.Matches(code, pattern, RegexOptions.CultureInvariant))
                         offenders.Add(Relative(file) + " :: " + match.Value);
                 }
             }

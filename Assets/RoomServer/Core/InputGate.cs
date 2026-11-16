@@ -4,7 +4,9 @@ using LiteSim.Combat;
 using LiteSim.Input;
 using LiteSim.Determinism;
 
-using LiteSync.Shared;
+
+using LiteSim.Simulation;
+
 namespace RoomServer.Runtime
 {
     /// <summary>

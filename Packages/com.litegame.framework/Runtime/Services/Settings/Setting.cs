@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 
-namespace LiteFramework
+namespace LiteFramework.Services.Settings
 {
 
     /// <summary>

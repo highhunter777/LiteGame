@@ -1,8 +1,13 @@
 using System;
 using Cysharp.Threading.Tasks;
-using LiteFramework;
+using LiteFramework;
+using LiteFramework.Core.Logging;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Adapters.Unity.Async;
 
-namespace LiteFramework.UI
+
+
+namespace LiteFramework.Services.UI.Transition
 {
     /// <summary>阶段共用动作（Out/In 两个阶段完全同构，收口在一处）。</summary>
     internal static class TransitionStageOps

@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using LiteGame.Editor.UITools.Page;
+using LiteGame.Editor.UITools.Page;
+using LiteGame.Editor.UITools.Page.Manifest;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+
+namespace LiteGame.Editor.UITools.Validation.Rules.Structure
 {
     /// <summary>
     /// 契约族：页面清单与 `tbuiform`/磁盘一致（《UI 编辑器工具链专项设计》§6.2「契约」+ §8.5）。

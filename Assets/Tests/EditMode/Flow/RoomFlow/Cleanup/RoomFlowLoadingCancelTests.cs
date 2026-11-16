@@ -1,9 +1,11 @@
 using System.Collections;
 using System.Threading;
-using LiteGame.Modules.UI;
+
 using NUnit.Framework;
 using UnityEngine.TestTools;
-using LiteGame.Modules.Meta.Abstractions.Session;
+using LiteGame.Account.Http;
+using LiteGame.App.Lifecycle;
+
 
 namespace LiteGame.Tests.EditMode
 {

@@ -40,8 +40,8 @@ namespace LiteFramework.Core.Tests
         public void 恢复执行器有生产消费者()
         {
             string root = RepoRoot();
-            string patch = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Modules/Procedure/SubModules/StagesSubModule/Flow/ProcedurePatch.cs"));
-            string error = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Modules/Procedure/SubModules/StagesSubModule/Flow/ProcedureError.cs"));
+            string patch = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/App/Lifecycle/ProcedurePatch.cs"));
+            string error = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/App/Lifecycle/ProcedureError.cs"));
 
             Assert.Contains("ErrorRecoveryService", patch);
             Assert.Contains("HandleAsync", patch);

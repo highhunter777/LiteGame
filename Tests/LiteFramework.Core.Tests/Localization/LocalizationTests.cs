@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Xunit;
+using Xunit;
+using LiteFramework.Services.Localization;
+
 
 namespace LiteFramework.Tests
 {

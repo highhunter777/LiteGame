@@ -1,5 +1,5 @@
 using LiteFramework.Services.UI.Bind.Markers;
-using LiteCodeGen.EditorTools;
+using LiteFramework.Binding;
 using LiteGame.Editor.UITools.Binding;
 using UnityEditor;
 using UnityEngine;

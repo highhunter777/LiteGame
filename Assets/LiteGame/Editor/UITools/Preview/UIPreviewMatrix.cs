@@ -5,7 +5,7 @@ using System.Linq;
 using LiteGame;
 using LiteGame.Editor.UITools;
 using Newtonsoft.Json;
-using LiteGame.Adapters.Dev.Projection.Preview;
+using LiteGame.Dev.UI.Preview;
 
 namespace LiteGame.Editor.UITools.Preview
 {

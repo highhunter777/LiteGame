@@ -2,15 +2,18 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Layer;
+using LiteFramework.Services.UI.Service;
 using LiteSim;
 using LiteSim.Input;
 using LiteSim.Determinism;
 using UnityEngine;
 using LiteGame.Battle.Input;
-using LiteGame.Modules.UI;
+using LiteGame.App.Pages.Generated;
+using LiteFramework.Adapters.Unity.Async;
 
-namespace LiteGame
+
+namespace LiteGame.App.Probes
 {
     /// <summary>
     /// 模态输入恢复 Player 探针（准入项「UI 与表现可组合」的"模态输入恢复 Player 段"证据）。
@@ -18,7 +21,7 @@ namespace LiteGame
     public static class InputModalProbe
     {
         private const string Arg = "-inputmodal";
-        private const string ModalFormPrefab = "LiteGame/Modules/UI/Content/Screens/Tmp_BaselineB.prefab";
+        private const string ModalFormPrefab = "LiteGame/Dev/UI/Content/Tmp_BaselineB.prefab";
         private const int FramesPerPhase = 8;
         private const float ReadyTimeoutSec = 180f;
         private const float RetryIntervalSec = 1f;

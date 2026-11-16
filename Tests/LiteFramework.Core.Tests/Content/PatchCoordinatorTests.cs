@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Xunit;
+using Xunit;
+using LiteFramework.Services.Content.Activation;
+using LiteFramework.Services.Content.Health;
+using LiteFramework.Services.Content.Release;
+
 
 namespace LiteFramework.Tests
 {

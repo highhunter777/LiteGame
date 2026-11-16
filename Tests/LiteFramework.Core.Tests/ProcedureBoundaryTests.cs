@@ -49,7 +49,7 @@ namespace LiteFramework.Core.Tests
         {
             string root = RepoRoot();
             string battle = StripCommentsAndStrings(File.ReadAllText(Path.Combine(root,
-                "Assets/LiteGame/Modules/Procedure/SubModules/StagesSubModule/Play/ProcedureBattle.cs")));
+                "Assets/LiteGame/Battle/Session/ProcedureBattle.cs")));
 
             Assert.Contains("IBattleRunFactory", battle);
             Assert.Contains("_run.Tick(", battle);
@@ -59,9 +59,10 @@ namespace LiteFramework.Core.Tests
 
         private static IEnumerable<string> ProcedureFiles(string root)
         {
-            string procedure = Path.Combine(root, "Assets", "LiteGame", "Modules", "Procedure");
-            foreach (string file in Directory.GetFiles(procedure, "*.cs", SearchOption.AllDirectories))
-                yield return file;
+            string product = Path.Combine(root, "Assets", "LiteGame");
+            string[] procedures = Directory.GetFiles(product, "Procedure*.cs", SearchOption.AllDirectories);
+            Assert.NotEmpty(procedures);
+            foreach (string file in procedures) yield return file;
         }
 
         /// <summary>去注释/字符串（轻量词法：只服务守卫的"代码区"判据）。</summary>

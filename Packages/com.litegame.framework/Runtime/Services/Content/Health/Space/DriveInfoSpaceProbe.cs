@@ -1,6 +1,9 @@
-using System;
+using System;
+using LiteFramework.Core.IO;
+using LiteFramework.Core.Logging;
 
-namespace LiteFramework
+
+namespace LiteFramework.Services.Content.Health.Space
 {
     /// <summary>
     /// 磁盘余量探测（**桌面平台的诚实实现**；移动端回退不可知）。

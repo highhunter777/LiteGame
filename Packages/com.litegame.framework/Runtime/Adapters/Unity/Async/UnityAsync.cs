@@ -1,7 +1,7 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 
-namespace LiteFramework
+namespace LiteFramework.Adapters.Unity.Async
 {
     /// <summary>
     /// Unity PlayerLoop 异步原语唯一封装入口。

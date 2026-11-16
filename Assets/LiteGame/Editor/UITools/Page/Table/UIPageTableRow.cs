@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteGame.Editor.UITools.Page
+namespace LiteGame.Editor.UITools.Page.Table
 {
     /// <summary>
     /// `tbuiform` 行投影（《UI 编辑器工具链专项设计》§3.1/§3.6）：表读面/写面与页面清单对账共用的行 DTO。

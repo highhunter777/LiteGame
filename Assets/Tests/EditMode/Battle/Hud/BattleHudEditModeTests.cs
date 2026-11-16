@@ -3,13 +3,16 @@ using LiteSim.Determinism;
 using LiteSim;
 using LiteTesting;
 using LiteTesting.Unity;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Widgets.Bar;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using LiteGame.Modules.Battle.SubModules.HudSubModule.Drivers;
-using LiteGame.Modules.Battle.SubModules.HudSubModule.Model;
+using LiteGame.Battle.Hud.Drivers;
+using LiteGame.Battle.Hud.Model;
+using LiteSim.Simulation;
+using LiteSim.World;
+
 
 namespace LiteGame.Tests.EditMode
 {

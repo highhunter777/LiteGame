@@ -1,16 +1,19 @@
 using System;
 using System.Linq;
 using System.Reflection;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Widgets.Core;
 using LiteGame.Editor.UITools.Page;
 using LiteGame.Editor.UITools.Preview;
-using LiteGame.Toolchain;
+using LiteGame.Editor.Core;
+using LiteGame.Editor.Toolchain.Registry;
 using LiteTesting;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
-using LiteGame.Adapters.Dev.Debug.Session;
+using LiteGame.Battle.Dev.Session;
+using LiteGame.Editor.UITools.Page.Scaffold;
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -28,7 +31,7 @@ namespace LiteGame.Tests.EditMode
 
             var infoType = Type.GetType("YooAsset.Editor.EditorAssetInfo, YooAsset.Editor");
             Assert.IsNotNull(infoType, "YooAsset.Editor 程序集在场（收集管线依赖）");
-            var ruleType = typeof(LiteGame.Editor.LiteGameIgnoreRule);
+            var ruleType = typeof(global::LiteGame.Editor.CollectRules.LiteGameIgnoreRule);
             var rule = Activator.CreateInstance(ruleType);
             var method = ruleType.GetMethod("IsIgnoreAsset");
             Assert.IsNotNull(method, "忽略规则入口在册");

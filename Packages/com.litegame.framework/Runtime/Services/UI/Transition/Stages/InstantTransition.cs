@@ -1,7 +1,11 @@
 using System.Threading;
-using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
+using LiteFramework.Services.UI.Anim;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Transition;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Transition.Stages
 {
     /// <summary>
     /// 零动效转场（**默认策略**；《客户端总设计》§5.1"形成逻辑边界"）：立刻把视觉落到终态并报告完成。

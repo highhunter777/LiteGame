@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using LiteGame.EditorTools.UI;
+using LiteGame.Editor.Core;
+using LiteGame.Editor.Core.Style.Model;
+using LiteGame.Editor.Core.Style.Theme;
 using NUnit.Framework;
 using UnityEngine;
 

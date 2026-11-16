@@ -3,6 +3,9 @@ using LiteSim;
 using LiteSim.Determinism;
 
 using LiteSync.Snapshot;
+using LiteSim.Combat;
+using LiteSim.Simulation;
+
 namespace RoomServer.Runtime
 {
     /// <summary>

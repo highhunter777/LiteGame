@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
+using LiteFramework.Adapters.Unity.Async;
 
-namespace LiteFramework
+
+namespace LiteFramework.Services.Content.Loading
 {
     /// <summary>
     /// 共享加载协调器（同 generation/location/type 的并发请求合并）。

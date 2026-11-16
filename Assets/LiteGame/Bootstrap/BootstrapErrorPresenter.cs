@@ -2,8 +2,12 @@ using System;
 using LiteFramework;
 using UnityEngine;
 using UnityEngine.UI;
+using LiteFramework.Core.Errors;
+using LiteFramework.Core.Logging;
+using LiteFramework.Hosting.Recovery;
 
-namespace LiteGame
+
+namespace LiteGame.Bootstrap
 {
     /// <summary>
     /// 引导期（流程机就绪前）的最小错误面：内建 UI（代码构建、不经资源包）+ 固定冒烟标记。

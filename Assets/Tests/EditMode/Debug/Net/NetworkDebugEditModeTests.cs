@@ -2,7 +2,9 @@ using LiteNet;
 using NUnit.Framework;
 
 using LiteSync.Client;
-using LiteGame.Adapters.Dev.Debug.NetDebug;
+using LiteGame.Dev.NetDebug;
+using LiteSync.Client.Session;
+
 namespace LiteGame.Tests.EditMode
 {
     /// <summary>

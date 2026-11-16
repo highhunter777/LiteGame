@@ -1,11 +1,22 @@
 using System;
 using System.Threading;
 using LiteFramework;
-using LiteFramework.Services.UnityObjects;
+using LiteFramework.Adapters.Unity.Objects;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Logging;
+using LiteFramework.Core.Scope;
+using LiteFramework.Hosting.Lifecycle;
+using LiteFramework.Services.Localization;
+using LiteFramework.Services.UI.Form.Logic;
+using LiteFramework.Services.UI.Layer;
+using LiteFramework.Services.UI.Localization;
+using LiteFramework.Services.UI.Style;
+using LiteFramework.Services.UI.Style.Theme;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Form
 {
     /// <summary>
     /// 界面运行时实例：状态机 + 逻辑持有 + 画布就位。

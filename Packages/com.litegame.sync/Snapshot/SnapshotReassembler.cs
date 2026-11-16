@@ -1,8 +1,9 @@
+using LiteSim.Match;
+using LiteSim.Simulation;
+using LiteSim.World;
 using System;
-using LiteSim;
 using Proto = LiteSync.Protocol.Proto;
 
-using LiteSync.Snapshot;
 namespace LiteSync.Snapshot
 {
     /// <summary>

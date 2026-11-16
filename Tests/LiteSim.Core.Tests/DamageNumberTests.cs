@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using LiteGame.Feedback;
-using LiteGame.Feedback.DamageNumbers;
+using LiteGame.Battle.Feedback;
+using LiteGame.Battle.Feedback.DamageNumbers;
 using Xunit;
 
 namespace LiteSim.Tests

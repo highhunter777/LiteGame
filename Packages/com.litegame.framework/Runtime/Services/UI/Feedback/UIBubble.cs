@@ -6,9 +6,13 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteFramework.Services.UI.Anim;
+using LiteFramework.Adapters.Unity.Async;
 
-namespace LiteFramework.UI
+
+
+namespace LiteFramework.Services.UI.Feedback
 {
     /// <summary>气泡：挂点旁的短命提示（带朝上小三角由美术补；灰盒=文本条）。
     /// 重复 Show 取消上一次等待（用 CTS 显式表达）。</summary>

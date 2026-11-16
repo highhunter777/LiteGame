@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteGame.Editor.UITools.Page
+namespace LiteGame.Editor.UITools.Page.Manifest
 {
     /// <summary>
     /// 页面清单状态（《UI 系统总设计》§5.1 与《UI 美术协作与交接规范》§5.3 两处表述合并后的五态；

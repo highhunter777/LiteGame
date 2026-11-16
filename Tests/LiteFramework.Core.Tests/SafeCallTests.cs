@@ -1,6 +1,9 @@
 using System;
 using LiteFramework;
-using Xunit;
+using Xunit;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Logging;
+
 
 namespace LiteFramework.Tests
 {

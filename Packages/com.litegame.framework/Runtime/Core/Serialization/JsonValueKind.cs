@@ -1,4 +1,4 @@
-namespace LiteFramework
+namespace LiteFramework.Core.Serialization
 {
     /// <summary>
     /// JSON 值类别（<see cref="IJsonNode.Kind"/> 用）。与 Newtonsoft 的 JTokenType 语义一一对应，

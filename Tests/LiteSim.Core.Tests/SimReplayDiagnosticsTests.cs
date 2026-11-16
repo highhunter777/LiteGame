@@ -7,7 +7,10 @@ using LiteSim.Map;
 using System;
 using System.Collections.Generic;
 using LiteSim;
-using Xunit;
+using Xunit;
+using LiteSim.Diagnostics;
+using LiteSim.World;
+
 
 namespace LiteSim.Tests
 {

@@ -1,6 +1,13 @@
 using System;
 using System.Collections.Generic;
-using LiteFramework.Animation;
+using LiteFramework.Services.Animation.Backend;
+using LiteFramework.Services.Animation.Blend;
+using LiteFramework.Services.Animation.Channel;
+using LiteFramework.Services.Animation.Definition;
+using LiteFramework.Services.Animation.Loading;
+using LiteFramework.Services.Animation.Playback;
+using LiteFramework.Services.Animation.Request;
+using LiteFramework.Services.Animation.Result;
 using Xunit;
 
 namespace LiteFramework.Tests.Animation

@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Layer;
 using LiteGame.Editor.UITools.Validation;
 using UnityEditor;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.UITools.Page.Manifest;
+using LiteGame.Editor.UITools.Page.Table;
 
-namespace LiteGame.Editor.UITools.Page
+
+namespace LiteGame.Editor.UITools.Page.Registration
 {
     /// <summary>
     /// 页面登记窗口（工程，`ui.page-register`）：选草稿页 → id/layer/全屏/缓存策略 →

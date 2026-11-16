@@ -17,7 +17,9 @@ using RoomServer.Diagnostics;
 using RoomServer.Runtime;
 using Proto = LiteSync.Protocol.Proto;
 
-using LiteSync.Client;
+using LiteSync.Client;
+using LiteSim.Match;
+
 namespace RoomServer
 {
     /// <summary>
@@ -1210,7 +1212,7 @@ namespace RoomServer
                     SendToSession(session, PacketType.JoinAck, HandshakePacker.BuildJoinAck(pa, ticket,
                         (int)(_reconnects.TtlMs / 1000), room.Runtime?.MapId ?? 0,
                         room.Runtime?.ExpectedPlayers ?? 0,
-                        room.Runtime?.Config.SnapshotHz ?? LiteSync.Shared.ProtocolConstants.DefaultSnapshotHz), reliable: true);
+                        room.Runtime?.Config.SnapshotHz ?? global::LiteSync.Protocol.ProtocolConstants.DefaultSnapshotHz), reliable: true);
                     break;
                 }
                 case MatchStarted ms:

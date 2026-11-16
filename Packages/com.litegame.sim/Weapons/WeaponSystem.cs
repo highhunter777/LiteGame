@@ -1,4 +1,8 @@
+using LiteSim.Actions;
 using LiteSim.Input;
+using LiteSim.Match;
+using LiteSim.Simulation;
+using LiteSim.World;
 
 namespace LiteSim.Weapons
 {

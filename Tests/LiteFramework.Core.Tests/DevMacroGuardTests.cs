@@ -24,7 +24,16 @@ namespace LiteFramework.Core.Tests
                 foreach (string file in Directory.GetFiles(directory, "*.cs", SearchOption.AllDirectories))
                 {
                     string rel = Path.GetRelativePath(root, file).Replace(Path.DirectorySeparatorChar, '/');
-                    if (rel.StartsWith("Assets/LiteGame/Adapters/Dev/", StringComparison.Ordinal)) continue;
+                    if (rel.StartsWith("Assets/LiteGame/Dev/", StringComparison.Ordinal)) continue;
+                    if (rel.StartsWith("Assets/LiteGame/Battle/Dev/", StringComparison.Ordinal))
+                    {
+                        string reference = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Battle/Dev/LiteGame.Adapters.Dev.asmref"));
+                        string definition = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Dev/LiteGame.Adapters.Dev.asmdef.meta"));
+                        string guid = System.Text.RegularExpressions.Regex.Match(definition, @"guid:\s*(\w+)").Groups[1].Value;
+                        Assert.False(string.IsNullOrEmpty(guid));
+                        Assert.Contains("GUID:" + guid, reference);
+                        continue;
+                    }
                     int count = CountConditionLines(file);
                     if (count > 0) offenders.Add(rel + " :: " + count);
                 }

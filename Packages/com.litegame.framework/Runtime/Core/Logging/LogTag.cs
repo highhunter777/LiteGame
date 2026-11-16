@@ -1,4 +1,9 @@
-namespace LiteFramework
+
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.IO;
+using LiteFramework.Core.Scope;
+using LiteFramework.Core.Threading;
+namespace LiteFramework.Core.Logging
 {
     /// <summary>
     /// 日志标签词表（**单源**）。

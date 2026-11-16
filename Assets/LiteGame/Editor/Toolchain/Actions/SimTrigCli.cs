@@ -1,7 +1,10 @@
 using System;
 using System.Linq;
+using LiteGame.Editor.Core;
+using LiteGame.Editor.Toolchain.Contracts;
 
-namespace LiteGame.Toolchain
+
+namespace LiteGame.Editor.Toolchain.Actions
 {
     /// <summary>
     /// SimTrig 查表的 public CLI 入口（toolbox trig）：按工具清单 codegen.sim-trig 的 outputs 组装写盘允许面。

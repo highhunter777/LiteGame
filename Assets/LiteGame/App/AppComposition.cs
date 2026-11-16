@@ -6,7 +6,22 @@ using LiteGame.Battle.Camera;
 using LiteGame.Battle.Camera.Adapters.Cinemachine;
 using LiteGame.Modules.Config;
 using LiteGame.Battle.Input;
-namespace LiteGame
+using LiteGame.App.Content.Config;
+using LiteGame.App.Development;
+using LiteGame.Battle.Config;
+using LiteGame.Battle.Session;
+using LiteGame.Battle.Session.Room;
+using LiteFramework.Adapters.YooAsset;
+using LiteFramework.Adapters.YooAsset.Scene;
+using LiteFramework.Core.IO;
+using LiteFramework.Services.Content.Activation;
+using LiteFramework.Services.Content.Health;
+using LiteFramework.Services.Content.Loading;
+using LiteFramework.Services.Content.Release;
+using LiteFramework.Services.Scene;
+
+
+namespace LiteGame.App
 {
     /// <summary>
     /// **应用组合根**：适配器的**唯一创建点**——new 只出现在本文件（相机/输入/配置服务的工厂委托，注入给线性组合根）。
@@ -14,7 +29,6 @@ namespace LiteGame
     /// </summary>
     internal sealed class AppComposition
     {
-        private RoomBridge _roomSession;          // 房间会话门面（流程端口与页面读口 IRoomView 同实例）
 
         /// <summary>判定参数覆写实例（判定几何 13 列的调参面）：装配期创建一次，调参面板与编辑器导出器
         /// 共用同一实例（构造注入；开发装配与编辑器调参共用同实例）。
@@ -26,7 +40,7 @@ namespace LiteGame
 
         /// <summary>配置服务（表投影）：字节通道经内容租约（代次/引用统一，提取即释放源资产）。
         /// 装载期不接覆写合并口（传 null）：覆写合并已下移到进房时点，
-        /// 客户端发布面与本地服房间数值必须由同一求值结果派生（见 <see cref="Modules.Config.SimParamsActivation"/>）。</summary>
+        /// 客户端发布面与本地服房间数值必须由同一求值结果派生（见 <see cref="LiteGame.Battle.Config.SimParamsActivation"/>）。</summary>
         internal Func<IContentService, IFileStore, ActivationTransactionStore, IConfigService> ConfigServiceFactory()
             => (content, files, activation) => new ConfigService(
                 (location, token) => LoadBytesViaContentLease(content, location, token),
@@ -61,17 +75,7 @@ namespace LiteGame
 
         /// <summary>房间会话装订口工厂（流程段端口 <c>IRoomSessionBridge</c>）：适配器类型只出现在这里，
         /// 与页面端口 <c>IRoomView</c> 共用同一实例（同源同帧）。</summary>
-        internal Func<IRoomSessionBridge> RoomBridgeFactory()
-            => () =>
-            {
-                var room = new RoomBridge();
-                _roomSession = room;
-                return room;
-            };
-
-        /// <summary>页面房间读口来源（页面装配面在组合根后绑定阶段取件）：
-        /// <c>RoomBridge</c> 由流程段在初始化内创建，故只能延迟读。</summary>
-        internal IRoomView RoomView() => _roomSession;
+        internal Func<IRoomSessionBridge> RoomBridgeFactory() => () => new RoomBridge();
 
         /// <summary>判定参数覆写面提供者（调参面板/编辑器导出器共用同一实例；
         /// 组合根只在构造传输时转交——装配期门恒假、求值点是进房单点）。</summary>

@@ -1,7 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Xunit;
+using Xunit;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Event;
+using LiteFramework.Core.Logging;
+
 
 namespace LiteFramework.Tests
 {

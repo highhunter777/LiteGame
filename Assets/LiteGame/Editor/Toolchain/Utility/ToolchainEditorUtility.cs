@@ -4,8 +4,11 @@ using UnityEditor;
 using UnityEngine;
 using Process = System.Diagnostics.Process;
 using ProcessStartInfo = System.Diagnostics.ProcessStartInfo;
+using LiteGame.Editor.Core;
+using LiteGame.Editor.Toolchain.Registry;
 
-namespace LiteGame.Toolchain
+
+namespace LiteGame.Editor.Toolchain.Utility
 {
     internal static class ToolchainEditorUtility
     {

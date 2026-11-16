@@ -4,9 +4,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteFramework.Services.UI.Widgets.Core;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Widgets.Input
 {
     /// <summary>开关封装。</summary>
     public class UIToggleWrap : MonoBehaviour, IUIInteractable

@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
+using LiteGame.Editor.UITools.Validation.Rules.Structure;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+
+namespace LiteGame.Editor.UITools.Validation.Rules.Visual
 {
     /// <summary>
     /// 布局/适配族：CanvasScaler 基线（工具链设计 §6.2「CanvasScaler 不符」；制作规范 UI-LAYOUT-01/§3.1）。

@@ -1,4 +1,6 @@
 using Xunit;
+using LiteFramework.Core.Logging;
+
 
 namespace LiteFramework.Tests
 {

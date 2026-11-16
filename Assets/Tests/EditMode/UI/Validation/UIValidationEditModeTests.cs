@@ -4,7 +4,10 @@ using System.Linq;
 using LiteGame.Editor.UITools.Validation;
 using LiteGame.Editor.UITools.Validation.Rules;
 using NUnit.Framework;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.UITools.Validation.Rules.Structure;
+using LiteGame.Editor.UITools.Validation.Rules.Visual;
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -145,7 +148,7 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void 表路径_判据_路径形态识别不误伤()
         {
-            Assert.IsTrue(AssetTablePathRule.IsPathLike("LiteGame/Modules/UI/Content/Screens/Tmp_Dialog.prefab"));
+            Assert.IsTrue(AssetTablePathRule.IsPathLike("ShareResource/UI/Screens/Tmp_Dialog.prefab"));
             Assert.IsTrue(AssetTablePathRule.IsPathLike("Assets/Scenes/Boot.unity"));
             Assert.IsFalse(AssetTablePathRule.IsPathLike("UI.Page_Login"), "旧点分模块名不是资产路径");
             Assert.IsFalse(AssetTablePathRule.IsPathLike(""));
@@ -158,7 +161,7 @@ namespace LiteGame.Tests.EditMode
             var entries = new List<AssetTablePathRule.PathEntry>
             {
                 new AssetTablePathRule.PathEntry("UI/tbuiform.bytes", "Prefab", "Id=999",
-                    "LiteGame/Modules/UI/Content/Screens/Tmp_Dialog.prefab"),        // 在盘（真实资产）——不应报
+                    "ShareResource/UI/Screens/Tmp_Dialog.prefab"),        // 在盘（真实资产）——不应报
                 new AssetTablePathRule.PathEntry("UI/tbuiform.bytes", "Prefab", "Id=998",
                     "LiteGame/Modules/UI/Content/Screens/NoSuch.prefab"),           // 悬空（uiform 病类合成形态）
                 new AssetTablePathRule.PathEntry("X/dummy.bytes", "Scene", "Id=997",

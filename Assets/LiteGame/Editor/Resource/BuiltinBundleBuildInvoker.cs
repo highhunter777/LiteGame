@@ -6,7 +6,7 @@ using UnityEngine;
 using YooAsset;
 using YooAsset.Editor;
 
-namespace LiteGame.EditorTools
+namespace LiteGame.Editor.Resource
 {
     /// <summary>
     /// 内置 Bundle 包构建入口（C1：《商业级通用客户端框架总设计》§8.1 + 热更专项—— Offline 健康路径的包来源。）。
@@ -20,7 +20,7 @@ namespace LiteGame.EditorTools
         {
             "/Editor/",
             "/Editor Resources/",
-            "Assets/LiteGame/Adapters/Dev/",
+            "/Dev/",
         };
 
         /// <summary>版本号每次构建唯一化（YooAsset 同版本输出目录已存在会拒绝重跑——ErrorCode115）。</summary>

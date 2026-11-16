@@ -1,4 +1,4 @@
-namespace LiteGame.Editor.UITools.Page
+namespace LiteGame.Editor.UITools.Page.Table
 {
     /// <summary>写表结果：**备份先于写**，失败/超时也回传 <see cref="BackupPath"/>（登记核验回滚用）。</summary>
     public sealed class UIPageTableWriteResult

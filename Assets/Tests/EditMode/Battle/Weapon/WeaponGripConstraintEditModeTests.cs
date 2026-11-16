@@ -1,14 +1,18 @@
 using System.IO;
-using LiteFramework.Animation;
+using LiteFramework.Adapters.Unity.AnimationBackends.Animator;
+using LiteFramework.Services.Animation.Channel;
+using LiteFramework.Services.Animation.Definition;
+using LiteFramework.Services.Animation.Loading;
+using LiteFramework.Services.Animation.Result;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using LiteGame.Modules.Battle.SubModules.CharactersSubModule;
-using LiteGame.Modules.Battle.SubModules.CharactersSubModule.Drivers.Aim;
-using LiteGame.Modules.Battle.SubModules.CharactersSubModule.Drivers.Grip;
-using LiteGame.Modules.Battle.SubModules.CharactersSubModule.Profiles;
+using LiteGame.Battle.Characters;
+using LiteGame.Battle.Characters.Drivers.Aim;
+using LiteGame.Battle.Characters.Drivers.Grip;
+using LiteGame.Battle.Characters.Profiles;
 
 namespace LiteGame.Tests.EditMode
 {

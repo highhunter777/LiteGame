@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Layer;
 using Newtonsoft.Json;
 
-namespace LiteGame.Editor.UITools.Page
+namespace LiteGame.Editor.UITools.Page.Manifest
 {
     /// <summary>
     /// 页面清单（《UI 系统总设计》§5.1/§10.3：编辑器清单，不进运行时、不进包；字段语义与对账口径见 《UI 编辑器工具链专项设计》§8.5）。

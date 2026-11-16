@@ -1,7 +1,7 @@
 using System.IO;
 using System.Linq;
 using LiteFramework.Services.UI.Bind.Markers;
-using LiteCodeGen.EditorTools;
+using LiteFramework.Binding;
 using LiteGame.Editor.UITools.Binding;
 using LiteGame.Editor.UITools.Validation;
 using NUnit.Framework;

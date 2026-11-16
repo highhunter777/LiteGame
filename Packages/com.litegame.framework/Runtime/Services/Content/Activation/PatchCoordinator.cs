@@ -1,8 +1,15 @@
 using System;
 using System.Threading;
-using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
+using LiteFramework.Services.Content.Candidate;
+using LiteFramework.Services.Content.Health;
+using LiteFramework.Services.Content.Health.Space;
+using LiteFramework.Services.Content.Loading;
+using LiteFramework.Services.Content.Release;
+using LiteFramework.Services.Content.Version;
 
-namespace LiteFramework
+
+namespace LiteFramework.Services.Content.Activation
 {
     /// <summary>补丁编排的阶段（诊断与"中断在哪一步"的定位依据）。</summary>
     public enum PatchPhase

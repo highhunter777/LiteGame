@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
+using LiteGame.Editor.Core;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+
+namespace LiteGame.Editor.UITools.Validation.Rules.Visual
 {
     /// <summary>
     /// 规则：视觉单一来源（《UI框架总设计》§7／《修改指南》§1.7 视觉面）——运行时不得构建用户可见视觉。
@@ -25,7 +27,7 @@ namespace LiteGame.Editor.UITools.Validation.Rules
                     Asset = v.File,
                     Node = null,
                     Message = $"第 {v.Line} 行：{v.Reason}（{v.Snippet}）",
-                    FixHint = "改为引用 Assets/LiteGame/Modules/UI/Content/{Screens,Widgets} 或 Assets/LiteGame/Modules/Battle/Content/Hud 的模板，不 new GameObject/AddComponent 造视觉",
+                    FixHint = "改为引用 Assets/LiteGame/Modules/UI/Content/{Screens,Widgets} 或 Assets/LiteGame/Battle/Content/Hud 的模板，不 new GameObject/AddComponent 造视觉",
                 });
             }
             return issues;

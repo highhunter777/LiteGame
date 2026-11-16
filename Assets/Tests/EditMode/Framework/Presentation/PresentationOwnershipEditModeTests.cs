@@ -5,13 +5,18 @@ using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using LiteFramework;
 using LiteGame;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Anim;
+using LiteFramework.Services.UI.Widgets.Display;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.UI;
-using LiteFramework;
+using UnityEngine.UI;
+using LiteFramework.Core.Clock;
+using LiteFramework.Services.Audio;
+using LiteFramework.Services.Content.Loading;
+using LiteFramework.Services.Content.Version;
+
 
 namespace LiteGame.Tests.EditMode
 {

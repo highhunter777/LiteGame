@@ -9,9 +9,16 @@ using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
-using LiteFramework;
-using LiteFramework.Animation;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.Catalog;
+
+using LiteGame.Battle.View.Catalog;
+using LiteFramework.Adapters.YooAsset.Scene;
+using LiteFramework.Core.Clock;
+using LiteFramework.Core.Scope;
+using LiteFramework.Services.Audio;
+using LiteFramework.Services.Entity;
+using LiteFramework.Services.Vfx.Handle;
+using LiteFramework.Services.Vfx.Model;
+
 
 namespace LiteGame.Tests.UI.PlayMode
 {

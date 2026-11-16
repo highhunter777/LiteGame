@@ -221,7 +221,7 @@
       "menu": "LiteGame/UI/样式工具/刷新 UI 颜色（按 token 收敛）",
       "writes": ["asset"],
       "outputs": [
-        { "path": "Assets/LiteGame/Modules/UI/Content/Widgets/", "kind": "asset" },
+        { "path": "Assets/ShareResource/UI/Widgets/", "kind": "asset" },
         { "path": "Assets/LiteGame/Modules/UI/Content/Screens/", "kind": "asset" }
       ],
       "destructive": false,
@@ -270,7 +270,7 @@
       "menu": "LiteGame/UI/样式工具/应用文字档（按标记收敛）",
       "writes": ["asset"],
       "outputs": [
-        { "path": "Assets/LiteGame/Modules/UI/Content/Widgets/", "kind": "asset" },
+        { "path": "Assets/ShareResource/UI/Widgets/", "kind": "asset" },
         { "path": "Assets/LiteGame/Modules/UI/Content/Screens/", "kind": "asset" }
       ],
       "destructive": false,
@@ -547,8 +547,8 @@
       ],
       "writes": ["generated"],
       "outputs": [
-        { "path": "Assets/LiteGame/Modules/UI/Generated/UIPageCatalog.g.cs", "kind": "generated" },
-        { "path": "Assets/LiteGame/Modules/UI/Generated/PageIds.g.cs", "kind": "generated" }
+        { "path": "Assets/LiteGame/App/Pages/Generated/UIPageCatalog.g.cs", "kind": "generated" },
+        { "path": "Assets/LiteGame/App/Pages/Generated/PageIds.g.cs", "kind": "generated" }
       ],
       "destructive": false,
       "order": 25
@@ -568,8 +568,8 @@
       ],
       "writes": ["generated"],
       "outputs": [
-        { "path": "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Generated/UIBindIndex.Api.g.cs", "kind": "generated" },
-        { "path": "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Generated/UIBindBase.Api.g.cs", "kind": "generated" },
+        { "path": "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindIndex.Api.g.cs", "kind": "generated" },
+        { "path": "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindBase.Api.g.cs", "kind": "generated" },
         { "path": "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Generated/UIApiManifest.g.cs", "kind": "generated" }
       ],
       "destructive": false,
@@ -605,7 +605,7 @@
       "command": ["python", "scripts/codegen/toolbox.py", "sync-code"],
       "writes": ["generated"],
       "outputs": [
-        { "path": "Packages/com.litegame.sim/Diagnostics/Generated/EntitySlot.Sync.g.cs", "kind": "generated" }
+        { "path": "Packages/com.litegame.sim/World/EntitySlot.Sync.g.cs", "kind": "generated" }
       ],
       "destructive": false,
       "order": 40

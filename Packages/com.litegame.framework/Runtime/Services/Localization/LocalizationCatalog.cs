@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace LiteFramework
+namespace LiteFramework.Services.Localization
 {
     /// <summary>
     /// 本地化目录（目标文本链为 `Luban 表源 #ltext.xlsx → tbltext 生成物 → 装配层投射（LTextCatalog）→ LText 服务 → LTextLabel/页面模型`）。

@@ -6,7 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using LiteNet;
 
-namespace LiteGame.Toolchain
+namespace LiteGame.Editor.Toolchain.Utility
 {
     /// <summary>
     /// IL2CPP 符号归档（T0-2）：把构建产物里的调试符号（<c>*.pdb</c>——GameAssembly.pdb 等）按 buildHash 归档到 <c>Builds/symbols/</c>，分发包不带符号。

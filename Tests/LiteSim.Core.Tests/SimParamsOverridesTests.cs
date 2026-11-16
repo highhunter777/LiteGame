@@ -1,7 +1,8 @@
 using LiteSim.Combat;
-using LiteGame.Modules.Config;      // SimParamsOverrides/SimParamsGate：源链接纳入 L1（链接组注释见 LiteSim.Core.Tests.csproj）
 using LiteSim;
 using Xunit;
+using LiteGame.Battle.Config;
+
 
 namespace LiteSim.Tests
 {

@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
 using UnityEditor;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.Toolchain.Registry;
+using LiteGame.Editor.Toolchain.Utility;
 
-namespace LiteGame.Toolchain
+
+namespace LiteGame.Editor.Toolchain.Pages
 {
     /// <summary>运行内载体（DevHud）说明页：Hub 不执行、不打开，只交代启用方式与前置。</summary>
     public sealed class HudToolPage : EditorToolPageBase

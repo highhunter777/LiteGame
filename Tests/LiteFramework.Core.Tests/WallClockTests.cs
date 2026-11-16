@@ -1,5 +1,7 @@
 using System;
 using Xunit;
+using LiteFramework.Core.Clock;
+
 
 namespace LiteFramework.Tests
 {

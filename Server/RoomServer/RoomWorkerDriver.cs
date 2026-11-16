@@ -10,6 +10,8 @@ using RoomServer.Runtime;
 using Proto = LiteSync.Protocol.Proto;
 
 using LiteSync.Client;
+using LiteSim.Match;
+
 namespace RoomServer
 {
     /// <summary>

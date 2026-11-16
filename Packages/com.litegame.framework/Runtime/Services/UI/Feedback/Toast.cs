@@ -3,9 +3,14 @@ using TMPro;
 using System;
 using System.Collections.Generic;
 using LiteFramework;
-using UnityEngine;
+using UnityEngine;
+using LiteFramework.Core.Logging;
+using LiteFramework.Core.Pool;
+using LiteFramework.Hosting.Lifecycle;
+using LiteFramework.Services.UI.Anim;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Feedback
 {
     /// <summary>
     /// 轻提示承载控件（§6.1：**多条并存**）。
@@ -134,7 +139,7 @@ namespace LiteFramework.UI
     /// <summary>
     /// Toast 计时驱动（容器注册即自动驱动；接 <see cref="UIAnimationClock"/> 的 UIClock 步进—— 时停不停、暂停即停，与 UI 动效同轨）。
     /// </summary>
-    public sealed class ToastTicker : LiteFramework.ITickable
+    public sealed class ToastTicker : global::LiteFramework.Core.Clock.ITickable
     {
         private readonly Func<Toast> _resolve;
 

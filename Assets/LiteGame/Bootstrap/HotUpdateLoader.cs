@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-namespace LiteGame
+namespace LiteGame.Bootstrap
 {
     /// <summary>AOT 侧 hot 程序集装载入口：按槽位回退（current → previous → builtin）。</summary>
     public static class HotUpdateLoader

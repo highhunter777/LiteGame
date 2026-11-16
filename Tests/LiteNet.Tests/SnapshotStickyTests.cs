@@ -1,9 +1,11 @@
 using LiteSim.Determinism;
 using Proto = LiteSync.Protocol.Proto;
 using LiteSync.Snapshot;
-using LiteSync.Shared;
 using LiteSim;
 using Xunit;
+using LiteSim.Simulation;
+using LiteSim.World;
+
 
 namespace LiteNet.Tests
 {

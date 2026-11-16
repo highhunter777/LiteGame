@@ -1,4 +1,4 @@
-namespace LiteFramework.Animation
+namespace LiteFramework.Services.Animation.Channel
 {
     /// <summary>通道 ↔ 掩码位映射帮助器（唯一映射点，见 <see cref="AnimationChannelMask"/>）。</summary>
     public static class AnimationChannelMasks

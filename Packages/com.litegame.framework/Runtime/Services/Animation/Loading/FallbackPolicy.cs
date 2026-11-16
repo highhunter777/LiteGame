@@ -1,4 +1,4 @@
-namespace LiteFramework.Animation
+namespace LiteFramework.Services.Animation.Loading
 {
     /// <summary>定义缺失或资源缺失时的策略（"拒绝、回退或保持已有姿态的明确策略"）。</summary>
     public enum FallbackPolicy

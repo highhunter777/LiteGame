@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteGame.Editor.UITools.Workbench
+namespace LiteGame.Editor.UITools.Workbench.State
 {
     /// <summary>工作台偏好注入口（EditorPrefs / 内存两实现）：夹具不读写真实 EditorPrefs。</summary>
     public interface IWorkbenchSettings

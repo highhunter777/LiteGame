@@ -9,9 +9,14 @@ using UnityEngine;
 
 using LiteFramework;
 using LiteGame.Battle.Camera;
-using LiteGame.Spatial;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.Catalog;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;
+
+using LiteGame.Battle.View.Catalog;
+using LiteGame.Battle.View;
+using LiteFramework.Core.Event;
+using LiteSim.Combat;
+using LiteSim.World;
+using LiteSync.Snapshot;
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -44,7 +49,7 @@ namespace LiteGame.Tests.EditMode
             const string root = "Packages/com.litegame.sim/Combat";
             const string folderGuid = "ab77cfd7873555a4b886dd2da875c62e";
             string[] paths = { "Packages/com.litegame.sim/Combat/CombatConfig.cs", "Packages/com.litegame.sim/Combat/CombatValues.cs", "Packages/com.litegame.sim/Combat/CombatGeometry.cs", "Packages/com.litegame.sim/Combat/CombatConfigDigest.cs", "Packages/com.litegame.sim/Combat/ShootingSystem.cs", "Packages/com.litegame.sim/Combat/DamageSystem.cs" };
-            string[] previousPaths = { "Packages/com.litegame.sim/Scripts/Config/Combat/CombatConfig.cs", "Packages/com.litegame.sim/Scripts/Config/Combat/CombatValues.cs", "Packages/com.litegame.sim/Scripts/Config/Combat/CombatGeometry.cs", "Packages/com.litegame.sim/Scripts/Config/Combat/CombatConfigDigest.cs", "Packages/com.litegame.sim/Systems/Combat/ShootingSystem.cs", "Packages/com.litegame.sim/Systems/Combat/DamageSystem.cs" };
+            string[] previousPaths = { "Packages/com.litegame.sim/Actions/CombatConfig.cs", "Packages/com.litegame.sim/Actions/CombatValues.cs", "Packages/com.litegame.sim/Actions/CombatGeometry.cs", "Packages/com.litegame.sim/Actions/CombatConfigDigest.cs", "Packages/com.litegame.sim/Systems/Combat/ShootingSystem.cs", "Packages/com.litegame.sim/Systems/Combat/DamageSystem.cs" };
             string[] guids = { "1c7c2fab37389394fbbf5ab3d9e08e90", "eab75183f4b442c1bdf3706a07d727b8", "ea6816baf4d992948ba63ef08d003047", "f209437b21b31584e8265d0b92f7481a", "1b1514197f6d1309f7219532d2f06e7f", "9325fe3221a03011b7ce9b9a288e750b" };
             string[] metas = { "9fed6363d7a9b7d480b603e9c766b6562b8e18258b3bf903017cd777dc4043d9", "6feaac942fcdb5015a2428546c1d4138c04f9a3615fcfc6aaecb00c76adedc36", "3eea0e0edc92f6cde324284729a5ee86d5ba83fe0bae6829d16a44b45e3a82c8", "7a15f8e8789eb8395776016c16629d8cfb744df9bc3c81a31acbd701e2a85753", "86d41360ef55ceb338053dc47bfb908daaf17614191c2879a4b03e787448cfc5", "9f254782e5e50d5cdaf82b524a0104464947ac7e701f0e4b88c59701c584b029" };
             Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder(root));
@@ -74,9 +79,9 @@ namespace LiteGame.Tests.EditMode
                     Assert.AreEqual(1, owners, paths[i]);
                 }
             }
-            Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder("Packages/com.litegame.sim/Scripts/Config/Combat"));
-            Assert.IsTrue(System.IO.File.Exists("Packages/com.litegame.sim/Scripts/Config/Combat/ActionIds.cs"));
-            Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder("Packages/com.litegame.sim/Systems/Combat"));
+            Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder("Packages/com.litegame.sim/Actions"));
+            Assert.IsTrue(System.IO.File.Exists("Packages/com.litegame.sim/Actions/ActionIds.cs"));
+            Assert.IsFalse(UnityEditor.AssetDatabase.IsValidFolder("Packages/com.litegame.sim/Systems/Combat"));
         }
 
         [Test]
@@ -102,7 +107,7 @@ namespace LiteGame.Tests.EditMode
         {
             const string root = "Packages/com.litegame.sim/Simulation";
             const string rootGuid = "5e78ebcdb29f6c549a1ea26f661f06e3";
-            const string previousRoot = "Packages/com.litegame.sim/Scripts/Pipeline/Frame";
+            const string previousRoot = "Packages/com.litegame.sync/Client/Prediction";
             string[] names = { "FrameDriver", "FramePump", "SimStep" };
             string[] guids = { "ca8d7d24d5afe982521b37724edd10a8", "f33e600450642e3418884262259f970e", "5e18a2bf1b7a0d510966dd4608627790" };
             Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder(root));
@@ -220,7 +225,7 @@ namespace LiteGame.Tests.EditMode
             const string root = "Packages/com.litegame.sim/Weapons";
             const string folderGuid = "fb4db877bf9bfa544b22b879faa2a55f";
             string[] paths = { "Packages/com.litegame.sim/Weapons/WeaponConfig.cs", "Packages/com.litegame.sim/Weapons/WeaponTable.cs", "Packages/com.litegame.sim/Weapons/WeaponRuntime.cs", "Packages/com.litegame.sim/Weapons/WeaponSlotState.cs", "Packages/com.litegame.sim/Weapons/WeaponSystem.cs" };
-            string[] previousPaths = { "Packages/com.litegame.sim/Scripts/Config/Weapon/WeaponConfig.cs", "Packages/com.litegame.sim/Scripts/Config/Weapon/WeaponTable.cs", "Packages/com.litegame.sim/Scripts/Pipeline/Runtime/WeaponRuntime.cs", "Packages/com.litegame.sim/Scripts/Pipeline/Runtime/WeaponSlotState.cs", "Packages/com.litegame.sim/Systems/Combat/WeaponSystem.cs" };
+            string[] previousPaths = { "Packages/com.litegame.sim/Simulation/WeaponConfig.cs", "Packages/com.litegame.sim/Simulation/WeaponTable.cs", "Packages/com.litegame.sim/Actions/WeaponRuntime.cs", "Packages/com.litegame.sim/Actions/WeaponSlotState.cs", "Packages/com.litegame.sim/Systems/Combat/WeaponSystem.cs" };
             string[] guids = { "ef1cde6e71e886b489c30ec04d348383", "43df22835db843b0b17d577ea5fd4e03", "cb9e08149927b2d44ad1c6a1cf35a303", "909750b09aa61dd43ba470ca2d889c1c", "cd185f0354a232c4b8e1f290382c714a" };
             string[] metas = { "fdeac102847620b1e6a28410bccd3b65380366504997d9d87b1e73b1b2e1aec5", "6dcbddd76ce6a8521048d6260434de57bad4d9dcf1eb770b728cdf5e05f65651", "98fb20de03c8d0128af20abc6615a68f13d5622a78caa3cdd7f8a4d43aa85941", "deaee73542d96389538568daf3be84c4e633afb6983b76292b180b8382b87920", "408888d620e57375dec687524326f92bfa75e65a04e0a0d234e06d53224be676" };
             Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder(root));
@@ -246,10 +251,10 @@ namespace LiteGame.Tests.EditMode
                             }
                     Assert.AreEqual(1, owners, paths[i]);
                 }
-                Assert.AreEqual("ff53406870a9d456e57a369beed535f6608a879baebcf7b08509abf034e856d4", System.BitConverter.ToString(hash.ComputeHash(System.IO.File.ReadAllBytes("Packages/com.litegame.sim/Scripts/Config/Weapon.meta"))).Replace("-", "").ToLowerInvariant());
+                Assert.IsFalse(System.IO.File.Exists("Packages/com.litegame.sim/Scripts/Config/Weapon.meta"));
             }
-            Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder("Packages/com.litegame.sim/Scripts/Config/Weapon"));
-            Assert.IsTrue(System.IO.File.Exists("Packages/com.litegame.sim/Scripts/Config/Weapon/SimConfig.cs"));
+            Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder("Packages/com.litegame.sim/Simulation"));
+            Assert.IsTrue(System.IO.File.Exists("Packages/com.litegame.sim/Simulation/SimConfig.cs"));
         }
 
         private sealed class ViewCounter

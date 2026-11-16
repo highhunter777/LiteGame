@@ -1,13 +1,10 @@
+using LiteSim.Input;
+using LiteSync.Client.Wire;
 using System;
 using LiteNet.Quality;
 using LiteNet.Transport;
-using LiteSim;
-using LiteSim.Input;
 using Proto = LiteSync.Protocol.Proto;
-using LiteSync.Client;
-using LiteSync.Input;
-using LiteSync.Snapshot;
-namespace LiteSync.Client
+namespace LiteSync.Client.Session
 {
     /// <summary>
     /// 客户端会话相位（《商业级通用服务端框架总设计》§9.3 重连闭环）：

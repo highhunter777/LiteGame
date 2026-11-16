@@ -3,7 +3,7 @@
 // regen: python scripts/codegen/toolbox.py ui-api>
 using System.Collections.Generic;
 
-namespace LiteFramework.UI
+namespace LiteFramework.Services.UI.Bind.Generated
 {
     /// <summary>UI API 清单（生成）：版本与门面名清单，供能力声明与守卫测试比对。</summary>
     public static class UIApiManifest

@@ -10,7 +10,15 @@ using UnityEngine.InputSystem.UI;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteGame;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Anim;
+using LiteFramework.Services.UI.Bind.Index;
+using LiteFramework.Services.UI.Dialog;
+using LiteFramework.Services.UI.Feedback;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Layer;
+using LiteFramework.Services.UI.Navigation;
+using LiteFramework.Services.UI.Service;
+using LiteFramework.Services.UI.Widgets.Panel;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
@@ -39,10 +47,10 @@ namespace LiteGame.Tests.UI.PlayMode
             return new StaticCatalog(new[]
             {
                 new PageDefinition { Id = ClickPageId, Layer = 1, FullScreen = false, Location = ClickPageLocation },
-                new PageDefinition { Id = ErrorFormId, Layer = 3, FullScreen = false,  Location = "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_Dialog.prefab" },
-                new PageDefinition { Id = LoadingFormId, Layer = 3, FullScreen = false,  Location = "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_Loading.prefab" },
-                new PageDefinition { Id = ToastFormId,   Layer = 3, FullScreen = false,  Location = "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_Toast.prefab" },
-                new PageDefinition { Id = ConfirmFormId, Layer = 3, FullScreen = false,  Location = "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_Dialog.prefab" },
+                new PageDefinition { Id = ErrorFormId, Layer = 3, FullScreen = false,  Location = "Assets/ShareResource/UI/Screens/Tmp_Dialog.prefab" },
+                new PageDefinition { Id = LoadingFormId, Layer = 3, FullScreen = false,  Location = "Assets/ShareResource/UI/Screens/Tmp_Loading.prefab" },
+                new PageDefinition { Id = ToastFormId,   Layer = 3, FullScreen = false,  Location = "Assets/ShareResource/UI/Screens/Tmp_Toast.prefab" },
+                new PageDefinition { Id = ConfirmFormId, Layer = 3, FullScreen = false,  Location = "Assets/ShareResource/UI/Screens/Tmp_Dialog.prefab" },
             });
         }
 

@@ -6,7 +6,11 @@ using LiteSim.Determinism;
 using LiteSim.Map;
 using System;
 using LiteSim;
-using Xunit;
+using Xunit;
+using LiteSim.Actions;
+using LiteSim.World;
+using LiteSync.Client.Prediction;
+
 
 namespace LiteSim.Tests
 {

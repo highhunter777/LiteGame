@@ -8,10 +8,12 @@ using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
-using LiteGame.Feedback;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;
-using LiteGame.Modules.Battle.SubModules.CombatSubModule.Abstractions;
-using LiteGame.Modules.Battle.SubModules.CombatSubModule.Feedback;
+using LiteGame.Battle.Feedback;
+using LiteGame.Battle.View;
+using LiteFramework.Core.Event;
+using LiteSim.Combat;
+using LiteSim.World;
+
 
 namespace LiteGame.Tests.EditMode
 {

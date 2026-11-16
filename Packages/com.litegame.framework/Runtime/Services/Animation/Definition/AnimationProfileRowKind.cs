@@ -1,4 +1,4 @@
-namespace LiteFramework.Animation
+namespace LiteFramework.Services.Animation.Definition
 {
     /// <summary>
     /// 登记行类别——装载器按类分流到 <see cref="AnimationProfile"/> 的登记面，一一对应不发明新面。

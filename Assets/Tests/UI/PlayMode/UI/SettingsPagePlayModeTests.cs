@@ -1,3 +1,7 @@
+using LiteGame.Account;
+using LiteFramework.Core.Scope;
+using LiteFramework.Hosting.Identity;
+using MetaWire;
 using System;
 using LiteSim.Map;
 using System.Collections;
@@ -5,12 +9,15 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Navigation;
+using LiteFramework.Services.UI.Service;
+using LiteFramework.Services.UI.Widgets.Nav;
 using LiteGame.Battle.Map;
 using LiteGame.Settings;
-using LiteGame.Modules.UI;
-using LiteGame.Modules.UI.Pages;
-using LiteGame.Modules.UI.Pages.Screens.Settings;
+using LiteGame.App.Pages.Generated;
+using LiteGame.App.Pages;
+using LiteGame.Settings.Presentation;
 using LiteSim;
 using LiteTesting;
 using LiteTesting.Unity;
@@ -18,7 +25,12 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
-using LiteGame.Modules.Meta.Abstractions.Session;
+using LiteGame.Account.Http;
+using LiteGame.Lobby;
+using LiteGame.Battle.Session.Room;
+using LiteFramework.Services.Localization;
+
+
 
 namespace LiteGame.Tests.UI.PlayMode
 {
@@ -109,26 +121,11 @@ namespace LiteGame.Tests.UI.PlayMode
         }
 
         /// <summary>联机面替身：版本号等只读事实可辨识，不触网。</summary>
-        private sealed class FakeMeta : IMetaSession
+        private sealed class FakeMeta : IAccountMetaClient
         {
-            public bool IsConfigured => true;
-            public string AccountId => "acc-test";
-            public string ServerUrl => "http://meta.test";
-            public string Version => "v-test";
-
-            public UniTask<MetaResult<bool>> GuestLoginAsync(CancellationToken ct = default)
-                => UniTask.FromResult(MetaResult<bool>.Success(true));
-            public UniTask<MetaResult<IReadOnlyList<MetaRoomRow>>> ListRoomsAsync(CancellationToken ct = default)
-                => UniTask.FromResult(MetaResult<IReadOnlyList<MetaRoomRow>>.Success(Array.Empty<MetaRoomRow>()));
-            public UniTask<MetaResult<string>> QuickEnterAsync(CancellationToken ct = default)
-                => UniTask.FromResult(MetaResult<string>.Success("room"));
-            public UniTask<MetaResult<string>> CreateRoomAsync(int mapId, int expectedPlayers, CancellationToken ct = default)
-                => UniTask.FromResult(MetaResult<string>.Success("room"));
-            public UniTask<MetaResult<string>> EnterRoomAsync(string roomId, CancellationToken ct = default)
-                => UniTask.FromResult(MetaResult<string>.Success(roomId));
-            public UniTask<MetaResult<IReadOnlyList<MetaRecordRow>>> ListRecordsAsync(CancellationToken ct = default)
-                => UniTask.FromResult(MetaResult<IReadOnlyList<MetaRecordRow>>.Success(Array.Empty<MetaRecordRow>()));
-            public void LeaveMatch() { }
+            public UniTask<MetaCall<GuestLoginInfo>> GuestLoginAsync(string deviceId, CancellationToken ct = default)
+                => UniTask.FromResult(MetaCall<GuestLoginInfo>.OkResult(new GuestLoginInfo
+                { AccountId = "acc-test", AccessToken = "token-test", TokenType = "Bearer" }));
         }
 
         /// <summary>地图表替身：设置页不读地图，空表即可。</summary>
@@ -140,16 +137,17 @@ namespace LiteGame.Tests.UI.PlayMode
             public IReadOnlyList<MapOption> Options => Array.Empty<MapOption>();
         }
 
-        /// <summary>房间读口替身：空快照。</summary>
-        private sealed class FakeRoom : IRoomView
+        /// <summary>设置页离房动作替身：无活动房间。</summary>
+        private sealed class FakeRoom : IRoomFlow
         {
-            public bool IsOwner => false;
-            public int ExpectedPlayers => 0;
-            public IReadOnlyList<RoomSeat> Seats => Array.Empty<RoomSeat>();
-            public event Action<bool> OwnerChanged { add { } remove { } }
-            public event Action<IReadOnlyList<RoomSeat>> SeatsChanged { add { } remove { } }
-            public event Action<string> StartMatchDenied { add { } remove { } }
-            public void RequestStartMatch() { }
+            public UniTask<MetaCall<JoinTicketInfo>> EnterRoomAsync(string roomId, CancellationToken ct = default)
+                => throw new NotSupportedException();
+            public UniTask<MetaCall<JoinTicketInfo>> CreateRoomAsync(int mapId = 0, int expectedPlayers = 0, CancellationToken ct = default)
+                => throw new NotSupportedException();
+            public UniTask<MetaCall<JoinTicketInfo>> CreateRoomAsync(int mapId, int expectedPlayers, string template, string gmKey, CancellationToken ct = default)
+                => throw new NotSupportedException();
+            public bool LeaveMatch() => false;
+            public UniTask<bool> LeaveMatchAsync(CancellationToken ct = default) => UniTask.FromResult(false);
         }
 
         /// <summary>确认弹窗替身。</summary>
@@ -182,14 +180,21 @@ namespace LiteGame.Tests.UI.PlayMode
                 _assetsReady = true;
             }
 
+            var accountScope = _scope.Core.Track(new ClientScope("SettingsTestAccount"));
+            var identity = new IdentityContext(new BuildIdentity("v-test", "test", "WindowsPlayer", string.Empty, 0), default);
+            var login = new MetaLoginService(new FakeMeta(), () => "device-test", "http://meta.test", identity);
+            var account = new AccountDomain(accountScope, login);
+            _scope.Core.OnCleanup(() => account.Close(AccountCloseReason.Shutdown));
+            account.Open("acc-test", "token-test");
+            var accountLogin = new AccountLogin(account, login);
+
             _ui = new UIService(
                 UIPageCatalog.Instance,
                 loadPrefab: LoadRealPrefabAsync,
                 localeProvider: () => _locale,
                 pageContextProvider: _ => _settings == null
                     ? null
-                    : new PageServices(_nav, _ui, new FakeConfirm(), new FakeMeta(), new FakeMaps(),
-                        new FakeRoom(), _settings));
+                    : new SettingsPageServices(_nav, _ui, _settings, accountLogin, new FakeConfirm(), new FakeRoom()));
             _nav = new UINavigationController(_ui);
 
             GameObject host = _scope.CreateGameObject("SettingsPlayModeHost");

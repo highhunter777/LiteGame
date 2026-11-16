@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using LiteGame.Editor.Toolchain.Contracts;
+using LiteGame.Editor.Toolchain.Pages;
 
-namespace LiteGame.Toolchain
+
+namespace LiteGame.Editor.Toolchain.Registry
 {
     public sealed class EditorToolRegistry
     {

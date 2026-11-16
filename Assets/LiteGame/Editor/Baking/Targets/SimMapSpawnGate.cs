@@ -5,9 +5,11 @@ using System.Text;
 using LiteSim;
 using LiteSim.Map;
 using LiteSim.Determinism;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.Baking.Map;
 
-namespace LiteGame.EditorTools
+
+namespace LiteGame.Editor.Baking.Targets
 {
     /// <summary>
     /// 地图烘焙的**身位几何闸**：身位尺寸三方对账（prefab CC ≡ `#combatgeom` 表行 ≡ 入库夹具） 与出生点合法性校验（不落障碍 / 离障碍不小于身位半径 / 不越边界）。

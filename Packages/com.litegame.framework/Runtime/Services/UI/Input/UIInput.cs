@@ -3,8 +3,10 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
+using LiteFramework.Core.Logging;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Input
 {
     /// <summary>
     /// UI 输入适配（R12 边界判例同 <c>UI/Anim</c> 的 DOTween——**UI 专属适配随 UI 服务装配归 UI 框架侧**， InputSystem 直读收敛在本目录这一个文件。

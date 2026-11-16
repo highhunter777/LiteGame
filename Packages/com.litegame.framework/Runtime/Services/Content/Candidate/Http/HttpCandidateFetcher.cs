@@ -3,9 +3,15 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using UnityEngine.Networking;
+using UnityEngine.Networking;
+using LiteFramework.Core.IO;
+using LiteFramework.Core.Scope;
+using LiteFramework.Services.Content.Activation;
+using LiteFramework.Services.Content.Candidate;
+using LiteFramework.Services.Content.Release;
 
-namespace LiteFramework
+
+namespace LiteFramework.Services.Content.Candidate.Http
 {
     /// <summary>
     /// 真实候选下载器（《热更与内容发布专项设计》§7"只下载固定 Release 的不可变文件"）。

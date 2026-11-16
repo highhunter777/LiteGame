@@ -1,9 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
+using LiteFramework.Core.IO;
+using LiteFramework.Services.Content.Candidate;
+using LiteFramework.Services.Content.Release;
 
-namespace LiteFramework
+
+namespace LiteFramework.Services.Content.Health
 {
     /// <summary>候选程序集健康探针：形状与可读性；摘要与签名由发布清单/验签负责。</summary>
     public sealed class CodeAssembliesHealthProbe : IHealthProbe

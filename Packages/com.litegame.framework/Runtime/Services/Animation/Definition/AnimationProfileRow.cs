@@ -1,6 +1,8 @@
-using System;
+using System;
+using LiteFramework.Services.Animation.Channel;
 
-namespace LiteFramework.Animation
+
+namespace LiteFramework.Services.Animation.Definition
 {
     /// <summary>
     /// Profile 登记行：**配置面（数据表/资产）到 <see cref="AnimationProfile"/> 的唯一输送形态**—— 零引擎、零表框架依赖的纯数据载体（表适配器把生成行翻译成本行。

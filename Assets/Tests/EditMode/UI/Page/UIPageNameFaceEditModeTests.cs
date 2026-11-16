@@ -37,7 +37,7 @@ namespace LiteGame.Tests.EditMode
             foreach (string source in UIPageLogicScanner.EnumerateSources(UIPageLogicScanner.LogicRoot))
             {
                 string pageName = Path.GetFileName(source).Substring(0, Path.GetFileName(source).Length - "Logic.cs".Length);
-                string prefabPath = UIValidator.ScreensDir + "/" + pageName + ".prefab";
+                string prefabPath = LiteGame.Editor.Core.UIAssetPaths.PagePath(pageName);
                 GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
                 if (prefab == null) continue;                     // 载体缺失归页面逻辑规则告警
 
@@ -69,7 +69,7 @@ namespace LiteGame.Tests.EditMode
 
         /// <summary>页面 prefab 目录（目录即清单，不再经清单投影）。</summary>
         private static IEnumerable<string> PagePrefabs()
-            => AssetDatabase.FindAssets("t:Prefab", new[] { UIValidator.ScreensDir })
+            => AssetDatabase.FindAssets("t:Prefab", LiteGame.Editor.Core.UIAssetPaths.GetPageRoots())
                 .Select(AssetDatabase.GUIDToAssetPath)
                 .OrderBy(path => path, System.StringComparer.Ordinal);
 

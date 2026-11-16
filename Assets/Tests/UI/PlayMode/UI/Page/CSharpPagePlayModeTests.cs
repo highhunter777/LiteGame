@@ -4,7 +4,11 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Anim;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Layer;
+using LiteFramework.Services.UI.Navigation;
+using LiteFramework.Services.UI.Service;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
@@ -21,7 +25,7 @@ namespace LiteGame.Tests.UI.PlayMode
     public sealed class CSharpPagePlayModeTests
     {
         private const int TestPageFormId = 9001;
-        private const string TestPageLocation = "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_UITestPage.prefab";
+        private const string TestPageLocation = "Assets/ShareResource/UI/Screens/Tmp_Dialog.prefab";
 
         /// <summary>生命周期探针（页面逻辑＝C# 对象替身）。</summary>
         private sealed class ProbeLogic : IUIFormLogic

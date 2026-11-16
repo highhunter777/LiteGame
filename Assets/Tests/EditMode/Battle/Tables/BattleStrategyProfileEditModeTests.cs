@@ -1,9 +1,12 @@
 using System.IO;
-using LiteGame.Feedback;
-using LiteGame.Feedback.DamageNumbers;
+using LiteGame.Battle.Feedback;
+using LiteGame.Battle.Feedback.DamageNumbers;
 using LiteGame.Modules.Config;
 using NUnit.Framework;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Battle;
+using LiteGame.Battle.Config;
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -52,7 +55,7 @@ namespace LiteGame.Tests.EditMode
         {
             BattleStrategyProfile fallback = BattleStrategyProfileFactory.Create(null);
 
-            Assert.AreEqual(LiteSim.MatchRules.Default.DurationFrames, fallback.Rules.DurationFrames);
+            Assert.AreEqual(global::LiteSim.Match.MatchRules.Default.DurationFrames, fallback.Rules.DurationFrames);
             Assert.AreEqual(5f, fallback.DamageStyle.Caused.FontSize, 1e-4f);
             Assert.AreEqual(DamageNumberMotion.FadeEndSeconds, fallback.DamageMotion.FadeEndSeconds, 1e-4f);
             Assert.AreEqual("kills_desc_entity_asc", fallback.Rank.ToWireValue());

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace LiteGame.Editor.UITools.Page
+namespace LiteGame.Editor.UITools.Page.Table
 {
     /// <summary>默认端口：把调用转发到 <see cref="UIPageTableHelper"/>（表路径在构造时注入）。</summary>
     public sealed class UIPageTableHelperPort : IUIPageTablePort

@@ -1,9 +1,13 @@
-using LiteSim;
-using LiteSim.Weapons;
+using LiteSim.Actions;
 using LiteSim.Determinism;
+using LiteSim.Inventory;
+using LiteSim.Match;
+using LiteSim.Simulation;
+using LiteSim.Status;
+using LiteSim.Weapons;
+using LiteSim.World;
 using Proto = LiteSync.Protocol.Proto;
 
-using LiteSync.Snapshot;
 namespace LiteSync.Snapshot
 {
     /// <summary>

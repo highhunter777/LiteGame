@@ -1,9 +1,13 @@
 using System;
 using LiteFramework;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteFramework.Services.Localization;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Localization;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Bind.Index
 {
     /// <summary>
     /// UI 绑定基类：C# 界面逻辑的受控 API 承载件（设计方案 §4.6——不裸抛 GameObject）。

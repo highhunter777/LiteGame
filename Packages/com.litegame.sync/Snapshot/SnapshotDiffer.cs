@@ -1,11 +1,11 @@
+using LiteSim.Determinism;
+using LiteSim.Simulation;
+using LiteSim.World;
+using LiteSync.Protocol;
 using System;
 using System.Collections.Generic;
-using LiteSim;
-using LiteSim.Determinism;
-using LiteSync.Shared;
 using Proto = LiteSync.Protocol.Proto;
 
-using LiteSync.Snapshot;
 namespace LiteSync.Snapshot
 {
     /// <summary>

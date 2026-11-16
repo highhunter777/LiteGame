@@ -11,16 +11,21 @@ using LiteSync.Protocol.Proto;
 using LiteSim;
 using LiteSync.Client;
 using MetaWire;
-using LiteGame.Modules.Meta.Abstractions;
-using LiteGame.Modules.Meta.Abstractions.Room;
-using LiteGame.Modules.Battle.Abstractions.Run;
-using LiteGame.Modules.Battle.Abstractions.View;
-using LiteGame.Modules.Battle.Abstractions.Session;
+using LiteGame.Account;
+using LiteGame.Account.Http;
+using LiteGame.Battle.Commands;
+using LiteGame.Battle.Session;
+using LiteGame.Battle.View;
+using LiteFramework.Core.Scope;
+using LiteFramework.Services.Scene;
+using LiteSim.Match;
+using LiteSync.Client.Session;
+
 
 namespace LiteGame.Tests.EditMode
 {
     /// <summary>可控 Meta 客户端：票据响应由测试完成点决定，忽略取消（复现晚到成功）。</summary>
-    internal sealed class ControlledMetaClient : IMetaClient
+    internal sealed class ControlledMetaClient : global::LiteGame.Lobby.Http.ILobbyMetaClient, IAccountMetaClient
     {
         public bool GateTickets;
         public int TicketCalls;

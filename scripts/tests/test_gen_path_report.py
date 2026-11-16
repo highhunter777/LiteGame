@@ -197,8 +197,9 @@ class PathSingleSourceTests(unittest.TestCase):
     def test_sync_code_output_constant_is_the_current_path(self):
         module = load("path_report_sync_code", "gen_sync_code.py")
         entries = fetch_report(module, "sync-code")
-        expected = "Packages/com.litegame.sim/Diagnostics/Generated/EntitySlot.Sync.g.cs"
-        self.assertEqual(rel_of(module.OUT_FILE), expected)
+        expected = "Packages/com.litegame.sim/World/EntitySlot.Sync.g.cs"
+        self.assertEqual(module.OUTPUTS["EntitySlot"], expected)
+        self.assertEqual(set(module.OUTPUTS.values()), paths_of(entries, "output"))
         self.assertIn(expected, paths_of(entries, "output"))
         for _name, source in module.TARGETS:
             self.assertIn(source, paths_of(entries, "input"))

@@ -1,8 +1,12 @@
 using LiteFramework;
 using UnityEngine;
 using UnityEngine.UI;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Logging;
+using LiteFramework.Services.Localization;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Localization
 {
     /// <summary>
     /// 页面静态文案绑定：扫描页面根下的 <see cref="LTextKeyRef"/>，在页面打开与语言变更时按 key 写入。

@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteFramework
+namespace LiteFramework.Hosting.Recovery
 {
     /// <summary>
     /// 恢复策略（有界重试）：次数上限 + 指数退避。值由装配点给，不在执行器里写死。

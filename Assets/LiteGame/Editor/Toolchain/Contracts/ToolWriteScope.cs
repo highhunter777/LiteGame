@@ -5,7 +5,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace LiteGame.Toolchain
+namespace LiteGame.Editor.Toolchain.Contracts
 {
     public enum ToolWriteOutcome
     {

@@ -1,7 +1,9 @@
 using System;
-using System.Collections.Generic;
+using System.Collections.Generic;
+using LiteGame.Editor.UITools.Page.Process;
 
-namespace LiteGame.Editor.UITools.Page
+
+namespace LiteGame.Editor.UITools.Page.Table
 {
     /// <summary>
     /// `#uiform.xlsx` 的读写唯一门面（《UI 编辑器工具链专项设计》§3.1/§3.6）：页面清单对账、页面登记与校验都只经这里读表。

@@ -1,8 +1,10 @@
 using System;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Linq;
+using LiteFramework.Core.Serialization;
 
-namespace LiteFramework
+
+namespace LiteFramework.Adapters.Newtonsoft
 {
     /// <summary>
     /// <see cref="IJsonCodec"/> 的 Newtonsoft 实现（第三方收口点）。

@@ -1,4 +1,4 @@
-namespace LiteFramework.Animation
+namespace LiteFramework.Services.Animation.Channel
 {
     /// <summary>
     /// 播放通道（视觉分层归属——基础层/叠加层/覆盖层，按消费者配置使用）。

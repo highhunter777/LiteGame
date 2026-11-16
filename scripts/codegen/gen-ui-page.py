@@ -10,8 +10,8 @@ Inputs:
                                     prefab's file stem)
 
 Output:
-  - Assets/LiteGame/Modules/UI/Generated/UIPageCatalog.g.cs
-  - Assets/LiteGame/Modules/UI/Generated/PageIds.g.cs   (page id constants; same source, same run)
+  - Assets/LiteGame/App/Pages/Generated/UIPageCatalog.g.cs
+  - Assets/LiteGame/App/Pages/Generated/PageIds.g.cs   (page id constants; same source, same run)
 
 The generated file is the only runtime page directory; runtime code reads
 PageDefinition via IPageCatalog. Neither UIPageManifest.json nor the contracts
@@ -41,8 +41,8 @@ import _prefab_page_reader  # noqa: E402
 ROOT = Path(repo_root())
 TOOL = "ui-page"
 DEFAULT_TABLE = ROOT / "Luban" / "Data" / "#uiform.xlsx"
-DEFAULT_OUTPUT = ROOT / "Assets" / "LiteGame" / "Modules" / "UI" / "Generated" / "UIPageCatalog.g.cs"
-DEFAULT_IDS_OUTPUT = ROOT / "Assets" / "LiteGame" / "Modules" / "UI" / "Generated" / "PageIds.g.cs"
+DEFAULT_OUTPUT = ROOT / "Assets" / "LiteGame" / "App" / "Pages" / "Generated" / "UIPageCatalog.g.cs"
+DEFAULT_IDS_OUTPUT = ROOT / "Assets" / "LiteGame" / "App" / "Pages" / "Generated" / "PageIds.g.cs"
 # Generated page names become C# symbol/const names: no fallback, an unnameable
 # prefab fails the run instead of emitting uncompilable code.
 PAGE_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -171,7 +171,7 @@ def render_ids(definitions, head):
     """Page id constants: the compile-time counterpart of the string page keys."""
     seen = Counter(item["name"] for item in definitions)
     lines = head + [
-        "namespace LiteGame.Modules.UI",
+        "namespace LiteGame.App.Pages.Generated",
         "{",
         "    /// <summary>生成的页面 id 常量（#uiform 单源）：页面流与模态登记按 id 寻址，不拼字符串键。</summary>",
         "    public static class PageIds",
@@ -194,9 +194,10 @@ def render(definitions, head):
     lines = head + [
         "using System;",
         "using System.Collections.Generic;",
-        "using LiteFramework.UI;",
+        "using LiteFramework.Services.UI.Form;",
+        "using LiteFramework.Services.UI.Layer;",
         "",
-        "namespace LiteGame.Modules.UI",
+        "namespace LiteGame.App.Pages.Generated",
         "{",
         "    /// <summary>生成的页面目录（PageDefinition 单制品）；运行时经 IPageCatalog 取件。</summary>",
         "    public sealed class UIPageCatalog : IPageCatalog",

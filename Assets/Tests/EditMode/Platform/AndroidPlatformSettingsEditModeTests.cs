@@ -4,7 +4,9 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEngine;
-using UnityEngine.Rendering;
+using UnityEngine.Rendering;
+using LiteFramework.Hosting.Lifecycle;
+
 
 namespace LiteGame.Tests.EditMode
 {

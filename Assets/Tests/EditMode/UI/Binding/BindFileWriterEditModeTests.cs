@@ -1,6 +1,6 @@
 using System;
 using System.IO;
-using LiteCodeGen.EditorTools;
+using LiteFramework.Binding;
 using LiteTesting;
 using NUnit.Framework;
 

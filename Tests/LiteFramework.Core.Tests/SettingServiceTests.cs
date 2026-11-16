@@ -2,7 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
-using Xunit;
+using Xunit;
+using LiteFramework.Core.IO;
+using LiteFramework.Core.Logging;
+using LiteFramework.Services.Settings;
+
 
 namespace LiteFramework.Tests
 {

@@ -5,7 +5,9 @@ using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Bind.Index;
+using LiteFramework.Services.Localization;
+
 
 namespace LiteGame.Tests.EditMode
 {

@@ -13,6 +13,9 @@ using RoomServer;
 using RoomServer.Runtime;
 using Xunit;
 using LiteGame.Modules.Config;
+using LiteSim.Simulation;
+using LiteSim.World;
+
 
 namespace LiteNet.Tests
 {

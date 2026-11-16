@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
-using LiteFramework;
+using LiteFramework;
+using LiteFramework.Core.Logging;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Form
 {
     /// <summary>
     /// 缓存预算淘汰（从 <see cref="UIService"/> 外提的"缓存淘汰策略"域，M3-6 §4.5）： 池中实例数超过预算时按 LRU 升序淘汰（Resident 不参与；只淘汰未打开实例）。

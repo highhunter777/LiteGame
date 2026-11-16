@@ -1,9 +1,14 @@
+using LiteFramework.Core.Dispatch;
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using System.Threading.Tasks;
+using System.Threading.Tasks;
+using LiteFramework.Core.Clock;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Logging;
 
-namespace LiteFramework
+
+namespace LiteFramework.Core.Command
 {
     /// <summary>
     /// 命令总线（《命令总线专项设计》§2/§3/§6）：类型化意图请求的注册-执行-结果链路。
@@ -27,11 +32,10 @@ namespace LiteFramework
 
         // ---- 批3 高级执行形态（§4）----。
 
-        private readonly Queue<PendingCommand> _queue = new Queue<PendingCommand>(16);   // 排队/延迟（Tick 驱动）
+        private readonly FrameDispatchQueue<PendingCommand> _queue;
         private readonly Dictionary<Type, Func<object, CommandResult>> _adapters = new Dictionary<Type, Func<object, CommandResult>>(16);   // 每类型一次闭包（恢复强类型）
         private readonly Dictionary<Type, Action<object>> _undoAdapters = new Dictionary<Type, Action<object>>(8);   // 可撤销命令的 Undo 闭包
-        public int MaxQueued { get; }             // 排队上限（构造注入；溢出丢弃与事件中心同口径）
-        private long _tickCount;
+        public int MaxQueued => _queue.Capacity;
         private long _queuedDropped;
         private readonly List<UndoEntry> _undo = new List<UndoEntry>(64);    // 历史栈（队尾=最新；容量 64 淘汰最旧）
         private readonly Stack<UndoEntry> _redo = new Stack<UndoEntry>(16);  // 重做栈
@@ -51,7 +55,7 @@ namespace LiteFramework
         {
             if (maxQueued < 1) throw new ArgumentOutOfRangeException(nameof(maxQueued));
             _gmEnabled = gmEnabled;
-            MaxQueued = maxQueued;
+            _queue = new FrameDispatchQueue<PendingCommand>(maxQueued, DispatchQueued);
         }
 
         public IDisposable Register<TCommand>(ICommandHandler<TCommand> handler, CommandOptions options = null) where TCommand : ICommand
@@ -149,30 +153,27 @@ namespace LiteFramework
             if (!_handlers.ContainsKey(typeof(TCommand)))
                 throw new InvalidOperationException($"命令 {typeof(TCommand).Name} 无处理器（编程错误——入队时早暴露）");
 
-            if (_queue.Count >= MaxQueued)
+            if (!_queue.TryEnqueue(new PendingCommand { CommandType = typeof(TCommand), Command = command }, delayFrames))
             {
                 _queuedDropped++;
                 Log.Error($"命令队列溢出丢弃（MaxQueued={MaxQueued}）: {typeof(TCommand).Name}", LogTag.Command);
                 return;
             }
-            _queue.Enqueue(new PendingCommand { CommandType = typeof(TCommand), Command = command, DueTick = _tickCount + delayFrames });
         }
 
         /// <summary>帧驱动（排队/延迟命令到期派发）。注册即发现 ITickable 自动驱动；用于要排队的场景。</summary>
         public void Tick(float realDelta)
         {
-            _tickCount++;
-            int n = _queue.Count;                           // 快照量:执行期间新入队留到下帧,防同帧级联
-            for (int i = 0; i < n; i++)
+            _queue.Tick();
+        }
+
+        private void DispatchQueued(PendingCommand command)
+        {
+            try
             {
-                var pc = _queue.Dequeue();
-                if (pc.DueTick > _tickCount) { _queue.Enqueue(pc); continue; }   // 未到期：留队相对序保持
-                try
-                {
-                    if (_adapters.TryGetValue(pc.CommandType, out var send)) send(pc.Command);
-                }
-                catch (Exception ex) { Log.Error(ex, $"Command.Tick.{pc.CommandType.Name}"); }   // 中途被注销等边缘:隔离不炸泵
+                if (_adapters.TryGetValue(command.CommandType, out var send)) send(command.Command);
             }
+            catch (Exception ex) { Log.Error(ex, $"Command.Tick.{command.CommandType.Name}"); }
         }
 
         /// <summary>异步执行（§4）：无处理器/同步异步类型错配 = 编程错误直接抛；
@@ -271,7 +272,6 @@ namespace LiteFramework
         {
             public Type CommandType;
             public object Command;
-            public long DueTick;                            // 到期帧（Tick 计数域）
         }
 
         private struct UndoEntry

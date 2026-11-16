@@ -1,4 +1,7 @@
-namespace LiteFramework.Animation
+
+using LiteFramework.Services.Animation.Channel;
+using LiteFramework.Services.Animation.Request;
+namespace LiteFramework.Services.Animation.Definition
 {
     /// <summary>
     /// 动画定义：只读定义，**播放实例另存**当前位置/层权重/Handle/结束状态——

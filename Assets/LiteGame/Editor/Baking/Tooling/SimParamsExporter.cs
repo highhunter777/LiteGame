@@ -2,9 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using LiteGame.Modules.Config;
+using LiteGame.Modules.Config;
+using LiteGame.Battle.Config;
+using LiteGame.Editor.Baking.Map;
 
-namespace LiteGame.EditorTools
+
+namespace LiteGame.Editor.Baking.Tooling
 {
     /// <summary>
     /// 判定参数覆写 → `#combatgeom` 表行的导出器（编辑器侧，复用 <see cref="CombatGeomTableWriter"/>）： 把调参面板（<c>SimParamsDebugTunables</c。）。

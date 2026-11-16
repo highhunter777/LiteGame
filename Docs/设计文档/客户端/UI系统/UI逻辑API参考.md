@@ -5,7 +5,7 @@
 > 定位：回答“页面逻辑（C#）能调用哪些受控 API、参数与错误语义是什么、列表行怎么传”。本文只做查询，不裁决生命周期/架构。
 > 生成：方法名与签名以 `Assets/LiteGame/Editor/UITools/UIApi/UIApiSpec.json` 为单源，由 `python scripts/codegen/toolbox.py ui-api` 生成为 `UIBindIndex.Api.g.cs`（声明）/`UIBindBase.Api.g.cs`（转发）/`UIApiManifest.g.cs`（方法清单与 `ApiVersion`）；本文为手写导读，不随生成器覆盖，改 API 先改 spec 并重跑生成。
 > 不做的事：不定义页面业务；不替代[UI 系统总设计](UI系统总设计.md)的状态机/导航契约；不记录施工状态。
-> 冲突裁决：与代码不一致以代码为准，并顺手修本文。源码入口：`Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindIndex.cs`、`Bind/Index/UIBindIndex.Tabs.cs`、`Bind/UIBindBase.cs`、`Generated/UIBindIndex.Api.g.cs`、`Assets/LiteGame/Modules/UI/Pages/PageLogicBase.cs`、`Assets/LiteGame/Modules/UI/Bind/UIListRowSet.cs`。
+> 冲突裁决：与代码不一致以代码为准，并顺手修本文。源码入口：`Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindIndex.cs`、`Bind/Index/UIBindIndex.Tabs.cs`、`Bind/UIBindBase.cs`、`Generated/UIBindIndex.Api.g.cs`、`Assets/LiteGame/App/Pages/PageLogicBase.cs`、`Assets/LiteGame/App/Pages/UIListRowSet.cs`。
 > 关联：[UI 系统总设计](UI系统总设计.md) · [UI 制作规范](../../../规范/05-UI制作.md) · [UI 命名与控件词表参考](UI命名与控件词表参考.md) · [说明 08 UI 与页面逻辑层](../../../说明/08-UI与页面逻辑层.md)
 
 ## 1. 分层与入口
@@ -23,7 +23,7 @@ C# 页面导航 (Ctx.Nav / Go / Replace / CloseSelf) ──► UINavigationContr
 
 ## 2. 生命周期
 
-`PageLogicBase`（`Assets/LiteGame/Modules/UI/Pages/PageLogicBase.cs`）继承 `UIBindBase`，子类覆写：
+`PageLogicBase`（`Assets/LiteGame/App/Pages/PageLogicBase.cs`）继承 `UIBindBase`，子类覆写：
 
 | 回调 | 时机 | 说明 |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ C# 页面导航 (Ctx.Nav / Go / Replace / CloseSelf) ──► UINavigationContr
 | `ShowToast(text)` | 文本 | 无 Toast 实例时记日志不抛 |
 | `ShowBubble(name, text, duration)` | 控件名/文本/时长 | 挂点旁气泡（时长缺省取 `UIFxDefaults`） |
 | `ShowFlyText(name, text)` | 控件名/文本 | 飘字（位置取控件 anchoredPosition） |
-| `Services.Confirm`（`PageServices`） | 标题/正文/确认/取消 → `bool` | 确认缝；取消返回 false。`UIBindBase` **不提供** `ShowConfirm` |
+| `Ctx.Confirm`（`SettingsPageServices`） | 标题/正文/确认/取消 → `bool` | 确认缝；取消返回 false。`UIBindBase` **不提供** `ShowConfirm` |
 
 ### 3.4 输入控件
 
@@ -110,7 +110,7 @@ C# 页面导航 (Ctx.Nav / Go / Replace / CloseSelf) ──► UINavigationContr
 | `SetList(name, IUIListRows rows)` | 控件名/行表 | 整表替换 |
 | `OnListClick(name, Action<string,string> handler)` | 控件名/回调 | 行点击（行 key, 行内控件名） |
 
-行表用 `UIListRowSet`（`Assets/LiteGame/Modules/UI/Bind/UIListRowSet.cs`）构造：`Create().Row(key).Text(node, value).KeyText(node, key, args)`；含文案键的行随语言切换整表重绑。
+行表用 `UIListRowSet`（`Assets/LiteGame/App/Pages/UIListRowSet.cs`）构造：`Create().Row(key).Text(node, value).KeyText(node, key, args)`；含文案键的行随语言切换整表重绑。
 
 ### 3.7 按钮与查找
 
@@ -137,9 +137,9 @@ C# 页面导航 (Ctx.Nav / Go / Replace / CloseSelf) ──► UINavigationContr
 
 ## 5. 页面上下文与数据
 
-- `PageServices`（`Services`）：`Meta`（`IMetaSession`，Meta 域）/`Room`（`IRoomView`，会话域）/`Maps`（`IMapProvider`，选图行走 `Options`）/`Nav`（`UINavigationController`）/`UI`（`UIService`）/`Confirm`（`IConfirmDialog`）/`Settings`（`ISettingsPagePort`，设置域）。装配成功后成员非空；“未配置/未进房”由域对象状态表达。`PageLogicBase` 另给同名便捷口（`Nav`/`Meta`/`Maps`/`Room`/`Settings`/`Confirm`，未注入装配面时抛显性错）。
+- PageServices 基类只含 Nav（UINavigationController）与 UI（UIService）。PageLogicBase 通过 RequireContext<TContext>() 读取页面所属功能的类型化上下文：LoginPageServices、LobbyPageServices、RecordsPageServices、RoomPageServices、SettingsPageServices。业务成员按该页面真实需要提供，不经通用基类获得其他功能的整包能力；缺必需上下文时显式报错。
 - 页面数据走强类型 `IUIData`：`ResultPageData`/`SettingsPageData`/`RoomPageData` 等，经 `Go/Replace/ShowAsync` 传入；不传 table/dictionary。
-- 设置页只经 `Services.Settings`（`ISettingsPagePort`）读写：28 个原语成员（15 读 + 13 写/动作，写即生效、无 `Apply`），端口住 `Settings/ISettingsPagePort.cs`、由 `ProductSettings` 直接实现；页面不认实现类。无装配面时 `OnShow` 早退、12 个设置控件禁用、关闭可用。
+- 设置页只经 `Ctx.Settings`（`ISettingsPagePort`）读写：28 个原语成员（15 读 + 13 写/动作，写即生效、无 `Apply`），端口住 `Settings/ISettingsPagePort.cs`、由 `ProductSettings` 直接实现；页面不认实现类。无装配面时 `OnShow` 早退、12 个设置控件禁用、关闭可用。
 
 ## 6. 列表行协议
 

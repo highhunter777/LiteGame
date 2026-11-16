@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace LiteFramework
+namespace LiteFramework.Services.Input
 {
     /// <summary>
     /// 指针锁定管理（第三人称自由视角的输入形态件）：对局内锁定并隐藏系统指针——鼠标增量 全部喂给相机视角（<see cref="ICameraService.AddLookDelta"/>），"屏幕光标位"语义整体退役。

@@ -11,7 +11,7 @@ namespace LiteGame.Tests.EditMode
         [OneTimeSetUp]
         public void ResetSharedStaticsBeforeSuite()
         {
-            LiteFramework.Log.ResetForTesting();
+            global::LiteFramework.Core.Logging.Log.ResetForTesting();
         }
     }
 }

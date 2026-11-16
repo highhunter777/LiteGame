@@ -4,7 +4,12 @@ using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Anim;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Layer;
+using LiteFramework.Services.UI.Service;
+using LiteFramework.Services.UI.Style;
+using LiteFramework.Services.UI.Style.Theme;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
@@ -73,7 +78,7 @@ namespace LiteGame.Tests.UI.PlayMode
             }
 #if UNITY_EDITOR
             _theme = UnityEditor.AssetDatabase.LoadAssetAtPath<UIThemeAsset>(
-                LiteFramework.UI.UIThemePaths.DefaultAssetPath);
+                global::LiteFramework.Services.UI.Style.Theme.UIThemePaths.DefaultAssetPath);
             Assert.IsNotNull(_theme, "编辑器 PlayMode 直载主题 SO（生成物）");
 #endif
         }
@@ -94,7 +99,7 @@ namespace LiteGame.Tests.UI.PlayMode
         private UIService BuildService(Func<UIThemeAsset> themeProvider)
         {
             var catalog = new StaticCatalog();
-            catalog.Add(PageLogin, layer: 0, fullScreen: true, "Assets/LiteGame/Modules/UI/Content/Screens/Page_Login.prefab");
+            catalog.Add(PageLogin, layer: 0, fullScreen: true, "Assets/LiteGame/Account/Content/Page_Login.prefab");
             return new UIService(catalog,
                 logicResolver: info => new NullLogic(),
                 loadPrefab: LoadLeaseAsync,
@@ -182,7 +187,7 @@ namespace LiteGame.Tests.UI.PlayMode
             _ui = BuildService(() => null);
             var host = _scope.CreateGameObject("Host");
             PlayModeTicker.Attach(host, _ui.Tick);
-            LiteFramework.Log.ResetForTesting();
+            global::LiteFramework.Core.Logging.Log.ResetForTesting();
 
             var open = _ui.ShowAsync(PageLogin);
             yield return Wait(open, 20f);
@@ -195,7 +200,7 @@ namespace LiteGame.Tests.UI.PlayMode
             yield return Wait(reopen, 20f);
             Assert.IsNotNull(reopen.GetAwaiter().GetResult(), "复用/重开应成功");
 
-            int warnings = LiteFramework.Log.Recent.Count(e => e.Level == LiteFramework.LogLevel.Warning
+            int warnings = global::LiteFramework.Core.Logging.Log.Recent.Count(e => e.Level == global::LiteFramework.Core.Logging.LogLevel.Warning
                 && (e.Message ?? string.Empty).Contains("主题资产未就绪"));
             Assert.AreEqual(1, warnings, "同一 UIForm 实例的 null 资产只告警一次（C-4）");
         }

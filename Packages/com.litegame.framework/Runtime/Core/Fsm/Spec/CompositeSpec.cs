@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace LiteFramework
+namespace LiteFramework.Core.Fsm.Spec
 {
     /// <summary>
     /// 复合态的历史模式：复合态**退出时**记录其子路径，重进时按此恢复。

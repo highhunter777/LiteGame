@@ -1,6 +1,10 @@
 using LiteSim;
 using NUnit.Framework;
-using LiteGame.Adapters.Dev.Debug.Session;
+using LiteGame.Battle.Dev.Session;
+using LiteGame.Battle.Session;
+using LiteSim.Match;
+
+
 
 namespace LiteGame.Tests.EditMode
 {

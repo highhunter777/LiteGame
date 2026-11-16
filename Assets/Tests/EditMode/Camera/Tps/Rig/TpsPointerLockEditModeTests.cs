@@ -1,6 +1,8 @@
 using LiteFramework;
 using NUnit.Framework;
-using UnityEngine;
+using UnityEngine;
+using LiteFramework.Services.Input;
+
 
 namespace LiteGame.Tests.EditMode
 {

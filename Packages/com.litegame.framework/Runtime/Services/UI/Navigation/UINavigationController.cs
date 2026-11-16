@@ -2,9 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using LiteFramework;
+using LiteFramework;
+using LiteFramework.Core.Logging;
+using LiteFramework.Core.Scope;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Service;
+using LiteFramework.Adapters.Unity.Async;
 
-namespace LiteFramework.UI
+
+
+namespace LiteFramework.Services.UI.Navigation
 {
     /// <summary>
     /// 导航协调者（《UI框架总设计》§4.3：**单写者串行** + 队列上限 + 等待超时 + 可观测拒绝）。

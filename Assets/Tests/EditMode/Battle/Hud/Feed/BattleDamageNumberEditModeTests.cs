@@ -3,16 +3,18 @@ using System.Collections.Generic;
 using LiteFramework;
 using LiteSim;
 using LiteSim.Weapons;
-using LiteGame.Feedback.DamageNumbers;
+using LiteGame.Battle.Feedback.DamageNumbers;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
-using LiteGame.Feedback;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;
-using LiteGame.Modules.Battle.SubModules.CombatSubModule.Damage;
-using LiteGame.Modules.Battle.SubModules.CombatSubModule.Feedback;
+using LiteGame.Battle.Feedback;
+using LiteGame.Battle.View;
+using LiteFramework.Core.Clock;
+using LiteSim.Combat;
+using LiteSim.World;
+
 
 namespace LiteGame.Tests.EditMode
 {

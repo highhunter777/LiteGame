@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
-using LiteFramework.UI;
-using LiteGame.EditorTools.UI;
+using LiteFramework.Services.UI.Style;
+using LiteFramework.Services.UI.Style.Theme;
+using LiteGame.Editor.Core;
+using LiteGame.Editor.Core.Style.Apply;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+namespace LiteGame.Editor.UITools.Validation.Rules.Visual
 {
     /// <summary>
     /// 样式族：颜色令牌引用对账（《UI 系统总设计》§6.2；工具链设计 §6 校验核心）。

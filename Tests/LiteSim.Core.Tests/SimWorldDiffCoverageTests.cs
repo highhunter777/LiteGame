@@ -4,6 +4,15 @@ using System;
 using System.Reflection;
 using LiteSim;
 using Xunit;
+using LiteSim.Actions;
+using LiteSim.Combat;
+using LiteSim.Diagnostics;
+using LiteSim.Inventory;
+using LiteSim.Match;
+using LiteSim.Simulation;
+using LiteSim.Status;
+using LiteSim.World;
+
 
 namespace LiteSim.Tests
 {

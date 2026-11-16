@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using LiteGame;
 using MetaWire;
 using Xunit;
-using LiteGame.Modules.Meta.Abstractions.Room;
-using LiteGame.Modules.Meta.Wire;
+using LiteGame.Account.Http;
+using LiteGame.Lobby.Http;
+using LiteFramework.Core.Serialization;
+
 
 namespace LiteFramework.Core.Tests.Meta
 {
@@ -17,7 +19,7 @@ namespace LiteFramework.Core.Tests.Meta
         [Fact]
         public void 登录响应_字段完整_解析成功()
         {
-            MetaCall<GuestLoginInfo> call = Json().ParseGuestLogin(
+            MetaCall<GuestLoginInfo> call = new AccountJson(new StjJsonCodec()).ParseGuestLogin(
                 "{\"accountId\":\"acc-1\",\"accessToken\":\"tok\",\"tokenType\":\"Bearer\",\"expiresAtMs\":123}");
 
             Assert.True(call.Ok);
@@ -29,7 +31,7 @@ namespace LiteFramework.Core.Tests.Meta
         [Fact]
         public void 登录响应_缺必填字段_判非法()
         {
-            MetaCall<GuestLoginInfo> call = Json().ParseGuestLogin("{\"accountId\":\"acc-1\"}");
+            MetaCall<GuestLoginInfo> call = new AccountJson(new StjJsonCodec()).ParseGuestLogin("{\"accountId\":\"acc-1\"}");
 
             Assert.False(call.Ok);
             Assert.Equal(MetaFailureKind.InvalidResponse, call.Failure.Kind);
@@ -38,7 +40,7 @@ namespace LiteFramework.Core.Tests.Meta
         [Fact]
         public void 登录响应_expiresAtMs缺失_判非法()
         {
-            MetaCall<GuestLoginInfo> call = Json().ParseGuestLogin(
+            MetaCall<GuestLoginInfo> call = new AccountJson(new StjJsonCodec()).ParseGuestLogin(
                 "{\"accountId\":\"acc-1\",\"accessToken\":\"tok\",\"tokenType\":\"Bearer\"}");
 
             Assert.False(call.Ok);
@@ -48,7 +50,7 @@ namespace LiteFramework.Core.Tests.Meta
         [Fact]
         public void 响应根不是对象_判非法()
         {
-            MetaCall<GuestLoginInfo> call = Json().ParseGuestLogin("[]");
+            MetaCall<GuestLoginInfo> call = new AccountJson(new StjJsonCodec()).ParseGuestLogin("[]");
 
             Assert.False(call.Ok);
             Assert.Equal(MetaFailureKind.InvalidResponse, call.Failure.Kind);
@@ -57,7 +59,7 @@ namespace LiteFramework.Core.Tests.Meta
         [Fact]
         public void 响应是坏JSON_判非法()
         {
-            MetaCall<GuestLoginInfo> call = Json().ParseGuestLogin("{ not json");
+            MetaCall<GuestLoginInfo> call = new AccountJson(new StjJsonCodec()).ParseGuestLogin("{ not json");
 
             Assert.False(call.Ok);
             Assert.Equal(MetaFailureKind.InvalidResponse, call.Failure.Kind);
@@ -96,7 +98,7 @@ namespace LiteFramework.Core.Tests.Meta
         [Fact]
         public void 错误体_code与messageKey被取出_状态码保留()
         {
-            MetaFailure failure = Json().ParseFailure(409,
+            MetaFailure failure = MetaFailure.ParseResponse(new StjJsonCodec(), 409,
                 "{\"code\":\"lobby.version-mismatch\",\"messageKey\":\"meta.lobby.x\",\"args\":[]}");
 
             Assert.Equal(MetaFailureKind.Rejected, failure.Kind);
@@ -108,7 +110,7 @@ namespace LiteFramework.Core.Tests.Meta
         [Fact]
         public void 错误体不可解析_code为空但状态码可分支()
         {
-            MetaFailure failure = Json().ParseFailure(404, "<html>not json</html>");
+            MetaFailure failure = MetaFailure.ParseResponse(new StjJsonCodec(), 404, "<html>not json</html>");
 
             Assert.Equal(MetaFailureKind.Rejected, failure.Kind);
             Assert.Equal(404, failure.HttpStatus);
@@ -180,14 +182,14 @@ namespace LiteFramework.Core.Tests.Meta
             MetaJson json = new MetaJson(codec);
 
             string longAscii = new string('a', MetaWireLimits.ShortIdBytes + 40);
-            Assert.True(codec.TryParse(json.BuildGuestLoginRequest("req", longAscii), out IJsonNode asciiRoot));
+            Assert.True(codec.TryParse(new AccountJson(codec).BuildGuestLoginRequest("req", longAscii), out IJsonNode asciiRoot));
             Assert.True(asciiRoot.TryGetMember("deviceId", out IJsonNode asciiNode));
             Assert.True(asciiNode.TryGetString(out string asciiDevice));
             Assert.Equal(MetaWireLimits.ShortIdBytes, System.Text.Encoding.UTF8.GetByteCount(asciiDevice));
 
             // 中文 3 字节/字：上限内能放 42 个（126B），第 43 个会越界——必须整字截断、不产生替换符。
             string chinese = new string('中', MetaWireLimits.ShortIdBytes);
-            Assert.True(codec.TryParse(json.BuildGuestLoginRequest("req", chinese), out IJsonNode cnRoot));
+            Assert.True(codec.TryParse(new AccountJson(codec).BuildGuestLoginRequest("req", chinese), out IJsonNode cnRoot));
             Assert.True(cnRoot.TryGetMember("deviceId", out IJsonNode cnNode));
             Assert.True(cnNode.TryGetString(out string cnDevice));
             Assert.True(System.Text.Encoding.UTF8.GetByteCount(cnDevice) <= MetaWireLimits.ShortIdBytes);

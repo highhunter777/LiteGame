@@ -1,5 +1,9 @@
 using LiteSim;
 using Xunit;
+using LiteSim.Replay;
+using LiteSim.Simulation;
+using LiteSim.World;
+
 
 namespace LiteSim.Tests
 {

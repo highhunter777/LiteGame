@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
-using LiteFramework;
+using LiteFramework;
+using LiteFramework.Services.Settings;
+
 
 namespace LiteGame.Settings
 {

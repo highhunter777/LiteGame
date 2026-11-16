@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using LiteGame.EditorTools.UI;
+using LiteGame.Editor.Core.Style.Tool;
 using UnityEngine;
 
-namespace LiteGame.Editor.UITools.Validation.Rules
+namespace LiteGame.Editor.UITools.Validation.Rules.Visual
 {
     /// <summary>
     /// 样式族：颜色 token 对账（工具链设计 §6.2「裸颜色」；§8.1「漂移报告区分引用缺失/解析值不符/裸值」）。

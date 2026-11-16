@@ -1,11 +1,14 @@
 using System;
 using System.Linq;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Style;
+using LiteFramework.Services.UI.Style.Theme;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteGame.Editor.Core;
 
-namespace LiteGame.EditorTools.UI
+
+namespace LiteGame.Editor.Core.Style.Model
 {
     /// <summary>一处文字档的完整定义：字号/字重来自令牌（`font.*`），对齐/换行/溢出是表现档（非令牌）。</summary>
     public readonly struct UITextStyleDef

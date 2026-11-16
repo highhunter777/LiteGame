@@ -1,7 +1,12 @@
 using System;
-using System.Collections.Generic;
+using System.Collections.Generic;
+using LiteFramework.Services.Animation.Blend;
+using LiteFramework.Services.Animation.Loading;
+using LiteFramework.Services.Animation.Request;
+using LiteFramework.Services.Animation.Result;
 
-namespace LiteFramework.Animation
+
+namespace LiteFramework.Services.Animation.Definition
 {
     /// <summary>
     /// Profile/Resolver：动画 ID、角色/武器配置、可用后端能力 → 已验证的状态/资源/通道/混合方案。

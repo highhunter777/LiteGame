@@ -7,10 +7,15 @@ using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
-using LiteFramework.UI;
-using LiteGame.Modules.Battle.Shared;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;
-using LiteGame.Modules.Battle.SubModules.CombatSubModule.Fx;
+
+using LiteGame.Battle.Feedback;
+using LiteGame.Battle.View;
+using LiteGame.Battle.Weapons.Fx;
+using LiteFramework.Services.Vfx;
+using LiteFramework.Services.Vfx.Handle;
+using LiteSim.Combat;
+using LiteSim.World;
+
 
 namespace LiteGame.Tests.EditMode
 {

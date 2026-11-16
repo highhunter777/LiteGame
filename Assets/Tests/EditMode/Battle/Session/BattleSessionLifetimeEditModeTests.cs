@@ -5,16 +5,12 @@ using System.Runtime.CompilerServices;
 using Cysharp.Threading.Tasks;
 using Google.Protobuf;
 using LiteFramework;
-using LiteGame.Modules.Battle;
-using LiteGame.Modules.Battle.Abstractions.Run;
-using LiteGame.Modules.Battle.Abstractions.Session;
-using LiteGame.Modules.Battle.Abstractions.View;
-using LiteGame.Modules.Battle.Hosting.Client;
-using LiteGame.Modules.Battle.Shared;
-using LiteGame.Modules.Battle.SubModules.SessionSubModule;
-using LiteGame.Adapters.Dev.Debug.Session;
-using LiteGame.Adapters.Dev.Assembly;
-using LiteGame.Adapters.Dev.Debug.Diagnostics;
+using LiteGame.Battle.Session;
+using LiteGame.Battle.View;
+using LiteGame.Battle.Session.Network;
+using LiteGame.Battle.Dev.Session;
+using LiteGame.Battle.Dev;
+using LiteGame.Battle.Dev.Diagnostics;
 using LiteNet.Transport;
 using LiteSim;
 using LiteSim.Combat;
@@ -23,6 +19,12 @@ using LiteSim.Map;
 using LiteSync.Protocol;
 using LiteSync.Protocol.Proto;
 using NUnit.Framework;
+using LiteGame.App.Development;
+using LiteFramework.Core.Event;
+using LiteFramework.Core.Scope;
+using LiteSim.Match;
+
+
 
 namespace LiteGame.Tests.EditMode.Battle.Session
 {

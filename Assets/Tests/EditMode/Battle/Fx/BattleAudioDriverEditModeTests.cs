@@ -5,8 +5,10 @@ using LiteSim;
 using LiteTesting;
 using NUnit.Framework;
 using UnityEngine;
-using LiteGame.Feedback;
-using LiteGame.Modules.Battle.SubModules.CombatSubModule.Feedback;
+using LiteGame.Battle.Feedback;
+using LiteFramework.Services.Audio;
+using LiteSim.Combat;
+
 
 namespace LiteGame.Tests.EditMode
 {

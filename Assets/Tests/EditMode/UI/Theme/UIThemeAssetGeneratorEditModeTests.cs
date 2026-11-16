@@ -1,10 +1,11 @@
 using System.IO;
 using System.Linq;
-using LiteFramework.UI;
-using LiteGame.EditorTools.UI;
+using LiteFramework.Services.UI.Style.Theme;
+using LiteGame.Editor.Core;
+using LiteGame.Editor.Core.Style.Theme;
 using NUnit.Framework;
 using UnityEditor;
-using UIThemePaths = LiteGame.EditorTools.UI.UIThemePaths;
+using UIThemePaths = global::LiteGame.Editor.Core.UIThemePaths;
 
 namespace LiteGame.Tests.EditMode
 {

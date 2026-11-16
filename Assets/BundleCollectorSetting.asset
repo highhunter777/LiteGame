@@ -58,8 +58,40 @@ MonoBehaviour:
       AssetTags: 
       ActiveRuleName: EnableGroup
       Collectors:
-      - CollectPath: Assets/LiteGame/Modules/UI/Content/Screens
-        CollectorGUID: 
+      - CollectPath: Assets/LiteGame/Account/Content
+        CollectorGUID: f4038ffda9ab68f40a8e6f60eb6e7308
+        CollectorType: 0
+        AddressRuleName: AddressByFileName
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: ui
+        UserData: 
+      - CollectPath: Assets/LiteGame/Lobby/Content
+        CollectorGUID: 0be8a51def257d74a844f739bbc257bf
+        CollectorType: 0
+        AddressRuleName: AddressByFileName
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: ui
+        UserData: 
+      - CollectPath: Assets/LiteGame/Battle/Settlement/Content
+        CollectorGUID: cf9ea8cae3bd91d40862274491e88ddd
+        CollectorType: 0
+        AddressRuleName: AddressByFileName
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: ui
+        UserData: 
+      - CollectPath: Assets/LiteGame/Settings/Content
+        CollectorGUID: 486280f0b7dc8a143a6a35a6b1d1955d
+        CollectorType: 0
+        AddressRuleName: AddressByFileName
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: ui
+        UserData: 
+      - CollectPath: Assets/ShareResource/UI/Screens
+        CollectorGUID: ff680a3dcc45d264ba1cec4e5fc1542a
         CollectorType: 0
         AddressRuleName: AddressByFileName
         PackRuleName: PackSeparately
@@ -71,8 +103,8 @@ MonoBehaviour:
       AssetTags: 
       ActiveRuleName: EnableGroup
       Collectors:
-      - CollectPath: Assets/LiteGame/Modules/UI/Content/Widgets
-        CollectorGUID: 
+      - CollectPath: Assets/ShareResource/UI/Widgets
+        CollectorGUID: a178e8f9c31a74744ac558b2cfd4a225
         CollectorType: 0
         AddressRuleName: AddressByFileName
         PackRuleName: PackDirectory
@@ -98,8 +130,8 @@ MonoBehaviour:
       AssetTags: 
       ActiveRuleName: EnableGroup
       Collectors:
-      - CollectPath: Assets/LiteGame/Modules/Battle/Content/Characters
-        CollectorGUID: 
+      - CollectPath: Assets/LiteGame/Battle/Content/Characters
+        CollectorGUID: aa6634ac7d3dcb646a4a208aabd16b4f
         CollectorType: 0
         AddressRuleName: AddressByFileName
         PackRuleName: PackDirectory
@@ -111,8 +143,8 @@ MonoBehaviour:
       AssetTags: 
       ActiveRuleName: EnableGroup
       Collectors:
-      - CollectPath: Assets/LiteGame/Modules/Battle/Content/FX
-        CollectorGUID: 5155224002b933e48b649ead227673de
+      - CollectPath: Assets/LiteGame/Battle/Content/FX
+        CollectorGUID: 2a816c1aba212ba40860c4efa5613e10
         CollectorType: 0
         AddressRuleName: AddressByFileName
         PackRuleName: PackDirectory
@@ -125,8 +157,8 @@ MonoBehaviour:
       AssetTags: 
       ActiveRuleName: EnableGroup
       Collectors:
-      - CollectPath: Assets/LiteGame/Modules/Shared/Content/Sound
-        CollectorGUID: 
+      - CollectPath: Assets/ShareResource/Sound
+        CollectorGUID: b5d66756c821d8148a9f7685b163d6e3
         CollectorType: 0
         AddressRuleName: AddressByFileName
         PackRuleName: PackDirectory
@@ -138,8 +170,8 @@ MonoBehaviour:
       AssetTags: ui
       ActiveRuleName: EnableGroup
       Collectors:
-      - CollectPath: Assets/LiteGame/Modules/Battle/Content/Hud
-        CollectorGUID: e20122305ef04616b15008ce7d506254
+      - CollectPath: Assets/LiteGame/Battle/Content/Hud
+        CollectorGUID: dc4f2bb84ffddac4482e8b6bdcb3e3af
         CollectorType: 0
         AddressRuleName: AddressByFileName
         PackRuleName: PackSeparately

@@ -5,7 +5,9 @@ using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
-using LiteGame.Modules.Battle.SubModules.CombatSubModule.Damage;
+using LiteGame.Battle.Feedback.DamageNumbers;
+using LiteSim.World;
+
 
 namespace LiteGame.Tests.EditMode
 {

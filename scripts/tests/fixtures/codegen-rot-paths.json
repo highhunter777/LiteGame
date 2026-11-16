@@ -15,7 +15,7 @@
       "kind": "path",
       "file": "scripts/codegen/gen_sync_code.py",
       "declared": "Packages/com.litegame.sim/Core/Diagnostics/Generated/EntitySlot.Sync.g.cs",
-      "actual": "Packages/com.litegame.sim/Diagnostics/Generated/EntitySlot.Sync.g.cs",
+      "actual": "Packages/com.litegame.sim/World/EntitySlot.Sync.g.cs",
       "note": "OUT_FILE pointed at the flattened-away LiteSim/Core tree"
     },
     {

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Bind.Index;
+using LiteFramework.Services.UI.Widgets.Input;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;

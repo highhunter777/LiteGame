@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace LiteGame.Editor.UITools.Workbench
+namespace LiteGame.Editor.UITools.Workbench.State
 {
     /// <summary>
     /// 阶段可用性（与角色 Lane 正交的第二层门控）：Lane 决定“角色是否该做”，本类决定“工具是否已建”。

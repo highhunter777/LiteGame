@@ -4,6 +4,8 @@ using LiteSim;
 using LiteSim.Input;
 using RoomServer.Runtime;
 using Proto = LiteSync.Protocol.Proto;
+using LiteSim.Simulation;
+
 
 namespace RoomServer.Application
 {

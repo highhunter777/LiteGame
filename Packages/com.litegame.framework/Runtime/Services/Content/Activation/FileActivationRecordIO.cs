@@ -1,6 +1,8 @@
-using LiteFramework;
+using LiteFramework;
+using LiteFramework.Core.IO;
 
-namespace LiteFramework
+
+namespace LiteFramework.Services.Content.Activation
 {
     /// <summary>
     /// 激活记录的文件持久化（IActivationRecordIO 的 FileSystem 实现——persistentDataPath 下 JSON）。

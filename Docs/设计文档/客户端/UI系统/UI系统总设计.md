@@ -29,7 +29,7 @@
 | 转场与动效原语 | `Transition/UITransitionRunner.cs`、`Anim/UIAnimationClock.cs`、`Anim/UIFx.cs` | 状态机 + 超时 + 时钟 + 唯一 DOTween 入口 |
 | 绑定与生成 | 框架 `Runtime/Services/UI/Bind/`（`Markers`、索引与生成基类）及 `Editor/EditorTools/Bind/`（生成器） | 名字绑定、运行时索引、C# 生成类、受控 API |
 | 控件与列表 | `Widgets/**`、`VirtualList.cs`、`SimpleListView.cs` | 既有控件模板与窗口复用内核 |
-| 页面逻辑 | `Assets/LiteGame/Modules/UI/Pages/PageLogicBase.cs`、`Pages/Screens/**/Page_<Name>Logic.cs`、`Assets/LiteGame/Editor/UITools/Reference/UIPageLogicScanner.cs` | 页面逻辑承载（prefab 根组件）、生命周期基类、解析/扫描单源 |
+| 页面逻辑 | `Assets/LiteGame/App/Pages/PageLogicBase.cs`、`Pages/Screens/**/Page_<Name>Logic.cs`、`Assets/LiteGame/Editor/UITools/Reference/UIPageLogicScanner.cs` | 页面逻辑承载（prefab 根组件）、生命周期基类、解析/扫描单源 |
 | 本地化 | `ILocaleBound`、`LTextLabel`、`LText` 服务 | 文案 key、语言切换刷新 |
 
 **重构面（可以彻底重设）**：
@@ -110,7 +110,7 @@ L5 Process      角色 / Lane / 交接 / 评审 / 度量 / CI
 
 依赖方向只能自上而下：**组合依赖组件，组件依赖基座；工具读取资产与运行时，不被运行时依赖**。反向依赖（组件引用具体页面、运行时引用编辑器程序集、release 引用调试类型）一律禁止。
 
-域边界：`LiteGame.Modules.UI` 只经域自持端口取能力（`PageServices` 的 `IMetaSession`/`IRoomView`/`IMapProvider`/`ISettingsPagePort`）；设置端口住 `Settings/ISettingsPagePort.cs`、由 `ProductSettings` 直接实现，页面逻辑不认实现类。
+页面随产品功能聚合，公共页面基类归 App/Pages。PageServices 只提供 Nav/UI；业务依赖通过功能内的类型化上下文显式提供。设置页经 SettingsPageServices.Settings 消费 ISettingsPagePort，端口归 Settings 并由 ProductSettings 直接实现；页面不依赖其实现细节。
 
 ### 3.2 三条产品轨
 
@@ -142,16 +142,16 @@ Assets/LiteGame/Modules/UI/Content/
   Screens/        Page_*.prefab（业务页）、Tmp_*（页面模板/系统面）
   Widgets/        Tmp_*.prefab（控件模板）
   Fonts/          TMP 字体资产（NotoSansSC SDF + OFL）
-Assets/LiteGame/Modules/Battle/Content/
+Assets/LiteGame/Battle/Content/
   Hud/            Hud_*.prefab（战斗 HUD 组合）
 Assets/ShareResource/UI/
   Icons/          图标源/图集输入
   Patches/        仅编辑器/dev 的 UIPatch 输出（不进包）
 Packages/com.litegame.framework/Runtime/Services/UI/        运行时基座（不改结构）
-Assets/LiteGame/Modules/UI/      页面流程适配（PageFlow/ResultRanking 等）
-Assets/LiteGame/Modules/UI/Pages/   页面逻辑（Page_<Name>Logic.cs + PageLogicBase）
+Assets/LiteGame/App/Lifecycle/  应用页面流与阶段编排
+Assets/LiteGame/<功能>/Presentation/  功能页面逻辑；公共基类在 App/Pages
 Assets/LiteGame/Editor/UITools/  编辑器工具链（可重构）
-Assets/LiteGame/Adapters/Dev/Projection/  运行内只读 HUD/控制台/面板（dev-only）
+Assets/LiteGame/Dev/UI/         全局开发 HUD/控制台/面板；功能专用开发件随功能聚合
 Docs/设计文档/客户端/UI/      本套设计文档
 ```
 
@@ -247,7 +247,7 @@ Docs/设计文档/客户端/UI/      本套设计文档
 <a id="ch-page-definition"></a>
 
 - **唯一源**：`#uiform`（id/prefab/layer/full_screen/cache_strategy）+ 页面 prefab（`BindNode` 控件、`LTextKeyRef` 文案、样式引用；组件映射 `ui_builtin_component_types.json`），由 `toolbox.py ui-page` 生成 `PageDefinition`；`UIPageManifest` 只承担 Owner/状态/设备档等维护字段，不是生成输入。
-- **生成物**：`Assets/LiteGame/Modules/UI/Generated/UIPageCatalog.g.cs`（按 Id 排序、确定性输出）。生成物与无状态适配 UIPageDirectory 同属产品程序集 LiteGame；组合根直接持有 UIPageDirectory。跨 AOT/hot 的 IPageCatalog/PageDefinition 壳契约保留在 LiteFramework，产品适配通过它接入框架 UI，不形成 AOT 对产品的编译依赖。
+- **生成物**：`Assets/LiteGame/App/Pages/Generated/UIPageCatalog.g.cs`（按 Id 排序、确定性输出）。生成物与无状态适配 UIPageDirectory 同属产品程序集 LiteGame；组合根直接持有 UIPageDirectory。跨 AOT/hot 的 IPageCatalog/PageDefinition 壳契约保留在 LiteFramework，产品适配通过它接入框架 UI，不形成 AOT 对产品的编译依赖。
 - **缺失处理**：缺失 prefab/table 行 fail-fast；同一 prefab 多行（如 201/206）各生成一条，id 独立；无 `BindNode` 的页面生成空控件表。
 - **工具边界**：表/清单/hash 保留在编辑器域；运行时程序集直读表/清单由 `PageDefinitionGuardTests` 拦截。
 - **迁移结果**：旧 `UIFormInfo`/`UIFormCatalog` 已删除；运行时只认 `PageDefinition`/`IPageCatalog`。
@@ -413,11 +413,11 @@ Page Logic (C#：PageLogicBase 派生 Page_<Name>Logic)
 
 - **唯一源**：`Assets/LiteGame/Editor/UITools/UIApi/UIApiSpec.json`（schema `UIApiSpec.schema.json`）逐条声明 C# 名、参数/返回、`api[]` 暴露面（名/分类/调用映射/文档）与手工处理器。
 - **生成物**（`scripts/codegen/toolbox.py ui-api`，`--check` 逐字节确定性）：
-  - `Packages/com.litegame.framework/Runtime/Services/UI/Bind/Generated/UIBindIndex.Api.g.cs`——受控 API 的 **partial 方法声明**；实现体留在 `UIBindIndex.cs`，签名漂移即编译失败（不靠测试兜）；
-  - `Packages/com.litegame.framework/Runtime/Services/UI/Bind/Generated/UIBindBase.Api.g.cs`——`UIBindBase` 的转发体（手写文件只留生命周期与索引装配）；
+  - `Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindIndex.Api.g.cs`——受控 API 的 **partial 方法声明**；实现体留在 `UIBindIndex.cs`，签名漂移即编译失败（不靠测试兜）；
+  - `Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindBase.Api.g.cs`——`UIBindBase` 的转发体（手写文件只留生命周期与索引装配）；
   - `Packages/com.litegame.framework/Runtime/Services/UI/Bind/Generated/UIApiManifest.g.cs`——`ApiVersion` 与方法名清单（`SpecMethods`/`GeneratedMethods`/`ManualMethods`/`IndexMethods`），供能力声明与守卫对账。
   - `Docs/设计文档/客户端/UI系统/UI逻辑API参考.md` 为手写导读，**不再由生成器覆盖**（方法签名以 `UIBindIndex.Api.g.cs` 为准）。
-- **手工例外**：`showConfirm`（异步确认——C# 侧不经受控 API，走 `PageServices.Confirm`/`IConfirmDialog`）、`setList`/`onListClick`（`IUIListRows` 行转换）、`onButtonClick`（委托绑定）在 spec 标 `manual`；生成面只为其余 API 产出声明与转发，手工面不回写生成文件。
+- **手工例外**：`showConfirm`（异步确认——C# 侧不经受控 API，走 `SettingsPageServices.Confirm`/`IConfirmDialog`）、`setList`/`onListClick`（`IUIListRows` 行转换）、`onButtonClick`（委托绑定）在 spec 标 `manual`；生成面只为其余 API 产出声明与转发，手工面不回写生成文件。
 - **默认值单源**：动效/气泡缺省只认 `UIFxDefaults`——受控 API 的参数默认值直接取该常量；spec 不复制数值。
 - **版本**：构建身份 `BuildIdentity.BridgeApiVersion` 取生成的 `UIApiManifest.ApiVersion`（spec `apiVersion`），发布清单 `ReleaseManifest.BridgeApiVersion` 在准入时与本机比对；新增 API = 改 spec + 重生成 + 守卫下限同批抬升。
 - **守卫**：`UIApiSpecGuardTests` 对账清单/版本/声明与转发一致性；`toolbox.py ui-api --check` 挂工具链（`codegen.ui-api`）。
@@ -497,7 +497,7 @@ Page Logic (C#：PageLogicBase 派生 Page_<Name>Logic)
 
 ### 6.6 视觉单一来源与例外
 
-- 用户可见 UI 视觉一律来自 `Assets/LiteGame/Modules/UI/Content/{Screens,Widgets}` 与 `Assets/LiteGame/Modules/Battle/Content/Hud` 的 prefab。
+- 用户可见 UI 视觉一律来自 `Assets/LiteGame/Modules/UI/Content/{Screens,Widgets}` 与 `Assets/LiteGame/Battle/Content/Hud` 的 prefab。
 - 运行时不得 `new GameObject` 造 Canvas/Graphic/Text/Button，不得 `AddComponent` 挂视觉组件。
 - 层容器节点（`UIRoot`/层节点）与输入底座（`EventSystem`）不属于视觉结构，允许运行时建位。
 - **唯一例外**：引导期错误页，资源系统不可用时可用代码构建；必须满足：
@@ -574,7 +574,7 @@ Page Logic (C#：PageLogicBase 派生 Page_<Name>Logic)
 
 ### 8.2 装配与生命周期
 
-- HUD prefab 住 `Assets/LiteGame/Modules/Battle/Content/Hud/Hud_*.prefab`，根名 `Hud_<Semantic>`。
+- HUD prefab 住 `Assets/LiteGame/Battle/Content/Hud/Hud_*.prefab`，根名 `Hud_<Semantic>`。
 - 对局视图装配时实例化并解析序列化引用；禁止字符串路径 `Find`。
 - 装配器依赖 `IBattleHudView`（序列化引用契约，`BattleHudView` 实现）与框架 `IHudDriver`（统一 `Tick(float)`）；`BattleHudAssembler` 继承 `HudAssemblerBase<IBattleHudView>`，驱动按装配顺序注册进列表，`Dispose` 时逐项移除。
 - 对局结束/退出时停止 ticker、解绑事件、释放租约；不得留到下一局。

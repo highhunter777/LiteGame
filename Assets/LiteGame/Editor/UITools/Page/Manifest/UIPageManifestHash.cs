@@ -3,7 +3,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace LiteGame.Editor.UITools.Page
+namespace LiteGame.Editor.UITools.Page.Manifest
 {
     /// <summary>
     /// 页面清单内容指纹（《UI 编辑器工具链专项设计》§8.5）：按页序覆盖身份与维护字段；

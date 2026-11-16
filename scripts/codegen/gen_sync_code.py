@@ -20,7 +20,7 @@
 #
 # Toolbox entry:  python scripts/codegen/toolbox.py sync-code [--check]
 # Direct entry:   python scripts/codegen/gen_sync_code.py [--check]
-# Output:         Packages/com.litegame.sim/Diagnostics/Generated/EntitySlot.Sync.g.cs
+# Output:         one *.Sync.g.cs beside each owning type (see OUTPUTS)
 #                 (checked in -- same convention as Battle.cs / BuildHash.g.cs;
 #                  CRLF line endings -- matches the checked-in artifact)
 # Rerun when:     a [StateLayer]-decorated struct/field changed (then rerun build-hash).
@@ -35,8 +35,8 @@ from _codegen import digest_text, info, normalize_eol, repo_root, run_tool, sign
 
 TOOL = 'sync-code'
 ROOT = repo_root()
-OUT_REL = 'Packages/com.litegame.sim/Diagnostics/Generated/EntitySlot.Sync.g.cs'
-OUT_FILE = os.path.join(ROOT, *OUT_REL.split('/'))
+OUTPUTS = {'EntitySlot': 'Packages/com.litegame.sim/World/EntitySlot.Sync.g.cs', 'WeaponRuntime': 'Packages/com.litegame.sim/Weapons/WeaponRuntime.Sync.g.cs', 'ActionRuntime': 'Packages/com.litegame.sim/Actions/ActionRuntime.Sync.g.cs', 'StatusSlotData': 'Packages/com.litegame.sim/Status/StatusSlotData.Sync.g.cs', 'MatchBagSlot': 'Packages/com.litegame.sim/Inventory/MatchBagSlot.Sync.g.cs', 'ItemState': 'Packages/com.litegame.sim/Inventory/ItemState.Sync.g.cs', 'ProjectileState': 'Packages/com.litegame.sim/Combat/ProjectileState.Sync.g.cs', 'ZoneState': 'Packages/com.litegame.sim/Combat/ZoneState.Sync.g.cs'}
+
 
 # Structs covered by generation. Slot-index layering (see below) applies to
 # ActionRuntime, whose public/private split depends on the SUB-SLOT INDEX:
@@ -44,14 +44,14 @@ OUT_FILE = os.path.join(ROOT, *OUT_REL.split('/'))
 # The three kind tables (ItemState/ProjectileState/ZoneState) are world-visible
 # faces folded identically into BOTH profiles, like EntitySlot.
 TARGETS = [
-    ('EntitySlot',      'Packages/com.litegame.sim/Scripts/World/Entity/EntitySlot.cs'),
+    ('EntitySlot',      'Packages/com.litegame.sim/World/EntitySlot.cs'),
     ('WeaponRuntime',   'Packages/com.litegame.sim/Weapons/WeaponRuntime.cs'),
-    ('ActionRuntime',   'Packages/com.litegame.sim/Scripts/Pipeline/Runtime/ActionRuntime.cs'),
-    ('StatusSlotData',  'Packages/com.litegame.sim/Scripts/Pipeline/Match/StatusSlotData.cs'),
-    ('MatchBagSlot',    'Packages/com.litegame.sim/Scripts/Pipeline/Match/MatchBagSlot.cs'),
-    ('ItemState',       'Packages/com.litegame.sim/Scripts/World/State/ItemState.cs'),
-    ('ProjectileState', 'Packages/com.litegame.sim/Scripts/World/Combat/ProjectileState.cs'),
-    ('ZoneState',       'Packages/com.litegame.sim/Scripts/World/State/ZoneState.cs'),
+    ('ActionRuntime',   'Packages/com.litegame.sim/Actions/ActionRuntime.cs'),
+    ('StatusSlotData',  'Packages/com.litegame.sim/Status/StatusSlotData.cs'),
+    ('MatchBagSlot',    'Packages/com.litegame.sim/Inventory/MatchBagSlot.cs'),
+    ('ItemState',       'Packages/com.litegame.sim/Inventory/ItemState.cs'),
+    ('ProjectileState', 'Packages/com.litegame.sim/Combat/ProjectileState.cs'),
+    ('ZoneState',       'Packages/com.litegame.sim/Combat/ZoneState.cs'),
 ]
 
 
@@ -281,31 +281,19 @@ def model_digest(struct_fields_map):
 
 
 def build():
-    # -- scan: collect fields for every target struct --
     struct_fields_map = {}
     namespace_map = {}
     for name, src in TARGETS:
         source = os.path.join(ROOT, src)
         struct_fields_map[name] = struct_fields(source, name)
         namespace_map[name] = source_namespace(source, name)
-
-    out = signature(TOOL, '%d structs / [StateLayer] field model' % len(TARGETS),
-                    model_digest(struct_fields_map)) + [
-        '',
-        'using LiteSim.Determinism;',
-        '',
-    ]
-
-    current_namespace = None
+    outputs = {}
     for name, _src in TARGETS:
-        namespace = namespace_map[name]
-        if namespace != current_namespace:
-            if current_namespace is not None:
-                out.extend(['}', ''])
-            out.extend([f'namespace {namespace}', '{'])
-            current_namespace = namespace
+        out = signature(TOOL, '%d structs / [StateLayer] field model' % len(TARGETS),
+                        model_digest(struct_fields_map)) + [
+            '', 'using LiteSim.Determinism;', '', f'namespace {namespace_map[name]}', '{',
+        ]
         flds = struct_fields_map[name]
-
         out.append(f'    public partial struct {name}')
         out.append('    {')
 
@@ -336,27 +324,27 @@ def build():
         out.append('    }')
         out.append('')
 
-    out.append('}')
-    # CRLF -- the checked-in artifact was written line-ending-stable on Windows;
-    # keep byte compatibility with the existing file (BuildHash normalizes anyway).
-    return '\r\n'.join(out) + '\r\n'
+
+        out.append('}')
+        outputs[OUTPUTS[name]] = '\r\n'.join(out) + '\r\n'
+    return outputs
 
 
 def path_report():
-    """Declared inputs/output (repo-relative POSIX) derived from TARGETS/OUT_REL."""
+    """Declared inputs/output (repo-relative POSIX) derived from TARGETS/OUTPUTS."""
     inputs = []
     for _name, source in TARGETS:
         declared = source.replace('\\', '/')
         if declared not in inputs:
             inputs.append(declared)
     return ([{'path': declared, 'kind': 'input'} for declared in inputs]
-            + [{'path': OUT_REL, 'kind': 'output'}])
+            + [{'path': path, 'kind': 'output'} for path in OUTPUTS.values()])
 
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         prog='gen_sync_code.py',
-        description='Generate EntitySlot.Sync.g.cs from [StateLayer] fields.',
+        description='Generate per-owner checksum partials from [StateLayer] fields.',
     )
     parser.add_argument('--check', action='store_true',
                         help='verify the checked-in artifact is up to date (read-only; line endings ignored)')
@@ -365,25 +353,24 @@ def parse_args(argv=None):
 
 def main(argv=None):
     args = parse_args(argv)
-    new = build()
-    rel = os.path.relpath(OUT_FILE, ROOT).replace('\\', '/')
-    old = open(OUT_FILE, 'r', encoding='utf-8-sig', newline='').read() if os.path.isfile(OUT_FILE) else ''
-    if args.check:
-        # The artifact is CRLF; a clone may present LF. Compare normalized text and
-        # never rewrite during --check (the write contract belongs to generation).
-        if old and normalize_eol(new) == normalize_eol(old):
-            info(TOOL, f'CHECK OK: {rel}')
-            return 0
-        info(TOOL, f'STALE: {rel} is missing or out of date (rerun toolbox.py sync-code)')
-        return 1
-    if new == old:
-        info(TOOL, f'up to date: {rel}')
-        return 0
-    os.makedirs(os.path.dirname(OUT_FILE), exist_ok=True)
-    with open(OUT_FILE, 'w', encoding='utf-8', newline='') as f:
-        f.write(new)
-    info(TOOL, f'generated: {rel}')
-    return 0
+    outputs = build()
+    stale = False
+    for rel, new in outputs.items():
+        path = os.path.join(ROOT, *rel.split('/'))
+        old = open(path, 'r', encoding='utf-8-sig', newline='').read() if os.path.isfile(path) else ''
+        if args.check:
+            current = bool(old) and normalize_eol(new) == normalize_eol(old)
+            info(TOOL, ('CHECK OK: ' if current else 'STALE: ') + rel)
+            stale = stale or not current
+            continue
+        if old == new:
+            info(TOOL, 'up to date: ' + rel)
+            continue
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w', encoding='utf-8', newline='') as stream:
+            stream.write(new)
+        info(TOOL, 'generated: ' + rel)
+    return 1 if stale else 0
 
 
 if __name__ == '__main__':

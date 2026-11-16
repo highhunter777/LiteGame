@@ -9,6 +9,8 @@ using Microsoft.AspNetCore.Http;
 using Newtonsoft.Json;
 
 using MetaError = MetaWire.MetaError;
+using LiteFramework.Adapters.Newtonsoft;
+
 
 namespace MetaServer
 {

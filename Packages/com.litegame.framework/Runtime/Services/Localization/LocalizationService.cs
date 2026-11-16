@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace LiteFramework
+namespace LiteFramework.Services.Localization
 {
     /// <summary>
     /// 本地化服务。

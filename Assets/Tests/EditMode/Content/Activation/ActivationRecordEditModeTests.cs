@@ -1,8 +1,12 @@
 using LiteFramework;
 using LiteGame;
 using LiteTesting.Unity;
-using NUnit.Framework;
-using LiteFramework;
+using NUnit.Framework;
+using LiteFramework.Adapters.Newtonsoft;
+using LiteFramework.Adapters.Unity.IO;
+using LiteFramework.Core.IO;
+using LiteFramework.Services.Content.Activation;
+
 
 namespace LiteGame.Tests.EditMode
 {

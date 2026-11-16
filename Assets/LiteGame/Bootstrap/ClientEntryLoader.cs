@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteGame
+namespace LiteGame.Bootstrap
 {
     /// <summary>
     /// 入口装载器（AOT 侧唯一反射点）：先装载 hot 程序集，再解析 IClientEntry 实现。
@@ -8,7 +8,7 @@ namespace LiteGame
     public static class ClientEntryLoader
     {
         /// <summary>入口类型程序集限定名；AOT 侧仅经字符串解析 hot 入口。</summary>
-        public const string EntryTypeName = "LiteGame.ClientEntry, LiteGame";
+        public const string EntryTypeName = "LiteGame.App.ClientEntry, LiteGame";
 
         /// <summary>解析并实例化入口；缺失/未实现契约即显性失败（不静默降级为“空启动”）。</summary>
         public static IClientEntry Load()

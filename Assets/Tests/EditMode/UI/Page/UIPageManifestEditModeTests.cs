@@ -4,7 +4,10 @@ using System.Linq;
 using LiteGame.Editor.UITools.Page;
 using NUnit.Framework;
 using UnityEditor;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.UITools.Page.Manifest;
+using LiteGame.Editor.UITools.Page.Table;
+
 
 namespace LiteGame.Tests.EditMode
 {

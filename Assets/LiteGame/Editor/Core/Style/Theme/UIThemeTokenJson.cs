@@ -3,9 +3,11 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Linq;
+using LiteGame.Editor.Core.Style.Model;
 
-namespace LiteGame.EditorTools.UI
+
+namespace LiteGame.Editor.Core.Style.Theme
 {
     /// <summary>
     /// 令牌源的规范 JSON 口径（单源）：字段序由模型 `JsonProperty(Order)` 决定、组内令牌按 ID `Ordinal` 排序、 缩进固定、LF 换行、末尾换行、可选字段省略（null 不写）。

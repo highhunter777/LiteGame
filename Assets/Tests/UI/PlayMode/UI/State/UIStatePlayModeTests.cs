@@ -4,7 +4,10 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteGame;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Anim;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Layer;
+using LiteFramework.Services.UI.Service;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
@@ -77,8 +80,8 @@ namespace LiteGame.Tests.UI.PlayMode
             }
 
             var catalog = new StaticCatalog();
-            catalog.Add(PageA, layer: 0, fullScreen: true, "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_BaselineA.prefab");
-            catalog.Add(PageB, layer: 2, fullScreen: true, "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_BaselineB.prefab");
+            catalog.Add(PageA, layer: 0, fullScreen: true, "Assets/LiteGame/Dev/UI/Content/Tmp_BaselineA.prefab");
+            catalog.Add(PageB, layer: 2, fullScreen: true, "Assets/LiteGame/Dev/UI/Content/Tmp_BaselineB.prefab");
 
             _logics.Clear();
             _ui = new UIService(catalog,

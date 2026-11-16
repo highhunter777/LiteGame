@@ -1,12 +1,15 @@
 using System.Collections.Generic;
 using System.Text;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Style;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteGame.Editor.Core;
+using LiteGame.Editor.Core.Style.Model;
 
-namespace LiteGame.EditorTools.UI
+
+namespace LiteGame.Editor.Core.Style.Tool
 {
     /// <summary>文字档对账的一处问题（《UI编辑器工具专项设计》§3.2 漂移报告分类——当前可实现三类；
     /// "声明覆盖"（偏离基线的合法覆盖）待 SO 覆盖机制随真实需求接入）。</summary>
@@ -37,11 +40,7 @@ namespace LiteGame.EditorTools.UI
     public static class UITextStyleTool
     {
         /// <summary>文字档作用域（§3.2——与颜色对账同面；共享资源层的控件模板与页面夹具）。</summary>
-        public static readonly string[] DefaultScanDirs =
-        {
-            "Assets/LiteGame/Modules/UI/Content/Widgets",
-            "Assets/LiteGame/Modules/UI/Content/Screens",
-        };
+        public static readonly string[] DefaultScanDirs = LiteGame.Editor.Core.UIAssetPaths.GetStyleScanRoots();
 
         public static void MenuApply()
         {
@@ -296,12 +295,7 @@ namespace LiteGame.EditorTools.UI
         // ---------------- 精确角色迁移（P2-3 B4） ----------------
 
         /// <summary>精确角色迁移默认扫描面：控件模板 + 页面 + HUD（37 个匹配中 9 个在 HUD）。</summary>
-        private static readonly string[] MigrationScanDirs =
-        {
-            "Assets/LiteGame/Modules/UI/Content/Widgets",
-            "Assets/LiteGame/Modules/UI/Content/Screens",
-            "Assets/LiteGame/Modules/Battle/Content/Hud",
-        };
+        private static readonly string[] MigrationScanDirs = LiteGame.Editor.Core.UIAssetPaths.GetStyleScanRoots(includeHud: true);
 
         /// <summary>精确角色迁移报告（Added=新增组件；Direct=直挂已有/新增；Inherited=嵌套实例跳过；Ambiguous=多档歧义；Skipped=不匹配）。</summary>
         public sealed class TextStyleMigrationReport

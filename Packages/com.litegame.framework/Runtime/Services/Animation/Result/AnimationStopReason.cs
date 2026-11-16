@@ -1,4 +1,4 @@
-namespace LiteFramework.Animation
+namespace LiteFramework.Services.Animation.Result
 {
     /// <summary>
     /// 停止原因（终态表的非 Completed 项；<see cref="AnimationTerminalState"/> 由其派生）。

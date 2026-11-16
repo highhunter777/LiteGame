@@ -3,11 +3,20 @@ using System.Collections.Generic;
 using System.Reflection;
 using LiteFramework;
 using NUnit.Framework;
-using LiteGame.Adapters.Dev.Debug.Console;
-using LiteGame.Adapters.Dev.Debug.Diagnostics;
-using LiteGame.Adapters.Dev.Debug.Kernel;
-using LiteGame.Adapters.Dev.Debug.Session;
-using LiteGame.Adapters.Dev.Debug.Tunables;
+using LiteGame.Dev.Console;
+using LiteGame.Battle.Dev.Diagnostics;
+using LiteGame.Dev.Kernel;
+using LiteGame.Battle.Dev.Session;
+using LiteGame.Battle.Dev.Tunables;
+using LiteGame.Dev.Tunables;
+using LiteGame.Battle.Session;
+using LiteGame.Bootstrap;
+using LiteFramework.Core.Command;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Logging;
+using LiteFramework.Hosting.Lifecycle;
+
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -473,7 +482,7 @@ namespace LiteGame.Tests.EditMode
             var entry = new SourceEntry { Source = new IModuleStats[] { first, first, second } };
             typeof(GameEntry).GetField("_host", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(shell, host);
             typeof(GameEntry).GetField("_entry", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(shell, entry);
-            var discovery = new LiteGame.Adapters.Dev.Debug.Kernel.DebugStatsDiscovery();
+            var discovery = new global::LiteGame.Dev.Kernel.DebugStatsDiscovery();
             try
             {
                 discovery.Rebuild();

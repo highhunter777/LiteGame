@@ -15,7 +15,9 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
 using RoomServer;
 using RoomServer.Runtime;
-using Xunit;
+using Xunit;
+using LiteSim.Match;
+
 
 namespace MetaServer.IntegrationTests
 {

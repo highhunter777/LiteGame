@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using LiteGame.Editor.UITools.Binding;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Widgets.Core;
 using UnityEngine;
 
 namespace LiteGame.Editor.UITools.Compose

@@ -1,7 +1,9 @@
 using System;
-using System.Collections.Generic;
+using System.Collections.Generic;
+using LiteFramework.Services.UI.Form;
 
-namespace LiteFramework.UI
+
+namespace LiteFramework.Services.UI.Navigation
 {
     /// <summary>
     /// 组内界面栈：开序即深序（尾 = 最上）；Top/Pop 语义供 §2.2 IPopInterceptor 消费。

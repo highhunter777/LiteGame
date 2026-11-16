@@ -7,8 +7,9 @@ using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 using MetaWire;
-using LiteGame.Modules.Meta.Abstractions.Room;
-using LiteGame.Modules.Meta.Client;
+using LiteGame.Account.Http;
+using LiteGame.Lobby;
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -17,9 +18,13 @@ namespace LiteGame.Tests.EditMode
     /// </summary>
     public sealed class MetaClientEditModeTests : UnityTestBase
     {
-        private static UnityMetaClient Client(LocalHttpTestServer server, int timeoutSeconds = 5)
-            => new UnityMetaClient(server.BaseUrl, timeoutSeconds, new LiteFramework.NewtonsoftJsonCodec(),
+        private static global::LiteGame.Lobby.Http.LobbyMetaClient Client(LocalHttpTestServer server, int timeoutSeconds = 5)
+            => new global::LiteGame.Lobby.Http.LobbyMetaClient(new MetaHttpClient(server.BaseUrl, timeoutSeconds, new global::LiteFramework.Adapters.Newtonsoft.NewtonsoftJsonCodec()), new global::LiteFramework.Adapters.Newtonsoft.NewtonsoftJsonCodec(),
                 () => "req-test");
+
+        private static AccountMetaClient AccountClient(LocalHttpTestServer server, int timeoutSeconds = 5)
+            => new AccountMetaClient(new MetaHttpClient(server.BaseUrl, timeoutSeconds, new global::LiteFramework.Adapters.Newtonsoft.NewtonsoftJsonCodec()),
+                new global::LiteFramework.Adapters.Newtonsoft.NewtonsoftJsonCodec(), () => "req-test");
 
         [UnityTest]
         public IEnumerator 游客登录_请求体形状与Bearer外无鉴权_响应解析一致()
@@ -28,7 +33,7 @@ namespace LiteGame.Tests.EditMode
             {
                 server.Route("/auth/guest",
                     "{\"accountId\":\"acc-1\",\"accessToken\":\"tok-1\",\"tokenType\":\"Bearer\",\"expiresAtMs\":123}");
-                var client = Client(server);
+                var client = AccountClient(server);
                 MetaCall<GuestLoginInfo> r = null;
 
                 yield return client.GuestLoginAsync("device-1").ToCoroutine(x => r = x);
@@ -166,7 +171,7 @@ namespace LiteGame.Tests.EditMode
             using (var server = new LocalHttpTestServer())
             {
                 server.Route("/auth/guest", "{\"accountId\":\"acc-1\"}");
-                var client = Client(server);
+                var client = AccountClient(server);
                 MetaCall<GuestLoginInfo> r = null;
 
                 yield return client.GuestLoginAsync("device-1").ToCoroutine(x => r = x);
@@ -182,8 +187,7 @@ namespace LiteGame.Tests.EditMode
             using (var server = new LocalHttpTestServer())
             {
                 // 先取端口再立刻释放——该端口无人监听 = 真实连接失败（非替身）
-                var client = new UnityMetaClient(server.BaseUrl, 1, new LiteFramework.NewtonsoftJsonCodec(),
-                    () => "req-test");
+                var client = AccountClient(server, 1);
                 server.Dispose();
                 MetaCall<GuestLoginInfo> r = null;
 
@@ -213,15 +217,15 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void 装配门禁_空基址抛_超时非法抛()
         {
-            var codec = new LiteFramework.NewtonsoftJsonCodec();
-            Assert.Throws<ArgumentException>(() => new UnityMetaClient("", 5, codec));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new UnityMetaClient("http://x", 0, codec));
+            var codec = new global::LiteFramework.Adapters.Newtonsoft.NewtonsoftJsonCodec();
+            Assert.Throws<ArgumentException>(() => new MetaHttpClient("", 5, codec));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new MetaHttpClient("http://x", 0, codec));
         }
 
         [Test]
         public void 装配门禁_缺编解码端口抛()
         {
-            Assert.Throws<ArgumentNullException>(() => new UnityMetaClient("http://x", 5, null));
+            Assert.Throws<ArgumentNullException>(() => new MetaHttpClient("http://x", 5, null));
         }
 
         [UnityTest]
@@ -233,7 +237,7 @@ namespace LiteGame.Tests.EditMode
                 // 而不是静默忽略后表现为"某个字段永远是 null"。
                 server.Route("/auth/guest",
                     "{\"accountId\":\"acc-1\",\"accessToken\":\"tok-1\",\"expiresAtMs\":123,\"unexpected\":\"x\"}");
-                var client = Client(server);
+                var client = AccountClient(server);
                 MetaCall<GuestLoginInfo> r = null;
 
                 yield return client.GuestLoginAsync("device-1").ToCoroutine(x => r = x);
@@ -250,7 +254,7 @@ namespace LiteGame.Tests.EditMode
             {
                 // expiresAtMs 缺失 → 0 → 必填校验拒绝（反射反序列化不会因缺字段报错，校验补这一环）。
                 server.Route("/auth/guest", "{\"accountId\":\"acc-1\",\"accessToken\":\"tok-1\"}");
-                var client = Client(server);
+                var client = AccountClient(server);
                 MetaCall<GuestLoginInfo> r = null;
 
                 yield return client.GuestLoginAsync("device-1").ToCoroutine(x => r = x);
@@ -266,7 +270,7 @@ namespace LiteGame.Tests.EditMode
             using (var server = new LocalHttpTestServer())
             {
                 server.Route("/auth/guest", "[]");
-                var client = Client(server);
+                var client = AccountClient(server);
                 MetaCall<GuestLoginInfo> r = null;
 
                 yield return client.GuestLoginAsync("device-1").ToCoroutine(x => r = x);

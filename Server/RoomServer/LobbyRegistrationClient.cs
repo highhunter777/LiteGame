@@ -6,7 +6,9 @@ using System.Collections.Generic;
 using System.Threading;
 using LiteFramework;
 using MetaWire;
-using Newtonsoft.Json;
+using Newtonsoft.Json;
+using LiteFramework.Adapters.Newtonsoft;
+
 
 namespace RoomServer
 {

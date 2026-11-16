@@ -3,17 +3,19 @@ using System.Collections.Generic;
 using System.Linq;
 using System.IO;
 using System.Text;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Widgets.Core;
 using LiteGame.Editor.UITools.Binding;
 using LiteGame.Editor.UITools.Validation;
-using LiteGame.Toolchain;
+
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
-using Debug = UnityEngine.Debug;
+using Debug = UnityEngine.Debug;
+using LiteGame.Editor.UITools.Page.Manifest;
 
-namespace LiteGame.Editor.UITools.Page
+
+namespace LiteGame.Editor.UITools.Page.Scaffold
 {
     /// <summary>
     /// 起页内核（《UI 编辑器工具链专项设计》§3.1）：视觉基线 → 自包含 prefab + 根契约 + 页面清单草稿。
@@ -62,9 +64,9 @@ namespace LiteGame.Editor.UITools.Page
         /// <summary>基线表（单源）：新增基线只加一行；缺失项由窗口禁用并给原因。</summary>
         public static IReadOnlyList<UIPageBaseline> Baselines { get; } = new List<UIPageBaseline>
         {
-            new UIPageBaseline { Label = "全屏基线 A", Path = "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_BaselineA.prefab" },
-            new UIPageBaseline { Label = "全屏基线 B", Path = "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_BaselineB.prefab" },
-            new UIPageBaseline { Label = "列表页基线", Path = "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_ListScreen.prefab" },
+            new UIPageBaseline { Label = "全屏基线 A", Path = "Assets/LiteGame/Dev/UI/Content/Tmp_BaselineA.prefab" },
+            new UIPageBaseline { Label = "全屏基线 B", Path = "Assets/LiteGame/Dev/UI/Content/Tmp_BaselineB.prefab" },
+            new UIPageBaseline { Label = "列表页基线", Path = "Assets/LiteGame/Dev/UI/Content/Tmp_ListScreen.prefab" },
             new UIPageBaseline { Label = "空白骨架", Path = TemplatePath },
         };
 
@@ -73,7 +75,7 @@ namespace LiteGame.Editor.UITools.Page
         /// 任一步失败都删除新建 prefab，并把清单恢复为操作前状态（原子失败）。
         /// </summary>
         public static ScaffoldResult Scaffold(string pageName, string baselinePath = null,
-            string manifestPath = null, bool openStage = true)
+            string manifestPath = null, bool openStage = true, string targetRoot = null)
         {
             var result = new ScaffoldResult();
             if (!IsValidPageName(pageName))
@@ -99,7 +101,7 @@ namespace LiteGame.Editor.UITools.Page
                     "视觉基线不存在：" + (baselinePath ?? baseline ?? "（无可用基线）"));
             }
 
-            string prefabPath = UIValidator.ScreensDir + "/" + pageName + ".prefab";
+            string prefabPath = LiteGame.Editor.Core.UIAssetPaths.PagePath(pageName, targetRoot);
             if (AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) != null || File.Exists(FullPath(prefabPath)))
                 return Fail(result, ScaffoldFailure.Validate, "目标 prefab 已存在：" + prefabPath);
 
@@ -130,6 +132,7 @@ namespace LiteGame.Editor.UITools.Page
 
             try
             {
+                EnsureFolder(System.IO.Path.GetDirectoryName(prefabPath).Replace("\\", "/"));
                 if (!AssetDatabase.CopyAsset(baseline, prefabPath))
                     return Fail(result, ScaffoldFailure.Copy, "复制视觉基线失败：" + baseline);
                 AssetDatabase.ImportAsset(prefabPath);

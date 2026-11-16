@@ -28,7 +28,7 @@
     该文件本身零引擎依赖，故按源**链接编译**——单一来源，语义不可能在两侧漂移。
   -->
   <ItemGroup>
-    <Compile Include="..\..\Assets\LiteGame\Core\Spatial\ViewTransformMath.cs" Link="Spatial\ViewTransformMath.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\View\ViewTransformMath.cs" Link="Spatial\ViewTransformMath.cs" />
   </ItemGroup>
 
   <!--
@@ -37,10 +37,10 @@
     ProjectReference 它），按源链接纳入 L1——同一份 .cs 两侧编译，字节格式与校验语义不可能漂移。
   -->
   <ItemGroup>
-    <Compile Include="..\..\Assets\LiteGame\Modules\Battle\SubModules\ArenaSubModule\RootMotion\RootMotionEntry.cs" Link="Battle\SubModules\ArenaSubModule\RootMotionEntry.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Modules\Battle\SubModules\ArenaSubModule\RootMotion\RootMotionCatalog.cs" Link="Battle\SubModules\ArenaSubModule\RootMotionCatalog.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Modules\Battle\SubModules\ArenaSubModule\RootMotion\RootMotionDigest.cs" Link="Battle\SubModules\ArenaSubModule\RootMotionDigest.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Core\Strategy\BattleRankPolicy.cs" Link="Strategy\BattleRankPolicy.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Characters\RootMotion\RootMotionEntry.cs" Link="Battle\SubModules\ArenaSubModule\RootMotionEntry.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Characters\RootMotion\RootMotionCatalog.cs" Link="Battle\SubModules\ArenaSubModule\RootMotionCatalog.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Characters\RootMotion\RootMotionDigest.cs" Link="Battle\SubModules\ArenaSubModule\RootMotionDigest.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Ranking\BattleRankPolicy.cs" Link="Strategy\BattleRankPolicy.cs" />
   </ItemGroup>
 
   <!--
@@ -49,12 +49,12 @@
     格式化——全零引擎。角色键 HitLocalRole 独立成零引擎文件（HitFeedbackContext.cs 含 Vector3，Unity 侧独编）。
   -->
   <ItemGroup>
-    <Compile Include="..\..\Assets\LiteGame\Core\Feedback\HitFeedback\HitLocalRole.cs" Link="Feedback\HitLocalRole.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Core\Feedback\DamageNumbers\DamageNumberMotion.cs" Link="Feedback\DamageNumbers\DamageNumberMotion.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Core\Feedback\DamageNumbers\DamageNumberAggregator.cs" Link="Feedback\DamageNumbers\DamageNumberAggregator.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Core\Feedback\DamageNumbers\Abstractions\IDamageNumberStyleResolver.cs" Link="Feedback\DamageNumbers\IDamageNumberStyleResolver.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Core\Feedback\DamageNumbers\DamageNumberStyle.cs" Link="Feedback\DamageNumbers\DamageNumberStyle.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Core\Feedback\DamageNumbers\DamageNumberFormatter.cs" Link="Feedback\DamageNumbers\DamageNumberFormatter.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Feedback\HitLocalRole.cs" Link="Feedback\HitLocalRole.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Feedback\DamageNumbers\DamageNumberMotion.cs" Link="Feedback\DamageNumbers\DamageNumberMotion.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Feedback\DamageNumbers\DamageNumberAggregator.cs" Link="Feedback\DamageNumbers\DamageNumberAggregator.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Feedback\DamageNumbers\IDamageNumberStyleResolver.cs" Link="Feedback\DamageNumbers\IDamageNumberStyleResolver.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Feedback\DamageNumbers\DamageNumberStyle.cs" Link="Feedback\DamageNumbers\DamageNumberStyle.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Feedback\DamageNumbers\DamageNumberFormatter.cs" Link="Feedback\DamageNumbers\DamageNumberFormatter.cs" />
   </ItemGroup>
 
   <!--
@@ -85,9 +85,9 @@
     L1 用例钉住消费即清/二次为假的行为面。
   -->
   <ItemGroup>
-    <Compile Include="..\..\Assets\LiteGame\Adapters\Dev\Debug\Session\TestModeOptions.cs" Link="Gm\TestModeOptions.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Adapters\Dev\Debug\Session\TestModeRuntime.cs" Link="Gm\TestModeRuntime.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Core\Dev\ILocalTestHooks.cs" Link="Dev\ILocalTestHooks.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Dev\Session\TestModeOptions.cs" Link="Gm\TestModeOptions.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Dev\Session\TestModeRuntime.cs" Link="Gm\TestModeRuntime.cs" />
+    <Compile Include="..\..\Assets\LiteGame\App\Development\ILocalTestHooks.cs" Link="Dev\ILocalTestHooks.cs" />
   </ItemGroup>
 
   <!--
@@ -96,9 +96,9 @@
     门是纯函数（无静态可变状态），覆写面是实例状态，因此不存在测试间串扰。
   -->
   <ItemGroup>
-    <Compile Include="..\..\Assets\LiteGame\Modules\Config\Activation\SimParamsOverrides.cs" Link="Config\SimParamsOverrides.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Modules\Config\Activation\SimParamsGate.cs" Link="Config\SimParamsGate.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Modules\Config\Activation\SimParamsActivation.cs" Link="Config\SimParamsActivation.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Config\SimParamsOverrides.cs" Link="Config\SimParamsOverrides.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Config\SimParamsGate.cs" Link="Config\SimParamsGate.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Config\SimParamsActivation.cs" Link="Config\SimParamsActivation.cs" />
   </ItemGroup>
 
   <ItemGroup>

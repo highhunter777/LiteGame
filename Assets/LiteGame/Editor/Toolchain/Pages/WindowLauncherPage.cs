@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using UnityEditor;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.Toolchain.Registry;
 
-namespace LiteGame.Toolchain
+
+namespace LiteGame.Editor.Toolchain.Pages
 {
     public sealed class WindowLauncherPage : EditorToolPageBase
     {

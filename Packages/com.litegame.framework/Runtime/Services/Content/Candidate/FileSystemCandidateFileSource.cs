@@ -1,7 +1,10 @@
 using System;
-using System.Collections.Generic;
+using System.Collections.Generic;
+using LiteFramework.Core.IO;
+using LiteFramework.Services.Content.Release;
 
-namespace LiteFramework
+
+namespace LiteFramework.Services.Content.Candidate
 {
     /// <summary>
     /// 候选文件访问的 FileSystem 适配（《热更与内容发布专项设计》§7）。

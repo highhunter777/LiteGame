@@ -1,8 +1,17 @@
 using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
-using LiteFramework;
-namespace LiteFramework.UI
+using LiteFramework;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Fsm;
+using LiteFramework.Core.Logging;
+using LiteFramework.Core.Scope;
+using LiteFramework.Services.UI.Anim;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Navigation;
+using LiteFramework.Services.UI.Transition.Stages;
+
+namespace LiteFramework.Services.UI.Transition
 {
     /// <summary>
     /// 转场编排层（《UI扩展能力设计》§1.5，Layer 2）：通用状态机 + 待办队列（容量 1）+ 超时兜底 + 交互门 + 统计。

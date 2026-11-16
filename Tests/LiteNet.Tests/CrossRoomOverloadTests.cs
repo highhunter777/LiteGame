@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Google.Protobuf;
 using LiteSync.Protocol;
-using LiteSync.Shared;
 using LiteSync.Protocol.Proto;
 using LiteSim;
 using LiteSim.Tests;
@@ -11,6 +10,8 @@ using RoomServer;
 using RoomServer.Application;
 using RoomServer.Runtime;
 using Xunit;
+using LiteSim.Simulation;
+
 
 namespace LiteNet.Tests
 {

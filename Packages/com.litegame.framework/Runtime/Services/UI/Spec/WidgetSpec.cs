@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace LiteFramework.UI
+namespace LiteFramework.Services.UI.Spec
 {
     /// <summary>
     /// 控件模板能力声明（《UI 系统总设计》§1.4「Widget Spec＝控件模板的能力声明：插槽、属性、状态、 事件、约束、Owner」；《UI 制作规范》§3.2 控件模板根 MUST 声明）。

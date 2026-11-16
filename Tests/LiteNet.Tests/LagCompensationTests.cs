@@ -9,6 +9,9 @@ using LiteSim;
 using RoomServer;
 using RoomServer.Runtime;
 using Xunit;
+using LiteSim.Replay;
+using LiteSim.World;
+
 
 namespace LiteNet.Tests
 {

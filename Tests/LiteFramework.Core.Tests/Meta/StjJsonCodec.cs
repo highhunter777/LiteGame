@@ -2,6 +2,9 @@ using System.Collections.Generic;
 using System.Text.Json;
 using LiteFramework;
 using StjKind = System.Text.Json.JsonValueKind;
+using JsonValueKind = LiteFramework.Core.Serialization.JsonValueKind;
+using LiteFramework.Core.Serialization;
+
 
 namespace LiteFramework.Core.Tests.Meta
 {

@@ -1,3 +1,4 @@
+using LiteSim.Simulation;
 namespace LiteSim.Weapons
 {
     /// <summary>

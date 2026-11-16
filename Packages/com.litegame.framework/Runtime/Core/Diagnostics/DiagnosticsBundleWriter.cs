@@ -4,7 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 
-namespace LiteFramework.Diagnostics
+namespace LiteFramework.Core.Diagnostics
 {
     /// <summary>客户端现场包请求（纯数据；调用方负责从 Unity 侧取日志/路径）。</summary>
     public sealed class DiagnosticsBundleRequest

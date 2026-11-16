@@ -9,7 +9,9 @@ using RoomServer.Diagnostics;
 using RoomServer.Runtime;
 using RoomServer.Runtime.Diagnostics;
 
-using LiteSync.Client;
+using LiteSync.Client;
+using LiteSim.Match;
+
 namespace RoomServer
 {
     /// <summary>

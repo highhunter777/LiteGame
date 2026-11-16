@@ -3,7 +3,11 @@ using System.Collections;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteGame;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Anim;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Layer;
+using LiteFramework.Services.UI.Service;
+using LiteFramework.Services.UI.Widgets.List;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
@@ -87,7 +91,7 @@ namespace LiteGame.Tests.UI.PlayMode
                 new StaticCatalog(new[]
                 {
                     new PageDefinition { Id = PageList, Layer = 0, FullScreen = true,
-                         Location = "Assets/LiteGame/Modules/UI/Content/Screens/Tmp_ListScreen.prefab" },
+                         Location = "Assets/LiteGame/Dev/UI/Content/Tmp_ListScreen.prefab" },
                 }),
                 loadPrefab: LoadRealPrefabAsync,
                 transitionStrategy: new FadeSlideTransition());   // 生产同款（默认已改零动效，见 §5.1）

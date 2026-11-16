@@ -5,7 +5,15 @@ using LiteSim.Determinism;
 using LiteSim.Map;
 using System.Collections.Generic;
 using LiteFramework;
-using LiteFramework.Animation;
+using LiteFramework.Adapters.Unity.AnimationBackends.Animator;
+using LiteFramework.Services.Animation.Backend;
+using LiteFramework.Services.Animation.Blend;
+using LiteFramework.Services.Animation.Channel;
+using LiteFramework.Services.Animation.Definition;
+using LiteFramework.Services.Animation.Loading;
+using LiteFramework.Services.Animation.Playback;
+using LiteFramework.Services.Animation.Request;
+using LiteFramework.Services.Animation.Result;
 using LiteSim;
 using LiteTesting;
 using LiteTesting.Unity;
@@ -14,10 +22,18 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;
-using LiteGame.Modules.Battle.SubModules.CharactersSubModule.Combat.Machine;
-using LiteGame.Modules.Battle.SubModules.CharactersSubModule.Drivers.Aim;
-using LiteGame.Modules.Battle.SubModules.CharactersSubModule.Profiles;
+using LiteGame.Battle.View;
+using LiteGame.Battle.Characters.Combat.Machine;
+using LiteGame.Battle.Characters.Drivers.Aim;
+using LiteGame.Battle.Characters.Profiles;
+using LiteGame.App.Content.Config;
+using LiteGame.Battle.Animation.Config;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Event;
+using LiteSim.Simulation;
+using LiteSim.World;
+
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -834,7 +850,7 @@ namespace LiteGame.Tests.EditMode
                 },
                 recycler: null,
                 events: viewBus);                                            // 自有池：回收 = 停用入池
-            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory());
+            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory());
             const float dt = 1f / 60f;
             var weights = new float[4];
 
@@ -896,7 +912,7 @@ namespace LiteGame.Tests.EditMode
                 recycler: null,
                 events: viewBus);
             view.AlignLocal(selfId);                                    // 本地实体：IsAiming 走预测态分支
-            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory());
+            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory());
             const float dt = 1f / 60f;
             var weights = new float[4];
 
@@ -970,7 +986,7 @@ namespace LiteGame.Tests.EditMode
                 recycler: null,
                 events: viewBus);
             view.AlignLocal(selfId);
-            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory());       // 构造即订阅帧信号通道（§8 接缝）
+            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory());       // 构造即订阅帧信号通道（§8 接缝）
             const float dt = 1f / 60f;
             var stats = new Dictionary<string, string>();
             var firePos = new SimVector3(0f, 0f, 0f);
@@ -1047,7 +1063,7 @@ namespace LiteGame.Tests.EditMode
                 events: viewBus);
             view.AlignLocal(selfId);
             view.ReconcileSharpness = 600f;                     // 本地朝向衰减加速收敛——测角断言不等指数尾巴
-            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory());
+            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory());
             const float dt = 1f / 60f;
             var weights = new float[4];
 
@@ -1119,7 +1135,7 @@ namespace LiteGame.Tests.EditMode
                 recycler: null,
                 events: viewBus);
             view.AlignLocal(selfId);
-            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory());
+            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory());
             const float dt = 1f / 60f;
 
             view.Tick(dt);
@@ -1179,7 +1195,7 @@ namespace LiteGame.Tests.EditMode
                 recycler: null,
                 events: viewBus);
             view.AlignLocal(selfId);
-            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory());
+            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory());
             const float dt = 1f / 60f;
             var firePos = new SimVector3(0f, 0f, 0f);
 
@@ -1234,7 +1250,7 @@ namespace LiteGame.Tests.EditMode
                 recycler: null,
                 events: viewBus);
             view.AlignLocal(selfId);
-            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory());
+            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory());
             const float dt = 1f / 60f;
             var firePos = new SimVector3(0f, 0f, 0f);
 
@@ -1299,7 +1315,7 @@ namespace LiteGame.Tests.EditMode
                 recycler: null,
                 events: viewBus);
             view.AlignLocal(selfId);                                    // 本地实体：IsAiming 走预测态分支
-            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory());
+            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory());
             const float dt = 1f / 60f;
             var firePos = new SimVector3(0f, 0f, 0f);
 
@@ -1382,7 +1398,7 @@ namespace LiteGame.Tests.EditMode
                 recycler: null,
                 events: viewBus);
             view.AlignLocal(selfId);
-            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory());
+            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory());
             const float dt = 1f / 60f;
             var stats = new Dictionary<string, string>();
 
@@ -1454,7 +1470,7 @@ namespace LiteGame.Tests.EditMode
                 recycler: null,
                 events: viewBus);
             view.AlignLocal(selfId);
-            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory());
+            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory());
             const float dt = 1f / 60f;
             var firePos = new SimVector3(0f, 0f, 0f);
 
@@ -1598,7 +1614,7 @@ namespace LiteGame.Tests.EditMode
             SimView view = new SimView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),      // 灰盒形态：无 Animator
                 recycler: null);
-            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory());
+            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory());
             const float dt = 1f / 60f;
 
             view.Tick(dt);
@@ -1631,7 +1647,7 @@ namespace LiteGame.Tests.EditMode
                 recycler: null,
                 events: viewBus);
             view.AlignLocal(selfId);
-            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory());
+            var driver = new CharacterLocomotionDriver(view, ProductionProfile(), manifest: Manifest(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory());
             const float dt = 1f / 60f;
 
             view.Tick(dt);

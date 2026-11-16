@@ -1,8 +1,7 @@
 using System;
 using Proto = LiteSync.Protocol.Proto;
 
-using LiteSync.Client;
-namespace LiteSync.Client
+namespace LiteSync.Client.Session
 {
     /// <summary>
     /// 房间会话事实（RoomClient 的行内件，M2 拆分）：席位/房主/地图/期望人数、StartGame 载荷缓存、 席位实时面与终局结果的**唯一持有者**。

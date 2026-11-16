@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using LiteGame.Modules.Battle.SubModules.CharactersSubModule;
+using LiteGame.Battle.Characters;
 
 namespace LiteGame.Tests.EditMode
 {

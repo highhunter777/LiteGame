@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using LiteFramework;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Localization;
 using UnityEditor;
 using UnityEngine;
 

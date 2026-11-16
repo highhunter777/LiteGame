@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Xunit;
+using LiteFramework.Core.Logging;
+using LiteFramework.Core.Pool;
+
 
 namespace LiteFramework.Tests
 {

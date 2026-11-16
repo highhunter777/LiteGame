@@ -5,11 +5,14 @@ using LiteGame.Editor.UITools.Page;
 using LiteGame.Editor.UITools.Validation;
 using LiteGame.Editor.UITools.Validation.Rules;
 using LiteGame.Editor.UITools.Widgets;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Spec;
+using LiteFramework.Services.UI.Widgets.Core;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteGame.Editor.UITools.Validation.Rules.Structure;
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -166,7 +169,7 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void 页面清单_缺失报Warning_漂移报Error()
         {
-            const string pageAsset = "Assets/LiteGame/Modules/UI/Content/Screens/Page_Login.prefab";
+            const string pageAsset = "Assets/LiteGame/Account/Content/Page_Login.prefab";
             string missingPath = TempDir + "/missing-page-manifest.json";
             var missing = Check(new PageManifestRule(), new UIValidationContext(UIValidator.ProjectRoot, null,
                 new[] { pageAsset }, pageManifestPath: missingPath));

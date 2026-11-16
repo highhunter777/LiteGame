@@ -1,6 +1,6 @@
 using System;
 using System.IO;
-using LiteFramework.Diagnostics;
+using LiteFramework.Core.Diagnostics;
 using Xunit;
 
 namespace LiteNet.Tests

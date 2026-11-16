@@ -4,7 +4,9 @@ using System.IO;
 using LiteFramework;
 using LiteSim;
 using LiteSim.Map;
-using LiteGame.Modules.Config;
+using LiteGame.Modules.Config;
+using LiteGame.App.Content.Config;
+
 
 namespace LiteGame.Battle.Map
 {

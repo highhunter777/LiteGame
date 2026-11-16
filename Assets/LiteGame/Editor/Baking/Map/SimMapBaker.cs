@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using LiteGame.Toolchain;
+using LiteGame.Editor.Toolchain.Contracts;
 using LiteSim;
 using LiteSim.Map;
 using LiteSim.Determinism;
@@ -10,9 +10,11 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using LiteGame.Battle.Map;
+using LiteGame.Battle.Map;
+using LiteGame.Editor.Baking.Targets;
 
-namespace LiteGame.EditorTools
+
+namespace LiteGame.Editor.Baking.Map
 {
     /// <summary>MeshCollider 策略（D5）：默认拒载；ReportOnly＝提取单盒 AABB 并入图＋报告过近似。</summary>
     public enum MeshColliderPolicy

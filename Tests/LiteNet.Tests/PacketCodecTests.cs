@@ -3,7 +3,9 @@ using System;
 using System.Collections.Generic;
 using LiteSync.Protocol;
 using LiteSim;
-using Xunit;
+using Xunit;
+using LiteSim.Actions;
+
 
 namespace LiteNet.Tests
 {

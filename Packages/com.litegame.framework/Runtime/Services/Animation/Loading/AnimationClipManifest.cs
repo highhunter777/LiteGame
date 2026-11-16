@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace LiteFramework.Animation
+namespace LiteFramework.Services.Animation.Loading
 {
     /// <summary>
     /// 片段清单（《动画模块专项设计》§4 片源载体裁决）：**键 → <see cref="AnimationClip"/> 显式引用** 的纯配置资产——直 Clip 形态（去 AC 后的主路径）的唯一片源载体。

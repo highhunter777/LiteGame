@@ -1,7 +1,7 @@
 using LiteSim.Determinism;
 using System;
 using LiteSim;
-using LiteGame.Spatial;
+using LiteGame.Battle.View;
 using Xunit;
 
 namespace LiteSim.Tests

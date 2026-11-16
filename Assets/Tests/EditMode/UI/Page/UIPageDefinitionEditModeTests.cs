@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Layer;
 using LiteGame.Editor.UITools.Page;
 using NUnit.Framework;
-using LiteGame.Modules.UI;
+
 using UnityEditor;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.UITools.Page.Table;
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -21,12 +23,12 @@ namespace LiteGame.Tests.EditMode
             var port = new UIPageTableHelperPort();
             Assert.IsTrue(port.TryListPages(out List<UIPageTableRow> rows, out string error), error);
 
-            Assert.AreEqual(rows.Count, LiteGame.Modules.UI.UIPageCatalog.All.Length, "页面定义数 = tbuiform 行数（同一 prefab 多行各一条）");
+            Assert.AreEqual(rows.Count, global::LiteGame.App.Pages.Generated.UIPageCatalog.All.Length, "页面定义数 = tbuiform 行数（同一 prefab 多行各一条）");
             Assert.AreEqual(rows.Count, rows.Select(r => r.id).Distinct().Count(), "表主键唯一");
 
             foreach (UIPageTableRow row in rows)
             {
-                PageDefinition page = LiteGame.Modules.UI.UIPageCatalog.Instance.Get(row.id);
+                PageDefinition page = global::LiteGame.App.Pages.Generated.UIPageCatalog.Instance.Get(row.id);
                 Assert.AreEqual(row.PrefabPath, page.Location, "prefab 路径单源");
                 Assert.AreEqual(row.layer, page.Layer, "layer 单源");
                 Assert.AreEqual(row.fullScreen, page.FullScreen, "fullScreen 单源");
@@ -42,10 +44,10 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void 生成目录_按Id升序且未知Id抛()
         {
-            for (int i = 1; i < LiteGame.Modules.UI.UIPageCatalog.All.Length; i++)
-                Assert.Less(LiteGame.Modules.UI.UIPageCatalog.All[i - 1].Id, LiteGame.Modules.UI.UIPageCatalog.All[i].Id, "All 必须按 Id 升序");
+            for (int i = 1; i < global::LiteGame.App.Pages.Generated.UIPageCatalog.All.Length; i++)
+                Assert.Less(global::LiteGame.App.Pages.Generated.UIPageCatalog.All[i - 1].Id, global::LiteGame.App.Pages.Generated.UIPageCatalog.All[i].Id, "All 必须按 Id 升序");
 
-            Assert.Throws<System.Collections.Generic.KeyNotFoundException>(() => LiteGame.Modules.UI.UIPageCatalog.Instance.Get(1));
+            Assert.Throws<System.Collections.Generic.KeyNotFoundException>(() => global::LiteGame.App.Pages.Generated.UIPageCatalog.Instance.Get(1));
         }
     }
 }

@@ -1,4 +1,4 @@
-namespace LiteFramework
+namespace LiteFramework.Core.Logging
 {
     /// <summary>
     /// 日志关联上下文（Session/Match/Frame/Player）。用 <see cref="ILog.BeginScope"/> 压栈，

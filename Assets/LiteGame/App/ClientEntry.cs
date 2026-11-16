@@ -4,15 +4,28 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteGame.App.Composition;
-using LiteGame.Modules.Battle;
-using LiteGame.Modules.Config;
-using LiteGame.Modules.Dev;
-using LiteGame.Modules.Meta.Abstractions;
-using LiteGame.Modules.Meta.Abstractions.Account;
-using LiteGame.Modules.Meta.Client.Account;
-using UnityEngine;
 
-namespace LiteGame
+using LiteGame.Modules.Config;
+using LiteGame.App.Development;
+using LiteGame.Lobby;
+using LiteGame.Account;
+using UnityEngine;
+using LiteGame.App.Content.Config;
+using LiteGame.App.Lifecycle;
+using LiteGame.App.Probes;
+using LiteGame.Bootstrap;
+using LiteFramework.Core.Command;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Fsm;
+using LiteFramework.Core.Logging;
+using LiteFramework.Hosting.Diagnostics;
+using LiteFramework.Hosting.Lifecycle;
+using LiteFramework.Services.Content.Loading;
+using LiteFramework.Services.Scene;
+
+
+
+namespace LiteGame.App
 {
     /// <summary>
     /// 产品组合根入口（B1.5）：承接原 GameEntry 的**模块装配序**与**启动续体**。
@@ -62,7 +75,7 @@ namespace LiteGame
                 _appComposition.SimParams(),
                 () => DevHooks.Diagnostics,
                 () => DevHooks.Current?.CreateBattleOverlay(),
-                new LiteFramework.Animation.AnimatorAnimationBackendFactory());
+                new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory());
             host.CompositionRoot(_composition);
         }
 

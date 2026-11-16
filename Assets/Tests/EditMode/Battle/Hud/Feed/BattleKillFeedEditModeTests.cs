@@ -1,16 +1,19 @@
 using System.Collections.Generic;
 using LiteFramework;
-using LiteFramework;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Anim;
 using LiteSim;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using LiteGame.Modules.Battle.Shared;
-using LiteGame.Modules.Battle.SubModules.HudSubModule.Drivers;
-using LiteGame.Modules.Battle.SubModules.HudSubModule.Model;
+using LiteGame.Battle.Feedback;
+using LiteGame.Battle.Hud.Drivers;
+using LiteGame.Battle.Hud.Model;
+using LiteFramework.Core.Clock;
+using LiteSim.Combat;
+using LiteSim.World;
+
 
 namespace LiteGame.Tests.EditMode
 {

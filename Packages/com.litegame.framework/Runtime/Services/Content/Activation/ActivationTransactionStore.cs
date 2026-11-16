@@ -1,6 +1,8 @@
-using System;
+using System;
+using LiteFramework.Services.Content.Version;
 
-namespace LiteFramework
+
+namespace LiteFramework.Services.Content.Activation
 {
     /// <summary>
     /// 激活事务状态（《热更与内容发布专项设计》§8——磁盘记录至少区分的三态）：

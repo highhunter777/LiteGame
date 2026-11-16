@@ -10,10 +10,20 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using LiteGame.Settings;
-using LiteGame.Modules.Battle.Abstractions.View;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;
-using LiteGame.Modules.Battle.SubModules.SetupSubModule;
-using LiteGame.Adapters.Dev.Debug.Session;
+using LiteGame.Battle.View;
+using LiteGame.Battle.Dev.Session;
+using LiteGame.App;
+using LiteGame.App.Lifecycle;
+using LiteGame.Bootstrap;
+using LiteFramework.Core.Clock;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Fsm;
+using LiteFramework.Hosting.Lifecycle;
+using LiteFramework.Services.Audio;
+using LiteFramework.Services.Content.Loading;
+using LiteFramework.Services.Vfx.Handle;
+
+
 
 namespace LiteGame.Tests.UI.PlayMode
 {
@@ -282,7 +292,7 @@ namespace LiteGame.Tests.UI.PlayMode
         /// （否则"设置页改值 → 对局不生效"是静默行为退化）。</summary>
         private static void AssertLookPreferencesSingleInstance(CompositionRoot root)
         {
-            var settings = (ProductSettings)root.Pages.Settings;
+            var settings = (ProductSettings)root.SettingsPage.Settings;
             var concrete = root.Look;
             LookPreferences preferences = root.Look;
 
@@ -395,7 +405,7 @@ namespace LiteGame.Tests.UI.PlayMode
             _originalScenes.Clear(); _ownsBoot = false;
             for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
                 _originalScenes.Add(UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).handle);
-            _originalTestModeActive = LiteGame.Adapters.Dev.Debug.Session.TestModeRuntime.Current.Active;
+            _originalTestModeActive = global::LiteGame.Battle.Dev.Session.TestModeRuntime.Current.Active;
             yield return null;
         }
 
@@ -420,7 +430,7 @@ namespace LiteGame.Tests.UI.PlayMode
                     var unload = UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(scene);
                     if (unload != null) yield return unload;
                 }
-            LiteGame.Adapters.Dev.Debug.Session.TestModeRuntime.Current.Active = _originalTestModeActive;
+            global::LiteGame.Battle.Dev.Session.TestModeRuntime.Current.Active = _originalTestModeActive;
             for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
                 Assert.IsTrue(_originalScenes.Contains(UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).handle), "Test-owned scene leaked");
         }
@@ -441,7 +451,7 @@ namespace LiteGame.Tests.UI.PlayMode
                 Assert.IsNull(UnityEngine.Object.FindFirstObjectByType<GameEntry>(), "Existing application is preserved");
                 _ownsBoot = true;
                 yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Boot", UnityEngine.SceneManagement.LoadSceneMode.Additive);
-                var config = UnityEngine.Object.FindAnyObjectByType<LiteGame.Adapters.Dev.Debug.Session.DevStartupConfig>();
+                var config = UnityEngine.Object.FindAnyObjectByType<global::LiteGame.Battle.Dev.Session.DevStartupConfig>();
                 Assert.IsNotNull(config);
                 config.DirectToTraining = true;
                 config.AutoHeadshot = false;
@@ -454,13 +464,13 @@ namespace LiteGame.Tests.UI.PlayMode
                     if (game != null && game.Entry is ClientEntry entry) root = entry.Composition;
                     adsObserver.Bind(root);
                     if (root != null && root.Procedures.Current == ProcedureId.Battle
-                        && root.BattleViews.LastCreated is LiteGame.Modules.Battle.SubModules.SetupSubModule.BattleViewRig built
+                        && root.BattleViews.LastCreated is global::LiteGame.Battle.View.BattleViewRig built
                         && built.IsBuilt && built.View.View.LocalEntityId != 0) break;
                     yield return null;
                 }
                 Assert.IsNotNull(root);
                 Assert.AreEqual(ProcedureId.Battle, root.Procedures.Current);
-                var rig = root.BattleViews.LastCreated as LiteGame.Modules.Battle.SubModules.SetupSubModule.BattleViewRig;
+                var rig = root.BattleViews.LastCreated as global::LiteGame.Battle.View.BattleViewRig;
                 Assert.IsNotNull(rig); Assert.IsTrue(rig.IsBuilt);
                 Assert.IsInstanceOf<LiteGame.Battle.Input.NewInputIntentSource>(root.Input.Source);
                 var playerCamera = System.Array.Find(UnityEngine.Object.FindObjectsByType<Cinemachine.CinemachineVirtualCamera>(
@@ -531,11 +541,19 @@ namespace LiteGame.Tests.UI.PlayMode
                 yield return null;
                 Assert.Greater(rig.Hud.Crosshair.ShotPulseCount, shots, "Actual mouse must produce shot feedback");
                 var menu = FindLiveButton("Button_Settings");
-                ClickAfterRaycast(menu);
+                AssertRaycast(menu);
+                Assert.AreEqual(UnityEngine.CursorLockMode.Locked, UnityEngine.Cursor.lockState,
+                    "Battle control owns a locked pointer; the production menu entry is ESC");
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,
+                    new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Escape));
+                yield return null;
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                yield return null;
                 deadline = UnityEngine.Time.realtimeSinceStartup + 15f;
                 while ((!root.Input.IsBlocked || FindLiveButton("Btn_Close", false) == null) && UnityEngine.Time.realtimeSinceStartup < deadline) yield return null;
-                Assert.IsTrue(root.Input.IsBlocked, "Pointer menu entry must open production modal input gate");
-                var settingsPage = FindLiveButton("Btn_Close").GetComponentInParent<LiteGame.Modules.UI.Pages.Screens.Settings.Page_SettingsLogic>();
+                Assert.IsTrue(root.Input.IsBlocked, "Real ESC must open the production menu and modal input gate");
+                Assert.AreEqual(UnityEngine.CursorLockMode.None, UnityEngine.Cursor.lockState, "Modal must unlock the production pointer");
+                var settingsPage = FindLiveButton("Btn_Close").GetComponentInParent<global::LiteGame.Settings.Presentation.Page_SettingsLogic>();
                 Assert.IsNotNull(settingsPage);
                 var buttons = settingsPage.GetComponentsInChildren<UnityEngine.UI.Button>(false);
                 int checkedButtons = 0;
@@ -553,10 +571,11 @@ namespace LiteGame.Tests.UI.PlayMode
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
                 UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(EvidenceDirectory, "actual-input-settings.png"));
                 yield return null;
-                ClickAfterRaycast(FindLiveButton("Btn_Close"));
+                yield return ClickAfterRaycast(FindLiveButton("Btn_Close"), mouse);
                 deadline = UnityEngine.Time.realtimeSinceStartup + 15f;
                 while (root.Input.IsBlocked && UnityEngine.Time.realtimeSinceStartup < deadline) yield return null;
                 Assert.IsFalse(root.Input.IsBlocked, "Pointer close must restore production input");
+                Assert.AreEqual(UnityEngine.CursorLockMode.Locked, UnityEngine.Cursor.lockState, "Closing the modal must restore battle pointer ownership");
                 before = rig.View.View.LocalDisplayPosition;
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,
                     new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.W));
@@ -914,10 +933,39 @@ namespace LiteGame.Tests.UI.PlayMode
             return pointer;
         }
 
-        private static void ClickAfterRaycast(UnityEngine.UI.Button button)
+        private static System.Collections.IEnumerator ClickAfterRaycast(UnityEngine.UI.Button button,
+            UnityEngine.InputSystem.Mouse mouse)
         {
             var pointer = AssertRaycast(button);
-            UnityEngine.EventSystems.ExecuteEvents.Execute(button.gameObject, pointer, UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
+            Assert.IsInstanceOf<UnityEngine.InputSystem.UI.InputSystemUIInputModule>(
+                UnityEngine.EventSystems.EventSystem.current.currentInputModule);
+            var nativePointers = new System.Collections.Generic.List<UnityEngine.InputSystem.InputDevice>();
+            foreach (var device in UnityEngine.InputSystem.InputSystem.devices)
+            {
+                if (!(device is UnityEngine.InputSystem.Pointer) || !device.native || !device.enabled) continue;
+                nativePointers.Add(device);
+                UnityEngine.InputSystem.InputSystem.DisableDevice(device);
+            }
+            try
+            {
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,
+                    new UnityEngine.InputSystem.LowLevel.MouseState { position = pointer.position });
+                yield return null;
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,
+                    new UnityEngine.InputSystem.LowLevel.MouseState { position = pointer.position }
+                        .WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left));
+                yield return null;
+                Assert.IsTrue(mouse.leftButton.isPressed);
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,
+                    new UnityEngine.InputSystem.LowLevel.MouseState { position = pointer.position });
+                yield return null;
+                Assert.IsFalse(mouse.leftButton.isPressed);
+            }
+            finally
+            {
+                foreach (var device in nativePointers)
+                    if (device.added) UnityEngine.InputSystem.InputSystem.EnableDevice(device);
+            }
         }
 
         [UnityEngine.TestTools.UnityTest]

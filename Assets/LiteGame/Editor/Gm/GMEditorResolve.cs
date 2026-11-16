@@ -1,6 +1,9 @@
-using System;
+using System;
+using LiteGame.App;
+using LiteGame.Bootstrap;
 
-namespace LiteGame.Editor
+
+namespace LiteGame.Editor.Gm
 {
     /// <summary>GM 工具箱页件的运行态只读入口。</summary>
     internal static class GMEditorResolve
@@ -8,8 +11,8 @@ namespace LiteGame.Editor
         internal static ClientEntry Runtime
             => UnityEngine.Object.FindAnyObjectByType<GameEntry>()?.Entry as ClientEntry;
 
-        internal static LiteGame.Adapters.Dev.Debug.Kernel.DebugKernel Kernel
-            => Runtime != null ? LiteGame.Adapters.Dev.Assembly.DevRuntime.Kernel : null;
+        internal static global::LiteGame.Dev.Kernel.DebugKernel Kernel
+            => Runtime != null ? global::LiteGame.Dev.Assembly.DevRuntime.Kernel : null;
 
         /// <summary>剥 TargetInvocationException 外壳（反射执行命令的异常归因到处理器本体）。</summary>
         internal static Exception Unwrap(Exception ex)

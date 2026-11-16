@@ -1,10 +1,18 @@
 using System.Collections.Generic;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Style;
+using LiteFramework.Services.UI.Style.Theme;
+using LiteFramework.Services.UI.Widgets.Bar;
+using LiteFramework.Services.UI.Widgets.Input;
+using LiteFramework.Services.UI.Widgets.Nav;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+using LiteGame.Editor.Core;
+using LiteGame.Editor.Core.Style.Model;
+using LiteGame.Editor.Core.Style.Tool;
 
-namespace LiteGame.EditorTools.UI
+
+namespace LiteGame.Editor.Core.Style.Apply
 {
     /// <summary>
     /// 引用声明应用核心（《UI 编辑器工具链专项设计》§8.1「刷新/应用：按令牌应用；幂等、报告」）。

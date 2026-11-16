@@ -3,9 +3,16 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using UnityEngine;
+using UnityEngine;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Logging;
+using LiteFramework.Hosting.Diagnostics;
+using LiteFramework.Hosting.Lifecycle;
+using LiteFramework.Adapters.Unity.Async;
 
-namespace LiteGame
+
+
+namespace LiteGame.Bootstrap
 {
     /// <summary>
     /// 进程壳（AOT 侧，B1.5）：只做**场景入口 + 宿主生命周期 + 入口装载 + 错误面**。
@@ -22,7 +29,7 @@ namespace LiteGame
         public static void ResetForEditorReload()
         {
             _booted = false;
-            LiteFramework.UI.UIAnimationClock.ResetForEditorReload();
+            global::LiteFramework.Services.UI.Anim.UIAnimationClock.ResetForEditorReload();
         }
 
         private ClientHost _host;
@@ -138,7 +145,7 @@ namespace LiteGame
             _active = false;
             // 宿主关停后 UI 动效时钟必须清绑：静态残留会指向已销毁时钟，后续裸建 UIService
             // （PlayMode 夹具/工具）仍走 Manual 轨而无人泵 → 转场 2s 超时。
-            LiteFramework.UI.UIAnimationClock.ResetForEditorReload();
+            global::LiteFramework.Services.UI.Anim.UIAnimationClock.ResetForEditorReload();
             _booted = false;                                 // 同一 Play 会话允许重新引导（测试/编辑器重建）
         }
     }

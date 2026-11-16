@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using LiteFramework.UI;
+using LiteFramework.Services.UI.Style.Theme;
 using UnityEditor;
-using UnityEngine;
+using UnityEngine;
+using LiteGame.Editor.Core;
+using LiteGame.Editor.Core.Style.Model;
 
-namespace LiteGame.EditorTools.UI
+
+namespace LiteGame.Editor.Core.Style.Theme
 {
     /// <summary>一次主题生成的报告（工具输出、夹具断言与规则文案共用同一形状）。</summary>
     public sealed class UIThemeGenerationResult

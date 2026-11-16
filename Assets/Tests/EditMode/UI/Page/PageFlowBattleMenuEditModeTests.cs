@@ -1,14 +1,22 @@
 ﻿using System;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.UI;
-using LiteGame.Modules.Shared;
-using LiteGame.Modules.UI;
-using LiteGame.Modules.UI.Pages.Screens.Settings;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Layer;
+using LiteFramework.Services.UI.Navigation;
+using LiteFramework.Services.UI.Service;
+using LiteFramework.Services.UI.Transition.Stages;
+
+
+using LiteGame.Settings.Presentation;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
-using LiteGame.Modules.Battle.SubModules.SettlementSubModule;
+using LiteGame.Battle.Settlement;
+using LiteGame.Lobby.Navigation;
+using LiteFramework.Adapters.Unity.Async;
+
+
 
 namespace LiteGame.Tests.EditMode
 {
@@ -56,7 +64,7 @@ namespace LiteGame.Tests.EditMode
         public void SetUp()
         {
             _probe = new ProbeLogic();
-            PageDefinition lobbyPage = LiteGame.Modules.UI.UIPageCatalog.Instance.Get(LiteGame.Modules.UI.PageIds.Page_Lobby);
+            PageDefinition lobbyPage = global::LiteGame.App.Pages.Generated.UIPageCatalog.Instance.Get(global::LiteGame.App.Pages.Generated.PageIds.Page_Lobby);
             Assert.IsNotNull(lobbyPage, "生成页面目录缺大厅页（页面流回大厅用例前置）");
             _ui = new UIService(new StaticCatalog(new[]
                 {
@@ -150,7 +158,7 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void 会话失败_房间页不在也回大厅()
         {
-            int lobbyId = LiteGame.Modules.UI.PageIds.Page_Lobby;
+            int lobbyId = global::LiteGame.App.Pages.Generated.PageIds.Page_Lobby;
             _flow.OpenLanding(PageFlow.Landing.Lobby);
             Pump();
             Assert.IsTrue(_ui.IsOpen(lobbyId), "前置：大厅已开");
@@ -167,7 +175,7 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void dev直入_会话失败不强行开大厅()
         {
-            int lobbyId = LiteGame.Modules.UI.PageIds.Page_Lobby;
+            int lobbyId = global::LiteGame.App.Pages.Generated.PageIds.Page_Lobby;
             _flow.OpenLanding(PageFlow.Landing.None);      // dev 直入：无大厅语境
 
             _flow.OnMatchEnded(completed: false, result: null, localPlayerId: 1);

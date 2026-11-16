@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using LiteFramework.UI;
+
 using UnityEngine;
 
-namespace LiteGame.EditorTools.UI
+namespace LiteGame.Editor.Core.Style.Theme
 {
     /// <summary>
     /// 颜色令牌的 8bit 编解码单源（schema `colorValue`：`#RRGGBB`/`#RRGGBBAA`）。

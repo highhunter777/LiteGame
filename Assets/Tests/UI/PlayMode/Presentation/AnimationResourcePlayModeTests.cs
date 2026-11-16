@@ -2,7 +2,13 @@ using System;
 using System.Collections;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.Animation;   // 动画契约（Player/Request/Channel）统一在 LiteFramework.Animation
+using LiteFramework.Adapters.Unity.AnimationBackends.Animator;
+using LiteFramework.Services.Animation.Backend;
+using LiteFramework.Services.Animation.Channel;
+using LiteFramework.Services.Animation.Loading;
+using LiteFramework.Services.Animation.Playback;
+using LiteFramework.Services.Animation.Request;
+using LiteFramework.Services.Animation.Result;
 using LiteGame;
 using LiteSim;
 using LiteSim.Weapons;
@@ -11,11 +17,15 @@ using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
-using LiteFramework;
-using LiteFramework.UI;
-using LiteGame.Modules.Battle.SubModules.ArenaSubModule.View;
-using LiteGame.Modules.Battle.SubModules.CharactersSubModule.Drivers.Aim;
-using LiteGame.Modules.Battle.SubModules.CharactersSubModule.Profiles;
+
+using LiteGame.Battle.View;
+using LiteGame.Battle.Characters.Drivers.Aim;
+using LiteGame.Battle.Characters.Profiles;
+using LiteGame.App.Content.Config;
+using LiteGame.Battle.Animation.Config;
+using LiteSim.World;
+
+
 
 namespace LiteGame.Tests.UI.PlayMode
 {
@@ -68,7 +78,7 @@ namespace LiteGame.Tests.UI.PlayMode
                 greybox.transform.SetParent(viewRoot, false);
 
                 using (var driver = new CharacterLocomotionDriver(
-                           new SimView(sim, WeaponConfig.Loaded, viewRoot, (loc, parent) => greybox), ProductionProfile(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory()))
+                           new SimView(sim, WeaponConfig.Loaded, viewRoot, (loc, parent) => greybox), ProductionProfile(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory()))
                 {
                     Assert.DoesNotThrow(() => driver.Tick(0.02f), "无绑定组件视图不得抛（灰盒降级，§4）");
                     Assert.AreEqual(0, driver.AnimatedViews, "无绑定组件的视图不建播放器（AnimatedViews=0）");
@@ -139,7 +149,7 @@ namespace LiteGame.Tests.UI.PlayMode
                 greybox.transform.SetParent(viewRoot, false);
 
                 using (var driver = new CharacterLocomotionDriver(
-                           new SimView(new SimWorldState(), WeaponConfig.Loaded, viewRoot, (loc, parent) => greybox), ProductionProfile(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory()))
+                           new SimView(new SimWorldState(), WeaponConfig.Loaded, viewRoot, (loc, parent) => greybox), ProductionProfile(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory()))
                 {
                     Assert.DoesNotThrow(() => driver.Tick(0.02f), "无绑定组件视图不得抛（灰盒降级）");
                     Assert.AreEqual(0, driver.AnimatedViews, "无绑定组件的视图不建播放器");
@@ -260,7 +270,7 @@ namespace LiteGame.Tests.UI.PlayMode
             viewGo.transform.SetParent(root, false);
 
             var sim = new SimWorldState();
-            using (var driver = new CharacterLocomotionDriver(new SimView(sim, WeaponConfig.Loaded, root, (loc, parent) => viewGo), ProductionProfile(), backendFactory: new LiteFramework.Animation.AnimatorAnimationBackendFactory()))
+            using (var driver = new CharacterLocomotionDriver(new SimView(sim, WeaponConfig.Loaded, root, (loc, parent) => viewGo), ProductionProfile(), backendFactory: new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory()))
             {
                 Assert.DoesNotThrow(() => driver.Tick(0.02f));
                 Assert.AreEqual(0, driver.AnimatedViews,
@@ -270,7 +280,7 @@ namespace LiteGame.Tests.UI.PlayMode
         }
 
         /// <summary>生产形态 Profile（tbanimationprofile 表直载——与运行时同表同装载器，驱动器灰盒用例的实参）。</summary>
-        private static LiteFramework.Animation.AnimationProfile ProductionProfile()
+        private static global::LiteFramework.Services.Animation.Definition.AnimationProfile ProductionProfile()
             => AnimationProfileTableSource.Load(ConfigService.DataDir, CombatGirlsAnimationProfile.ModelFamily);
 
         private static IEnumerator Wait(UniTask task, float timeoutSeconds)

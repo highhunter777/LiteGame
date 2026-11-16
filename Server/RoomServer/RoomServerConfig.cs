@@ -5,7 +5,8 @@ using System.IO;
 using System.Text;
 using System.Text.Json;
 using LiteSim;
-using LiteSync.Shared;
+using LiteSync.Protocol;
+using LiteSync.Snapshot;
 using RoomServer.Application;
 using RoomServer.Diagnostics;
 using RoomServer.Runtime;
@@ -246,7 +247,7 @@ namespace RoomServer
         /// <summary>
         /// 用策略表投影的规则值填充**未显式配置规则**的模板（battlestrategy 的 match.* 行）。
         /// </summary>
-        public int ApplyDefaultRules(LiteSim.MatchRules defaults)
+        public int ApplyDefaultRules(global::LiteSim.Match.MatchRules defaults)
         {
             int applied = 0;
             foreach (RoomTemplate template in _rooms.Values)
@@ -517,7 +518,7 @@ namespace RoomServer
             public long Seed;
             public long MatchTimeLimitMs;
             public long WaitingTimeoutMs;
-            public LiteSim.MatchRules Rules;
+            public global::LiteSim.Match.MatchRules Rules;
 
             /// <summary>本模板是否显式写了任一规则字段（是 = 表默认不覆盖它）。</summary>
             public bool HasExplicitRules;
@@ -549,11 +550,11 @@ namespace RoomServer
                     || el.TryGetProperty("kill_limit", out _)
                     || el.TryGetProperty("respawn_delay_frames", out _)
                     || el.TryGetProperty("spawn_protection_frames", out _);
-                LiteSim.MatchRules defaults = LiteSim.MatchRules.Default;
-                LiteSim.MatchRules rules;
+                global::LiteSim.Match.MatchRules defaults = global::LiteSim.Match.MatchRules.Default;
+                global::LiteSim.Match.MatchRules rules;
                 try
                 {
-                    rules = new LiteSim.MatchRules(
+                    rules = new global::LiteSim.Match.MatchRules(
                         checked((int)OptionalLong(el, "match_duration_frames", defaults.DurationFrames)),
                         checked((int)OptionalLong(el, "kill_limit", defaults.KillLimit)),
                         checked((int)OptionalLong(el, "respawn_delay_frames", defaults.RespawnDelayFrames)),

@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace LiteFramework.Diagnostics
+namespace LiteFramework.Core.Diagnostics
 {
     /// <summary>
     /// JSON 字符串转义单源（结构化日志 / 现场包共用）：控制字符走 \uXXXX，常用控制符走短转义。
