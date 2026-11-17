@@ -3,7 +3,8 @@ using System.Threading;
 using LiteFramework;
 using LiteFramework.Adapters.Unity.Objects;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Logging;
 using LiteFramework.Core.Scope;
@@ -109,27 +110,16 @@ namespace LiteFramework.Services.UI.Form
             _displayScope = new ClientScope($"UIForm[{Id}].Display#{_displayGeneration}");
         }
 
-        /// <summary>首次打开：Loading → OnInit → OnShow → Active。
-        /// 返回 false = OnInit/OnShow 抛异常（异常已被 SafeCall 记录）——调用方必须回滚清理，
-        /// 不得以 Active + 空逻辑伪装成功（§4.1）。</summary>
-        internal bool EnterActiveFromLoading(IUIData data)
+        /// <summary>首次与缓存打开共用提交；仅首次执行 OnInit，OnShow 失败均由服务回滚。</summary>
+        internal bool EnterActive(IUIData data)
         {
-            Transit(UIFormState.Loading, UIFormState.Active);
-            if (!SafeCall.TryInvoke(() => Logic.OnInit(this, data), $"UIForm[{Id}].OnInit")) return false;
-            ApplyLocale();                                 // OnInit 后（索引已建）、OnShow 前（页内 SetTextKey 当即有效）
-            if (!SafeCall.TryInvoke(() => Logic.OnShow(data), $"UIForm[{Id}].OnShow")) return false;
-            return true;
-        }
-
-        /// <summary>池化复用：Recycled →（SetActive true）→ OnShow → Active。OnInit 不重跑。</summary>
-        internal void EnterActiveFromRecycled(IUIData data)
-        {
-            Transit(UIFormState.Recycled, UIFormState.Active);
-            Root.SetActive(true);
-            ApplyLocale();                                 // **无条件补注入**（幂等）：索引的语言绑定与"展示期订阅"不同寿命——
-                                                           // 池化复用/换表重建都可能留下未注入的索引（实测：复用后再开页 OnShow 抛
-                                                           // "SetTextKey 需先 BindLocale"）；BindLocale 自身幂等（同实例早退、异实例先退订）
-            SafeCall.Invoke(() => Logic.OnShow(data), $"UIForm[{Id}].OnShow");
+            bool first = State == UIFormState.Loading;
+            if (!first && State != UIFormState.Recycled)
+                throw new InvalidOperationException($"UIForm[{Id}] 状态 {State} 不允许打开");
+            State = UIFormState.Active;
+            if (first && !SafeCall.TryInvoke(() => Logic.OnInit(this, data), $"UIForm[{Id}].OnInit")) return false;
+            ApplyLocale();
+            return SafeCall.TryInvoke(() => Logic.OnShow(data), $"UIForm[{Id}].OnShow");
         }
 
         /// <summary>语言服务工厂（<see cref="UIService"/> 装配时转发到本实例；null = 不注入——测试/工具装配）。
@@ -169,7 +159,7 @@ namespace LiteFramework.Services.UI.Form
             UIThemeBinder.Apply(Root, UIStyleResolver.FromAsset(asset), $"UIForm[{Id}]");
         }
 
-        /// <summary>注入语言服务（两个 OnInit 调用点后各一次；实现 ILocaleBound 的逻辑才生效）。</summary>
+        /// <summary>每次打开提交前注入语言服务；实现 ILocaleBound 的逻辑才生效。</summary>
         private void ApplyLocale()
         {
             Func<ILocalizationService> provider = LocaleProvider;
@@ -195,19 +185,12 @@ namespace LiteFramework.Services.UI.Form
         /// 下次显示前按当前注册表重新解析。</summary>
         internal void DropLogic()
         {
-            // 经通用钩子释放——通用 UI 运行时**不认识任何脚本适配器**（§5.1 逻辑边界）；
-            // 需要归还外部引用的逻辑自行覆写 IUIFormLogic.Release。
-            Logic?.Release();
-            Logic = NullUIFormLogic.Instance;
-            ToastHandler = null;
-        }
-
-        /// <summary>打开失败回滚（§4.1）：释放逻辑并销毁对象——半成品不入池、不进字典。</summary>
-        internal void DisposeFailedOpen()
-        {
-            DropLogic();
-            if (Root == null) return;
-            UnityObjects.Destroy(Root);
+            try { Logic?.Release(); }
+            finally
+            {
+                Logic = NullUIFormLogic.Instance;
+                ToastHandler = null;
+            }
         }
 
         internal void EnterPaused()
@@ -291,14 +274,24 @@ namespace LiteFramework.Services.UI.Form
         /// 之后本 UIForm 对象不可再复用（再次打开 = 全新实例）。</summary>
         internal void DestroyInstance()
         {
-            DropLogic();
-            _staticText?.Unbind();
-            _staticText = null;
-            _displayScope?.Dispose();                  // 展示作用域收尾（同 EnterClosing；幂等）
-            _displayScope = null;
+            if (State == UIFormState.Disposed) return;
             State = UIFormState.Disposed;
-            if (Root == null) return;
-            UnityObjects.Destroy(Root);
+            Exception failure = null;
+            Attempt(DropLogic);
+            Attempt(() => _staticText?.Unbind());
+            _staticText = null;
+            Attempt(() => _displayScope?.Dispose());
+            _displayScope = null;
+            Attempt(() => _subs?.Dispose());
+            _subs = null;
+            if (Root != null) Attempt(() => UnityObjects.Destroy(Root));
+            if (failure != null) Log.Error(failure, $"UIForm[{Id}].Destroy");
+
+            void Attempt(Action cleanup)
+            {
+                try { cleanup(); }
+                catch (Exception error) { failure = failure == null ? error : new AggregateException(failure, error); }
+            }
         }
 
         /// <summary>OnUpdate 派发（UIService.Tick，仅 Active 态会走到这里）。</summary>

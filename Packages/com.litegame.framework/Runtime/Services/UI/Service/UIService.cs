@@ -4,7 +4,8 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteFramework.Adapters.Unity.Objects;
-using UnityEngine;
+using UnityEngine;
+
 using LiteFramework.Core.Clock;
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Logging;
@@ -17,7 +18,8 @@ using LiteFramework.Services.UI.Layer;
 using LiteFramework.Services.UI.Navigation;
 using LiteFramework.Services.UI.Style.Theme;
 using LiteFramework.Services.UI.Transition;
-using LiteFramework.Services.UI.Transition.Stages;
+using LiteFramework.Services.UI.Transition.Stages;
+
 using LiteFramework.Adapters.Unity.Async;
 
 
@@ -25,7 +27,7 @@ using LiteFramework.Adapters.Unity.Async;
 namespace LiteFramework.Services.UI.Service
 {
     /// <summary>
-    /// UI 服务：栈 / 层级组 / 状态机 / 实例化管线 + 策略三件（构造注入，默认实现服务内自带——服务零策略硬编码） + 转场编排层（§1.5：状态机 + 排队 1 + 超时兜底 + 服务统一管交互门。）。
+    /// UI 服务：打开操作合流、页面生命周期、缓存、层级与转场编排。
     /// </summary>
     public sealed class UIService : IDisposable, ITickable, IModuleStats, IUIFormQuery
     {
@@ -137,12 +139,22 @@ namespace LiteFramework.Services.UI.Service
                 throw new UIOpenException(UIOpenFailure.Rejected, formId,
                     $"层级组[{group.Name}] 容量不足（{UILayerGroup.DepthStride}）——拒绝打开（§6.2：禁止复用正在使用的 order）");
 
+            // 在途打开操作合流：并发 Show 共享同一次加载/打开——等待者各自可取消，工作只有一份。
+            if (_openOps.TryGetValue(formId, out var op))
+            {
+                if (!ReferenceEquals(op.Data, data))
+                    throw new UIOpenException(UIOpenFailure.Busy, formId,
+                        $"UIForm[{formId}] 打开在途且数据不同——首请求持有数据（§4.3），更新数据走显式刷新/替换");
+                Interlocked.Increment(ref op.Waiters);
+                return WaitOpenAsync(op, ct);
+            }
+
             if (_store.TryGet(formId, out var existing))
             {
                 switch (existing.State)
                 {
                     case UIFormState.Recycled:
-                        return ReuseAsync(existing, group, data);
+                        break;
                     case UIFormState.Active:
                     case UIFormState.Covered:
                     case UIFormState.Paused:
@@ -155,20 +167,10 @@ namespace LiteFramework.Services.UI.Service
                 }
             }
 
-            // 在途打开操作合流：并发 Show 共享同一次加载/打开——等待者各自可取消，工作只有一份。
-            if (_openOps.TryGetValue(formId, out var op))
-            {
-                if (!ReferenceEquals(op.Data, data))
-                    throw new UIOpenException(UIOpenFailure.Busy, formId,
-                        $"UIForm[{formId}] 打开在途且数据不同——首请求持有数据（§4.3），更新数据走显式刷新/替换");
-                Interlocked.Increment(ref op.Waiters);
-                return WaitOpenAsync(op, ct);
-            }
-
             op = new OpenOperation(formId, data);
             _openOps[formId] = op;
             Interlocked.Increment(ref op.Waiters);
-            RunOpenAsync(op, info, group).ForgetLogged("UIService");       // 工作与等待分离：工作只受权威取消（OperationScope），不随单人等待走
+            RunOpenAsync(op, info, group, existing).ForgetLogged("UIService");       // 工作与等待分离：工作只受权威取消（OperationScope），不随单人等待走
             return WaitOpenAsync(op, ct);
         }
 
@@ -176,94 +178,109 @@ namespace LiteFramework.Services.UI.Service
         /// 全员退出且工作未完成 → 撤销工作（§4.3"取消等待 ≠ 底层停止"的对称面）。</summary>
         private async UniTask<UIForm> WaitOpenAsync(OpenOperation op, CancellationToken ct)
         {
-            try
-            {
-                return await op.Completion.Task.AttachExternalCancellation(ct);
-            }
-            catch (OperationCanceledException)
+            try { return await op.Completion.Task.AttachExternalCancellation(ct); }
+            finally
             {
                 if (Interlocked.Decrement(ref op.Waiters) <= 0 && !op.Completion.Task.Status.IsCompleted())
-                    op.Scope.Cancel();                  // 最后一个等待者退出：撤销尚未提交的工作
-                throw;
-            }
-            catch (UIOpenException)
-            {
-                Interlocked.Decrement(ref op.Waiters);    // 失败也释放等待份额（工作由 RunOpenAsync 收尾）
-                throw;
+                    op.Scope.Cancel();
             }
         }
 
         /// <summary>执行一次打开（工作侧）：加载 → 实例化挂组 → 画布就位 → 入栈 → OnInit/OnShow → 转场表现。
         /// 权威取消在各提交检查点核验（迟到结果不提交、半成品就地回滚）；成功/失败统一经 Completion 交付全部等待者。</summary>
-        private async UniTask RunOpenAsync(OpenOperation op, PageDefinition info, UILayerGroup group)
+        private async UniTask RunOpenAsync(OpenOperation op, PageDefinition info, UILayerGroup group, UIForm form)
         {
-            UIForm form = null;
+            GameObject root = null;
             IUIPrefabLease lease = null;
             op.Scope.MarkRunning();
             try
             {
-                try
+                if (form == null)
                 {
-                    lease = await _loadPrefab(info.Location, op.Scope.Token);
+                    try { lease = await _loadPrefab(info.Location, op.Scope.Token); }
+                    catch (OperationCanceledException) { throw; }
+                    catch (Exception ex)
+                    {
+                        throw new UIOpenException(UIOpenFailure.LoadFailed, op.FormId,
+                            $"UIForm[{op.FormId}] prefab 加载失败:{info.Location}", ex);
+                    }
+                    op.Scope.Token.ThrowIfCancellationRequested();
+                    root = UnityEngine.Object.Instantiate(lease.Prefab, group.Root);
+                    form = new UIForm(info, root);
+                    _logic.BindNew(form);
+                    _store.Register(op.FormId, form, lease);
+                    lease = null;
                 }
-                catch (OperationCanceledException) { throw; }
-                catch (Exception ex)
-                {
-                    throw new UIOpenException(UIOpenFailure.LoadFailed, op.FormId,
-                        $"UIForm[{op.FormId}] prefab 加载失败:{info.Location}", ex);   // 类型化 + 含 location（§4.3）
-                }
-                op.Scope.Token.ThrowIfCancellationRequested();      // 迟到结果不提交（权威取消在加载完成后核）
-
-                var root = UnityEngine.Object.Instantiate(lease.Prefab, group.Root);
-                form = new UIForm(info, root);
-                _logic.BindNew(form);                       // 逻辑解析 + 语言/主题注入缝（打开管线唯一绑定点）
+                op.Scope.Token.ThrowIfCancellationRequested();
                 form.PrepareForShow();
-                _store.Register(op.FormId, form, lease);              // 所有权移交：租约由本表持有到实例真正销毁
-                lease = null;                                         // 登记成功——失败路径不就地释放
                 group.Stack.Push(form);
-                group.RecalculateOrders();                            // 开序即深序（统一重算）
-
-                if (!form.EnterActiveFromLoading(op.Data))
-                {
-                    // 打开回滚（§4.1）：撤销登记 → 释放逻辑 → 销毁对象 → 对外报失败 （禁止"Active + NullLogic 伪装成功"）。
-                    _store.Unregister(op.FormId, out _, out IUIPrefabLease failedLease);
-                    failedLease?.Release();
-                    group.Stack.Remove(form);
-                    form.DisposeFailedOpen();
+                group.RecalculateOrders();
+                if (!form.EnterActive(op.Data))
                     throw new UIOpenException(UIOpenFailure.InitFailed, op.FormId,
                         $"UIForm[{op.FormId}] 初始化失败（OnInit/OnShow 抛异常）——已回滚，对象与登记均已清理");
-                }
-
-                var opened = await FinishOpenAsync(form, group);
-                Retire(op);                               // 交付前摘登记（见 Retire 注）
+                op.Scope.Token.ThrowIfCancellationRequested();
+                var opened = await FinishOpenAsync(form, group, op.Scope.Token);
+                Retire(op);
                 op.Scope.MarkSucceeded();
                 op.Completion.TrySetResult(opened);
             }
-            catch (OperationCanceledException)
-            {
-                // 权威取消（Close 对在途 / 全员退出）：半成品就地回滚，全部等待者收类型化取消。
-                if (form != null)
-                {
-                    _store.Unregister(op.FormId, out _, out IUIPrefabLease canceledLease);
-                    canceledLease?.Release();
-                    group.Stack.Remove(form);
-                    form.DisposeFailedOpen();
-                }
-                Retire(op);                               // 交付前摘登记（同上）
-                op.Completion.TrySetException(new UIOpenException(UIOpenFailure.Canceled, op.FormId,
-                    $"UIForm[{op.FormId}] 打开被权威取消（Close/全部等待者退出/Scope 退出）"));
-            }
             catch (Exception ex)
             {
-                Retire(op);                               // 交付前摘登记（同上）
-                op.Scope.MarkFailed();
-                op.Completion.TrySetException(ex);       // 全部等待者收到同一异常（加载失败等）
+                RollbackOpen(form, root, group);
+                try { lease?.Release(); }
+                catch (Exception cleanup) { Log.Error(cleanup, "UI rollback pending lease"); }
+                lease = null;
+                Retire(op);
+                if (ex is OperationCanceledException)
+                {
+                    op.Scope.Cancel();
+                    op.Completion.TrySetException(new UIOpenException(UIOpenFailure.Canceled, op.FormId,
+                        $"UIForm[{op.FormId}] 打开被权威取消（Close/全部等待者退出/Scope 退出）"));
+                }
+                else
+                {
+                    op.Scope.MarkFailed();
+                    op.Completion.TrySetException(ex);
+                }
             }
             finally
             {
-                lease?.Release();                        // 所有权未移交成功的就地释放（加载到、但未登记）
-                Retire(op);                              // 兜底（幂等——正常路径已交付前摘除）
-                op.Scope.Dispose();
+                try { lease?.Release(); }
+                finally
+                {
+                    Retire(op);
+                    op.Scope.Dispose();
+                }
+            }
+        }
+
+        /// <summary>打开失败统一撤登记、移栈、销毁展示资源与释放租约；构造失败时仍拥有 root。</summary>
+        private void RollbackOpen(UIForm form, GameObject root, UILayerGroup group)
+        {
+            Exception failure = null;
+            if (form == null)
+            {
+                if (root != null) Attempt(() => UnityObjects.Destroy(root));
+            }
+            else
+            {
+                IUIPrefabLease lease = null;
+                if (_store.TryGet(form.Id, out var registered) && ReferenceEquals(registered, form))
+                    _store.Unregister(form.Id, out _, out lease);
+                group.Stack.Remove(form);
+                Attempt(group.RecalculateOrders);
+                Attempt(() => _focus.OnFormClosed(form));
+                Attempt(form.DestroyInstance);
+                Attempt(() => lease?.Release());
+                Attempt(RecomputeCovering);
+                Attempt(_modals.RecomputeBlocking);
+            }
+            if (failure != null) Log.Error(failure, "UI open rollback");
+
+            void Attempt(Action cleanup)
+            {
+                try { cleanup(); }
+                catch (Exception error) { failure = failure == null ? error : new AggregateException(failure, error); }
             }
         }
 
@@ -293,22 +310,9 @@ namespace LiteFramework.Services.UI.Service
             }
         }
 
-        /// <summary>
-        /// 复用打开（§4.2）：复位视觉 → 重新分配排序 → 重算遮盖 → OnShow → 入场/替换。
-        /// 复用与新建两条路径必须完全一致。
-        /// </summary>
-        private async UniTask<UIForm> ReuseAsync(UIForm form, UILayerGroup group, IUIData data)
-        {
-            form.PrepareForShow();
-            group.Stack.Push(form);                          // 复用同样回到组内最上层
-            group.RecalculateOrders();                       // 复用后统一重排序（§6.2）
-            form.EnterActiveFromRecycled(data);
-            return await FinishOpenAsync(form, group);
-        }
-
         /// <summary>打开管线的公共尾段：遮盖重算 → 推导转场模式（同组已有全屏 → Replace）→ 播表现 →
         /// 关闭被替换的旧全屏。首次与复用共用，保证"策略对新建和复用一致"（§4.2）。</summary>
-        private async UniTask<UIForm> FinishOpenAsync(UIForm form, UILayerGroup group)
+        private async UniTask<UIForm> FinishOpenAsync(UIForm form, UILayerGroup group, CancellationToken ct)
         {
             if (form.Info.FullScreen) RecomputeCovering();
 
@@ -319,7 +323,8 @@ namespace LiteFramework.Services.UI.Service
                 outgoing = FindSameGroupFullScreen(group, form);
                 if (outgoing != null) mode = TransitionMode.Replace;
             }
-            await _transitions.PlayAsync(mode, outgoing, form);
+            await _transitions.PlayAsync(mode, outgoing, form).AttachExternalCancellation(ct);
+            ct.ThrowIfCancellationRequested();
             if (outgoing != null && outgoing.IsOpen)
                 CloseFormInternal(outgoing);            // 切换：旧界面在转场收尾后关闭（转场期间被显式关掉则不动）
 

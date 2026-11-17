@@ -4,16 +4,14 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using UnityEngine.SceneManagement;
-using YooAsset;
-using LiteFramework.Core.IO;
+using YooAsset;using LiteFramework.Core.IO;
 using LiteFramework.Core.Logging;
 using LiteFramework.Adapters.Unity.Async;
 using LiteFramework.Services.Content.Activation;
 using LiteFramework.Services.Content.Candidate;
 using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Content.Release;
-using LiteFramework.Services.Content.Version;
-using LiteFramework.Adapters.YooAsset;
+using LiteFramework.Services.Content.Version;using LiteFramework.Adapters.YooAsset;
 
 
 
@@ -124,16 +122,20 @@ namespace LiteFramework.Adapters.YooAsset
                     : new ContentGeneration(candidate.ReleaseId, (record?.ConfirmedVersion ?? 0) + 1);
                 Interlocked.Exchange(ref _initialized, 1);
             }
-            catch
+            catch (Exception failure)
             {
                 Interlocked.Exchange(ref _initialized, 0);
-                _loads.Dispose();
+                List<Exception> cleanup = null;
+                try { _loads.Dispose(); }
+                catch (Exception error) { (cleanup ??= new List<Exception>()).Add(error); }
                 try { await RetireOwnedPackage(); }
-                catch (Exception cleanupError)
-                {
-                    Log.Warning($"候选初始化失败后的资源清理未完成：{cleanupError.Message}", LogTag.Content);
-                }
+                catch (Exception error) { (cleanup ??= new List<Exception>()).Add(error); }
                 if (!_disposed) _loads = new SharedLoadCoordinator<LoadKey, AssetHandle>(LoadHandleAsync, UnloadHandle);
+                if (cleanup != null)
+                {
+                    cleanup.Insert(0, failure);
+                    throw new AggregateException("内容初始化失败且资源清理失败", cleanup).Flatten();
+                }
                 throw;
             }
             finally
@@ -318,10 +320,17 @@ namespace LiteFramework.Adapters.YooAsset
             try
             {
                 Interlocked.Exchange(ref _initialized, 0);
-                _loads.Dispose();
-                await RetireOwnedPackage();
-                _package = null;
+                List<Exception> failures = null;
+                try { _loads.Dispose(); }
+                catch (Exception error) { (failures ??= new List<Exception>()).Add(error); }
+                try
+                {
+                    await RetireOwnedPackage();
+                    _package = null;
+                }
+                catch (Exception error) { (failures ??= new List<Exception>()).Add(error); }
                 if (!_disposed) _loads = new SharedLoadCoordinator<LoadKey, AssetHandle>(LoadHandleAsync, UnloadHandle);
+                if (failures != null) throw new AggregateException("内容停机清理失败", failures).Flatten();
             }
             finally
             {
@@ -334,9 +343,9 @@ namespace LiteFramework.Adapters.YooAsset
         {
             if (_disposed) return;
             _disposed = true;
-            _loads.Dispose();
             Interlocked.Exchange(ref _initialized, 0);
-            RetireOwnedPackage().ForgetLogged("YooAssetContentService.Dispose");
+            try { _loads.Dispose(); }
+            finally { RetireOwnedPackage().ForgetLogged("YooAssetContentService.Dispose"); }
         }
 
         private async UniTask RetireOwnedPackage()

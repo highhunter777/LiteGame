@@ -75,8 +75,7 @@ namespace LiteGame.App
                 _appComposition.RoomBridgeFactory(),
                 _appComposition.SimParams(),
                 () => DevHooks.Diagnostics,
-                () => DevHooks.Current?.CreateBattleOverlay(),
-                new global::LiteFramework.Adapters.Unity.AnimationBackends.Animator.AnimatorAnimationBackendFactory());
+                () => DevHooks.Current?.CreateBattleOverlay());
             host.CompositionRoot(_composition);
         }
 

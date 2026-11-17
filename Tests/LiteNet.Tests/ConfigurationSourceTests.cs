@@ -1,4 +1,4 @@
-﻿using LiteSim.Combat.Config;
+using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim.Movement;
 using LiteSim.Determinism;
@@ -123,9 +123,8 @@ namespace LiteNet.Tests
             geometryTouched["tbcombatgeom"][0] ^= 0xFF;
             Assert.NotEqual(load.Digest, TableLayout.ComputeGameplayDigestBase(geometryTouched));
 
-            // 表现面表（Animation/tbanimationprofile 与 UI/tbltext）改字节 → 身份不动（单端热更不换联机身份）
+            // 表现面表（UI/tbltext）改字节 → 身份不动（单端热更不换联机身份）
             Dictionary<string, byte[]> presentationTouched = ReadCache(dir);
-            presentationTouched["tbanimationprofile"][0] ^= 0xFF;
             presentationTouched["tbltext"][0] ^= 0xFF;
             Assert.Equal(load.Digest, TableLayout.ComputeGameplayDigestBase(presentationTouched));
         }

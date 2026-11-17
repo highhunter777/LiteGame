@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteTesting;
@@ -16,6 +16,7 @@ namespace LiteGame.Tests.EditMode
     /// <summary>
     /// 转场编排层验收（《UI扩展能力设计》§1.5.7 七条）。
     /// </summary>
+    [Category("ClientSimplification")]
     public sealed class UITransitionEditModeTests : UnityTestBase
     {
         // ---- 替身 ----
@@ -464,5 +465,54 @@ namespace LiteGame.Tests.EditMode
             Assert.AreEqual(TransitionId.Idle, runner.Phase);
             Assert.IsTrue(form.CanvasGroup.blocksRaycasts);
         }
+        private sealed class LateStrategy : ITransitionStrategy
+        {
+            internal readonly UniTaskCompletionSource Completion = new UniTaskCompletionSource();
+            internal readonly UniTaskCompletionSource NextCompletion = new UniTaskCompletionSource();
+            private int _shows;
+            public UniTask PlayShow(UIForm form, CancellationToken token) => ++_shows == 1 ? Completion.Task : NextCompletion.Task;
+            public UniTask PlayClose(UIForm form, CancellationToken token) => UniTask.CompletedTask;
+        }
+
+        [Test]
+        public void TimeoutAndLateCallbackCannotFinishNextTransactionOrUnlockItsInput()
+        {
+            var strategy = new LateStrategy();
+            var runner = new UITransitionRunner(strategy, maxDuration: 0.1f);
+            var first = MakeForm(1);
+            var second = MakeForm(2);
+            var one = runner.PlayAsync(TransitionMode.Push, null, first);
+            runner.Tick(0.02f);
+            runner.Tick(0.2f);
+            runner.Tick(0.02f);
+            Assert.AreEqual(TransitionResultKind.TimedOut, Result(one).Kind);
+            var two = runner.PlayAsync(TransitionMode.Push, null, second);
+            runner.Tick(0.02f);
+            Assert.AreEqual(UniTaskStatus.Pending, two.Status);
+            strategy.Completion.TrySetResult();
+            Assert.AreEqual(UniTaskStatus.Pending, two.Status, "async callback only records outcome; next Tick owns completion");
+            Assert.IsFalse(second.CanvasGroup.interactable);
+            runner.Tick(0.02f);
+            Assert.AreEqual(UniTaskStatus.Pending, two.Status, "late callback belongs only to timed-out transaction");
+            Assert.IsFalse(second.CanvasGroup.interactable);
+            strategy.NextCompletion.TrySetResult();
+            runner.Tick(0.02f);
+            Assert.AreEqual(TransitionResultKind.Completed, Result(two).Kind);
+            Assert.IsTrue(second.CanvasGroup.interactable);
+        }
+
+        [Test]
+        public void DestroyedFormCancelsOnNextTickAndDoesNotWaitForStrategyTimeout()
+        {
+            var runner = new UITransitionRunner(new LateStrategy(), maxDuration: 30f);
+            var form = MakeForm(1);
+            var task = runner.PlayAsync(TransitionMode.Push, null, form);
+            runner.Tick(0.02f);
+            Invoke(form, "DestroyInstance");
+            runner.Tick(0.02f);
+            Assert.AreEqual(TransitionResultKind.Cancelled, Result(task).Kind);
+            Assert.IsFalse(runner.Busy);
+        }
+
     }
 }

@@ -154,6 +154,7 @@ namespace LiteFramework.Services.UI.Feedback
                 ApplyLoadingState(form);
             }
             catch (OperationCanceledException) { /* 遮罩打开被取消（Shutdown/Close）——静默 */ }
+            catch (UIOpenException ex) when (ex.Reason == UIOpenFailure.Canceled) { /* Close/Shutdown 的权威取消已收口 */ }
             catch (Exception ex)
             {
                 // 反馈面失败不该吞掉被门控操作——只落日志（§6.1"请求失败的反馈可观察"）。

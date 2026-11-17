@@ -1,12 +1,10 @@
 namespace LiteFramework.Core.Command
 {
-    /// <summary>命令注册配置（《命令总线专项设计》§2）：
-    /// GmOnly = 权限门（三宏之外 release 一律 GmBlocked——GM 能力物理上进不了发布版）；
-    /// Description = GM 面板发现面用（§6——面板据注册清单列出可用命令，不硬编码）。</summary>
+    /// <summary>命令注册时的权限与发现描述；注册后不再变化。</summary>
     public sealed class CommandOptions
     {
-        public bool GmOnly;
-        public string Description;
+        public bool GmOnly { get; }
+        public string Description { get; }
 
         public CommandOptions(bool gmOnly = false, string description = null)
         {

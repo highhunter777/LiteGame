@@ -107,6 +107,25 @@ namespace LiteGame.Battle.View.Entities
             return true;
         }
 
+        public bool TryGetReloadSeconds(int slotIndex, out float seconds)
+        {
+            seconds = 0f;
+            if (!TryGetFactSource(slotIndex, out bool local, out SimWorldStateSnapshot snapshot)) return false;
+            WeaponDef definition;
+            if (local)
+            {
+                if (!WeaponSystem.IsEquipped(_sim, slotIndex, _weapons, out definition, out int _)) return false;
+            }
+            else
+            {
+                int selected = snapshot.Entities[slotIndex].SelectedWeapon;
+                if (!_weapons.TryGetSlotDefault(selected, out int id) || !_weapons.TryGet(id, out definition))
+                    return false;
+            }
+            seconds = (float)definition.ReloadFrames / SimConfig.TickRate;
+            return seconds > 0f;
+        }
+
         public bool TryGetWeaponDefId(int slotIndex, out int weaponDefId)
         {
             weaponDefId = -1;

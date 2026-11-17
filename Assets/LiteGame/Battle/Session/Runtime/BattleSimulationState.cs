@@ -33,6 +33,7 @@ namespace LiteGame.Battle.Session.Runtime
         public SimMapData Map { get; }
         public RollbackSim Sim { get; private set; }
         public WeaponTable Weapons { get; private set; }
+        public float AimMoveSpeed { get; private set; }
         public MatchTestRules Rules => _rules ?? _seedRules;
         public SimWorldState AuthorityState => _mirror.State;
         public long LocalEntityId { get; private set; }
@@ -78,6 +79,7 @@ namespace LiteGame.Battle.Session.Runtime
             // 客户端仅预测输入与弹药；命中、伤害、死亡与击杀由权威快照驱动。
             Sim = new RollbackSim(world, Map, template, values, weapons, rules, resolveCombat: false);
             Weapons = weapons;
+            AimMoveSpeed = values.AimMoveSpeed;
             return true;
         }
 
@@ -134,6 +136,7 @@ namespace LiteGame.Battle.Session.Runtime
         {
             Sim = null;
             Weapons = null;
+            AimMoveSpeed = 0f;
             _mirror.Reset();
         }
     }

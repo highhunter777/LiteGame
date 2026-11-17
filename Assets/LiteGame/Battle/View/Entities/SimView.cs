@@ -208,6 +208,10 @@ namespace LiteGame.Battle.View.Entities
         public bool TryGetSpreadDegrees(int slotIndex, out float degrees)
             => _facts.TryGetSpreadDegrees(slotIndex, out degrees);
 
+        /// <summary>当前表现武器的实例换弹时长；与本地/远端事实采用同一时点。</summary>
+        public bool TryGetReloadSeconds(int slotIndex, out float seconds)
+            => _facts.TryGetReloadSeconds(slotIndex, out seconds);
+
         public bool TryGetWeaponDefId(int slotIndex, out int weaponDefId)
             => _facts.TryGetWeaponDefId(slotIndex, out weaponDefId);
     }

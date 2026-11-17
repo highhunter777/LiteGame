@@ -1,9 +1,4 @@
 using System.IO;
-using LiteFramework.Adapters.Unity.AnimationBackends.Animator;
-using LiteFramework.Services.Animation.Channel;
-using LiteFramework.Services.Animation.Definition;
-using LiteFramework.Services.Animation.Loading;
-using LiteFramework.Services.Animation.Result;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
@@ -19,6 +14,7 @@ namespace LiteGame.Tests.EditMode
     /// <summary>
     /// 持枪约束（换弹上半身叠加期间武器骨跟随持枪手）EditMode 用例：真角色 prefab + grip.bin 真实装载的 <see cref="WeaponGripCatalog"/>（期望值不手抄常量）+ 真片段。
     /// </summary>
+    [Category("ClientSimplification")]
     public sealed class WeaponGripConstraintEditModeTests : UnityTestBase
     {
         private WeaponGripCatalog _catalog;
@@ -43,25 +39,9 @@ namespace LiteGame.Tests.EditMode
 
         private GameObject LoadPrefabOrIgnore()
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CombatGirlsAnimationProfile.ViewPrefabPath);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(NativeAnimatorContract.ViewPrefabPath);
             if (prefab == null) Assert.Ignore("CombatGirlsCharacterPack 未入库——真角色动画用例跳过");
             return prefab;
-        }
-
-        private static AnimationProfile Profile()
-            => new AnimationProfile()
-                .Register(new AnimationDefinition(CharacterAnimationIds.Idle, AnimationChannel.Base,
-                    "Idle", loop: true, minSpeed: 0.1f, maxSpeed: 2f))
-                .Register(new AnimationDefinition(CharacterAnimationIds.Reload, AnimationChannel.Overlay,
-                    "Reload", loop: false, minSpeed: 0.1f, maxSpeed: 2f));
-
-        private static AnimatorAnimationBackend MakeBackend(Animator animator, AnimationProfile profile)
-        {
-            var manifest = AssetDatabase.LoadAssetAtPath<AnimationClipManifest>(
-                CombatGirlsAnimationProfile.ClipManifestPath);
-            var backend = new AnimatorAnimationBackend(animator, 0f, profile.OverlayMaskExclusions);
-            if (manifest != null) backend.RegisterManifest(manifest);
-            return backend;
         }
 
         private Vector3 BakedOffsetPos => _catalog.LocalPosition;
@@ -74,10 +54,13 @@ namespace LiteGame.Tests.EditMode
             localRot = Quaternion.Inverse(weapon.parent.rotation) * (follow.rotation * BakedOffsetRot);
         }
 
-        private static void PlayBaseAndReload(AnimatorAnimationBackend backend)
+        private static void PlayBaseAndReload(Animator animator)
         {
-            backend.TryPlay(new AnimationResolvedPlayback(default, AnimationChannel.Base, "Idle", 0f, 1f, false, true));
-            backend.TryPlay(new AnimationResolvedPlayback(default, AnimationChannel.Overlay, "Reload", 0f, 1f, false, false));
+            animator.SetLayerWeight(1, 1f);
+            animator.SetBool(NativeAnimatorContract.IsReloading, true);
+            animator.Play(NativeAnimatorContract.BaseLayer + "." + NativeAnimatorContract.LocomotionState, 0, 0f);
+            animator.Play(NativeAnimatorContract.ReloadLayer + "." + NativeAnimatorContract.ReloadState, 1, 0f);
+            animator.Update(0f);
         }
 
         [Test]
@@ -101,16 +84,15 @@ namespace LiteGame.Tests.EditMode
             Assert.IsNotNull(follow, "跟随骨路径（grip.bin）在真骨架上存在");
             Assert.IsNotNull(weapon, "武器骨路径（grip.bin）在真骨架上存在");
 
-            var backend = MakeBackend(animator, Profile());
             var grip = new WeaponGripConstraint(animator, _catalog);
             Assert.IsTrue(grip.IsValid, "grip.bin 骨路径在真骨架上可解析");
-            PlayBaseAndReload(backend);
+            PlayBaseAndReload(animator);
 
             const float step = 1f / 60f;
             Vector3 animOnlyPos = default;
             for (int i = 0; i < 24; i++)
             {
-                backend.Tick(step);
+                animator.Update(step);
                 animOnlyPos = weapon.localPosition;
                 grip.Update(true);
             }
@@ -123,11 +105,10 @@ namespace LiteGame.Tests.EditMode
             Assert.Greater(grip.AppliedFrames, 0, "换弹期确实覆写过帧");
 
             grip.Update(false);
-            backend.Tick(step);
+            animator.Update(step);
             Assert.Greater(Vector3.Distance(animOnlyPos, weapon.localPosition), 1e-5f,
                 "退出后武器骨回到动画值（约束不留痕）");
 
-            backend.Dispose();
         }
 
         [Test]
@@ -141,15 +122,14 @@ namespace LiteGame.Tests.EditMode
             var weapon = animator.transform.Find(_catalog.WeaponPath);
             Assert.GreaterOrEqual(_catalog.TorsoWeight, 1f, "烘焙幅度 = 1（完全跟随）；调权重走 GM 覆写，不进烘焙值");
 
-            var backend = MakeBackend(animator, Profile());
             var grip = new WeaponGripConstraint(animator, _catalog);
-            PlayBaseAndReload(backend);
+            PlayBaseAndReload(animator);
 
             const float step = 1f / 60f;
             var animValue = weapon.localPosition;
             for (int i = 0; i < 24; i++)
             {
-                backend.Tick(step);
+                animator.Update(step);
                 animValue = weapon.localPosition;
                 grip.Update(true);
             }
@@ -158,7 +138,6 @@ namespace LiteGame.Tests.EditMode
             Assert.Greater(Vector3.Distance(animValue, weapon.localPosition), 1e-4f,
                 "全跟随时确已偏离动画值（否则断言是空转）");
 
-            backend.Dispose();
         }
 
         [Test]
@@ -170,14 +149,13 @@ namespace LiteGame.Tests.EditMode
             var animator = go.GetComponentInChildren<Animator>(true);
             var weapon = animator.transform.Find(_catalog.WeaponPath);
 
-            var backend = MakeBackend(animator, Profile());
             var grip = new WeaponGripConstraint(animator, _catalog);
-            backend.TryPlay(new AnimationResolvedPlayback(default, AnimationChannel.Base, "Idle", 0f, 1f, false, true));
+            animator.Play(NativeAnimatorContract.BaseLayer + "." + NativeAnimatorContract.LocomotionState, 0, 0f);
 
             const float step = 1f / 60f;
             for (int i = 0; i < 12; i++)
             {
-                backend.Tick(step);
+                animator.Update(step);
                 var before = weapon.localPosition;
                 grip.Update(false);
                 Assert.AreEqual(before.x, weapon.localPosition.x, 0f, "非换弹期不改写枪骨（X）");
@@ -186,7 +164,6 @@ namespace LiteGame.Tests.EditMode
             }
             Assert.AreEqual(0, grip.AppliedFrames, "非换弹期零覆写");
 
-            backend.Dispose();
         }
 
         [Test]

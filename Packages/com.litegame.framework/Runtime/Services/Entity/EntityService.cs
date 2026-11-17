@@ -2,249 +2,194 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using LiteFramework;
-using UnityEngine;
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Logging;
 using LiteFramework.Core.Scope;
 using LiteFramework.Hosting.Lifecycle;
-
+using UnityEngine;
 
 namespace LiteFramework.Services.Entity
 {
-    /// <summary>实体句柄：Hide/查询按句柄走（不裸露 GameObject 之外的生命周期控制）。</summary>
     public sealed class EntityHandle
     {
         public int Id { get; }
         public string Location { get; }
         public GameObject GameObject { get; internal set; }
-
-        /// <summary>
-        /// 实体级作用域（《商业级通用客户端框架总设计》§6.2 实体域；《框架先行》§5 接缝 1）： **谁创建谁取消**——实体随宿主（场景/对局/展示）退出而回收，其上的异步与定时器的取消源就是这里。
-        /// </summary>
         public ClientScope Scope { get; internal set; }
-
         private SubscriptionBag _subs;
         private bool _released;
 
-        /// <summary>
-        /// 实体级订阅袋（C# 对象的事件订阅生命周期归属）：**随实体回收自动清零**（HideInternal 统一 Dispose）。
-        /// </summary>
         public SubscriptionBag Subscriptions
         {
             get
             {
                 if (_released)
                 {
-                    const string msg = "已回收实体的句柄不得再订阅事件（订阅袋不会再被释放 → 必然泄漏）";
-                    if (DevBuildFacts.IsDevelopment) throw new InvalidOperationException($"Entity[{Id}]: {msg}");
-                    Log.Error($"Entity[{Id}]: {msg}", LogTag.Entity);
+                    const string message = "已回收实体的句柄不得再订阅事件";
+                    if (DevBuildFacts.IsDevelopment) throw new InvalidOperationException($"Entity[{Id}]: {message}");
+                    Log.Error($"Entity[{Id}]: {message}", LogTag.Entity);
                 }
                 return _subs ??= new SubscriptionBag();
             }
         }
 
-        /// <summary>回收前清零（由 EntityService 在池回收前调用；幂等）。</summary>
         internal void DisposeSubscriptions()
         {
-            _released = true;                                  // 先置位：Dispose 委托执行期间的重入订阅当场被拦
-            _subs?.Dispose();
+            _released = true;
+            var subscriptions = _subs;
             _subs = null;
+            subscriptions?.Dispose();
         }
 
         internal EntityHandle(int id, string location, GameObject go)
-        {
-            Id = id;
-            Location = location;
-            GameObject = go;
-        }
+        { Id = id; Location = location; GameObject = go; }
     }
 
-    /// <summary>
-    /// 实体服务：句柄制实体管理叠在通用 <see cref="GameObjectPool"/> 之上（池化内核归通用池， 本类只留实体语义——Reserve/竞态表/句柄制）。
-    /// </summary>
+    /// <summary>实体句柄、在途显示与实例池的单一宿主。</summary>
     public sealed class EntityService : IModuleStats
     {
         private readonly GameObjectPool _pool;
         private readonly Dictionary<int, EntityHandle> _active = new Dictionary<int, EntityHandle>(16);
-        private readonly HashSet<int> _inFlight = new HashSet<int>();           // 加载在途
-        private readonly HashSet<int> _releaseOnLoad = new HashSet<int>();      // 加载竞态表
-        private readonly Func<string, CancellationToken, UniTask<GameObject>> _loadPrefab;   // 加载口（装配点绑 PrefabLeaseCache——租约持有）
-        private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();   // 宿主关闭级联（在途加载链接它）
+        private readonly Dictionary<int, bool> _inFlight = new Dictionary<int, bool>();
+        private readonly Func<string, CancellationToken, UniTask<GameObject>> _loadPrefab;
+        private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
         private int _nextHandle = 1;
 
-        /// <summary>显式宿主作用域（装配点注入；null = 每个实体自建独立作用域，仅靠 <see cref="Hide"/> 回收）。</summary>
         public ClientScope HostScope { get; set; }
-
-        /// <summary>是否已关闭（<see cref="Shutdown"/> 后不再接受新实体）。</summary>
         public bool IsShutdown { get; private set; }
-
-        /// <summary>重复归还计数（诊断：对未知/已回收句柄的 Hide——多次归还是纪律问题，要可见）。</summary>
         public int DuplicateReturns { get; private set; }
-
-        /// <summary>池中闲置实例数（诊断/泄漏断言：反复循环后应回到预期基线，不无界增长）。</summary>
         public int PooledTotal => _pool.PooledTotal;
-
-        /// <summary>当前活体实体数（诊断/基线断言）。</summary>
         public int ActiveCount => _active.Count;
-
-        /// <summary>加载在途数（诊断：关闭后应为 0）。</summary>
         public int InFlightCount => _inFlight.Count;
+        public CancellationToken LifetimeToken { get; }
 
-        /// <param name="loadPrefab">prefab 加载口（装配点绑 <c>PrefabLeaseCache</c>——实例池常驻期间持租约）。
-        /// **必注入**——本类不回落静态门面，避免实体服务（Runtime）反向依赖 YooAsset 适配器。</param>
-        /// <param name="poolRoot">池根容器（null = 自建 <c>[GameObjectPool]</c> 根并 DontDestroyOnLoad）。
-        /// 测试/Player 注入受控容器，避免自建根跨用例驻留（同 VfxService 的池根注入形态）。</param>
         public EntityService(Func<string, CancellationToken, UniTask<GameObject>> loadPrefab, Transform poolRoot = null)
         {
             _loadPrefab = loadPrefab ?? throw new ArgumentNullException(nameof(loadPrefab));
             _pool = new GameObjectPool(poolRoot);
+            LifetimeToken = _lifetime.Token;
         }
 
-        /// <summary>
-        /// 关闭释放面（宿主关闭）：取消在途加载（链接取消令牌）、回收全部活体、清空竞态表、排空实例池。
-        /// 幂等。
-        /// </summary>
+        /// <summary>逐项回收活体、排空实例并释放自建池根；单项失败不阻断后续。</summary>
         public void Shutdown()
         {
             if (IsShutdown) return;
             IsShutdown = true;
-
-            try { _lifetime.Cancel(); } catch (ObjectDisposedException) { }   // 取消在途加载
-
+            List<Exception> failures = null;
+            try { _lifetime.Cancel(); }
+            catch (Exception error) { (failures ??= new List<Exception>()).Add(error); }
             var handles = new List<int>(_active.Keys);
-            for (int i = 0; i < handles.Count; i++)
-                if (_active.ContainsKey(handles[i]))          // 回收期间可能已带走其他句柄——跳过快照里已消失的
-                    HideInternal(handles[i]);
-
-            _releaseOnLoad.Clear();
+            for (int i = handles.Count - 1; i >= 0; i--)
+            {
+                try { HideInternal(handles[i]); }
+                catch (Exception error) { (failures ??= new List<Exception>()).Add(error); }
+            }
             _inFlight.Clear();
-            _pool.Clear();                                                     // 排空驻留实例（池根随之销毁）
-
+            try { _pool.Dispose(); }
+            catch (Exception error) { (failures ??= new List<Exception>()).Add(error); }
             _lifetime.Dispose();
+            if (failures != null) throw new AggregateException("实体服务关闭清理失败", failures).Flatten();
             Log.Info($"实体服务已关闭（回收 {handles.Count} 个活体，池已排空）", LogTag.Entity);
         }
 
-        /// <summary>宿主关闭级联令牌（在途加载链接它——关闭即取消，不靠等待）。</summary>
-        public CancellationToken LifetimeToken => _lifetime.Token;
-
-        /// <summary>实体作用域（注入宿主作用域则建子作用域——宿主退出级联取消实体上的全部工作；
-        /// 未注入则各自独立，仅靠回收点 Dispose）。</summary>
-        private ClientScope NewEntityScope(int handleId)
+        public int Reserve()
         {
-            string name = $"Entity[{handleId}]";
-            return HostScope != null ? HostScope.CreateChild(name) : new ClientScope(name);
+            ThrowIfClosed();
+            return _nextHandle++;
         }
 
-        /// <summary>预占句柄（竞态场景用：先 Reserve → ShowAsync(id) → 任意时刻 Hide(id)）。</summary>
-        public int Reserve() => _nextHandle++;
-
-        /// <summary>显示实体（简单路径：内部 Reserve）。</summary>
         public UniTask<EntityHandle> ShowAsync(string location, Transform parent = null, CancellationToken ct = default)
             => ShowAsync(Reserve(), location, parent, ct);
 
-        /// <summary>显示实体（指定句柄）：池命中直取（零加载）；未命中加载 → 竞态表命中则取消（返回 null）。
-        /// 关闭后拒绝新实体（显性失败，同 SceneService 口径）；在途加载链接生命周期令牌——
-        /// 关闭即真取消，不依赖调用方传令牌；加载完成收尾复查（关闭 → 不实例化；宿主已退出 → 显性失败）。</summary>
+        /// <summary>池命中零加载；在途 Hide 不实例化，关闭同时取消全部加载。</summary>
         public async UniTask<EntityHandle> ShowAsync(int handleId, string location, Transform parent = null, CancellationToken ct = default)
         {
-            if (IsShutdown)
-                throw new ObjectDisposedException(nameof(EntityService), $"实体服务已关闭——不再接受新实体（句柄 {handleId}）");
-            if (HostScope != null && HostScope.IsDisposed)
-                throw new ObjectDisposedException(nameof(HostScope), "宿主作用域已释放——实体不得再显示");
+            ThrowIfClosed();
+            ct.ThrowIfCancellationRequested();
+            if (_active.ContainsKey(handleId) || _inFlight.ContainsKey(handleId))
+                throw new InvalidOperationException($"实体句柄 {handleId} 已在使用");
+            if (_pool.TryGet(location, out var pooled, parent)) return Publish(handleId, location, pooled);
 
-            if (_active.ContainsKey(handleId))
-                throw new InvalidOperationException($"实体句柄 {handleId} 已在使用（先 Hide 再 Show，§3.4 fail-fast）");
-
-            // 池命中：零加载直取（生命周期 OnSpawn 由通用池驱动）。
-            if (_pool.TryGet(location, out var pooled, parent))
-            {
-                var pooledHandle = new EntityHandle(handleId, location, pooled) { Scope = NewEntityScope(handleId) };
-                _active[handleId] = pooledHandle;
-                Log.Info($"实体[{handleId}] 复用（{location}，池中 {_pool.PooledTotal}）", LogTag.Entity);
-                return pooledHandle;
-            }
-
-            // 未命中：加载在途登记（竞态窗口开启）；加载口同时挂调用方取消与服务生命周期——关闭即真取消。
-            _inFlight.Add(handleId);
-            CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _lifetime.Token);
+            _inFlight.Add(handleId, false);
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, LifetimeToken);
             try
             {
                 var prefab = await _loadPrefab(location, linked.Token);
-                _inFlight.Remove(handleId);
-                if (IsShutdown)
-                {
-                    // 加载完成时服务已关闭：loader 可能不观察取消令牌——按竞态同语义取消显示，
-                    // 不实例化（否则幽灵实体复活在已关闭的壳上，同 VfxService 收尾复查口径）
-                    Log.Info($"实体[{handleId}] 加载完成时服务已关闭——取消显示", LogTag.Entity);
-                    return null;
-                }
-                if (_releaseOnLoad.Remove(handleId))
-                {
-                                    // 加载期间被 Hide（竞态表命中）——不实例化不显示，直接取消。
-                    Log.Info($"实体[{handleId}] 加载期间已被 Hide——取消显示（竞态表）", LogTag.Entity);
-                    return null;
-                }
-                if (HostScope != null && HostScope.IsDisposed)
-                    throw new ObjectDisposedException(nameof(HostScope),
-                        $"实体[{handleId}] 加载完成时宿主作用域已退出——显性失败不静默（§6 样例③「加载后 Owner 已退出」）");
-                linked.Token.ThrowIfCancellationRequested();   // 调用方取消且 loader 未观察令牌 → 类型化取消
-
-                // 首建：经通用池建桶（池内记桶键，后续走复用）——OnSpawn 由池 Get 驱动
-                //（与池命中路径一致，各恰一次；此处不得再手动调用——§5.1 双 OnSpawn 缺陷已修）
+                _inFlight.Remove(handleId, out bool hidden);
+                if (IsShutdown || hidden) return null;
+                ThrowIfClosed();
+                linked.Token.ThrowIfCancellationRequested();
                 var go = _pool.Get(location, () => UnityEngine.Object.Instantiate(prefab, parent), parent);
-                var handle = new EntityHandle(handleId, location, go) { Scope = NewEntityScope(handleId) };
-                _active[handleId] = handle;
-                Log.Info($"实体[{handleId}] 显示（{location}，池中 {_pool.PooledTotal}）", LogTag.Entity);
-                return handle;
+                return Publish(handleId, location, go);
             }
-            finally
-            {
-                linked.Dispose();
-                _inFlight.Remove(handleId);                // 幂等兜底（正常路径上方已移除）
-            }
+            finally { _inFlight.Remove(handleId); }
         }
 
-        /// <summary>隐藏实体：回收活体。加载在途 → 竞态表；未知句柄 = 幂等 no-op + 计数。</summary>
+        private EntityHandle Publish(int id, string location, GameObject go)
+        {
+            try { ThrowIfClosed(); }
+            catch (Exception failure)
+            {
+                var failures = new List<Exception> { failure };
+                try { _pool.Release(go); }
+                catch (Exception error) { failures.Add(error); }
+                if (IsShutdown)
+                    try { _pool.Dispose(); }
+                    catch (Exception error) { failures.Add(error); }
+                if (failures.Count > 1) throw new AggregateException("实体发布被关闭且回收失败", failures).Flatten();
+                throw;
+            }
+            var handle = new EntityHandle(id, location, go) {
+                Scope = HostScope != null ? HostScope.CreateChild($"Entity[{id}]") : new ClientScope($"Entity[{id}]")
+            };
+            _active.Add(id, handle);
+            Log.Info($"实体[{id}] 显示（{location}，池中 {_pool.PooledTotal}）", LogTag.Entity);
+            return handle;
+        }
+
         public void Hide(int handleId)
         {
-            if (_active.TryGetValue(handleId, out _))
-            {
-                HideInternal(handleId);
-                return;
-            }
-            if (_inFlight.Contains(handleId))
-            {
-                _releaseOnLoad.Add(handleId);              // 加载竞态表：完成后立即取消
-                return;
-            }
-
-            // 重复归还/未知句柄：**幂等 no-op**（重复归还不是错误状态，但也绝不该静默——
-            // 计数留痕，供诊断提示调用方纪律问题）。不抛异常：清理路径抛异常会让关停链断在半路。
+            if (_active.ContainsKey(handleId)) { HideInternal(handleId); return; }
+            if (_inFlight.ContainsKey(handleId)) { _inFlight[handleId] = true; return; }
             DuplicateReturns++;
         }
 
-        /// <summary>回收（内部）：订阅清零 → 作用域收口 → 池回收。</summary>
         private void HideInternal(int handleId)
         {
-            var handle = _active[handleId];
-            handle.DisposeSubscriptions();                 // 订阅清零在池回收之前：OnRecycle 期间已无事件可打进来
-            handle.Scope?.Dispose();                       // 实体作用域收口（取消令牌 + 登记资源）——先于池回收
+            if (!_active.Remove(handleId, out var handle)) return;
+            List<Exception> failures = null;
+            try { handle.DisposeSubscriptions(); }
+            catch (Exception error) { (failures ??= new List<Exception>()).Add(error); }
+            var scope = handle.Scope;
             handle.Scope = null;
-            _pool.Release(handle.GameObject);
-            _active.Remove(handleId);
-            Log.Info($"实体[{handleId}] 回收（连锁含子件）", LogTag.Entity);
+            if (scope != null)
+            {
+                try { scope.Dispose(); }
+                catch (Exception error) { (failures ??= new List<Exception>()).Add(error); }
+                if (scope.DisposeFailures.Count > 0)
+                    (failures ??= new List<Exception>()).AddRange(scope.DisposeFailures);
+            }
+            try { _pool.Release(handle.GameObject); }
+            catch (Exception error) { (failures ??= new List<Exception>()).Add(error); }
+            if (failures != null) throw new AggregateException($"实体[{handleId}] 回收失败", failures).Flatten();
+        }
+
+        private void ThrowIfClosed()
+        {
+            if (IsShutdown) throw new ObjectDisposedException(nameof(EntityService));
+            if (HostScope != null && HostScope.IsDisposed) throw new ObjectDisposedException(nameof(HostScope));
         }
 
         public string StatsName => "Entity";
-
         public void Snapshot(Dictionary<string, string> into)
         {
-            into.Clear();                                    // 契约：实现 Clear + 填（HUD 不清，全实现统一）
+            int hidden = 0;
+            foreach (bool value in _inFlight.Values) if (value) hidden++;
+            into.Clear();
             into["活跃"] = _active.Count.ToString();
             into["加载中"] = _inFlight.Count.ToString();
             into["池中"] = _pool.PooledTotal.ToString();
-            into["竞态表"] = _releaseOnLoad.Count.ToString();
+            into["竞态表"] = hidden.ToString();
         }
     }
 }

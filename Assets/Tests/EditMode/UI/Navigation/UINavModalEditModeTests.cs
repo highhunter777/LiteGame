@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -20,6 +20,7 @@ namespace LiteGame.Tests.EditMode
     /// <summary>
     /// U2 导航与模态栈（《UI框架总设计》§4.3 单写者串行/队列上限/等待超时/取消； §6.2 模态优先 Back、模态射线遮蔽、输入协调组成输入）+ UIFx 原语中断复位（动画专项 §14 清单）。
     /// </summary>
+    [Category("ClientSimplification")]
     public sealed class UINavModalEditModeTests : UnityTestBase
     {
 
@@ -366,5 +367,76 @@ namespace LiteGame.Tests.EditMode
             }
             Assert.AreEqual(new Vector2(10f, 10f), rt.anchoredPosition, "Slide 复位=原位");
         }
+        [Test]
+        public void NavigationCancellationCallbackFailureStillTerminatesAndDisposesOperation()
+        {
+            var catalog = new FakeCatalog();
+            catalog.Add(1); catalog.Add(2);
+            var loader = new GateLoader();
+            using var service = Service(catalog, loader);
+            var nav = new UINavigationController(service);
+            var first = nav.GoAsync(1);
+            using var source = new CancellationTokenSource();
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var kind = typeof(UINavigationController).GetNestedType("NavKind", System.Reflection.BindingFlags.NonPublic);
+            var operation = typeof(UINavigationController).GetMethod("Enqueue", flags).Invoke(nav,
+                new object[] { Enum.Parse(kind, "Go"), 2, null, source.Token });
+            var operationType = operation.GetType();
+            var completion = (UniTaskCompletionSource<UIForm>)operationType.GetField("FormCompletion").GetValue(operation);
+            var scope = (LiteFramework.Core.Scope.OperationScope)operationType.GetField("Scope").GetValue(operation);
+            scope.Token.Register(() => throw new ApplicationException("cancel callback failure"));
+            Assert.AreEqual(UniTaskStatus.Pending, completion.Task.Status);
+            var failure = Assert.Throws<AggregateException>(source.Cancel);
+            Assert.IsTrue(failure.ToString().Contains("cancel callback failure"));
+            Assert.IsTrue(scope.Token.IsCancellationRequested);
+            Assert.IsTrue(scope.IsDisposed);
+            Assert.AreNotEqual(UniTaskStatus.Pending, completion.Task.Status);
+            var canceled = Assert.Throws<UIOpenException>(() => completion.Task.GetAwaiter().GetResult());
+            Assert.AreEqual(UIOpenFailure.Canceled, canceled.Reason);
+            loader.Deliver(FakePrefab("first"));
+            Await(first, service);
+            Assert.AreEqual(1, loader.CallOrder.Count, "canceled queued operation never loads");
+            Assert.DoesNotThrow(source.Cancel);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void NavigationTimeoutCallbackFailureStillDisposesAndAdvancesQueue(bool sweepOnEnqueue)
+        {
+            var catalog = new FakeCatalog();
+            catalog.Add(1); catalog.Add(2); catalog.Add(3);
+            var loader = new GateLoader();
+            using var service = Service(catalog, loader);
+            long now = 0;
+            var nav = new UINavigationController(service, openTimeoutSeconds: 1f, nowMs: () => now);
+            var first = nav.GoAsync(1);
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var kind = typeof(UINavigationController).GetNestedType("NavKind", System.Reflection.BindingFlags.NonPublic);
+            using var source = new CancellationTokenSource();
+            var operation = typeof(UINavigationController).GetMethod("Enqueue", flags).Invoke(nav,
+                new object[] { Enum.Parse(kind, "Go"), 2, null, source.Token });
+            var operationType = operation.GetType();
+            var completion = (UniTaskCompletionSource<UIForm>)operationType.GetField("FormCompletion").GetValue(operation);
+            var scope = (LiteFramework.Core.Scope.OperationScope)operationType.GetField("Scope").GetValue(operation);
+            scope.Token.Register(() => throw new ApplicationException("timeout cancel callback failure"));
+            int errors = LiteFramework.Core.Logging.Log.ErrorCount;
+            now = 2000;
+            if (!sweepOnEnqueue) nav.OpenTimeoutSeconds = 0f;
+            var third = nav.GoAsync(3);
+            nav.OpenTimeoutSeconds = 1f;
+            loader.Deliver(FakePrefab("first"));
+            Await(first, service);
+            Assert.AreEqual(UniTaskStatus.Faulted, completion.Task.Status);
+            var timeout = Assert.Throws<UIOpenException>(() => completion.Task.GetAwaiter().GetResult());
+            Assert.AreEqual(UIOpenFailure.Timeout, timeout.Reason);
+            Assert.IsTrue(scope.IsDisposed);
+            Assert.AreEqual(errors + 1, LiteFramework.Core.Logging.Log.ErrorCount);
+            Assert.AreEqual(2, loader.CallOrder.Count, "failed queued operation must not load or block next operation");
+            loader.Deliver(FakePrefab("third"));
+            Assert.IsNotNull(Await(third, service));
+            Assert.AreEqual(2, nav.Executed);
+            Assert.DoesNotThrow(source.Cancel, "finished operation unregisters external cancellation");
+        }
+
     }
 }

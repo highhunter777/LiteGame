@@ -312,3 +312,6 @@ Assets/ThirdParty/XLua/Src/Gen/hotfix_cfg_in_editor.data.meta
 Assets/ThirdParty/XLua/Src/Gen/Resources/
 Assets/ThirdParty/XLua/Src/Gen/Resources.meta
 
+# CombatGirls paid animation copies; rebuild locally with NativeAnimatorAssetBuilder.
+Assets/LiteGame/Battle/Content/Characters/Clips/
+Assets/LiteGame/Battle/Content/Characters/Clips.meta

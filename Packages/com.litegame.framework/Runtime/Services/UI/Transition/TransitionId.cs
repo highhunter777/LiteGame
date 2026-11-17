@@ -3,7 +3,7 @@ using LiteFramework.Services.UI.Form;
 namespace LiteFramework.Services.UI.Transition
 {
     /// <summary>
-    /// 转场阶段（《UI扩展能力设计》§1.5.2）：平铺三维足够——Replace 的"两组并发"在 In 阶段内部编排。
+    /// 转场诊断阶段；Replace 的离场与入场并发显示为 In。
     /// </summary>
     public enum TransitionId
     {

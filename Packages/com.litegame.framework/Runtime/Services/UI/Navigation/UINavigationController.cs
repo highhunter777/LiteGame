@@ -103,7 +103,7 @@ namespace LiteFramework.Services.UI.Navigation
             var op = new NavOp(kind, formId, data, _nowMs());
             if (!_queue.TryEnqueue(op))
             {
-                op.Scope.Dispose();                    // 未入队即拒绝：作用域随拒绝立即释放
+                op.Dispose();
                 RejectedByCapacity++;
                 throw new UIOpenException(UIOpenFailure.Rejected, formId,
                     $"导航队列已满（{QueueCapacity}）——拒绝排队（§4.3 队列满在创建/入栈/OnShow 之前拒绝）");
@@ -111,7 +111,8 @@ namespace LiteFramework.Services.UI.Navigation
 
             if (ct.CanBeCanceled)
             {
-                op.Registration = ct.Register(() => Abandon(op, ct));
+                op.Registration = ct.Register(() => Abandon(op));
+                if (op.Finished) op.Registration.Dispose();
             }
 
             Log.Info($"[Nav] 入队 {kind} id={formId} 排队深度={_queue.Count} 执行中={_running}", LogTag.UI);
@@ -121,17 +122,21 @@ namespace LiteFramework.Services.UI.Navigation
 
         /// <summary>排队期取消：标记放弃（出队时跳过——不执行、不加载）+ 等待者收类型化取消。
         /// 只故障该操作种类的完成源——另一完成源无人等待，故障它会成为 UniTask 未观察异常发布。</summary>
-        private void Abandon(NavOp op, CancellationToken ct)
+        private void Abandon(NavOp op)
         {
-            if (op.Abandoned) return;                     // 幂等：取消登记可能在多个调度点被触发
-            CancelledWhileQueued++;
+            if (op.Finished) return;
+            if (!op.Started) CancelledWhileQueued++;
             op.Abandoned = true;
-            Log.Info($"[Nav] 放弃排队项 id={op.FormId}（排队期取消）", LogTag.UI);
-            op.Scope.Cancel();
-
-            var fail = new UIOpenException(UIOpenFailure.Canceled, op.FormId,
-                op.Kind == NavKind.Back ? "导航 Back 被取消（排队期）" : $"导航 {op.Kind}[{op.FormId}] 被取消（排队期）");
-            op.Fail(fail);
+            try { op.Scope.Cancel(); }
+            finally
+            {
+                try
+                {
+                    op.Fail(new UIOpenException(UIOpenFailure.Canceled, op.FormId,
+                    op.Kind == NavKind.Back ? "导航 Back 被取消" : $"导航 {op.Kind}[{op.FormId}] 被取消"));
+                }
+                finally { op.Dispose(); }
+            }
         }
 
         private async UniTask PumpAsync()
@@ -142,19 +147,12 @@ namespace LiteFramework.Services.UI.Navigation
             {
                 while (_queue.TryDequeue(out NavOp op))
                 {
-                    if (op.Abandoned) { op.Registration.Dispose(); op.Scope.Dispose(); continue; }
+                    if (op.Abandoned) { op.Dispose(); continue; }
 
                     // 安全调度点②：出队判等待超时（排队期被取消的项由 Abandon 标记跳过）。
                     if (IsExpired(op))
                     {
-                        TimedOut++;
-                        op.Scope.Cancel();
-                        op.Fail(new UIOpenException(UIOpenFailure.Timeout, op.FormId,
-                            op.Kind == NavKind.Back
-                                ? $"导航 Back 排队等待超时（{OpenTimeoutSeconds}s）"
-                                : $"导航 {op.Kind}[{op.FormId}] 排队等待超时（{OpenTimeoutSeconds}s）——队列被长操作阻塞"));
-                        op.Registration.Dispose();
-                        op.Scope.Dispose();
+                        FailTimeout(op);
                         continue;
                     }
 
@@ -171,8 +169,7 @@ namespace LiteFramework.Services.UI.Navigation
                     }
                     finally
                     {
-                        op.Registration.Dispose();       // 该 op 已消费完——登记随 NavOp 生命周期释放
-                        op.Scope.Dispose();              // 作用域随 op 生命周期释放（幂等）
+                        op.Dispose();
                     }
                 }
             }
@@ -185,44 +182,17 @@ namespace LiteFramework.Services.UI.Navigation
         /// <summary>单条导航操作执行（Go/Back/Replace）：成功即标记终态；异常由 Pump 统一转 Fail。</summary>
         private async UniTask ExecuteAsync(NavOp op)
         {
-            switch (op.Kind)
+            if (op.Kind == NavKind.Back)
             {
-                case NavKind.Go:
-                {
-                    var form = await _ui.ShowAsync(op.FormId, op.Data, op.Scope.Token);
-                    op.Scope.MarkSucceeded();
-                    op.FormCompletion.TrySetResult(form);
-                    break;
-                }
-                case NavKind.Back:
-                {
-                    bool hasTarget = _ui.TryGetBackTarget(out int target);
-                    if (hasTarget)
-                        await _ui.CloseAsync(target, UIService.CloseReason.Back);
-                    op.Scope.MarkSucceeded();
-                    op.BoolCompletion.TrySetResult(hasTarget);
-                    break;
-                }
-                case NavKind.Replace:
-                {
-                    // 当前顶即目标 → 幂等（不先关后开）。
-                    if (_ui.TryGetBackTarget(out int cur) && cur == op.FormId)
-                    {
-                        var opened = await _ui.ShowAsync(op.FormId, op.Data, op.Scope.Token);
-                        op.Scope.MarkSucceeded();
-                        op.FormCompletion.TrySetResult(opened);
-                        break;
-                    }
-                    // 显式替换当前记录：先关当前顶（Replace 离场原因），再打开新页；
-                    // 关闭失败/被拦截与打开失败同归 op.Fail——半成品由 UIService 回滚
-                    if (cur != 0)
-                        await _ui.CloseAsync(cur, UIService.CloseReason.Replace);
-                    var form = await _ui.ShowAsync(op.FormId, op.Data, op.Scope.Token);
-                    op.Scope.MarkSucceeded();
-                    op.FormCompletion.TrySetResult(form);
-                    break;
-                }
+                bool hasTarget = _ui.TryGetBackTarget(out int target);
+                if (hasTarget) await _ui.CloseAsync(target, UIService.CloseReason.Back);
+                op.Succeed(hasTarget);
+                return;
             }
+            if (op.Kind == NavKind.Replace && _ui.TryGetBackTarget(out int current) && current != op.FormId)
+                await _ui.CloseAsync(current, UIService.CloseReason.Replace);
+            var form = await _ui.ShowAsync(op.FormId, op.Data, op.Scope.Token);
+            op.Succeed(form);
         }
 
         /// <summary>清点排队项的等待超时（入队/出队两个调度点共用）。</summary>
@@ -237,13 +207,7 @@ namespace LiteFramework.Services.UI.Navigation
             {
                 if (!op.Abandoned && (_nowMs() - op.EnqueuedAtMs) > limitMs)
                 {
-                    TimedOut++;
-                    op.Scope.Cancel();
-                    op.Fail(new UIOpenException(UIOpenFailure.Timeout, op.FormId,
-                        op.Kind == NavKind.Back
-                            ? $"导航 Back 排队等待超时（{OpenTimeoutSeconds}s）"
-                            : $"导航 {op.Kind}[{op.FormId}] 排队等待超时（{OpenTimeoutSeconds}s）——队列被长操作阻塞"));
-                    op.Scope.Dispose();
+                    FailTimeout(op);
                     continue;
                 }
                 keep.Add(op);
@@ -251,37 +215,35 @@ namespace LiteFramework.Services.UI.Navigation
             foreach (var op in keep) _queue.TryEnqueue(op);
         }
 
+        private void FailTimeout(NavOp op)
+        {
+            TimedOut++;
+            try { op.Scope.Cancel(); }
+            catch (Exception error) { Log.Error(error, "navigation timeout cancellation failed", LogTag.UI); }
+            finally
+            {
+                try
+                {
+                    op.Fail(new UIOpenException(UIOpenFailure.Timeout, op.FormId,
+                    op.Kind == NavKind.Back
+                        ? $"导航 Back 排队等待超时（{OpenTimeoutSeconds}s）"
+                        : $"导航 {op.Kind}[{op.FormId}] 排队等待超时（{OpenTimeoutSeconds}s）——队列被长操作阻塞"));
+                }
+                finally { op.Dispose(); }
+            }
+        }
+
         private bool IsExpired(NavOp op)
             => OpenTimeoutSeconds > 0f && (_nowMs() - op.EnqueuedAtMs) > (long)(OpenTimeoutSeconds * 1000f);
 
         // ---- 等待侧 ----。
 
-        private async UniTask<UIForm> WaitFormAsync(NavOp op, CancellationToken ct)
-        {
-            try
-            {
-                return await op.FormCompletion.Task.AttachExternalCancellation(ct);
-            }
-            finally
-            {
-                // 刻意**不**注销 op.Registration：它是 **NavOp 生命周期**的登记，由 PumpAsync 消费完才释放。
-                // 等待者先返回是常态——取消时 AttachExternalCancellation 的续延**先于** Abandon 执行
-                //（取消回调 LIFO，ATI 后注册故先跑），若在此 Dispose 会把 Abandon 的回调一并注销，
-                // 于是 op.Abandoned 永不置位、排队项照常执行加载——破坏"排队期取消 = 不执行、不加载"（§4.3）。
-            }
-        }
+        // 取消登记属于操作，等待者退出不释放它；否则取消回调可能在执行前被注销。
+        private static UniTask<UIForm> WaitFormAsync(NavOp op, CancellationToken ct)
+            => op.FormCompletion.Task.AttachExternalCancellation(ct);
 
-        private async UniTask<bool> WaitBoolAsync(NavOp op, CancellationToken ct)
-        {
-            try
-            {
-                return await op.BoolCompletion.Task.AttachExternalCancellation(ct);
-            }
-            finally
-            {
-                // 同上：登记归 NavOp 生命周期，不在此注销。
-            }
-        }
+        private static UniTask<bool> WaitBoolAsync(NavOp op, CancellationToken ct)
+            => op.BoolCompletion.Task.AttachExternalCancellation(ct);
 
         private enum NavKind { Go, Replace, Back }
 
@@ -297,6 +259,8 @@ namespace LiteFramework.Services.UI.Navigation
             public CancellationTokenRegistration Registration;
             public bool Started;
             public bool Abandoned;
+            public bool Finished { get; private set; }
+            private bool _disposed;
 
             public NavOp(NavKind kind, int formId, IUIData data, long enqueuedAtMs)
             {
@@ -307,10 +271,37 @@ namespace LiteFramework.Services.UI.Navigation
                 Scope = OperationScope.Start("ui.nav", kind + ":" + formId);
             }
 
+            public void Dispose()
+            {
+                if (_disposed) return;
+                _disposed = true;
+                Finished = true;
+                try { Registration.Dispose(); }
+                finally { Scope.Dispose(); }
+            }
+
+            public void Succeed(UIForm form)
+            {
+                if (Finished) return;
+                Finished = true;
+                Scope.MarkSucceeded();
+                FormCompletion.TrySetResult(form);
+            }
+
+            public void Succeed(bool result)
+            {
+                if (Finished) return;
+                Finished = true;
+                Scope.MarkSucceeded();
+                BoolCompletion.TrySetResult(result);
+            }
+
             /// <summary>只故障本种类的完成源（Back 走 Bool 源；Go/Replace 走 Form 源——
             /// 另一源无人等待，故障它会成为 UniTask 未观察异常）。</summary>
             public void Fail(Exception ex)
             {
+                if (Finished) return;
+                Finished = true;
                 Scope.MarkFailed();
                 if (Kind == NavKind.Back) BoolCompletion.TrySetException(ex);
                 else FormCompletion.TrySetException(ex);

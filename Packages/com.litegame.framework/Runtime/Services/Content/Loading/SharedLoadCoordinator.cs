@@ -1,31 +1,24 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using Cysharp.Threading.Tasks;
-using LiteFramework.Adapters.Unity.Async;
-
+using Cysharp.Threading.Tasks;using LiteFramework.Adapters.Unity.Async;
 
 namespace LiteFramework.Services.Content.Loading
 {
-    /// <summary>
-    /// 共享加载协调器（同 generation/location/type 的并发请求合并）。
-    /// </summary>
+    /// <summary>同键并发加载共享；等待者各自取消，末位归还卸载。</summary>
     public sealed class SharedLoadCoordinator<TKey, TAsset> : IDisposable
         where TKey : IEquatable<TKey>
         where TAsset : class
     {
         private sealed class Entry
         {
-            public TKey Key;
-            public UniTaskCompletionSource<TAsset> LoadSource;   // 底层加载承诺（创建时即挂上——晚到的等待者总能 join）
-            public CancellationTokenSource LoadCts;              // 底层取消源（尽力——不可取消的实现方无害）
-            public TAsset Asset;                                  // 成功后非空（首个恢复的等待者填）
-            public bool Loaded;
-            public bool Orphaned;                                 // 全员退出/已释放——迟到结果不复活
-            public bool Unloaded;                                 // 卸载恰好一次的守卫
-            public int Waiters;                                   // 仍在等待的获取者
-            public int Holders;                                   // 已发出租约的持有者
-            public int Total => Waiters + Holders;
+            internal TKey Key;
+            internal readonly UniTaskCompletionSource<TAsset> Source = new UniTaskCompletionSource<TAsset>();
+            internal readonly CancellationTokenSource Cancellation = new CancellationTokenSource();
+            internal TAsset Asset;
+            internal bool Orphaned;
+            internal int Waiters;
+            internal int Holders;
         }
 
         private readonly object _gate = new object();
@@ -34,176 +27,125 @@ namespace LiteFramework.Services.Content.Loading
         private readonly Action<TKey, TAsset> _unloader;
         private bool _disposed;
 
-        /// <summary>当前存活条目数（在途等待 + 有效持有 > 0 的键——诊断/泄漏断言用）。</summary>
         public int LiveEntryCount { get { lock (_gate) return _entries.Count; } }
 
-        /// <param name="loader">底层加载（同 key 只调一次；收到取消源应尽力可取消——不可取消则允许迟到完成）。</param>
-        /// <param name="unloader">底层卸载（引用归零/弃置迟到结果/Dispose 时恰好执行一次）。</param>
         public SharedLoadCoordinator(Func<TKey, CancellationToken, UniTask<TAsset>> loader, Action<TKey, TAsset> unloader)
         {
             _loader = loader ?? throw new ArgumentNullException(nameof(loader));
             _unloader = unloader ?? throw new ArgumentNullException(nameof(unloader));
         }
 
-        /// <summary>获取一份共享加载的租约：在途合并、完成复用、失败穿透、等待者取消只退本人。</summary>
         public UniTask<AssetLease<TAsset>> AcquireAsync(TKey key, CancellationToken ct = default)
         {
             Entry entry;
-            bool startLoad = false;
+            bool start;
             lock (_gate)
             {
                 if (_disposed) throw new ObjectDisposedException(nameof(SharedLoadCoordinator<TKey, TAsset>));
-                if (!_entries.TryGetValue(key, out entry))
-                {
-                    entry = new Entry
-                    {
-                        Key = key,
-                        LoadSource = new UniTaskCompletionSource<TAsset>(),
-                        LoadCts = new CancellationTokenSource(),
-                    };
-                    entry.LoadSource.Task.ContinueWith(asset => OnLateCompleted(entry, asset)).ForgetLogged("SharedLoadCoordinator");   // 迟到结果兜底（成功路径才会触发）
-                    _entries[key] = entry;
-                    startLoad = true;
-                }
+                ct.ThrowIfCancellationRequested();
+                start = !_entries.TryGetValue(key, out entry);
+                if (start) _entries.Add(key, entry = new Entry { Key = key });
                 entry.Waiters++;
             }
-
-            if (startLoad) RunLoaderAsync(entry).ForgetLogged("SharedLoadCoordinator");       // 锁外启动：loader 可回调本类
-
+            if (start) RunLoaderAsync(entry).ForgetLogged("SharedLoadCoordinator");
             return WaitAsync(entry, ct);
         }
 
-        /// <summary>关闭释放面：已加载条目就地卸载、在途加载尽力取消、迟到结果丢弃（幂等）。</summary>
         public void Dispose()
         {
-            List<Entry> toUnload = null;
+            List<Entry> entries;
             lock (_gate)
             {
                 if (_disposed) return;
                 _disposed = true;
-                foreach (var kv in _entries)
-                {
-                    Entry e = kv.Value;
-                    e.Orphaned = true;
-                    try { e.LoadCts.Cancel(); } catch (ObjectDisposedException) { }
-                    if (e.Loaded && e.Asset != null && !e.Unloaded)
-                    {
-                        e.Unloaded = true;
-                        (toUnload ??= new List<Entry>()).Add(e);
-                    }
-                }
+                entries = new List<Entry>(_entries.Values);
+                foreach (var entry in entries) entry.Orphaned = true;
                 _entries.Clear();
             }
-
-            if (toUnload != null)
-                for (int i = toUnload.Count - 1; i >= 0; i--)      // 逆序（后加载先卸）
-                    _unloader(toUnload[i].Key, toUnload[i].Asset);
+            List<Exception> failures = null;
+            for (int i = entries.Count - 1; i >= 0; i--)
+                Cleanup(entries[i], ref failures);
+            if (failures != null) throw new AggregateException("共享加载关闭清理失败", failures);
         }
-
-        // ---- 内部 ----。
 
         private async UniTask RunLoaderAsync(Entry entry)
         {
-            try
+            TAsset asset;
+            try { asset = await _loader(entry.Key, entry.Cancellation.Token); }
+            catch (Exception error) { entry.Source.TrySetException(error); return; }
+            finally { entry.Cancellation.Dispose(); }
+
+            bool orphaned;
+            lock (_gate)
             {
-                TAsset asset = await _loader(entry.Key, entry.LoadCts.Token);
-                entry.LoadSource.TrySetResult(asset);
+                orphaned = entry.Orphaned;
+                if (!orphaned) entry.Asset = asset;
             }
-            catch (Exception ex)
-            {
-                entry.LoadSource.TrySetException(ex);
-            }
-            finally
-            {
-                // 加载结束即释放取消源；OnWaiterGone/Dispose 的 Cancel 已捕获 ObjectDisposedException。
-                entry.LoadCts.Dispose();
-            }
+            entry.Source.TrySetResult(asset);
+            if (orphaned && asset != null) _unloader(entry.Key, asset);
         }
 
         private async UniTask<AssetLease<TAsset>> WaitAsync(Entry entry, CancellationToken ct)
         {
             TAsset asset;
-            try
+            try { asset = await entry.Source.Task.AttachExternalCancellation(ct); }
+            catch (Exception failure)
             {
-                // 外部取消只约束本次等待（AttachExternalCancellation 不触碰底层任务——底层由全员退出/Dispose 决定）。
-                asset = await entry.LoadSource.Task.AttachExternalCancellation(ct);
+                bool retired;
+                lock (_gate) { entry.Waiters--; retired = RetireIfUnused(entry); }
+                if (retired)
+                {
+                    List<Exception> cleanup = null;
+                    Cleanup(entry, ref cleanup);
+                    if (cleanup != null)
+                    {
+                        cleanup.Insert(0, failure);
+                        throw new AggregateException("共享加载等待失败且清理失败", cleanup);
+                    }
+                }
+                throw;
             }
-            catch
-            {
-                OnWaiterGone(entry);                             // 取消/失败：退出本人等待份额
-                throw;                                           // 原样穿透（OCE 与加载失败语义不同，调用方区分）
-            }
-
             lock (_gate)
             {
                 entry.Waiters--;
-                if (entry.Orphaned)
-                {
-                    // 等待恢复时键已被弃置（其余等待者全员退出后本次加载被标记）——迟到结果不复活，不发出租约。
-                    // 资产由完成续延（OnLateCompleted）卸载；本等待份额已在弃置时清账，此处只拒绝交付。
-                    throw new ObjectDisposedException(
-                        $"共享加载键 {entry.Key} 已被弃置——迟到结果不发出租约");
-                }
-                entry.Asset ??= asset;                           // 首个恢复的等待者填充（后续同值幂等）
-                entry.Loaded = true;
-                entry.Holders++;                                 // 等待份额转为持有份额（租约即持有）
+                if (entry.Orphaned) throw new ObjectDisposedException($"共享加载键 {entry.Key} 已弃置");
+                entry.Holders++;
             }
-
-            return new AssetLease<TAsset>(entry.Key.ToString(), asset, lease => Release(entry, lease));
+            return new AssetLease<TAsset>(entry.Key.ToString(), asset, _ => Release(entry));
         }
 
-        /// <summary>等待者退出（取消/失败）：全员清零则弃置该次加载（移除 + 尽力取消 + 迟到结果由续延卸载）。</summary>
-        private void OnWaiterGone(Entry entry)
+        private void Release(Entry entry)
         {
-            lock (_gate)
-            {
-                entry.Waiters--;
-                if (entry.Total == 0 && _entries.TryGetValue(entry.Key, out Entry current) && ReferenceEquals(current, entry))
-                {
-                    _entries.Remove(entry.Key);
-                    entry.Orphaned = true;
-                    try { entry.LoadCts.Cancel(); } catch (ObjectDisposedException) { }
-                }
-            }
-        }
-
-        /// <summary>租约释放（AssetLease.Dispose 回调）：末位持有者触发键移除 + 卸载恰好一次。</summary>
-        private void Release(Entry entry, AssetLease<TAsset> lease)
-        {
-            TAsset assetToUnload = null;
+            TAsset asset;
             lock (_gate)
             {
                 entry.Holders--;
-                if (entry.Total == 0 && _entries.TryGetValue(entry.Key, out Entry current) && ReferenceEquals(current, entry))
-                {
-                    _entries.Remove(entry.Key);
-                    if (entry.Loaded && entry.Asset != null && !entry.Unloaded)
-                    {
-                        entry.Unloaded = true;
-                        assetToUnload = entry.Asset;
-                    }
-                }
+                if (!RetireIfUnused(entry)) return;
+                asset = entry.Asset;
+                entry.Asset = null;
             }
-
-            if (assetToUnload != null)
-                _unloader(entry.Key, assetToUnload);             // 锁外：unloader 可回调本类（新键新生命周期）
+            if (asset != null) _unloader(entry.Key, asset);
         }
 
-        /// <summary>加载完成续延：全员弃置后的迟到成功结果就地卸载（不复活、不发出租约）。</summary>
-        private void OnLateCompleted(Entry entry, TAsset asset)
+        // 调用方持有 _gate；摘出后同键可创建新一代条目。
+        private bool RetireIfUnused(Entry entry)
         {
-            TAsset assetToUnload = null;
-            lock (_gate)
-            {
-                if (entry.Orphaned && !entry.Unloaded && entry.Asset == null)
-                {
-                    entry.Unloaded = true;
-                    assetToUnload = asset;
-                }
-            }
+            if (entry.Waiters != 0 || entry.Holders != 0 || entry.Orphaned) return false;
+            _entries.Remove(entry.Key);
+            entry.Orphaned = true;
+            return true;
+        }
 
-            if (assetToUnload != null)
-                _unloader(entry.Key, assetToUnload);
+        private void Cleanup(Entry entry, ref List<Exception> failures)
+        {
+            TAsset asset;
+            lock (_gate) { asset = entry.Asset; entry.Asset = null; }
+            try { entry.Cancellation.Cancel(); }
+            catch (ObjectDisposedException) { }
+            catch (Exception error) { (failures ??= new List<Exception>()).Add(error); }
+            if (asset == null) return;
+            try { _unloader(entry.Key, asset); }
+            catch (Exception error) { (failures ??= new List<Exception>()).Add(error); }
         }
     }
 }

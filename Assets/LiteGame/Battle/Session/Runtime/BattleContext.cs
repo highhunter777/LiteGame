@@ -69,6 +69,7 @@ namespace LiteGame.Battle.Session.Runtime
 
         /// <summary>本局预测与表现共用的武器表引用；StartGame 成功建 Sim 后可用，建局前或 Dispose 后为 null。</summary>
         internal WeaponTable Weapons => _state.Weapons;
+        internal float AimMoveSpeed => _state.AimMoveSpeed;
 
         /// <summary>权威快照镜像（首份快照落地前为 null）。**公共事实 HUD 的读源**（排行榜 KDA/
         /// 阵亡复活帧/保护期等）——预测态只服务本地手感，不得回灌公共展示（否则预测击杀会先上板、

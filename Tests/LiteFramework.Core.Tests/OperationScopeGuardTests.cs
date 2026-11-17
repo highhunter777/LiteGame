@@ -13,7 +13,7 @@ namespace LiteFramework.Core.Tests
         [Theory]
         [InlineData("Packages/com.litegame.framework/Runtime/Services/UI/Service/UIService.cs")]
         [InlineData("Packages/com.litegame.framework/Runtime/Services/UI/Navigation/UINavigationController.cs")]
-        [InlineData("Packages/com.litegame.framework/Runtime/Services/UI/Transition/UITransitionRunner.cs")]
+        [InlineData("Packages/com.litegame.framework/Runtime/Services/UI/Transition/TransitionContext.cs")]
         [InlineData("Packages/com.litegame.framework/Runtime/Services/Content/Activation/PatchRunner.cs")]
         [InlineData("Packages/com.litegame.framework/Runtime/Services/Content/Candidate/Http/HttpCandidateFetcher.cs")]
         public void 已迁移文件_只经OperationScope持有取消(string relativePath)
@@ -35,8 +35,8 @@ namespace LiteFramework.Core.Tests
             string motion = File.ReadAllText(Path.Combine(root, "Packages/com.litegame.framework/Runtime/Services/UI/Anim/MotionOutcome.cs"));
             Assert.DoesNotContain("new CancellationTokenSource", motion);
 
-            string context = File.ReadAllText(Path.Combine(root, "Packages/com.litegame.framework/Runtime/Services/UI/Transition/TransitionReq.cs"));
-            Assert.Contains("OperationScope Scope", context);
+            string context = File.ReadAllText(Path.Combine(root, "Packages/com.litegame.framework/Runtime/Services/UI/Transition/TransitionContext.cs"));
+            Assert.Contains("OperationScope Scope { get; }", context);
             Assert.DoesNotContain("CancellationTokenSource", context);
         }
 

@@ -103,7 +103,13 @@ namespace LiteFramework.Core.Pool
         /// <summary>销毁全部空闲对象（在用对象不受影响）。</summary>
         public void Clear()
         {
-            while (_idle.Count > 0) RunOnDestroy(_idle.Dequeue());
+            List<Exception> failures = null;
+            while (_idle.Count > 0)
+            {
+                try { RunOnDestroy(_idle.Dequeue()); }
+                catch (Exception error) { (failures ??= new List<Exception>()).Add(error); }
+            }
+            if (failures != null) throw new AggregateException($"{_statsName}.Clear 释放失败", failures).Flatten();
         }
 
         private void RunOnDestroy(T obj) => _onDestroy?.Invoke(obj);

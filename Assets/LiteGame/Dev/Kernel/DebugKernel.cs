@@ -2,7 +2,6 @@
 using System;
 using LiteGame.App.Diagnostics.Logging;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Text;
 using LiteFramework;
 using LiteFramework.Core.Diagnostics;
@@ -43,7 +42,6 @@ namespace LiteGame.Dev.Kernel
         private readonly WeakNetRuntime _weakNet;
         private readonly NetworkDebug _network;
         private readonly global::LiteGame.App.Development.IDevSession _devSession;
-        private readonly Dictionary<Type, MethodInfo> _sendMethods = new Dictionary<Type, MethodInfo>(16);
         private bool _statsInitialized;
         private bool _tunablesInitialized;
 
@@ -281,16 +279,10 @@ namespace LiteGame.Dev.Kernel
 
             try
             {
-                object command = Activator.CreateInstance(commandType);
-                MethodInfo send = GetSendMethod(commandType);
-                result = (CommandResult)send.Invoke(_commands, new[] { command });
+                var command = (ICommand)Activator.CreateInstance(commandType);
+                result = _commands.Send(command);
                 error = null;
                 return true;
-            }
-            catch (TargetInvocationException ex)
-            {
-                error = $"{commandType.Name} 执行异常：{ex.InnerException?.Message ?? ex.Message}";
-                return false;
             }
             catch (Exception ex)
             {
@@ -396,16 +388,6 @@ namespace LiteGame.Dev.Kernel
 
             error = $"未找到命令：{name}";
             return null;
-        }
-
-        private MethodInfo GetSendMethod(Type commandType)
-        {
-            if (_sendMethods.TryGetValue(commandType, out MethodInfo send)) return send;
-            MethodInfo definition = typeof(CommandBus).GetMethod(
-                nameof(CommandBus.Send), BindingFlags.Public | BindingFlags.Instance);
-            send = definition.MakeGenericMethod(commandType);
-            _sendMethods[commandType] = send;
-            return send;
         }
 
         private sealed class InputBlockerLease : IDisposable

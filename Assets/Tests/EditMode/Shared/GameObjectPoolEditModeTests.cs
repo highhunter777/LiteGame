@@ -2,13 +2,15 @@ using System;
 using LiteFramework;
 using LiteTesting.Unity;
 using NUnit.Framework;
-using UnityEngine;
+using UnityEngine;
+
 using LiteFramework.Services.Entity;
 
 
 namespace LiteGame.Tests.EditMode
 {
     /// <summary>GameObject 池门面：桶键记在池内（不往实例补组件）、外来物入池抛、工厂拒绝按 null 透传。</summary>
+    [Category("ClientSimplification")]
     public sealed class GameObjectPoolEditModeTests : UnityTestBase
     {
         private GameObjectPool _pool;
@@ -64,5 +66,37 @@ namespace LiteGame.Tests.EditMode
 
             Assert.DoesNotThrow(() => _pool.Clear(), "悬空桶键不阻断释放面");
         }
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RepeatedBorrowSetsParentBeforeOnEnableAndIsActiveInHierarchy(bool explicitParent)
+        {
+            Transform expected = explicitParent ? Scope.CreateGameObject("BorrowParent").transform : null;
+            var go = _pool.Get("activation", () => Scope.CreateGameObject("activation"), expected);
+            var probe = go.AddComponent<PoolEnableProbe>();
+            for (int i = 0; i < 3; i++)
+            {
+                _pool.Release(go);
+                Assert.IsFalse(go.activeInHierarchy);
+                probe.ExpectedParent = expected;
+                probe.Calls = 0;
+                Assert.IsTrue(_pool.TryGet("activation", out var borrowed, expected));
+                Assert.AreSame(go, borrowed);
+                Assert.IsTrue(go.activeInHierarchy);
+                Assert.AreEqual(expected, go.transform.parent);
+                Assert.AreEqual(1, probe.Calls);
+                Assert.IsTrue(probe.CorrectParentAtEnable);
+            }
+        }
+
     }
+    [ExecuteAlways]
+    public sealed class PoolEnableProbe : MonoBehaviour
+    {
+        internal Action Enabled;
+        internal Transform ExpectedParent;
+        internal int Calls;
+        internal bool CorrectParentAtEnable;
+        private void OnEnable() { Calls++; CorrectParentAtEnable = transform.parent == ExpectedParent && gameObject.activeInHierarchy; Enabled?.Invoke(); }
+    }
+
 }

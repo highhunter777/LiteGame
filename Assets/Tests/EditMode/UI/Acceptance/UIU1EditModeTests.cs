@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -17,6 +17,7 @@ namespace LiteGame.Tests.EditMode
     /// <summary>
     /// 操作记录与取消验收（《UI框架总设计》§4.3——UI-03）： 并发 Show 合流共享一次加载（不返回 null）；数据冲突 Busy；调用方 token 只取消本人等待、 全员退出撤工作。
     /// </summary>
+    [Category("ClientSimplification")]
     public sealed class UIU1EditModeTests : UnityTestBase
     {
         [TearDown]
@@ -609,5 +610,86 @@ namespace LiteGame.Tests.EditMode
             Assert.AreEqual(UIFormState.Active, form.State, "动效超时降级为立即完成页面操作（先复位）");
             Await(service.CloseAsync(1), service);
         }
+        private sealed class FailingShowLogic : IUIFormLogic
+        {
+            internal int Initializes, Shows;
+            internal bool FailShow;
+            public void OnInit(UIForm form, IUIData data) => Initializes++;
+            public void OnShow(IUIData data) { Shows++; if (FailShow) throw new ApplicationException("show failure"); }
+            public void OnUpdate(float dt) { }
+            public void OnPause() { }
+            public void OnCover() { }
+            public void OnReveal() { }
+            public void OnHide() { }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FailedFirstOrCachedOnShowDestroysInstanceReleasesLeaseAndRetrySucceeds(bool cached)
+        {
+            var catalog = new FakeCatalog(); catalog.Add(1);
+            var loader = new GateLoader();
+            var logic = new FailingShowLogic();
+            var service = new UIService(catalog, logicResolver: _ => logic, loadPrefab: loader.Loader);
+            var prefab = FakePrefab("show-regression");
+            var lease = new CountingLease(prefab);
+            UIForm first = null;
+            if (cached)
+            {
+                var opening = service.ShowAsync(1);
+                loader.Deliver(lease);
+                first = Await(opening, service);
+                Await(service.CloseAsync(1), service);
+                Assert.AreEqual(0, lease.Releases);
+            }
+            logic.FailShow = true;
+            var failed = service.ShowAsync(1);
+            if (!cached) loader.Deliver(lease);
+            var error = Assert.Throws<UIOpenException>(() => Await(failed, service));
+            Assert.AreEqual(UIOpenFailure.InitFailed, error.Reason);
+            Assert.IsFalse(service.IsOpen(1));
+            Assert.AreEqual(1, lease.Releases);
+            if (first != null) { Assert.AreEqual(UIFormState.Disposed, first.State); Assert.IsTrue(first.Root == null); }
+            Assert.AreEqual(0, GameObject.Find("[UIRoot]").GetComponentsInChildren<Canvas>(true).Length, "failed form leaves no cloned canvas");
+            logic.FailShow = false;
+            var retryLease = new CountingLease(prefab);
+            var retry = service.ShowAsync(1);
+            loader.Deliver(retryLease);
+            var reopened = Await(retry, service);
+            Assert.IsTrue(service.IsOpen(1));
+            Assert.AreEqual(2, logic.Initializes, "each new instance initializes once; cached failed reopen does not initialize twice");
+            Assert.AreEqual(cached ? 3 : 2, logic.Shows);
+            Assert.IsTrue(reopened.Root != null);
+            service.Dispose();
+            Assert.AreEqual(1, retryLease.Releases);
+        }
+
+        [TestCase("canvas")]
+        [TestCase("group")]
+        [TestCase("context")]
+        public void OpenConstructionOrBindingFailureReturnsRootAndLeaseAndCanRetry(string failure)
+        {
+            var catalog = new FakeCatalog(); catalog.Add(1);
+            var loader = new GateLoader();
+            bool failBinding = failure == "context";
+            var service = new UIService(catalog, loadPrefab: loader.Loader,
+                pageContextProvider: _ => failBinding ? throw new ApplicationException("context failure") : null);
+            var invalid = Scope.CreateGameObject("invalid-form", typeof(RectTransform));
+            if (failure != "canvas") invalid.AddComponent<Canvas>();
+            if (failure != "group") invalid.AddComponent<CanvasGroup>();
+            var lease = new CountingLease(invalid);
+            var opening = service.ShowAsync(1);
+            loader.Deliver(lease);
+            Assert.Catch<Exception>(() => Await(opening, service));
+            Assert.AreEqual(1, lease.Releases);
+            Assert.IsFalse(service.IsOpen(1));
+            Assert.AreEqual(0, GameObject.Find("[UIRoot]").GetComponentsInChildren<Canvas>(true).Length);
+            failBinding = false;
+            var retry = service.ShowAsync(1);
+            loader.Deliver(FakePrefab("valid-retry"));
+            Assert.IsNotNull(Await(retry, service));
+            service.Dispose();
+        }
+
     }
 }

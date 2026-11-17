@@ -1,329 +1,247 @@
-using LiteFramework.Core.Dispatch;
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using System.Threading.Tasks;
+using System.Threading.Tasks;
 using LiteFramework.Core.Clock;
 using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Dispatch;
 using LiteFramework.Core.Logging;
-
 
 namespace LiteFramework.Core.Command
 {
-    /// <summary>
-    /// 命令总线（《命令总线专项设计》§2/§3/§6）：类型化意图请求的注册-执行-结果链路。
-    /// </summary>
-    public sealed class CommandBus : ICommandBus, IModuleStats, ITickable
+    /// <summary>主线程命令执行、发现与审计；排队和历史均绑定原注册实例。</summary>
+    public sealed class CommandBus : IModuleStats, ITickable
     {
-        private sealed class Registration
-        {
-            public object Handler;          // ICommandHandler<TCommand> / IAsyncCommandHandler<TCommand>（同键互斥）
-            public CommandOptions Options;
-            public long RegisteredAt;       // 注册时序（发现面排序）
-            public bool Undoable;           // opt-in 撤销能力（仅同步 Send 成功进历史栈）
-        }
-
+        private const int HistoryCapacity = 64;
+        private const int AuditCapacity = DiagnosticsDefaults.AuditRingCapacity;
         private readonly Dictionary<Type, Registration> _handlers = new Dictionary<Type, Registration>(16);
+        private readonly FrameDispatchQueue<Invocation> _queue;
+        private readonly List<Invocation> _undo = new List<Invocation>(HistoryCapacity);
+        private readonly List<Invocation> _redo = new List<Invocation>(HistoryCapacity);
+        private readonly CommandAuditEntry[] _audit = new CommandAuditEntry[AuditCapacity];
         private readonly bool _gmEnabled;
         private long _registeredSeq;
         private long _sent;
         private long _gmBlocked;
         private long _failed;
-
-        // ---- 批3 高级执行形态（§4）----。
-
-        private readonly FrameDispatchQueue<PendingCommand> _queue;
-        private readonly Dictionary<Type, Func<object, CommandResult>> _adapters = new Dictionary<Type, Func<object, CommandResult>>(16);   // 每类型一次闭包（恢复强类型）
-        private readonly Dictionary<Type, Action<object>> _undoAdapters = new Dictionary<Type, Action<object>>(8);   // 可撤销命令的 Undo 闭包
-        public int MaxQueued => _queue.Capacity;
         private long _queuedDropped;
-        private readonly List<UndoEntry> _undo = new List<UndoEntry>(64);    // 历史栈（队尾=最新；容量 64 淘汰最旧）
-        private readonly Stack<UndoEntry> _redo = new Stack<UndoEntry>(16);  // 重做栈
+        private int _auditNext;
+        private long _auditSeq;
 
+        public int MaxQueued => _queue.Capacity;
         public bool CanUndo => _undo.Count > 0;
         public bool CanRedo => _redo.Count > 0;
 
-
-        // 审计环：32 条预分配（无分配记录——字符串 Detail 为引用赋值，非分配）。
-        private readonly CommandAuditEntry[] _audit = new CommandAuditEntry[AuditCapacity];
-        private int _auditNext;             // 环写指针
-        private long _auditSeq;
-        private const int AuditCapacity = DiagnosticsDefaults.AuditRingCapacity;
-
-        public CommandBus(bool gmEnabled = true,
-            int maxQueued = QueueLimits.DefaultCapacity)
+        public CommandBus(bool gmEnabled = true, int maxQueued = QueueLimits.DefaultCapacity)
         {
             if (maxQueued < 1) throw new ArgumentOutOfRangeException(nameof(maxQueued));
             _gmEnabled = gmEnabled;
-            _queue = new FrameDispatchQueue<PendingCommand>(maxQueued, DispatchQueued);
+            _queue = new FrameDispatchQueue<Invocation>(maxQueued, DispatchQueued);
         }
 
-        public IDisposable Register<TCommand>(ICommandHandler<TCommand> handler, CommandOptions options = null) where TCommand : ICommand
-            => RegisterCore<TCommand>(handler, options, undoable: false);
-
-        /// <summary>注册可撤销处理器（§4 opt-in）：仅同步 Send 成功进历史栈；入栈即移交撤销所有权。</summary>
-        public IDisposable RegisterUndoable<TCommand>(IUndoableCommandHandler<TCommand> handler, CommandOptions options = null) where TCommand : ICommand
-            => RegisterCore<TCommand>(handler, options, undoable: true);
-
-        /// <summary>注册异步处理器（§4）：与同步注册同键互斥（重复注册抛同契约）。</summary>
-        public IDisposable RegisterAsync<TCommand>(IAsyncCommandHandler<TCommand> handler, CommandOptions options = null) where TCommand : ICommand
-            => RegisterCore<TCommand>(handler, options, undoable: false);
-
-        private IDisposable RegisterCore<TCommand>(object handler, CommandOptions options, bool undoable) where TCommand : ICommand
+        public IDisposable Register<TCommand>(ICommandHandler<TCommand> handler,
+            CommandOptions options = null) where TCommand : ICommand
         {
             if (handler == null) throw new ArgumentNullException(nameof(handler));
-            var type = typeof(TCommand);
+            return RegisterCore(typeof(TCommand), options, execute: command => handler.Execute((TCommand)command));
+        }
+
+        public IDisposable RegisterUndoable<TCommand>(IUndoableCommandHandler<TCommand> handler,
+            CommandOptions options = null) where TCommand : ICommand
+        {
+            if (handler == null) throw new ArgumentNullException(nameof(handler));
+            return RegisterCore(typeof(TCommand), options,
+                execute: command => handler.Execute((TCommand)command), undo: command => handler.Undo((TCommand)command));
+        }
+
+        public IDisposable RegisterAsync<TCommand>(IAsyncCommandHandler<TCommand> handler,
+            CommandOptions options = null) where TCommand : ICommand
+        {
+            if (handler == null) throw new ArgumentNullException(nameof(handler));
+            return RegisterCore(typeof(TCommand), options,
+                executeAsync: (command, ct) => handler.ExecuteAsync((TCommand)command, ct));
+        }
+
+        private Registration RegisterCore(Type type, CommandOptions options,
+            Func<ICommand, CommandResult> execute = null,
+            Func<ICommand, CancellationToken, ValueTask<CommandResult>> executeAsync = null,
+            Action<ICommand> undo = null)
+        {
             if (_handlers.ContainsKey(type))
-                throw new InvalidOperationException($"命令 {type.Name} 已有处理器（唯一处理器契约——替换先注销返回的 IDisposable）");
-            _handlers[type] = new Registration { Handler = handler, Options = options ?? new CommandOptions(), RegisteredAt = _registeredSeq++, Undoable = undoable };
-            _adapters[type] = obj => Send((TCommand)obj);   // 每类型一次闭包（注册期定型——Send/排队/重做共用同一核心）
-            if (undoable)
-            {
-                var undoableHandler = (IUndoableCommandHandler<TCommand>)handler;
-                _undoAdapters[type] = obj => undoableHandler.Undo((TCommand)obj);   // 每类型一次闭包（低频注册）
-            }
-            return new Unsubscription(this, type);
+                throw new InvalidOperationException($"命令 {type.Name} 已有处理器；替换前须注销原注册");
+            var registration = new Registration(this, type, options, _registeredSeq++, execute, executeAsync, undo);
+            _handlers.Add(type, registration);
+            return registration;
         }
 
-        public bool HasHandler<TCommand>() where TCommand : ICommand
-            => _handlers.ContainsKey(typeof(TCommand));
+        public bool HasHandler<TCommand>() where TCommand : ICommand => _handlers.ContainsKey(typeof(TCommand));
 
-        public CommandResult Send<TCommand>(TCommand command) where TCommand : ICommand
+        /// <summary>按实际命令类型同步执行；无注册或同步/异步形态不符为编程错误。</summary>
+        public CommandResult Send(ICommand command)
+            => Execute(Resolve(command, asynchronous: false), command, replay: false);
+
+        /// <summary>入队时绑定当前同步注册；到期前注销即丢弃，不交给同类型的新注册。</summary>
+        public void SendQueued(ICommand command, int delayFrames = 0)
         {
-            if (command == null) throw new ArgumentNullException(nameof(command));
-            var type = typeof(TCommand);
-            if (!_handlers.TryGetValue(type, out var reg))
-                throw new InvalidOperationException($"命令 {type.Name} 无处理器（编程错误——注册清单见发现面）");
-            if (reg.Handler is not ICommandHandler<TCommand>)
-                throw new InvalidOperationException($"命令 {type.Name} 未注册同步处理器（同步/异步互斥——SendAsync 走异步路径）");
-
-            _sent++;
-            // 权限门（§3）：GM 能力在三宏之外物理隔离——运行态拒绝，不执行不抛。
-            if (reg.Options.GmOnly && !_gmEnabled)
-            {
-                _gmBlocked++;
-                RecordAudit(type, false, CommandReject.GmBlocked, "GM 命令被权限门拦截（release）");
-                return CommandResult.Fail(CommandReject.GmBlocked, "GM 命令在当前构建不可用");
-            }
-
-            var handler = (ICommandHandler<TCommand>)reg.Handler;
-            CommandResult result;
-            try
-            {
-                result = handler.Execute(command);
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, $"Command.{type.Name}");      // 处理器作者代码缺陷：隔离为 Failed,不炸调用方
-                _failed++;
-                RecordAudit(type, false, CommandReject.HandlerFault, ex.Message);
-                return CommandResult.Fail(CommandReject.HandlerFault, ex.Message);
-            }
-
-            if (!result.Ok)
-            {
-                _failed++;
-                // 处理器未给 Reason 时归一为 HandlerRejected（审计归因面完整）。
-                if (result.Reason == CommandReject.None)
-                    result = CommandResult.Fail(CommandReject.HandlerRejected, result.Detail);
-                RecordAudit(type, false, result.Reason, result.Detail);
-                return result;
-            }
-
-            if (reg.Undoable)
-            {
-                // 撤销历史（§4 opt-in）：仅同步 Send 成功进栈；入栈即移交撤销所有权；重做线失效（标准撤销语义）。
-                _redo.Clear();
-                _undo.Add(new UndoEntry(type, command));
-                while (_undo.Count > 64) _undo.RemoveAt(0);
-            }
-            RecordAudit(type, true, CommandReject.None, result.Detail);
-            return result;
-        }
-
-        // ---- 批3 高级执行形态方法（§4）----。
-
-        /// <summary>排队执行（§4 fire-and-forget）：入队，Tick 驱动到期按入队序执行——无返回结果，
-        /// 失败走审计与日志；命令对象生命周期归调用方（中心不回收）。
-        /// 执行时同样过权限门（经 Send 同一核心）；无处理器=编程错误，入队时早暴露。</summary>
-        public void SendQueued<TCommand>(TCommand command, int delayFrames = 0) where TCommand : ICommand
-        {
-            if (command == null) throw new ArgumentNullException(nameof(command));
-            if (delayFrames < 0) delayFrames = 0;
-            if (!_handlers.ContainsKey(typeof(TCommand)))
-                throw new InvalidOperationException($"命令 {typeof(TCommand).Name} 无处理器（编程错误——入队时早暴露）");
-
-            if (!_queue.TryEnqueue(new PendingCommand { CommandType = typeof(TCommand), Command = command }, delayFrames))
+            Registration registration = Resolve(command, asynchronous: false);
+            if (!_queue.TryEnqueue(new Invocation(registration, command), Math.Max(0, delayFrames)))
             {
                 _queuedDropped++;
-                Log.Error($"命令队列溢出丢弃（MaxQueued={MaxQueued}）: {typeof(TCommand).Name}", LogTag.Command);
+                Log.Error($"命令队列溢出丢弃（MaxQueued={MaxQueued}）: {registration.Type.Name}", LogTag.Command);
+            }
+        }
+
+        public void Tick(float realDelta) => _queue.Tick();
+
+        private void DispatchQueued(Invocation invocation)
+        {
+            if (!invocation.Registration.Active)
+            {
+                RecordAudit(invocation.Registration.Type, false, CommandReject.HandlerRejected, "排队命令的注册已注销");
                 return;
             }
+            Execute(invocation.Registration, invocation.Command, replay: false);
         }
 
-        /// <summary>帧驱动（排队/延迟命令到期派发）。注册即发现 ITickable 自动驱动；用于要排队的场景。</summary>
-        public void Tick(float realDelta)
+        /// <summary>异步执行与同步执行共用权限、失败归一和审计；取消原样传播。</summary>
+        public async ValueTask<CommandResult> SendAsync(ICommand command, CancellationToken ct = default)
         {
-            _queue.Tick();
-        }
-
-        private void DispatchQueued(PendingCommand command)
-        {
-            try
+            Registration registration = Resolve(command, asynchronous: true);
+            if (!TryBegin(registration, out CommandResult blocked)) return blocked;
+            CommandResult result;
+            try { result = await registration.ExecuteAsync(command, ct); }
+            catch (Exception failure) when (failure is not OperationCanceledException)
             {
-                if (_adapters.TryGetValue(command.CommandType, out var send)) send(command.Command);
+                return HandlerFault(registration, failure);
             }
-            catch (Exception ex) { Log.Error(ex, $"Command.Tick.{command.CommandType.Name}"); }
+            if (result.Ok) _redo.Clear();
+            return Complete(registration, result);
         }
 
-        /// <summary>异步执行（§4）：无处理器/同步异步类型错配 = 编程错误直接抛；
-        /// 处理器异常隔离同 Send；OperationCanceledException 透传（取消语义归调用方）。</summary>
-        public async ValueTask<CommandResult> SendAsync<TCommand>(TCommand command, CancellationToken ct = default) where TCommand : ICommand
+        private Registration Resolve(ICommand command, bool asynchronous)
         {
             if (command == null) throw new ArgumentNullException(nameof(command));
-            var type = typeof(TCommand);
-            if (!_handlers.TryGetValue(type, out var reg))
-                throw new InvalidOperationException($"命令 {type.Name} 无处理器（编程错误）");
-            if (reg.Handler is not IAsyncCommandHandler<TCommand>)
-                throw new InvalidOperationException($"命令 {type.Name} 未注册异步处理器（同步/异步互斥——发现面查注册形态）");
+            Type type = command.GetType();
+            if (!_handlers.TryGetValue(type, out Registration registration))
+                throw new InvalidOperationException($"命令 {type.Name} 无处理器");
+            if (asynchronous ? registration.ExecuteAsync == null : registration.Execute == null)
+                throw new InvalidOperationException($"命令 {type.Name} 未注册{(asynchronous ? "异步" : "同步")}处理器");
+            return registration;
+        }
 
-            _sent++;
-            if (reg.Options.GmOnly && !_gmEnabled)
-            {
-                _gmBlocked++;
-                RecordAudit(type, false, CommandReject.GmBlocked, "GM 命令被权限门拦截（release）");
-                return CommandResult.Fail(CommandReject.GmBlocked, "GM 命令在当前构建不可用");
-            }
-            var handler = (IAsyncCommandHandler<TCommand>)reg.Handler;
+        private CommandResult Execute(Registration registration, ICommand command, bool replay)
+        {
+            if (!TryBegin(registration, out CommandResult blocked)) return blocked;
             CommandResult result;
-            try
+            try { result = registration.Execute(command); }
+            catch (Exception failure) { return HandlerFault(registration, failure); }
+            if (result.Ok && !replay) _redo.Clear();
+            if (result.Ok && registration.Active && registration.Undo != null)
             {
-                result = await handler.ExecuteAsync(command, ct);
+                _undo.Add(new Invocation(registration, command));
+                if (_undo.Count > HistoryCapacity) _undo.RemoveAt(0);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                Log.Error(ex, $"Command.{type.Name}");      // 处理器作者代码缺陷：隔离同 Send；取消透传（OCE 不进此守卫）
-                _failed++;
-                RecordAudit(type, false, CommandReject.HandlerFault, ex.Message);
-                return CommandResult.Fail(CommandReject.HandlerFault, ex.Message);
-            }
+            return Complete(registration, result);
+        }
 
+        private bool TryBegin(Registration registration, out CommandResult blocked)
+        {
+            _sent++;
+            blocked = default;
+            if (!registration.GmOnly || _gmEnabled) return true;
+            _gmBlocked++;
+            blocked = CommandResult.Fail(CommandReject.GmBlocked, "GM 命令在当前构建不可用");
+            RecordAudit(registration.Type, false, blocked.Reason, blocked.Detail);
+            return false;
+        }
+
+        private CommandResult HandlerFault(Registration registration, Exception failure)
+        {
+            Log.Error(failure, $"Command.{registration.Type.Name}");
+            return Complete(registration, CommandResult.Fail(CommandReject.HandlerFault, failure.Message));
+        }
+
+        private CommandResult Complete(Registration registration, CommandResult result)
+        {
             if (!result.Ok)
             {
                 _failed++;
                 if (result.Reason == CommandReject.None)
                     result = CommandResult.Fail(CommandReject.HandlerRejected, result.Detail);
-                RecordAudit(type, false, result.Reason, result.Detail);
-                return result;
             }
-            RecordAudit(type, true, CommandReject.None, result.Detail);
+            RecordAudit(registration.Type, result.Ok, result.Reason, result.Detail);
             return result;
         }
 
-        /// <summary>撤销（§4）：弹出最新一条成功命令执行 Undo；Undo 异常=隔离（半途即弃不回塞——防死循环）；成功转入重做栈。</summary>
+        /// <summary>撤销成功转入重做栈；失败条目丢弃，注销时清除该注册的全部历史。</summary>
         public bool Undo()
         {
             if (_undo.Count == 0) return false;
-            var entry = _undo[_undo.Count - 1];
-            _undo.RemoveAt(_undo.Count - 1);
-            if (!_undoAdapters.TryGetValue(entry.CommandType, out var undo))
-            {
-                Log.Error($"撤销失败：{entry.CommandType.Name} 处理器已注销", LogTag.Command);
-                RecordAudit(entry.CommandType, false, CommandReject.HandlerFault, "撤销时处理器已注销");
-                return false;                                // 前进语义：该条已弹出不回塞
-            }
+            Invocation invocation = Pop(_undo);
             try
             {
-                undo(entry.Command);
-                _redo.Push(entry);
-                RecordAudit(entry.CommandType, true, CommandReject.None, "Undo");
+                invocation.Registration.Undo(invocation.Command);
+                if (invocation.Registration.Active) _redo.Add(invocation);
+                RecordAudit(invocation.Registration.Type, true, CommandReject.None, "Undo");
                 return true;
             }
-            catch (Exception ex)
+            catch (Exception failure)
             {
-                Log.Error(ex, $"Command.Undo.{entry.CommandType.Name}");
-                RecordAudit(entry.CommandType, false, CommandReject.HandlerFault, ex.Message);
-                return false;                                // 不回塞——防撤销死循环
-            }
-        }
-
-        /// <summary>重做（§4）：弹出重做线顶经 Send 同一核心重新 Execute——Ok 则入撤销栈（Send 内驱动）、审计照记。</summary>
-        public bool Redo()
-        {
-            if (_redo.Count == 0) return false;
-            var entry = _redo.Pop();
-            try
-            {
-                if (!_adapters.TryGetValue(entry.CommandType, out var send))
-                {
-                    Log.Error($"重做失败：{entry.CommandType.Name} 处理器已注销", LogTag.Command);
-                    return false;
-                }
-                return send(entry.Command).Ok;              // Send 驱动审计/统计/撤销入栈全套
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, $"Command.Redo.{entry.CommandType.Name}");
+                HandlerFault(invocation.Registration, failure);
                 return false;
             }
         }
 
-        private struct PendingCommand
+        /// <summary>重放原注册的执行链；保留其他待重做项，成功重新进入撤销栈。</summary>
+        public bool Redo()
         {
-            public Type CommandType;
-            public object Command;
+            if (_redo.Count == 0) return false;
+            Invocation invocation = Pop(_redo);
+            return Execute(invocation.Registration, invocation.Command, replay: true).Ok;
         }
 
-        private struct UndoEntry
+        private static Invocation Pop(List<Invocation> stack)
         {
-            public Type CommandType;
-            public object Command;
-            public UndoEntry(Type commandType, object command) { CommandType = commandType; Command = command; }
+            int last = stack.Count - 1;
+            Invocation invocation = stack[last];
+            stack.RemoveAt(last);
+            return invocation;
         }
 
-
-        private void RecordAudit(Type commandType, bool ok, CommandReject reason, string detail)
+        private void Unregister(Registration registration)
         {
-            _audit[_auditNext] = new CommandAuditEntry { Seq = ++_auditSeq, CommandType = commandType, Ok = ok, Reason = reason, Detail = detail };
+            if (_handlers.TryGetValue(registration.Type, out Registration current)
+                && ReferenceEquals(current, registration)) _handlers.Remove(registration.Type);
+            _undo.RemoveAll(entry => ReferenceEquals(entry.Registration, registration));
+            _redo.RemoveAll(entry => ReferenceEquals(entry.Registration, registration));
+        }
+
+        private void RecordAudit(Type type, bool ok, CommandReject reason, string detail)
+        {
+            _audit[_auditNext] = new CommandAuditEntry(++_auditSeq, type, ok, reason, detail);
             _auditNext = (_auditNext + 1) % AuditCapacity;
         }
 
-        // ---- 读取面（§6：低频轮询；HUD/GM 面板消费）----。
-
-        /// <summary>注册清单发现面：GM 面板据此列出可用命令（GmOnly/描述/注册时序），不硬编码命令清单。</summary>
         public IReadOnlyList<CommandInfo> GetRegisteredInfos()
         {
             var list = new List<CommandInfo>(_handlers.Count);
-            foreach (var kv in _handlers)
-                list.Add(new CommandInfo(kv.Key, kv.Value.Options.GmOnly, kv.Value.Options.Description, kv.Value.RegisteredAt));
+            foreach (Registration registration in _handlers.Values)
+                list.Add(new CommandInfo(registration.Type, registration.GmOnly,
+                    registration.Description, registration.RegisteredAt));
             return list;
         }
 
-        /// <summary>审计读取面：最近 32 条，旧→新序；低频轮询分配可接受。</summary>
         public IReadOnlyList<CommandAuditEntry> GetAuditLog()
         {
             int count = (int)Math.Min(_auditSeq, AuditCapacity);
             var list = new List<CommandAuditEntry>(count);
             int start = (_auditNext - count + AuditCapacity) % AuditCapacity;
-            for (int i = 0; i < count; i++)
-                list.Add(_audit[(start + i) % AuditCapacity]);
+            for (int i = 0; i < count; i++) list.Add(_audit[(start + i) % AuditCapacity]);
             return list;
-        }
-
-        private sealed class Unsubscription : IDisposable
-        {
-            private readonly CommandBus _bus;
-            private readonly Type _type;
-            public Unsubscription(CommandBus bus, Type type) { _bus = bus; _type = type; }
-            public void Dispose()
-            {
-                _bus._handlers.Remove(_type);            // 幂等（二次注销 no-op）；注销后方可重新注册
-            }
         }
 
         public string StatsName => "CommandBus";
 
-        /// <summary>契约：实现负责 into.Clear() 再填入（IModuleStats 同族口径）。</summary>
         public void Snapshot(Dictionary<string, string> into)
         {
             into.Clear();
@@ -331,31 +249,95 @@ namespace LiteFramework.Core.Command
             into["Sent"] = _sent.ToString();
             into["GmBlocked"] = _gmBlocked.ToString();
             into["Failed"] = _failed.ToString();
-            into["QueuedDropped"] = _queuedDropped.ToString();          // 批3 增量键（溢出可观察）
+            into["QueuedDropped"] = _queuedDropped.ToString();
+        }
+
+        private readonly struct Invocation
+        {
+            internal readonly Registration Registration;
+            internal readonly ICommand Command;
+            internal Invocation(Registration registration, ICommand command)
+            {
+                Registration = registration;
+                Command = command;
+            }
+        }
+
+        private sealed class Registration : IDisposable
+        {
+            private CommandBus _owner;
+            internal readonly Type Type;
+            internal readonly bool GmOnly;
+            internal readonly string Description;
+            internal readonly long RegisteredAt;
+            internal Func<ICommand, CommandResult> Execute;
+            internal Func<ICommand, CancellationToken, ValueTask<CommandResult>> ExecuteAsync;
+            internal Action<ICommand> Undo;
+            internal bool Active => _owner != null;
+
+            internal Registration(CommandBus owner, Type type, CommandOptions options, long registeredAt,
+                Func<ICommand, CommandResult> execute,
+                Func<ICommand, CancellationToken, ValueTask<CommandResult>> executeAsync, Action<ICommand> undo)
+            {
+                _owner = owner;
+                Type = type;
+                GmOnly = options?.GmOnly ?? false;
+                Description = options?.Description;
+                RegisteredAt = registeredAt;
+                Execute = execute;
+                ExecuteAsync = executeAsync;
+                Undo = undo;
+            }
+
+            public void Dispose()
+            {
+                CommandBus owner = _owner;
+                if (owner == null) return;
+                _owner = null;
+                try { owner.Unregister(this); }
+                finally
+                {
+                    Execute = null;
+                    ExecuteAsync = null;
+                    Undo = null;
+                }
+            }
         }
     }
 
-    /// <summary>注册清单条目（发现面——GM 面板列出可用命令）。</summary>
+    /// <summary>当前命令注册的发现快照。</summary>
     public readonly struct CommandInfo
     {
         public readonly Type CommandType;
         public readonly bool GmOnly;
         public readonly string Description;
-        public readonly long RegisteredAt;    // 注册时序
+        public readonly long RegisteredAt;
 
         public CommandInfo(Type commandType, bool gmOnly, string description, long registeredAt)
         {
-            CommandType = commandType; GmOnly = gmOnly; Description = description; RegisteredAt = registeredAt;
+            CommandType = commandType;
+            GmOnly = gmOnly;
+            Description = description;
+            RegisteredAt = registeredAt;
         }
     }
 
-    /// <summary>审计条目（§6：命令类型/时序序号/结果/归因——release 排障的"刚才发了什么"）。</summary>
-    public struct CommandAuditEntry
+    /// <summary>命令执行或历史操作的审计快照。</summary>
+    public readonly struct CommandAuditEntry
     {
-        public long Seq;                      // 时序序号（单调）
-        public Type CommandType;
-        public bool Ok;
-        public CommandReject Reason;
-        public string Detail;
+        public readonly long Seq;
+        public readonly Type CommandType;
+        public readonly bool Ok;
+        public readonly CommandReject Reason;
+        public readonly string Detail;
+
+        internal CommandAuditEntry(long seq, Type commandType, bool ok, CommandReject reason, string detail)
+        {
+            Seq = seq;
+            CommandType = commandType;
+            Ok = ok;
+            Reason = reason;
+            Detail = detail;
+        }
     }
 }

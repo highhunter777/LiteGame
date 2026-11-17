@@ -3,8 +3,6 @@ using LiteGame.Battle.View.Entities;
 using LiteGame.Battle.Camera;
 using System;
 using LiteFramework;
-using LiteFramework.Services.Animation.Backend;
-using LiteFramework.Services.Animation.Loading;
 using LiteSim;
 using LiteSim.Map;
 using LiteSim.Weapons;
@@ -15,10 +13,9 @@ using LiteGame.Battle.Input;
 
 using LiteGame.Battle.Characters;
 using LiteGame.Battle.Characters.Drivers.Aim;
-using LiteGame.Battle.Characters.Profiles;
 using LiteGame.Battle.Feedback.DamageNumbers;
 using LiteGame.Battle.Weapons.Fx;
-using LiteGame.Battle.Animation.Config;
+
 using LiteFramework.Core.Event;
 using LiteFramework.Core.Logging;
 using LiteFramework.Services.Content.Loading;
@@ -47,8 +44,8 @@ namespace LiteGame.Battle.View.Assembly
         /// <summary>建视图 + 挂本局数据源 + 移动动画驱动（须在 StartGame 之后调用）。</summary>
         /// <param name="attachView">视图端口挂载口（把建好的视图交给对局上下文接线；本件不认识上下文）。</param>
         public void AttachCore(SimWorldState predictedState, WeaponTable weapons, IEventBus events, Action<IBattleView> attachView,
-            Transform viewRoot, GameObject prefab, ICameraService camera, AnimationClipManifest manifest,
-            IAnimationBackendFactory backendFactory = null, Func<Vector3?> aimPointOf = null,
+            Transform viewRoot, GameObject prefab, ICameraService camera, float aimMoveSpeed,
+            Func<Vector3?> aimPointOf = null,
             WeaponGripCatalog gripCatalog = null)
         {
             _viewRoot = viewRoot;
@@ -60,14 +57,9 @@ namespace LiteGame.Battle.View.Assembly
                 events: events);                                  // 帧事件唯一投递面（Match 作用域总线）
             attachView?.Invoke(View);
 
-            // 动画 Profile：表单源（读口行 → 按模型族装载——缺行/坏行在装配期显性失败）。
-            var animationProfile = AnimationProfileLoader.FromRows(
-                AnimationProfileConfig.Rows, CombatGirlsAnimationProfile.ModelFamily);
-            Locomotion = new CharacterLocomotionDriver(View, animationProfile,
-                manifest: manifest,                               // 清单在 = 去 AC 主路径供片；缺清单回退控制器便利源
+            Locomotion = new CharacterLocomotionDriver(View, aimMoveSpeed,
                 cameraPitchOf: camera != null ? (Func<float>)(() => camera.LookPitch) : null,   // TPS 俯仰姿态源
                 aimPointOf: aimPointOf,                           // ADS/腰射枪口对齐源（准心世界点）
-                backendFactory: backendFactory,                  // 引擎后端由装配根注入（模块不 new 框架适配器）
                 gripCatalog: gripCatalog);                        // grip.bin 装载的持枪数据（null = 降级）
         }
 

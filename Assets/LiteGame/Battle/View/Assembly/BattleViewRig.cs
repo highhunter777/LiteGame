@@ -5,7 +5,6 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteFramework.Adapters.Unity.Objects;
-using LiteFramework.Services.Animation.Backend;
 using LiteSim;
 using LiteSim.Determinism;
 using UnityEngine;
@@ -61,7 +60,6 @@ namespace LiteGame.Battle.View.Assembly
         private IBattleDevOverlay _devOverlay;             // 开发叠加层（爆头绘制/自瞄验证；开发装配提供，发布 = null）
         private WeaponGripCatalog _gripCatalog;            // 持枪数据（grip.bin 装载；null = 降级）
         private readonly RootMotionDigestHolder _rootMotionDigest;   // 根位移摘要登记口（容器装配期注册；null = 测试装配）
-        private readonly IAnimationBackendFactory _backendFactory;    // 动画后端工厂（装配根注入；null = 驱动降级）
         private readonly BattleStrategyProfile _strategy;             // 策略表投影（HUD 排行/伤害数字参数）
         private RootMotionCatalog _rootMotionCatalog;                // 根位移数据（rootmotion.bin 装载；对局必备）
         private bool _disposed;
@@ -74,7 +72,7 @@ namespace LiteGame.Battle.View.Assembly
             Func<UIThemeAsset> themeProvider = null, global::LiteGame.App.Development.IDevSession dev = null,
             IBattleDevOverlay devOverlay = null, Action<SimVector3> teleportDispatch = null,
             LookPreferences lookPreferences = null, RootMotionDigestHolder rootMotionDigest = null,
-            IAnimationBackendFactory animationBackendFactory = null, BattleStrategyProfile? strategy = null)
+            BattleStrategyProfile? strategy = null)
         {
             if (content == null) throw new ArgumentNullException(nameof(content));
             if (account == null) throw new ArgumentNullException(nameof(account));
@@ -86,7 +84,6 @@ namespace LiteGame.Battle.View.Assembly
             _devOverlay = devOverlay;
             _teleportDispatch = teleportDispatch;
             _rootMotionDigest = rootMotionDigest;
-            _backendFactory = animationBackendFactory;
             _strategy = strategy ?? BattleStrategyProfile.Default;
 
             _viewScope = account.CreateChild("BattleView");
@@ -235,8 +232,8 @@ namespace LiteGame.Battle.View.Assembly
                 openBattleMenu != null ? new UnityEngine.Events.UnityAction(openBattleMenu) : null;
 
             _viewAssembler.AttachCore(_context.Sim.State, _context.Weapons, _context.Events, _context.AttachView,
-                _viewRoot, _assets.Prefab, _camera,
-                _assets.ClipManifestLease?.Asset, _backendFactory, aimPointOf: () => _lookController.AimPoint,
+                _viewRoot, _assets.Prefab, _camera, _context.AimMoveSpeed,
+                aimPointOf: () => _lookController.AimPoint,
                 gripCatalog: _gripCatalog);
 
             HitFeedbackDispatcher dispatcher = _feedbackAssembler.CreateDispatcher(_viewAssembler.View);

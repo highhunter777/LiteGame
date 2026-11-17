@@ -1,85 +1,66 @@
 using System;
 using System.Collections.Generic;
 using LiteFramework.Adapters.Unity.Objects;
-using UnityEngine;
 using LiteFramework.Core.Pool;
 using LiteFramework.Hosting.Lifecycle;
-
+using UnityEngine;
 
 namespace LiteFramework.Services.Entity
 {
-    /// <summary>
-    /// GameObject 对象池（三池分工的第三件：**包 Core ObjectPool&lt;T&gt; 做底层， 不自研第二套池逻辑**；纯数据对象 → ReferencePool。）。
-    /// </summary>
+    /// <summary>按资源键分桶的 GameObject 池；闲置对象停放在 inactive 根下。</summary>
     public sealed class GameObjectPool
     {
-        /// <summary>自建池根的对象名（诊断面识别；勿在别处再写一份）。</summary>
         public const string RootName = "[GameObjectPool]";
-
         private readonly Dictionary<string, ObjectPool<GameObject>> _buckets = new Dictionary<string, ObjectPool<GameObject>>(8);
-        private readonly Dictionary<GameObject, string> _keys = new Dictionary<GameObject, string>(32);   // 产物 → 桶键（Release 自描述归桶）
-        private readonly List<GameObject> _deadKeys = new List<GameObject>(8);                            // 外部销毁留下的悬空键（Clear 时收）
-        private Transform _root;                           // 池化停放容器（整体隐藏——池内物必非激活）；Dispose 后置空
+        private readonly Dictionary<GameObject, string> _keys = new Dictionary<GameObject, string>(32);
+        private readonly List<GameObject> _deadKeys = new List<GameObject>(8);
+        private readonly bool _ownsRoot;
+        private Transform _root;
 
         public GameObjectPool(Transform root = null, int maxIdlePerKey = 32)
         {
-            MaxIdlePerKey = maxIdlePerKey < 1 ? 1 : maxIdlePerKey;
-            if (root != null)
-            {
-                _root = root;
-                _ownsRoot = false;
-            }
-            else
-            {
-                _ownsRoot = true;
-                _root = new GameObject(RootName).transform;
-                // DontDestroyOnLoad 仅 Play mode 合法（编辑器脚本/EditMode 用例直调抛 InvalidOperationException）——
-                // 与 UIService/AudioService 同口径：编辑态跳过，编辑态池随测试作用域销毁即可。
-                if (Application.isPlaying)
-                    UnityEngine.Object.DontDestroyOnLoad(_root.gameObject);
-            }
+            MaxIdlePerKey = Math.Max(1, maxIdlePerKey);
+            _ownsRoot = root == null;
+            _root = root != null ? root : new GameObject(RootName).transform;
+            if (_ownsRoot && Application.isPlaying) UnityEngine.Object.DontDestroyOnLoad(_root.gameObject);
             _root.gameObject.SetActive(false);
         }
 
-        private bool _ownsRoot;                              // 自建根才由本池销毁（注入的 root 归注入方）
-
         public int MaxIdlePerKey { get; }
 
-        /// <summary>取：桶命中复用（Acquire → 重挂父 → 激活 → OnSpawn），未命中 create 现建（记池内桶键）。
-        /// 工厂拒绝（返回 null，如资源缺失）时按 null 返回——与 <see cref="ObjectPool{T}"/> 契约一致。</summary>
+        /// <summary>借出时先设置父级（含 null），再激活；工厂返回 null 原样透传。</summary>
         public GameObject Get(string key, Func<GameObject> create, Transform parent = null)
         {
             if (key == null) throw new ArgumentNullException(nameof(key));
             if (create == null) throw new ArgumentNullException(nameof(create));
+            return Activate(GetBucket(key, create).Acquire(), parent);
+        }
 
-            var go = GetBucket(key, create).Acquire();
+        public bool TryGet(string key, out GameObject go, Transform parent = null)
+        {
+            if (key == null) throw new ArgumentNullException(nameof(key));
+            go = null;
+            if (!_buckets.TryGetValue(key, out var bucket) || bucket.UnusedCount == 0) return false;
+            go = Activate(bucket.Acquire(), parent);
+            return go != null;
+        }
+
+        private static GameObject Activate(GameObject go, Transform parent)
+        {
             if (go == null) return null;
-            if (parent != null) go.transform.SetParent(parent, false);
+            go.transform.SetParent(parent, false);
+            go.SetActive(true);
             return go;
         }
 
-        /// <summary>尝试复用（供异步加载管线先查池——UnusedCount&gt;0 时 Acquire 走复用不新建；未命中再走加载）。</summary>
-        public bool TryGet(string key, out GameObject go, Transform parent = null)
-        {
-            go = null;
-            if (!_buckets.TryGetValue(key, out var pool) || pool.UnusedCount == 0) return false;
-            go = pool.Acquire();
-            if (parent != null) go.transform.SetParent(parent, false);
-            return true;
-        }
-
-        /// <summary>还：OnRecycle → 隐藏 → 归桶（按池内桶键自描述）。非本池产物抛（fail-fast）。</summary>
         public void Release(GameObject go)
         {
             if (go == null) throw new ArgumentNullException(nameof(go));
-            if (!_keys.TryGetValue(go, out var key))
-                throw new InvalidOperationException("该 GameObject 不是本池产物（无桶键记录），禁止入池");
-
-            if (_root != null) go.transform.SetParent(_root, false);   // Dispose 后无停放容器——保持在位即可
-            GetBucket(key, null).Release(go);       // 桶必然已存在（产物由此而出）
+            if (!_keys.TryGetValue(go, out var key)) throw new InvalidOperationException("该 GameObject 不是本池产物");
+            if (_root != null) go.transform.SetParent(_root, false);
+            _buckets[key].Release(go);
         }
 
-        /// <summary>当前桶中（闲置）总数——统计/HUD 用。</summary>
         public int PooledTotal
         {
             get
@@ -90,67 +71,59 @@ namespace LiteFramework.Services.Entity
             }
         }
 
-        public int PooledCount(string key)
-            => _buckets.TryGetValue(key, out var pool) ? pool.UnusedCount : 0;
+        public int PooledCount(string key) => _buckets.TryGetValue(key, out var bucket) ? bucket.UnusedCount : 0;
 
-        /// <summary>
-        /// 排空全部桶并销毁闲置实例（池的生命周期释放面——宿主关闭/场景卸载时调用）。
-        /// </summary>
+        /// <summary>尝试销毁每个闲置实例；在用对象不受影响。</summary>
         public void Clear()
         {
-            foreach (var bucket in _buckets.Values)
-                bucket.Clear();                            // ObjectPool.Clear = Trim(0)：销毁全部闲置件
-            PruneDeadKeys();                               // 外部 Destroy 的活体（场景卸载）留悬空键——顺手收掉
-        }
-
-        /// <summary>摘掉已销毁对象的桶键（外部 Destroy 属违约，只防字典累积）。</summary>
-        private void PruneDeadKeys()
-        {
-            if (_keys.Count == 0) return;
+            List<Exception> failures = null;
+            foreach (var bucket in new List<ObjectPool<GameObject>>(_buckets.Values))
+                try { bucket.Clear(); }
+                catch (Exception error) { (failures ??= new List<Exception>()).Add(error); }
             _deadKeys.Clear();
             foreach (var pair in _keys)
                 if (pair.Key == null) _deadKeys.Add(pair.Key);
             foreach (var dead in _deadKeys) _keys.Remove(dead);
+            if (failures != null) throw new AggregateException("GameObject 池清理失败", failures).Flatten();
         }
 
-        /// <summary>
-        /// 池的完整释放面：<see cref="Clear"/> + 销毁自建池根（未注入 root 时才有权销毁——注入的 root 归注入方）。
-        /// 幂等；释放后再 Get/Release 会自建新桶（不抛——池是可再生的，与服务关闭语义不同）。
-        /// </summary>
+        /// <summary>排空闲置件并销毁自建根；注入根归调用方。池仍可再次借还。</summary>
         public void Dispose()
         {
-            Clear();
+            List<Exception> failures = null;
+            try { Clear(); }
+            catch (Exception error) { (failures ??= new List<Exception>()).Add(error); }
             if (_ownsRoot && _root != null)
             {
-                UnityObjects.Destroy(_root.gameObject);
-                _root = null;
+                var root = _root;
+                try { UnityObjects.Destroy(root.gameObject); _root = null; }
+                catch (Exception error) { (failures ??= new List<Exception>()).Add(error); }
             }
+            if (failures != null) throw new AggregateException("GameObject 池释放失败", failures).Flatten();
         }
 
         private ObjectPool<GameObject> GetBucket(string key, Func<GameObject> create)
         {
-            if (!_buckets.TryGetValue(key, out var pool))
-            {
-                pool = new ObjectPool<GameObject>(
-                    create: () =>
-                    {
-                        var go = create != null ? create() : new GameObject(key);
-                        if (go != null) _keys[go] = key;        // 桶键记账在池内，不往实例补组件
-                        return go;                              // null = 工厂拒绝（资源缺失），交回 Acquire 处理
-                    },
-                    onGet: go => go.SetActive(true),
-                    onRelease: go => go.SetActive(false),
-                    onDestroy: go =>
-                    {
-                        if (go != null) _keys.Remove(go);
-                        UnityObjects.Destroy(go);
-                    },
-                    maxIdle: MaxIdlePerKey,
-                    statsName: $"GameObjectPool.{key}",
-                    diagnoseDoubleRelease: DevBuildFacts.IsDevelopment);
-                _buckets[key] = pool;
-            }
-            return pool;
+            if (_buckets.TryGetValue(key, out var bucket)) return bucket;
+            bucket = new ObjectPool<GameObject>(
+                create: () =>
+                {
+                    var go = create != null ? create() : new GameObject(key);
+                    if (go != null) _keys[go] = key;
+                    return go;
+                },
+                onRelease: go => go.SetActive(false),
+                onDestroy: go =>
+                {
+                    if (!ReferenceEquals(go, null)) _keys.Remove(go);
+                    UnityObjects.Destroy(go);
+                },
+                maxIdle: MaxIdlePerKey,
+                validateOnAcquire: go => go != null,
+                statsName: $"GameObjectPool.{key}",
+                diagnoseDoubleRelease: DevBuildFacts.IsDevelopment);
+            _buckets.Add(key, bucket);
+            return bucket;
         }
     }
 }

@@ -1,9 +1,6 @@
 using LiteGame.Modules.Config;
-using LiteGame.Battle.Animation.Config;
 using LiteGame.Battle.Config;
 using System;
-using System.Collections.Generic;
-using LiteFramework.Services.Animation.Loading;
 using LiteSim;
 using LiteSim.Weapons;
 using cfg;
@@ -35,23 +32,6 @@ namespace LiteGame.App.Content.Config
                     return $"tbweapon id={row.Id} slot 越界：{row.Slot}（槽数 {SimConfig.WeaponSlotsPerEntity}——切枪装备依赖槽位映射）";
                 if (row.Pellets < 1)
                     return $"tbweapon id={row.Id} pellets 非法：{row.Pellets}（≥1——零弹丸＝哑枪，错表必两端分叉）";
-            }
-
-            // 动画 Profile 行：翻译边界（类别/通道字符串）+ 全族装载演练——语义校验
-            // （速度区间/两栖/回退防环/空绑定）全部前置到启动，错表炸在 Preload 而非对局装配
-            if (candidate.Tbanimationprofile == null || candidate.Tbanimationprofile.DataList.Count == 0)
-                return "tbanimationprofile 空表——表源被改坏或生成物过期";
-            try
-            {
-                var animRows = AnimationProfileTableMapper.ToRows(candidate.Tbanimationprofile);
-                var families = new HashSet<string>();
-                foreach (var row in animRows) families.Add(row.ModelFamily);
-                foreach (string family in families)
-                    AnimationProfileLoader.FromRows(animRows, family);   // 装载演练：结果丢弃，只为把语义错误炸在此处
-            }
-            catch (Exception ex)
-            {
-                return $"tbanimationprofile: {ex.Message}";
             }
 
             // 准心调参表（表现域——不进判定面摘要，行完整性仍是配置错误）：每把武器一行 + 值域 （缺行/错值炸 Preload，不在对局内静默丢手感）。

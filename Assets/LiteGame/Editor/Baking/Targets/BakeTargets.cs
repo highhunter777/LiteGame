@@ -5,6 +5,7 @@ using UnityEditor;
 using UnityEngine;
 using LiteGame.Modules.Config;
 using LiteGame.Battle.Map;
+using LiteGame.Battle.Characters.Profiles;
 
 namespace LiteGame.Editor.Baking.Targets
 {
@@ -15,16 +16,14 @@ namespace LiteGame.Editor.Baking.Targets
     {
         // ---- 目标资产（工具箱内唯一出处）----
 
-        /// <summary>烘焙唯一来源 prefab（**不入版本管理**——重烘需本地还原；运行时同值见
-        /// SimView.DefaultEntityPrefab / CombatGirlsAnimationProfile.ViewPrefabPath，属运行时面另行登记）。</summary>
-        public const string PrefabPath = "Assets/LiteGame/Battle/Content/Characters/Player(Rifle).prefab";
+        /// <summary>烘焙目标角色预制体。</summary>
+        public const string PrefabPath = NativeAnimatorContract.ViewPrefabPath;
 
-        /// <summary>参考姿态控制器（采样参考片段用；换包/换控制器后全工具箱重烘）。</summary>
-        public const string ControllerPath = "Assets/ThirdParty/CombatGirlsCharacterPack/RifleGirl/Animations/Rifle_Controller.controller";
+        /// <summary>参考姿态控制器。</summary>
+        public const string ControllerPath = NativeAnimatorContract.ControllerPath;
 
-        /// <summary>参考姿态片段（t=0 净姿态）：射弹时刻视觉姿态单族——瞄准=AimIdle、腰射开火窗 FireIdle
-        /// 亦以 AimIdle 循环填窗（见 CombatGirlsAnimationProfile/CombatAnimMachine），故单套常量取 AimIdle t=0。</summary>
-        public const string ReferenceClip = "AimIdle";
+        /// <summary>射弹与持枪采样使用的参考姿态片段。</summary>
+        public const string ReferenceClip = NativeAnimatorContract.ReferenceClip;
 
         // ---- 各工具产物 ----
 

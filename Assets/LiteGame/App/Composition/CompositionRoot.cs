@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.Services.Animation.Backend;
 using LiteFramework.Hosting.Lifecycle;
 using LiteFramework.Services.UI.Anim;
 using LiteFramework.Services.UI.Bind.Generated;
@@ -121,7 +120,6 @@ namespace LiteGame.App.Composition
         private readonly Func<IRoomSessionBridge> _roomBridgeFactory;
         private readonly Func<IBattleDevDiagnostics> _devDiagnostics;
         private readonly Func<IBattleDevOverlay> _devOverlay;
-        private readonly IAnimationBackendFactory _animationBackendFactory;
         private readonly Func<SimParamsOverrides> _simParams;
         private SimParamsOverrides _simParamsOverrides;
         private SettingService _settings;
@@ -182,7 +180,6 @@ namespace LiteGame.App.Composition
         /// <c>IRoomView</c> 同实例；<see cref="BuildProcedure"/> 创建后由 <see cref="WirePageServices"/> 读同一份）。</param>
         /// <param name="devDiagnostics">开发诊断实现提供者（null = 发布形态不登记诊断）。</param>
         /// <param name="devOverlay">开发叠加层来源（null = 发布形态）。</param>
-        /// <param name="animationBackendFactory">动画后端工厂（适配器由 AppComposition 构造——组合根只认端口）。</param>
         /// <param name="simParams">判定参数覆写面提供者（实例归 AppComposition；同引用装订在 <see cref="WireSimParams"/>）。
         /// **本组合根只在构造传输时转交与装订登记**——求值点是进房单点，装配期门恒假。</param>
         internal CompositionRoot(
@@ -197,8 +194,7 @@ namespace LiteGame.App.Composition
             Func<IRoomSessionBridge> roomBridgeFactory,
             Func<SimParamsOverrides> simParams,
             Func<IBattleDevDiagnostics> devDiagnostics = null,
-            Func<IBattleDevOverlay> devOverlay = null,
-            IAnimationBackendFactory animationBackendFactory = null)
+            Func<IBattleDevOverlay> devOverlay = null)
         {
             _statsView = _stats.AsReadOnly();
             DeployBake = deployBake ?? throw new ArgumentNullException(nameof(deployBake));
@@ -213,7 +209,6 @@ namespace LiteGame.App.Composition
             _simParams = simParams ?? throw new ArgumentNullException(nameof(simParams));
             _devDiagnostics = devDiagnostics;
             _devOverlay = devOverlay;
-            _animationBackendFactory = animationBackendFactory;
         }
 
         /// <inheritdoc />
@@ -704,7 +699,6 @@ namespace LiteGame.App.Composition
                 Look,                                          // 视角手感偏好（设置单元单实例）
                 _rootMotionDigest,                             // 根位移摘要登记口（对局装载写入）
                 _devOverlay,                                   // 开发叠加层来源（发布 null）
-                _animationBackendFactory,                      // 动画后端工厂（适配器由组合根注入）
                 strategy);                                     // 策略表投影（规则/排行/伤害数字参数）
         }
 

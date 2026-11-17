@@ -1,4 +1,4 @@
-﻿using LiteGame.App.Pages;
+using LiteGame.App.Pages;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -499,5 +499,97 @@ namespace LiteGame.Tests.EditMode
             }
             finally { feedback.Dispose(); }
         }
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LoadingOpenCancellationIsNormalAndLeavesScopeOwnerInControl(bool typed)
+        {
+            var pending = new UniTaskCompletionSource<UIForm>();
+            using var feedback = new FeedbackService(_ui, _dialogs, _nav, FeedbackConfiguration.Create(),
+                open: _ => pending.Task);
+            int errors = LiteFramework.Core.Logging.Log.ErrorCount;
+            using (feedback.BeginLoading("cancel-open"))
+            {
+                Exception canceled = typed
+                    ? new UIOpenException(UIOpenFailure.Canceled, LoadingFormId, "authoritative close")
+                    : new OperationCanceledException();
+                pending.TrySetException(canceled);
+                Assert.AreEqual(errors, LiteFramework.Core.Logging.Log.ErrorCount, "normal cancellation is not a load error");
+                Assert.IsTrue(feedback.IsLoading, "the owning loading scope still controls its lifetime");
+                Assert.IsFalse(feedback.LoadingVisible);
+            }
+            Assert.IsFalse(feedback.IsLoading);
+        }
+
+        [Test]
+        public void RealUiCloseDuringLoadingOpenIsTypedCancellationAndNextLoadingStillWorks()
+        {
+            var catalog = new FakeCatalog();
+            catalog.Add(LoadingFormId, layer: 3);
+            var pending = new UniTaskCompletionSource<IUIPrefabLease>();
+            CancellationToken workToken = default;
+            bool hold = true;
+            var prefab = FakeLoadingPrefab("cancel-retry");
+            using var ui = new UIService(catalog, transitionStrategy: new InstantTransition(),
+                loadPrefab: (location, token) => {
+                    workToken = token;
+                    return hold ? pending.Task.AttachExternalCancellation(token)
+                        : UniTask.FromResult<IUIPrefabLease>(UIPrefabLeases.Unowned(prefab));
+                });
+            using var dialogs = new DialogService(ui);
+            using var feedback = new FeedbackService(ui, dialogs, new UINavigationController(ui), FeedbackConfiguration.Create());
+            int errors = LiteFramework.Core.Logging.Log.ErrorCount;
+            using (feedback.BeginLoading("enter-battle"))
+            {
+                Assert.IsTrue(workToken.CanBeCanceled);
+                ui.CloseAsync(LoadingFormId).GetAwaiter().GetResult();
+                Assert.IsTrue(workToken.IsCancellationRequested);
+                Assert.AreEqual(errors, LiteFramework.Core.Logging.Log.ErrorCount, "normal battle transition closes an in-flight loading form");
+                Assert.IsFalse(ui.IsOpen(LoadingFormId));
+                Assert.IsFalse(feedback.LoadingVisible);
+            }
+            hold = false;
+            using (feedback.BeginLoading("retry-loading"))
+            {
+                for (int i = 0; i < 20; i++) ui.Tick(0.05f);
+                Assert.IsTrue(feedback.LoadingVisible, "canceled opening must retire its registration and permit next loading");
+                Assert.IsTrue(ui.IsOpen(LoadingFormId));
+            }
+            for (int i = 0; i < 20; i++) ui.Tick(0.05f);
+            Assert.IsFalse(ui.IsOpen(LoadingFormId));
+            Assert.IsFalse(feedback.IsLoading);
+            Assert.AreEqual(errors, LiteFramework.Core.Logging.Log.ErrorCount);
+        }
+
+        [TestCase(UIOpenFailure.LoadFailed)]
+        [TestCase(UIOpenFailure.InitFailed)]
+        [TestCase(UIOpenFailure.Busy)]
+        [TestCase(UIOpenFailure.Rejected)]
+        [TestCase(UIOpenFailure.Timeout)]
+        public void LoadingOpenNonCancellationFailuresRemainObservable(UIOpenFailure reason)
+        {
+            AssertLoadingFailureLogged(new UIOpenException(reason, LoadingFormId, "must-observe-" + reason));
+        }
+
+        [Test]
+        public void LoadingOpenUnexpectedFailureRemainsObservable()
+            => AssertLoadingFailureLogged(new ApplicationException("must-observe-unexpected"));
+
+        private void AssertLoadingFailureLogged(Exception failure)
+        {
+            var pending = new UniTaskCompletionSource<UIForm>();
+            using var feedback = new FeedbackService(_ui, _dialogs, _nav, FeedbackConfiguration.Create(),
+                open: _ => pending.Task);
+            int errors = LiteFramework.Core.Logging.Log.ErrorCount;
+            using (feedback.BeginLoading("failure-open"))
+            {
+                pending.TrySetException(failure);
+                Assert.AreEqual(errors + 1, LiteFramework.Core.Logging.Log.ErrorCount, "only cancellation is a normal outcome");
+                var recent = LiteFramework.Core.Logging.Log.Recent;
+                Assert.IsTrue(recent[recent.Count - 1].Message.Contains(failure.Message), "original non-cancellation failure remains visible");
+                Assert.IsFalse(feedback.LoadingVisible);
+            }
+            Assert.IsFalse(feedback.IsLoading);
+        }
+
     }
 }

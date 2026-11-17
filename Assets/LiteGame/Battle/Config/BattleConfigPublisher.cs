@@ -2,9 +2,7 @@ using LiteGame.App.Diagnostics.Logging;
 using LiteSim.Combat.Config;
 using LiteGame.Modules.Config;
 using LiteFramework.Core.Logging;
-using LiteGame.Battle.Animation.Config;
 using System;
-using System.Collections.Generic;
 using LiteFramework;
 using LiteSim;
 using LiteSim.Combat;
@@ -30,7 +28,6 @@ namespace LiteGame.Battle.Config
             ApplyCombatValues(tables);
             ApplyMovementValues(tables);
             ApplyWeaponTable(tables);
-            ApplyAnimationProfile(tables);
             Strategy = strategy;
         }
         /// <summary>
@@ -126,18 +123,5 @@ namespace LiteGame.Battle.Config
                     $"mag={rifle.MagazineSize} 节拍={rifle.FireIntervalFrames}帧）", GameLogTags.Config);
         }
 
-        /// <summary>
-        /// 动画 Profile 装载（表 → AnimationProfileRow 列表并原子发布）；语义校验已在前置步骤完成。
-        /// 消费方经 <see cref="AnimationProfileLoader.FromRows"/> 按模型族装配，失败炸在装配期。
-        /// </summary>
-        private static void ApplyAnimationProfile(Tables tables)
-        {
-            var rows = AnimationProfileTableMapper.ToRows(tables.Tbanimationprofile);
-            AnimationProfileConfig.Publish(rows);
-
-            var families = new HashSet<string>();
-            foreach (var row in rows) families.Add(row.ModelFamily);
-            Log.Info($"动画 Profile 行装载：{rows.Count} 行/{families.Count} 族（读口 AnimationProfileConfig.Rows）", GameLogTags.Config);
-        }
     }
 }

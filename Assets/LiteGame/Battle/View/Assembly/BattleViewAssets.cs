@@ -6,12 +6,10 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteFramework.Adapters.Unity.Objects;
-using LiteFramework.Services.Animation.Loading;
 using UnityEngine;
 using LiteFramework.Services.UI.Style;
 using LiteFramework.Services.UI.Style.Theme;
 
-using LiteGame.Battle.Characters.Profiles;
 using LiteGame.Battle.Feedback;
 using LiteGame.Battle.Feedback.DamageNumbers;
 using LiteGame.Battle.Hud.Model;
@@ -24,7 +22,7 @@ using LiteFramework.Services.Content.Loading;
 namespace LiteGame.Battle.View.Assembly
 {
     /// <summary>
-    /// 对局视图的**资源取件域**：角色 prefab / 激光束 / HUD prefab / 出生保护壳 / 飘字底件与四档材质 / 片段清单 / 四组音效——全部经内容服务租约并登记视图作用域。
+    /// 对局视图的**资源取件域**：角色 prefab / 激光束 / HUD prefab / 出生保护壳 / 飘字底件与四档材质 / 四组音效——全部经内容服务租约并登记视图作用域。
     /// </summary>
     internal sealed class BattleViewAssets
     {
@@ -46,10 +44,6 @@ namespace LiteGame.Battle.View.Assembly
         private const string DamageNumberMatCausedCrit = "Assets/LiteGame/Battle/Content/FX/fx_damage_number_caused_crit.mat";
         private const string DamageNumberMatReceived = "Assets/LiteGame/Battle/Content/FX/fx_damage_number_received.mat";
         private const string DamageNumberMatReceivedCrit = "Assets/LiteGame/Battle/Content/FX/fx_damage_number_received_crit.mat";
-
-        /// <summary>角色片段清单（去 AC 主路径的片源：键→Clip 显式引用的纯配置资产）。
-        /// 路径单源在动画 Profile——角色族配置归一处。</summary>
-        private const string ClipManifestPath = CombatGirlsAnimationProfile.ClipManifestPath;
 
         private readonly IContentService _content;
         private readonly ClientScope _viewScope;
@@ -76,10 +70,9 @@ namespace LiteGame.Battle.View.Assembly
         public AssetLease<GameObject> ProtectionShellLease { get; private set; }
         public AssetLease<GameObject> DamageNumberLease { get; private set; }
         public DamageNumberMaterialSet DamageNumberMaterials { get; private set; }
-        public AssetLease<AnimationClipManifest> ClipManifestLease { get; private set; }
         public IReadOnlyList<AssetLease<AudioClip>> AudioLeases => _audioLeases;
 
-        /// <summary>取全部对局表现资源（角色 prefab → 激光束 → HUD → 保护壳 → 飘字底件 → 逐档材质 → 片段清单 → 音效 clip）。
+        /// <summary>取全部对局表现资源（角色 prefab → 激光束 → HUD → 保护壳 → 飘字底件 → 逐档材质 → 音效 clip）。
         /// 逐项失败只降级该项（缺角色资源＝无角色视图），不把缺美术当对局失败。</summary>
         public async UniTask LoadAsync(CancellationToken ct)
         {
@@ -95,8 +88,6 @@ namespace LiteGame.Battle.View.Assembly
             await AcquireDamageNumberAsync(ct);
             ThrowIfCancellationRequested(ct);
             await AcquireDamageNumberMaterialsAsync(ct);
-            ThrowIfCancellationRequested(ct);
-            await AcquireClipManifestAsync(ct);
             ThrowIfCancellationRequested(ct);
             await AcquireAudioClipsAsync(ct);
             ThrowIfCancellationRequested(ct);
@@ -136,7 +127,6 @@ namespace LiteGame.Battle.View.Assembly
             ProtectionShellLease = null;
             DamageNumberLease = null;
             DamageNumberMaterials = null;
-            ClipManifestLease = null;
             _audioLeases.Clear();
         }
 
@@ -285,15 +275,6 @@ namespace LiteGame.Battle.View.Assembly
             }
             DamageNumberMaterials = new DamageNumberMaterialSet(
                 materials[0], materials[1], materials[2], materials[3]);
-        }
-
-        /// <summary>取角色片段清单（键→Clip 显式引用的纯配置）。资源缺失 → **静默降级**：驱动回退控制器便利源。</summary>
-        private async UniTask AcquireClipManifestAsync(CancellationToken ct)
-        {
-            AssetLease<AnimationClipManifest> lease = await AcquireAsync<AnimationClipManifest>(ClipManifestPath,
-                "片段清单缺失/加载失败，动画回退控制器便利源", null, ct);
-            ThrowIfCancellationRequested(ct);
-            ClipManifestLease = lease;
         }
 
         /// <summary>取对局音效 clip 租约（开火/命中/爆头/死亡——逐条独立降级，单条缺失只静默该 kind）。</summary>

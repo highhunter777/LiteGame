@@ -4,7 +4,8 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using LiteFramework;
-using Xunit;
+using Xunit;
+
 using LiteFramework.Core.Command;
 using LiteFramework.Core.Diagnostics;
 
@@ -214,5 +215,104 @@ namespace LiteFramework.Tests
             Assert.Equal(64, undone);                       // 只剩 64 条可撤
             Assert.False(commands.CanUndo);
         }
+        [Fact]
+        public void OldRegistrationTokenCannotRemoveReplacementAndHistoryDoesNotCrossRegistration()
+        {
+            var bus = new CommandBus();
+            var original = new UndoableEcho();
+            var retired = bus.RegisterUndoable(original);
+            bus.Send(new Ping());
+            Assert.True(bus.CanUndo);
+            retired.Dispose();
+            var replacement = new UndoableEcho();
+            using var current = bus.RegisterUndoable(replacement);
+            retired.Dispose();
+            Assert.True(bus.HasHandler<Ping>());
+            Assert.False(bus.CanUndo);
+            Assert.False(bus.Undo());
+            Assert.Equal(0, original.Undos);
+            Assert.Equal(0, replacement.Undos);
+            ICommand erased = new Ping();
+            Assert.True(bus.Send(erased).Ok);
+            Assert.Equal(1, replacement.Calls);
+        }
+
+        [Fact]
+        public void TwoUndoTwoRedoPreserveBothHistoryEntries()
+        {
+            var bus = new CommandBus();
+            var handler = new UndoableEcho();
+            using var registration = bus.RegisterUndoable(handler);
+            bus.Send(new Ping());
+            bus.Send(new Ping());
+            Assert.True(bus.Undo());
+            Assert.True(bus.Undo());
+            Assert.True(bus.Redo());
+            Assert.True(bus.CanRedo);
+            Assert.True(bus.Redo());
+            Assert.False(bus.CanRedo);
+            Assert.Equal(4, handler.Calls);
+            Assert.Equal(2, handler.Undos);
+        }
+
+        [Fact]
+        public void RetiredQueuedInvocationNeverExecutesReplacement()
+        {
+            var bus = new CommandBus();
+            var original = new EchoHandler();
+            var registration = bus.Register(original);
+            bus.SendQueued(new Ping());
+            registration.Dispose();
+            var replacement = new EchoHandler();
+            using var current = bus.Register(replacement);
+            bus.Tick(0f);
+            Assert.Equal(0, original.Calls);
+            Assert.Equal(0, replacement.Calls);
+            Assert.False(bus.GetAuditLog().Last().Ok);
+        }
+
+        private sealed class DeferredHandler : IAsyncCommandHandler<Ping>
+        {
+            internal readonly TaskCompletionSource<CommandResult> Completion = new TaskCompletionSource<CommandResult>();
+            internal int Calls;
+            public async ValueTask<CommandResult> ExecuteAsync(Ping command, CancellationToken ct)
+            {
+                Calls++;
+                return await Completion.Task;
+            }
+        }
+
+        [Fact]
+        public async Task InflightAsyncKeepsOriginalInvocationAfterUnregister()
+        {
+            var bus = new CommandBus();
+            var original = new DeferredHandler();
+            var registration = bus.RegisterAsync(original);
+            var task = bus.SendAsync(new Ping());
+            registration.Dispose();
+            var replacement = new AsyncPingHandler();
+            using var current = bus.RegisterAsync(replacement);
+            original.Completion.SetResult(CommandResult.Success("original"));
+            var result = await task;
+            Assert.True(result.Ok);
+            Assert.Equal("original", result.Detail);
+            Assert.Equal(1, original.Calls);
+            Assert.Equal(0, replacement.Calls);
+            Assert.True(bus.GetAuditLog().Last().Ok);
+        }
+
+        [Fact]
+        public void NewSuccessfulNonUndoableCommandInvalidatesRedoBranch()
+        {
+            var bus = new CommandBus();
+            using var history = bus.RegisterUndoable(new UndoableEcho());
+            using var plain = bus.Register(new PlainEcho());
+            bus.Send(new Ping());
+            Assert.True(bus.Undo());
+            Assert.True(bus.CanRedo);
+            bus.Send(new Plain());
+            Assert.False(bus.CanRedo, "a new execution creates a new history branch even if it cannot be undone");
+        }
+
     }
 }

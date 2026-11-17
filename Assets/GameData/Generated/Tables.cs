@@ -14,7 +14,6 @@ namespace cfg
 public partial class Tables
 {
     public Tbmap Tbmap {get; }
-    public Tbanimationprofile Tbanimationprofile {get; }
     public Tbbattlestrategy Tbbattlestrategy {get; }
     public Tbcombatgeom Tbcombatgeom {get; }
     public Tbcombatnum Tbcombatnum {get; }
@@ -31,7 +30,6 @@ public partial class Tables
     public Tables(System.Func<string, ByteBuf> loader)
     {
         Tbmap = new Tbmap(loader("tbmap"));
-        Tbanimationprofile = new Tbanimationprofile(loader("tbanimationprofile"));
         Tbbattlestrategy = new Tbbattlestrategy(loader("tbbattlestrategy"));
         Tbcombatgeom = new Tbcombatgeom(loader("tbcombatgeom"));
         Tbcombatnum = new Tbcombatnum(loader("tbcombatnum"));
@@ -50,7 +48,6 @@ public partial class Tables
     private void ResolveRef()
     {
         Tbmap.ResolveRef(this);
-        Tbanimationprofile.ResolveRef(this);
         Tbbattlestrategy.ResolveRef(this);
         Tbcombatgeom.ResolveRef(this);
         Tbcombatnum.ResolveRef(this);

@@ -3600,7 +3600,6 @@ GameObject:
   - component: {fileID: 2262738275770647098}
   - component: {fileID: 381865725448999738}
   - component: {fileID: -173655420467765700}
-  - component: {fileID: 2394333999695897910}
   m_Layer: 0
   m_Name: Player(Rifle)
   m_TagString: Player
@@ -3642,9 +3641,9 @@ Animator:
   m_GameObject: {fileID: 1453832366635948160}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: b02f7765ace5dff4a866b767512e4a05, type: 3}
-  m_Controller: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 445b3a25292cbdb4497fb0018a3d4597, type: 2}
   m_CullingMode: 0
-  m_UpdateMode: 1
+  m_UpdateMode: 2
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
@@ -3679,24 +3678,6 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0.9, z: 0}
---- !u!114 &2394333999695897910
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1453832366635948160}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1c5609fc9205bba489144d14ad0c53ec, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  manifest: {fileID: 11400000, guid: 2a777c7dc6e8ad443bae1552fdd139b5, type: 2}
-  controller: {fileID: 0}
-  avatar: {fileID: 9000000, guid: b02f7765ace5dff4a866b767512e4a05, type: 3}
-  applyRootMotion: 0
-  updateMode: 1
-  cullingMode: 0
 --- !u!1 &1463392870342474952
 GameObject:
   m_ObjectHideFlags: 0

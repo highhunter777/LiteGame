@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using Xunit;
@@ -253,5 +255,45 @@ namespace LiteFramework.Tests
 
             Assert.Throws<ObjectDisposedException>(() => coord.AcquireAsync("k"));
         }
+        [Fact]
+        public void DisposeAttemptsEveryLoadedAssetEvenWhenEveryUnloadThrows()
+        {
+            var attempted = new List<string>();
+            var coordinator = new SharedLoadCoordinator<string, Asset>(
+                (key, token) => UniTask.FromResult(new Asset(key)),
+                (key, asset) => { attempted.Add(key); throw new ApplicationException(key); });
+            var first = Pump(coordinator.AcquireAsync("first"));
+            var second = Pump(coordinator.AcquireAsync("second"));
+            var error = Assert.Throws<AggregateException>(coordinator.Dispose);
+            Assert.Equal(2, error.Flatten().InnerExceptions.Count);
+            Assert.Equal(new[] { "first", "second" }, attempted.OrderBy(key => key));
+            Assert.Equal(0, coordinator.LiveEntryCount);
+            coordinator.Dispose();
+            first.Dispose();
+            second.Dispose();
+            Assert.Equal(2, attempted.Count);
+        }
+
+        [Fact]
+        public async Task CompletionRacingDisposeNeverPublishesAnUnownedLeaseOrDoubleUnloads()
+        {
+            for (int iteration = 0; iteration < 100; iteration++)
+            {
+                var pending = new UniTaskCompletionSource<Asset>();
+                int unloaded = 0;
+                var coordinator = new SharedLoadCoordinator<string, Asset>((key, token) => pending.Task,
+                    (key, asset) => Interlocked.Increment(ref unloaded));
+                var wait = coordinator.AcquireAsync("key");
+                using var barrier = new Barrier(2);
+                Task complete = Task.Run(() => { barrier.SignalAndWait(); pending.TrySetResult(new Asset("asset")); });
+                Task dispose = Task.Run(() => { barrier.SignalAndWait(); coordinator.Dispose(); });
+                await Task.WhenAll(complete, dispose);
+                try { Pump(wait).Dispose(); }
+                catch (ObjectDisposedException) { }
+                Assert.Equal(1, unloaded);
+                Assert.Equal(0, coordinator.LiveEntryCount);
+            }
+        }
+
     }
 }

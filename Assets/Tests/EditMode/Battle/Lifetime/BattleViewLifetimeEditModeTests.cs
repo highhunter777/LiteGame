@@ -4,7 +4,6 @@ using LiteGame.Battle.View.Assembly;
 using LiteGame.Battle.View.Entities;
 using LiteSim.Combat.Config;
 using LiteGame.Battle.Session;
-using LiteGame.Battle.Animation.Config;
 using LiteGame.App.Content.Config;
 using LiteGame.Battle.Feedback;
 using System;
@@ -15,8 +14,6 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using Google.Protobuf;
 using LiteFramework;
-using LiteFramework.Adapters.Unity.AnimationBackends.Animator;
-using LiteFramework.Services.Animation.Definition;
 using LiteGame.Battle.Camera;
 using LiteGame.Battle.Input;
 using LiteGame.Battle.Session.Network;
@@ -49,6 +46,7 @@ using LiteSync.Client.Prediction;
 
 namespace LiteGame.Tests.EditMode.Battle.Lifetime
 {
+    [Category("ClientSimplification")]
     public sealed class BattleViewLifetimeEditModeTests
     {
         private const float FrameSeconds = 1f / 60f;
@@ -275,11 +273,9 @@ namespace LiteGame.Tests.EditMode.Battle.Lifetime
         public void AttachedRigDisposesRemainingPhasesAfterOverlayOrCameraFailure(int failures)
         {
             bool published = CombatConfig.TryGetLoaded(out CombatValues previous);
-            IReadOnlyList<AnimationProfileRow> rows = AnimationProfileConfig.Rows;
             try
             {
                 CombatConfig.Publish(CombatValues.Default);
-                AnimationProfileConfig.Publish(AnimationProfileTableMapper.ToRows(ConfigTableFileSource.Load(ConfigService.DataDir).Tbanimationprofile));
                 using var account = new ClientScope("view-account");
                 var wire = new Transport();
                 using var battle = new BattleClient("127.0.0.1", 17777, "view-lifetime", "test", BuildHash.Value, wire);
@@ -291,8 +287,7 @@ namespace LiteGame.Tests.EditMode.Battle.Lifetime
                 var input = new InputService();
                 var camera = new CameraPort();
                 var overlay = new Overlay();
-                var rig = new BattleViewRig(new Content(), input, camera, account, devOverlay: overlay,
-                    animationBackendFactory: new AnimatorAnimationBackendFactory());
+                var rig = new BattleViewRig(new Content(), input, camera, account, devOverlay: overlay);
                 GameObject productRoot = Observe<GameObject>(rig, "_viewRootGo");
                 ClientScope scope = Observe<ClientScope>(rig, "_viewScope");
                 try
@@ -346,7 +341,6 @@ namespace LiteGame.Tests.EditMode.Battle.Lifetime
             }
             finally
             {
-                AnimationProfileConfig.Publish(rows);
                 if (published) CombatConfig.Publish(previous);
             }
         }
