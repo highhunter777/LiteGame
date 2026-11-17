@@ -17,9 +17,9 @@ using LiteFramework.Hosting.Lifecycle;
 namespace LiteGame.Battle.Session.Transport
 {
     /// <summary>
-    /// 传输工厂实现（ITransportFactory）：每局按"部署快照 + 本局规则 + 本局判定数值"产一条传输。
+    /// 传输工厂：每局按"部署快照 + 本局规则 + 本局判定数值"产一条传输。
     /// </summary>
-    internal sealed class ProductTransportFactory : ITransportFactory
+    internal sealed class ProductTransportFactory
     {
         private readonly Func<bool, MatchTransport> _factory;
 

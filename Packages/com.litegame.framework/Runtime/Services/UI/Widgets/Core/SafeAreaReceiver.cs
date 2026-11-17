@@ -62,9 +62,4 @@ namespace LiteFramework.Services.UI.Widgets.Core
             _rt.offsetMax = Vector2.zero;
         }
     }
-
-    public sealed class DefaultSafeAreaStrategy : ISafeAreaStrategy
-    {
-        public Rect Resolve() => Screen.safeArea;
-    }
 }

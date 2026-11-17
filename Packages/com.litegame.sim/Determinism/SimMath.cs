@@ -26,16 +26,6 @@ namespace LiteSim.Determinism
             return v;
         }
 
-        public static float Clamp01(float v)
-        {
-            return Clamp(v, 0f, 1f);
-        }
-
-        public static float Lerp(float a, float b, float t)
-        {
-            return a + (b - a) * t;
-        }
-
         public static float Abs(float v)
         {
             return v < 0f ? -v : v;
@@ -44,16 +34,6 @@ namespace LiteSim.Determinism
         public static int Abs(int v)
         {
             return v < 0 ? -v : v;
-        }
-
-        public static float Min(float a, float b)
-        {
-            return a < b ? a : b;
-        }
-
-        public static float Max(float a, float b)
-        {
-            return a > b ? a : b;
         }
 
         /// <summary>

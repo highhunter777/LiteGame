@@ -50,16 +50,5 @@ namespace LiteGame.App.Lifecycle
                 Log.Error($"{BootstrapErrorPresenter.SmokeMarker} 恢复动作失败:{recoveryEx.Message}", LogTag.Procedure);
             }
         }
-
-        /// <summary>
-        /// 引导期（流程机就绪前）的启动失败落点：转 AOT 侧最小错误页 + 固定冒烟标记
-        /// （无恢复执行器——宿主未就绪）。
-        /// </summary>
-        public static void ShowBootstrapError(string message)
-            => BootstrapErrorPresenter.Show(message);
-
-        /// <summary>同上，按异常分类展示（未标记 = Fatal）。</summary>
-        public static void ShowBootstrapError(Exception error)
-            => BootstrapErrorPresenter.Show(error);
     }
 }

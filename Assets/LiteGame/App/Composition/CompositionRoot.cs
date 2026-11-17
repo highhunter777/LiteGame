@@ -831,7 +831,7 @@ namespace LiteGame.App.Composition
         // ---- 后绑定（WireAsync 专用）----
 
         /// <summary>内容身份绑定（只此一次）：内容/配置装配完成后，身份上下文用同一份 Activation/Config 事实回答。
-        /// 根位移摘要经战斗侧端口 <see cref="IRootMotionContentDigest"/> 取（首个对局装载前为空字符串——
+        /// 根位移摘要经战斗侧端口 <see cref="RootMotionDigestHolder"/> 取（首个对局装载前为空字符串——
         /// 此时没有对局在跑，不参与准入；身份面不引战斗域类型）。</summary>
         private void WireIdentity()
         {

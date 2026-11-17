@@ -48,13 +48,6 @@ namespace LiteSync.Snapshot
             };
         }
 
-        /// <summary>快捷重载：槽位只含实体字段（主动作摘要清零）——诊断/位级往返用例用；
-        /// 广播路径必须走带 state 的重载（主动作摘要是公共面的一部分）。</summary>
-        public static Proto.SlotDelta ToDelta(int slot, in EntitySlot e)
-        {
-            return ToDelta(slot, in e, default(ActionRuntime));
-        }
-
         public static void FromDelta(Proto.SlotDelta d, out int slot, out EntitySlot e)
         {
             slot = d.Slot;

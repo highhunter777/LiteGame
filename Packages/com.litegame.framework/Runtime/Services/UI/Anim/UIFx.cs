@@ -17,9 +17,6 @@ namespace LiteFramework.Services.UI.Anim
             _tween = tween ?? throw new ArgumentNullException(nameof(tween));
         }
 
-        /// <summary>是否仍在播放（完成/终止后为 false）。</summary>
-        public bool IsPlaying => _tween != null && _tween.IsActive() && _tween.IsPlaying();
-
         /// <summary>
         /// 跳到终值并结束（终值 = 基线/目标态——即"复位"，无需回放）。幂等。
         /// </summary>

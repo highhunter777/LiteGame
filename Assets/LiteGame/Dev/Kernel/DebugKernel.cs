@@ -253,8 +253,6 @@ namespace LiteGame.Dev.Kernel
         public bool TryTakeBattleSnapshot(out BattleDiagnostics.Snapshot snapshot)
             => BattleDiagnostics.TryTake(out snapshot);
 
-        public bool AppendExtendedBattle(StringBuilder into) => BattleDiagnostics.AppendExtendedCurrent(into);
-
         public string[] DescribeBattle()
             => BattleDiagnostics.DescribeCurrent() ?? Array.Empty<string>();
 

@@ -3,13 +3,13 @@ using System.Threading;
 namespace LiteGame.Battle.Characters.RootMotion
 {
     /// <summary>
-    /// 根位移内容摘要的持有者（IRootMotionContentDigest 的战斗域实现）：容器装配期注册， 对局装载 RootMotionCatalog 成功后由视图装配件写入摘要。
+    /// 根位移内容摘要的持有者：容器装配期注册，对局装载 RootMotionCatalog 成功后由视图装配件写入摘要。
     /// </summary>
-    public sealed class RootMotionDigestHolder : IRootMotionContentDigest
+    public sealed class RootMotionDigestHolder
     {
         private string _digest = string.Empty;
 
-        /// <inheritdoc />
+        /// <summary>当前摘要（64 位小写十六进制；未装载 = 空字符串）。</summary>
         public string Digest => Volatile.Read(ref _digest);
 
         /// <summary>登记已装载产物的摘要（null 归一为空字符串）。</summary>

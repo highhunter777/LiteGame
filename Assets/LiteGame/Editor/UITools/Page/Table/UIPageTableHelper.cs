@@ -86,22 +86,6 @@ namespace LiteGame.Editor.UITools.Page.Table
             return run.Parsed.ok;
         }
 
-        /// <summary>删除一行（显式退役路径用；登记不消费）。</summary>
-        public static bool Delete(int id, out string backup, out string error, string tablePath = null)
-        {
-            backup = null;
-            UIPageToolProcess.HelperRun run = Run($"--delete-id {id} --confirm", tablePath);
-            if (run.Parsed == null)
-            {
-                error = run.Error;
-                return false;
-            }
-
-            error = run.Parsed.ok ? null : run.Parsed.error;
-            backup = run.Parsed.backup;
-            return run.Parsed.ok;
-        }
-
         /// <summary>按页面名（可选 id）查找行：读失败返回 <see cref="UIPageRowLookup.Unknown"/>，不与“无行”混同。</summary>
         public static UIPageRowLookup LookupRow(string pageName, int id, out UIPageTableRow row, out string error,
             string tablePath = null)

@@ -16,7 +16,6 @@ namespace LiteFramework.Core.Logging
         public static readonly LogTag Entity = new LogTag("Entity");
         public static readonly LogTag Event = new LogTag("Event");
         public static readonly LogTag FileSystem = new LogTag("FileSystem");
-        public static readonly LogTag Fsm = new LogTag("Fsm");
         public static readonly LogTag GameEntry = new LogTag("GameEntry");
         public static readonly LogTag MainThreadDispatcher = new LogTag("MainThreadDispatcher");
         public static readonly LogTag Procedure = new LogTag("Procedure");

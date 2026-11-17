@@ -11,16 +11,13 @@ namespace LiteSync.Snapshot
     /// <summary>
     /// 增量快照差分器（《M10实施指导》决策 7 + §2.7）。
     /// </summary>
-    public sealed class SnapshotDiffer : ISnapshotSource
+    public sealed class SnapshotDiffer
     {
         private readonly SimWorldStateSnapshot _baseline = new SimWorldStateSnapshot();
         private readonly AoiSettings _aoiSettings;                  // 房级 AOI 参数（默认半径由此派生）
         private readonly AoiFilter _aoi;                            // 实例持有网格（多房间/多实例互不串味）
         private Proto.MatchStateDelta _match;                       // 本帧比赛状态（BeginFrame 打包一次，BuildFor 复用）
 
-        /// <summary>AOI 网格外活体数（诊断/Ops）：>0 = 地图超出 `AoiSettings.GridExtentMeters`——
-        /// 已按视点距离兜底不漏发，但应把覆盖半径调大（否则每帧多一圈距离判定）。</summary>
-        public int AoiOutsideCount => _aoi.OutsideCount;
         private readonly List<int> _visible = new List<int>();
         private readonly List<int> _changed = new List<int>();      // 本帧"与基线不同"的**可见全图**槽位
         private readonly int[] _emitSlots = new int[SimConfig.MaxEntities];  // 本帧实际发出的槽位（升序；可见摘要输入）
@@ -38,22 +35,11 @@ namespace LiteSync.Snapshot
         private readonly byte[] _lastGlobals = new byte[SimConfig.GlobalsBytes];
         private readonly byte[] _lastCustomData = new byte[SimConfig.MaxEntities * SimConfig.CustomBytesPerEntity];
 
-        /// <summary>差分统计（Ops）：上一份快照的槽位数 / 全量、增量次数。只读（类内推进）。</summary>
+        /// <summary>差分统计（Ops）：上一份快照的槽位数。只读（类内推进）。</summary>
         public int LastDeltaCount { get; private set; }
-        public long FullCount { get; private set; }
-        public long DeltaCount { get; private set; }
 
         public int LastBroadcastFrame => _lastBroadcastFrame;
-        public bool BaselineValid => _baselineValid;
         public int FramesSinceFull => _lastFullFrame == int.MinValue ? int.MaxValue : _lastBroadcastFrame - _lastFullFrame;
-
-        /// <summary>本帧比赛状态层（<see cref="BeginFrame"/> 之后有效；只含 Sim 侧比赛字段——
-        /// <see cref="SnapshotCodec.PackMatch(SimWorldState)"/> 打包的原样投影）。公共战斗事件窗口
-        /// 不在快照里（独立包 <c>PacketType.CombatEvents</c> 承载），本层尺寸只随实体数变。</summary>
-        public Proto.MatchStateDelta MatchDelta => _match;
-
-        /// <summary>本帧是否被判为全量帧（<see cref="BeginFrame"/> 之后有效；Ops/诊断用）。</summary>
-        public bool FrameIsFull => _frameFull;
 
         /// <summary>用缺省 AOI 参数构造（<see cref="AoiSettings.Default"/>；单客户端/测试形态）。</summary>
         public SnapshotDiffer() : this(AoiSettings.Default)
@@ -125,7 +111,6 @@ namespace LiteSync.Snapshot
             {
                 _baseline.CaptureFull(in state);          // 金标 = 本帧广播出去的完整状态
                 _lastFullFrame = frame;
-                FullCount++;
             }
             else
             {
@@ -135,7 +120,6 @@ namespace LiteSync.Snapshot
                     int slot = _changed[c];
                     _baseline.Entities[slot] = SimWorldStateSnapshot.Capture(in state, slot);
                 }
-                DeltaCount++;
             }
 
             _baselineValid = true;

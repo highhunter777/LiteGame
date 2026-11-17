@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using LiteFramework.Binding;
 using LiteFramework.Services.UI.Bind.Markers;
 using LiteGame.Editor.UITools.Validation;
 using UnityEditor;
@@ -65,7 +66,7 @@ namespace LiteGame.Editor.UITools.Binding
             {
                 // 遍历单源（绑定面指纹）：根自身不属绑定面（BindSearch 同口径），
                 // 嵌套生成根整棵子树跳过（独立生成单位）。
-                foreach (UISurfaceNode node in UIBindSurfaceWalker.Walk(prefabRoot))
+                foreach (BindSurfaceNode node in BindSurfaceWalk.Walk(prefabRoot))
                 {
                     if (node.IsRoot || node.InsideNestedBindRoot || node.Bind == null) continue;
                     sb.Append("node|").Append(node.Path).Append('|')

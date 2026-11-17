@@ -210,7 +210,7 @@ Docs/设计文档/客户端/UI/      本套设计文档
 - **文本单写者**：同一节点不得同时有静态 `LTextKeyRef` 与动态 `SetTextKey`（由评审与[规范 06 §3.3](../../../规范/06-UI美术协作与交接.md) 把守）。
 - **生命周期**：按钮、输入控件、列表行、本地化 key 的订阅随 `UnbindAll`/展示作用域清理；池化复用不得留旧回调。
 - **受控 API**：`SetText/SetTextKey/SetVisible/SetInteractable/SetProgress/SetHp/StartCountdown/SetSlider/SetToggle/SetDropdown/SetList/OnListClick/UIFx` 等；详见[UI 逻辑 API 参考](UI逻辑API参考.md)。
-- **绑定面遍历单源**：编辑器侧 `UIBindSurfaceWalker` 一次深度优先给出「本页/本模板」归属（绑定根、`Clone_` 子树、嵌套模板实例、模板内部件）；绑定 hash 与页面校验共用同一遍历，禁止各写一份。
+- **绑定面遍历单源**：编辑器侧 `BindSurfaceWalk` 一次深度优先给出「本页/本模板」归属（绑定根、`Clone_` 子树、嵌套模板实例、模板内部件）；绑定 hash 与页面校验共用同一遍历，禁止各写一份。
 
 **生成物纪律**：生成文件禁手改；源 prefab 的绑定面 hash 与生成物清单由工具记录；CI 复算，漏生成即红。
 
