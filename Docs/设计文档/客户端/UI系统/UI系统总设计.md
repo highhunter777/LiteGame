@@ -26,7 +26,7 @@
 | --- | --- | --- |
 | UI 服务与页面实例 | `Packages/com.litegame.framework/Runtime/Services/UI/UIService.cs`、`UIForm.cs`、`UIFormStore.cs`、`UIStack.cs`、`UILayerGroup.cs`、`UIFormLogicBinder.cs`、`UIFormCacheEvictor.cs`、`UIFormStats.cs`、`UILayerGroupFactory.cs`、`NullUIFormLogic.cs` | 已具备打开合流、取消、缓存、租约、遮盖、状态机与失败回滚；服务只留开关管线与缓存记账，逻辑解析/换表、预算淘汰、统计、根装配各成协作件 |
 | 导航/模态/焦点/输入 | `UINavigationController.cs`、`UIModalStack.cs`、`UIFocusCoordinator.cs`、`Input/UIInput.cs` | 单写者、Back 优先级、模态射线与焦点已收口 |
-| 转场与动效原语 | `Transition/UITransitionRunner.cs`、`Anim/UIAnimationClock.cs`、`Anim/UIFx.cs` | 状态机 + 超时 + 时钟 + 唯一 DOTween 入口 |
+| 转场与动效原语 | `Transition/UITransitionRunner.cs`、`Anim/UIAnimationClock.cs`、`Anim/UIFx.cs` | 直接转场事务 + 超时 + 时钟 + 唯一 DOTween 入口 |
 | 绑定与生成 | 框架 `Runtime/Services/UI/Bind/`（`Markers`、索引与生成基类）及 `Editor/EditorTools/Bind/`（生成器） | 名字绑定、运行时索引、C# 生成类、受控 API |
 | 控件与列表 | `Widgets/**`、`VirtualList.cs`、`SimpleListView.cs` | 既有控件模板与窗口复用内核 |
 | 页面逻辑 | `Assets/LiteGame/App/Pages/PageLogicBase.cs`、`Pages/Screens/**/Page_<Name>Logic.cs`、`Assets/LiteGame/Editor/UITools/Reference/UIPageLogicScanner.cs` | 页面逻辑承载（prefab 根组件）、生命周期基类、解析/扫描单源 |
@@ -189,7 +189,7 @@ Docs/设计文档/客户端/UI/      本套设计文档
 **UITransitionRunner / UIAnimationClock / UIFx**：
 
 - 转场是表现阶段，不决定页面是否存在；结果区分 Completed/Skipped/TimedOut/Cancelled/Failed。
-- 输入锁在转场接受时生效，恢复由协调者计算，不无条件写 `blocksRaycasts=true`。
+- 转场由 Runner 持当前事务、一个排队项和单一终态；首个 Tick 启动表现与输入锁，即使同步完成也在下一 Tick 收尾。阶段值只作诊断，不另设空状态类和请求转发链；恢复由协调者按页面生命周期计算，保持 blocksRaycasts 的既有值。
 - UI 动效只走 `UIFx`（唯一 DOTween 入口）与 `UIClock`；转场策略是 `UIFx` 的组合消费者。
 - 事务取消源归 `OperationScope`（`ui.transition`）：策略只读 `MotionPlayback.Token`；超时/页面回收/权威取消统一 `Scope.Cancel`，收尾按结果标记后 `Dispose`；播放容器不再持有 `CancellationTokenSource`。
 
@@ -197,6 +197,7 @@ Docs/设计文档/客户端/UI/      本套设计文档
 
 - `IUIPrefabLease` 是硬边界；生产用 `ContentPrefabLease`，测试/工具用 `Unowned`。
 - 缓存策略：Resident / LRU / DestroyOnClose；Resident 也计入预算；只淘汰未打开、未被操作引用的实例。
+- 首次与缓存打开共用显示、提交和回滚；仅创建/装配与首次 OnInit 有差异。OnShow 失败均报告打开失败并撤登记、移栈、销毁半成品和归还租约；UIForm 构造失败时 root 仍由打开操作拥有。导航排队超时、取消和正常完成统一释放外部取消登记与操作 Scope。
 - 缓存键至少包含 formId 与内容版本；异步图标/头像使用临时租约 + 代次。
 
 ### 4.2 绑定基座
