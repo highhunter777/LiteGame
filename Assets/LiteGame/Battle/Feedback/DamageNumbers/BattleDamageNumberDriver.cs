@@ -38,7 +38,7 @@ namespace LiteGame.Battle.Feedback.DamageNumbers
         private readonly SimView _view;
         private readonly Func<TextMeshPro> _factory;
         private readonly IWorldClock _clock;
-        private readonly IDamageNumberStyleResolver _style;
+        private readonly DamageNumberStyleResolver _style;
         private readonly DamageNumberMotionProfile _motion;   // 轨道参数（表驱动；缺省 = 代码常量档）
         private readonly DamageNumberMaterialSet _materials;   // 逐档材质（null = 不换材质——底件默认档；测试/降级形态）
         private readonly Func<UnityEngine.Camera> _cameraOf;         // **对局渲染相机**（billboard 面——不是 Camera.main，见下）
@@ -76,7 +76,7 @@ namespace LiteGame.Battle.Feedback.DamageNumbers
         }
 
         public BattleDamageNumberDriver(SimView view, Func<TextMeshPro> factory, IWorldClock clock,
-            IDamageNumberStyleResolver style = null, Func<UnityEngine.Camera> cameraOf = null,
+            DamageNumberStyleResolver style = null, Func<UnityEngine.Camera> cameraOf = null,
             DamageNumberMaterialSet materials = null, IDevSession dev = null,
             DamageNumberMotionProfile? motion = null)
         {

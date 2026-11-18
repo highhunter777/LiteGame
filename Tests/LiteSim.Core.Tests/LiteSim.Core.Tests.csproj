@@ -52,7 +52,6 @@
     <Compile Include="..\..\Assets\LiteGame\Battle\Feedback\HitLocalRole.cs" Link="Feedback\HitLocalRole.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Feedback\DamageNumbers\DamageNumberMotion.cs" Link="Feedback\DamageNumbers\DamageNumberMotion.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Feedback\DamageNumbers\DamageNumberAggregator.cs" Link="Feedback\DamageNumbers\DamageNumberAggregator.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Feedback\DamageNumbers\IDamageNumberStyleResolver.cs" Link="Feedback\DamageNumbers\IDamageNumberStyleResolver.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Feedback\DamageNumbers\DamageNumberStyle.cs" Link="Feedback\DamageNumbers\DamageNumberStyle.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Feedback\DamageNumbers\DamageNumberFormatter.cs" Link="Feedback\DamageNumbers\DamageNumberFormatter.cs" />
   </ItemGroup>

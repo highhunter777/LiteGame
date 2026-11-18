@@ -63,7 +63,7 @@ namespace LiteGame.Battle.Feedback.DamageNumbers
     /// <summary>
     /// 常量表初版（样式编辑器落地前的唯一单源）：**造成=白、爆头=亮红、承受=暗砖红、承受暴击=深红**。
     /// </summary>
-    public sealed class DamageNumberStyleResolver : IDamageNumberStyleResolver
+    public sealed class DamageNumberStyleResolver
     {
         /// <summary>造成普通 = 白（顶纯白 → 底浅冷灰——微微出体积，不改变"白"档语义）。</summary>
         public static readonly DamageNumberStyle CausedWhite =

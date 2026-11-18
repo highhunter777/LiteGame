@@ -29,10 +29,17 @@ description: Unity 序列化资产与工程操作的强制管线。只要任务�
 用 `eval` 走 Unity 资产系统:
 
 ```bash
-unity command eval --code 'UnityEditor.AssetDatabase.DeleteAsset("Packages/com.litegame.sync/Snapshot/ISnapshotSource.cs"); UnityEditor.AssetDatabase.Refresh(); return "ok";'
+# 写一个只含一条语句的文件(不要 return、不要尾随表达式、不要 Refresh())
+printf 'UnityEditor.AssetDatabase.DeleteAsset("Packages/com.litegame.sync/Snapshot/ISnapshotSource.cs");\n' > Temp/del.cs
+unity command eval_file --file "Temp/del.cs"
 ```
 
-判据:`git status --porcelain` 里 `.cs` 与 `.meta` **成对**出现为 `D`;全仓 grep 该 `.meta` 的 GUID 应 0 命中。若 `eval` 期间编辑器正在 domain reload,pipeline 会短暂不可达——重试即可,不要改用 `del`/`rm`。
+两个实测坑:
+
+- **`eval` / `eval_file` 的代码体是语句块,不是表达式**。写 `return "ok";` 会 CS1525,写裸表达式会 CS1002,写 `x ? a : b` 会 CS1002。只放语句。
+- **不要在里面调 `AssetDatabase.Refresh()`**:它会阻塞超过 pipeline 的 5s 主线程超时,命令报 400 但删除其实已生效。刷新交给随后的 `unity command recompile`。
+
+判据:`git status --porcelain` 里 `.cs` 与 `.meta` **成对**出现为 `D`;全仓 grep 该 `.meta` 的 GUID 应 0 命中。若 `eval_file` 期间编辑器正在 domain reload,pipeline 会短暂不可达——重试即可,不要改用 `del`/`rm`。
 
 ## 规则
 

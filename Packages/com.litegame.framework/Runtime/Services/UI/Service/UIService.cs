@@ -29,7 +29,7 @@ namespace LiteFramework.Services.UI.Service
     /// <summary>
     /// UI 服务：打开操作合流、页面生命周期、缓存、层级与转场编排。
     /// </summary>
-    public sealed class UIService : IDisposable, ITickable, IModuleStats, IUIFormQuery
+    public sealed class UIService : IDisposable, ITickable, IModuleStats
     {
         /// <summary>语义层名（§6.2"保留 Bottom/Window/Top，可增 Modal/Loading/System"）。
         /// <c>System</c>：Toast/Loading/错误重试等统一反馈面占此层，经统一排序器分配 order——
@@ -518,18 +518,18 @@ namespace LiteFramework.Services.UI.Service
 
         // ---- 内部 ----。
 
-        // ---- IUIFormQuery：模态栈的窄查询口 ---- 只暴露两个事实（谁仍开着 / 某层已打开栈），不把实例字典与生命周期交出去—— 模态推导因此可独立测试（替身实现本接口即可）。
+        // ---- 模态栈的窄查询读面（internal）：只暴露两个事实（谁仍开着 / 某层已打开栈），不把实例字典与生命周期交出去。
 
-        void IUIFormQuery.CollectOpen(List<UIForm> into)
+        internal void CollectOpen(List<UIForm> into)
         {
             foreach (var form in _store.All)
                 if (form != null && form.IsOpen) into.Add(form);
         }
 
-        IReadOnlyList<UIForm> IUIFormQuery.StackOf(int layer)
+        internal IReadOnlyList<UIForm> StackOf(int layer)
             => layer >= 0 && layer < _groups.Length ? _groups[layer].Stack.Open : null;
 
-        int IUIFormQuery.HighestLayer => _groups.Length - 1;
+        internal int HighestLayer => _groups.Length - 1;
 
 
         private UILayerGroup GetGroup(int layer)

@@ -1,21 +1,23 @@
 using System;
 using System.Collections.Generic;
 using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Service;
 
 
 namespace LiteFramework.Services.UI.Navigation
 {
     /// <summary>
     /// 模态栈（《UI框架总设计》§6.2 视觉/输入单一来源）：**从仍打开的全部页面推导**，不独立记账。
+    /// 查询口是 <see cref="UIService"/> 的窄内部读面（只问"谁仍开着 / 某层已打开栈"），不持有其实例字典与生命周期。
     /// </summary>
     internal sealed class UIModalStack
     {
 
-        private readonly IUIFormQuery _query;
+        private readonly UIService _query;
         private readonly HashSet<int> _registered = new HashSet<int>(4);   // 登记为模态的 formId（幂等）
         private readonly List<UIForm> _scratch = new List<UIForm>(8);      // 复用缓冲（推导零分配）
 
-        internal UIModalStack(IUIFormQuery query)
+        internal UIModalStack(UIService query)
         {
             _query = query ?? throw new ArgumentNullException(nameof(query));
         }
