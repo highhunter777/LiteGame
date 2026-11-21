@@ -9,6 +9,7 @@ using LiteGame.Dev.Assembly;
 using LiteGame.Dev.Console;
 using LiteGame.Dev.Kernel;
 using LiteGame.Battle.Dev.Session;
+using LiteGame.Battle.Session.Entry;
 using LiteGame.Dev.Tunables;
 using LiteGame.Dev.Input;
 using Object = UnityEngine.Object;
@@ -31,6 +32,7 @@ namespace LiteGame.Dev.UI.Console
     {
         private const int MaxLines = 200;
         private const string InputBlockerName = "debug.console";
+        private const string RequestUsage = "request <enter|exit>";
 
         private readonly List<string> _lines = new List<string>(64);
         private readonly StringBuilder _input = new StringBuilder(64);
@@ -41,7 +43,6 @@ namespace LiteGame.Dev.UI.Console
         private DebugConsoleUIToolkitHost _ui;
         private bool _open;
         private bool _textOwned;
-        private float _nextBind;
         private bool _scrollToBottom;
         private bool _blockerAttempted;
         private bool _dirty = true;
@@ -65,6 +66,7 @@ namespace LiteGame.Dev.UI.Console
 
         private void Update()
         {
+            BindKernel();
             if (DevHotkey.Pressed(DevKey.F3))
             {
                 if (_open) Close();
@@ -74,12 +76,6 @@ namespace LiteGame.Dev.UI.Console
 
             if (!_open) return;
 
-            if (_kernel == null && Time.unscaledTime >= _nextBind)
-            {
-                _nextBind = Time.unscaledTime + 0.5f;
-                BindKernel();
-                EnsureInputBlocker();
-            }
             EnsureUI();
 
             if (!_textOwned)
@@ -205,9 +201,14 @@ namespace LiteGame.Dev.UI.Console
 
         private void BindKernel()
         {
-            if (_kernel != null) return;
-            _kernel = DevRuntime.Kernel;   // 开发装配装饰期登记（不再经 GameEntry 的调试口）
-            if (_kernel != null) Append("调试内核已连接。输入 help 查看命令。");
+            DebugKernel kernel = DevRuntime.Kernel;
+            if (ReferenceEquals(_kernel, kernel)) return;
+            _inputLease?.Dispose();
+            _inputLease = null;
+            _blockerAttempted = false;
+            _kernel = kernel;
+            EnsureInputBlocker();
+            if (_open && _kernel != null) Append("调试内核已连接。输入 help 查看命令。");
         }
 
         private void Execute(string line)
@@ -257,7 +258,7 @@ namespace LiteGame.Dev.UI.Console
                 case "option":
                     if (!Require(args, 2, "option <Id> <on|off>")) break;
                     if (!TryParseBool(args[1], out bool value)) { AppendError("值需为 on/off/true/false/1/0"); break; }
-                    if (_kernel.TrySetOption(args[0], value, out string optionError))
+                    if (_kernel.TrySetOption(args[0], value, out string optionError, clientOnly: true))
                         Append($"{args[0]} = {(value ? "开" : "关")}");
                     else
                         AppendError(optionError);
@@ -281,7 +282,7 @@ namespace LiteGame.Dev.UI.Console
                     DispatchTune(args);
                     break;
                 case "request":
-                    if (!Require(args, 1, "request <enter|exit|teleport>")) break;
+                    if (!Require(args, 1, RequestUsage)) break;
                     Request(args[0]);
                     break;
                 case "weak":
@@ -319,8 +320,8 @@ namespace LiteGame.Dev.UI.Console
             Append("commands                   列出已注册命令");
             Append("run <命令名>               执行无参命令（类型名或唯一后缀）");
             Append("audit [n]                  最近审计（默认 8）");
-            Append("options                    测试模式开关与当前值");
-            Append("option <Id> <on|off>       设置测试模式开关");
+            Append("options                    客户端调试开关与当前值");
+            Append("option <Id> <on|off>       设置客户端调试开关");
             Append("stats [模块名]             模块统计列表/单模块读数");
             Append("log [n]                    最近日志（默认 10）");
             Append("diag [n]                   DiagTrace（默认 8）");
@@ -338,9 +339,7 @@ namespace LiteGame.Dev.UI.Console
             Append("hud stats                  模块 Stats 段白名单（开/关）");
             Append("hud stats on|off <模块名>   按需显隐单个模块段");
             Append("hud stats all|none         全部显示/全部隐藏");
-            Append("request enter              进入本地测试模式（Room-Test，套 DevStartupConfig 快照）");
-            Append("request exit               退出本地测试模式");
-            Append("request teleport           传送到准心（本地测试模式）");
+            Append(RequestUsage.PadRight(27) + $"进入或退出外部 {ProcedureMatch.TestRoomId}");
             Append("undo / redo                命令撤销/重做");
             Append("clear                      清空输出");
             Append("F3 / Esc                   关闭控制台");
@@ -378,7 +377,7 @@ namespace LiteGame.Dev.UI.Console
             for (int i = 0; i < options.Count; i++)
             {
                 TestModeOptions.Info option = options[i];
-                Append($"{option.Id} = {(_kernel.GetOption(option.Id) ? "开" : "关")}  [{option.Group}] {option.Label}");
+                Append($"{option.Id} = {(_kernel.GetOption(option.Id) ? "开" : "关")}  {option.Label}");
             }
         }
 
@@ -443,10 +442,9 @@ namespace LiteGame.Dev.UI.Console
         {
             switch (action)
             {
-                case "enter": _kernel.RequestEnterTestMode(); Append("已请求进入本地测试模式"); break;
-                case "exit": _kernel.RequestExitTestMode(); Append("已请求退出本地测试模式"); break;
-                case "teleport": _kernel.RequestTeleport(); Append("已请求传送到准心"); break;
-                default: AppendError("request 参数需为 enter/exit/teleport"); break;
+                case "enter": _kernel.RequestEnterTestMode(); Append($"已请求进入 {ProcedureMatch.TestRoomId}"); break;
+                case "exit": _kernel.RequestExitTestMode(); Append($"已请求退出 {ProcedureMatch.TestRoomId}"); break;
+                default: AppendError("用法：" + RequestUsage); break;
             }
         }
 

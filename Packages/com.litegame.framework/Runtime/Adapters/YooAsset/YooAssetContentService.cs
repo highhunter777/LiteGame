@@ -307,7 +307,7 @@ namespace LiteFramework.Adapters.YooAsset
             ThrowIfDisposed();
             ResourcePackage package = _package;
             if (Volatile.Read(ref _initialized) == 0 || package == null)
-                throw new InvalidOperationException("内容服务未初始化——先 InitializeAsync（ProcedurePreload 驱动）");
+                throw new InvalidOperationException("内容服务未初始化——先 InitializeAsync");
             return package;
         }
 

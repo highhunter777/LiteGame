@@ -55,7 +55,7 @@ namespace LiteGame.Tests.EditMode
                 var content = new FakeContent { HudPrefab = hudPrefab };
                 using (var account = new ClientScope("Account"))
                 {
-                    var assets = new BattleViewAssets(content, account, viewRoot.transform, themeProvider: null);
+                    var assets = new BattleViewAssets(content, account, viewRoot.transform);
                     assets.LoadAsync(CancellationToken.None).GetAwaiter().GetResult();
 
                     GameObject instance = assets.HudInstance;

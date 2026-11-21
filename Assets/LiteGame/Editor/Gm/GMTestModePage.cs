@@ -1,4 +1,4 @@
-using LiteGame.Lobby.RoomFlow;
+using LiteGame.App.Contracts.BattleLifecycle;
 using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
@@ -6,14 +6,15 @@ using LiteFramework;
 
 using UnityEditor;
 using UnityEngine;
-using MetaWire;
 using LiteGame.Modules.Config;
 using LiteGame.Lobby;
+using LiteGame.Lobby.Http;
 using LiteGame.Account;
 using LiteGame.Account.Http;
 using LiteGame.App.Deployment;
 using LiteGame.Dev.Kernel;
 using LiteGame.Battle.Dev.Session;
+using LiteGame.Battle.Session.Entry;
 using LiteGame.Dev.Tunables;
 using LiteGame.App.Content.Config;
 using LiteFramework.Adapters.Unity.Async;
@@ -23,7 +24,7 @@ using LiteFramework.Adapters.Unity.Async;
 namespace LiteGame.Editor.Gm
 {
     /// <summary>
-    /// GM 工具箱·测试模式页：进入/退出/传送到准心 + 现场开关（即时生效）+ 爆头区/持枪幅度实时调。
+    /// GM 工具箱的外部测试房入口、客户端调试和服务端 GM 规则。
     /// </summary>
     internal sealed class GMTestModePage : IGMPage
     {
@@ -40,12 +41,11 @@ namespace LiteGame.Editor.Gm
         {
             DrawTestModeSection();
             DrawCloudGmBlock();
-            DrawBotOpsBlock();
             DrawHeadExportBlock();
             DrawLookFovBlock();
         }
 
-        // ---- 联机测试房（云端 GM；联机形态下上方"现场开关"只作用于进程内本地服）----
+        // ---- 云端测试房与服务端 GM ----
 
         private string _gmUrl;
         private string _gmKey;
@@ -172,8 +172,8 @@ namespace LiteGame.Editor.Gm
             if (domain == null || !domain.IsOpen) { _testRoomStatus = "未登录"; return; }
             if (_testRoomMaps.Count == 0) { _testRoomStatus = "地图表未装载"; return; }
 
-            IRoomFlow rooms = GMEditorResolve.Runtime?.Rooms;
-            if (rooms == null) { _testRoomStatus = "IRoomFlow 未装配"; return; }
+            IBattleLauncher launcher = GMEditorResolve.Runtime?.BattleLauncher;
+            if (launcher == null) { _testRoomStatus = "IBattleLauncher 未装配"; return; }
 
             MetaEntryConfig deploy = MetaDeployConfig.LoadWithBaked();
             if (string.IsNullOrEmpty(deploy.RoomGmKey)) { _testRoomStatus = "缺 room.gmkey"; return; }
@@ -183,16 +183,15 @@ namespace LiteGame.Editor.Gm
             _testRoomStatus = $"创建中（{RoomTemplates.TestRoomTemplate}，地图 #{mapId}）……";
             try
             {
-                MetaCall<JoinTicketInfo> call = await rooms.CreateRoomAsync(
-                    mapId, 0, RoomTemplates.TestRoomTemplate, deploy.RoomGmKey);
-                if (call.Ok)
+                BattleLaunchResult result = await launcher.CreateTestRoomAsync(mapId, deploy.RoomGmKey);
+                if (result.Ok)
                 {
-                    _gmRoom = call.Value.RoomId;
-                    _testRoomStatus = $"已创建并进入：{call.Value.RoomId}（地图 #{mapId}）";
+                    _gmRoom = result.RoomId;
+                    _testRoomStatus = $"已创建并请求进入：{result.RoomId}（地图 #{mapId}）";
                 }
                 else
                 {
-                    _testRoomStatus = "失败：" + call.Failure.Code + " " + call.Failure.Detail;
+                    _testRoomStatus = "失败：" + result.Reason + " " + result.Detail;
                 }
             }
             catch (Exception ex)
@@ -238,11 +237,9 @@ namespace LiteGame.Editor.Gm
             }
         }
 
-        // ---- 测试模式（进入/退出/传送 + 现场开关；启动配置在场景 DevStartupConfig）----
-
         private void DrawTestModeSection()
         {
-            EditorGUILayout.LabelField("本地测试模式（Room-Test）", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField($"本地测试房（{ProcedureMatch.TestRoomId}）", EditorStyles.boldLabel);
             DebugKernel kernel = GMEditorResolve.Kernel;
             if (kernel == null)
             {
@@ -250,39 +247,26 @@ namespace LiteGame.Editor.Gm
             }
             else
             {
-                EditorGUILayout.LabelField(kernel.IsTestModeActive ? "进行中（本地服 Room-Test）" : "未进入");
+                EditorGUILayout.LabelField(kernel.IsTestModeActive ? "测试模式已启用" : "测试模式未启用");
 
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    // 启动快照由 ProcedureMain 在消费进房请求时单点落值（未挂 DevStartupConfig 则套默认口径）
-                    if (GUILayout.Button("进入本地测试模式")) kernel.RequestEnterTestMode();
-                    if (GUILayout.Button("退出本地测试模式")) kernel.RequestExitTestMode();   // 对局内 = 离场并关模式；主菜单 = 只关模式
-                    if (GUILayout.Button("传送到准心")) kernel.RequestTeleport();
+                    if (GUILayout.Button("进入本地测试房")) kernel.RequestEnterTestMode();
+                    if (GUILayout.Button("退出本地测试房")) kernel.RequestExitTestMode();
                 }
 
-                EditorGUILayout.LabelField("现场开关（即时生效，不必重进房）", EditorStyles.miniBoldLabel);
-                // 清单/显示名经内核发现面（选项表单源）；写点唯一（TrySetOption → 单表 Set）
+                EditorGUILayout.LabelField("客户端调试开关", EditorStyles.miniBoldLabel);
                 foreach (TestModeOptions.Info option in kernel.Options)
                 {
-                    if (option.Group != TestModeOptions.Group.Live) continue;      // 启动项在 DevStartupConfig（下方只读一览）
-                    bool value = GUILayout.Toggle(kernel.GetOption(option.Id), "  " + option.Label);
-                    if (value != kernel.GetOption(option.Id))
-                        kernel.TrySetOption(option.Id.ToString(), value, out _);
+                    bool current = kernel.GetOption(option.Id);
+                    bool value = GUILayout.Toggle(current, "  " + option.Label);
+                    if (value != current)
+                        kernel.TrySetOption(option.Id.ToString(), value, out _, clientOnly: true);
                 }
-
-                var startup = new System.Text.StringBuilder("启动项（进房时快照）：");
-                foreach (TestModeOptions.Info option in kernel.Options)
-                {
-                    if (option.Group != TestModeOptions.Group.Startup) continue;
-                    startup.Append(' ').Append(option.Id).Append('=').Append(kernel.GetOption(option.Id) ? "开" : "关");
-                }
-                startup.Append(" bot=").Append(kernel.StartupBotCount);
-                EditorGUILayout.LabelField(startup.ToString(), EditorStyles.wordWrappedLabel);
             }
             EditorGUILayout.HelpBox(
-                "本地测试模式＝本进程内本地服（Room-Test，无 Socket/票据），用于单机逻辑与表现；云端测试房见下方「云端测试房」块。\n"
-                + "启动项（免死/bot 数/冻结/传送）与表现类开关的**进房初值**都在场景 DevStartupConfig 上编辑（Inspector，随场景保存）；"
-                + "本节以下是**局内可调**项，即时生效。", MessageType.Info);
+                $"先启动独立 RoomServer，Unity 通过 UDP/KCP 连接 {ProcedureMatch.TestHost}:{ProcedureMatch.TestPort}。"
+                + "入口不携带票据，需使用允许免票的本地测试配置。", MessageType.Info);
 
             using (new EditorGUILayout.HorizontalScope())
             {
@@ -291,7 +275,7 @@ namespace LiteGame.Editor.Gm
                     var config = UnityEngine.Object.FindAnyObjectByType<DevStartupConfig>(FindObjectsInactive.Include);
                     if (config != null) Selection.activeObject = config;
                 }
-                EditorGUILayout.LabelField("启动配置在 Inspector 改（随场景保存）；改完再进房生效。", EditorStyles.miniLabel);
+                EditorGUILayout.LabelField("客户端开关的进房初值在 Inspector 设置。", EditorStyles.miniLabel);
             }
             if (Application.isPlaying
                 && UnityEngine.Object.FindObjectsByType<DevStartupConfig>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).Length == 0)
@@ -299,29 +283,6 @@ namespace LiteGame.Editor.Gm
             if (Application.isPlaying
                 && UnityEngine.Object.FindObjectsByType<DebugRuntimeTuner>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).Length == 0)
                 EditorGUILayout.HelpBox("场景未挂 DebugRuntimeTuner：时钟旋钮不生效。", MessageType.Warning);
-        }
-
-        // ---- bot 操作（测试房补位假人：重置 + 无限生命开关指引）----
-
-        private void DrawBotOpsBlock()
-        {
-            EditorGUILayout.Space(6);
-            EditorGUILayout.LabelField("bot 操作", EditorStyles.boldLabel);
-            DebugKernel kernel = GMEditorResolve.Kernel;
-            using (new EditorGUI.DisabledScope(kernel == null))
-            {
-                if (GUILayout.Button("重置假人（满血回出生点）") && kernel != null) kernel.RequestBotReset();
-            }
-            bool botInfiniteHp = kernel != null && kernel.GetOption(TestModeOptions.Id.BotInfiniteHp);
-            EditorGUILayout.LabelField(
-                "「bot 无限生命」开关在上方「现场开关」清单（当前 "
-                + (botInfiniteHp ? "开" : "关")
-                + "）——开启后假人每帧回满、永不死（命中/飘字反馈照常）；两项都只作用于补位假人。",
-                EditorStyles.wordWrappedLabel);
-            EditorGUILayout.HelpBox(
-                "重置假人：对局内即点即生效（本地服权威侧满血回出生点 + 动画按新生命退出死亡叶，不用重进房）；"
-                + "未在对局中点击会挂起到进房后执行。",
-                MessageType.Info);
         }
 
         // ---- 爆头区实时调（运行态覆写；判定与身位可视化同读注入实例）----
@@ -347,7 +308,7 @@ namespace LiteGame.Editor.Gm
                 EditorUtility.DisplayDialog("爆头区导出", report, "OK");
             }
             EditorGUILayout.HelpBox(
-                "导出只写 `#combatgeom` 表源（不触发重编译）；需在出对局后跑 Luban/gen.bat → "
+                "导出只写 `#combatgeom` 表源（不触发重编译）；需在出对局后跑 python scripts/codegen/toolbox.py luban → "
                 + "python scripts/codegen/toolbox.py build-hash，再进房才生效。",
                 MessageType.Info);
         }

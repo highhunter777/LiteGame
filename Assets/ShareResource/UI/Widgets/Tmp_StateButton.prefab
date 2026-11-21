@@ -12,8 +12,6 @@ GameObject:
   - component: {fileID: 1867485020389266512}
   - component: {fileID: 5092184853881508799}
   - component: {fileID: 7926576381814971004}
-  - component: {fileID: 7906364916991724963}
-  - component: {fileID: 1609535855417762468}
   m_Layer: 0
   m_Name: Tmp_StateButton
   m_TagString: Untagged
@@ -93,53 +91,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   interactable: 1
   pressFx: 1
-  NormalColor: {r: 0.25, g: 0.45, b: 0.75, a: 1}
-  PressedColor: {r: 0.15, g: 0.3, b: 0.55, a: 1}
-  DisabledColor: {r: 0.35, g: 0.35, b: 0.35, a: 1}
-  SelectedColor: {r: 0.9, g: 0.7, b: 0.2, a: 1}
+  NormalColor: {r: 0.2509804, g: 0.4509804, b: 0.7490196, a: 1}
+  PressedColor: {r: 0.14901961, g: 0.3019608, b: 0.54901963, a: 1}
+  DisabledColor: {r: 0.34901962, g: 0.34901962, b: 0.34901962, a: 1}
+  SelectedColor: {r: 0.9019608, g: 0.7019608, b: 0.2, a: 1}
   NormalColorToken: color.state.interact.normal
   PressedColorToken: color.state.interact.pressed
   DisabledColorToken: color.state.interact.disabled
   SelectedColorToken: color.state.interact.selected
   LongPressSeconds: 0.6
   ClickCooldown: 0.15
---- !u!114 &7906364916991724963
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5625379697631384228}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: "\u754C\u9762\u7EA7\u547D\u540D\uFF1A\u5982 BtnStart"
-  CustomTypeName: 
-  BindName: 
---- !u!114 &1609535855417762468
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5625379697631384228}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 35059a1057521374b8c333746a839fa3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Owner: art.ui
-  Summary: "\u72B6\u6001\u6309\u94AE"
-  Slots: []
-  States: 00000000020000000300000004000000
-  Events:
-  - StateButton.OnClickEvent
-  - StateButton.OnLongPressEvent
-  - StateButton.OnSelectedChanged
-  SizeBehavior: 2
-  Constraints: []
 --- !u!1 &9067678150167358976
 GameObject:
   m_ObjectHideFlags: 0
@@ -151,7 +112,6 @@ GameObject:
   - component: {fileID: 233965921861417237}
   - component: {fileID: 7344454925590361988}
   - component: {fileID: 7202716803467632722}
-  - component: {fileID: 8135889486155855382}
   m_Layer: 0
   m_Name: Txt_Label
   m_TagString: Untagged
@@ -276,16 +236,3 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!114 &8135889486155855382
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9067678150167358976}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 21e80ec30a6acf547bd94886b6d1a74f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Role: 1

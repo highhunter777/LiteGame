@@ -3,12 +3,11 @@
   "rootNamespace": "LiteGame",
   "references": [
     "LiteGame",
+    "LiteGame.App.Contracts",
     "LiteFramework",
-    "LiteFramework.Editor",
     "LiteGame.Bootstrap",
     "LiteGame.Adapters.Dev",
     "LiteGame.Editor.Core",
-    "LiteGame.Editor.UITools",
     "HybridCLR.Editor",
     "LiteNet",
     "LiteSync",

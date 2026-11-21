@@ -1,4 +1,3 @@
-using LiteSim;
 using LiteSim.Match;
 
 
@@ -25,17 +24,15 @@ namespace LiteGame.App.Development
         /// <summary>进房前把开发启动配置快照进运行时（发布实现 = 空操作）。</summary>
         void ApplyEnterDefaults();
 
-        bool NoDeath { get; }
-        bool InfiniteAmmo { get; }
         bool LaserSight { get; }
         bool DamageNumbers { get; }
         bool AutoHeadshot { get; }
-        bool TeleportEnabled { get; }
+
+        // 内服规则与宿主钩子的播种初值。
+        bool NoDeath { get; }
+        bool InfiniteAmmo { get; }
         bool BotFrozen { get; }
         bool BotInfiniteHp { get; }
-
-        /// <summary>补位 bot 数量（总席位 = 1 + BotCount）。</summary>
-        int BotCount { get; }
 
         /// <summary>爆头带跨局待用覆写（&lt; 0 = 不覆写）。</summary>
         float HeadHitLineOverride { get; }
@@ -56,7 +53,7 @@ namespace LiteGame.App.Development
         /// 由对局会话在进房时绑定、离场解绑——模拟侧不再有"当前局"静态。</summary>
         MatchTestRules MatchRules { get; }
 
-        /// <summary>本地测试房宿主钩子（产品只经本端口写；实现/实例住开发装配层）。</summary>
+        /// <summary>内服规则播种的宿主标记。</summary>
         ILocalTestHooks LocalTest { get; }
 
         /// <summary>绑定本局规则（对局会话唯一调用方）。</summary>
@@ -67,10 +64,8 @@ namespace LiteGame.App.Development
 
         void RequestEnter();
         void RequestExit();
-        void RequestTeleport();
 
         bool TakeEnterRequest();
         bool TakeExitRequest();
-        bool TakeTeleportRequest();
     }
 }

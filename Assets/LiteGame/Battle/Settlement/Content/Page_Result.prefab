@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 3771340715128467101}
   - component: {fileID: 5007226269705198873}
   - component: {fileID: 5506423814425163678}
-  - component: {fileID: 6714760713166270819}
   m_Layer: 0
   m_Name: Txt_BackLobby
   m_TagString: Untagged
@@ -80,21 +79,6 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
---- !u!114 &6714760713166270819
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 318832398670426934}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Text
-  BindName: Txt_BackLobby
 --- !u!1 &596283330473089274
 GameObject:
   m_ObjectHideFlags: 0
@@ -106,7 +90,6 @@ GameObject:
   - component: {fileID: 4433694468855408413}
   - component: {fileID: 5306594520295165023}
   - component: {fileID: 4976578731948284173}
-  - component: {fileID: 3872336752961304478}
   m_Layer: 0
   m_Name: Txt_MyRank
   m_TagString: Untagged
@@ -175,21 +158,6 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
---- !u!114 &3872336752961304478
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 596283330473089274}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Text
-  BindName: Txt_MyRank
 --- !u!1 &1567001101388047303
 GameObject:
   m_ObjectHideFlags: 0
@@ -280,7 +248,6 @@ GameObject:
   - component: {fileID: 5533875785214448884}
   - component: {fileID: 9092402047367680712}
   - component: {fileID: 2501059195877690560}
-  - component: {fileID: 8015684366884750731}
   m_Layer: 0
   m_Name: Txt_HeaderRank
   m_TagString: Untagged
@@ -349,21 +316,6 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
---- !u!114 &8015684366884750731
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1964598119156748384}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Text
-  BindName: Txt_HeaderRank
 --- !u!1 &2154215407612735550
 GameObject:
   m_ObjectHideFlags: 0
@@ -376,7 +328,6 @@ GameObject:
   - component: {fileID: 4541213993749420559}
   - component: {fileID: 8465067783480113365}
   - component: {fileID: 822000199715065939}
-  - component: {fileID: 3395818726420620226}
   m_Layer: 0
   m_Name: Btn_BackLobby
   m_TagString: Untagged
@@ -487,21 +438,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &3395818726420620226
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2154215407612735550}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Button
-  BindName: Btn_BackLobby
 --- !u!1 &3029804075458268886
 GameObject:
   m_ObjectHideFlags: 0
@@ -670,6 +606,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08f7586aaf859b54881b7c5f405ae660, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _backLobbyButton: {fileID: 822000199715065939}
+  _scoreboardContainer: {fileID: 1665966802178199620}
+  _backLobbyText: {fileID: 5506423814425163678}
+  _deathCountText: {fileID: 8385839878488376441}
+  _headerDeathsText: {fileID: 2671706021243460118}
+  _headerKillsText: {fileID: 5937487132351647850}
+  _headerPlayerText: {fileID: 357842727491831219}
+  _headerRankText: {fileID: 2501059195877690560}
+  _killCountText: {fileID: 6531495036214807485}
+  _myRankText: {fileID: 4976578731948284173}
+  _rankEmptyText: {fileID: 5749309016197396038}
+  _resultTitleText: {fileID: 905238985604295012}
+  _rankboardList: {fileID: 5601308071665052318}
 --- !u!1 &3231612829811781070
 GameObject:
   m_ObjectHideFlags: 0
@@ -681,7 +630,6 @@ GameObject:
   - component: {fileID: 8797081805709969235}
   - component: {fileID: 8224469873901311121}
   - component: {fileID: 2671706021243460118}
-  - component: {fileID: 9172506708499933092}
   m_Layer: 0
   m_Name: Txt_HeaderDeaths
   m_TagString: Untagged
@@ -750,21 +698,6 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
---- !u!114 &9172506708499933092
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3231612829811781070}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Text
-  BindName: Txt_HeaderDeaths
 --- !u!1 &3298498678724077624
 GameObject:
   m_ObjectHideFlags: 0
@@ -855,7 +788,6 @@ GameObject:
   - component: {fileID: 4547883828528928873}
   - component: {fileID: 606241460034540979}
   - component: {fileID: 905238985604295012}
-  - component: {fileID: 7747206605506535186}
   m_Layer: 0
   m_Name: Txt_ResultTitle
   m_TagString: Untagged
@@ -924,21 +856,6 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
---- !u!114 &7747206605506535186
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3775819297260273731}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Text
-  BindName: Txt_ResultTitle
 --- !u!1 &4478304639422942102
 GameObject:
   m_ObjectHideFlags: 0
@@ -1031,6 +948,7 @@ GameObject:
   - component: {fileID: 7036434588838757997}
   - component: {fileID: 8130664992166225231}
   - component: {fileID: 2832427381965788632}
+  - component: {fileID: 7827077318105953656}
   m_Layer: 0
   m_Name: Clone_Row
   m_TagString: Untagged
@@ -1164,6 +1082,22 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &7827077318105953656
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4518822915447565313}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7dbef2b86186c114bbb970f8534ea640, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _rank: {fileID: 5020153618281059441}
+  _name: {fileID: 3993632142510628558}
+  _kills: {fileID: 851478965631351287}
+  _deaths: {fileID: 6520367768343184574}
 --- !u!1 &5588760793342785212
 GameObject:
   m_ObjectHideFlags: 0
@@ -1175,7 +1109,6 @@ GameObject:
   - component: {fileID: 2064825129678871645}
   - component: {fileID: 5680528781246428132}
   - component: {fileID: 5749309016197396038}
-  - component: {fileID: 3026989273468066883}
   m_Layer: 0
   m_Name: Txt_RankEmpty
   m_TagString: Untagged
@@ -1244,21 +1177,6 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
---- !u!114 &3026989273468066883
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5588760793342785212}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Text
-  BindName: Txt_RankEmpty
 --- !u!1 &6420396454399509381
 GameObject:
   m_ObjectHideFlags: 0
@@ -1349,7 +1267,6 @@ GameObject:
   - component: {fileID: 972933525002622140}
   - component: {fileID: 8614392340498542646}
   - component: {fileID: 6531495036214807485}
-  - component: {fileID: 6455417231710992257}
   m_Layer: 0
   m_Name: Txt_KillCount
   m_TagString: Untagged
@@ -1418,21 +1335,6 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
---- !u!114 &6455417231710992257
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6525380476013558938}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Text
-  BindName: Txt_KillCount
 --- !u!1 &6551847744998696508
 GameObject:
   m_ObjectHideFlags: 0
@@ -1444,7 +1346,6 @@ GameObject:
   - component: {fileID: 1558723238310693916}
   - component: {fileID: 7368209125601939291}
   - component: {fileID: 5937487132351647850}
-  - component: {fileID: 6445484362620569794}
   m_Layer: 0
   m_Name: Txt_HeaderKills
   m_TagString: Untagged
@@ -1513,21 +1414,6 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
---- !u!114 &6445484362620569794
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6551847744998696508}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Text
-  BindName: Txt_HeaderKills
 --- !u!1 &6697749515133077156
 GameObject:
   m_ObjectHideFlags: 0
@@ -1617,7 +1503,6 @@ GameObject:
   - component: {fileID: 4227008381377076433}
   - component: {fileID: 2280966283840491869}
   - component: {fileID: 8385839878488376441}
-  - component: {fileID: 6910778803622381677}
   m_Layer: 0
   m_Name: Txt_DeathCount
   m_TagString: Untagged
@@ -1686,21 +1571,6 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
---- !u!114 &6910778803622381677
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7172775714195319853}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Text
-  BindName: Txt_DeathCount
 --- !u!1 &7294395376528752836
 GameObject:
   m_ObjectHideFlags: 0
@@ -1869,7 +1739,6 @@ GameObject:
   - component: {fileID: 6783728869835643735}
   - component: {fileID: 1863537189794353785}
   - component: {fileID: 2636870769179687705}
-  - component: {fileID: 1646283767227670821}
   - component: {fileID: 5601308071665052318}
   m_Layer: 0
   m_Name: VList_Rankboard
@@ -1966,21 +1835,6 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &1646283767227670821
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7448340610979514629}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.ScrollRect
-  BindName: VList_Rankboard
 --- !u!114 &5601308071665052318
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2057,7 +1911,6 @@ GameObject:
   - component: {fileID: 1665966802178199620}
   - component: {fileID: 9174833840964311584}
   - component: {fileID: 8722042856549247569}
-  - component: {fileID: 2855116895365128057}
   m_Layer: 0
   m_Name: Cot_Scoreboard
   m_TagString: Untagged
@@ -2125,21 +1978,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &2855116895365128057
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8550724028995771851}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.RectTransform
-  BindName: Cot_Scoreboard
 --- !u!1 &8757990939266896934
 GameObject:
   m_ObjectHideFlags: 0
@@ -2151,7 +1989,6 @@ GameObject:
   - component: {fileID: 422587041929081985}
   - component: {fileID: 6118502638068699620}
   - component: {fileID: 357842727491831219}
-  - component: {fileID: 1090331439664557467}
   m_Layer: 0
   m_Name: Txt_HeaderPlayer
   m_TagString: Untagged
@@ -2220,18 +2057,3 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
---- !u!114 &1090331439664557467
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8757990939266896934}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Text
-  BindName: Txt_HeaderPlayer

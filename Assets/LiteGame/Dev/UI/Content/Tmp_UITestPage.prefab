@@ -12,8 +12,6 @@ GameObject:
   - component: {fileID: 2256183447947669293}
   - component: {fileID: 7078698918298857101}
   - component: {fileID: 188668495167635334}
-  - component: {fileID: 5253654339088132487}
-  - component: {fileID: 3463683889603182818}
   m_Layer: 0
   m_Name: Button_Close
   m_TagString: Untagged
@@ -123,33 +121,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &5253654339088132487
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3059642259262530788}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: 
-  CustomTypeName: 
-  BindName: Button_Close
---- !u!114 &3463683889603182818
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3059642259262530788}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6520777769920864680ef6cbc4d53a3d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &3226090436835435131
 GameObject:
   m_ObjectHideFlags: 0
@@ -161,7 +132,6 @@ GameObject:
   - component: {fileID: 1510139290704945336}
   - component: {fileID: 619180397810393497}
   - component: {fileID: 3723236310359777439}
-  - component: {fileID: 8290076654871994802}
   m_Layer: 0
   m_Name: Txt_Label
   m_TagString: Untagged
@@ -230,21 +200,6 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: UIMain
---- !u!114 &8290076654871994802
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3226090436835435131}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: 
-  CustomTypeName: 
-  BindName: Txt_Label
 --- !u!1 &5977349160000205970
 GameObject:
   m_ObjectHideFlags: 0

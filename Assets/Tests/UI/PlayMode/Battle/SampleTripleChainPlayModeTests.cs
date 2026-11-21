@@ -28,10 +28,10 @@ namespace LiteGame.Tests.UI.PlayMode
     [Category(TestCategory.Contract)]
     public sealed class SampleTripleChainPlayModeTests
     {
-        private const string TestScene = "Assets/Scenes/Boot.unity";
+        // Boot 的应用宿主跨场景存活，场景加载链使用不启动应用的实资源。
+        private const string TestScene = "Assets/Scenes/BattleRig.unity";
 
         private PlayModeTestScope _scope;
-        private bool _assetsReady;
         private WorldClock _world;
         private UIClock _ui;
         private AudioService _audio;
@@ -41,12 +41,11 @@ namespace LiteGame.Tests.UI.PlayMode
         public IEnumerator SetUp()
         {
             _scope = new PlayModeTestScope(nameof(SampleTripleChainPlayModeTests));
-            if (!_assetsReady)
+            if (TestContent.Content?.IsInitialized != true)
             {
                 var init = TestContent.InitAsync();
                 yield return Wait(init, 60f);
                 Assert.AreEqual(UniTaskStatus.Succeeded, init.Status, "①资源包初始化未成功（faulted 会在此抛出）");
-                _assetsReady = true;
             }
 
             _world = new WorldClock();
@@ -82,7 +81,7 @@ namespace LiteGame.Tests.UI.PlayMode
             Assert.AreEqual(UniTaskStatus.Succeeded, load.Status,
                 "①真场景加载未成功（faulted 会在此处抛出真实异常）");
             load.GetAwaiter().GetResult();
-Assert.IsTrue(scene.IsLoaded(TestScene), "①真场景应已加载");
+            Assert.IsTrue(scene.IsLoaded(TestScene), "①真场景应已加载");
 
             // ═══ ② 测试角色（灰盒形态：引擎基本体，见类注释的素材说明）═══ 加载口注入灰盒产生器——**不冒充真资源**：资产目录（Assets/Model 等）本就不入库， 干净检出上唯一必然可用的"角色"就是引擎基本体（GreyboxEntity 同款形态）。
             var entity = new EntityService((loc, ct) => SyncLoader(loc, ct));

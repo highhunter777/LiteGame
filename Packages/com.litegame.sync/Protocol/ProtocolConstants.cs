@@ -20,7 +20,7 @@ namespace LiteSync.Protocol
         public const float MoveComponentLimit = 1f;
 
         /// <summary>Move 向量长度平方上限（=1；用平方比较避免开方——开方属超越函数纪律管辖区）。
-        /// 瞄准已收敛为 AimPoint 世界点（《固定斜视角射击方案专项设计》§4），不再有方向量闸。</summary>
+        /// 瞄准校验使用 AimPoint 的世界坐标。</summary>
         public const float VectorLengthSquaredLimit = 1f;
 
         // ---- 快照广播频率（房级参数，随 JoinAck 下发的缺省与范围）----

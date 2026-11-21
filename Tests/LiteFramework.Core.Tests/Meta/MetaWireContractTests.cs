@@ -7,7 +7,6 @@ using MetaWire;
 using Xunit;
 using LiteGame.Account.Http;
 using LiteGame.Lobby.Http;
-
 namespace LiteFramework.Core.Tests.Meta
 {
     /// <summary>

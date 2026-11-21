@@ -1,7 +1,4 @@
-﻿using LiteFramework;
-using LiteSim;
-using LiteGame;
-using LiteSim.Match;
+﻿using LiteSim.Match;
 
 
 namespace LiteGame.App.Development
@@ -26,10 +23,8 @@ namespace LiteGame.App.Development
         public bool LaserSight => false;
         public bool DamageNumbers => false;
         public bool AutoHeadshot => false;
-        public bool TeleportEnabled => false;
         public bool BotFrozen => false;
         public bool BotInfiniteHp => false;
-        public int BotCount => 0;
         public float HeadHitLineOverride => -1f;
         public float HeadshotRadiusOverride => -1f;
         public int WeaponDamageOverride => -1;
@@ -46,10 +41,8 @@ namespace LiteGame.App.Development
 
         public void RequestEnter() { }
         public void RequestExit() { }
-        public void RequestTeleport() { }
 
         public bool TakeEnterRequest() => false;
         public bool TakeExitRequest() => false;
-        public bool TakeTeleportRequest() => false;
     }
 }

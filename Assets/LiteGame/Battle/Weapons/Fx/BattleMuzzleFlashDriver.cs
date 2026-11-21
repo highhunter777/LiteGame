@@ -26,14 +26,14 @@ namespace LiteGame.Battle.Weapons.Fx
         /// 本地/远端火光共用同一缩放单源（<see cref="BattleRemoteMuzzleFlashDriver"/> 引用）。</summary>
         public const float EffectScale = 1f;
 
-        private readonly SimView _view;
+        private readonly BattleEntityView _view;
         private readonly IVfxService _vfx;
 
         private GameObject _mountView;      // 挂载点缓存键：所属视图实例（视图回收/重建 → 重解析）
         private Transform _mount;
         private bool _disposed;
 
-        public BattleMuzzleFlashDriver(SimView view, IVfxService vfx)
+        public BattleMuzzleFlashDriver(BattleEntityView view, IVfxService vfx)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _vfx = vfx ?? throw new ArgumentNullException(nameof(vfx));

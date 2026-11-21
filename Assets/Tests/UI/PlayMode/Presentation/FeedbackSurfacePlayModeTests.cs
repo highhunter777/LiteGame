@@ -12,7 +12,6 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteGame;
 using LiteFramework.Services.UI.Anim;
-using LiteFramework.Services.UI.Bind.Index;
 using LiteFramework.Services.UI.Dialog;
 using LiteFramework.Services.UI.Feedback;
 using LiteFramework.Services.UI.Form;
@@ -82,7 +81,6 @@ namespace LiteGame.Tests.UI.PlayMode
         private DialogService _dialogs;
         private FeedbackService _feedback;
         private UINavigationController _nav;
-        private bool _assetsReady;
         private GameObject _clickPrefab;
         private PlayModeInputLease _inputLease;
 
@@ -92,26 +90,23 @@ namespace LiteGame.Tests.UI.PlayMode
             _scope = new PlayModeTestScope(nameof(FeedbackSurfacePlayModeTests));
             _inputLease = _scope.Core.Track(new PlayModeInputLease());
 
-            if (!_assetsReady)
+            if (TestContent.Content?.IsInitialized != true)
             {
                 // 真资源初始化：编辑器模拟模式（见 YooAssetContentService 的 #if UNITY_EDITOR 分支）。
                 // 失败即用例失败——本组的意义就是真资源链路，不允许静默退化。
                 var init = TestContent.InitAsync();
                 yield return WaitUniTask(init, 60f);
                 Assert.IsFalse(init.Status == UniTaskStatus.Pending, "资源包初始化超时（60s）");
-                _assetsReady = true;
             }
 
             _ui = new UIService(BuildCatalog(),
                 loadPrefab: LoadRealPrefabAsync,
                 transitionStrategy: new FadeSlideTransition(),
-                showToast: text => _feedback.ShowToast(text));   // 生产同款（默认已改零动效，见 §5.1）
+                showToast: text => _feedback.ShowToast(text));
             _nav = new UINavigationController(_ui);
             _dialogs = new DialogService(_ui);
             _feedback = new FeedbackService(_ui, _dialogs, _nav, FeedbackConfiguration.Create());
 
-            // PlayMode 宿主驱动：转场 runner 由 UIService.Tick 帧末推进（生产里由 GameEntry 驱动）。
-            // 不挂驱动 = ShowAsync 停在转场永不完成（IsOpen 却已 true）——UI-U2 记录的同一个坑。
             var host = _scope.CreateGameObject("PlayModeHost");
             PlayModeTicker.Attach(host, _ui.Tick, _dialogs.Tick);
         }
@@ -186,10 +181,17 @@ namespace LiteGame.Tests.UI.PlayMode
             yield return null;
         }
 
-        public sealed class ToastClickPage : UIBindBase
+        public sealed class ToastClickPage : PageLogicBase
         {
-            protected override void OnInit(IUIData data)
-                => Form.Root.GetComponentInChildren<Button>().onClick.AddListener(() => Index.ShowToast("页面真实点击"));
+            [SerializeField] private Button _toastButton;
+
+            public void SetToastButton(Button button) => _toastButton = button;
+
+            public override void ValidateBindings(Action<string> reportMissing)
+                => Required(_toastButton, nameof(_toastButton), reportMissing);
+
+            protected override void OnShow(IUIData data)
+                => OnButtonClick(_toastButton, () => Form.ShowToast("页面真实点击"));
         }
 
         private GameObject CreateClickPage()
@@ -202,7 +204,7 @@ namespace LiteGame.Tests.UI.PlayMode
             ((RectTransform)button.transform).sizeDelta = new Vector2(220f, 64f);
             button.GetComponent<Image>().color = new Color(0.2f, 0.55f, 0.8f);
             button.GetComponent<Button>().targetGraphic = button.GetComponent<Image>();
-            _clickPrefab.AddComponent<ToastClickPage>();
+            _clickPrefab.AddComponent<ToastClickPage>().SetToastButton(button.GetComponent<Button>());
             _clickPrefab.SetActive(false);
             return _clickPrefab;
         }

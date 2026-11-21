@@ -7,6 +7,9 @@ using Xunit;
 
 using LiteSync.Client;
 using LiteSync.Client.Session;
+using Server.Features.Room.Hosting;
+using Server.Apps.GameRoom.Monitor;
+using Server.Features.Contracts.Persistence;
 
 namespace LiteNet.Tests
 {

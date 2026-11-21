@@ -19,8 +19,6 @@ namespace LiteGame.Battle.Session.Runtime
     public sealed class BattleDomain : IDisposable
     {
         public BattleContext Context { get; }
-        /// <summary>会话客户端端口（Battle 域读口；<c>BattleSession</c> 经此取 StartGame 等待/地图行键/房间门面）。</summary>
-        internal IBattleClient BattleClient => Context.DebugBattle;
         /// <summary>本局事件总线（Match Scope 独占；随域释放，清空局内订阅）。</summary>
         public IEventBus Events { get; }
         private bool _disposed;
@@ -84,7 +82,7 @@ namespace LiteGame.Battle.Session.Runtime
                 IBattleClient battle = account.Client;
                 // 多图批：本局判定图行键取 **JoinAck 权威事实**（0 = 未标注 → 首图口径，
                 // 单源裁决经 IMatchRuntime.ResolveMapId）——与 Match 加载的地图场景同一行键（视觉=判定同图）。
-                int mapId = account.ResolveMapId(battle.Client.MapId);
+                int mapId = account.ResolveMapId(battle.MapId);
                 uint digestBase = _gameplayDigestBase();
                 context = new BattleContext(battle, account.Scope, _battleLogContext, _input,
                     account.Maps(mapId),      // 判定图经端口委托取（Battle 不认 Map 域类型）

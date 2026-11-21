@@ -4,11 +4,12 @@ using System.Linq;
 using LiteSync.Protocol;
 using LiteNet.Transport;
 using LiteSim.Tests;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 
 using LiteSync.Client;
 using LiteSync.Client.Session;
+using Server.Features.Room.Hosting;
 
 namespace LiteNet.Tests
 {

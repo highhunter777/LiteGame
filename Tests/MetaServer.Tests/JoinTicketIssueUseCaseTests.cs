@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using LiteTesting;
-using MetaServer.Contracts.Lobby;
-using MetaServer.Modules.Lobby;
-using RoomServer.Application;
+using Server.Features.Contracts.Lobby;
+using Server.Apps.Meta.Lobby;
 using Xunit;
-
-namespace MetaServer.Tests
+using Server.Features.Room.Hosting;
+using Server.Apps.Meta;
+using Server.Apps.Meta.Auth;
+using Server.Features.Contracts.Auth;
+namespace Server.Apps.Meta.Tests
 {
     /// <summary>
     /// Join Ticket 签发用例 + **跨端同源闭环**（《Meta 服务专项设计》§6.2/§7： Meta 签发 → RoomServer 同 key 验签）。

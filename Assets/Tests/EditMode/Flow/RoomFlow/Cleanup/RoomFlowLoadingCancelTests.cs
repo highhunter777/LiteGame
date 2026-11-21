@@ -70,7 +70,7 @@ namespace LiteGame.Tests.EditMode
             }
             finally
             {
-                rig.Session.LeaveMatch();
+                rig.BattleTerminator.LeaveMatch();
                 rig.AdvanceUntilNoPending();
                 harness.Dispose();
             }

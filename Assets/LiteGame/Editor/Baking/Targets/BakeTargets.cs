@@ -47,7 +47,7 @@ namespace LiteGame.Editor.Baking.Targets
         /// <summary>地图场景（首图母版）：判定几何（<see cref="MapCollisionRoot"/> 代理树）＋出生标记（<see cref="SpawnPrefix"/>）＋边界（<see cref="MapBoundsObject"/>）。</summary>
         public const string MapScenePath = "Assets/Scenes/Arena01.unity";
 
-        /// <summary>地图产物：Luban 数据源 JSON（文本产物通道——写盘走 <see cref="WriteArtifact"/>；不自动跑 gen.bat，见 <see cref="SimMapBaker"/>）。
+        /// <summary>地图产物：Luban 数据源 JSON（文本产物通道——写盘走 <see cref="WriteArtifact"/>；不自动跑 Luban 生成，见 <see cref="SimMapBaker"/>）。
         /// **每图一文件**（`Luban/Data/Map/`；表注册 `input="Map"` 读整目录）——加图＝加文件，不改表声明。</summary>
         public const string MapOutput = "Luban/Data/Map/map_arena01.json";
 

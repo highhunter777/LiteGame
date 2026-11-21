@@ -13,7 +13,7 @@ description: Unity 序列化资产与工程操作的强制管线。只要任务�
 |---|---|
 | `.cs`、Shader、CSV、JSON、Markdown | 直接编辑(纯文本);涉及多文件时先批量改完,再统一触发 Unity 刷新编译,避免逐文件往返重复编译 |
 | 创建/修改场景、Prefab、Material、ScriptableObject、AnimationClip、AnimatorController、Timeline | 必须走 unity-pipeline 技能/CLI(以当前实例 `unity command` 列表为准,不假定能力) |
-| 移动/重命名/复制/删除 `Assets/` 下既有文件与文件夹 | 必须 Pipeline,禁文件系统工具(丢 .meta/GUID 关联);目录搬动的完整同步面另见 `directory-move-sync` skill |
+| 移动/重命名/复制/删除 `Assets/` 下既有文件与文件夹 | 必须 Pipeline,禁文件系统工具(丢 .meta/GUID 关联);目录搬动的同步要求见 `Docs/规范/02-代码与修改规范.md` §1.10 |
 | 删除 `Packages/` 下既有 `.cs` 与其 `.meta` | `delete_asset` 的 authoring root 硬绑 `Assets`、拒收 `Packages/` 路径;改用 `unity command eval` 执行 `AssetDatabase.DeleteAsset("Packages/...")` + `AssetDatabase.Refresh()`,仍走 Unity 资产系统(见下"Packages 下删除") |
 | 外部资源的 Unity 导入、导入设置与验证 | 必须 Pipeline;批量导入可先把源文件复制到目标目录 |
 | 场景对象操作(GameObject 增删/层级/Transform/组件及序列化字段) | 必须 Pipeline |

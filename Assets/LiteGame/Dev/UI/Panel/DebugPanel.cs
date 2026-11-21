@@ -8,6 +8,7 @@ using LiteGame.Dev.Assembly;
 using LiteGame.Dev.Kernel;
 using LiteGame.Dev.NetDebug;
 using LiteGame.Battle.Dev.Session;
+using LiteGame.Battle.Session.Entry;
 using LiteGame.Dev.Tunables;
 using LiteGame.Dev.Input;
 using Object = UnityEngine.Object;
@@ -17,23 +18,21 @@ using LiteFramework.Core.Logging;
 namespace LiteGame.Dev.UI.Panel
 {
     /// <summary>
-    /// 常用调试面板（F2，UI Toolkit）：控制台之外的轻量投影——本地测试模式进入/退出/传送 + TestModeOptions 的 Live 开关。
+    /// 常用调试面板（F2）：外部测试房入口、客户端调试开关和联机诊断。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class DebugPanel : MonoBehaviour
     {
         private const string InputBlockerName = "debug.panel";
 
-        private readonly List<TestModeOptions.Info> _liveOptions = new List<TestModeOptions.Info>(8);
+        private IReadOnlyList<TestModeOptions.Info> _clientOptions = Array.Empty<TestModeOptions.Info>();
 
         private DebugKernel _kernel;
         private IDisposable _inputLease;
         private DebugPanelUIToolkitHost _ui;
         private IReadOnlyList<DebugTunable> _runtimeTunables;
-        private bool _tunablesBound;
         private bool _open;
         private bool _uiFailed;
-        private float _nextBind;
         private float _nextRefresh;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -52,6 +51,7 @@ namespace LiteGame.Dev.UI.Panel
 
         private void Update()
         {
+            BindKernel();
             if (DevHotkey.Pressed(DevKey.F2))
             {
                 if (_open) Close();
@@ -61,16 +61,9 @@ namespace LiteGame.Dev.UI.Panel
 
             if (!_open) return;
 
-            if (_kernel == null && Time.unscaledTime >= _nextBind)
-            {
-                _nextBind = Time.unscaledTime + 0.5f;
-                BindKernel();
-                EnsureInputBlocker();
-            }
             EnsureUI();
-            if (_kernel != null && !_tunablesBound) RebuildTunables();
 
-            if (_kernel != null && Time.unscaledTime >= _nextRefresh)
+            if (Time.unscaledTime >= _nextRefresh)
             {
                 _nextRefresh = Time.unscaledTime + 0.25f;
                 Refresh();
@@ -83,7 +76,6 @@ namespace LiteGame.Dev.UI.Panel
             BindKernel();
             EnsureInputBlocker();
             EnsureUI();
-            if (_kernel != null) RebuildTunables();
             _ui?.SetVisible(true);
             _nextRefresh = 0f;
             Refresh();
@@ -108,22 +100,17 @@ namespace LiteGame.Dev.UI.Panel
 
         private void BindKernel()
         {
-            if (_kernel != null) return;
-            _kernel = DevRuntime.Kernel;   // 开发装配装饰期登记（不再经 GameEntry 的调试口）
-            if (_kernel == null) return;
+            DebugKernel kernel = DevRuntime.Kernel;
+            if (ReferenceEquals(_kernel, kernel)) return;
+            _inputLease?.Dispose();
+            _inputLease = null;
+            _kernel = kernel;
             _nextRefresh = 0f;
-            if (_liveOptions.Count == 0)
-            {
-                foreach (TestModeOptions.Info option in _kernel.Options)
-                    if (option.Group == TestModeOptions.Group.Live) _liveOptions.Add(option);
-                // 早于内核装配建过 UI（空开关表）时重建一次，补上 Live 开关按钮。
-                if (_ui != null)
-                {
-                    _ui.Dispose();
-                    _ui = null;
-                    _tunablesBound = false;
-                }
-            }
+            _clientOptions = _kernel?.Options ?? Array.Empty<TestModeOptions.Info>();
+            _runtimeTunables = null;
+            _ui?.Dispose();
+            _ui = null;
+            EnsureInputBlocker();
         }
 
         private void EnsureInputBlocker()
@@ -138,10 +125,9 @@ namespace LiteGame.Dev.UI.Panel
             if (_ui != null || _uiFailed) return;
             try
             {
-                _ui = new DebugPanelUIToolkitHost(transform, _liveOptions, OnToggle, OnEnter, OnExit, OnTeleport,
-                    null, null, null, OnForceDisconnect, OnForceReconnect, OnToggleSuppressReconnect);
+                _ui = new DebugPanelUIToolkitHost(transform, _clientOptions, OnToggle, OnEnter, OnExit,
+                    OnForceDisconnect, OnForceReconnect, OnToggleSuppressReconnect);
                 _ui.SetVisible(_open);
-                _tunablesBound = false;
             }
             catch (Exception ex)
             {
@@ -159,12 +145,12 @@ namespace LiteGame.Dev.UI.Panel
                 return;
             }
 
-            _ui.SetStatus("本地测试模式：" + (_kernel.IsTestModeActive ? "开" : "关")
-                + " · 即时开关走本进程");
+            RefreshTunables();
+            _ui.SetStatus("测试模式：" + (_kernel.IsTestModeActive ? "开" : "关"));
             UpdateNetStatus();
-            for (int i = 0; i < _liveOptions.Count; i++)
+            for (int i = 0; i < _clientOptions.Count; i++)
             {
-                TestModeOptions.Info option = _liveOptions[i];
+                TestModeOptions.Info option = _clientOptions[i];
                 _ui.SetOption(option.Id, _kernel.GetOption(option.Id));
             }
             if (_runtimeTunables != null)
@@ -178,17 +164,17 @@ namespace LiteGame.Dev.UI.Panel
             }
         }
 
-        private void RebuildTunables()
+        private void RefreshTunables()
         {
-            if (_ui == null || _kernel == null) return;
-            _runtimeTunables = _kernel.RuntimeTunables;
+            IReadOnlyList<DebugTunable> tunables = _kernel.RuntimeTunables;
+            if (ReferenceEquals(_runtimeTunables, tunables)) return;
+            _runtimeTunables = tunables;
             _ui.SetTunables(_runtimeTunables, OnTunableSet, OnTunableReset);
-            _tunablesBound = true;
         }
 
         private void OnTunableSet(DebugTunable tunable, float value)
         {
-            if (_kernel == null) { SetStatus("调试内核未装配", true); return; }
+            if (!CanEditTunables()) return;
             if (!_kernel.TrySetTunable(tunable.Id, value, out string error))
             {
                 SetStatus(error, true);
@@ -199,7 +185,7 @@ namespace LiteGame.Dev.UI.Panel
 
         private void OnTunableReset(DebugTunable tunable)
         {
-            if (_kernel == null) { SetStatus("调试内核未装配", true); return; }
+            if (!CanEditTunables()) return;
             if (!_kernel.ResetTunable(tunable.Id, out string error))
             {
                 SetStatus(error, true);
@@ -208,11 +194,22 @@ namespace LiteGame.Dev.UI.Panel
             Refresh();
         }
 
+        private bool CanEditTunables()
+        {
+            if (_kernel != null && ReferenceEquals(_kernel, DevRuntime.Kernel)
+                && ReferenceEquals(_runtimeTunables, _kernel.RuntimeTunables))
+                return true;
+
+            _nextRefresh = 0f;
+            SetStatus("调参来源已切换，请刷新后重试", true);
+            return false;
+        }
+
         private void OnToggle(TestModeOptions.Id id)
         {
             if (_kernel == null) { SetStatus("调试内核未装配", true); return; }
             bool next = !_kernel.GetOption(id);
-            if (!_kernel.TrySetOption(id.ToString(), next, out string error))
+            if (!_kernel.TrySetOption(id.ToString(), next, out string error, clientOnly: true))
             {
                 SetStatus(error, true);
                 return;
@@ -224,21 +221,14 @@ namespace LiteGame.Dev.UI.Panel
         {
             if (_kernel == null) { SetStatus("调试内核未装配", true); return; }
             _kernel.RequestEnterTestMode();
-            SetStatus("已请求进入本地测试模式");
+            SetStatus($"已请求进入 {ProcedureMatch.TestRoomId}");
         }
 
         private void OnExit()
         {
             if (_kernel == null) { SetStatus("调试内核未装配", true); return; }
             _kernel.RequestExitTestMode();
-            SetStatus("已请求退出本地测试模式");
-        }
-
-        private void OnTeleport()
-        {
-            if (_kernel == null) { SetStatus("调试内核未装配", true); return; }
-            _kernel.RequestTeleport();
-            SetStatus("已请求传送到准心");
+            SetStatus($"已请求退出 {ProcedureMatch.TestRoomId}");
         }
 
         private void OnForceDisconnect()

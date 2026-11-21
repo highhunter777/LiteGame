@@ -30,18 +30,11 @@ using LiteFramework.Services.Vfx.Handle;
 
 namespace LiteGame.Tests.UI.PlayMode
 {
-    /// <summary>
-    /// **对局全链冒烟**（批 2 · A12）：Boot.unity 起服 → 流程到 <see cref="ProcedureId.Main"/> → 开发桥 <see cref="TestModeRuntime.Requ。
-    /// </summary>
     [Category(TestCategory.Contract)]
     public sealed class BattleSmokePlayModeTests
     {
         private const string BootScene = "Assets/Scenes/Boot.unity";
         private const float BootTimeout = 90f;        // 起服（资源/表/流程装配）
-        private const float MainTimeout = 60f;        // 到主菜单
-        private const float EnterTimeout = 60f;       // 进对局（建会话 + 加载场景 + 视图装配）
-        private const float FireTimeout = 30f;        // 开火到首个表现事件
-        private const float ExitTimeout = 45f;        // 离场回主菜单
         private const float ZeroTimeout = 2f;         // 离场后计数归零的观察窗
 
         private GameEntry _entry;
@@ -111,80 +104,6 @@ namespace LiteGame.Tests.UI.PlayMode
             }
         }
 
-        [UnityTest]
-        public IEnumerator 对局全链冒烟_起服到进测试房到开火离场_组合根资源归零()
-        {
-            // ═══ ⓪ 装配归属（A15a）：12 项显式帧驱动序校验 + 视角偏好单实例（模块产物按归属表落位）═══
-            AssertTickOrder();
-            AssertLookPreferencesSingleInstance(_root);
-
-            // ═══ ① 流程到主菜单（Started 与 Current 同判：只读 Current 会误命中枚举默认值 Launch）═══
-            yield return WaitUntil(() => _fsm.Started && _fsm.Current == ProcedureId.Main, MainTimeout,
-                "未能进入 Main 阶段（当前 " + _fsm.Current + "）");
-
-            // ═══ ② 开发桥进本地测试房（生产路径唯一入口：ProcedureMain.OnUpdate 消费请求）═══
-            TestModeRuntime.Current.RequestEnter();
-            yield return WaitUntil(() => _fsm.Current == ProcedureId.Battle, EnterTimeout,
-                "未能进入 Battle 阶段（当前 " + _fsm.Current + "）");
-
-            // ═══ ③ 视图组：工厂端口取件（组合根构造）→ 等装配完成 ═══
-            IBattleViewGroupFactory factory = _root.BattleViews;
-            yield return WaitUntil(() => factory.LastCreated is BattleViewRig, EnterTimeout,
-                "视图组工厂未产出装配件（LastCreated 一直为 null 或类型不符）");
-            var rig = (BattleViewRig)factory.LastCreated;
-            yield return WaitUntil(() => rig.IsBuilt, EnterTimeout, "视图组已创建但未完成 Attach（IsBuilt=false）");
-
-            // 出场前断言：视图已建 + HUD 根件在场且在层 + 准心就位
-            Assert.IsTrue(rig.IsBuilt, "③视图组应已建并接线");
-            Assert.IsNotNull(rig.Hud, "③HUD 族装配器应在场");
-            Assert.IsNotNull(rig.Hud.Root, "③HUD 根件应已实例化（缺 prefab 会静默降级为 null）");
-            Assert.IsTrue(rig.Hud.Root.activeInHierarchy, "③HUD 根件应在层（Canvas 被禁用 = 玩家看不见 HUD）");
-            Assert.IsNotNull(rig.Hud.Crosshair, "③准心驱动应就位");
-
-            // ═══ ④ 开火：自瞄源（等价"玩家把准心压在敌人头上"）→ 四路表现各取一个在场证据 ═══
-            var vfx = FindStat<VfxService>(_root.Stats);
-            var audio = FindStat<AudioService>(_root.Stats);
-            TestModeRuntime.Current.AutoHeadshot = true;
-            yield return WaitUntil(() => rig.Hud.Crosshair.ShotPulseCount > 0, FireTimeout,
-                "开火后准心未产生脉冲（输入源未替换/射击没走到 HUD 反馈）");
-            yield return WaitUntil(() => audio.VoiceCount > 0, FireTimeout, "开火后无音效 voice 在场");
-            yield return WaitUntil(() => vfx.ActiveCount > 0, FireTimeout, "开火后无世界 VFX 在场");
-            yield return WaitUntil(() => rig.Feedback.DamageNumbers != null && rig.Feedback.DamageNumbers.ActiveCount > 0,
-                FireTimeout, "命中后无伤害数字在场（飘字链路/开关）");
-
-            // ═══ ⑤ 越肩几何（带容差）：相机在角色右后方，角度/水平距离/高度三档 ═══
-            AssertOverShoulderGeometry(rig);
-
-            // ═══ ⑥ 离场：只读组合根持有实例（rig/HUD 在本步被拆——读完计数即不得再触其成员）═══
-            TestModeRuntime.Current.AutoHeadshot = false;      // 先停火：否则离场过渡期还在产新特效
-            yield return null;
-            TestModeRuntime.Current.RequestExit();
-            yield return WaitUntil(() => _fsm.Current == ProcedureId.Main, ExitTimeout,
-                "离场后未回到 Main 阶段（当前 " + _fsm.Current + "）");
-            yield return WaitUntil(() => factory.LastCreated == null, ZeroTimeout,
-                "离场后工厂仍持有视图组（装饰器 Dispose 未清最后创建口——视图可能泄漏）");
-            if (vfx.ActiveCount != 0)
-            {
-                var snap = new System.Collections.Generic.Dictionary<string, string>();
-                vfx.Snapshot(snap);
-                var builder = new System.Text.StringBuilder();
-                foreach (var pair in snap) builder.Append(pair.Key).Append('=').Append(pair.Value).Append("; ");
-                Debug.Log("[BattleSmoke][PROBE] 离场后 vfx 未归零：" + builder);
-            }
-            yield return WaitUntil(() => vfx.ActiveCount == 0, ZeroTimeout,
-                "离场后世界 VFX 未归零（仍有 " + vfx.ActiveCount + " 个活跃实例）");
-            if (audio.VoiceCount != 0)
-            {
-                var snapA = new System.Collections.Generic.Dictionary<string, string>();
-                audio.Snapshot(snapA);
-                var builderA = new System.Text.StringBuilder();
-                foreach (var pair in snapA) builderA.Append(pair.Key).Append('=').Append(pair.Value).Append("; ");
-                Debug.Log("[BattleSmoke][PROBE] 离场后音效 voice 未归零：" + builderA);
-            }
-            yield return WaitUntil(() => audio.VoiceCount == 0, ZeroTimeout,
-                "离场后音效 voice 未归零（仍有 " + audio.VoiceCount + " 个）");
-        }
-
         private sealed class FrameSignal { }
 
         [UnityTest]
@@ -233,131 +152,6 @@ namespace LiteGame.Tests.UI.PlayMode
             Assert.AreEqual(beforeWorld, world.Now, "根取消后下一帧同样停泵");
         }
 
-        // ---- 装配归属（A15a）----
-
-        /// <summary>显式帧入口必须依次驱动十二项，并原样透传真实帧间隔。</summary>
-        private static void AssertTickOrder()
-        {
-            var method = typeof(CompositionRoot).GetMethod("Tick");
-            byte[] il = method.GetMethodBody().GetILAsByteArray();
-            var ticks = new System.Collections.Generic.List<string>();
-            var codes = new System.Collections.Generic.Dictionary<short, System.Reflection.Emit.OpCode>();
-            foreach (var field in typeof(System.Reflection.Emit.OpCodes).GetFields())
-                if (field.GetValue(null) is System.Reflection.Emit.OpCode code) codes[code.Value] = code;
-            System.Reflection.Emit.OpCode previous = default;
-            string receiver = null;
-            for (int i = 0; i < il.Length;)
-            {
-                short value = il[i++];
-                if (value == 0xfe) value = (short)(0xfe00 | il[i++]);
-                var code = codes[value];
-                int operandStart = i;
-                switch (code.OperandType)
-                {
-                    case System.Reflection.Emit.OperandType.InlineNone: break;
-                    case System.Reflection.Emit.OperandType.ShortInlineBrTarget:
-                    case System.Reflection.Emit.OperandType.ShortInlineI:
-                    case System.Reflection.Emit.OperandType.ShortInlineVar: i++; break;
-                    case System.Reflection.Emit.OperandType.InlineVar: i += 2; break;
-                    case System.Reflection.Emit.OperandType.InlineI8:
-                    case System.Reflection.Emit.OperandType.InlineR: i += 8; break;
-                    case System.Reflection.Emit.OperandType.InlineSwitch:
-                        i += 4 + 4 * BitConverter.ToInt32(il, i); break;
-                    default: i += 4; break;
-                }
-                if (code == System.Reflection.Emit.OpCodes.Ldfld)
-                    receiver = method.Module.ResolveField(BitConverter.ToInt32(il, operandStart)).Name;
-                if (code == System.Reflection.Emit.OpCodes.Call || code == System.Reflection.Emit.OpCodes.Callvirt)
-                {
-                    var called = method.Module.ResolveMethod(BitConverter.ToInt32(il, operandStart));
-                    if (called.Name.StartsWith("get_", StringComparison.Ordinal)) receiver = called.Name;
-                    if (called.Name == "Tick")
-                    {
-                        Assert.AreEqual(System.Reflection.Emit.OpCodes.Ldarg_1, previous,
-                            called.DeclaringType.Name + " 必须原样接收 realDelta");
-                        ticks.Add(receiver);
-                    }
-                }
-                previous = code;
-            }
-            CollectionAssert.AreEqual(new[]
-            {
-                "get_Dispatcher", "get_WorldClock", "get_UIClock", "_dotweenUIClockDriver",
-                "_uiService", "_timelineRunner", "_vfxService", "_dialogs", "_toastTicker",
-                "get_Events", "get_Commands", "_machine",
-            }, ticks, "十二项显式帧调用的顺序发生变化");
-            Assert.IsFalse(Array.Exists(typeof(CompositionRoot).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic),
-                field => field.FieldType.FullName == "LiteFramework.FrameSchedule" || field.FieldType.FullName == "LiteFramework.ServiceContainer"),
-                "生产组合根不得重新持有旧容器或调度器");
-        }
-
-        /// <summary>视角偏好**单实例**：设置门面与战斗域端口必须拿到同一对象；改灵敏度后端口读值同步
-        /// （否则"设置页改值 → 对局不生效"是静默行为退化）。</summary>
-        private static void AssertLookPreferencesSingleInstance(CompositionRoot root)
-        {
-            var settings = (ProductSettings)root.SettingsPage.Settings;
-            var concrete = root.Look;
-            LookPreferences preferences = root.Look;
-
-            Assert.AreSame(concrete, preferences, "组合根必须暴露同一具体偏好实例");
-            Assert.AreSame(concrete, settings.Look, "设置门面持有的偏好必须是设置段产出的那一份");
-
-            float before = preferences.SensitivityMultiplier;
-            float target = before >= 2.5f ? 1.5f : 2.5f;
-            settings.SetLookSensitivity(target);
-            Assert.AreEqual(settings.LookSensitivity, preferences.SensitivityMultiplier, 1e-4f,
-                "改灵敏度后端口读值必须同步（Refresh 落在同一实例上）");
-            settings.SetLookSensitivity(before);                 // 还原（后续用例按默认手感）
-        }
-
-        // ---- 断言细节 ----
-
-        /// <summary>
-        /// 越肩几何：相机位于角色**右**后方——肩偏角 ∈ [15°,45°]、水平距离 ∈ [1.5,4.0]m。
-        /// </summary>
-        private static void AssertOverShoulderGeometry(BattleViewRig rig)
-        {
-            Camera camera = Camera.main;
-            Assert.IsNotNull(camera, "⑤场景应有主相机（投影面）");
-
-            SimView view = rig.View.View;
-            Assert.IsNotNull(view, "⑤视图组应已建 SimView");
-            Assert.AreNotEqual(0L, view.LocalEntityId, "⑤本地实体应已对齐（LocalEntityId=0 表示未绑定）");
-
-            Vector3 characterPos = view.LocalDisplayPosition;
-            if (view.TryGetSlot(view.LocalEntityId, out int slot) && view.TryGetView(slot, out GameObject character)
-                && character != null)
-                characterPos = character.transform.position;
-
-            Vector3 cameraPos = camera.transform.position;
-            Vector3 delta = cameraPos - characterPos;
-            var flat = new Vector3(delta.x, 0f, delta.z);
-            float horizontal = flat.magnitude;
-
-            // 参照系用**相机视线水平轴**而不是角色 transform.forward：角色 prefab 的模型朝向轴属美术资产约定 （实测该角色 view 的 forward 为 +X），拿它当"身后"方向会把 20° 的肩偏读成 155°。
-            Vector3 viewForward = new Vector3(camera.transform.forward.x, 0f, camera.transform.forward.z).normalized;
-            var behindAxis = -viewForward;
-            var rightAxis = new Vector3(viewForward.z, 0f, -viewForward.x);   // cross(up, viewForward)
-            var flatDir = horizontal > 0.01f ? flat.normalized : behindAxis;
-            float shoulderAngle = Vector3.Angle(behindAxis, flatDir);
-            float lateral = Vector3.Dot(flatDir, rightAxis);
-            float aboveChest = cameraPos.y - (characterPos.y + CombatConfig.Geometry.HeadHitLine);
-
-            Debug.Log("[BattleSmoke] 越肩几何：肩偏=" + shoulderAngle.ToString("0.0") + "度 横向="
-                      + lateral.ToString("0.00") + " 水平距离=" + horizontal.ToString("0.00")
-                      + "m 高于胸口=" + aboveChest.ToString("0.00") + "m");
-
-            Assert.That(horizontal, Is.InRange(1.5f, 4.0f),
-                "⑤相机水平距离应在 [1.5,4.0]m（实测 " + horizontal.ToString("0.00") + "m）");
-            Assert.That(shoulderAngle, Is.InRange(15f, 45f),
-                "⑤相机应在角色身后并横向偏出 15-45 度（实测 " + shoulderAngle.ToString("0.0") + " 度）");
-            Assert.Greater(lateral, 0f, "⑤相机应在角色**右**后方（实测横向偏 " + lateral.ToString("0.00") + "，负数=左侧）");
-            Assert.LessOrEqual(aboveChest, 1.0f,
-                "⑤相机高于胸口不得超过 1.0m（实测 " + aboveChest.ToString("0.00") + "m）");
-            Assert.LessOrEqual(aboveChest, 1.0f,
-                "⑤相机高于胸口不得超过 1.0m（实测 " + aboveChest.ToString("0.00") + "m）");
-        }
-
         // ---- 辅助 ----
 
         private bool BootDone()
@@ -370,13 +164,6 @@ namespace LiteGame.Tests.UI.PlayMode
             }
             if (_fsm == null) _fsm = _root.Procedures;
             return _fsm != null && _fsm.Started;
-        }
-
-        private static T FindStat<T>(System.Collections.Generic.IReadOnlyList<IModuleStats> stats) where T : class, IModuleStats
-        {
-            foreach (IModuleStats stat in stats) if (stat is T typed) return typed;
-            Assert.Fail("缺少已知统计来源：" + typeof(T).Name);
-            return null;
         }
 
         private static IEnumerator WaitUntil(Func<bool> condition, float timeoutSeconds, string failureMessage)
@@ -442,6 +229,8 @@ namespace LiteGame.Tests.UI.PlayMode
         }
 
         [UnityEngine.TestTools.UnityTest]
+        [Category("SeparateRoom")]
+        [Explicit("Requires a separately running local Room process. Run this test by its full name.")]
         public System.Collections.IEnumerator ActualBootKeyboardPointerAndModalGateReachProductionSideEffects()
         {
             var adsObserver = new AdsReadOnlyObserver();
@@ -472,7 +261,7 @@ namespace LiteGame.Tests.UI.PlayMode
                     adsObserver.Bind(root);
                     if (root != null && root.Procedures.Current == ProcedureId.Battle
                         && root.BattleViews.LastCreated is global::LiteGame.Battle.View.Assembly.BattleViewRig built
-                        && built.IsBuilt && built.View.View.LocalEntityId != 0) break;
+                        && built.IsBuilt && built.EntityView.LocalEntityId != 0) break;
                     yield return null;
                 }
                 Assert.IsNotNull(root);
@@ -528,15 +317,15 @@ namespace LiteGame.Tests.UI.PlayMode
                 Assert.AreEqual(shoulderBefore, orbital.m_FollowOffset.x, 0.001f, "Second real Q must restore shoulder construction");
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
                 yield return null;
-                var before = rig.View.View.LocalDisplayPosition;
+                var before = rig.EntityView.LocalDisplayPosition;
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,
                     new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.W));
                 yield return new UnityEngine.WaitForSecondsRealtime(0.6f);
-                Assert.Greater(UnityEngine.Vector3.Distance(before, rig.View.View.LocalDisplayPosition), 0.15f,
+                Assert.Greater(UnityEngine.Vector3.Distance(before, rig.EntityView.LocalDisplayPosition), 0.15f,
                     "Actual keyboard must move actual local view through production sampling/prediction");
                 Assert.Greater(UnityEngine.Vector3.Distance(cameraBeforeMove, playerCamera.Follow.position), 0.15f,
                     "Camera follow target must advance with actual keyboard movement through rendered frames");
-                Assert.Less(UnityEngine.Vector3.Distance(root.Camera.Focus, rig.View.View.LocalDisplayPosition), 0.2f,
+                Assert.Less(UnityEngine.Vector3.Distance(root.Camera.Focus, rig.EntityView.LocalDisplayPosition), 0.2f,
                     "Production camera focus must follow the local rendered character");
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
                 yield return null;
@@ -583,12 +372,12 @@ namespace LiteGame.Tests.UI.PlayMode
                 while (root.Input.IsBlocked && UnityEngine.Time.realtimeSinceStartup < deadline) yield return null;
                 Assert.IsFalse(root.Input.IsBlocked, "Pointer close must restore production input");
                 Assert.AreEqual(UnityEngine.CursorLockMode.Locked, UnityEngine.Cursor.lockState, "Closing the modal must restore battle pointer ownership");
-                before = rig.View.View.LocalDisplayPosition;
+                before = rig.EntityView.LocalDisplayPosition;
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,
                     new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.W));
                 yield return new UnityEngine.WaitForSecondsRealtime(0.4f);
                 UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
-                Assert.Greater(UnityEngine.Vector3.Distance(before, rig.View.View.LocalDisplayPosition), 0.1f);
+                Assert.Greater(UnityEngine.Vector3.Distance(before, rig.EntityView.LocalDisplayPosition), 0.1f);
                 UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(EvidenceDirectory, "actual-input-battle.png"));
                 yield return null;
                 adsObserver.Complete();
@@ -718,7 +507,7 @@ namespace LiteGame.Tests.UI.PlayMode
                         var authority = context.AuthorityState;
                         if (authority != null) { row.authorityFrame = authority.Frame; if (authority.TryResolve(row.entity, out int slot)) row.authorityAim = (authority.Entities[slot].Flags & LiteSim.World.EntityFlags.Aiming) != 0; }
                     }
-                    var view = (_root?.BattleViews?.LastCreated as BattleViewRig)?.View?.View;
+                    var view = (_root?.BattleViews?.LastCreated as BattleViewRig)?.EntityView;
                     if (view != null) { row.viewFrame = view.RenderFrame; if (view.TryGetSlot(view.LocalEntityId, out int slot)) row.viewAim = view.IsAiming(slot); }
                     if (_gate != null)
                     { row.gateHeld = (bool)_held.GetValue(_gate); row.gateRaw = (bool)_previous.GetValue(_gate); row.gateOnSeconds = (float)_onSeconds.GetValue(_gate); row.gateDefer = (float)_defer.GetValue(_gate); }

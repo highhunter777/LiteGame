@@ -1,16 +1,11 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
-using LiteFramework;
-using LiteSim;
-using LiteGame;
 using LiteGame.App.Development;
 using LiteSim.Match;
-
-
 
 namespace LiteGame.Battle.Dev.Session
 {
     /// <summary>
-    /// 开发会话端口实现（适配器）：转发 TestModeRuntime 静态快照。
+    /// 开发会话端口实现（适配器）：转发 TestModeRuntime 快照。
     /// </summary>
     public sealed class DevSession : IDevSession
     {
@@ -27,10 +22,8 @@ namespace LiteGame.Battle.Dev.Session
         public bool LaserSight => _runtime.LaserSight;
         public bool DamageNumbers => _runtime.DamageNumbers;
         public bool AutoHeadshot => _runtime.AutoHeadshot;
-        public bool TeleportEnabled => _runtime.TeleportEnabled;
         public bool BotFrozen => _runtime.BotFrozen;
         public bool BotInfiniteHp => _runtime.BotInfiniteHp;
-        public int BotCount => _runtime.BotCount;
         public float HeadHitLineOverride => _runtime.HeadHitLineOverride;
         public float HeadshotRadiusOverride => _runtime.HeadshotRadiusOverride;
         public int WeaponDamageOverride => _runtime.WeaponDamageOverride;
@@ -40,8 +33,7 @@ namespace LiteGame.Battle.Dev.Session
         /// <summary>当前对局规则持有件（对局会话绑定；null = 无对局）。</summary>
         public MatchTestRules MatchRules => _matchRules;
 
-        /// <summary>本地测试房宿主钩子（Dev 实例；产品只经 IDevSession 端口使用）。</summary>
-        public ILocalTestHooks LocalTest => TestModeRuntime.Current.LocalTest;
+        ILocalTestHooks IDevSession.LocalTest => _runtime.LocalTest;
 
         public void AttachMatchRules(MatchTestRules rules) => _matchRules = rules;
 
@@ -52,11 +44,9 @@ namespace LiteGame.Battle.Dev.Session
 
         public void RequestEnter() => _runtime.RequestEnter();
         public void RequestExit() => _runtime.RequestExit();
-        public void RequestTeleport() => _runtime.RequestTeleport();
 
         public bool TakeEnterRequest() => _runtime.TakeEnterRequest();
         public bool TakeExitRequest() => _runtime.TakeExitRequest();
-        public bool TakeTeleportRequest() => _runtime.TakeTeleportRequest();
     }
 }
 #endif

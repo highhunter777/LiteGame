@@ -1,9 +1,10 @@
 using System;
 using System.Text;
-using MetaServer.Contracts.Auth;
+using Server.Features.Contracts.Auth;
 using Xunit;
+using Server.Features.Room.Hosting;
 
-namespace MetaServer.Tests
+namespace Server.Apps.Meta.Tests
 {
     /// <summary>
     /// 访问令牌线格式（<see cref="AccessTokenFormat"/>）L1：《Meta 服务专项设计》§6.1/§14 L1 "票据/令牌的过期、篡改、重放、audience 不符。

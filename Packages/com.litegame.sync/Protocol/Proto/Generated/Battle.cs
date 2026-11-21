@@ -297,9 +297,8 @@ namespace LiteSync.Protocol.Proto {
     public const int AimPointXFieldNumber = 11;
     private float aimPointX_;
     /// <summary>
-    /// ---- 瞄准点（AimPoint 单口径：判定点= 准心射线命中点，所见即所判；《固定斜视角射击方案专项设计》§3/§4）----
-    /// 相机屏幕射线与「实体圆柱 → 地面」的交点（世界坐标）。**朝向（Yaw）与弹道方向以此点为准两端同源派生**；
-    /// 全零 = 无点（不派生朝向、不产命中）。
+    /// 屏心射线的实体、地面或射程截断点。角色朝向与枪口方向由此世界点派生。
+    /// 全零时不派生朝向和命中。
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -314,7 +313,7 @@ namespace LiteSync.Protocol.Proto {
     public const int AimPointYFieldNumber = 12;
     private float aimPointY_;
     /// <summary>
-    /// 瞄准点世界 Y（★爆头判定的直接输入：落在头部带 ⇒ Crit）
+    /// 瞄准点世界 Y
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.TextCore.Text;
 using UnityEngine.UIElements;
 using LiteGame.Battle.Dev.Session;
+using LiteGame.Battle.Session.Entry;
 using LiteGame.Dev.Tunables;
 using LiteGame.Dev.UI;
 using LiteFramework.Core.Logging;
@@ -58,12 +59,8 @@ namespace LiteGame.Dev.UI.Panel
         }
 
         public DebugPanelUIToolkitHost(Transform parent, IReadOnlyList<TestModeOptions.Info> options,
-            Action<TestModeOptions.Id> onToggle, Action onEnter, Action onExit, Action onTeleport,
-            IReadOnlyList<DebugTunable> tunables = null,
-            Action<DebugTunable, float> onTunableSet = null,
-            Action<DebugTunable> onTunableReset = null,
-            Action onForceDisconnect = null, Action onForceReconnect = null,
-            Action onToggleSuppress = null)
+            Action<TestModeOptions.Id> onToggle, Action onEnter, Action onExit,
+            Action onForceDisconnect, Action onForceReconnect, Action onToggleSuppress)
         {
             _font = DevUIToolkitFont.CreateSdfFont();
             if (_font == null)
@@ -110,13 +107,12 @@ namespace LiteGame.Dev.UI.Panel
             _status.style.marginTop = 2f;
             _status.style.marginBottom = 6f;
 
-            AddLabel(_panel, "本地测试模式", MutedColor, HintFontSize, true);
+            AddLabel(_panel, $"外部测试房（{ProcedureMatch.TestRoomId}）", MutedColor, HintFontSize, true);
             var actions = new VisualElement { pickingMode = PickingMode.Ignore };
             actions.style.flexDirection = FlexDirection.Row;
             actions.style.marginBottom = 6f;
             AddActionButton(actions, "进入", onEnter, AccentColor);
             AddActionButton(actions, "退出", onExit, NormalColor);
-            AddActionButton(actions, "传送到准心", onTeleport, NormalColor);
             _panel.Add(actions);
 
             AddLabel(_panel, "联机（会话）", MutedColor, HintFontSize, true);
@@ -144,9 +140,9 @@ namespace LiteGame.Dev.UI.Panel
             _tunablesBody = new VisualElement { pickingMode = PickingMode.Ignore };
             _tunablesSection.Add(_tunablesBody);
             _panel.Add(_tunablesSection);
-            SetTunables(tunables, onTunableSet, onTunableReset);
+            _tunablesSection.style.display = DisplayStyle.None;
 
-            AddLabel(_panel, "即时开关", MutedColor, HintFontSize, true);
+            AddLabel(_panel, "客户端调试开关", MutedColor, HintFontSize, true);
             for (int i = 0; i < options.Count; i++)
             {
                 TestModeOptions.Info option = options[i];

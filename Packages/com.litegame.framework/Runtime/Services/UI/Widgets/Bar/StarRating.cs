@@ -1,25 +1,16 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
-using LiteFramework.Services.UI.Style;
-using LiteFramework.Services.UI.Style.Theme;
-
 
 namespace LiteFramework.Services.UI.Widgets.Bar
 {
     /// <summary>星级评分：N 颗星（Image 子节点，顺序即星级），整星粒度；onChange 回调。
-    /// 状态色令牌化（P2-3 B2）：伴生 token 字段（空＝未令牌化用序列化色；装配期经 <see cref="IThemeBound"/> 注入解析）。</summary>
-    public class StarRating : MonoBehaviour, IThemeBound, IThemeGraphicWriter
+    /// </summary>
+    public class StarRating : MonoBehaviour
     {
         public Image[] Stars;
         public Color OnColor;
         public Color OffColor;
-
-        [Tooltip("点亮色令牌（空＝未令牌化，用序列化色）")]
-        public string OnColorToken;
-        [Tooltip("熄灭色令牌（空＝未令牌化）")]
-        public string OffColorToken;
-
 
         private int _value;
         public int Value => _value;
@@ -46,30 +37,9 @@ namespace LiteFramework.Services.UI.Widgets.Bar
         {
             if (Stars == null) return;
             for (int i = 0; i < Stars.Length; i++)
-                if (Stars[i] != null) Stars[i].color = i < _value ? Resolve(OnColor, OnColorToken) : Resolve(OffColor, OffColorToken);
+                if (Stars[i] != null) Stars[i].color = i < _value ? OnColor : OffColor;
         }
 
-        /// <summary>取值序（P2-3 B4）：token 可解析 → 令牌现值；否则序列化 fallback（不猜色）。</summary>
-        private Color Resolve(Color fallback, string token)
-            => _theme?.Resolve(token, fallback) ?? fallback;
-
-        private UIStyleResolver _theme;
-
-        /// <summary>主题注入（IThemeBound）：持解析器实例并刷新表现；未注入走序列化 fallback，行为不变。</summary>
-        public void OnThemeBound(UIStyleResolver resolver)
-        {
-            _theme = resolver;
-            if (Stars != null && Stars.Length > 0) Apply();
-        }
-
-        /// <summary>写权：只拥有 Stars 列表里的 Image（不认领子树）。</summary>
-        public bool Owns(UnityEngine.UI.Graphic graphic)
-        {
-            if (graphic == null || Stars == null) return false;
-            for (int i = 0; i < Stars.Length; i++)
-                if (Stars[i] == graphic) return true;
-            return false;
-        }
     }
 
 }

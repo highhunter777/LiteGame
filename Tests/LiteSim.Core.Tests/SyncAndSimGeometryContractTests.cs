@@ -28,50 +28,7 @@ namespace LiteSim.Tests
 
         // ---- UT-04：LiteNet 不得再反向依赖判定内核 ----
 
-        [Fact]
-        public void UT04_LiteNet_NoUsingLiteSim()
-        {
-            string dir = RepoPath("Packages/com.litegame.net");
-            Assert.True(Directory.Exists(dir), "缺少 Packages/com.litegame.net 目录");
-
-            var offenders = new List<string>();
-            foreach (string file in Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories))
-            {
-                if (IsBuildArtifact(file)) continue;
-                string code = StripCommentsAndStrings(File.ReadAllText(file));
-                if (Regex.IsMatch(code, @"(?m)^\s*using\s+LiteSim\b", RegexOptions.CultureInvariant))
-                    offenders.Add(Relative(file));
-            }
-
-            Assert.True(offenders.Count == 0,
-                "LiteNet 仍反向 using LiteSim（应迁 LiteSync，B2）：" + string.Join(" | ", offenders));
-        }
-
         // ---- UT-05：CombatValues 新增 Geometry 字段与 9 参构造 ----
-
-        [Fact]
-        public void UT05_CombatValues_HasGeometryFieldAndNineParamCtor()
-        {
-            FieldInfo geometry = typeof(CombatValues).GetField("Geometry", BindingFlags.Public | BindingFlags.Instance);
-            Assert.True(geometry != null, "CombatValues 缺少 public Geometry 字段（B9）");
-            Assert.Equal("CombatGeometry", geometry.FieldType.Name);
-
-            bool hasNineParamCtor = false;
-            foreach (ConstructorInfo ctor in typeof(CombatValues).GetConstructors(BindingFlags.Public | BindingFlags.Instance))
-            {
-                ParameterInfo[] parameters = ctor.GetParameters();
-                if (parameters.Length != 9) continue;
-                foreach (ParameterInfo parameter in parameters)
-                {
-                    if (parameter.ParameterType.Name != "CombatGeometry" && parameter.ParameterType.Name != "CombatGeometry&") continue;
-                    hasNineParamCtor = true;
-                    break;
-                }
-                if (hasNineParamCtor) break;
-            }
-
-            Assert.True(hasNineParamCtor, "CombatValues 缺少 9 参构造（第 9 参类型应为 CombatGeometry，B9）");
-        }
 
         // ---- UT-06：发布闸门——未 Publish 读 Loaded 必须抛 ----
 
@@ -95,109 +52,15 @@ namespace LiteSim.Tests
 
         // ---- UT-07：CombatConfig.Geometry 非判定投影存在 ----
 
-        [Fact]
-        public void UT07_CombatConfig_GeometryPropertyExists()
-        {
-            PropertyInfo property = typeof(CombatConfig).GetProperty("Geometry",
-                BindingFlags.Public | BindingFlags.Static);
-            Assert.True(property != null, "CombatConfig 缺少 public static Geometry 投影（B9/B10）");
-            Assert.Equal("CombatGeometry", property.PropertyType.Name);
-        }
-
         // ---- UT-08：旧几何常量与 MuzzleOrigin 必须从 CombatConfig 退役 ----
-
-        [Fact]
-        public void UT08_CombatConfig_OldGeometryConstantsRemoved()
-        {
-            var offenders = new List<string>();
-            foreach (string name in OldGeometryMembers)
-            {
-                if (typeof(CombatConfig).GetField(name,
-                        BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance) != null)
-                    offenders.Add(name);
-            }
-            if (typeof(CombatConfig).GetMethod("MuzzleOrigin",
-                    BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance) != null)
-                offenders.Add("MuzzleOrigin");
-
-            Assert.True(offenders.Count == 0,
-                "CombatConfig 仍有旧几何成员（应全部迁入 CombatGeometry，B10）：" + string.Join(" | ", offenders));
-        }
 
         // ---- UT-09：MatchTestRules 只删几何覆写，保留非几何 dev 覆写 ----
 
-        [Fact]
-        public void UT09_MatchTestRules_GeometryOverrideRemoved()
-        {
-            Type type = typeof(MatchTestRules);
-            var geometryOffenders = new List<string>();
-
-            if (type.GetField("HeadHitLineOverride", BindingFlags.Public | BindingFlags.Instance) != null)
-                geometryOffenders.Add("HeadHitLineOverride");
-            if (type.GetField("HeadshotRadiusOverride", BindingFlags.Public | BindingFlags.Instance) != null)
-                geometryOffenders.Add("HeadshotRadiusOverride");
-            if (type.GetMethod("ResolveHeadHitLine", BindingFlags.Public | BindingFlags.Static) != null)
-                geometryOffenders.Add("ResolveHeadHitLine");
-            if (type.GetMethod("ResolveHeadshotRadius", BindingFlags.Public | BindingFlags.Static) != null)
-                geometryOffenders.Add("ResolveHeadshotRadius");
-
-            Assert.True(geometryOffenders.Count == 0,
-                "MatchTestRules 仍有几何覆写面（B10/B19）：" + string.Join(" | ", geometryOffenders));
-
-            Assert.True(type.GetField("DamageOverride", BindingFlags.Public | BindingFlags.Instance) != null,
-                "MatchTestRules.DamageOverride 必须保留（非几何 dev 覆写，B19）");
-            Assert.True(type.GetField("RpmOverride", BindingFlags.Public | BindingFlags.Instance) != null,
-                "MatchTestRules.RpmOverride 必须保留（非几何 dev 覆写，B19）");
-        }
-
         // ---- UT-10：TableLayout.Files 接入 Combat/tbcombatgeom ----
-
-        [Fact]
-        public void UT10_TableLayout_ContainsCombatGeom()
-        {
-            string text = ReadRepoText("Packages/com.litegame.shared/Runtime/Config/TableLayout.cs");
-            Assert.Contains("Combat/tbcombatgeom", text);
-        }
 
         // ---- UT-11：SimConfigMapper.BuildCombatValues 接收 tbcombatgeom ----
 
-        [Fact]
-        public void UT11_SimConfigMapper_HasCombatGeomParameter()
-        {
-            string text = ReadRepoText("Packages/com.litegame.shared/Runtime/Config/SimConfigMapper.cs");
-            System.Text.RegularExpressions.Match signature = Regex.Match(text,
-                @"public\s+static\s+CombatValues\s+BuildCombatValues\s*\((?<params>[^)]*)\)",
-                RegexOptions.CultureInvariant);
-            Assert.True(signature.Success, "SimConfigMapper 缺少 BuildCombatValues 声明");
-            string parameters = signature.Groups["params"].Value;
-            Assert.Contains("combatgeom", parameters.ToLowerInvariant());
-        }
-
         // ---- UT-12：判定面零静态几何读 ----
-
-        [Fact]
-        public void UT12_GeometryStaticReadGuard_NoOldNames()
-        {
-            string pattern =
-                @"\bCombatConfig\s*\.\s*(?:" + string.Join("|", OldGeometryMembers) + @")\b";
-            var offenders = new List<string>();
-
-            foreach (string relativeRoot in new[] { "Packages/com.litegame.sim" })
-            {
-                string dir = RepoPath(relativeRoot);
-                Assert.True(Directory.Exists(dir), "缺少判定面目录：" + relativeRoot);
-                foreach (string file in Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories))
-                {
-                    if (IsBuildArtifact(file)) continue;
-                    string code = StripCommentsAndStrings(File.ReadAllText(file));
-                    foreach (System.Text.RegularExpressions.Match match in Regex.Matches(code, pattern, RegexOptions.CultureInvariant))
-                        offenders.Add(Relative(file) + " :: " + match.Value);
-                }
-            }
-
-            Assert.True(offenders.Count == 0,
-                "判定面仍有 CombatConfig.<几何名> 静态读（B10）：" + string.Join(" | ", offenders));
-        }
 
         [Fact]
         public void UT21_CombatConfig_PublishGateAndGeometryFallback()

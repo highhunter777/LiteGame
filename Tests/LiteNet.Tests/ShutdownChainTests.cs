@@ -7,12 +7,14 @@ using System.Threading;
 using System.Threading.Tasks;
 using LiteNet.Transport;
 using LiteTesting;
-using RoomServer;
-using RoomServer.Application;
-using RoomServer.Runtime;
+using Server.Core.Clock;
+using Server.Features.Hosting;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Tests;
-
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Monitor;
+using Server.Apps.GameRoom.Rooms;
 namespace LiteNet.Tests
 {
     /// <summary>
@@ -129,7 +131,7 @@ namespace LiteNet.Tests
                 });
         }
 
-        // ---- ServerLoop.Stop：返回值即真相 ----
+        // ---- Pump.Stop：返回值即真相 ----
 
         private static ServerHost NewHost()
         {
@@ -143,7 +145,7 @@ namespace LiteNet.Tests
         public void 权威循环_空载时Stop返回已退出()
         {
             using var host = NewHost();
-            var loop = new ServerLoop(host);
+            var loop = new Pump(StopwatchClock.Instance, ThreadSleepDelay.Instance, host.Pump);
 
             loop.Start();
             Assert.True(loop.Stop(5_000), "空载循环必须在有界等待内退出");
@@ -155,7 +157,7 @@ namespace LiteNet.Tests
             using var host = NewHost();
             using var gate = new ManualResetEventSlim(false);
             using var entered = new ManualResetEventSlim(false);
-            var loop = new ServerLoop(host, () =>
+            var loop = new Pump(StopwatchClock.Instance, ThreadSleepDelay.Instance, () =>
             {
                 entered.Set();
                 gate.Wait(TimeSpan.FromSeconds(20));

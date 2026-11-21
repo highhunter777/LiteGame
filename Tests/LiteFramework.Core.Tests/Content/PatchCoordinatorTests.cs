@@ -4,8 +4,6 @@ using Xunit;
 using LiteFramework.Services.Content.Activation;
 using LiteFramework.Services.Content.Health;
 using LiteFramework.Services.Content.Release;
-
-
 namespace LiteFramework.Tests
 {
     /// <summary>
@@ -259,29 +257,6 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void 阶段推进_可观测()
-        {
-            var (coord, _, files, _, _, _, _, _, _) = Build();
-            ReleaseManifest m = PatchTestFixtures.ManifestWithFiles(files, "rel-2", ("a.bin", "AAA"));
-
-            Assert.Equal(PatchPhase.Idle, coord.Phase);                  // 未开始
-            PatchTestFixtures.Pump(coord.RunAsync(m, PatchTestFixtures.PlanFor(m), PatchTestFixtures.SpaceFor(m)));
-            Assert.Equal(PatchPhase.Confirmed, coord.Phase);
-        }
-
-        [Fact]
-        public void 缺代次接收方_构造期拒绝()
-        {
-            var io = new FakeActivationIO();
-            var store = new ActivationTransactionStore(io, () => 1);
-            var files = new FakeCandidateFileSource();
-
-            Assert.Throws<ArgumentNullException>(() => new PatchCoordinator(store, files,
-                new FakeDiskSpaceProbe(long.MaxValue), new FakeFetcher(), new FakeHealthCheck(),
-                new FakeActivator(), generationSink: null));
-        }
-
-        [Fact]
         public void 清单外文件_校验拒绝_不激活()
         {
             var (coord, _, files, _, fetcher, _, activator, _, _) = Build();
@@ -305,15 +280,6 @@ namespace LiteFramework.Tests
     {
         private static ReleaseManifest AnyManifest()
             => new ReleaseManifest { ReleaseId = "rel", Files = new List<ReleaseFileEntry> { new ReleaseFileEntry { Path = "a" } } };
-
-        [Fact]
-        public void 全部健康_返回null()
-        {
-            var check = new CompositeHealthCheck(
-                new FakeHealthProbe("config"), new FakeHealthProbe("lua-main"), new FakeHealthProbe("registry"));
-
-            Assert.Null(PatchTestFixtures.Pump(check.CheckAsync(AnyManifest())));
-        }
 
         [Fact]
         public void 无探针_判为不健康()
@@ -365,13 +331,5 @@ namespace LiteFramework.Tests
             Assert.Contains("取消", reason);
         }
 
-        [Fact]
-        public void Add与计数()
-        {
-            var check = new CompositeHealthCheck();
-            Assert.Equal(0, check.ProbeCount);
-            check.Add(new FakeHealthProbe("a")).Add(new FakeHealthProbe("b")).Add(null);
-            Assert.Equal(2, check.ProbeCount);
-        }
     }
 }

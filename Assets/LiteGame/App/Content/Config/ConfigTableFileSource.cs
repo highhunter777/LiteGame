@@ -30,7 +30,7 @@ namespace LiteGame.App.Content.Config
                     ? TableLayout.TableDataPath(file)
                     : $"{dataDir}{file}.bytes";
                 if (!File.Exists(path))
-                    throw new FileNotFoundException($"表字节缺失：{path}（先跑 Luban\\gen.bat 生成）", path);
+                    throw new FileNotFoundException($"表字节缺失：{path}（先跑 python scripts/codegen/toolbox.py luban 生成）", path);
                 cache[TableLayout.TableName(file)] = File.ReadAllBytes(path);
             }
             return cache;

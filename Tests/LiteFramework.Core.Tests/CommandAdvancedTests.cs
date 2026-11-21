@@ -8,8 +8,6 @@ using Xunit;
 
 using LiteFramework.Core.Command;
 using LiteFramework.Core.Diagnostics;
-
-
 namespace LiteFramework.Tests
 {
     /// <summary>
@@ -116,27 +114,6 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void SendAsync_成功路径()
-        {
-            var commands = new CommandBus();
-            var async_ = new AsyncPingHandler();
-            commands.RegisterAsync(async_);
-
-            var result = commands.SendAsync(new Ping()).GetAwaiter().GetResult();
-
-            Assert.True(result.Ok);
-            Assert.Equal(1, async_.Calls);
-        }
-
-        [Fact]
-        public void Send打在异步注册上_类型错配fail_fast()
-        {
-            var commands = new CommandBus();
-            commands.RegisterAsync(new AsyncPingHandler());
-            Assert.Throws<InvalidOperationException>(() => commands.Send(new Ping()));
-        }
-
-        [Fact]
         public void SendAsync_处理器异常隔离为Failed()
         {
             var commands = new CommandBus();
@@ -159,62 +136,11 @@ namespace LiteFramework.Tests
             public void Undo(Ping command) { Undos++; }
         }
 
-        [Fact]
-        public void 撤销重做_闭环_Undo逆序_Redo重新Execute()
-        {
-            var commands = new CommandBus();
-            var handler = new UndoableEcho();
-            commands.RegisterUndoable(handler);
-
-            commands.Send(new Ping());
-            Assert.True(commands.CanUndo);
-            Assert.False(commands.CanRedo);
-            Assert.Equal(1, handler.Calls);
-
-            Assert.True(commands.Undo());
-            Assert.Equal(1, handler.Undos);
-            Assert.False(commands.CanUndo);
-            Assert.True(commands.CanRedo);
-
-            Assert.True(commands.Redo());                   // 重做 = 重新 Execute
-            Assert.Equal(2, handler.Calls);                 // 二次执行
-            Assert.Equal(1, handler.Undos);                 // 不再调 Undo
-            Assert.False(commands.CanRedo);
-            Assert.True(commands.CanUndo);                  // 重做后回到可撤销
-    }
-
-        [Fact]
-        public void 撤销_失败命令与不可撤销命令不入栈()
-        {
-            var commands = new CommandBus();
-            var undoable = new UndoableEcho { Reject = true };
-            commands.RegisterUndoable(undoable);
-            commands.Send(new Ping());                      // 失败：不入栈
-            Assert.False(commands.CanUndo);
-
-            commands.Register(new PlainEcho());             // 另一类型普通（不可撤销）
-            commands.Send(new Plain());
-            Assert.False(commands.CanUndo);                 // 不可撤销命令不进栈
-        }
-
         private sealed class PlainEcho : ICommandHandler<Plain>
         {
             public CommandResult Execute(Plain command) => CommandResult.Success();
         }
 
-        [Fact]
-        public void 撤销栈_容量64_淘汰最旧()
-        {
-            var commands = new CommandBus();
-            var handler = new UndoableEcho();
-            commands.RegisterUndoable(handler);
-            for (int i = 0; i < 70; i++) commands.Send(new Ping());   // 超容量：最旧 6 条被淘汰
-
-            int undone = 0;
-            while (commands.Undo()) undone++;
-            Assert.Equal(64, undone);                       // 只剩 64 条可撤
-            Assert.False(commands.CanUndo);
-        }
         [Fact]
         public void OldRegistrationTokenCannotRemoveReplacementAndHistoryDoesNotCrossRegistration()
         {

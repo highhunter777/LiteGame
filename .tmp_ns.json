@@ -1,0 +1,14 @@
+[
+ {
+  "kind": "no-namespace",
+  "file": "Server/RoomServer/Program.cs",
+  "expected": "RoomServer",
+  "actual": ""
+ },
+ {
+  "kind": "no-namespace",
+  "file": "Server/RoomServer/Properties/AssemblyInfo.cs",
+  "expected": "RoomServer.Properties",
+  "actual": ""
+ }
+]

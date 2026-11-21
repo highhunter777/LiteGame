@@ -1,6 +1,7 @@
 <Project>
   <PropertyGroup>
     <Deterministic>true</Deterministic>
+    <DefaultItemExcludesInProjectFolder>$(DefaultItemExcludesInProjectFolder);TestResults/**;obj/**</DefaultItemExcludesInProjectFolder>
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 

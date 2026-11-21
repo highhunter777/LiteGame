@@ -21,13 +21,14 @@ namespace LiteGame.Battle.Config
             => _combatOverrides = combatOverrides;
         public BattleStrategyProfile Strategy { get; private set; }
         public CombatValues TableCombatValues { get; private set; }
+        public WeaponTable Weapons { get; private set; }
         public BattleStrategyProfile Prepare(Tables tables)
             => BattleStrategyProfileFactory.Create(tables.Tbbattlestrategy);
         public void Publish(Tables tables, BattleStrategyProfile strategy)
         {
             ApplyCombatValues(tables);
             ApplyMovementValues(tables);
-            ApplyWeaponTable(tables);
+            Weapons = ApplyWeaponTable(tables);
             Strategy = strategy;
         }
         /// <summary>
@@ -100,7 +101,7 @@ namespace LiteGame.Battle.Config
         /// 击发模式字符串在装载边界翻译成 bool（Sim 不认字符串语义），槽位默认映射（<c>slot</c> 列 → id）同窗注册
         /// （切枪装备/懒装备的"槽位 → 定义"单源）。机制经参数接收实例（技术债 #1 家族）。
         /// 调用契约：配置候选校验已过（fire_mode/slot 合法性闸在前——此处不再兜底）。</summary>
-        private static void ApplyWeaponTable(Tables tables)
+        private static WeaponTable ApplyWeaponTable(Tables tables)
         {
             var table = new WeaponTable();
             int count = 0;
@@ -121,6 +122,7 @@ namespace LiteGame.Battle.Config
             if (table.TryGet(WeaponConfig.DefaultRifleId, out WeaponDef rifle))
                 Log.Info($"武器表装载：{count} 行（默认步枪 dmg={rifle.Damage} rpm={rifle.Rpm} " +
                     $"mag={rifle.MagazineSize} 节拍={rifle.FireIntervalFrames}帧）", GameLogTags.Config);
+            return table;
         }
 
     }

@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "slug": "b2-three-layer",
+  "title": "服务端架构迁移 B2：RoomServer 全量三层化 + Apps 面 Console 收口",
+  "status": "active",
+  "current_stage": "breakdown",
+  "created_at": "2026-11-18T12:58:00+08:00",
+  "updated_at": "2026-11-18T17:25:31+08:00",
+  "completed_at": null,
+  "completed_stages": [
+    {
+      "id": "propose",
+      "title": "提出方案",
+      "completed_at": "2026-11-18T16:22:16+08:00"
+    },
+    {
+      "id": "review-plan",
+      "title": "子代理评审方案",
+      "completed_at": "2026-11-18T16:35:45+08:00"
+    },
+    {
+      "id": "confirm-acceptance",
+      "title": "用户确认验收标准",
+      "completed_at": "2026-11-18T16:36:05+08:00",
+      "approved_by": "用户 (2026-11-18 开始施工)"
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-11-18T12:58:00+08:00",
+      "event": "init",
+      "stage": "propose"
+    },
+    {
+      "at": "2026-11-18T13:00:34+08:00",
+      "event": "advance",
+      "from": "propose",
+      "to": "review-plan",
+      "approved_by": null
+    },
+    {
+      "at": "2026-11-18T13:45:46+08:00",
+      "event": "advance",
+      "from": "review-plan",
+      "to": "confirm-acceptance",
+      "approved_by": null
+    },
+    {
+      "at": "2026-11-18T16:02:58+08:00",
+      "event": "rewind",
+      "to": "propose",
+      "reason": "第二轮深度评审 FAIL：blocker 基线键失效（Program.cs 搬动后 no-namespace 键失效 + update-baseline REFUSE）、G2 白名单按成员名有洞、HostLog.Raw 理由事实错误、JoinAdmissionGate 归属改判 Access、Ops 耦合漏记两条。方案已按全部 5 项修订，需重新评审"
+    },
+    {
+      "at": "2026-11-18T16:22:16+08:00",
+      "event": "advance",
+      "from": "propose",
+      "to": "review-plan",
+      "approved_by": null
+    },
+    {
+      "at": "2026-11-18T16:35:45+08:00",
+      "event": "advance",
+      "from": "review-plan",
+      "to": "confirm-acceptance",
+      "approved_by": null
+    },
+    {
+      "at": "2026-11-18T16:36:05+08:00",
+      "event": "advance",
+      "from": "confirm-acceptance",
+      "to": "breakdown",
+      "approved_by": "用户 (2026-11-18 开始施工)"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "T1 基线处理：清点 RoomServer 条目 + merge + 定向删旧键",
+      "description": "",
+      "acceptance": "第0步清单落盘；搬迁后 --merge-baseline 并入新键；定向删除旧的 Server/RoomServer/Program.cs 条目（不清表）；namespace-path exit 0；基线 871 净不变",
+      "verify": "python scripts/gate/namespace-path.py",
+      "files": [
+        "arch/namespace-path-baseline.json"
+      ],
+      "deps": [],
+      "status": "done",
+      "evidence": "第0步清点：RoomServer 相关基线条目仅 2 条（Program.cs + Properties/AssemblyInfo.cs）。执行：①--merge-baseline 并入（871→873，新增 Apps/GameRoom/Program.cs 与并发方的 PageFlow.cs）；②定向删除失效旧键 no-namespace Server/RoomServer/Program.cs（873→872，只删该条、未清表）；③namespace-path exit 0（200 条基线、无增长）。Properties/AssemblyInfo.cs 键未变无需处理。",
+      "status_reason": "",
+      "created_at": "2026-11-18T16:36:29+08:00",
+      "started_at": "2026-11-18T17:23:32+08:00",
+      "completed_at": "2026-11-18T17:25:02+08:00"
+    },
+    {
+      "id": "T2",
+      "title": "T2 守卫改造：TRANSITION_DIRS 归零 + G2 扩 Apps 按形态",
+      "description": "",
+      "acceptance": "TRANSITION_DIRS 空字典；G2 对 Apps 按 CONSOLE_INFRA_PATTERNS 形态豁免；Console.Error/Out/In.WriteLine 必红；契约用例补 2 例全绿",
+      "verify": "python -m unittest discover -s scripts/tests -p test_server_arch.py -t scripts/tests",
+      "files": [
+        "scripts/gate/server-arch.py",
+        "scripts/tests/test_server_arch.py"
+      ],
+      "deps": [],
+      "status": "done",
+      "evidence": "守卫改造 4 项：①TRANSITION_DIRS 清空（L1b 机制保留、表空不触发）；②CONSOLE_INFRA_PATTERNS 按整条调用形态正则（6 条）；③check_file 增 Apps 分支（G2 判据）；④console_exit_outside_infra helper。判据：契约 14 例全绿（新增 3 例：Apps Console.WriteLine 红、Apps Console.Error.WriteLine 红【评审指出的洞】、Apps 基础设施调用合法）；主代理独立 7 项验证全吻合——含 Console.Error/Out.WriteLine 均正确判红、OutputEncoding/SetOut/CancelKeyPress/HostLog.Raw 均合法。过渡目录用例已按新规则更新（B2 后 Application 残留判 L1 而非 L1b）。注：现行树仍报 2 条 L1（Application/Diagnostics 目录还在），属预期的中间态，T4 搬迁后消失。",
+      "status_reason": "",
+      "created_at": "2026-11-18T16:36:29+08:00",
+      "started_at": "2026-11-18T16:38:18+08:00",
+      "completed_at": "2026-11-18T16:46:34+08:00"
+    },
+    {
+      "id": "T3",
+      "title": "T3 HostLog.Raw + 41 处 Console 收口",
+      "description": "",
+      "acceptance": "HostLog.Raw 新增且有调用点；Apps 面 Console.WriteLine 计数 0；6 处控制台基础设施保留；启动冒烟 4 条原文断言通过",
+      "verify": "python scripts/gate/server-arch.py",
+      "files": [
+        "Server/RoomServer/Features/Logging/HostLog.cs",
+        "Server/RoomServer/Program.cs",
+        "Server/RoomServer/ServerHost.cs",
+        "Server/RoomServer/GmHttpListener.cs"
+      ],
+      "deps": [
+        "T2"
+      ],
+      "status": "done",
+      "evidence": "①HostLog.Raw 新增（EmitLine 共用环形缓冲+Sink，签名向后兼容）；②41 处 Console.WriteLine 全部收口：Program 22→HostLog.Raw、ServerHost 9→Raw、GmHttpListener 10→Raw（顺带清 B1 登记的 GM 审计行绕过 HostLog 债）；③Apps 面残留仅 6 处控制台基础设施调用（OutputEncoding/SetOut/SetError/OpenStandardOutput/OpenStandardError/CancelKeyPress）。判据：两工程 build 0 错误；启动冒烟 --duration 1500 exit=0，4 条原文断言全命中（[RoomServer] 配置：/启动（端口 /buildHash=/跑满 1500ms），输出格式零变化。注：仓库 Config/roomserver.json 含 lobby.url 需密钥，冒烟用 .dsh-artifacts 下最小配置（不动仓库配置）。",
+      "status_reason": "",
+      "created_at": "2026-11-18T16:36:29+08:00",
+      "started_at": "2026-11-18T16:46:56+08:00",
+      "completed_at": "2026-11-18T16:53:09+08:00"
+    },
+    {
+      "id": "T4",
+      "title": "T4 按组搬迁 41 件到三层",
+      "description": "",
+      "acceptance": "41 件全在目标域目录；Application/Diagnostics 目录已删；两工程 0 错误；守卫 exit 0",
+      "verify": "dotnet build Server/RoomServer/RoomServer.csproj",
+      "files": [
+        "Server/RoomServer/Apps",
+        "Server/RoomServer/Features"
+      ],
+      "deps": [
+        "T3"
+      ],
+      "status": "done",
+      "evidence": "41 件全部归位：Apps/GameRoom 21、Features/{Access 6, Diagnostics 6, Storage 5, Realtime 2, Metrics 2, Hosting 1, Logging 1}、Core/Clock 1；顶层只剩 Apps/Core/Features/Properties；Application/Diagnostics 已删除；根目录 0 残留 cs。判据：两工程 build 0 错误/15 警告（与基线一致）；server-arch exit 0（0 违规）；启动冒烟 --duration 1500 exit=0，4 条原文断言全命中（[RoomServer] 配置：/启动（端口 /buildHash=/跑满 1500ms）。过程中守卫 G1 抓到真实违规：SettlementSubmitService(Storage) 引用 Apps 的 ISettlementRewardPolicy → 已把 SettlementRewardPolicy 一并归入 Features/Storage（结算域内聚）。",
+      "status_reason": "",
+      "created_at": "2026-11-18T16:36:29+08:00",
+      "started_at": "2026-11-18T16:53:30+08:00",
+      "completed_at": "2026-11-18T17:23:12+08:00"
+    },
+    {
+      "id": "T5",
+      "title": "T5 结构用例扩展 3 例",
+      "description": "",
+      "acceptance": "过渡目录不存在；Apps/GameRoom/Program.cs 存在；Apps 面无日志级 Console；9 例全绿",
+      "verify": "dotnet test Tests/LiteNet.Tests/LiteNet.Tests.csproj --filter FullyQualifiedName~ServerArchitecture --nologo",
+      "files": [
+        "Tests/LiteNet.Tests/ServerArchitectureTests.cs"
+      ],
+      "deps": [
+        "T4"
+      ],
+      "status": "doing",
+      "evidence": "",
+      "status_reason": "",
+      "created_at": "2026-11-18T16:36:29+08:00",
+      "started_at": "2026-11-18T17:25:31+08:00",
+      "completed_at": null
+    },
+    {
+      "id": "T6",
+      "title": "T6 文档回写",
+      "description": "",
+      "acceptance": "设计 §8 G2 去 Apps 豁免；代码地图改真；施工进度第9章；不统一路径 Apps G2 债结清；Doc 通过",
+      "verify": "python scripts/gate/test.py --suite Doc",
+      "files": [
+        "Docs/设计文档/架构/服务端通用架构专项设计.md",
+        "Docs/施工进度/服务端装配与结构线.md",
+        "Docs/审计/服务端/登记/不统一路径.md",
+        "Docs/说明/14-代码地图与根目录.md"
+      ],
+      "deps": [
+        "T5"
+      ],
+      "status": "todo",
+      "evidence": "",
+      "status_reason": "",
+      "created_at": "2026-11-18T16:36:29+08:00",
+      "started_at": null,
+      "completed_at": null
+    }
+  ],
+  "verification": null,
+  "red_verification": null
+}

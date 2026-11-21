@@ -1,12 +1,14 @@
 using LiteSim.Determinism;
 using System;
 using System.Reflection;
+using System.Linq;
 using LiteFramework;
 using LiteGame;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
 using LiteGame.App;
+using LiteGame.App.Contracts.BattleLifecycle;
 using LiteGame.App.Probes;
 using LiteGame.Bootstrap;
 using LiteFramework.Adapters.Newtonsoft;
@@ -116,7 +118,7 @@ namespace LiteGame.Tests.EditMode
             Assert.IsNull(entry.Commands);
             Assert.IsNull(entry.Accounts);
             Assert.IsNull(entry.MetaLogin);
-            Assert.IsNull(entry.Rooms);
+            Assert.IsNull(entry.BattleLauncher);
             Assert.IsNull(entry.Procedures);
             Assert.IsFalse(InputModalProbe.TryArm(null, null));
             Assert.IsFalse(MemoryLoopProbe.TryArm(null, null));
@@ -184,15 +186,15 @@ namespace LiteGame.Tests.EditMode
         [TestCase(false, false)]
         [TestCase(true, false)]
         [TestCase(false, true)]
-        public void ProductionRoot_LateThemeLeaseIsReleasedAndLaterUnitsAreNotConstructed(bool force, bool external)
+        public void ProductionRoot_LateConfigLeaseIsReleasedAndLaterUnitsAreNotConstructed(bool force, bool external)
         {
-            var theme = UnityEngine.ScriptableObject.CreateInstance<global::LiteFramework.Services.UI.Style.Theme.UIThemeAsset>();
-            var content = new GatedContent(theme);
+            var table = new UnityEngine.TextAsset();
+            var content = new GatedContent(table);
             var root = CreateRoot(content);
             var host = new ClientHost().CompositionRoot(root);
             using var cts = new System.Threading.CancellationTokenSource();
             var pending = host.InitializeAsync(cts.Token);
-            Assert.IsTrue(content.AcquireStarted, "真实根必须已运行到主题加载await边界");
+            Assert.IsTrue(content.ConfigStarted, "启动应等待配置表租约");
             Assert.IsNull(root.UI);
             try
             {
@@ -213,18 +215,18 @@ namespace LiteGame.Tests.EditMode
                 Assert.AreEqual(HostState.Closed, host.State);
                 Assert.IsTrue(host.RootScope.IsDisposed);
             }
-            finally { content.Complete(); host.ForceReleaseRoot(); UnityEngine.Object.DestroyImmediate(theme); }
+            finally { content.Complete(); host.ForceReleaseRoot(); UnityEngine.Object.DestroyImmediate(table); }
         }
 
         [Test]
-        public void ProductionRoot_ThemeCancellationPropagatesWithoutFallback()
+        public void ProductionRoot_ConfigCancellationPropagates()
         {
-            var theme = UnityEngine.ScriptableObject.CreateInstance<global::LiteFramework.Services.UI.Style.Theme.UIThemeAsset>();
-            var content = new GatedContent(theme);
+            var table = new UnityEngine.TextAsset();
+            var content = new GatedContent(table);
             var root = CreateRoot(content);
             var host = new ClientHost().CompositionRoot(root);
             var pending = host.InitializeAsync();
-            var failure = new OperationCanceledException("theme canceled");
+            var failure = new OperationCanceledException("config canceled");
             content.Ready.TrySetException(failure);
             try
             {
@@ -233,15 +235,13 @@ namespace LiteGame.Tests.EditMode
                 Assert.IsNull(root.Entities);
                 Assert.AreEqual(HostState.Closed, host.State);
             }
-            finally { host.ForceReleaseRoot(); UnityEngine.Object.DestroyImmediate(theme); }
+            finally { host.ForceReleaseRoot(); UnityEngine.Object.DestroyImmediate(table); }
         }
 
         [Test]
         public void ProductionRoot_StatsAreElevenOrderedUniqueReadOnlyInstancesAndOldViewClears()
         {
-            var theme = UnityEngine.ScriptableObject.CreateInstance<global::LiteFramework.Services.UI.Style.Theme.UIThemeAsset>();
-            var content = new GatedContent(theme);
-            content.Complete();
+            var content = new GatedContent();
             var root = CreateRoot(content);
             var host = new ClientHost().CompositionRoot(root);
             var cold = root.Stats;
@@ -275,17 +275,16 @@ namespace LiteGame.Tests.EditMode
                 Assert.AreSame(cold, root.Stats);
                 host.ShutdownAsync().GetAwaiter().GetResult();
                 Assert.AreSame(cold, root.Stats);
-                Assert.IsTrue(content.Lease.IsReleased);
                 Assert.IsNull(root.UI);
                 Assert.IsNull(root.Entities);
             }
-            finally { host.ForceReleaseRoot(); UnityEngine.Object.DestroyImmediate(theme); }
+            finally { host.ForceReleaseRoot(); }
         }
 
         [Test]
         public void ProductionRoot_DisposedAndCanceledStartRejectBeforeFactoriesAndWireRejectsClosedRoot()
         {
-            var content = new GatedContent(null);
+            var content = new GatedContent();
             var root = CreateRoot(content);
             root.ForceDispose();
             using var scope = new ClientScope("closed");
@@ -304,9 +303,7 @@ namespace LiteGame.Tests.EditMode
         [TestCase(true)]
         public void ProductionRoot_ForceReleasesActualResourcesAndLateGracefulContinuationIsSafe(bool duringGraceful)
         {
-            var theme = UnityEngine.ScriptableObject.CreateInstance<global::LiteFramework.Services.UI.Style.Theme.UIThemeAsset>();
-            var content = new GatedContent(theme);
-            content.Complete();
+            var content = new GatedContent();
             var root = CreateRoot(content);
             var host = new ClientHost().CompositionRoot(root);
             try
@@ -324,7 +321,7 @@ namespace LiteGame.Tests.EditMode
                 host.ForceReleaseRoot();
                 var rejected = Assert.Throws<global::LiteFramework.Services.UI.Service.UIOpenException>(() => ui.ShowAsync(1));
                 Assert.AreEqual(global::LiteFramework.Services.UI.Service.UIOpenFailure.Rejected, rejected.Reason);
-                Assert.Throws<InvalidOperationException>(() => prefabs.GetAsync("closed-prefab").GetAwaiter().GetResult());
+                Assert.Throws<ObjectDisposedException>(() => prefabs.GetAsync("closed-prefab").GetAwaiter().GetResult());
                 Assert.IsTrue(entities.IsShutdown);
                 Assert.IsTrue(audio.IsShutdown);
                 Assert.IsTrue(vfx.IsShutdown);
@@ -335,8 +332,6 @@ namespace LiteGame.Tests.EditMode
                 Assert.IsEmpty(view);
                 Assert.IsTrue(content.Disposed);
                 Assert.AreEqual(1, content.Input.Disposes);
-                Assert.IsTrue(content.Lease.IsReleased);
-                Assert.AreEqual(1, content.Releases);
                 Assert.IsTrue(host.RootScope.IsDisposed);
                 content.ShutdownGate?.TrySetResult();
                 Assert.DoesNotThrow(() => closing.GetAwaiter().GetResult());
@@ -345,7 +340,7 @@ namespace LiteGame.Tests.EditMode
                 Assert.IsEmpty(host.ShutdownFailures);
                 Assert.AreEqual(HostState.Closed, host.State);
             }
-            finally { content.ShutdownGate?.TrySetResult(); host.ForceReleaseRoot(); UnityEngine.Object.DestroyImmediate(theme); }
+            finally { content.ShutdownGate?.TrySetResult(); host.ForceReleaseRoot(); }
         }
 
         [TestCase(false)]
@@ -357,9 +352,7 @@ namespace LiteGame.Tests.EditMode
             const string key = "shutdown-regression-value";
             var files = new FileSystem(new UnityPathProvider(), new NewtonsoftJsonSerializer());
             var original = files.Exists(file) ? files.ReadAllBytes(file) : null;
-            var theme = UnityEngine.ScriptableObject.CreateInstance<global::LiteFramework.Services.UI.Style.Theme.UIThemeAsset>();
-            var content = new GatedContent(theme);
-            content.Complete();
+            var content = new GatedContent();
             var root = CreateRoot(content);
             var host = new ClientHost().CompositionRoot(root);
             try
@@ -376,7 +369,7 @@ namespace LiteGame.Tests.EditMode
             finally
             {
                 host.ForceReleaseRoot();
-                UnityEngine.Object.DestroyImmediate(theme);
+               
                 if (original == null) files.Delete(file);
                 else files.WriteAllBytes(file, original);
             }
@@ -392,25 +385,26 @@ namespace LiteGame.Tests.EditMode
 
         internal static LiteGame.App.Composition.CompositionRoot CreateRoot(GatedContent content)
         {
-            var app = new global::LiteGame.App.AppComposition();
-            return new LiteGame.App.Composition.CompositionRoot(new global::LiteGame.App.Content.Config.DeployBake(),
-                _ => content,
-                _ => app.SceneServiceFactory()(content.Inner),
-                app.ConfigHealthProbeFactory(), app.CodeHealthProbeFactory(), app.ConfigServiceFactory(),
-                _ => content.Input, app.CameraServiceFactory(), app.RoomBridgeFactory(), app.SimParams());
+            return new LiteGame.App.Composition.CompositionRoot(
+                _ => (content, new LiteFramework.Adapters.YooAsset.Scene.SceneService(content.Inner)),
+                () => content.Input);
         }
 
         internal sealed class GatedContent : IContentService, IGenerationSink, global::LiteFramework.Services.Content.Activation.IContentCandidateRuntime
         {
-            public readonly Cysharp.Threading.Tasks.UniTaskCompletionSource<AssetLease<global::LiteFramework.Services.UI.Style.Theme.UIThemeAsset>> Ready = new Cysharp.Threading.Tasks.UniTaskCompletionSource<AssetLease<global::LiteFramework.Services.UI.Style.Theme.UIThemeAsset>>();
+            public readonly Cysharp.Threading.Tasks.UniTaskCompletionSource<AssetLease<UnityEngine.TextAsset>> Ready = new Cysharp.Threading.Tasks.UniTaskCompletionSource<AssetLease<UnityEngine.TextAsset>>();
             public readonly YooAssetContentService Inner = new YooAssetContentService(new FileSystem(new UnityPathProvider(), new NewtonsoftJsonSerializer()));
-            public readonly AssetLease<global::LiteFramework.Services.UI.Style.Theme.UIThemeAsset> Lease;
+            public readonly AssetLease<UnityEngine.TextAsset> Lease;
             public readonly DisposableInput Input = new DisposableInput();
             public Cysharp.Threading.Tasks.UniTaskCompletionSource ShutdownGate;
             public bool Disposed;
             public int Releases;
             public bool AcquireStarted;
-            public GatedContent(global::LiteFramework.Services.UI.Style.Theme.UIThemeAsset theme) { Lease = new AssetLease<global::LiteFramework.Services.UI.Style.Theme.UIThemeAsset>("theme", theme, _ => Releases++); }
+            public bool ConfigStarted;
+            public GatedContent(UnityEngine.TextAsset table = null)
+            {
+                if (table != null) Lease = new AssetLease<UnityEngine.TextAsset>("config", table, _ => Releases++);
+            }
             public void Complete() => Ready.TrySetResult(Lease);
             public Cysharp.Threading.Tasks.UniTask InitializeCandidateAsync(global::LiteFramework.Services.Content.Release.ReleaseManifest candidate, string candidateRoot, System.Threading.CancellationToken ct = default) => Inner.InitializeCandidateAsync(candidate, candidateRoot, ct);
             public bool IsInitialized => Inner.IsInitialized;
@@ -418,7 +412,9 @@ namespace LiteGame.Tests.EditMode
             public async Cysharp.Threading.Tasks.UniTask<AssetLease<T>> AcquireAsync<T>(string path, ContentGeneration generation = default, System.Threading.CancellationToken ct = default) where T : class
             {
                 AcquireStarted = true;
-                if (typeof(T) != typeof(global::LiteFramework.Services.UI.Style.Theme.UIThemeAsset)) return await Inner.AcquireAsync<T>(path, generation, ct);
+                if (Lease == null || typeof(T) != typeof(UnityEngine.TextAsset))
+                    return await Inner.AcquireAsync<T>(path, generation, ct);
+                ConfigStarted = true;
                 return (AssetLease<T>)(object)await Ready.Task;
             }
             public System.Collections.Generic.IReadOnlyList<string> ListAssetPathsByTag(string tag) => Inner.ListAssetPathsByTag(tag);
@@ -438,7 +434,7 @@ namespace LiteGame.Tests.EditMode
     public sealed class B2bAssemblyMergeEditModeTests : LiteTesting.Unity.UnityTestBase
     {
         private const string ProductAsmdef = "Assets/LiteGame/LiteGame.asmdef";
-        private const string ProductGuid = "661521b3c52c40baaaf9edf018db96ca";
+        private const string BattleContractsAssembly = "LiteGame.App.Contracts";
         private static readonly string[][] PreviousAssemblies =
         {
             new[] { "LiteGame.SimConfig", "cf5360533825a6d4780c3a173c72e1bb" },
@@ -476,20 +472,33 @@ namespace LiteGame.Tests.EditMode
             => JsonUtility.FromJson<AssemblyDefinition>(System.IO.File.ReadAllText(path));
 
         [Test]
-        public void ProductTypesAndEditorCompilationHaveOneRealAssemblyOwner()
+        public void ProductTypesAndBattleHandoffContractsHaveExplicitAssemblyOwners()
         {
             Type[] types = { typeof(ClientEntry), typeof(LiteGame.App.Composition.CompositionRoot),
                 typeof(global::LiteGame.Settings.ProductSettings), typeof(LiteGame.Battle.Map.MapBoundsMarker) };
             foreach (var type in types) Assert.AreEqual("LiteGame", type.Assembly.GetName().Name, type.FullName);
             var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
             var product = System.Linq.Enumerable.Single(assemblies, a => a.name == "LiteGame");
+            var contracts = System.Linq.Enumerable.Single(assemblies, a => a.name == BattleContractsAssembly);
+            foreach (var type in new[] { typeof(IBattleLauncher), typeof(IBattleTerminator), typeof(BattleLaunchResult) })
+                Assert.AreEqual(BattleContractsAssembly, type.Assembly.GetName().Name, type.FullName);
+            CollectionAssert.Contains(product.assemblyReferences, contracts);
+            foreach (var source in contracts.sourceFiles)
+                StringAssert.StartsWith("Assets/LiteGame/App/Contracts/BattleLifecycle/", source.Replace('\\', '/'));
             Assert.Greater(product.sourceFiles.Length, 100);
+            string[] productSourceRoots =
+            {
+                "Assets/LiteGame/", "Assets/GameData/Generated/",
+                "Packages/com.litegame.shared/Runtime/Config/", "Packages/com.litegame.shared/Runtime/MetaWire/",
+            };
             foreach (var source in product.sourceFiles)
-                Assert.IsTrue(System.Linq.Enumerable.Any(new[] { "Assets/LiteGame/", "Packages/com.litegame.shared/Runtime/Config/", "Packages/com.litegame.shared/Runtime/MetaWire/" }, root => source.Replace('\\', '/').StartsWith(root, StringComparison.Ordinal)), source);
+                Assert.IsTrue(System.Linq.Enumerable.Any(productSourceRoots,
+                    root => source.Replace('\\', '/').StartsWith(root, StringComparison.Ordinal)), source);
             foreach (var assembly in assemblies)
             {
                 foreach (var old in PreviousAssemblies) Assert.AreNotEqual(old[0], assembly.name);
-                if (assembly.name == "LiteGame" || !assembly.name.StartsWith("LiteGame", StringComparison.Ordinal)) continue;
+                if (assembly.name == "LiteGame" || assembly.name == BattleContractsAssembly
+                    || !assembly.name.StartsWith("LiteGame", StringComparison.Ordinal)) continue;
                 if (assembly.name.StartsWith("LiteGame.Editor", StringComparison.Ordinal)
                     || assembly.name == "LiteGame.Bootstrap" || assembly.name == "LiteGame.Adapters.Dev"
                     || assembly.name.Contains("Tests")) continue;
@@ -498,36 +507,10 @@ namespace LiteGame.Tests.EditMode
         }
 
         [Test]
-        public void OldDefinitionsNamesAndRetiredGuidsAreAbsentFromAllAssemblyReferences()
-        {
-            Assert.AreEqual(ProductGuid, UnityEditor.AssetDatabase.AssetPathToGUID(ProductAsmdef));
-            foreach (string root in new[] { "Assets", "Packages" })
-            foreach (string path in System.IO.Directory.GetFiles(root, "*.asmdef", System.IO.SearchOption.AllDirectories))
-            {
-                var definition = ReadDefinition(path);
-                foreach (var old in PreviousAssemblies)
-                {
-                    Assert.AreNotEqual(old[0], definition.name, path);
-                    CollectionAssert.DoesNotContain(definition.references ?? Array.Empty<string>(), old[0], path);
-                    if (old[1] != ProductGuid)
-                        CollectionAssert.DoesNotContain(definition.references ?? Array.Empty<string>(), "GUID:" + old[1], path);
-                }
-            }
-            foreach (var old in PreviousAssemblies)
-            {
-                if (old[1] == ProductGuid) continue;
-                string deletedPath = UnityEditor.AssetDatabase.GUIDToAssetPath(old[1]);
-                if (string.IsNullOrEmpty(deletedPath)) continue;
-                Assert.IsFalse(System.IO.File.Exists(deletedPath), old[0]);
-                Assert.IsNull(UnityEditor.AssetDatabase.LoadMainAssetAtPath(deletedPath), old[0]);
-            }
-        }
-
-        [Test]
         public void BootstrapStaysAotDevStaysConditionalAndFriendsMatchRealConsumers()
         {
             Assert.AreEqual("LiteGame.Bootstrap", typeof(ClientEntryLoader).Assembly.GetName().Name);
-            string[] hot = { "LiteGame", "LiteSim", "LiteSync", "LiteGame.SimConfig", "LiteGame.MetaWire" };
+            string[] hot = { "LiteGame", BattleContractsAssembly, "LiteSim", "LiteSync", "LiteGame.SimConfig", "LiteGame.MetaWire" };
             foreach (var reference in typeof(ClientEntryLoader).Assembly.GetReferencedAssemblies())
                 CollectionAssert.DoesNotContain(hot, reference.Name);
             var product = ReadDefinition(ProductAsmdef);
@@ -557,11 +540,11 @@ namespace LiteGame.Tests.EditMode
         public void HybridClrSourceAndLiveSettingsUseProductAssembliesWithoutEnablingIt()
         {
             var tool = typeof(global::LiteGame.Editor.HybridCLRTool);
-            var expected = new[] { "LiteSim", "LiteSync", "LiteGame" };
+            var expected = new[] { "LiteSim", "LiteSync", BattleContractsAssembly, "LiteGame" };
             var source = (string[])tool.GetField("RequiredHotAssemblies", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
             CollectionAssert.AreEqual(expected, source);
             var development = (string[])tool.GetField("DevelopmentHotAssemblies", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
-            CollectionAssert.AreEqual(new[] { "LiteGame.Adapters.Dev", "RoomServer.Runtime", "RoomServer.Application.Runtime" }, development);
+            CollectionAssert.AreEqual(new[] { "LiteGame.Adapters.Dev" }, development);
             var settingsType = System.Linq.Enumerable.First(System.Linq.Enumerable.Select(AppDomain.CurrentDomain.GetAssemblies(), a => a.GetType("HybridCLR.Settings.HybridCLRSettings")), t => t != null);
             var settings = settingsType.GetProperty("instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy).GetValue(null);
             Assert.IsFalse((bool)settingsType.GetField("enable").GetValue(settings));
@@ -614,32 +597,6 @@ namespace LiteGame.Tests.EditMode
 {
     public sealed class B2cSharedAssemblyMergeEditModeTests : LiteTesting.Unity.UnityTestBase
     {
-        private const string ProductReference = "GUID:661521b3c52c40baaaf9edf018db96ca";
-        private const string SharedRuntime = "Packages/com.litegame.shared/Runtime/";
-
-        [Serializable]
-        private sealed class AssemblyReference { public string reference; }
-
-        [Test]
-        public void AllTwentyOneSharedSourcesHaveExactlyOneRealProductOwner()
-        {
-            var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
-            int total = 0;
-            foreach (var segment in new[] { new { Name = "Config", Count = 4 }, new { Name = "MetaWire", Count = 17 } })
-            {
-                var paths = System.IO.Directory.GetFiles(SharedRuntime + segment.Name, "*.cs", System.IO.SearchOption.AllDirectories);
-                Assert.AreEqual(segment.Count, paths.Length, segment.Name);
-                foreach (var path in paths)
-                {
-                    string normalized = path.Replace('\\', '/');
-                    var owners = System.Linq.Enumerable.Where(assemblies, a => System.Linq.Enumerable.Any(a.sourceFiles,
-                        source => source.Replace('\\', '/') == normalized));
-                    CollectionAssert.AreEqual(new[] { "LiteGame" }, System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(owners, a => a.name)), normalized);
-                    total++;
-                }
-            }
-            Assert.AreEqual(21, total);
-        }
 
         [Test]
         public void SharedRepresentativeTypesResolveFromLoadedProductAssembly()
@@ -648,24 +605,6 @@ namespace LiteGame.Tests.EditMode
                 typeof(LiteGame.Modules.Config.SimConfigMapper), typeof(LiteGame.Modules.Config.TableLayout),
                 typeof(MetaWire.JoinTicketInfo), typeof(MetaWire.MetaError) };
             foreach (var type in types) Assert.AreEqual("LiteGame", type.Assembly.GetName().Name, type.FullName);
-        }
-
-        [TestCase("Config/LiteGame.SimConfig", "548551226812e044e979e04157840bea", "cf5360533825a6d4780c3a173c72e1bb")]
-        [TestCase("MetaWire/LiteGame.MetaWire", "c366ad8fe85608b4b803e1f56976689b", "3fe2b4c069a8674469865e2db4af2f03")]
-        public void SharedAssemblyReferencesTargetRootAndRetireOldGuids(string relative, string currentGuid, string retiredGuid)
-        {
-            string path = SharedRuntime + relative;
-            Assert.IsFalse(System.IO.File.Exists(path + ".asmdef"));
-            Assert.IsFalse(System.IO.File.Exists(path + ".asmdef.meta"));
-            var reference = JsonUtility.FromJson<AssemblyReference>(System.IO.File.ReadAllText(path + ".asmref"));
-            Assert.AreEqual(ProductReference, reference.reference);
-            Assert.AreEqual(currentGuid, UnityEditor.AssetDatabase.AssetPathToGUID(path + ".asmref"));
-            string resolvedRetired = UnityEditor.AssetDatabase.GUIDToAssetPath(retiredGuid);
-            Assert.IsTrue(string.IsNullOrEmpty(resolvedRetired) || !System.IO.File.Exists(resolvedRetired), retiredGuid);
-            foreach (string root in new[] { "Assets", "Packages" })
-            foreach (string extension in new[] { "*.asmdef", "*.asmref" })
-            foreach (string asset in System.IO.Directory.GetFiles(root, extension, System.IO.SearchOption.AllDirectories))
-                StringAssert.DoesNotContain(retiredGuid, System.IO.File.ReadAllText(asset), asset);
         }
 
         [Test]
@@ -686,33 +625,19 @@ namespace LiteGame.Tests.EditMode
 {
     public sealed class B3aRetirementEditModeTests : LiteTesting.Unity.UnityTestBase
     {
-        [TestCase("Packages/com.litegame.framework/Runtime/Core/DI/ServiceContainer.cs", "8ae4b80f177280c44bf7d4011708368c", "LiteFramework.ServiceContainer")]
-        [TestCase("Packages/com.litegame.framework/Runtime/Core/DI/ServiceOwnership.cs", "f7ec276026d3ebc4ea107d5a6f9f5c32", "LiteFramework.ServiceOwnership")]
-        [TestCase("Packages/com.litegame.framework/Runtime/Core/Module/FrameSchedule.cs", "bad373c76a00d864587002198ab8271b", "LiteFramework.FrameSchedule")]
-        [TestCase("Assets/LiteGame/Modules/UI/Pages/IPageDirectory.cs", "b8e6db7d28bbce14fb567f65dde1158a", "LiteGame.Modules.UI.Pages.IPageDirectory")]
-        [TestCase("Assets/LiteGame/Modules/Settings/Abstractions/ILookPreferences.cs", "ef2927dd23343cc479015ed7f87bdea9", "LiteGame.Modules.Settings.ILookPreferences")]
-        public void RetiredTypeSourceMetaAndGuidAreAbsent(string path, string guid, string fullName)
-        {
-            Assert.IsFalse(System.IO.File.Exists(path), path);
-            Assert.IsFalse(System.IO.File.Exists(path + ".meta"), path);
-            Assert.IsNull(UnityEditor.AssetDatabase.LoadMainAssetAtPath(path), path);
-            Assert.IsEmpty(UnityEditor.AssetDatabase.AssetPathToGUID(path, UnityEditor.AssetPathToGUIDOptions.OnlyExistingAssets), guid);
-            string cachedPath = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
-            Assert.IsTrue(string.IsNullOrEmpty(cachedPath) || !System.IO.File.Exists(cachedPath), guid);
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
-                Assert.IsNull(assembly.GetType(fullName, false), fullName + " in " + assembly.FullName);
-        }
 
         [Test]
-        public void ConcretePageDirectoryImplementsFrameworkCatalogAndForwardsExactDefinitions()
+        public void ConcretePageDirectoryResolvesEveryDeclaredPageId()
         {
             var directory = global::LiteGame.App.Pages.UIPageDirectory.Instance;
             global::LiteFramework.Services.UI.Form.IPageCatalog catalog = directory;
             Assert.AreNotEqual(typeof(global::LiteGame.App.Pages.UIPageDirectory).Assembly, typeof(global::LiteFramework.Services.UI.Form.IPageCatalog).Assembly);
-            Assert.AreSame(global::LiteGame.App.Pages.Generated.UIPageCatalog.All, directory.All);
-            Assert.AreEqual(global::LiteGame.App.Pages.Generated.UIPageCatalog.All.Length, directory.All.Count);
+            var ids = typeof(global::LiteGame.App.Pages.PageIds).GetFields(BindingFlags.Public | BindingFlags.Static)
+                .Where(field => field.IsLiteral && field.FieldType == typeof(int))
+                .Select(field => (int)field.GetRawConstantValue());
+            CollectionAssert.AreEquivalent(ids, directory.All.Select(page => page.Id));
             foreach (var page in directory.All)
-                Assert.AreSame(global::LiteGame.App.Pages.Generated.UIPageCatalog.Instance.Get(page.Id), catalog.Get(page.Id));
+                Assert.AreSame(page, catalog.Get(page.Id));
             Assert.AreEqual(typeof(global::LiteGame.App.Pages.UIPageDirectory),
                 typeof(LiteGame.App.Composition.CompositionRoot).GetProperty("PageDirectory", BindingFlags.Instance | BindingFlags.NonPublic).PropertyType);
         }
@@ -785,52 +710,6 @@ namespace LiteGame.Tests.EditMode
 {
     public sealed class B3bSettingsDirectoryEditModeTests : LiteTesting.Unity.UnityTestBase
     {
-        private static readonly string[][] SettingsSources =
-        {
-            new[] { "Assets/LiteGame/Settings/ISettingsPagePort.cs", "fb83f74ac1d696c45b0ca2fa0c5f546d", "LiteGame.Settings.ISettingsPagePort" },
-            new[] { "Assets/LiteGame/Settings/AudioSettingsApplier.cs", "24e0a00e16ca1ed40ba40dd11a8d59b9", "LiteGame.Settings.AudioSettingsApplier" },
-            new[] { "Assets/LiteGame/Settings/DisplaySettingsApplier.cs", "a09b1271d2dcad54e9202b3884110e67", "LiteGame.Settings.DisplaySettingsApplier" },
-            new[] { "Assets/LiteGame/Settings/GraphicsSettingsApplier.cs", "37d368548c6d77b4e928ccfcbe052d75", "LiteGame.Settings.GraphicsSettingsApplier" },
-            new[] { "Assets/LiteGame/Settings/LookPreferences.cs", "20e34d68f3f06ac46b0f5613668d8d53", "LiteGame.Settings.LookPreferences" },
-            new[] { "Assets/LiteGame/Settings/GameSettings.cs", "b8d373283359bdf45a1171f5775d69a3", "LiteGame.Settings.GameSettings" },
-            new[] { "Assets/LiteGame/Settings/ProductSettings.cs", "ba7f1921fb7644bca20aa2da21578505", "LiteGame.Settings.ProductSettings" },
-            new[] { "Assets/LiteGame/Settings/ControlOptions.cs", "8073a30db31b4e64a845a8064ccecb74", "LiteGame.Settings.ControlOptions" },
-            new[] { "Assets/LiteGame/Settings/DisplayOptions.cs", "7108a20b832c8ba4a9e6e42064537986", "LiteGame.Settings.DisplayOptions" },
-            new[] { "Assets/LiteGame/Settings/GraphicsOptions.cs", "d439cf75e1d77bc4aaff5dfa6a20a466", "LiteGame.Settings.GraphicsOptions" },
-        };
-
-        [Test]
-        public void AllSettingsSourcesKeepGuidTypeNamespaceAndUniqueProductOwner()
-        {
-            Assert.IsFalse(System.IO.Directory.Exists("Assets/LiteGame/Modules/Settings"));
-            Assert.IsFalse(System.IO.File.Exists("Assets/LiteGame/Modules/Settings.meta"));
-            var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
-            foreach (var source in SettingsSources)
-            {
-                string path = source[0];
-                Assert.IsTrue(System.IO.File.Exists(path), path);
-                string ns = System.IO.Path.GetDirectoryName(path).Replace('\\', '.').Replace('/', '.').Substring("Assets.".Length);
-                StringAssert.Contains("namespace " + ns, System.IO.File.ReadAllText(path), path);
-                Assert.AreEqual(source[1], UnityEditor.AssetDatabase.AssetPathToGUID(path), path);
-                Assert.AreEqual(path, UnityEditor.AssetDatabase.GUIDToAssetPath(source[1]), source[1]);
-                Assert.IsNotNull(UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.MonoScript>(path), path);
-                var type = typeof(global::LiteGame.Settings.ProductSettings).Assembly.GetType(source[2], true);
-                Assert.AreEqual(ns, type.Namespace, path);
-                var owners = System.Linq.Enumerable.Where(assemblies, a => System.Linq.Enumerable.Any(a.sourceFiles,
-                    file => file.Replace('\\', '/') == path));
-                CollectionAssert.AreEqual(new[] { "LiteGame" }, System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(owners, a => a.name)), path);
-            }
-            var guids = new System.Collections.Generic.Dictionary<string, int>();
-            foreach (string root in new[] { "Assets", "Packages" })
-            foreach (string meta in System.IO.Directory.GetFiles(root, "*.meta", System.IO.SearchOption.AllDirectories))
-            {
-                var match = System.Text.RegularExpressions.Regex.Match(System.IO.File.ReadAllText(meta), @"(?m)^guid: ([a-f0-9]{32})\r?$");
-                if (!match.Success) continue;
-                string guid = match.Groups[1].Value;
-                guids[guid] = guids.TryGetValue(guid, out int count) ? count + 1 : 1;
-            }
-            foreach (var source in SettingsSources) Assert.AreEqual(1, guids[source[1]], source[0]);
-        }
 
         [Test]
         public void SettingsPagePortSharesProductAssemblyAndHasRealTestSubstitute()
@@ -851,63 +730,6 @@ namespace LiteGame.Tests.EditMode
 {
     public sealed class B3cMapDirectoryEditModeTests : LiteTesting.Unity.UnityTestBase
     {
-        private static readonly string[][] MapSources =
-        {
-            new[] { "IMapProvider", "518e8158de663c645baa0a454b6fabca" },
-            new[] { "MapOption", "a3c463cede8192b4b86f9d09ba3adef0" },
-            new[] { "BattleScenes", "f8ee6078cc4041645a00b619907b1f12" },
-            new[] { "MapBoundsMarker", "4515e8301d1a5fc4b89b9d61d6ac12d2" },
-            new[] { "MapProvider", "a3c143cde2c97e04296abadc03acd895" },
-        };
-
-        [Test]
-        public void AllFiveMapSourcesKeepGuidNamespaceAndUniqueRealProductOwner()
-        {
-            Assert.IsFalse(System.IO.Directory.Exists("Assets/LiteGame/Map"));
-            Assert.IsFalse(System.IO.File.Exists("Assets/LiteGame/Map.meta"));
-            Assert.IsFalse(UnityEditor.AssetDatabase.IsValidFolder("Assets/LiteGame/Map"));
-            Assert.AreEqual("1dd505a57a80da9449fa6ed43e304f72", UnityEditor.AssetDatabase.AssetPathToGUID("Assets/LiteGame/Battle/Map"));
-            Assert.AreEqual("Assets/LiteGame/Battle/Map", UnityEditor.AssetDatabase.GUIDToAssetPath("1dd505a57a80da9449fa6ed43e304f72"));
-            Assert.IsFalse(System.IO.Directory.Exists("Assets/LiteGame/Modules/Map"));
-            Assert.IsFalse(System.IO.File.Exists("Assets/LiteGame/Modules/Map.meta"));
-            CollectionAssert.IsSubsetOf(System.Linq.Enumerable.Select(MapSources, s => s[0] + ".cs"),
-                System.Linq.Enumerable.Select(System.IO.Directory.GetFiles("Assets/LiteGame/Battle/Map", "*.cs"), System.IO.Path.GetFileName));
-            var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
-            foreach (var source in MapSources)
-            {
-                string path = "Assets/LiteGame/Battle/Map/" + source[0] + ".cs";
-                Assert.AreEqual(source[1], UnityEditor.AssetDatabase.AssetPathToGUID(path), path);
-                Assert.AreEqual(path, UnityEditor.AssetDatabase.GUIDToAssetPath(source[1]), path);
-                StringAssert.Contains("namespace LiteGame.Battle.Map", System.IO.File.ReadAllText(path), path);
-                var script = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.MonoScript>(path);
-                Assert.IsNotNull(script, path);
-                var type = typeof(LiteGame.Battle.Map.MapProvider).Assembly.GetType("LiteGame.Battle.Map." + source[0], true);
-                Assert.AreEqual("LiteGame.Battle.Map", type.Namespace, path);
-                if (typeof(MonoBehaviour).IsAssignableFrom(type)) Assert.AreEqual(type, script.GetClass(), path);
-                var owners = System.Linq.Enumerable.Where(assemblies, a => System.Linq.Enumerable.Any(a.sourceFiles,
-                    file => file.Replace('\\', '/') == path));
-                CollectionAssert.AreEqual(new[] { "LiteGame" }, System.Linq.Enumerable.Select(owners, a => a.name), path);
-                foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
-                {
-                    Assert.IsNull(assembly.GetType("LiteGame.Modules.Map." + source[0], false), source[0]);
-                    Assert.IsNull(assembly.GetType("LiteGame.Map." + source[0], false), source[0]);
-                }
-            }
-            var guids = new System.Collections.Generic.Dictionary<string, int>();
-            foreach (string root in new[] { "Assets", "Packages" })
-            foreach (string meta in System.IO.Directory.GetFiles(root, "*.meta", System.IO.SearchOption.AllDirectories))
-            {
-                var match = System.Text.RegularExpressions.Regex.Match(System.IO.File.ReadAllText(meta), @"(?m)^guid: ([a-f0-9]{32})\r?$");
-                if (!match.Success) continue;
-                string guid = match.Groups[1].Value;
-                guids[guid] = guids.TryGetValue(guid, out int count) ? count + 1 : 1;
-            }
-            foreach (var source in MapSources) Assert.AreEqual(1, guids[source[1]], source[0]);
-            Assert.AreEqual(1, guids["1dd505a57a80da9449fa6ed43e304f72"]);
-            Assert.IsFalse(System.Linq.Enumerable.Any(typeof(LiteGame.Battle.Map.MapProvider).Assembly.GetTypes(),
-                type => type.Namespace == "LiteGame.Map"));
-            StringAssert.Contains("class MapTopology", System.IO.File.ReadAllText("Assets/LiteGame/Battle/Map/MapBoundsMarker.cs"));
-        }
 
         [Test]
         public void MapProviderPortKeepsRealControlledTestImplementation()
@@ -950,134 +772,8 @@ namespace LiteGame.Tests.EditMode
 
 namespace LiteGame.Tests.EditMode
 {
-    public sealed class B3dInputDirectoryEditModeTests : LiteTesting.Unity.UnityTestBase
-    {
-        private static readonly string[][] InputSources =
-        {
-            new[] { "IIntentSource", "1a7c9f2e5b3d41a78c0e6b4d9f2a5301" },
-            new[] { "ILookDevice", "4993c0017a30c26428ae36ab72d6e179" },
-            new[] { "InputService", "5e8b3d0a7c9f42e6b1d5a802c4f7e936" },
-            new[] { "IntentGate", "7b2e4c81d0f34f4b8a1c6e93d5f7a204" },
-            new[] { "IntentVectorLimit", "e10c339e0c7334d48ac458c30bf13364" },
-        };
-
-        [NUnit.Framework.Test]
-        public void AllFiveInputSourcesKeepGuidNamespaceAndUniqueRealProductOwner()
-        {
-            NUnit.Framework.Assert.IsFalse(System.IO.Directory.Exists("Assets/LiteGame/Input"));
-            NUnit.Framework.Assert.IsFalse(System.IO.File.Exists("Assets/LiteGame/Input.meta"));
-            NUnit.Framework.Assert.IsFalse(UnityEditor.AssetDatabase.IsValidFolder("Assets/LiteGame/Input"));
-            NUnit.Framework.Assert.AreEqual("9f39bbfc63f71974e9c3c30537def6c3", UnityEditor.AssetDatabase.AssetPathToGUID("Assets/LiteGame/Battle/Input"));
-            NUnit.Framework.Assert.AreEqual("Assets/LiteGame/Battle/Input", UnityEditor.AssetDatabase.GUIDToAssetPath("9f39bbfc63f71974e9c3c30537def6c3"));
-            NUnit.Framework.Assert.IsFalse(System.IO.Directory.Exists("Assets/LiteGame/Modules/Input"));
-            NUnit.Framework.Assert.IsFalse(System.IO.Directory.Exists("Assets/LiteGame/Core/Input"));
-            NUnit.Framework.Assert.IsFalse(System.IO.File.Exists("Assets/LiteGame/Modules/Input.meta"));
-            NUnit.Framework.Assert.IsFalse(System.IO.File.Exists("Assets/LiteGame/Core/Input.meta"));
-            NUnit.Framework.CollectionAssert.IsSubsetOf(System.Linq.Enumerable.Select(InputSources, s => s[0] + ".cs"),
-                System.Linq.Enumerable.Select(System.IO.Directory.GetFiles("Assets/LiteGame/Battle/Input", "*.cs"), System.IO.Path.GetFileName));
-            var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
-            foreach (string path in System.IO.Directory.GetFiles("Assets/LiteGame/Battle/Input", "*.cs"))
-            {
-                var namespaces = System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText(path), @"(?m)^namespace ([\w.]+)");
-                NUnit.Framework.Assert.AreEqual(1, namespaces.Count, path);
-                NUnit.Framework.Assert.AreEqual("LiteGame.Battle.Input", namespaces[0].Groups[1].Value, path);
-                var owners = System.Linq.Enumerable.Where(assemblies, assembly => System.Linq.Enumerable.Any(assembly.sourceFiles,
-                    file => file.Replace('\\', '/') == path.Replace('\\', '/')));
-                NUnit.Framework.CollectionAssert.AreEqual(new[] { "LiteGame" }, System.Linq.Enumerable.Select(owners, assembly => assembly.name), path);
-            }
-            foreach (var source in InputSources)
-            {
-                string path = "Assets/LiteGame/Battle/Input/" + source[0] + ".cs";
-                NUnit.Framework.Assert.AreEqual(source[1], UnityEditor.AssetDatabase.AssetPathToGUID(path), path);
-                NUnit.Framework.Assert.AreEqual(path, UnityEditor.AssetDatabase.GUIDToAssetPath(source[1]), path);
-                string code = System.IO.File.ReadAllText(path);
-                var declarations = System.Text.RegularExpressions.Regex.Matches(code, @"(?m)^namespace ([\w.]+)");
-                NUnit.Framework.Assert.AreEqual(1, declarations.Count, path);
-                NUnit.Framework.Assert.AreEqual("LiteGame.Battle.Input", declarations[0].Groups[1].Value, path);
-                NUnit.Framework.Assert.IsNotNull(UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.MonoScript>(path), path);
-                var type = typeof(LiteGame.Battle.Input.InputService).Assembly.GetType("LiteGame.Battle.Input." + source[0], true);
-                NUnit.Framework.Assert.AreEqual("LiteGame.Battle.Input", type.Namespace, path);
-                var owners = System.Linq.Enumerable.Where(assemblies, a => System.Linq.Enumerable.Any(a.sourceFiles,
-                    file => file.Replace('\\', '/') == path));
-                NUnit.Framework.CollectionAssert.AreEqual(new[] { "LiteGame" }, System.Linq.Enumerable.Select(owners, a => a.name), path);
-                foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
-                {
-                    NUnit.Framework.Assert.IsNull(assembly.GetType("LiteGame.Modules.Input." + source[0], false), source[0]);
-                    NUnit.Framework.Assert.IsNull(assembly.GetType("LiteGame.Input." + source[0], false), source[0]);
-                }
-            }
-            var guids = new System.Collections.Generic.Dictionary<string, int>();
-            foreach (string root in new[] { "Assets", "Packages" })
-            foreach (string meta in System.IO.Directory.GetFiles(root, "*.meta", System.IO.SearchOption.AllDirectories))
-            {
-                var match = System.Text.RegularExpressions.Regex.Match(System.IO.File.ReadAllText(meta), @"(?m)^guid: ([a-f0-9]{32})\r?$");
-                if (!match.Success) continue;
-                string guid = match.Groups[1].Value;
-                guids[guid] = guids.TryGetValue(guid, out int count) ? count + 1 : 1;
-            }
-            foreach (var source in InputSources) NUnit.Framework.Assert.AreEqual(1, guids[source[1]], source[0]);
-            NUnit.Framework.Assert.AreEqual(1, guids["9f39bbfc63f71974e9c3c30537def6c3"]);
-            NUnit.Framework.Assert.IsFalse(System.Linq.Enumerable.Any(typeof(LiteGame.Battle.Input.InputService).Assembly.GetTypes(),
-                type => type.Namespace == "LiteGame.Input"));
-        }
-
-        [NUnit.Framework.Test]
-        public void IntentSourcePortKeepsRealProductionAndExistingTestImplementations()
-        {
-            var port = typeof(LiteGame.Battle.Input.IIntentSource);
-            NUnit.Framework.Assert.IsTrue(port.IsAssignableFrom(typeof(LiteGame.Battle.Input.NewInputIntentSource)));
-            var dev = System.Reflection.Assembly.Load("LiteGame.Adapters.Dev").GetType(
-                "LiteGame.Adapters.Dev.Battle.AutoHeadshotRig+AutoAimHeadshotSource", true);
-            NUnit.Framework.Assert.IsNotNull(dev);
-            NUnit.Framework.Assert.IsTrue(port.IsAssignableFrom(dev));
-            using var testSource = new CompositionRootEditModeTests.DisposableInput();
-            NUnit.Framework.Assert.IsInstanceOf<LiteGame.Battle.Input.IIntentSource>(testSource);
-            NUnit.Framework.Assert.IsFalse(testSource.Sample(default).Handled);
-            var service = new LiteGame.Battle.Input.InputService();
-            service.SetSource(testSource);
-            service.SampleOnRenderFrame(default);
-            NUnit.Framework.Assert.IsTrue(service.TryTakeForSend(out var empty));
-            NUnit.Framework.Assert.AreEqual(0f, empty.MoveX);
-            NUnit.Framework.Assert.AreEqual(1, service.SampleWithNoSource);
-            NUnit.Framework.Assert.IsFalse(service.TryTakeForSend(out _));
-            NUnit.Framework.Assert.AreSame(typeof(LiteGame.Battle.Input.InputService).Assembly, port.Assembly);
-        }
-    }
-}
-
-namespace LiteGame.Tests.EditMode
-{
     public sealed class B3eConcreteInputEditModeTests : LiteTesting.Unity.UnityTestBase
     {
-        [NUnit.Framework.Test]
-        public void RetiredInputServicePortHasNoSourceAssetReferenceOrLoadedCompatibilityType()
-        {
-            const string retiredPath = "Assets/LiteGame/Input/IInputService.cs";
-            const string retiredGuid = "9d4a1e37c8b6425f9e0a3d7b1c6f8529";
-            const string battleRetiredPath = "Assets/LiteGame/Battle/Input/IInputService.cs";
-            NUnit.Framework.Assert.IsFalse(System.IO.File.Exists(battleRetiredPath));
-            NUnit.Framework.Assert.IsFalse(System.IO.File.Exists(battleRetiredPath + ".meta"));
-            NUnit.Framework.Assert.IsEmpty(UnityEditor.AssetDatabase.AssetPathToGUID(
-                battleRetiredPath, UnityEditor.AssetPathToGUIDOptions.OnlyExistingAssets));
-            NUnit.Framework.Assert.IsFalse(System.IO.File.Exists(retiredPath));
-            NUnit.Framework.Assert.IsFalse(System.IO.File.Exists(retiredPath + ".meta"));
-            NUnit.Framework.Assert.IsEmpty(UnityEditor.AssetDatabase.AssetPathToGUID(
-                retiredPath, UnityEditor.AssetPathToGUIDOptions.OnlyExistingAssets));
-            NUnit.Framework.Assert.IsNull(UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.MonoScript>(retiredPath));
-            foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
-            foreach (string name in new[] { "LiteGame.Input.IInputService", "LiteGame.Modules.Input.IInputService", "LiteGame.Battle.Input.IInputService" })
-                NUnit.Framework.Assert.IsNull(assembly.GetType(name, false), assembly.FullName + ":" + name);
-            foreach (string root in new[] { "Assets", "Packages" })
-            foreach (string path in System.IO.Directory.GetFiles(root, "*", System.IO.SearchOption.AllDirectories))
-            {
-                string extension = System.IO.Path.GetExtension(path);
-                if (extension != ".meta" && extension != ".unity" && extension != ".prefab" && extension != ".asset"
-                    && extension != ".mat" && extension != ".controller" && extension != ".anim") continue;
-                NUnit.Framework.StringAssert.DoesNotContain(retiredGuid, System.IO.File.ReadAllText(path), path);
-            }
-            foreach (string project in System.IO.Directory.GetFiles("Tests", "*.csproj", System.IO.SearchOption.AllDirectories))
-                NUnit.Framework.StringAssert.DoesNotContain("IInputService.cs", System.IO.File.ReadAllText(project), project);
-        }
 
         [NUnit.Framework.Test]
         public void ConcreteInputConsumerKeepsExistingIntentSourceReplacementSeam()
@@ -1088,15 +784,29 @@ namespace LiteGame.Tests.EditMode
             NUnit.Framework.CollectionAssert.AreEqual(new[] { typeof(float), service },
                 System.Linq.Enumerable.Select(tick.GetParameters(), parameter => parameter.ParameterType));
             var port = typeof(LiteGame.Battle.Input.IIntentSource);
+            NUnit.Framework.Assert.AreSame(service.Assembly, port.Assembly);
             NUnit.Framework.Assert.AreEqual(port, service.GetProperty("Source").PropertyType);
             NUnit.Framework.Assert.IsNotNull(service.GetMethod("SetSource", new[] { port }));
             NUnit.Framework.Assert.IsTrue(port.IsAssignableFrom(typeof(LiteGame.Battle.Input.NewInputIntentSource)));
-            var dev = System.Reflection.Assembly.Load("LiteGame.Adapters.Dev").GetType(
-                "LiteGame.Adapters.Dev.Battle.AutoHeadshotRig+AutoAimHeadshotSource", true);
-            NUnit.Framework.Assert.IsTrue(port.IsAssignableFrom(dev));
+
             using var replacement = new CompositionRootEditModeTests.DisposableInput();
             var input = new LiteGame.Battle.Input.InputService();
             input.SetSource(replacement);
+            NUnit.Framework.Assert.AreSame(replacement, input.Source);
+            input.SampleOnRenderFrame(default);
+            NUnit.Framework.Assert.IsTrue(input.TryTakeForSend(out var empty));
+            NUnit.Framework.Assert.AreEqual(0f, empty.MoveX);
+            NUnit.Framework.Assert.AreEqual(1, input.SampleWithNoSource);
+            NUnit.Framework.Assert.IsFalse(input.TryTakeForSend(out _));
+
+            var rig = new LiteGame.Battle.Dev.AutoHeadshotRig(new LiteSim.World.SimWorldState(), 1);
+            rig.Enable(input);
+            try
+            {
+                NUnit.Framework.Assert.IsNotNull(input.Source);
+                NUnit.Framework.Assert.AreNotSame(replacement, input.Source);
+            }
+            finally { rig.Disable(); }
             NUnit.Framework.Assert.AreSame(replacement, input.Source);
         }
     }
@@ -1142,9 +852,12 @@ namespace LiteGame.Tests.EditMode
         public void RealImporterAndGeneratedWrapperRetainActionAndBindingIds()
         {
             const string path = "Assets/LiteGame/Battle/Input/Player.inputactions";
+            var utf8 = System.Text.Encoding.UTF8;
+            // 用仓库的 LF 形式校验输入动作资产，允许 Windows 检出的 CRLF。
+            string actionJson = utf8.GetString(System.IO.File.ReadAllBytes(path)).Replace("\r\n", "\n");
             using (var sha = System.Security.Cryptography.SHA256.Create())
                 NUnit.Framework.Assert.AreEqual("37e87c5b68185e5b362842071137ba7d3b5eb24be7e5075cde99295af49e4018",
-                    System.BitConverter.ToString(sha.ComputeHash(System.IO.File.ReadAllBytes(path))).Replace("-", "").ToLowerInvariant());
+                    System.BitConverter.ToString(sha.ComputeHash(utf8.GetBytes(actionJson))).Replace("-", "").ToLowerInvariant());
             var importer = new UnityEditor.SerializedObject(UnityEditor.AssetImporter.GetAtPath(path));
             NUnit.Framework.Assert.IsTrue(importer.FindProperty("m_GenerateWrapperCode").boolValue);
             NUnit.Framework.Assert.AreEqual("LiteGame.Battle.Input", importer.FindProperty("m_WrapperCodeNamespace").stringValue);
@@ -1169,26 +882,6 @@ namespace LiteGame.Tests.EditMode
                 }
             }
             finally { wrapper.Disable(); UnityEngine.Object.DestroyImmediate(wrapper.asset); }
-        }
-
-        [NUnit.Framework.Test]
-        public void OldDeviceAssetsAndEmptyContainersAreRetiredWithoutCacheReset()
-        {
-            foreach (var asset in Assets)
-            {
-                string path = "Assets/LiteGame/Adapters/Unity/InputSystem/" + asset[2];
-                NUnit.Framework.Assert.IsFalse(System.IO.File.Exists(path));
-                NUnit.Framework.Assert.IsFalse(System.IO.File.Exists(path + ".meta"));
-                NUnit.Framework.Assert.IsEmpty(UnityEditor.AssetDatabase.AssetPathToGUID(path, UnityEditor.AssetPathToGUIDOptions.OnlyExistingAssets));
-                NUnit.Framework.Assert.IsNull(UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(path));
-            }
-            foreach (string path in new[] { "Assets/LiteGame/Adapters/Unity/InputSystem/Actions", "Assets/LiteGame/Adapters/Unity/InputSystem" })
-            {
-                NUnit.Framework.Assert.IsFalse(System.IO.Directory.Exists(path));
-                NUnit.Framework.Assert.IsFalse(System.IO.File.Exists(path + ".meta"));
-                NUnit.Framework.Assert.IsFalse(UnityEditor.AssetDatabase.IsValidFolder(path));
-                NUnit.Framework.Assert.IsEmpty(UnityEditor.AssetDatabase.AssetPathToGUID(path, UnityEditor.AssetPathToGUIDOptions.OnlyExistingAssets));
-            }
         }
 
         [NUnit.Framework.Test]

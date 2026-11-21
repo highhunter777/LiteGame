@@ -31,7 +31,7 @@ namespace LiteGame.Battle.Map
             cfg.map row = RowOrThrow(mapId);
             if (string.IsNullOrEmpty(row.Scene))
                 throw new InvalidDataException(
-                    $"tbmap map_id={mapId} 缺 scene 列（地图场景路径——多图批新增；重烘+gen.bat 后表行才有值）");
+                    $"tbmap map_id={mapId} 缺 scene 列（地图场景路径——多图批新增；重烘+Luban 生成 后表行才有值）");
             return row.Scene;
         }
 
@@ -47,7 +47,7 @@ namespace LiteGame.Battle.Map
                 string scene = table.DataList[i].Scene;
                 if (string.IsNullOrEmpty(scene))
                     throw new InvalidDataException(
-                        $"tbmap map_id={table.DataList[i].MapId} 缺 scene 列（场景路径）——重烘+gen.bat 后表行才有值");
+                        $"tbmap map_id={table.DataList[i].MapId} 缺 scene 列（场景路径）——重烘+Luban 生成 后表行才有值");
                 if (!paths.Contains(scene)) paths.Add(scene);   // 多行共用场景=去重（幂等卸载面）
             }
             return paths;
@@ -79,7 +79,7 @@ namespace LiteGame.Battle.Map
                     + MapTableProjection.TableFile + "）");
             cfg.map row = table.GetOrDefault(mapId);
             if (row == null)
-                throw new InvalidDataException($"tbmap 缺 map_id={mapId} 行——地图数据未生成/行键漂移（跑 Luban/gen.bat）");
+                throw new InvalidDataException($"tbmap 缺 map_id={mapId} 行——地图数据未生成/行键漂移（跑 python scripts/codegen/toolbox.py luban）");
             return row;
         }
     }

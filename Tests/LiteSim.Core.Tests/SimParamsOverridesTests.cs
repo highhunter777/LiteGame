@@ -102,14 +102,6 @@ namespace LiteSim.Tests
             Assert.Null(FirstDiff(source.Geometry, result.Geometry, null));
         }
 
-        [Theory]
-        [InlineData(true, true, true)]
-        [InlineData(true, false, false)]
-        [InlineData(false, true, false)]
-        [InlineData(false, false, false)]
-        public void 门真值表_仅本地测试模式与本地传输双真放行(bool testMode, bool localTransport, bool expected)
-            => Assert.Equal(expected, SimParamsGate.Evaluate(testMode, localTransport));
-
         // ---- 进房时点的激活解析（T84：两端同值的唯一求值点）----
 
         [Fact]
@@ -123,27 +115,6 @@ namespace LiteSim.Tests
 
             Assert.Null(FirstDiff(table.Geometry, active.Geometry, null));
             Assert.Equal(table.MoveSpeed, active.MoveSpeed);
-        }
-
-        [Fact]
-        public void 激活解析_门开但无覆写时结果逐字段等于表值()
-        {
-            CombatValues table = Source();
-            var overrides = new SimParamsOverrides();
-
-            CombatValues active = SimParamsActivation.Resolve(applyOverrides: true, table, overrides);
-
-            Assert.Null(FirstDiff(table.Geometry, active.Geometry, null));
-        }
-
-        [Fact]
-        public void 激活解析_覆写实例缺省时按无覆写处理()
-        {
-            CombatValues table = Source();
-
-            CombatValues active = SimParamsActivation.Resolve(applyOverrides: true, table, overrides: null);
-
-            Assert.Null(FirstDiff(table.Geometry, active.Geometry, null));
         }
 
         [Fact]

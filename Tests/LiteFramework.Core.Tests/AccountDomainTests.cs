@@ -1,8 +1,7 @@
 using LiteGame.App.Lifecycle;
-using LiteGame.Lobby.RoomFlow;
+using LiteGame.App.Contracts.BattleLifecycle;
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
@@ -13,8 +12,6 @@ using LiteGame.Account;
 using LiteGame.Lobby;
 using LiteGame.Account.Http;
 using LiteFramework.Core.Scope;
-
-
 namespace LiteFramework.Core.Tests
 {
     /// <summary>
@@ -51,7 +48,7 @@ namespace LiteFramework.Core.Tests
             }
         }
 
-        private sealed class FakeRooms : IRoomFlow
+        private sealed class FakeRooms : IBattleTerminator
         {
             private readonly Recorder _log;
 
@@ -61,17 +58,6 @@ namespace LiteFramework.Core.Tests
             public UniTaskCompletionSource<bool> Gate;
             public bool Result = true;
             public int LeaveAsyncCalls;
-
-            public UniTask<MetaCall<JoinTicketInfo>> EnterRoomAsync(string roomId, CancellationToken ct = default)
-                => UniTask.FromResult(MetaCall<JoinTicketInfo>.Failed(MetaFailure.Network("unused")));
-
-            public UniTask<MetaCall<JoinTicketInfo>> CreateRoomAsync(int mapId = 0, int expectedPlayers = 0,
-                CancellationToken ct = default)
-                => UniTask.FromResult(MetaCall<JoinTicketInfo>.Failed(MetaFailure.Network("unused")));
-
-            public UniTask<MetaCall<JoinTicketInfo>> CreateRoomAsync(int mapId, int expectedPlayers,
-                string template, string gmKey, CancellationToken ct = default)
-                => UniTask.FromResult(MetaCall<JoinTicketInfo>.Failed(MetaFailure.Network("unused")));
 
             public bool LeaveMatch()
             {
@@ -174,46 +160,6 @@ namespace LiteFramework.Core.Tests
             public void Land() => IsLoginOpen = true;
         }
 
-        /// <summary>取最完整的可用构造（T5 起应含 <see cref="IAccountDomain"/>；缺则顺序断言自然失败）。</summary>
-        private static AccountReentry NewReentry(IAccountLoginControl account, IRoomFlow rooms,
-            IAccountDomain domain, ILoginSurface surface)
-        {
-            var ports = new Dictionary<Type, object>
-            {
-                [typeof(IAccountLoginControl)] = account,
-                [typeof(IRoomFlow)] = rooms,
-                [typeof(IAccountDomain)] = domain,
-                [typeof(ILoginSurface)] = surface,
-            };
-
-            ConstructorInfo best = null;
-            object[] bestArgs = null;
-            foreach (ConstructorInfo ctor in typeof(AccountReentry).GetConstructors())
-            {
-                ParameterInfo[] ps = ctor.GetParameters();
-                var args = new object[ps.Length];
-                bool usable = true;
-                for (int i = 0; i < ps.Length; i++)
-                {
-                    if (!ports.TryGetValue(ps[i].ParameterType, out object arg))
-                    {
-                        usable = false;
-                        break;
-                    }
-                    args[i] = arg;
-                }
-                if (!usable) continue;
-                if (best == null || ps.Length > best.GetParameters().Length)
-                {
-                    best = ctor;
-                    bestArgs = args;
-                }
-            }
-
-            Assert.True(best != null, "AccountReentry 缺少可用构造（需要 IAccountLoginControl/IRoomFlow/IAccountDomain/ILoginSurface 端口）");
-            return (AccountReentry)best.Invoke(bestArgs);
-        }
-
         [Fact]
         public async System.Threading.Tasks.Task 重入_顺序固定_登出_等离场_关域_回登录页()
         {
@@ -222,7 +168,7 @@ namespace LiteFramework.Core.Tests
             var rooms = new FakeRooms(log) { Result = true };
             var domain = new FakeDomain(log);
             var surface = new FakeSurface(log);
-            AccountReentry reentry = NewReentry(account, rooms, domain, surface);
+            var reentry = new AccountReentry(account, rooms, domain, surface);
 
             bool navigated = await reentry.ReturnToLoginAsync("token-expired");
 
@@ -242,7 +188,7 @@ namespace LiteFramework.Core.Tests
             var rooms = new FakeRooms(log) { Result = false };
             var domain = new FakeDomain(log);
             var surface = new FakeSurface(log);
-            AccountReentry reentry = NewReentry(account, rooms, domain, surface);
+            var reentry = new AccountReentry(account, rooms, domain, surface);
 
             Assert.True(await reentry.ReturnToLoginAsync("token-expired"));
 
@@ -261,7 +207,7 @@ namespace LiteFramework.Core.Tests
             var rooms = new FakeRooms(log) { Gate = new UniTaskCompletionSource<bool>() };
             var domain = new FakeDomain(log);
             var surface = new FakeSurface(log);
-            AccountReentry reentry = NewReentry(account, rooms, domain, surface);
+            var reentry = new AccountReentry(account, rooms, domain, surface);
 
             UniTask<bool> first = reentry.ReturnToLoginAsync("meta.401");
             UniTask<bool>[] others =
@@ -293,7 +239,7 @@ namespace LiteFramework.Core.Tests
             var rooms = new FakeRooms(log) { Result = true };
             var domain = new FakeDomain(log);
             var surface = new FakeSurface(log);
-            AccountReentry reentry = NewReentry(account, rooms, domain, surface);
+            var reentry = new AccountReentry(account, rooms, domain, surface);
 
             Assert.True(await reentry.ReturnToLoginAsync("meta.401"));
             int calls = log.Calls.Count;
@@ -310,7 +256,7 @@ namespace LiteFramework.Core.Tests
             var rooms = new FakeRooms(log) { Result = true };
             var domain = new FakeDomain(log);
             var surface = new FakeSurface(log) { SyncOpen = false };
-            AccountReentry reentry = NewReentry(account, rooms, domain, surface);
+            var reentry = new AccountReentry(account, rooms, domain, surface);
 
             Assert.True(await reentry.ReturnToLoginAsync("meta.401"));
             Assert.False(surface.IsLoginOpen, "开面异步入队：ShowLogin 返回时页面尚未落地（前置）");
@@ -327,8 +273,15 @@ namespace LiteFramework.Core.Tests
         [Fact]
         public void 重入_端口为空_拒绝构造()
         {
-            Assert.Throws<ArgumentNullException>(() => new AccountReentry(null, new FakeSurface(new Recorder())));
-            Assert.Throws<ArgumentNullException>(() => new AccountReentry(new FakeLoginControl(new Recorder()), null));
+            var log = new Recorder();
+            using var domain = new FakeDomain(log);
+            var account = new FakeLoginControl(log);
+            var rooms = new FakeRooms(log);
+            var surface = new FakeSurface(log);
+            Assert.Throws<ArgumentNullException>("account", () => new AccountReentry(null, rooms, domain, surface));
+            Assert.Throws<ArgumentNullException>("battleTerminator", () => new AccountReentry(account, null, domain, surface));
+            Assert.Throws<ArgumentNullException>("domain", () => new AccountReentry(account, rooms, null, surface));
+            Assert.Throws<ArgumentNullException>("surface", () => new AccountReentry(account, rooms, domain, null));
         }
     }
 }

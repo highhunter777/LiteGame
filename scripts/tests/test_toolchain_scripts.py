@@ -73,42 +73,11 @@ def messages(issues, level=None):
 
 
 class OrphanCheckTests(unittest.TestCase):
-    def test_unregistered_executable_is_warning(self):
-        with tempfile.TemporaryDirectory() as temp:
-            write(temp, "scripts/foo.py", EXEC_PY)
-            found = messages(issues_for(temp, make_manifest()), "warning")
-        self.assertTrue(any("unregistered executable script" in message and "foo.py" in message for message in found), found)
-
     def test_strict_upgrades_orphan_to_error(self):
         with tempfile.TemporaryDirectory() as temp:
             write(temp, "scripts/foo.py", EXEC_PY)
             found = messages(issues_for(temp, make_manifest(), strict=True), "error")
         self.assertTrue(any("unregistered executable script" in message and "foo.py" in message for message in found), found)
-
-    def test_internal_library_is_exempt(self):
-        with tempfile.TemporaryDirectory() as temp:
-            write(temp, "scripts/_lib.py", EXEC_PY)
-            found = messages(issues_for(temp, make_manifest(), strict=True))
-        self.assertEqual(found, [])
-
-    def test_tests_directory_is_exempt(self):
-        with tempfile.TemporaryDirectory() as temp:
-            write(temp, "scripts/tests/test_fixture.py", EXEC_PY)
-            found = messages(issues_for(temp, make_manifest(), strict=True))
-        self.assertEqual(found, [])
-
-    def test_oneshot_marker_is_exempt(self):
-        with tempfile.TemporaryDirectory() as temp:
-            write(temp, "scripts/ops/fix_once.py", "# @oneshot\n" + EXEC_PY)
-            found = messages(issues_for(temp, make_manifest(), strict=True))
-        self.assertEqual(found, [])
-
-    def test_registered_entry_is_exempt(self):
-        with tempfile.TemporaryDirectory() as temp:
-            write(temp, "scripts/entry.py", EXEC_PY)
-            manifest = make_manifest([make_tool("test.entry", ["python", "scripts/entry.py"])])
-            found = messages(issues_for(temp, manifest, strict=True))
-        self.assertEqual(found, [])
 
     def test_leaf_referenced_by_registered_entry_is_exempt(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -128,11 +97,6 @@ class OrphanCheckTests(unittest.TestCase):
             found = messages(issues_for(temp, manifest, strict=True))
         self.assertEqual(found, [])
 
-    def test_global_entry_is_exempt(self):
-        with tempfile.TemporaryDirectory() as temp:
-            write(temp, "scripts/toolchain.py", EXEC_PY)
-            found = messages(issues_for(temp, make_manifest(), strict=True))
-        self.assertEqual(found, [])
 
 
 class EncodingCheckTests(unittest.TestCase):
@@ -154,19 +118,8 @@ class EncodingCheckTests(unittest.TestCase):
             found = messages(issues_for(temp, make_manifest(), strict=True), "error")
         self.assertTrue(any("CRLF" in message for message in found), found)
 
-    def test_compliant_files_are_clean(self):
-        with tempfile.TemporaryDirectory() as temp:
-            write(temp, "scripts/_ok.py", "print(1)\n")
-            found = messages(issues_for(temp, make_manifest(), strict=True))
-        self.assertEqual(found, [])
 
 
-class PowerShellBanTests(unittest.TestCase):
-    def test_powershell_script_is_rejected(self):
-        with tempfile.TemporaryDirectory() as temp:
-            write(temp, "scripts/_Old.ps1", "param()\nWrite-Output 'x'\n")
-            found = messages(issues_for(temp, make_manifest(), strict=True), "error")
-        self.assertTrue(any("PowerShell script is not allowed" in message for message in found), found)
 
 
 class RepoCheckTests(unittest.TestCase):

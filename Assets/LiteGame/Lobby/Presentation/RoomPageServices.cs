@@ -1,4 +1,4 @@
-using LiteGame.Lobby.RoomFlow;
+using LiteGame.App.Contracts.BattleLifecycle;
 using LiteFramework.Services.UI.Service;
 using LiteFramework.Services.UI.Navigation;
 using LiteGame.App.Pages;
@@ -9,12 +9,13 @@ namespace LiteGame.Lobby.Presentation
 {
     public sealed class RoomPageServices : PageServices
     {
-        public RoomPageServices(UINavigationController nav, UIService ui, IRoomFlow rooms, IRoomView room) : base(nav, ui)
+        public RoomPageServices(UINavigationController nav, UIService ui, IBattleTerminator battleTerminator,
+            IRoomView room) : base(nav, ui)
         {
-            Rooms = rooms ?? throw new ArgumentNullException(nameof(rooms));
+            BattleTerminator = battleTerminator ?? throw new ArgumentNullException(nameof(battleTerminator));
             Room = room ?? throw new ArgumentNullException(nameof(room));
         }
-        public IRoomFlow Rooms { get; }
+        public IBattleTerminator BattleTerminator { get; }
         public IRoomView Room { get; }
     }
 }

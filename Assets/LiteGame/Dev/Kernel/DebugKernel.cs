@@ -24,7 +24,7 @@ using LiteFramework.Hosting.Diagnostics;
 namespace LiteGame.Dev.Kernel
 {
     /// <summary>
-    /// 调试内核（《GM 与调试工具分层专项设计》§7）：读模型、动作模型与发现协议的唯一门面。
+    /// 调试工具共用的统计、调参和操作入口。
     /// </summary>
     public sealed class DebugKernel
     {
@@ -36,19 +36,17 @@ namespace LiteGame.Dev.Kernel
         private readonly BattleLogContext _battleLogContext;
         private readonly CommandBus _commands;
         private readonly InputService _input;
-        private readonly DebugStatsDiscovery _stats = new DebugStatsDiscovery();
+        private readonly DebugStatsDiscovery _stats;
         private readonly DebugTunableDiscovery _tunables;
         private readonly DebugPerfSampler _perf = new DebugPerfSampler();
         private readonly WeakNetRuntime _weakNet;
         private readonly NetworkDebug _network;
         private readonly global::LiteGame.App.Development.IDevSession _devSession;
-        private bool _statsInitialized;
-        private bool _tunablesInitialized;
-
         public DebugKernel(CommandBus commands, InputService input, BattleLogContext battleLogContext,
             IEnumerable<IDebugTunableProvider> tunableProviders = null, WeakNetRuntime weakNet = null,
             NetworkDebug network = null, global::LiteGame.App.Development.IDevSession devSession = null,
-            global::LiteGame.Battle.Config.SimParamsOverrides simParams = null)
+            global::LiteGame.Battle.Config.SimParamsOverrides simParams = null,
+            IReadOnlyList<IModuleStats> stats = null)
         {
             _battleLogContext = battleLogContext ?? throw new ArgumentNullException(nameof(battleLogContext));
             _commands = commands ?? throw new ArgumentNullException(nameof(commands));
@@ -57,6 +55,7 @@ namespace LiteGame.Dev.Kernel
             _network = network;
             _devSession = devSession;
             SimParams = simParams;
+            _stats = new DebugStatsDiscovery(stats ?? Array.Empty<IModuleStats>());
             _tunables = new DebugTunableDiscovery(tunableProviders);
         }
 
@@ -105,14 +104,7 @@ namespace LiteGame.Dev.Kernel
             return result.Ok;
         }
 
-        public IReadOnlyList<IModuleStats> Stats
-        {
-            get
-            {
-                if (!_statsInitialized) RebuildStats();
-                return _stats.Stats;
-            }
-        }
+        public IReadOnlyList<IModuleStats> Stats => _stats.Stats;
 
         public IReadOnlyList<CommandInfo> Commands
         {
@@ -124,35 +116,13 @@ namespace LiteGame.Dev.Kernel
             }
         }
 
-        public IReadOnlyList<DebugTunable> Tunables
-        {
-            get
-            {
-                if (!_tunablesInitialized) RebuildTunables();
-                return _tunables.Tunables;
-            }
-        }
+        public IReadOnlyList<DebugTunable> Tunables => _tunables.Tunables;
 
         /// <summary>运行期快捷调参白名单：Sandbox/Presentation 且描述符显式标 RuntimeVisible；Product 不进运行期。</summary>
-        public IReadOnlyList<DebugTunable> RuntimeTunables
-        {
-            get
-            {
-                var list = new List<DebugTunable>(8);
-                IReadOnlyList<DebugTunable> all = Tunables;
-                for (int i = 0; i < all.Count; i++)
-                {
-                    DebugTunable tunable = all[i];
-                    if (!tunable.RuntimeVisible) continue;
-                    if (tunable.Scope == DebugTunableScope.Product) continue;
-                    list.Add(tunable);
-                }
-                return list;
-            }
-        }
+        public IReadOnlyList<DebugTunable> RuntimeTunables => _tunables.RuntimeTunables;
 
         public IReadOnlyList<CommandAuditEntry> Audit => _commands.GetAuditLog();
-        public IReadOnlyList<TestModeOptions.Info> Options => TestModeOptions.All;
+        public IReadOnlyList<TestModeOptions.Info> Options => TestModeOptions.Client;
         public IReadOnlyList<LogEntry> RecentLogs => Log.Recent;
         public int ErrorCount => Log.ErrorCount;
         public IReadOnlyList<DiagEvent> RecentDiag => DiagTrace.Recent;
@@ -161,7 +131,7 @@ namespace LiteGame.Dev.Kernel
         public bool HasBattle => BattleDiagnostics.Current != null;
 
         /// <summary>测试模式进行中（请求桥的运行态反映；投影读数经此口，不直读 TestModeRuntime）。</summary>
-        public bool IsTestModeActive => TestModeRuntime.Current.Active;
+        public bool IsTestModeActive => _devSession?.Active ?? TestModeRuntime.Current.Active;
 
         /// <summary>当前对局日志关联键（日志过滤用；与 RecentLogs 同源的读模型上下文）。</summary>
         public string CurrentMatchId => _battleLogContext.CurrentMatchId;
@@ -169,10 +139,7 @@ namespace LiteGame.Dev.Kernel
         /// <summary>当前会话日志关联键（现场包/导出面用）。</summary>
         public string CurrentSessionId => Log.CurrentSessionId;
 
-        /// <summary>进房 bot 数快照（启动项一览行用）。</summary>
-        public int StartupBotCount => TestModeRuntime.Current.BotCount;
-
-        /// <summary>重置补位假人：一次性宿主钩子（权威侧满血回出生点）；写口经内核收口。</summary>
+        /// <summary>置位一次性假人重置标记。</summary>
         public void RequestBotReset() => TestModeRuntime.Current.LocalTest.BotResetRequested = true;
 
         /// <summary>帧样本入读模型：投影只喂本帧时钟差（Time.unscaledDeltaTime）；统计与 recorder 读数在内核。</summary>
@@ -190,23 +157,15 @@ namespace LiteGame.Dev.Kernel
 
         public static IReadOnlyList<string> ReadSections => Sections;
 
-        public void RebuildStats()
+        internal void SetRuntimeTuner(DebugRuntimeTuner tuner) => _tunables.SetHostTuner(tuner);
+
+        internal void ClearSources()
         {
-            _stats.Rebuild();
-            _statsInitialized = true;
+            _stats.Clear();
+            _tunables.Clear();
         }
 
-        public void PruneStats()
-        {
-            _stats.Prune();
-            _tunables.Prune();
-        }
-
-        public void RebuildTunables()
-        {
-            _tunables.Rebuild();
-            _tunablesInitialized = true;
-        }
+        public void RebuildTunables() => _tunables.Rebuild();
 
         public void PruneTunables() => _tunables.Prune();
 
@@ -308,12 +267,13 @@ namespace LiteGame.Dev.Kernel
 
         public bool GetOption(TestModeOptions.Id id) => TestModeOptions.Get(id);
 
-        public bool TrySetOption(string option, bool value, out string error)
+        public bool TrySetOption(string option, bool value, out string error, bool clientOnly = false)
         {
             string name = option?.Trim();
             if (string.IsNullOrEmpty(name)
                 || !Enum.TryParse(name, true, out TestModeOptions.Id id)
-                || !Enum.IsDefined(typeof(TestModeOptions.Id), id))
+                || !Enum.IsDefined(typeof(TestModeOptions.Id), id)
+                || (clientOnly && !TestModeOptions.IsClientOption(id)))
             {
                 error = $"未找到选项：{option}";
                 return false;
@@ -321,7 +281,7 @@ namespace LiteGame.Dev.Kernel
 
             try
             {
-                TestModeOptions.Set(id, value, _devSession?.MatchRules);
+                TestModeOptions.Set(id, value);
                 error = null;
                 return true;
             }

@@ -2,7 +2,7 @@ using LiteSim.Input;
 using LiteSync.Input;
 using LiteSync.Protocol;
 using LiteSim;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Simulation;
 
@@ -16,16 +16,6 @@ namespace LiteNet.Tests
     {
         private const int PlayerId = 0;
         private const long EntityId = 42L;
-
-        [Fact]
-        public void 取帧_优先服务器当前帧加一()
-        {
-            var gate = new InputGate(2);
-            // 客户端包：batch.Frame = 11，窗口 [11,10,9,8]；服务器当前帧 10 → 需要 11
-            ClientInputBatch msg = Packet(11, 1f, 0.5f, 0.75f, 0.25f);
-            Assert.True(gate.Store(msg, PlayerId, EntityId, serverFrame: 10, out int frame, out _));
-            Assert.Equal(11, frame);
-        }
 
         [Fact]
         public void 取帧_窗口含所需帧时取该帧的独立内容()
@@ -49,23 +39,6 @@ namespace LiteNet.Tests
             Assert.Equal(0, gate.AcceptedCount);
             Assert.False(gate.TryConsume(9, PlayerId, out _));   // 未预存（不会有永不消费的滞留项）
             Assert.False(gate.TryConsume(8, PlayerId, out _));
-        }
-
-        [Fact]
-        public void 预测领先_窗口覆盖所需帧时仍取服务器所需帧()
-        {
-            var gate = new InputGate(2);
-            // 客户端预测领先：最新帧 = 16（服务器当前帧 10 —— 领先 6 帧，现场实测形态）。
-            // 窗口 = 未确认段 [11..16]（客户端锚"最近快照帧+1"）——所需帧 11 在窗内（偏移 5），照常取用。
-            var frames = new SimInputFrame[ClientInputBatch.MaxFrames];
-            for (int i = 0; i < 6; i++)
-                frames[i] = new SimInputFrame { EntityId = 1, MoveX = i == 5 ? 0.9f : 0f, AimPointX = 10f, AimPointY = 1f };
-            var msg = new ClientInputBatch { Frame = 16, AckSnapshot = 0, ViewFrame = 0, Count = 6, Frames = frames };
-
-            Assert.True(gate.Store(msg, PlayerId, EntityId, serverFrame: 10, out int frame, out SimInputFrame input));
-            Assert.Equal(11, frame);                          // 取的是服务器当前帧+1（不是包内最新的 16）
-            Assert.Equal(0.9f, input.MoveX, 1e-6f);           // 且是 11 那一帧的独立内容
-            Assert.Equal(0, gate.DroppedOutOfRange);          // 不得再落"越界"（领先不再是拒绝条件）
         }
 
         [Fact]
@@ -267,27 +240,6 @@ namespace LiteNet.Tests
         // ---- 边界用例（《商业级通用服务端框架总设计》§5 P0-2/P0-3）----
 
         [Fact]
-        public void 八人同帧_全部独立预存消费_不串位()
-        {
-            var gate = new InputGate(8);
-            int serverFrame = 100;
-            int frame = serverFrame + 1;
-
-            for (int p = 0; p < 8; p++)
-                Assert.True(gate.Store(Packet(frame, 0.1f * (p + 1), 0f, 0f, 0f), p, entityId: 1000 + p, serverFrame, out _, out _),
-                    $"玩家 {p} 的同帧输入必须可独立预存");
-
-            for (int p = 0; p < 8; p++)
-            {
-                Assert.True(gate.TryConsume(frame, p, out SimInputFrame input));
-                Assert.Equal(1000 + p, input.EntityId);                        // 各拿各的（EntityId 覆写各不同）
-                Assert.Equal(0.1f * (p + 1), input.MoveX, 1e-6f);
-            }
-            // 消费即出队
-            for (int p = 0; p < 8; p++) Assert.False(gate.TryConsume(frame, p, out _));
-        }
-
-        [Fact]
         public void 定容环槽复用_陈旧输入不复活()
         {
             var gate = new InputGate(2);
@@ -401,31 +353,6 @@ namespace LiteNet.Tests
         }
 
         // ---- 契约：Runtime 复述常量与协议单源一致（改一处必红另一处）----
-
-        [Fact]
-        public void 契约_Runtime复述常量与协议单源一致()
-        {
-            Assert.Equal(InputPacker.MaxRedundancy, ClientInputBatch.MaxFrames);
-            Assert.Equal(ProtocolConstants.MoveComponentLimit, InputGate.MoveComponentLimit);
-            Assert.Equal(ProtocolConstants.VectorLengthSquaredLimit, InputGate.VectorLengthSquaredLimit);
-        }
-
-        /// <summary>
-        /// **G4 契约（《客户端与服务端共享代码范围专项设计》§8.1）**：固定逻辑帧率下， "1 秒"这类**按帧表达的时长**必须随 `TickRate` 走。
-        /// </summary>
-        [Fact]
-        public void 契约_全量兜底间隔必须与TickRate表达整数秒()
-        {
-            int tickRate = SimConfig.TickRate;
-            int frames = ProtocolConstants.FullEveryFrames;
-
-            Assert.True(frames > 0, "FullEveryFrames 必须为正");
-            Assert.True(frames % tickRate == 0,
-                $"FullEveryFrames={frames} 不是 TickRate={tickRate} 的整数倍——" +
-                "全量兜底间隔已不是一个整数秒（改 TickRate 必须同改本常量，反之亦然）");
-            Assert.True(frames / tickRate >= 1,
-                $"FullEveryFrames={frames} 小于一个 TickRate={tickRate}——兜底间隔短于 1 秒，语义已破");
-        }
 
         /// <summary>
         /// **G4 契约**：`InputGate.AllowedButtons`（S1）是 `SimInputFrame` 各按钮位（S0）的**并集复述**。

@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 # M10 前置：联机版本 hash 生成器（2026-09-17）。
 # 用途：Join 握手 buildHash 校验 + 启动期断言——两端 hash 不等 → 拒绝进房（《状态同步实施方案》§40/§380）。
 #
@@ -6,7 +6,7 @@
 #   Packages/com.litegame.sim/{World,Match,Replay,Actions,Status,Inventory,Simulation,Determinism,Map,Input,Movement,Weapons,Combat,Diagnostics}/** —— 判定逻辑与确定性基础能力
 #   Packages/com.litegame.sync/Protocol/Proto/**          —— 协议单源（.proto + 生成物）
 #   Packages/com.litegame.sync/Protocol/**       —— 打包解包纯函数
-#   SHARED_LINK_FILES                —— 两端源链接共编的映射/布局件（RoomServer.csproj <Compile Include>；
+#   SHARED_LINK_FILES                —— 两端源链接共编的映射/布局件（GameRoom.csproj <Compile Include>；
 #                                       csproj 每加一条出树链接，这里必须同批加对应条目）
 #   Sync/Client/Prediction 同属确定性输入重演闭包；移动职责时同步此处目录清单。
 #   **清单与实际不符即 fail-fast**（2026-11-11）：extra_files 声明的文件不存在时直接失败，报出清单名 +
@@ -35,7 +35,7 @@
 #   生成（默认）  python scripts/codegen/gen-build-hash.py
 #       改了 Sim/协议/表后重跑，产出 `Packages/com.litegame.sync/Protocol/BuildHash.g.cs`；
 #       RoomServer 重建 + Unity 重编译把新常量各自烤进产物（refresh-hash.py 编排这三步）。
-#       **同时产出第二个目标**（P1④）：`Server/MetaServer/Host/BuildHash.g.cs` = Meta 自身
+#       **同时产出第二个目标**（P1④）：`Server/Apps/Meta/BuildHash.g.cs` = Meta 自身
 #       源集摘要（源链接件见 META_EXTRA_FILES）——取代旧的手写占位 "meta-0.0.0-unwired"；改 Meta 源码后同样重跑。
 #   校验 --check  python scripts/codegen/gen-build-hash.py --check
 #       按同规则**复算**并比对**两个**常量文件，任一不等即 exit 1。
@@ -51,6 +51,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _codegen import fail, info, repo_root, run_tool, signature  # noqa: E402
+from _server_projects import META_DIR, META_SOURCE_DIRS  # noqa: E402
 
 TOOL = 'build-hash'
 ROOT = repo_root()
@@ -78,13 +79,13 @@ SHARED_TARGETS = [
     'Packages/com.litegame.sync/Snapshot',
     'Packages/com.litegame.sync/Input',
     'Packages/com.litegame.sync/Events',
-    # Luban 生成的表行类/读取器（gen.bat Pass 2 产出）：两端共编（服务端 csproj 通配 include 全目录、
+    # Luban 生成的表行类/读取器（Luban 生成）：两端共编（服务端 csproj 通配 include 全目录、
     # 客户端 `LiteGame.Tables.asmref`）——**生成读码身份**（列/类型/schema）在此钉住；表**数值**不在这里
     # （.bytes 不进闭包，见头部"不覆盖"段——值面守卫 = CombatConfigDigest 运行期摘要）。
     'Assets/GameData/Generated',
 ]
 SHARED_LINK_FILES = [
-    # 两端**源链接共编**件（不在 SHARED_TARGETS 目录树内——由 RoomServer.csproj 的 <Compile Include>
+    # 两端**源链接共编**件（不在 SHARED_TARGETS 目录树内——由 GameRoom.csproj 的 <Compile Include>
     # 显式出树链接进服务端编译）。它们同时决定两端的装载映射/路径/摘要取数，改一端而另一端不重建 =
     # 静默分叉且 buildHash 不动。登记规则（与 META_EXTRA_FILES 同一条）：csproj 每加一条出树链接，
     # 这里必须同批加对应条目。
@@ -95,20 +96,12 @@ SHARED_LINK_FILES = [
 ]
 # 第二目标（P1④）：**Meta 服务自身**的构建身份——"接真"取代原手写占位常量
 # （`Host/BuildHash.cs` 的 "meta-0.0.0-unwired"，该文件随本批删除）。
-# 覆盖 MetaServer.csproj 的编译输入：`Server/MetaServer/**` + 其源链接件（csproj 里显式
-# <Compile Include> 进来的跨端共编文件——漏了它，改票据线格式时 Meta 身份不动，日志会报旧值）。
+# 覆盖 Meta → Features → Core 的 C# 源与显式源链接，不纳入 GameRoom 宿主。
 # **它不是握手红线**：不参与任何准入判定（Lobby 版本准入/票据盖章消费的是房间实例上报的
 # LiteNet buildHash），故不挂出包门禁；把守点 = 发布 Meta 产物前跑 --check。
-META_TARGETS = [
-    'Server/MetaServer',
-]
+META_TARGETS = list(META_SOURCE_DIRS)
 META_EXTRA_FILES = [
-    'Assets/RoomServer/Modules/JoinTicketFormat.cs',   # 源链接共编（MetaServer.csproj）
-    # 2026-10-12 两处修正：Base64Url.cs 链接自 P2 引入起漏登记（改它 Meta 身份不动 = 静默失联）；
-    # MatchStateMachine.cs 为房间明细批新增链接（相位闸单源）。登记规则：csproj 每加一条
-    # <Compile Include> 出树链接，这里必须同批加对应条目。
-    'Assets/RoomServer/Modules/Base64Url.cs',
-    'Assets/RoomServer/Core/MatchStateMachine.cs',
+    # Room 的票据与状态机由 Features 编译，已由 META_TARGETS 收集。
     # Meta HTTP 契约线形状与序列化行为（客户端编译、MetaServer/RoomServer 源链接共编）：
     # 改字段名/口径 = 协议变更，Meta 构建身份必须跟着变。
     # 2026-11-12 P1a：MetaWire 共享源已迁出到 Packages/com.litegame.shared/Runtime/MetaWire/
@@ -142,7 +135,7 @@ def shared_out_file(root):
 
 
 SHARED_OUT_FILE = shared_out_file(ROOT)
-META_OUT_FILE = os.path.join(ROOT, 'Server', 'MetaServer', 'Host', 'BuildHash.g.cs')
+META_OUT_FILE = os.path.join(ROOT, META_DIR, 'BuildHash.g.cs')
 # 生成器自身输出，收集时排除（否则自指不稳）。BuildHash.g.cs 落在 LiteSync/Protocol（= hash 源集目录）
 # 里，而收集规则是 `*.cs` 全收——不排除就会"污染自己"，且是**不收敛**的：
 # 文件内容含 hash → hash 变 → 文件内容变 → hash 再变……（与源集无关的文件不该影响 hash）。
@@ -170,6 +163,8 @@ def collect(targets, extra_files=(), manifest='extra_files'):
     files = []
     for target in targets:
         base = os.path.join(ROOT, target)
+        if target in META_SOURCE_DIRS and not os.path.isdir(base):
+            raise SystemExit(fail(TOOL, f'Meta source directory missing: {target}'))
         for dirpath, dirnames, filenames in os.walk(base):
             dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
             for name in filenames:
@@ -274,7 +269,7 @@ SHARED_TEMPLATE = '''%snamespace LiteSync.Protocol
 }
 '''
 
-META_TEMPLATE = '''%snamespace MetaServer
+META_TEMPLATE = '''%snamespace Server.Apps.Meta
 {
     /// <summary>
     /// Meta 服务**构建身份**（本工程源集内容摘要，16 位小写 hex）——供启动日志/产物标识（§P0-5）。

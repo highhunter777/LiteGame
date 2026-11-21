@@ -19,15 +19,14 @@ using LiteFramework;
 namespace LiteGame.Tests.UI.PlayMode
 {
     /// <summary>
-    /// 导航真资源段 PlayMode 用例（§6.1 Go/Back/Replace 三操作的真链路 + §6.3 输入锁"接受转场即生效、恢复为协调者计算值"）。
+    /// 导航真资源段 PlayMode 用例（§6.1 Go/Back 三操作的真链路 + §6.3 输入锁"接受转场即生效、恢复为协调者计算值"）。
     /// </summary>
     [Category(TestCategory.Contract)]
     public sealed class NavigationPlayModeTests
     {
-        private const int PageMain = 9001;   // Tmp_UITestPage：真资源测试载体
-        private const int PageA = 10;     // BaselineA：展示面
-        private const int PageB = 20;     // BaselineB：展示面
-        // **层级语义**：前进页 A/B 必须与底页 Main **跨层**（1 vs 0）—— Go 的"覆盖栈语义"（旧页保留转 Covered）只在跨层成立；若配成同层全屏， UIService 按组内契约"复用_同组已有全屏_判定Replace"关闭底页。
+        private const int PageMain = 9001;
+        private const int PageA = 10;
+        // **层级语义**：前进页 A 必须与底页 Main **跨层**（1 vs 0）—— Go 的"覆盖栈语义"（旧页保留转 Covered）只在跨层成立；若配成同层全屏， UIService 按组内契约"复用_同组已有全屏_判定Replace"关闭底页。
 
         private sealed class StaticCatalog : IPageCatalog
         {
@@ -43,10 +42,10 @@ namespace LiteGame.Tests.UI.PlayMode
         private sealed class CountingLease : IUIPrefabLease
         {
             public static int Acquired, Released;
-            private readonly GameObject _prefab;
-            public CountingLease(GameObject prefab) { _prefab = prefab; Acquired++; }
-            public GameObject Prefab => _prefab;
-            public void Release() { Released++; }
+            private readonly LiteFramework.Services.Content.Loading.AssetLease<GameObject> _lease;
+            public CountingLease(LiteFramework.Services.Content.Loading.AssetLease<GameObject> lease) { _lease = lease; Acquired++; }
+            public GameObject Prefab => _lease.Asset;
+            public void Release() { _lease.Dispose(); Released++; }
         }
 
         /// <summary>观测转场（输入锁用例）：策略执行第一帧记录两页的 interactable/blocksRaycasts，
@@ -56,10 +55,17 @@ namespace LiteGame.Tests.UI.PlayMode
             public readonly List<string> Observations = new List<string>();
             public int GateFormId = -1;
             private UniTaskCompletionSource<bool> _gate;
+            public CancellationToken ShowToken { get; private set; }
+            public UIForm HeldForm { get; private set; }
 
             public UniTask PlayShow(UIForm form, CancellationToken ct)
             {
                 Record("show", form);
+                if (form.Id == GateFormId)
+                {
+                    HeldForm = form;
+                    ShowToken = ct;
+                }
                 return GateAsync(form);
             }
 
@@ -85,13 +91,18 @@ namespace LiteGame.Tests.UI.PlayMode
             }
 
             public void Release() => _gate?.TrySetResult(true);
+
+            public Action CaptureRelease()
+            {
+                var gate = _gate;
+                return () => gate?.TrySetResult(true);
+            }
         }
 
         private PlayModeTestScope _scope;
         private UIService _ui;
         private UINavigationController _nav;
         private ObservingTransition _transition;
-        private bool _assetsReady;
 
         [UnitySetUp]
         public IEnumerator SetUp()
@@ -100,12 +111,11 @@ namespace LiteGame.Tests.UI.PlayMode
             CountingLease.Acquired = 0;
             CountingLease.Released = 0;
 
-            if (!_assetsReady)
+            if (TestContent.Content?.IsInitialized != true)
             {
                 var init = TestContent.InitAsync();
                 yield return WaitUniTask(init, 60f);
                 Assert.IsFalse(init.Status == UniTaskStatus.Pending, "资源包初始化超时（60s）");
-                _assetsReady = true;
             }
 
             _transition = new ObservingTransition();
@@ -113,11 +123,9 @@ namespace LiteGame.Tests.UI.PlayMode
                 new StaticCatalog(new[]
                 {
                     new PageDefinition { Id = PageMain, Layer = 0, FullScreen = true,
-                         Location = "Assets/LiteGame/Dev/UI/Content/Tmp_UITestPage.prefab" },
+                         Location = "Assets/LiteGame/Account/Content/Page_Login.prefab" },
                     new PageDefinition { Id = PageA, Layer = 1, FullScreen = true,
-                         Location = "Assets/LiteGame/Dev/UI/Content/Tmp_BaselineA.prefab" },
-                    new PageDefinition { Id = PageB, Layer = 1, FullScreen = true,
-                         Location = "Assets/LiteGame/Dev/UI/Content/Tmp_BaselineB.prefab" },
+                         Location = "Assets/ShareResource/UI/Screens/Tmp_Dialog.prefab" },
                 }),
                 transitionStrategy: _transition,
                 logicResolver: _ => null,   // 导航用例不依赖页面回调（逻辑探针只服务生命周期用例）
@@ -136,6 +144,7 @@ namespace LiteGame.Tests.UI.PlayMode
                 var shutdown = _ui.ShutdownAsync();
                 yield return WaitUniTask(shutdown, 20f);
                 _ui = null;
+                Assert.AreEqual(CountingLease.Acquired, CountingLease.Released, "UI 关停必须归还已获取的真实租约");
             }
             yield return _scope.DisposeAsync();
         }
@@ -143,7 +152,7 @@ namespace LiteGame.Tests.UI.PlayMode
         // ---- 用例 ----
 
         [UnityTest]
-        public IEnumerator 导航_Go前进Back返回_下层保留且复用同一实例()
+        public IEnumerator 导航_Go前进Back返回_下层保留_关闭后重建()
         {
             var goMain = _nav.GoAsync(PageMain);
             yield return WaitUniTask(goMain, 20f);
@@ -161,54 +170,45 @@ namespace LiteGame.Tests.UI.PlayMode
             Assert.IsFalse(_ui.IsOpen(PageA), "Back 关闭顶页");
             Assert.IsTrue(_ui.IsOpen(PageMain), "Back 返回后下层仍在");
 
-            var backToBottom = _nav.BackAsync();            // 再 Back 关底页（进池）
+            var backToBottom = _nav.BackAsync();
             yield return WaitUniTask(backToBottom, 20f);
-            Assert.IsFalse(_ui.IsOpen(PageMain), "Back 到底：底页关闭入池");
+            Assert.IsFalse(_ui.IsOpen(PageMain), "Back 到底：底页关闭");
 
-            int acquiredBeforeReopen = CountingLease.Acquired;   // 两页（Main+A）各持一份租约——基线为 2
-            var reopen = _nav.GoAsync(PageMain);            // 重走打开 = 缓存复用（§4.2）
+            Assert.AreEqual(2, CountingLease.Released, "两次 Back 都释放对应页面的租约");
+            int acquiredBeforeReopen = CountingLease.Acquired;
+            var reopen = _nav.GoAsync(PageMain);
             yield return WaitUniTask(reopen, 20f);
-            Assert.AreSame(main, reopen.GetAwaiter().GetResult(), "重开复用同一实例（不是重建）");
-            Assert.AreEqual(acquiredBeforeReopen, CountingLease.Acquired,
-                $"复用不获取新租约（重开前后 Acquired 不变，基线={acquiredBeforeReopen}——两页各一份）");
+            Assert.AreNotSame(main, reopen.GetAwaiter().GetResult(), "关闭后重新创建页面");
+            Assert.AreEqual(acquiredBeforeReopen + 1, CountingLease.Acquired, "重开获取新租约");
         }
 
         [UnityTest]
-        public IEnumerator 导航_Replace_显式替换当前记录_旧页关闭底层保留()
+        public IEnumerator 转场超时_取消播放并恢复输入_迟到完成不影响下次导航()
         {
-            var goMain = _nav.GoAsync(PageMain);
-            yield return WaitUniTask(goMain, 20f);
-            var goA = _nav.GoAsync(PageA);
-            yield return WaitUniTask(goA, 20f);
-            Assert.IsTrue(_ui.IsOpen(PageMain) && _ui.IsOpen(PageA), "两页就位");
+            _transition.HoldNext(PageMain);
+            var first = _nav.GoAsync(PageMain);
+            yield return WaitUniTask(first, 10f);
+            Assert.AreEqual(UniTaskStatus.Succeeded, first.Status);
+            Assert.IsTrue(_transition.ShowToken.IsCancellationRequested, "播放超时送达取消令牌");
+            var main = first.GetAwaiter().GetResult();
+            Assert.IsTrue(main.CanvasGroup.interactable);
+            Assert.IsTrue(main.CanvasGroup.blocksRaycasts);
+            Assert.AreEqual(1f, main.CanvasGroup.alpha);
 
-            var replace = _nav.ReplaceAsync(PageB);        // 替换当前记录（A→B）
-            yield return WaitUniTask(replace, 20f);
-
-            Assert.IsTrue(_ui.IsOpen(PageB), "新页打开");
-            Assert.IsFalse(_ui.IsOpen(PageA), "被替换页关闭（Replace 离场）——Go 不会关它");
-            Assert.IsTrue(_ui.IsOpen(PageMain), "底层页不受替换影响");
-
-            var backB = _nav.BackAsync();                  // Back 关闭替换页（异步任务须等终态再取结果）
-            yield return WaitUniTask(backB, 20f);
-            Assert.IsTrue(ResultOf(backB), "Back 提交关闭");
-            Assert.IsFalse(_ui.IsOpen(PageB), "Back 关闭替换页");
-            Assert.IsTrue(_ui.IsOpen(PageMain), "Back 回到底层页");
-        }
-
-        [UnityTest]
-        public IEnumerator 导航_Replace_目标即当前顶_幂等返回同一实例()
-        {
-            var go = _nav.GoAsync(PageMain);
-            yield return WaitUniTask(go, 20f);
-            var first = go.GetAwaiter().GetResult();
-
-            var replace = _nav.ReplaceAsync(PageMain);   // 当前记录已是目标
-            yield return WaitUniTask(replace, 20f);
-
-            Assert.AreSame(first, replace.GetAwaiter().GetResult(), "幂等返回同一实例（不先关后开）");
-            Assert.IsTrue(_ui.IsOpen(PageMain), "仍打开");
-            Assert.AreEqual(1, CountingLease.Acquired, "幂等路径不产生第二次加载/租约");
+            Action completeLate = _transition.CaptureRelease();
+            _transition.HoldNext(PageA);
+            var second = _nav.GoAsync(PageA);
+            float deadline = Time.realtimeSinceStartup + 10f;
+            while (_transition.HeldForm?.Id != PageA && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.AreEqual(PageA, _transition.HeldForm?.Id);
+            completeLate();
+            Assert.AreEqual(UniTaskStatus.Pending, second.Status);
+            Assert.IsFalse(_transition.HeldForm.CanvasGroup.interactable);
+            _transition.Release();
+            yield return WaitUniTask(second, 10f);
+            Assert.AreEqual(UniTaskStatus.Succeeded, second.Status);
+            Assert.IsTrue(second.GetAwaiter().GetResult().CanvasGroup.interactable);
         }
 
         [UnityTest]
@@ -245,12 +245,18 @@ namespace LiteGame.Tests.UI.PlayMode
         private static async UniTask<IUIPrefabLease> LoadRealPrefabAsync(string location, CancellationToken ct)
         {
             await UniTask.Yield(ct);
-            GameObject prefab = await TestContent.LoadAssetAsync<GameObject>(location, ct);
-            if (prefab == null) throw new InvalidOperationException($"真资源加载失败:{location}");
-            return new CountingLease(prefab);
+            var lease = await TestContent.Content.AcquireAsync<GameObject>(location, ct: ct);
+            return new CountingLease(lease);
         }
 
         private static IEnumerator WaitUniTask(UniTask task, float timeoutSeconds)
+        {
+            float deadline = Time.realtimeSinceStartup + timeoutSeconds;
+            while (task.Status == UniTaskStatus.Pending && Time.realtimeSinceStartup < deadline)
+                yield return null;
+        }
+
+        private static IEnumerator WaitUniTask<T>(UniTask<T> task, float timeoutSeconds)
         {
             float deadline = Time.realtimeSinceStartup + timeoutSeconds;
             while (task.Status == UniTaskStatus.Pending && Time.realtimeSinceStartup < deadline)

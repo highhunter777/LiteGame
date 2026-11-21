@@ -228,9 +228,9 @@ def run_async(args):
         for case in results:
             if case.get("Status") == "Failed":
                 print(f"FAILED: {case.get('FullName')}: {case.get('Message')}", file=sys.stderr)
-        print(f"tests: {failed}/{total} failed", file=sys.stderr)
+        print(f"[quality/unity-tests] tests: {failed}/{total} failed", file=sys.stderr)
         return 1
-    print(f"tests: {total}/{total} passed", file=sys.stderr)
+    print(f"[quality/unity-tests] tests: {total}/{total} passed", file=sys.stderr)
     return 0
 
 

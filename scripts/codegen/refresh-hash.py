@@ -32,6 +32,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _codegen import fail, info, load_module, repo_root, run_tool, warn
+from _server_projects import GAME_ROOM_PROJECT
 
 TOOL = 'refresh-hash'
 # Read-only path consumer: the client constant lives wherever gen-build-hash
@@ -74,7 +75,11 @@ def main():
         env = dict(os.environ)
         env['DOTNET_CLI_HOME'] = os.path.join(root, '.dotnet-cli')
         env['DOTNET_CLI_TELEMETRY_OPTOUT'] = '1'
-        if subprocess.run(['dotnet', 'build', os.path.join(root, 'Server', 'RoomServer', 'RoomServer.csproj'),
+        packer = os.path.join(root, 'scripts', 'build', 'pack-shared.py')
+        if subprocess.run([sys.executable, packer, '--ensure'], cwd=root, env=env).returncode != 0:
+            fail(TOOL, 'shared package preparation failed')
+            return 1
+        if subprocess.run(['dotnet', 'build', os.path.join(root, GAME_ROOM_PROJECT),
                            '-v:q', '--nologo'], env=env).returncode != 0:
             fail(TOOL, 'RoomServer build failed')
             return 1
@@ -113,7 +118,7 @@ def main():
         # Start the server, read its self-reported hash, let --duration retire it
         # (no process kill needed).
         out = subprocess.run(
-            ['dotnet', 'run', '--project', os.path.join(root, 'Server', 'RoomServer', 'RoomServer.csproj'),
+            ['dotnet', 'run', '--project', os.path.join(root, GAME_ROOM_PROJECT),
              '--no-build', '--', '--config', os.path.join(root, args.config), '--duration', '1500', '--quiet'],
             capture_output=True, text=True, timeout=600)
         text = (out.stdout or '') + '\n' + (out.stderr or '')

@@ -10,6 +10,7 @@ using LiteSync.Snapshot;
 using LiteSim;
 using Xunit;
 using LiteSim.World;
+using Server.Apps.GameRoom.Monitor;
 
 
 namespace LiteNet.Tests

@@ -4,7 +4,6 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.Services.UI.Style.Theme;
 using LiteSim;
 using LiteSim.Determinism;
 using LiteGame.Battle.Input;
@@ -39,7 +38,6 @@ namespace LiteGame.Battle.View.Assembly
         private readonly AudioService _audio;
         private readonly CommandBus _commands;
         private readonly CrosshairFeelProfile _crosshairFeel;
-        private readonly Func<UIThemeAsset> _themeProvider;
         private readonly IDevSession _dev;
         private readonly LookPreferences _lookPreferences;
         private readonly RootMotionDigestHolder _rootMotionDigest;   // 根位移摘要登记口（容器装配期单实例）
@@ -49,7 +47,7 @@ namespace LiteGame.Battle.View.Assembly
 
         public BattleViewGroupFactory(IContentService content, InputService input, ICameraService camera,
             IVfxService vfx, IWorldClock worldClock, AudioService audio, CommandBus commands,
-            CrosshairFeelProfile crosshairFeel, Func<UIThemeAsset> themeProvider, IDevSession dev,
+            CrosshairFeelProfile crosshairFeel, IDevSession dev,
             LookPreferences lookPreferences, RootMotionDigestHolder rootMotionDigest,
             Func<IBattleDevOverlay> devOverlayOf = null,
             Func<BattleStrategyProfile> strategy = null)
@@ -62,7 +60,6 @@ namespace LiteGame.Battle.View.Assembly
             _audio = audio;
             _commands = commands;
             _crosshairFeel = crosshairFeel;
-            _themeProvider = themeProvider;
             _dev = dev;
             _lookPreferences = lookPreferences;
             _rootMotionDigest = rootMotionDigest;
@@ -75,10 +72,18 @@ namespace LiteGame.Battle.View.Assembly
 
         public IBattleViewGroup Create(ClientScope account, Action<SimVector3> teleportDispatch)
         {
-            IBattleDevOverlay devOverlay = _devOverlayOf?.Invoke();   // 每局取一次（开发装配按局建实例）
-            BattleStrategyProfile strategy = _strategy?.Invoke() ?? BattleStrategyProfile.Default;   // Preload 后必已就绪
-            var rig = new BattleViewRig(_content, _input, _camera, account, _vfx, _worldClock, _audio, _commands,
-                _crosshairFeel, _themeProvider, _dev, devOverlay, teleportDispatch, _lookPreferences,
+            return CreateCore(account, teleportDispatch, _dev, _devOverlayOf?.Invoke());
+        }
+
+        internal IOfflineBattleViewGroup CreateOffline(ClientScope scope)
+            => CreateCore(scope, null, null, null);
+
+        private LastCreatedDecorator CreateCore(ClientScope scope, Action<SimVector3> teleportDispatch,
+            IDevSession dev, IBattleDevOverlay devOverlay)
+        {
+            BattleStrategyProfile strategy = _strategy?.Invoke() ?? BattleStrategyProfile.Default;
+            var rig = new BattleViewRig(_content, _input, _camera, scope, _vfx, _worldClock, _audio, _commands,
+                _crosshairFeel, dev, devOverlay, teleportDispatch, _lookPreferences,
                 _rootMotionDigest, strategy: strategy);
             Volatile.Write(ref _last, rig);
             return new LastCreatedDecorator(this, rig);
@@ -86,7 +91,7 @@ namespace LiteGame.Battle.View.Assembly
 
         /// <summary>最后创建口的装饰器：转发全部视图组调用，Dispose 时把工厂的 <c>_last</c> 置空
         /// （先拆真 rig 再清引用——离场中断言读到 null 即"视图组已释放"）。</summary>
-        private sealed class LastCreatedDecorator : IBattleViewGroup, IBattleViewAttachment
+        private sealed class LastCreatedDecorator : IOfflineBattleViewGroup, IBattleViewAttachment
         {
             private readonly BattleViewGroupFactory _owner;
             private readonly BattleViewRig _rig;
@@ -102,6 +107,9 @@ namespace LiteGame.Battle.View.Assembly
             public void Attach(BattleContext context, Action openBattleMenu = null)
                 => _rig.Attach(context, openBattleMenu);
 
+            public void AttachOffline(OfflineTrainingSession session, Action openBattleMenu)
+                => _rig.AttachOffline(session, openBattleMenu);
+
             public void Tick(float elapseSeconds) => _rig.Tick(elapseSeconds);
 
             public void TickPreSample() => _rig.TickPreSample();
@@ -112,5 +120,9 @@ namespace LiteGame.Battle.View.Assembly
                 finally { Interlocked.CompareExchange(ref _owner._last, null, _rig); }
             }
         }
+    }
+    internal interface IOfflineBattleViewGroup : IBattleViewGroup
+    {
+        void AttachOffline(OfflineTrainingSession session, Action openBattleMenu);
     }
 }

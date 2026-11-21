@@ -8,14 +8,13 @@ using LiteNet;
 using LiteSim;
 using LiteSim.Tests;
 using ReplayTool;
-using RoomServer;
-using RoomServer.Diagnostics;
-using RoomServer.Runtime;
-using RoomServer.Runtime.Diagnostics;
+using Server.Features.Diagnostics;
+using Server.Features.Room.Kernel;
+using Server.Features.Room.Kernel.Diagnostics;
 using Xunit;
 using LiteSim.Match;
-
-
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Boot;
 namespace LiteNet.Tests
 {
     /// <summary>CLI 端到端：真实记录文件 → 重放退出码 0；篡改 → 2；身份不符 → 3。</summary>

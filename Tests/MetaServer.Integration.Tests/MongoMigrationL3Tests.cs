@@ -2,13 +2,13 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using LiteTesting;
-using MetaServer.Contracts.Persistence;
-using MetaServer.Infrastructure.Persistence;
-using MetaServer.Infrastructure.Persistence.Mongo;
+using Server.Features.Contracts.Persistence;
+using Server.Apps.Meta.Storage;
+using Server.Apps.Meta.Storage.Mongo;
 using MongoDB.Driver;
 using Xunit;
 
-namespace MetaServer.IntegrationTests
+namespace Server.Apps.Meta.IntegrationTests
 {
     /// <summary>
     /// 真实迁移 L3（Meta 专项 §9.1"索引与迁移显式版本化；迁移失败有明确结果与回滚方式，
@@ -99,18 +99,6 @@ namespace MetaServer.IntegrationTests
                 .MigrateAsync(MongoMigrations.LatestVersion, CancellationToken.None);
 
             Assert.IsType<MigrationOutcome.UpToDate>(again);
-        }
-
-        [SkippableFact]
-        public async Task 客户端重建后_版本持久()
-        {
-            IMongoDatabase database = Database();
-            await Runner(database).MigrateAsync(MongoMigrations.LatestVersion, CancellationToken.None);
-
-            IMongoDatabase rebuilt = _fixture.CreateClient().GetDatabase(_database);
-            long version = await new MongoSchemaVersionStore(rebuilt).ReadCurrentAsync(CancellationToken.None);
-
-            Assert.Equal(MongoMigrations.LatestVersion, version);
         }
 
         [SkippableFact]

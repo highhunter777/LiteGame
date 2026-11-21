@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Text;
+using System.Text.Json;
 using Tools.DisciplineScan;
 using Xunit;
 namespace LiteFramework.Tests
@@ -137,7 +140,7 @@ namespace LiteFramework.Tests
         }
 
         /// <summary>
-        /// MetaServer 的 R11 边界登记（《Meta 服务专项设计》§3.2/§4.2）： 模块/契约层受纯化把守，宿主装配层（Kestrel/IO/Console）按 §12 合法豁免。
+        /// Server.Apps.Meta 的 R11 边界登记（《Meta 服务专项设计》§3.2/§4.2）： 模块/契约层受纯化把守，宿主装配层（Kestrel/IO/Console）按 §12 合法豁免。
         /// </summary>
         [Fact]
         public void 纪律_MetaServer_登记为受守根_仅宿主层豁免()
@@ -146,7 +149,7 @@ namespace LiteFramework.Tests
             ScanTarget meta = default;
             for (int i = 0; i < ScanTargets.Default.Length; i++)
             {
-                if (ScanTargets.Default[i].Root == "Server/MetaServer")
+                if (ScanTargets.Default[i].Root == "Server/Apps/Meta")
                 {
                     meta = ScanTargets.Default[i];
                     found = true;
@@ -154,13 +157,15 @@ namespace LiteFramework.Tests
                 }
             }
 
-            Assert.True(found, "ScanTargets.Default 缺少 MetaServer 目标——模块层将不受纪律扫描把守");
+            Assert.True(found, "ScanTargets.Default 缺少 Server.Apps.Meta 目标——模块层将不受纪律扫描把守");
             Assert.Contains(LintRule.R11RuntimePurity, meta.Rules);
             Assert.NotNull(meta.ExcludeRoots);
-            Assert.Contains("Server/MetaServer/Host", meta.ExcludeRoots);
-            // 只排宿主层的 Host/ 子目录；模块与契约层必须留在扫描内
-            Assert.DoesNotContain("Server/MetaServer/Modules", meta.ExcludeRoots);
-            Assert.DoesNotContain("Server/MetaServer/Contracts", meta.ExcludeRoots);
+            Assert.Contains("Server/Apps/Meta/Endpoints", meta.ExcludeRoots);
+            // 只排宿主面（端点层）；业务模块与存储适配必须留在扫描内
+            Assert.DoesNotContain("Server/Apps/Meta/Auth", meta.ExcludeRoots);
+            Assert.DoesNotContain("Server/Apps/Meta/Lobby", meta.ExcludeRoots);
+            Assert.DoesNotContain("Server/Apps/Meta/Profile", meta.ExcludeRoots);
+            Assert.DoesNotContain("Server/Apps/Meta/Storage", meta.ExcludeRoots);
         }
 
         [Fact]
@@ -203,14 +208,21 @@ namespace LiteFramework.Tests
                 ScanTarget t = ScanTargets.Default[i];
                 if (Array.IndexOf(t.Rules, LintRule.R13StaticConfigPort) < 0) continue;
                 if (t.Root == "Packages/com.litegame.sim") sim = true;
-                if (t.Root == "Assets/RoomServer/Core") runtime = true;
-                if (t.Root == "Assets/RoomServer/Modules") app = true;
-                if (t.Root == "Server/RoomServer") host = true;
+                if (t.Root == "Server/Features/Room/Kernel") runtime = true;
+                if (t.Root == "Server/Features/Room/Hosting") app = true;
+                if (t.Root == "Server/Apps/GameRoom") host = true;
             }
             Assert.True(sim, "R13 缺 Packages/com.litegame.sim 受守根——Sim 机制面将不受纪律扫描把守");
-            Assert.True(runtime, "R13 缺 Assets/RoomServer/Core 受守根");
-            Assert.True(app, "R13 缺 Assets/RoomServer/Modules 受守根");
-            Assert.True(host, "R13 缺 Server/RoomServer 受守根");
+            Assert.True(runtime, "R13 缺 Server/Features/Room/Kernel 受守根");
+            Assert.True(app, "R13 缺 Server/Features/Room/Hosting 受守根");
+            Assert.True(host, "R13 缺 Server/Apps/GameRoom 受守根");
+            var kernel = Assert.Single(ScanTargets.Default.Where(t => t.Root == "Server/Features/Room/Kernel"));
+            Assert.Contains(LintRule.R11RuntimePurity, kernel.Rules);
+            Assert.Contains(LintRule.R12AdapterBoundary, kernel.Rules);
+            var hosting = Assert.Single(ScanTargets.Default.Where(t => t.Root == "Server/Features/Room/Hosting"));
+            Assert.Contains(LintRule.R12AdapterBoundary, hosting.Rules);
+            Assert.NotEmpty(Directory.EnumerateFiles(Path.Combine(RepoRoot(), kernel.Root), "*.cs", SearchOption.AllDirectories));
+            Assert.NotEmpty(Directory.EnumerateFiles(Path.Combine(RepoRoot(), hosting.Root), "*.cs", SearchOption.AllDirectories));
         }
 
         [Fact]
@@ -307,7 +319,7 @@ namespace LiteFramework.Tests
             Assert.Equal(0, Count("Resources.Load(\"x\"); // lint-allow R8", LintRule.R8ResourcesLoad));
         }
 
-        // ---- R11：RoomServer/Core 纯化（《商业级通用服务端框架总设计》§8.1 禁止项）----
+        // ---- R11：房间内核纯化（《商业级通用服务端框架总设计》§8.1 禁止项）----
 
         [Fact]
         public void 纪律_R11_运行时纯化违例被逐类命中()
@@ -321,6 +333,7 @@ namespace LiteFramework.Tests
             Assert.Equal(1, Count("using LiteNet.Protocol;", LintRule.R11RuntimePurity));
             Assert.Equal(1, Count("var x = LiteNet.Protocol.PacketType.Join;", LintRule.R11RuntimePurity));
             Assert.Equal(1, Count("var b = Google.Protobuf.IMessage.Extensions;", LintRule.R11RuntimePurity));
+            Assert.Equal(1, Count("using Proto = LiteSync.Protocol.Proto;", LintRule.R11RuntimePurity));
             // 墙钟/等待/Console/文件/随机
             Assert.Equal(1, Count("var t = DateTime.Now;", LintRule.R11RuntimePurity));
             Assert.Equal(1, Count("var t = Environment.TickCount64;", LintRule.R11RuntimePurity));
@@ -343,7 +356,7 @@ namespace LiteFramework.Tests
             Assert.Equal(0, Count("public const int MaxFrames = 16;", LintRule.R11RuntimePurity));
             // 注释里的禁用 API 名不算违规
             Assert.Equal(0, Count("// 不打印 Console、不读 DateTime.Now（§8.1 禁止项）", LintRule.R11RuntimePurity));
-            // 规则号命名 + 门控（R11 只对 RoomServer/Core 目标启用，其他根的文本不经过本规则）
+            // 未启用 R11 的目标不由本规则判定。
             Assert.Equal("R11", DisciplineScanner.RuleId(LintRule.R11RuntimePurity));
             Assert.Equal(0, Count("Console.WriteLine(\"ok\"); // lint-allow R11", LintRule.R11RuntimePurity));
         }
@@ -394,6 +407,10 @@ namespace LiteFramework.Tests
                 string path = System.IO.Path.Combine(scratch, feature.Replace('/', System.IO.Path.DirectorySeparatorChar));
                 System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
                 System.IO.File.WriteAllText(path, "class Probe { object Read() => Resources.Load<object>(\"probe\"); }");
+                foreach (var target in ScanTargets.Default)
+                    Directory.CreateDirectory(Path.Combine(scratch, target.Root));
+                foreach (var target in ScanTargets.Default)
+                    Directory.CreateDirectory(Path.Combine(scratch, target.Root));
                 var hits = DisciplineScanner.ScanDefault(scratch);
                 Assert.Contains(hits, hit => hit.Key == "Assets/LiteGame"
                     && hit.Value.File == feature && hit.Value.Rule == LintRule.R8ResourcesLoad);
@@ -416,41 +433,49 @@ namespace LiteFramework.Tests
                 + string.Join(", ", unregistered));
         }
 
-        /// <summary>
-        /// D2 守卫（《客户端与服务端共享代码范围专项设计》§3）：客户端 asmdef 引服务端程序集， 必须落在 <c>DevHostMayReferenceServerAssemblies</c> 登记目录里。
-        /// </summary>
         [Fact]
-        public void 纪律_D2_客户端引服务端程序集必须在调试宿主档位内()
+        public void 纪律_D2_客户端开发与发布程序集均不得引用房间服()
         {
             string root = RepoRoot();
-            var problems = Tools.DisciplineScan.ScanTargets.ValidateDevHostReferences(root);
-            Assert.True(problems.Count == 0, string.Join(" | ", problems));
-
-            string clientRoot = System.IO.Path.Combine(root, "Assets", "LiteGame");
-            var allowed = new System.Collections.Generic.List<string>();
-            foreach (string d in Tools.DisciplineScan.ScanTargets.DevHostMayReferenceServerAssemblies)
-                allowed.Add(System.IO.Path.Combine(root, d.Replace('/', System.IO.Path.DirectorySeparatorChar))
-                    + System.IO.Path.DirectorySeparatorChar);
-
-            var offenders = new System.Collections.Generic.List<string>();
-            foreach (string asmdef in System.IO.Directory.GetFiles(clientRoot, "*.asmdef",
-                         System.IO.SearchOption.AllDirectories))
+            var serverReferences = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
-                bool isAllowed = false;
-                foreach (string a in allowed)
-                    if (asmdef.StartsWith(a, System.StringComparison.Ordinal)) { isAllowed = true; break; }
-                if (isAllowed) continue;
+                "RoomServer.Kernel",
+                "RoomServer.Hosting",
+                "Server.Features",
+                // 保留退役 asmdef 的 GUID，引入悬空引用时也能判定。
+                "GUID:4b0d386fcb5bd8d4a96f30748b175110",
+                "GUID:228311f443e8eb94f87188a1ca6f2f45",
+            };
+            var offenders = new List<string>();
+            foreach (string unityRoot in new[] { "Assets", "Packages" })
+            foreach (string file in Directory.EnumerateFiles(Path.Combine(root, unityRoot), "*.asm*", SearchOption.AllDirectories))
+            {
+                string extension = Path.GetExtension(file);
+                if (extension != ".asmdef" && extension != ".asmref") continue;
+                string relative = Path.GetRelativePath(root, file);
+                using var document = JsonDocument.Parse(File.ReadAllText(file));
+                JsonElement definition = document.RootElement;
+                if (extension == ".asmref")
+                {
+                    CheckReference(definition.GetProperty("reference").GetString());
+                    continue;
+                }
+                if (definition.TryGetProperty("name", out JsonElement name) && serverReferences.Contains(name.GetString()))
+                    offenders.Add(relative + " 定义了 " + name.GetString());
+                if (definition.TryGetProperty("references", out JsonElement references))
+                    foreach (JsonElement reference in references.EnumerateArray()) CheckReference(reference.GetString());
+                if (definition.TryGetProperty("precompiledReferences", out JsonElement binaries))
+                    foreach (JsonElement binary in binaries.EnumerateArray())
+                        CheckReference(Path.GetFileNameWithoutExtension(binary.GetString()));
 
-                string text = System.IO.File.ReadAllText(asmdef);
-                foreach (string asm in Tools.DisciplineScan.ScanTargets.ServerAssemblyNames)
-                    if (text.Contains("\"" + asm + "\""))
-                        offenders.Add(System.IO.Path.GetFileName(asmdef) + " 引用了 " + asm);
+                void CheckReference(string reference)
+                {
+                    if (serverReferences.Contains(reference)) offenders.Add(relative + " 引用了 " + reference);
+                }
             }
 
             Assert.True(offenders.Count == 0,
-                "客户端业务程序集不得依赖服务端程序集（D2：只许落在调试宿主档位 "
-                + string.Join("/", Tools.DisciplineScan.ScanTargets.DevHostMayReferenceServerAssemblies)
-                + "）：" + string.Join(" | ", offenders));
+                "Unity 不得编译或引用房间服程序集：" + string.Join(" | ", offenders));
         }
 
         /// <summary>客户端框架侧纯度（《客户端总设计》§5.1）：`LiteFramework.*`（通用核心 + 适配器）整体
@@ -571,7 +596,7 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void 纪律_R12_非适配器import与限定名不受影响()
+        public void 纪律_R12_只限制已登记适配器的引用()
         {
             Assert.Equal(0, CountAt("Packages/com.litegame.framework/Runtime/Services/C.cs",
                 "using System.Collections;", LintRule.R12AdapterBoundary));
@@ -579,6 +604,12 @@ namespace LiteFramework.Tests
             // 边界表只列已登记的适配器（见 DisciplineScanner.R12Boundaries）——其它第三方不受 R12 管
             Assert.Equal(0, CountAt("Assets/LiteGame/App/C.cs",
                 "using UniTask;", LintRule.R12AdapterBoundary));
+            const string qualified = "var token = global::Newtonsoft.Json.Linq.JToken.Parse(json);";
+            Assert.Equal(1, CountAt("Server/Features/Room/Hosting/C.cs", qualified, LintRule.R12AdapterBoundary));
+            Assert.Equal(0, CountAt("Packages/com.litegame.framework/Runtime/Adapters/Newtonsoft/C.cs",
+                qualified, LintRule.R12AdapterBoundary));
+            Assert.Equal(0, CountAt("Assets/LiteGame/App/C.cs",
+                "const string name = \"Newtonsoft.Json.Linq.JToken\";", LintRule.R12AdapterBoundary));
         }
 
         [Fact]

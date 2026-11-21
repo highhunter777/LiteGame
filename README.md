@@ -9,7 +9,7 @@
 | 目的 | 去 |
 |---|---|
 | 动代码前：红线与流程 | [AGENTS.md](AGENTS.md) ＋ [规范 02 代码与修改规范](Docs/规范/02-代码与修改规范.md) |
-| 想改 X 去哪改 | [规范 03 领域查询表](Docs/规范/03-领域查询表.md) |
+| 想改 X 去哪改 | [代码地图](Docs/说明/14-代码地图与根目录.md) |
 | 项目是什么、怎么跑 | [说明 01 项目定位](Docs/说明/01-项目定位与技术栈.md) · [说明 02 架构](Docs/说明/02-架构总览与程序集分层.md) · [说明索引](Docs/说明/README.md) |
 | 测试、构建、联测、云侧 | [说明 10](Docs/说明/10-测试与门禁.md) · [说明 11](Docs/说明/11-构建与本地联测.md) · [说明 12](Docs/说明/12-云侧部署与联机测试.md) |
 | 代码地图与根目录 | [说明 14 代码地图与根目录](Docs/说明/14-代码地图与根目录.md) |
@@ -28,11 +28,11 @@
 | `Assets/LiteView/Modules` | 表现层：SimView、角色/动画、VFX、相机驱动 |
 | `Assets/LiteView/Core` · `Adapters` | 表现纯件（伤害数字/命中反馈/变换）与引擎适配 |
 | `Assets/LiteBattle/Abstractions` | 对局接口（`IBattleView`/`IIntentSource` 等端口） |
-| `Assets/RoomServer/{Core,Modules}` | 权威房间内核（纯化）与应用层（编排/宿主协作） |
+| `Server/Features/Room/{Kernel,Hosting}` | 独立 `GameRoom` 使用的权威房间内核与房间编排，由 `Server.Features` 编译 |
 | `Assets/LiteGame/{App,Dev,Editor,Lua,LuaBridge}` | 业务：引导/流程/UI 逻辑/开发调试面/Lua 注册表与桥 |
 | `Assets/ShareResource` | 跨模块共享收集目录（UI 模板、字体、角色、FX） |
 | `Assets/Tests` | Unity EditMode/PlayMode 用例 |
-| `Server/{RoomServer,MetaServer,ReplayTool}` | .NET 服务端宿主（房间服/元服务/回放工具） |
+| `Server/{Apps,Features,Core,ReplayTool}` | .NET 服务端入口、共用能力、基础机制与回放工具 |
 | `Tests` | dotnet 测试工程（xUnit，`Tests.slnx`） |
 | `scripts` | 门禁/生成/构建/部署（全 Python） |
 | `Docs` | 文档中心：`说明/`、`规范/`、`设计文档/`、`施工进度/`、`审计/`、`归档记录/` |

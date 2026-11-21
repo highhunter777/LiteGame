@@ -235,27 +235,67 @@ namespace LiteGame.Tests.EditMode
         public void 迟到StartGame构造失败_回滚全部网络订阅()
         {
             using var scope = new ClientScope("Match");
-            var transport = new FakeClientTransport();
-            using var battle = new BattleClient(Host, Port, RoomId, Token, LiteSync.Protocol.BuildHash.Value, transport);
-            transport.Deliver(new JoinAck { PlayerId = 1 }, PacketType.JoinAck);
-            transport.Deliver(new StartGame { Seed = 1 }, PacketType.StartGame);
+            using var battle = new SubscriptionProbe();
             var identity = new ThrowingIdentity();
             Assert.AreSame(identity.Failure, Assert.Throws<InvalidOperationException>(() =>
                 new BattleContext(battle, scope, new BattleLogContext(), map: GreyboxMap(), matchIdentity: identity)));
             Assert.AreEqual(1, identity.Calls);
             // 失败对象若仍订阅，新开局会再次进入同一身份口并抛异常。
-            Assert.DoesNotThrow(() => transport.Deliver(new StartGame { Seed = 2 }, PacketType.StartGame));
+            Assert.DoesNotThrow(() => battle.Deliver(new StartGame { Seed = 2 }));
             Assert.AreEqual(1, identity.Calls, "构造失败的上下文不得残留 OnStartGame 订阅");
-            foreach (string name in new[] { "OnStartGame", "OnSnapshot", "OnCombatEvents", "OnMatchEnded", "OnReconnectResponse", "OnPhaseChanged" })
-            {
-                var field = typeof(global::LiteSync.Client.Session.RoomClient).GetField(name,
-                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-                Assert.IsNotNull(field, name);
-                var callbacks = field.GetValue(battle.Client) as Delegate;
-                if (callbacks == null) continue;
-                foreach (Delegate callback in callbacks.GetInvocationList())
-                    Assert.IsFalse(callback.Target is BattleContext, name + " 遗留失败上下文订阅");
-            }
+            Assert.IsNull(battle.StartGameCallbacks, nameof(IBattleClient.StartGameReceived));
+            Assert.IsNull(battle.SnapshotCallbacks, nameof(IBattleClient.SnapshotReceived));
+            Assert.IsNull(battle.CombatCallbacks, nameof(IBattleClient.CombatEventsReceived));
+            Assert.IsNull(battle.EndedCallbacks, nameof(IBattleClient.MatchEndedReceived));
+            Assert.IsNull(battle.ReconnectCallbacks, nameof(IBattleClient.ReconnectResponseReceived));
+            Assert.IsNull(battle.PhaseCallbacks, nameof(IBattleClient.PhaseChanged));
+        }
+
+        private sealed class SubscriptionProbe : IBattleClient
+        {
+            public LiteSync.Client.Session.ClientSessionPhase Phase => default;
+            public bool Connected => true;
+            public LiteNet.Quality.NetworkQuality Quality => default;
+            public bool IsOwner => false;
+            public int PlayerId => 1;
+            public int MapId => 0;
+            public int ExpectedPlayers => 0;
+            public RoomSeats Seats => default;
+            public bool HasStarted => true;
+            public StartGame StartGame { get; } = new StartGame { Seed = 1 };
+            public MatchEnded MatchResult => null;
+            public int SnapshotHz => 0;
+            public int LastSnapshotFrame => 0;
+
+            public event Action<JoinAck> JoinAcknowledged { add { } remove { } }
+            public event Action<StartMatchResponse> StartMatchDenied { add { } remove { } }
+            public event Action<OwnerChanged> OwnerChanged { add { } remove { } }
+            public event Action<RoomSeats> RoomSeatsChanged { add { } remove { } }
+            public event Action<StartGame> StartGameReceived;
+            public event Action<StateSnapshot> SnapshotReceived;
+            public event Action<CombatEventBatch> CombatEventsReceived;
+            public event Action<MatchEnded> MatchEndedReceived;
+            public event Action<ReconnectResponse> ReconnectResponseReceived;
+            public event Action<LiteSync.Client.Session.ClientSessionPhase, LiteSync.Client.Session.ClientSessionPhase> PhaseChanged;
+
+            public Delegate StartGameCallbacks => StartGameReceived;
+            public Delegate SnapshotCallbacks => SnapshotReceived;
+            public Delegate CombatCallbacks => CombatEventsReceived;
+            public Delegate EndedCallbacks => MatchEndedReceived;
+            public Delegate ReconnectCallbacks => ReconnectResponseReceived;
+            public Delegate PhaseCallbacks => PhaseChanged;
+            public void Deliver(StartGame start) => StartGameReceived?.Invoke(start);
+
+            public void SendInput(int frame, in LiteSim.Input.SimInputFrame input, int viewFrame) { }
+            public void SendMismatch(int frame) { }
+            public bool CompleteRestore() => false;
+            public void SendLeave() { }
+            public void TickIncoming() { }
+            public void TickOutgoing() { }
+            public void SendStartMatchRequest() { }
+            public bool BeginReconnect() => false;
+            public void Disconnect() { }
+            public void Dispose() { }
         }
 
         private static SimMapData GreyboxMap()

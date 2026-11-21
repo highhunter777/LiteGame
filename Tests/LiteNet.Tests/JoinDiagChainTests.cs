@@ -9,12 +9,14 @@ using LiteNet;
 using LiteSync.Diagnostics;
 using LiteNet.Transport;
 using LiteTesting;
-using RoomServer;
 using Xunit;
 using LiteSim.Tests;
 
 using LiteSync.Client;
 using LiteSync.Client.Session;
+using Server.Features.Room.Hosting;
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Rooms;
 
 namespace LiteNet.Tests
 {

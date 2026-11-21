@@ -1,7 +1,7 @@
-using RoomServer;
-using RoomServer.Application;
+using Server.Core.Clock;
 using Xunit;
-
+using Server.Apps.GameRoom.Access;
+using Server.Features.Room.Hosting;
 namespace LiteNet.Tests
 {
     /// <summary>
@@ -9,7 +9,7 @@ namespace LiteNet.Tests
     /// </summary>
     public sealed class SessionLifecycleTests
     {
-        /// <summary>虚拟单调时钟（与 ServerLoopTests 同款形态：Timestamp/Frequency 语义对齐 Stopwatch）。</summary>
+        /// <summary>虚拟单调时钟（与 PumpTests 同款形态：Timestamp/Frequency 语义对齐 Stopwatch）。</summary>
         private sealed class VirtualClock : IMonotonicClock
         {
             public long _ts;

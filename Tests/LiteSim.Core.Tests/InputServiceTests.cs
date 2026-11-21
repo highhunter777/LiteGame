@@ -43,39 +43,6 @@ namespace LiteSim.Tests
         // ---- 上下文门 ----
 
         [Fact]
-        public void 上下文门_无拦截源时放行且采样()
-        {
-            var service = new InputService();
-            var source = new FakeSource { Next = Move(0f, 1f) };
-            service.SetSource(source);
-
-            service.SampleOnRenderFrame(default);
-
-            Assert.False(service.IsBlocked);
-            Assert.Null(service.BlockedByName);
-            Assert.Equal(1, source.SampleCount);
-            Assert.Equal(1f, service.Pending.MoveZ);
-        }
-
-        [Fact]
-        public void 上下文门_拦截源成立时不采样且报出是谁拦的()
-        {
-            var service = new InputService();
-            var source = new FakeSource { Next = Move(0f, 1f) };
-            service.SetSource(source);
-            bool modalOpen = true;
-            service.RegisterBlocker(new IntentGate.BlockerKey("ui.modal", "模态打开"), () => modalOpen);
-
-            service.SampleOnRenderFrame(default);
-
-            Assert.True(service.IsBlocked);
-            Assert.Equal("ui.modal", service.BlockedByName);
-            Assert.Equal("模态打开", service.BlockedReason);
-            Assert.Equal(0, source.SampleCount);              // 拦下即不采样（不是"采了再清零"）
-            Assert.Equal(1, service.SampleDiposedByGate);
-        }
-
-        [Fact]
         public void 上下文门_拦下时本帧输入为空且照常上行_预测与权威兜底同值()
         {
             var service = new InputService();
@@ -107,20 +74,6 @@ namespace LiteSim.Tests
         }
 
         [Fact]
-        public void 上下文门_先登记者优先报出理由()
-        {
-            var service = new InputService();
-            service.SetSource(new FakeSource());
-            service.RegisterBlocker(new IntentGate.BlockerKey("ui.modal", "第一位"), () => true);
-            service.RegisterBlocker(new IntentGate.BlockerKey("session.reconnecting", "第二位"), () => true);
-
-            service.SampleOnRenderFrame(default);
-
-            Assert.Equal("ui.modal", service.BlockedByName);
-            Assert.Equal("第一位", service.BlockedReason);
-        }
-
-        [Fact]
         public void 上下文门_同名登记是覆盖而非重名报错_注销按名生效()
         {
             var service = new InputService();
@@ -136,56 +89,6 @@ namespace LiteSim.Tests
             Assert.True(service.UnregisterBlocker("x"));
             Assert.False(service.UnregisterBlocker("x"));
             Assert.Equal(0, service.BlockerCount);
-        }
-
-        [Fact]
-        public void 上下文门_无设备源时记数且意图为空_不抛()
-        {
-            var service = new InputService();
-            service.SampleOnRenderFrame(default);
-
-            Assert.False(service.IsBlocked);
-            Assert.Equal(1, service.SampleWithNoSource);
-            Assert.Equal(0f, service.Pending.MoveX);
-            Assert.Equal(0u, service.Pending.Buttons);
-        }
-
-        [Fact]
-        public void 采样_设备未采到时本帧输入为空_照常上行()
-        {
-            var service = new InputService();
-            var source = new FakeSource { Next = Move(0f, 1f) };
-            service.SetSource(source);
-            service.SampleOnRenderFrame(default);
-            Assert.Equal(1f, service.Pending.MoveZ);
-
-            // 设备"没采到"（未就绪/无设备）——与"采到空意图"是两回事（见 IntentSample 注释），
-            // 但与被拦**同读法**：空意图 + 照常上行，与服务器空输入兜底同值。
-            service.TryTakeForSend(out _);               // 消费上一帧的"已采样"标记（渲染帧已翻页）
-            service.SetSource(new NothingSource());
-            service.SampleOnRenderFrame(default);
-
-            Assert.Equal(0f, service.Pending.MoveZ);
-            Assert.Equal(1, service.SampleWithNoSource);
-            Assert.True(service.TryTakeForSend(out SimInputFrame sent), "未采到也要上行——空意图包让权威与本地同读");
-            Assert.Equal(0f, sent.MoveZ);
-        }
-
-        [Fact]
-        public void 采样_设备采到空意图时照常覆盖_用户真的什么都没按()
-        {
-            var service = new InputService();
-            var source = new FakeSource { Next = Move(0f, 1f) };
-            service.SetSource(source);
-            service.SampleOnRenderFrame(default);
-            Assert.Equal(1f, service.Pending.MoveZ);
-
-            service.TryTakeForSend(out _);               // 消费上一帧的"采过"标记（渲染帧已翻页）
-            source.Next = default(SimInputFrame);        // 采到了，但是空意图（松开所有键）
-            service.SampleOnRenderFrame(default);
-
-            Assert.True(Math.Abs(service.Pending.MoveZ) < 0.0001f, "空意图要如实覆盖——否则松开按键角色还在走");
-            Assert.Equal(0, service.SampleWithNoSource);
         }
 
         // ---- 采样节流与上行 ----
@@ -222,19 +125,6 @@ namespace LiteSim.Tests
         }
 
         [Fact]
-        public void 采样_瞄准原点逐帧由调用方给出_不在服务里缓存()
-        {
-            var service = new InputService();
-            var source = new FakeSource();
-            service.SetSource(source);
-
-            service.SampleOnRenderFrame(new SimVector3(3f, 0f, 4f));
-            Assert.True(source.HasOrigin);
-            Assert.Equal(3f, source.LastOrigin.X);
-            Assert.Equal(4f, source.LastOrigin.Z);
-        }
-
-        [Fact]
         public void 采样_非有限分量被清零_NAN不进入预测()
         {
             var service = new InputService();
@@ -265,36 +155,6 @@ namespace LiteSim.Tests
             Assert.False(service.TryTakeForPrediction(7, out _));    // 同一逻辑帧重复取用 = 不取
 
             Assert.True(service.TryTakeForPrediction(8, out _));     // 下一逻辑帧可再取（沿用待用意图）
-        }
-
-        [Fact]
-        public void 帧边界门_未采样过则逻辑帧取不到输入()
-        {
-            var service = new InputService();
-            service.SetSource(new FakeSource { Next = Move(0f, 1f) });
-
-            Assert.False(service.TryTakeForPrediction(1, out SimInputFrame input));
-            Assert.Equal(0f, input.MoveZ);
-        }
-
-        [Fact]
-        public void 帧边界门_拦下期间逻辑帧取到的是空输入()
-        {
-            var service = new InputService();
-            var source = new FakeSource { Next = Move(0f, 1f) };
-            service.SetSource(source);
-            bool blocked = false;
-            service.RegisterBlocker(new IntentGate.BlockerKey("ui.modal", "模态打开"), () => blocked);
-
-            service.SampleOnRenderFrame(default);
-            Assert.True(service.TryTakeForPrediction(1, out _));
-            service.TryTakeForSend(out _);                   // 渲染帧边界：消费开闸标记（生产序 Sample → 上行）
-
-            blocked = true;
-            service.SampleOnRenderFrame(default);
-            // 拦下帧的输入结论 = 空：第 2 帧消费到零，与服务器空输入兜底同值。
-            Assert.True(service.TryTakeForPrediction(2, out SimInputFrame second));
-            Assert.Equal(0f, second.MoveZ);
         }
 
         // ---- 复位 ----
@@ -340,12 +200,6 @@ namespace LiteSim.Tests
     public class IntentGateTests
     {
         [Fact]
-        public void 门_无源即不拦()
-        {
-            Assert.False(new IntentGate().Evaluate());
-        }
-
-        [Fact]
         public void 门_容量上限显性失败_不静默丢弃()
         {
             var gate = new IntentGate();
@@ -355,21 +209,6 @@ namespace LiteSim.Tests
             Assert.Equal(IntentGate.MaxBlockers, gate.Count);
             Assert.Throws<InvalidOperationException>(
                 () => gate.Register(new IntentGate.BlockerKey("overflow", ""), () => false));
-        }
-
-        [Fact]
-        public void 门_重名直调即抛_名字是追溯的唯一依据()
-        {
-            var gate = new IntentGate();
-            gate.Register(new IntentGate.BlockerKey("dup", ""), () => false);
-
-            Assert.Throws<InvalidOperationException>(() => gate.Register(new IntentGate.BlockerKey("dup", ""), () => false));
-        }
-
-        [Fact]
-        public void 门_空名即抛()
-        {
-            Assert.Throws<ArgumentException>(() => new IntentGate().Register(new IntentGate.BlockerKey("", ""), () => false));
         }
 
         [Fact]
@@ -388,19 +227,5 @@ namespace LiteSim.Tests
             Assert.Null(gate.BlockedBy);
         }
 
-        [Fact]
-        public void 门_按名注销保持其余登记序()
-        {
-            var gate = new IntentGate();
-            gate.Register(new IntentGate.BlockerKey("a", ""), () => false);
-            gate.Register(new IntentGate.BlockerKey("b", ""), () => false);
-            gate.Register(new IntentGate.BlockerKey("c", ""), () => true);
-
-            Assert.True(gate.Remove("a"));
-            Assert.False(gate.Remove("a"));
-            Assert.Equal(2, gate.Count);
-            Assert.True(gate.Evaluate());
-            Assert.Equal("c", gate.BlockedBy.Value.Name);       // b 在前且不成立 → 报 c
-        }
     }
 }

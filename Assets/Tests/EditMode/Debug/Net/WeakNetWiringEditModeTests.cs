@@ -14,6 +14,7 @@ using LiteGame.Dev.WeakNet.Profile;
 using LiteGame.Dev.WeakNet.Stats;
 using LiteGame.Dev.WeakNet.Transport;
 using LiteFramework.Core.Command;
+using LiteFramework.Core.Diagnostics;
 using LiteFramework.Services.Scene;
 
 namespace LiteGame.Tests.EditMode
@@ -78,11 +79,12 @@ namespace LiteGame.Tests.EditMode
                 _ => bus.Register(new ConflictHandler<global::LiteGame.Dev.NetDebug.SetAutoReconnectSuppressedCommand>()),
             };
             Type original = bus.GetRegisteredInfos()[0].CommandType;
-            var assembly = new global::LiteGame.Dev.Assembly.DevAssemblyImpl();
+            var assembly = new global::LiteGame.Dev.Assembly.ClientDevAssembly();
             try
             {
                 var error = Assert.Throws<InvalidOperationException>(() =>
-                    assembly.Decorate(bus, assembly.CreateSession(), new SceneStub(), null, null, new BattleLogContext()));
+                    assembly.Decorate(bus, assembly.CreateSession(), new SceneStub(), null, null, new BattleLogContext(),
+                        Array.Empty<IModuleStats>()));
                 StringAssert.Contains(original.Name, error.Message);
                 Assert.AreEqual(1, bus.GetRegisteredInfos().Count, "仅保留预登记处理器");
                 Assert.AreEqual(original, bus.GetRegisteredInfos()[0].CommandType);
@@ -98,18 +100,27 @@ namespace LiteGame.Tests.EditMode
         {
             var saved = global::LiteGame.Dev.Assembly.DevRuntime.Kernel;
             var bus = new CommandBus(true);
-            var assembly = new global::LiteGame.Dev.Assembly.DevAssemblyImpl();
+            var assembly = new global::LiteGame.Dev.Assembly.ClientDevAssembly();
             IDisposable first = null, second = null;
             try
             {
-                first = assembly.Decorate(bus, assembly.CreateSession(), new SceneStub(), null, null, new BattleLogContext());
+                var oldStats = new CommandBus(true);
+                var newStats = new CommandBus(true);
+                first = assembly.Decorate(bus, assembly.CreateSession(), new SceneStub(), null, null,
+                    new BattleLogContext(), new IModuleStats[] { oldStats });
                 var oldKernel = global::LiteGame.Dev.Assembly.DevRuntime.Kernel;
+                var oldView = oldKernel.Stats;
+                Assert.AreSame(oldStats, oldView[0]);
                 var oldWrap = assembly.WrapTransport;
                 var firstInner = new FakeTransport();
                 Assert.AreNotSame(firstInner, oldWrap(false, firstInner));
-                second = assembly.Decorate(bus, assembly.CreateSession(), new SceneStub(), null, null, new BattleLogContext());
+                second = assembly.Decorate(bus, assembly.CreateSession(), new SceneStub(), null, null,
+                    new BattleLogContext(), new IModuleStats[] { newStats });
                 var current = global::LiteGame.Dev.Assembly.DevRuntime.Kernel;
                 Assert.AreNotSame(oldKernel, current);
+                Assert.IsEmpty(oldView);
+                Assert.IsEmpty(oldKernel.Stats);
+                Assert.AreSame(newStats, current.Stats[0]);
                 Assert.IsNull(current.SimParams);
                 foreach (DebugTunable tunable in current.Tunables)
                     Assert.IsFalse(tunable.Id.StartsWith("simparam.", StringComparison.Ordinal), "空覆写不提供判定参数组");
@@ -129,6 +140,7 @@ namespace LiteGame.Tests.EditMode
                 second.Dispose();
                 second.Dispose();
                 Assert.IsNull(global::LiteGame.Dev.Assembly.DevRuntime.Kernel);
+                Assert.IsEmpty(current.Stats);
                 Assert.IsEmpty(bus.GetRegisteredInfos());
                 var releasedInner = new FakeTransport();
                 Assert.AreSame(releasedInner, newWrap(false, releasedInner));
@@ -146,11 +158,12 @@ namespace LiteGame.Tests.EditMode
         {
             var saved = global::LiteGame.Dev.Assembly.DevRuntime.Kernel;
             var bus = new CommandBus(true);
-            var assembly = new global::LiteGame.Dev.Assembly.DevAssemblyImpl();
+            var assembly = new global::LiteGame.Dev.Assembly.ClientDevAssembly();
             var overrides = new global::LiteGame.Battle.Config.SimParamsOverrides();
             try
             {
-                using IDisposable decoration = assembly.Decorate(bus, assembly.CreateSession(), new SceneStub(), null, overrides, new BattleLogContext());
+                using IDisposable decoration = assembly.Decorate(bus, assembly.CreateSession(), new SceneStub(), null,
+                    overrides, new BattleLogContext(), Array.Empty<IModuleStats>());
                 var kernel = global::LiteGame.Dev.Assembly.DevRuntime.Kernel;
                 Assert.AreSame(overrides, kernel.SimParams, "烘焙导出与调参使用同一对象");
                 kernel.RebuildTunables();

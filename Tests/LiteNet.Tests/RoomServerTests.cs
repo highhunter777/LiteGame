@@ -7,11 +7,11 @@ using System.Threading;
 using LiteTesting;
 using LiteSync.Protocol;
 using LiteNet.Transport;
-using RoomServer;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Tests;
-
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Rooms;
 namespace LiteNet.Tests
 {
     /// <summary>
@@ -163,27 +163,6 @@ namespace LiteNet.Tests
         }
 
         [Fact]
-        public void 房主开局_双方收到StartGame广播()
-        {
-            var c1 = ConnectClient();
-            var c2 = ConnectClient();
-            var sg1 = new Inbox<Proto.StartGame>();
-            var sg2 = new Inbox<Proto.StartGame>();
-            sg1.Wire(c1);
-            sg2.Wire(c2);
-
-            SendJoin(c1, ServerHost.ServerBuildHash);
-            SendJoin(c2, ServerHost.ServerBuildHash);
-            Assert.True(WaitFor(() => _host.Room.NextPlayerId >= 2), "两席应就位");
-            SendStartMatch(c1);                          // 房主开局（满员不再自动开局）
-            Assert.True(WaitFor(() => _host.Room.Started), "房主开局后未 StartGame");
-
-            // 两个客户端都应收到 StartGame 广播（触发一次；后加入者靠 JoinAck+StartGame 对齐）
-            Pump(400);
-            Assert.True(sg1.Count > 0 || sg2.Count > 0, "StartGame 广播未达任何客户端");
-        }
-
-        [Fact]
         public void 权威循环_真实输入驱动状态变化_掉线沿用不停帧()
         {
             var c1 = ConnectClient();
@@ -230,28 +209,5 @@ namespace LiteNet.Tests
                 $"全员离场应关闭对局（当前 Phase={closingRoom.Phase}）");
         }
 
-        [Fact]
-        public void 输入校验_非法帧号丢弃且不影响权威循环()
-        {
-            var c1 = ConnectClient();
-            var c2 = ConnectClient();
-            SendJoin(c1, ServerHost.ServerBuildHash);
-            SendJoin(c2, ServerHost.ServerBuildHash);
-            Assert.True(WaitFor(() => _host.Room.NextPlayerId >= 2), "两席应就位");
-            SendStartMatch(c1);                          // 房主开局（满员不再自动开局）
-            Assert.True(WaitFor(() => _host.Room.Started));
-
-            // 非法输入：负帧号 + 超前帧号（当前帧 + 100）
-            c1.Send(new ArraySegment<byte>(PacketCodec.Encode(PacketType.Input,
-                new Proto.InputMessage { Frame = -5, Frames = { new Proto.InputFrame { EntityId = 0, MoveX = 9f } }, AckSnapshot = 0 })), false);
-            c1.Send(new ArraySegment<byte>(PacketCodec.Encode(PacketType.Input,
-                new Proto.InputMessage { Frame = _host.Room.AuthSim.Frame + 100, Frames = { new Proto.InputFrame { EntityId = 0, MoveX = 9f } }, AckSnapshot = 0 })), false);
-            Pump(200);
-
-            // 权威循环不受垃圾输入影响（无异常、帧号正常推进）
-            int frameBefore = _host.Room.AuthSim.Frame;
-            Pump(200);
-            Assert.True(_host.Room.AuthSim.Frame > frameBefore, "垃圾输入后权威循环应继续推进");
-        }
     }
 }

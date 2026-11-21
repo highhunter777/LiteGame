@@ -5,15 +5,17 @@ using System.Diagnostics;
 using System.Threading;
 using LiteSync.Protocol;
 using LiteSync.Protocol.Proto;
-using RoomServer;
-using RoomServer.Application;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Tests;
 
 using LiteSync.Client;
 using LiteSync.Client.Session;
-
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Monitor;
+using Server.Apps.GameRoom.Storage;
+using Server.Features.Room.Hosting;
+using Server.Apps.GameRoom.Rooms;
 namespace LiteNet.Tests
 {
     /// <summary>

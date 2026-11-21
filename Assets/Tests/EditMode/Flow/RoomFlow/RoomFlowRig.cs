@@ -1,3 +1,4 @@
+using LiteGame.App.Contracts.BattleLifecycle;
 using LiteGame.Battle.Session.Entry;
 using LiteGame.Battle.Session.Runtime;
 using LiteGame.Lobby.Http;
@@ -19,8 +20,8 @@ using LiteGame.Lobby;
 using LiteGame.App.Lifecycle;
 using LiteGame.Battle.Session;
 using LiteGame.Battle.Session.Room;
-using LiteGame.Lobby.Navigation;
-using LiteGame.Lobby.RoomFlow;
+using LiteGame.App.Pages;
+using LiteGame.Battle.Session.RoomFlow;
 using LiteFramework.Core.Fsm;
 using LiteFramework.Core.Scope;
 using LiteFramework.Hosting.Identity;
@@ -53,6 +54,7 @@ namespace LiteGame.Tests.EditMode
         public readonly AccountTicketSource Tickets;
         public readonly global::LiteGame.Lobby.LobbySession Session;
         public readonly ProcedureFlow Flow;
+        public IBattleTerminator BattleTerminator => Flow;
         public readonly RecordingLoginSurface Surface = new();
         public readonly AccountReentry Reentry;
 

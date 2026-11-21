@@ -1,0 +1,25 @@
+# Build inputs only; deployment files and machine-local feeds stay outside the context.
+**
+!global.json
+!nuget.config
+!SharedPackages.props
+!Server/Apps/Meta
+!Server/Features
+!Server/Core
+!Assets/GameData/Generated
+!Packages/com.litegame.sim
+!Packages/com.litegame.net
+!Packages/com.litegame.sync
+!Packages/com.litegame.shared/Runtime/Config
+!Packages/com.litegame.shared/Runtime/MetaWire
+!Packages/com.litegame.framework/Runtime/Adapters/Newtonsoft/WireJsonSettings.cs
+!scripts/build/pack-shared.py
+!scripts/codegen/gen-build-hash.py
+!scripts/codegen/_codegen.py
+!scripts/_common.py
+!scripts/_server_projects.py
+**/bin
+**/obj
+**/.dotnet
+**/.env*
+**/appsettings*.json

@@ -1,20 +1,17 @@
 using System;
 using LiteNet.Quality;
 using LiteSync.Client;
+using LiteSim.Input;
 using LiteSync.Client.Session;
+using LiteSync.Protocol.Proto;
 
 
 
 namespace LiteGame.Battle.Session.Network
 {
-    /// <summary>
-    /// 对局会话客户端端口（Battle 消费面）：BattleContext/BattleInputPipeline/ 房间会话门面只经本口驱动与观测会话——具体实现（KCP 传输 + RoomClient 相位机）归 Bat。
-    /// </summary>
+    /// <summary>对局会话端口：提供入房与同步事实、输入上行和会话生命周期操作。</summary>
     public interface IBattleClient : IDisposable
     {
-        /// <summary>RoomClient 会话面（事件订阅/相位观测的直通道；过渡逃生口，见类型注释）。</summary>
-        RoomClient Client { get; }
-
         /// <summary>会话相位（Idle/Connected/SuspectedLost/Reconnecting/Restoring/Failed）。</summary>
         ClientSessionPhase Phase { get; }
 
@@ -26,6 +23,39 @@ namespace LiteGame.Battle.Session.Network
 
         /// <summary>本机是否房主（开房裁决 + 迁移续批）。</summary>
         bool IsOwner { get; }
+
+        int PlayerId { get; }
+        int MapId { get; }
+        int ExpectedPlayers { get; }
+        RoomSeats Seats { get; }
+
+        bool HasStarted { get; }
+        StartGame StartGame { get; }
+        MatchEnded MatchResult { get; }
+        int SnapshotHz { get; }
+        int LastSnapshotFrame { get; }
+
+        event Action<JoinAck> JoinAcknowledged;
+        event Action<StartMatchResponse> StartMatchDenied;
+        event Action<OwnerChanged> OwnerChanged;
+        event Action<RoomSeats> RoomSeatsChanged;
+        event Action<StartGame> StartGameReceived;
+        event Action<StateSnapshot> SnapshotReceived;
+        event Action<CombatEventBatch> CombatEventsReceived;
+        event Action<MatchEnded> MatchEndedReceived;
+        event Action<ReconnectResponse> ReconnectResponseReceived;
+        event Action<ClientSessionPhase, ClientSessionPhase> PhaseChanged;
+
+        /// <summary>上行逐帧输入；viewFrame 为视图实际渲染帧，用于服务端回溯。</summary>
+        void SendInput(int frame, in SimInputFrame input, int viewFrame);
+
+        void SendMismatch(int frame);
+
+        /// <summary>应用层完成重连快照恢复后，通知服务端恢复广播。</summary>
+        bool CompleteRestore();
+
+        /// <summary>主动离房请求；未入座或已断开时不发送。</summary>
+        void SendLeave();
 
         /// <summary>泵驱动：接收（含重连超时巡检）。</summary>
         void TickIncoming();

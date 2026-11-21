@@ -37,7 +37,7 @@ namespace LiteSim.Tests
                 HalfX = 1f, HalfZ = 1f, Height = 20f,
             });
 
-            bool hit = SimRaycast.RaycastObstacles(map, 0f, 1f, 0f, 1f, 0f, 100f, out float t);
+            bool hit = SimRaycast.RaycastObstacles(map, new SimVector3(0f, 1f, 0f), new SimVector3(1f, 0f, 0f), 100f, out float t);
 
             Assert.True(hit);
             Assert.Equal(9f, t, 5);                       // 近面 x=9
@@ -53,7 +53,7 @@ namespace LiteSim.Tests
                 HalfX = 1f, HalfZ = 1f, Height = 20f,
             });
 
-            Assert.False(SimRaycast.RaycastObstacles(map, 0f, 1f, 0f, 1f, 0f, 100f, out _));
+            Assert.False(SimRaycast.RaycastObstacles(map, new SimVector3(0f, 1f, 0f), new SimVector3(1f, 0f, 0f), 100f, out _));
         }
 
         [Fact]
@@ -66,7 +66,7 @@ namespace LiteSim.Tests
                 HalfX = 1f, HalfZ = 5f, Height = 20f,
             });
 
-            Assert.True(SimRaycast.RaycastObstacles(map, 0f, 1f, 0f, 1f, 0f, 100f, out float t));
+            Assert.True(SimRaycast.RaycastObstacles(map, new SimVector3(0f, 1f, 0f), new SimVector3(1f, 0f, 0f), 100f, out float t));
             Assert.Equal(9f, t, 5);
         }
 
@@ -81,7 +81,7 @@ namespace LiteSim.Tests
             });
             float d = 0.70710678118f;
 
-            Assert.True(SimRaycast.RaycastObstacles(map, 0f, 1f, 0f, d, d, 100f, out float t));
+            Assert.True(SimRaycast.RaycastObstacles(map, new SimVector3(0f, 1f, 0f), new SimVector3(d, 0f, d), 100f, out float t));
             Assert.Equal(9f / d, t, 3);                   // t 以方向向量长度计（≈13 米路程）
         }
 
@@ -94,7 +94,7 @@ namespace LiteSim.Tests
                 HalfX = 1f, HalfZ = 1f, Height = 20f,
             });
 
-            Assert.True(SimRaycast.RaycastObstacles(map, 0f, 1f, 0f, 1f, 0f, 100f, out float t));
+            Assert.True(SimRaycast.RaycastObstacles(map, new SimVector3(0f, 1f, 0f), new SimVector3(1f, 0f, 0f), 100f, out float t));
             Assert.Equal(0f, t, 5);
         }
 
@@ -107,7 +107,7 @@ namespace LiteSim.Tests
                 HalfX = 1f, HalfZ = 1f, Height = 20f,
             });
 
-            Assert.False(SimRaycast.RaycastObstacles(map, 0f, 1f, 0f, 1f, 0f, 100f, out _));
+            Assert.False(SimRaycast.RaycastObstacles(map, new SimVector3(0f, 1f, 0f), new SimVector3(1f, 0f, 0f), 100f, out _));
         }
 
         [Fact]
@@ -119,7 +119,7 @@ namespace LiteSim.Tests
                 HalfX = 1f, HalfZ = 1f, Height = 20f,
             });
 
-            Assert.False(SimRaycast.RaycastObstacles(map, 0f, 1f, 0f, 1f, 0f, 100f, out float t));
+            Assert.False(SimRaycast.RaycastObstacles(map, new SimVector3(0f, 1f, 0f), new SimVector3(1f, 0f, 0f), 100f, out float t));
             Assert.Equal(100f, t, 5);                     // 未命中时 t = maxT（调用方拿它当上界用）
         }
 
@@ -133,8 +133,8 @@ namespace LiteSim.Tests
                 HalfX = 1f, HalfZ = 1f, Height = 1f,
             });
 
-            Assert.True(SimRaycast.RaycastObstacles(map, 0f, 1.0f, 0f, 1f, 0f, 100f, out _));
-            Assert.False(SimRaycast.RaycastObstacles(map, 0f, 1.5f, 0f, 1f, 0f, 100f, out _));
+            Assert.True(SimRaycast.RaycastObstacles(map, new SimVector3(0f, 1.0f, 0f), new SimVector3(1f, 0f, 0f), 100f, out _));
+            Assert.False(SimRaycast.RaycastObstacles(map, new SimVector3(0f, 1.5f, 0f), new SimVector3(1f, 0f, 0f), 100f, out _));
         }
 
         // ---- 圆（与实体圆柱同式）----
@@ -148,7 +148,7 @@ namespace LiteSim.Tests
                 Radius = 1f, Height = 20f,
             });
 
-            Assert.True(SimRaycast.RaycastObstacles(map, 0f, 1f, 0f, 1f, 0f, 100f, out float t));
+            Assert.True(SimRaycast.RaycastObstacles(map, new SimVector3(0f, 1f, 0f), new SimVector3(1f, 0f, 0f), 100f, out float t));
             Assert.Equal(9f, t, 5);
         }
 
@@ -161,7 +161,7 @@ namespace LiteSim.Tests
                 Radius = 1f, Height = 20f,
             });
 
-            Assert.False(SimRaycast.RaycastObstacles(map, 0f, 1f, 0f, 1f, 0f, 100f, out _));
+            Assert.False(SimRaycast.RaycastObstacles(map, new SimVector3(0f, 1f, 0f), new SimVector3(1f, 0f, 0f), 100f, out _));
         }
 
         [Fact]
@@ -174,7 +174,7 @@ namespace LiteSim.Tests
                 Radius = 1f, Height = 20f,
             });
 
-            Assert.True(SimRaycast.RaycastObstacles(map, 0f, 1f, 0f, 1f, 0f, 100f, out float t));
+            Assert.True(SimRaycast.RaycastObstacles(map, new SimVector3(0f, 1f, 0f), new SimVector3(1f, 0f, 0f), 100f, out float t));
             Assert.Equal(10f, t, 5);                      // 切点即圆心正前方（b=10）
         }
 
@@ -195,7 +195,7 @@ namespace LiteSim.Tests
                     Radius = 1f, Height = 20f,
                 });
 
-            Assert.True(SimRaycast.RaycastObstacles(map, 0f, 1f, 0f, 1f, 0f, 100f, out float t));
+            Assert.True(SimRaycast.RaycastObstacles(map, new SimVector3(0f, 1f, 0f), new SimVector3(1f, 0f, 0f), 100f, out float t));
             Assert.Equal(11f, t, 5);                      // 圆（11）近于盒（29）
         }
 
@@ -210,7 +210,7 @@ namespace LiteSim.Tests
             long dead = world.Spawn(new EntitySlot { Hp = 0, Pos = new SimVector3(5f, 0f, 0f) }, out int ds);
             _ = dead;
 
-            bool hit = SimRaycast.RaycastEntities(world, ss, 0f, 1f, 0f, 1f, 0f, 100f, out int hitSlot, out float t, CombatValues.Default.Geometry);
+            bool hit = SimRaycast.RaycastEntities(world, ss, new SimVector3(0f, 1f, 0f), new SimVector3(1f, 0f, 0f), 100f, out int hitSlot, out float t, CombatValues.Default.Geometry);
 
             Assert.True(hit);
             Assert.Equal(ts, hitSlot);                    // 尸体不挡（Hp≤0 跳过），活体 10m 命中
@@ -228,7 +228,7 @@ namespace LiteSim.Tests
             world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(10f, 0f, -R) }, out int b);
             _ = b;
 
-            bool hit = SimRaycast.RaycastEntities(world, ss, 0f, 1f, 0f, 1f, 0f, 100f, out int hitSlot, out float t, CombatValues.Default.Geometry);
+            bool hit = SimRaycast.RaycastEntities(world, ss, new SimVector3(0f, 1f, 0f), new SimVector3(1f, 0f, 0f), 100f, out int hitSlot, out float t, CombatValues.Default.Geometry);
 
             Assert.True(hit);
             Assert.Equal(a, hitSlot);
@@ -241,7 +241,7 @@ namespace LiteSim.Tests
             var world = EmptyWorld();
             world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f) }, out int ss);
 
-            Assert.False(SimRaycast.RaycastEntities(world, ss, 0f, 1f, 0f, 1f, 0f, 100f, out int hitSlot, out float t, CombatValues.Default.Geometry));
+            Assert.False(SimRaycast.RaycastEntities(world, ss, new SimVector3(0f, 1f, 0f), new SimVector3(1f, 0f, 0f), 100f, out int hitSlot, out float t, CombatValues.Default.Geometry));
             Assert.Equal(-1, hitSlot);
             Assert.Equal(100f, t, 5);
         }

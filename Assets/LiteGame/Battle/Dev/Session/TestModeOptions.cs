@@ -1,4 +1,7 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
+using System;
+using System.Collections.Generic;
+
 namespace LiteGame.Battle.Dev.Session
 {
     /// <summary>
@@ -15,7 +18,6 @@ namespace LiteGame.Battle.Dev.Session
             DamageNumbers,
             AutoHeadshot,
             DrawHeadshotDebug,
-            TeleportEnabled,
             BotFrozen,
             BotInfiniteHp,
         }
@@ -23,42 +25,53 @@ namespace LiteGame.Battle.Dev.Session
         /// <summary>生效方式分组。</summary>
         public enum Group
         {
-            /// <summary>进房生效：进入本地测试模式时从场景 DevStartupConfig 快照进运行时。</summary>
+            /// <summary>进房时应用。</summary>
             Startup,
-            /// <summary>局内可调：GM 面板现场开合，即时生效。</summary>
+            /// <summary>局内可调。</summary>
             Live,
         }
 
-        /// <summary>选项描述（面板按 <see cref="All"/> 顺序渲染，不硬编码清单）。</summary>
+        /// <summary>选项描述与客户端可用性。</summary>
         public readonly struct Info
         {
             public readonly Id Id;
             public readonly string Label;
             public readonly Group Group;
             public readonly bool Default;
+            public readonly bool IsClientOption;
 
-            public Info(Id id, string label, Group group, bool @default)
+            public Info(Id id, string label, Group group, bool @default, bool isClientOption)
             {
                 Id = id;
                 Label = label;
                 Group = group;
                 Default = @default;
+                IsClientOption = isClientOption;
             }
         }
 
-        /// <summary>选项清单（顺序即面板显示顺序）。</summary>
+        /// <summary>完整选项表，含内服退役后由存量测试覆盖的选项。</summary>
         public static readonly Info[] All =
         {
-            new Info(Id.NoDeath, "全房免死（Hp 保底 1、目标不消失）", Group.Startup, true),
-            new Info(Id.InfiniteAmmo, "无限子弹（开火不扣弹匣、空仓也可开火、不触发末发自动换弹；Sim 规则两端同源）", Group.Live, false),
-            new Info(Id.LaserSight, "瞄准激光（本地测试模式内显示；非本地测试模式按武器支持位）", Group.Live, true),
-            new Info(Id.DamageNumbers, "伤害数字（本地测试模式内飘字；非本地测试模式恒显）", Group.Live, true),
-            new Info(Id.AutoHeadshot, "自动爆头（替换输入源：锁最近敌人头部带 + 持续开火，端到端验爆头链）", Group.Live, false),
-            new Info(Id.DrawHeadshotDebug, "爆头区域可视化（服务端判定圆柱 + 爆头带）", Group.Live, false),
-            new Info(Id.TeleportEnabled, "定点传送（T 键 / 面板按钮 → 准心点）", Group.Startup, true),
-            new Info(Id.BotFrozen, "bot 冻结（权威侧位置每帧回写）", Group.Startup, false),
-            new Info(Id.BotInfiniteHp, "bot 无限生命（权威侧每帧回满——假人永不死；命中/飘字反馈照常）", Group.Live, false),
+            new Info(Id.NoDeath, "全房免死", Group.Startup, true, isClientOption: false),
+            new Info(Id.InfiniteAmmo, "无限子弹", Group.Live, false, isClientOption: false),
+            new Info(Id.LaserSight, "瞄准激光（本地测试模式内显示；非本地测试模式按武器支持位）", Group.Live, true, isClientOption: true),
+            new Info(Id.DamageNumbers, "伤害数字（本地测试模式内飘字；非本地测试模式恒显）", Group.Live, true, isClientOption: true),
+            new Info(Id.AutoHeadshot, "自动爆头（替换输入源：锁最近敌人头部带 + 持续开火，端到端验爆头链）", Group.Live, false, isClientOption: true),
+            new Info(Id.DrawHeadshotDebug, "爆头区域可视化（服务端判定圆柱 + 爆头带）", Group.Live, false, isClientOption: true),
+            new Info(Id.BotFrozen, "bot 冻结", Group.Startup, false, isClientOption: false),
+            new Info(Id.BotInfiniteHp, "bot 无限生命", Group.Live, false, isClientOption: false),
         };
+
+        public static IReadOnlyList<Info> Client { get; } =
+            Array.AsReadOnly(Array.FindAll(All, option => option.IsClientOption));
+
+        public static bool IsClientOption(Id id)
+        {
+            foreach (Info option in Client)
+                if (option.Id == id) return true;
+            return false;
+        }
 
         /// <summary>读当前值（运行时快照）。</summary>
         public static bool Get(Id id)
@@ -71,16 +84,13 @@ namespace LiteGame.Battle.Dev.Session
                 case Id.DamageNumbers: return TestModeRuntime.Current.DamageNumbers;
                 case Id.AutoHeadshot: return TestModeRuntime.Current.AutoHeadshot;
                 case Id.DrawHeadshotDebug: return TestModeRuntime.Current.DrawHeadshotDebug;
-                case Id.TeleportEnabled: return TestModeRuntime.Current.TeleportEnabled;
                 case Id.BotFrozen: return TestModeRuntime.Current.BotFrozen;
                 case Id.BotInfiniteHp: return TestModeRuntime.Current.BotInfiniteHp;
                 default: return false;
             }
         }
 
-        /// <summary>写当前值（**单一写点**：副作用在此收口）。
-        /// <paramref name="match"/>＝当前对局规则持有件（调用方给出——dev 侧经 `IDevSession.MatchRules`；
-        /// null = 无对局：只记待用初值，下次进房生效）。</summary>
+        /// <summary>写运行时选项。显式提供 <paramref name="match"/> 的调用保留内服规则写入契约。</summary>
         public static void Set(Id id, bool value, global::LiteSim.Match.MatchTestRules match = null)
         {
             switch (id)
@@ -91,20 +101,15 @@ namespace LiteGame.Battle.Dev.Session
                 case Id.DamageNumbers: TestModeRuntime.Current.DamageNumbers = value; break;
                 case Id.AutoHeadshot: TestModeRuntime.Current.AutoHeadshot = value; break;
                 case Id.DrawHeadshotDebug: TestModeRuntime.Current.DrawHeadshotDebug = value; break;
-                case Id.TeleportEnabled: TestModeRuntime.Current.TeleportEnabled = value; break;
                 case Id.BotFrozen: TestModeRuntime.Current.BotFrozen = value; break;
                 case Id.BotInfiniteHp: TestModeRuntime.Current.BotInfiniteHp = value; break;
             }
 
-            // 副作用：无限子弹写**当前对局**的规则持有件（由调用方给出——对局会话绑定在 IDevSession 上的同一实例）。
             if (id == Id.InfiniteAmmo && TestModeRuntime.Current.Active && match != null)
                 match.InfiniteAmmo = value;
 
-            // bot 无限生命（Live）：同步写宿主钩子（本地服宿主循环读取——同帧起效；进房镜像兜底在
-            // ProcedureMatch）。非测试模式一律不武装（同 InfiniteAmmo 口径）。
             if (id == Id.BotInfiniteHp)
             {
-                TestModeRuntime.Current.BotInfiniteHp = value;
                 TestModeRuntime.Current.LocalTest.BotInfiniteHp = TestModeRuntime.Current.Active && value;
             }
         }

@@ -2,7 +2,6 @@ using System;
 using LiteSync.Protocol.Proto;
 using LiteSync.Protocol;
 using Xunit;
-
 namespace LiteNet.Tests
 {
     /// <summary>

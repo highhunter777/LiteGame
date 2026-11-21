@@ -38,7 +38,7 @@ namespace LiteFramework.Adapters.YooAsset.Scene
     }
 
     /// <summary>
-    /// 场景服务（DI 单例，ProcedureLaunch 注册）。
+    /// 场景服务由调用方装配并管理生命周期。
     /// </summary>
     public sealed class SceneService : ISceneService
     {

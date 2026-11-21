@@ -12,7 +12,7 @@ using LiteSim.World;
 namespace LiteSim.Tests
 {
     /// <summary>
-    /// **可见面命中一致性回归**（"准心在圆柱上却射不中"缺陷的钉子）： 复刻整链——相机射线（固定斜视角 rig：世界系偏移 (0,10,−8)）∩ 圆柱 → AimPoint → **从逻辑枪口 指向该点开火**。
+    /// **可见面命中一致性回归**（"准心在圆柱上却射不中"缺陷的钉子）： 复刻整链——高位相机射线（覆盖大高差与斜入射）∩ 圆柱 → AimPoint → **从逻辑枪口 指向该点开火**。
     /// </summary>
     public sealed class AimParallaxHitTests
     {
@@ -53,7 +53,7 @@ namespace LiteSim.Tests
                     var muzzle = CombatValues.Default.Geometry.MuzzleOrigin(new SimVector3(0f, 0f, 0f), yaw);
                     float bx = P.X - muzzle.X, by = P.Y - muzzle.Y, bz = P.Z - muzzle.Z;
                     Norm(ref bx, ref by, ref bz);
-                    bool ok = SimRaycast.RaycastEntities(w, sh, muzzle.X, muzzle.Y, muzzle.Z, bx, bz, by,
+                    bool ok = SimRaycast.RaycastEntities(w, sh, in muzzle, new SimVector3(bx, by, bz),
                         CombatConfig.HitscanRange, out int bSlot, out _, CombatValues.Default.Geometry) && bSlot == tslot;
                     if (!ok)
                     {
@@ -74,7 +74,7 @@ namespace LiteSim.Tests
                     var muzzle = CombatValues.Default.Geometry.MuzzleOrigin(new SimVector3(0f, 0f, 0f), yaw);
                     float bx = P.X - muzzle.X, by = P.Y - muzzle.Y, bz = P.Z - muzzle.Z;
                     Norm(ref bx, ref by, ref bz);
-                    bool ok = SimRaycast.RaycastEntities(w, sh, muzzle.X, muzzle.Y, muzzle.Z, bx, bz, by,
+                    bool ok = SimRaycast.RaycastEntities(w, sh, in muzzle, new SimVector3(bx, by, bz),
                         CombatConfig.HitscanRange, out int bSlot, out _, CombatValues.Default.Geometry) && bSlot == tslot;
                     if (!ok)
                     {
@@ -92,7 +92,7 @@ namespace LiteSim.Tests
         {
             float dx = Q.X - camPos.X, dy = Q.Y - camPos.Y, dz = Q.Z - camPos.Z;
             Norm(ref dx, ref dy, ref dz);
-            bool hit = SimRaycast.RaycastEntities(w, sh, camPos.X, camPos.Y, camPos.Z, dx, dz, dy,
+            bool hit = SimRaycast.RaycastEntities(w, sh, in camPos, new SimVector3(dx, dy, dz),
                 CombatConfig.HitscanRange, out camSlot, out camT, CombatValues.Default.Geometry);
             P = new SimVector3(camPos.X + dx * camT, camPos.Y + dy * camT, camPos.Z + dz * camT);
             return hit;

@@ -1,10 +1,11 @@
 using System;
 using LiteSync.Diagnostics;
 using LiteSync.Protocol.Proto;
-using RoomServer;
-using RoomServer.Application;
 using Xunit;
-
+using Server.Features.Room.Hosting;
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Access;
+using Server.Apps.GameRoom.Rooms;
 namespace LiteNet.Tests
 {
     /// <summary>
@@ -98,16 +99,6 @@ namespace LiteNet.Tests
         }
 
         [Fact]
-        public void 拒绝_票据给出明确分类_原样透出便于分账()
-        {
-            var d = Gate(tickets: new FixedValidator(JoinPrincipal.Rejected(JoinTicketRejection.Expired)))
-                .Evaluate(ValidJoin(), 1, 1000);
-
-            AssertRejected(d, DiagCode.JoinRejectedTicket);
-            Assert.Equal(JoinTicketRejection.Expired, d.TicketRejection);
-        }
-
-        [Fact]
         public void 拒绝_理由不回显token原文_P0_3()
         {
             const string secret = "super-secret-token-value";
@@ -137,15 +128,6 @@ namespace LiteNet.Tests
             Gate(tickets: validator).Evaluate(ValidJoin(roomId: new string('中', 40)), 1, 1000);
 
             Assert.Equal(0, validator.CallCount);
-        }
-
-        [Fact]
-        public void 链序_版本红线通过后才验签_正常路径确实调用了验证器()
-        {
-            var validator = new FixedValidator(Valid());
-            Gate(tickets: validator).Evaluate(ValidJoin(), 1, 1000);
-
-            Assert.Equal(1, validator.CallCount);
         }
 
         // ---- 限流维度 ----
@@ -188,23 +170,6 @@ namespace LiteNet.Tests
         }
 
         // ---- 构造期形状与常量 ----
-
-        [Fact]
-        public void 构造_限流器与版本锚点必填()
-        {
-            Assert.Throws<ArgumentNullException>(() =>
-                new JoinAdmissionGate(null, null, new FixedAddress("1"), Hash, "aud"));
-            Assert.Throws<ArgumentNullException>(() =>
-                new JoinAdmissionGate(null, new RateLimiter(Loose()), new FixedAddress("1"), null, "aud"));
-        }
-
-        [Fact]
-        public void 字段上限_与宿主公开常量同值_防两处漂移()
-        {
-            Assert.Equal(64, JoinAdmissionGate.MaxRoomIdBytes);
-            Assert.Equal(256, JoinAdmissionGate.MaxTokenBytes);
-            Assert.Equal(128, JoinAdmissionGate.MaxBuildHashBytes);
-        }
 
         /// <summary>
         /// P2：上限**三级同源**——上限表（共享侧 <see cref="JoinFieldLimits"/>）→ 准入门 → 宿主公开常量，

@@ -43,7 +43,7 @@ namespace LiteSim.Combat.Shooting
                 int pellets = equipped ? wdef.Pellets : 1;
                 if (pellets < 1) pellets = 1;
 
-                // **判定方向 = 从逻辑枪口指向 AimPoint**（AimPoint 单口径，所见即所判—— 《固定斜视角射击方案专项设计》§5/§4）。
+                // 从逻辑枪口指向 AimPoint，再施加武器散布。
                 var muzzle = values.Geometry.MuzzleOrigin(shooter.Pos, shooter.Yaw);
 
                 float dx = 0f, dy = 0f, dz = 0f;
@@ -95,10 +95,7 @@ namespace LiteSim.Combat.Shooting
                     // 判定单源（SimRaycast）：实体圆柱最近者 + 障碍最近者取近—— 障碍更近 ⇒ 截停（实体命中与并列时实体优先：障碍仅以严格更近获胜）。
                     SimRaycast.RaycastEntities(s, shooterSlot, in muzzle,
                         in dir, range, out int hitSlot, out float hitT, values.Geometry);
-                    // 障碍仍在XZ 平面按水平距离求解 ⇒ **须折回三维参数**才能与 hitT 同量纲比较
-                    // （hitT 是沿三维单位方向的长度；障碍 t 是水平距离）。
-                    bool blockedByObstacle = RaycastObstacles3D(map, muzzle.X, muzzle.Y, muzzle.Z,
-                        dir.X, dir.Z, dir.Y, range, out float obstacleT)
+                    bool blockedByObstacle = SimRaycast.RaycastObstacles(map, in muzzle, in dir, range, out float obstacleT)
                         && (hitSlot < 0 || obstacleT < hitT);
 
                     if (hitSlot < 0 || blockedByObstacle)
@@ -141,9 +138,9 @@ namespace LiteSim.Combat.Shooting
                             judgeY = inputs[i].AimPointY;
                     }
 
-                    // **爆头＝判定高度落在头部带**（专项设计 §4.2/§5）：命中几何已是**双柱阶梯** （<c>SimRaycast</c>——身体柱 [0,HeadHitLine)×HitscanRadius ＋ 爆头柱 [HeadHitLine,HitscanHeight]×Headsh。）。
+                    // 判定高度落在头部带则产 Crit；命中实体仍以双柱几何为准。
                     float relY = judgeY - hit.Pos.Y;
-                    bool headshot = relY >= values.Geometry.HeadHitLine;   // 本局几何；事后水平闸已退役
+                    bool headshot = relY >= values.Geometry.HeadHitLine;
                     if (headshot) dmg <<= values.Geometry.HeadshotDamageShift;
 
                     // 回溯请求只延后命中副作用；权威帧的散布/随机流仍正常推进一次。
@@ -152,35 +149,11 @@ namespace LiteSim.Combat.Shooting
                     // 命中/伤害/死亡是权威事实——不写命令、不产 Hit/Crit 事件（权威反馈面另行下发）。
                     if (!resolveCombat) continue;
                     s.Cmds.Write(SimCommandKind.Damage, hit.Id, shooter.Id, dmg);
-                    // **爆头发`Crit`、普通发 `Hit`**（专项设计 §4.2）：`Crit` 枚举早已预留且 ShootingSystem 从不写它；**不进 checksum、不进快照**（帧内瞬态），故协议/基线 零改动。
+                    // 命中事件为帧内瞬态，不参与状态校验或快照。
                     s.Events.Write(headshot ? FrameEventKind.Crit : FrameEventKind.Hit,
                         hit.Id, shooter.Id, dmg, new SimVector3(hitPos.X, judgeY, hitPos.Z));
                 }
             }
-        }
-
-        /// <summary>
-        /// 障碍求交的**三维折算**（专项设计 §4.1「仅实体圆柱三维化」）： <see cref="SimRaycast.RaycastObstacles"/> 在 XZ 平面按**水平距离**求解（口径不变—— 关卡障碍均为。）。
-        /// </summary>
-        private static bool RaycastObstacles3D(in SimMapData map,
-            float ox, float oy, float oz, float dx, float dz, float dy,
-            float maxT, out float t)
-        {
-            float h2 = SimMath.MulAdd2(dx, dx, dz, dz);
-            float h = SimMath.Sqrt(h2);
-            if (h <= SimRaycast.ParallelEpsilon) { t = maxT; return false; }
-
-            // 障碍侧仍按 XZ 平面求解：方向需归一到水平单位向量（长度 1），
-            // 使其返回值是"水平距离"而非三维长度。
-            float invH = 1f / h;
-            if (!SimRaycast.RaycastObstacles(map, ox, oy, oz, dx * invH, dz * invH, maxT, out float tFlat))
-            {
-                t = maxT;
-                return false;
-            }
-
-            t = tFlat * invH;         // 水平距离 → 三维参数（与 hitT 同量纲）
-            return true;
         }
     }
 }

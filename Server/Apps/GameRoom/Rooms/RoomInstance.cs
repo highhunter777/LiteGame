@@ -1,0 +1,363 @@
+using LiteSim.Combat.Config;
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using LiteSim;
+using LiteSim.Combat;
+using LiteSim.Weapons;
+using Server.Features.Room.Hosting;
+using Server.Features.Room.Kernel;
+using Server.Features.Room.Kernel.Diagnostics;
+
+using LiteSync.Client;
+using LiteSim.Match;
+using Server.Apps.GameRoom;
+using Server.Features.Diagnostics;
+using Server.Apps.GameRoom.Realtime;
+using Server.Features.Realtime;
+
+namespace Server.Apps.GameRoom.Rooms
+{
+    /// <summary>
+    /// 一个房间的**全部宿主侧状态**（《商业级通用服务端框架总设计》§6"一个 roomId 只能映射一个独立 RoomActor"、§8.2"一个 Worker 顺序驱动多个 RoomActor"）。
+    /// </summary>
+    internal sealed class RoomInstance
+    {
+        /// <summary>未显式传容量时的每房间三 lane 默认容量，与宿主配置默认值保持一致。</summary>
+        public const int DefaultMailboxCapacity = 1024;
+
+        /// <summary>房间号（= <see cref="RoomConfig.RoomId"/>；路由键，创建后不变）。</summary>
+        public string RoomId => Address.RoomId;
+
+        public RoomAddress Address { get; }
+        public bool IsHidden { get; }
+
+        /// <summary>是否由动态 Join 预留；仅这类尚未入局的空房可在 admission 失败时回滚。</summary>
+        public readonly bool IsDynamic;
+
+        /// <summary>是否为 Worker 执行形态（房间命令/广播在归属 Worker 上执行，产出经 Outbound 回传）。</summary>
+        public readonly bool WorkerExecution;
+
+        /// <summary>权威运行时（Sim + 闸门 + 席位）。</summary>
+        public readonly RoomRuntime Runtime;
+
+        /// <summary>房间创建时的玩法表摘要基（诊断信封身份；不参与步进）。</summary>
+        public readonly uint GameplayDigestBase;
+
+        /// <summary>房间创建时刻（现场包 StartedAtUtc；诊断用）。</summary>
+        public readonly DateTime CreatedAtUtc;
+
+        /// <summary>快照管线（增量差分 + 广播节流 + 背压降档）——**只发状态**（公共战斗事件面已独立成包）。</summary>
+        public readonly SnapshotPipeline Pipeline;
+
+        /// <summary>
+        /// 公共战斗事件管线（《状态同步专项设计》§5.2 CombatEvent 面；2026-10-18 批）—— 与 <see cref="Pipeline"/> 同节拍。
+        /// </summary>
+        public readonly CombatEventPipeline Events;
+
+        /// <summary>席位 → 连接会话映射（广播与信号按此定位连接；与 Runtime 的席位一一对应）。
+        /// 仅宿主线程读写（admission/重连/销毁）。</summary>
+        public readonly Session[] Seats;
+
+        /// <summary>
+        /// Worker 执行形态的广播席位槽（宿主 owner 形态为 null——那种形态管线直接吃 <see cref="Seats"/>）。
+        /// 连接号/代次/断开事实由归属 Worker 从 Runtime 席位与本房间命令流刷新（单线程写）。
+        /// </summary>
+        public readonly RoomBroadcastSeat[] WorkerSeats;
+
+        /// <summary>本房间的固定配置（创建时定，此后不变——§P0-5/§4"房间创建时固定不可变玩法配置"）。</summary>
+        public readonly RoomConfig Config;
+
+        /// <summary>
+        /// 房间宿主消息盒。
+        /// </summary>
+        public readonly ActorMailbox<RoomInputEnvelope, RoomControlEnvelope, RoomOutboundEnvelope> Mailbox;
+
+        // ---- 宿主 ↔ Worker 同步协议（P4：状态私有，只经下列方法访问）---- **为什么不再用 public 字段**：这组值**跨线程**（宿主主线程 ↔ 归属 Worker），同步原语必须与 状态绑死。
+
+        private int _pumpScheduled;                 // 0/1（宿主登记 ↔ Worker 复位，双向 CAS）
+        private int _workerInFlight;                // 0/1（Worker 写，宿主判静默时读）
+        private int _pendingTicks;                  // 0/1（宿主入盒，Worker 消费）
+        private readonly List<RoomOutput> _workerOutputs = new List<RoomOutput>();
+        private int _staleJoinRollbackPending;      // 宿主自写自读（迟到 Join 回收待办）
+        private long _outboundSequence;             // Worker 写、宿主读（诊断）
+        private long _outboundRejected;             // Worker 递增、宿主观测
+        private long _drainDeadlineMs = -1;         // 宿主自写自读（-1 = 未排空）
+        private readonly object _observationGate = new object();
+        private RoomObservation _observation;
+        private RoomControlOutputBatch _controlOutputs;
+        private RoomOutboundEnvelope[] _terminalOutputs;
+
+        public RoomObservation Observation
+        {
+            get { lock (_observationGate) return _observation; }
+        }
+
+        public void PublishObservation()
+        {
+            RoomObservation observation = RoomObservation.Capture(Runtime, Pipeline, Events);
+            lock (_observationGate) _observation = observation;
+        }
+
+        public RoomControlOutputBatch PendingControlOutputs => Volatile.Read(ref _controlOutputs);
+
+        public void PublishControlOutputs(RoomOutboundEnvelope[] outputs)
+        {
+            if (Interlocked.CompareExchange(ref _controlOutputs, new RoomControlOutputBatch(outputs), null) != null)
+                throw new InvalidOperationException("The previous room control output batch has not been consumed.");
+        }
+
+        public void CompleteControlOutputs(RoomControlOutputBatch batch)
+        {
+            if (Interlocked.CompareExchange(ref _controlOutputs, null, batch) != batch)
+                throw new InvalidOperationException("The room control output batch is no longer current.");
+        }
+
+        // Reserved for the finite output batch of the command that ends the room.
+        public void PublishTerminalOutputs(RoomOutboundEnvelope[] outputs)
+        {
+            Volatile.Write(ref _terminalOutputs, outputs);
+        }
+
+        public RoomOutboundEnvelope[] TakeTerminalOutputs() => Interlocked.Exchange(ref _terminalOutputs, null);
+
+        public int FindOwner()
+        {
+            for (int i = 0; i < Config.ExpectedPlayers; i++)
+                if (Runtime.SeatOf(i)?.IsOwner == true) return i;
+            return -1;
+        }
+
+        /// <summary>
+        /// Worker 驱动入口（缓存委托，避免每帧分配；仅 Worker 执行形态装配，装配后不再变）。
+        /// 读取即 <c>!= null</c> 判定"本房间是否已绑定驱动"。
+        /// </summary>
+        public Action DriveAction { get; private set; }
+
+        /// <summary>绑定 Worker 驱动入口（建房时一次性；重复绑定 = 装配错误，直接抛）。</summary>
+        public void BindDriveAction(Action drive)
+        {
+            if (drive == null) throw new ArgumentNullException(nameof(drive));
+            if (DriveAction != null)
+                throw new InvalidOperationException("房间驱动入口已绑定（每房间只绑定一次——重复绑定会静默丢弃旧委托）");
+            DriveAction = drive;
+        }
+
+        /// <summary>
+        /// 尝试登记一次房间驱动（0→1）。返回 false = **已有在途驱动**，调用方直接跳过
+        /// （见 ServerHost.ScheduleRoomPump：去重靠这次 CAS，不靠调用方先读后写）。
+        /// </summary>
+        public bool TrySchedulePump() => Interlocked.CompareExchange(ref _pumpScheduled, 1, 0) == 0;
+
+        /// <summary>撤销登记（池已停/队列满）——留给下一次命令再唤醒。</summary>
+        public void ClearPumpScheduled() => Interlocked.Exchange(ref _pumpScheduled, 0);
+
+        /// <summary>驱动体收尾复位（Worker 侧）：登记与在途计数一并归零，房间才可能被判定静默。</summary>
+        public void CompletePump()
+        {
+            Interlocked.Decrement(ref _workerInFlight);
+        }
+
+        /// <summary>进入 Worker 驱动体（在途计数 +1）。</summary>
+        public void EnterWorkerDrive() => Interlocked.Increment(ref _workerInFlight);
+
+        /// <summary>
+        /// 是否仍有在途驱动（登记位或在途计数非零）——**销毁前提**的静默判据
+        /// （见 ServerHost.TryDestroyTerminalRoom）。两个值都在这里读，避免调用方各读各的漏一个。
+        /// </summary>
+        public bool HasPendingWork
+        {
+            get
+            {
+                return Volatile.Read(ref _pumpScheduled) != 0 || Volatile.Read(ref _workerInFlight) != 0;
+            }
+        }
+
+        /// <summary>
+        /// 合并节流：宿主每 Pump 至多入盒一条 Tick。返回 false = 本 Pump 已有在途 Tick，跳过。
+        /// </summary>
+        public bool TryQueueTick() => Interlocked.CompareExchange(ref _pendingTicks, 1, 0) == 0;
+
+        /// <summary>消费 Tick 标记（Worker 执行后清零；也用于丢弃未入盒的那条）。</summary>
+        public void ClearPendingTick() => Interlocked.Exchange(ref _pendingTicks, 0);
+
+        /// <summary>
+        /// 跑一条房间命令并把产出留在本房间的输出缓冲里（**Worker 侧单线程**：缓冲的 Clear 与 Execute 必须成对且无重入，故收进此处而不暴露缓冲本身）。
+        /// </summary>
+        public IReadOnlyList<RoomOutput> ExecuteCommand(RoomCommand command)
+        {
+            _workerOutputs.Clear();
+            Runtime.Execute(command, _workerOutputs);
+            return _workerOutputs;
+        }
+
+        /// <summary>取下一个出站回传序号（诊断用；原为裸 <c>++</c>，P4 收进类内）。</summary>
+        public long NextOutboundSequence() => Interlocked.Increment(ref _outboundSequence);
+
+        /// <summary>累计出站回传拒绝数（Outbound lane 满/关闭；Worker 递增）。</summary>
+        public long OutboundRejectedCount => Interlocked.Read(ref _outboundRejected);
+
+        /// <summary>记一次出站回传被拒（lane 满/关闭）。</summary>
+        public void NoteOutboundRejected() => Interlocked.Increment(ref _outboundRejected);
+
+        /// <summary>置迟到 Join 的回滚待办（宿主写读）——见 ServerHost.TryRollbackStaleReservation。</summary>
+        public void MarkStaleJoinRollback() => _staleJoinRollbackPending = 1;
+
+        /// <summary>是否有待办的迟到 Join 回收（宿主 Pump 的快速判据）。</summary>
+        public bool StaleJoinRollbackPending => _staleJoinRollbackPending != 0;
+
+        /// <summary>清除迟到 Join 待办（回收尝试结束后，无论成败——失败留待下次命令再唤醒）。</summary>
+        public void ClearStaleJoinRollback() => _staleJoinRollbackPending = 0;
+
+        /// <summary>
+        /// 排空截止时刻（单调毫秒；-1 = 未在排空）。设置只取**更早**的截止时刻
+        /// （重复 BeginDrain 不得把已开始的排空往后推）。
+        /// </summary>
+        public void SetDrainDeadline(long deadlineMs)
+        {
+            if (_drainDeadlineMs < 0 || deadlineMs < _drainDeadlineMs) _drainDeadlineMs = deadlineMs;
+        }
+
+        /// <summary>排空截止时刻（-1 = 未在排空）。</summary>
+        public long DrainDeadlineMs => _drainDeadlineMs;
+
+        public void EnqueueTerminalRecord(RoomDiagnosticsService diagnostics)
+        {
+            if (diagnostics == null) return;
+            diagnostics.EnqueueTerminal(Runtime.TakeRunRecord(), Runtime, Config, GameplayDigestBase,
+                CreatedAtUtc, Runtime.Match.Phase + ":" + Runtime.AuthSim.Match.EndReason);
+        }
+
+        /// <summary>三条 lane 使用的统一容量（细分容量可从 <see cref="MailboxCounts"/> 观测）。</summary>
+        public int MailboxCapacity => Mailbox.InputCapacity;
+
+        /// <summary>Input lane 容量。</summary>
+        public int MailboxInputCapacity => Mailbox.InputCapacity;
+
+        /// <summary>Control lane 容量。</summary>
+        public int MailboxControlCapacity => Mailbox.ControlCapacity;
+
+        /// <summary>Outbound lane 容量。</summary>
+        public int MailboxOutboundCapacity => Mailbox.OutboundCapacity;
+
+        /// <summary>三条 lane 当前排队数量快照。</summary>
+        public ActorMailboxCounts MailboxCounts => Mailbox.Counts;
+
+        /// <summary>累计成功入队条数。</summary>
+        public long MailboxAcceptedCount => Mailbox.AcceptedCount;
+
+        /// <summary>累计成功出队条数。</summary>
+        public long MailboxDequeuedCount => Mailbox.DequeuedCount;
+
+        /// <summary>累计因 lane 满而拒绝的入队条数。</summary>
+        public long MailboxRejectedFullCount => Mailbox.RejectedFullCount;
+
+        /// <summary>是否处于排空（§12 第 2 步：停止接受新 Join，已在对局内的继续跑）。</summary>
+        public bool Draining
+        {
+            get { return DrainDeadlineMs >= 0; }
+        }
+
+        /// <summary>
+        /// 本房间的席位可播判定（§9.3 步骤 6）：只有 Active 席位接收增量广播；Restoring（重连恢复中）抑制。
+        /// </summary>
+        public bool SeatBroadcastable(int playerId)
+        {
+            return Runtime.TryGetSeat(playerId, out PlayerSession seat) && seat.Phase == SeatPhase.Active;
+        }
+
+        public RoomInstance(RoomConfig config, CombatValues? combat = null, WeaponTable weapons = null,
+            uint gameplayDigestBase = 0, RoomDiagnosticsOptions diagnostics = null,
+            RoomDiagnosticsService diagnosticsService = null)
+            : this(config, DefaultMailboxCapacity, false, combat, weapons, gameplayDigestBase,
+                diagnostics, diagnosticsService)
+        {
+        }
+
+        /// <summary>以统一容量创建房间 Mailbox；三条 lane 各自拥有该容量。</summary>
+        public RoomInstance(RoomConfig config, int mailboxCapacity, CombatValues? combat = null, WeaponTable weapons = null,
+            uint gameplayDigestBase = 0, RoomDiagnosticsOptions diagnostics = null,
+            RoomDiagnosticsService diagnosticsService = null)
+            : this(config, mailboxCapacity, false, combat, weapons, gameplayDigestBase,
+                diagnostics, diagnosticsService)
+        {
+        }
+
+        public RoomInstance(RoomConfig config, int mailboxCapacity, bool isDynamic, CombatValues? combat = null,
+            WeaponTable weapons = null, uint gameplayDigestBase = 0, RoomDiagnosticsOptions diagnostics = null,
+            RoomDiagnosticsService diagnosticsService = null)
+            : this(config, mailboxCapacity, mailboxCapacity, mailboxCapacity, isDynamic, combat, weapons,
+                gameplayDigestBase, diagnostics, diagnosticsService)
+        {
+        }
+
+        /// <summary>
+        /// 以独立 lane 容量创建房间 Mailbox。宿主配置当前只有一个统一容量，保留此
+        /// 重载供后续按优先级配置输入/控制/出站配额。
+        /// </summary>
+        public RoomInstance(RoomConfig config, int inputCapacity, int controlCapacity, int outboundCapacity,
+            CombatValues? combat = null, WeaponTable weapons = null, uint gameplayDigestBase = 0,
+            RoomDiagnosticsOptions diagnostics = null)
+            : this(config, inputCapacity, controlCapacity, outboundCapacity, false, combat, weapons,
+                gameplayDigestBase, diagnostics)
+        {
+        }
+
+        public RoomInstance(RoomConfig config, int inputCapacity, int controlCapacity, int outboundCapacity,
+            bool isDynamic, CombatValues? combat = null, WeaponTable weapons = null,
+            uint gameplayDigestBase = 0, RoomDiagnosticsOptions diagnostics = null,
+            RoomDiagnosticsService diagnosticsService = null)
+            : this(config, inputCapacity, controlCapacity, outboundCapacity, isDynamic, false, combat, weapons,
+                gameplayDigestBase, diagnostics, diagnosticsService)
+        {
+        }
+
+        /// <summary>Worker 执行形态：管线吃房间本地的广播席位槽（连接事实来自 Runtime 席位）。</summary>
+        public RoomInstance(RoomConfig config, int inputCapacity, int controlCapacity, int outboundCapacity,
+            bool isDynamic, bool workerExecution, CombatValues? combat = null, WeaponTable weapons = null,
+            uint gameplayDigestBase = 0, RoomDiagnosticsOptions diagnostics = null,
+            RoomDiagnosticsService diagnosticsService = null, bool isHidden = false)
+        {
+            if (config == null) throw new ArgumentNullException(nameof(config));
+            Config = config;
+            Address = new RoomAddress(config.RoomId);
+            IsHidden = isHidden;
+            IsDynamic = isDynamic;
+            WorkerExecution = workerExecution;
+            GameplayDigestBase = gameplayDigestBase;
+            CreatedAtUtc = DateTime.UtcNow;
+            // 非确定性身份由宿主装配；Runtime 只消费已给定身份，固定 Seed 的新局也不得复用结算幂等键。
+            string matchId = config.RoomId + ":" + Guid.NewGuid().ToString("N");
+            // mismatch 即时快照回调在房间线程执行——只入队（信封组装/写盘归 RoomDiagnosticsService
+            // 后台线程）。闭包读 Runtime 字段发生在首个 StepFrame 之后，构造已完成，无竞态。
+            RoomDiagnosticsService diag = diagnosticsService;
+            RoomRunRecorder recorder = diagnostics != null && diagnostics.Enabled
+                ? new RoomRunRecorder(config.RoomId, matchId, config.ExpectedPlayers,
+                    diagnostics.MaxCommands, diagnostics.MaxSteps,
+                    worldRingCapacity: diagnostics.WorldRingFrames,
+                    onSnapshot: diag == null
+                        ? null
+                        : record => diag.EnqueueMismatchFlush(record, Runtime, config,
+                            gameplayDigestBase, CreatedAtUtc))
+                : null;
+            Runtime = new RoomRuntime(config, combat, weapons, matchId,
+                testRules: null, gameplayDigestBase: gameplayDigestBase, recorder: recorder);
+            Seats = new Session[Runtime.ExpectedPlayers];
+            if (workerExecution)
+            {
+                WorkerSeats = new RoomBroadcastSeat[Runtime.ExpectedPlayers];
+                for (int i = 0; i < WorkerSeats.Length; i++) WorkerSeats[i] = new RoomBroadcastSeat();
+                Pipeline = new SnapshotPipeline(WorkerSeats, aoi: config.Aoi, snapshotHz: config.SnapshotHz);
+                Events = new CombatEventPipeline(Runtime.Events, WorkerSeats);   // 与状态面同一份席位表
+            }
+            else
+            {
+                Pipeline = new SnapshotPipeline(Seats, aoi: config.Aoi, snapshotHz: config.SnapshotHz);
+                Events = new CombatEventPipeline(Runtime.Events, Seats);         // 与状态面同一份席位表
+            }
+            Mailbox = new ActorMailbox<RoomInputEnvelope, RoomControlEnvelope, RoomOutboundEnvelope>(
+                inputCapacity, controlCapacity, outboundCapacity);
+            PublishObservation();
+        }
+    }
+}

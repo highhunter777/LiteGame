@@ -14,7 +14,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = ROOT / "scripts" / "content" / "gen-candidate.py"
+SCRIPT = ROOT / "scripts" / "content" / "publish-candidate.py"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _rsa_fixture import make_key_material  # noqa: E402
 
@@ -22,7 +22,7 @@ from _rsa_fixture import make_key_material  # noqa: E402
 class GenCandidateTests(unittest.TestCase):
     def require_script(self):
         if not SCRIPT.is_file():
-            self.fail(f"gen-candidate script missing: {SCRIPT}")
+            self.fail(f"publish-candidate script missing: {SCRIPT}")
 
     def make_content(self, root):
         root = Path(root)
@@ -50,8 +50,8 @@ class GenCandidateTests(unittest.TestCase):
                     "rel-test",
                     "--revision",
                     "3",
-                    "--out-file",
-                    str(out),
+                    "--cdn-root",
+                    str(root),
                     "--key-path",
                     str(key_path),
                     "--anchors-cs",
@@ -118,8 +118,8 @@ class GenCandidateTests(unittest.TestCase):
                     "rel-test",
                     "--revision",
                     "1",
-                    "--out-file",
-                    str(root / "candidate.json"),
+                    "--cdn-root",
+                    str(root),
                     "--key-path",
                     str(key_path),
                     "--anchors-cs",

@@ -5,14 +5,12 @@ using LiteFramework.Services.UI.Form;
 using LiteFramework.Services.UI.Layer;
 using LiteFramework.Services.UI.Navigation;
 using LiteFramework.Services.UI.Service;
-using LiteFramework.Services.UI.Transition.Stages;
 
-using LiteGame.App.Pages.Generated;
+using LiteGame.App.Pages;
 using NUnit.Framework;
 using UnityEngine;
 using LiteGame.Battle.Settlement;
 using LiteGame.App.Lifecycle;
-using LiteGame.Lobby.Navigation;
 
 
 namespace LiteGame.Tests.EditMode
@@ -37,7 +35,7 @@ namespace LiteGame.Tests.EditMode
                 Assert.IsTrue(rig.Machine.HasPending, "JoinAck 后已排队 Battle（前置）");
                 Assert.AreEqual(ProcedureId.Battle, rig.Machine.PendingId);
 
-                rig.Session.LeaveMatch();
+                rig.BattleTerminator.LeaveMatch();
                 rig.Machine.Advance();
 
                 Assert.AreEqual(0, rig.Runs.CreateCount, "被 Main 覆盖的 Battle 不得接管运行");
@@ -70,7 +68,7 @@ namespace LiteGame.Tests.EditMode
                 Assert.GreaterOrEqual(rig.Scenes.LoadCalls, 1, "本局确实经 ISceneService 加载了场景");
                 Assert.IsTrue(rig.Scenes.IsLoaded(ControlledMapProvider.MapLocation), "本次地图场景已加载并由本局持有");
 
-                rig.Session.LeaveMatch();
+                rig.BattleTerminator.LeaveMatch();
                 rig.Machine.Advance();
 
                 Assert.AreEqual(ProcedureId.Main, rig.Machine.Current, "Battle 离场后回 Main");
@@ -100,23 +98,23 @@ namespace LiteGame.Tests.EditMode
         public void 账号重入后旧房间清理完成_不覆盖登录页()
         {
             var probe = new ProbeLogic();
-            PageDefinition login = UIPageCatalog.Instance.Get(PageIds.Page_Login);
-            PageDefinition lobby = UIPageCatalog.Instance.Get(PageIds.Page_Lobby);
-            Assert.IsNotNull(login, "生成页面目录缺登录页（前置）");
-            Assert.IsNotNull(lobby, "生成页面目录缺大厅页（前置）");
+            PageDefinition login = UIPageDirectory.Instance.Get(PageIds.Page_Login);
+            PageDefinition lobby = UIPageDirectory.Instance.Get(PageIds.Page_Lobby);
+            Assert.IsNotNull(login, "页面目录缺登录页（前置）");
+            Assert.IsNotNull(lobby, "页面目录缺大厅页（前置）");
 
             var ui = new UIService(
                 new StaticCatalog(new[] { login, lobby }),
                 logicResolver: _ => probe,
                 loadPrefab: (loc, ct) => UniTask.FromResult<IUIPrefabLease>(
-                    UIPrefabLeases.Unowned(FakePrefab())),
-                transitionStrategy: new InstantTransition());
+                    UIPrefabLeases.Unowned(FakePrefab())));
             var nav = new UINavigationController(ui);
             var flow = new PageFlow(nav, ui, new SettlementSummary());
             try
             {
-                flow.OpenLanding(PageFlow.Landing.Lobby);
+                var landing = flow.OpenLandingAsync(PageFlow.Landing.Lobby);
                 Pump(ui);
+                landing.GetAwaiter().GetResult();
                 Assert.IsTrue(ui.IsOpen(PageIds.Page_Lobby), "大厅已开（前置）");
 
                 flow.ShowLogin("meta.401");

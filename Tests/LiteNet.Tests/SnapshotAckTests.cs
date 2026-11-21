@@ -1,10 +1,8 @@
 using System.Collections.Generic;
-using RoomServer;
-using RoomServer.Application;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Tests;
-
+using Server.Features.Room.Hosting;
 namespace LiteNet.Tests
 {
     /// <summary>

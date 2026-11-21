@@ -8,10 +8,11 @@
   <Project Path="../Packages/com.litegame.net/LiteNet.csproj" />
   <Project Path="../Packages/com.litegame.sync/LiteSync.csproj" />
   <Project Path="../Assets/Tools/DisciplineScanner/DisciplineScanner.csproj" />
-  <Project Path="../Server/RoomServer/RoomServer.csproj" />
-  <Project Path="../Assets/RoomServer/Core/RoomServer.Runtime.csproj" />
-  <Project Path="../Assets/RoomServer/Modules/RoomServer.Application.Runtime.csproj" />
-  <Project Path="../Server/MetaServer/MetaServer.csproj" />
+  <Project Path="../Server/Apps/GameRoom/GameRoom.csproj" />
+  <Project Path="../Server/Apps/Meta/Meta.csproj" />
+  <Project Path="../Server/Apps/LocalDev/LocalDev.csproj" />
+  <Project Path="../Server/Core/Core.csproj" />
+  <Project Path="../Server/Features/Features.csproj" />
   <Project Path="LiteSim.Core.Tests/LiteSim.Core.Tests.csproj" />
   <Project Path="LiteNet.Tests/LiteNet.Tests.csproj" />
   <Project Path="MetaServer.Tests/MetaServer.Tests.csproj" />

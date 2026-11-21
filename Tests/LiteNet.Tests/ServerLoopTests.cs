@@ -1,18 +1,20 @@
 using LiteNet.Transport.Kcp;
 using System.Diagnostics;
 using LiteNet.Transport;
-using RoomServer;
-using RoomServer.Application;
-using RoomServer.Runtime;
+using Server.Core.Clock;
+using Server.Features.Hosting;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Tests;
-
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Monitor;
+using Server.Apps.GameRoom.Rooms;
 namespace LiteNet.Tests
 {
     /// <summary>
     /// 定拍循环用例（《商业级通用服务端框架总设计》§5 P0-1）。
     /// </summary>
-    public sealed class ServerLoopTests
+    public sealed class PumpTests
     {
         
 
@@ -36,10 +38,10 @@ namespace LiteNet.Tests
             public void DelayUntil(IMonotonicClock clock, long targetTimestamp) => _clock.AdvanceTo(targetTimestamp);
         }
 
-        private static ServerLoop VirtualLoop(int tickRate, out VirtualClock clock)
+        private static Pump VirtualLoop(int tickRate, out VirtualClock clock)
         {
             clock = new VirtualClock();
-            return new ServerLoop(clock, new VirtualDelay(clock), pump: () => { }, tickRate: tickRate);
+            return new Pump(clock, new VirtualDelay(clock), pump: () => { }, tickRate: tickRate);
         }
 
         // ---- P0-2 验收：帧体异常被吸收（线程不得死）+ 上报节流 ----
@@ -53,7 +55,7 @@ namespace LiteNet.Tests
             var clock = new VirtualClock();
             int pumped = 0;
             var reported = new System.Collections.Generic.List<System.Exception>();
-            var loop = new ServerLoop(clock, new VirtualDelay(clock),
+            var loop = new Pump(clock, new VirtualDelay(clock),
                 pump: () => { pumped++; throw new System.InvalidOperationException("每帧必抛（坏配置形态）"); },
                 tickRate: 60,
                 onPumpError: reported.Add);
@@ -72,7 +74,7 @@ namespace LiteNet.Tests
         public void 帧体抛异常_无上报口_仅计数不中断()
         {
             var clock = new VirtualClock();
-            var loop = new ServerLoop(clock, new VirtualDelay(clock),
+            var loop = new Pump(clock, new VirtualDelay(clock),
                 pump: () => throw new System.InvalidOperationException("boom"), tickRate: 60);
 
             loop.Run(100);
@@ -116,13 +118,13 @@ namespace LiteNet.Tests
         {
             using var host = new ServerHost(new KcpTransportServer(), new RoomConfig { Map = TestMaps.Greybox(), Port = 0 }, map: TestMaps.Greybox());
             host.Ops.PrintEnabled = false;
-            var loop = new ServerLoop(host);
+            var loop = new Pump(StopwatchClock.Instance, ThreadSleepDelay.Instance, host.Pump);
 
             var watch = Stopwatch.StartNew();
             loop.Run(1000);
             watch.Stop();
 
-            ServerLoop.LoopStats stats = loop.Stats;
+            Pump.PumpStats stats = loop.Stats;
             // 正确契约：60Hz（容差只吸收宿主调度抖动，不再接受 62.5Hz 时间轴）
             Assert.InRange(stats.Ticks, 60 - 3, 60 + 3);
             Assert.Equal(0L, stats.DroppedTimeMs);           // 空载不该丢债
@@ -135,7 +137,7 @@ namespace LiteNet.Tests
         {
             using var host = new ServerHost(new KcpTransportServer(), new RoomConfig { Map = TestMaps.Greybox(), Port = 0 }, map: TestMaps.Greybox());
             host.Ops.PrintEnabled = false;
-            var loop = new ServerLoop(host);
+            var loop = new Pump(StopwatchClock.Instance, ThreadSleepDelay.Instance, host.Pump);
 
             loop.Run(300);
             long first = loop.Stats.Ticks;
@@ -153,13 +155,13 @@ namespace LiteNet.Tests
             host.Ops.PrintEnabled = false;
             // 单帧体 20ms（模拟过载：> 16.67ms 锚点周期，必然持续落后）。
             // 注：跨平台 CI——注入强度须大于两平台定时器粒度之和（Linux 1ms 精度下 8ms 不构成过载）。
-            var loop = new ServerLoop(host, () => System.Threading.Thread.Sleep(20));
+            var loop = new Pump(StopwatchClock.Instance, ThreadSleepDelay.Instance, () => System.Threading.Thread.Sleep(20));
 
             var watch = Stopwatch.StartNew();
             loop.Run(400);
             watch.Stop();
 
-            ServerLoop.LoopStats stats = loop.Stats;
+            Pump.PumpStats stats = loop.Stats;
             int maxTicksIfUnbounded = (int)(watch.ElapsedMilliseconds / 8) + 5;   // 无界追帧会把时间全填满
 
             Assert.True(stats.Ticks < maxTicksIfUnbounded,
@@ -175,7 +177,7 @@ namespace LiteNet.Tests
             // 虚拟时钟下的过载：帧体把时钟推进 5 个周期 → 每轮必落后 → 有界追赶 + 丢债（无需真实 Sleep）
             var clock = new VirtualClock();
             int pumped = 0;
-            var loop = new ServerLoop(clock, new VirtualDelay(clock),
+            var loop = new Pump(clock, new VirtualDelay(clock),
                 pump: () => { pumped++; clock.AdvanceBy(VirtualClock.Freq * 5 / 60); },   // 每帧耗时 5/60s
                 tickRate: 60);
 

@@ -115,13 +115,13 @@ namespace LiteGame.Tests.EditMode
         // ---- ② BattleRemoteMuzzleFlashDriver ----
 
         /// <summary>本地实体槽 0 + bot 槽 1（视图已建——枪口挂点依赖视图层级）。</summary>
-        private (SimWorldState World, SimView View, long Self, long Bot) Build()
+        private (SimWorldState World, BattleEntityView View, long Self, long Bot) Build()
         {
             var world = new SimWorldState { RngState = 1UL };
             long self = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 1f, 0f) }, out _);
             long bot = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(5f, 0f, 0f) }, out _);
 
-            SimView view = new SimView(world, WeaponConfig.Loaded, null,
+            BattleEntityView view = new BattleEntityView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),
                 recycler: null);
             view.AlignLocal(self);
@@ -130,7 +130,7 @@ namespace LiteGame.Tests.EditMode
         }
 
         /// <summary>给某槽视图挂一个 Muzzle 挂点（模拟武器锚点；`Weapon_Rifle` 中间层只为贴近真层级）。</summary>
-        private Transform MountMuzzle(SimView view, int slot)
+        private Transform MountMuzzle(BattleEntityView view, int slot)
         {
             Assert.IsTrue(view.TryGetView(slot, out var go), "槽位视图应已建立");
             var weapon = Scope.CreateGameObject("Weapon_Rifle");

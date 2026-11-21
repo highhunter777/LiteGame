@@ -42,6 +42,17 @@ EXIT_FAIL = 1
 EXIT_USAGE = 2
 EXIT_NOT_FOUND = 4
 EXIT_EDITOR_UNAVAILABLE = 5
+CONFIG_PROJECTIONS = {
+    "Config/roomserver.deploy.json": {
+        "container": "deploy/roomserver.container.json",
+        "windows": "deploy/roomserver.windows.json",
+    },
+    "Config/windows-build.profiles.json": {
+        "development": "BuildProfiles/windows-x64.json",
+        "next-verify": "BuildProfiles/windows-x64-next-verify.json",
+        "release": "BuildProfiles/windows-x64-release.json",
+    },
+}
 
 
 class ToolchainError(Exception):
@@ -81,6 +92,56 @@ def _print_issues(errors, warnings):
         print(f"[toolchain] WARN: {message}")
 
 
+def _merge_config(shared, overrides):
+    result = dict(shared)
+    for key, value in overrides.items():
+        if isinstance(result.get(key), dict) and isinstance(value, dict):
+            result[key] = _merge_config(result[key], value)
+        else:
+            result[key] = value
+    return result
+
+
+def _projected_configs(root):
+    for source, outputs in CONFIG_PROJECTIONS.items():
+        data = json.loads((root / source).read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or set(data) != {"shared", "profiles"}:
+            raise ValueError(f"{source}: expected shared and profiles objects")
+        shared, profiles = data["shared"], data["profiles"]
+        if not isinstance(shared, dict) or not isinstance(profiles, dict) or set(profiles) != set(outputs):
+            raise ValueError(f"{source}: expected an object for each profile: {', '.join(outputs)}")
+        for name, output in outputs.items():
+            if not isinstance(profiles[name], dict):
+                raise ValueError(f"{source}: profile {name} must be an object")
+            config = _merge_config(shared, profiles[name])
+            if "$comment" in config:
+                raise ValueError(f"{source}: $comment is reserved for generated output")
+            text = json.dumps({"$comment": f"Generated from {source} ({name}); do not edit.", **config},
+                              indent=2, ensure_ascii=False) + "\n"
+            yield output, text
+
+
+def _sync_configs(root, check):
+    try:
+        configs = list(_projected_configs(root))
+    except (OSError, ValueError) as exc:
+        return [str(exc)]
+    errors = []
+    for relative, expected in configs:
+        path = root / relative
+        try:
+            if path.is_file() and path.read_text(encoding="utf-8") == expected:
+                continue
+            if check:
+                errors.append(f"stale config: {relative} (run toolchain.py generate config)")
+            else:
+                path.write_text(expected, encoding="utf-8", newline="\n")
+                print(f"[toolchain] generated {relative}")
+        except (OSError, ValueError) as exc:
+            errors.append(f"{relative}: {exc}")
+    return errors
+
+
 def collect_checks(manifest_path, strict=False):
     manifest = _load(manifest_path)
     errors, warnings = validate_manifest(manifest, ROOT)
@@ -90,6 +151,7 @@ def collect_checks(manifest_path, strict=False):
         else:
             warnings.append(message)
     if _is_canonical(manifest_path):
+        errors.extend(_sync_configs(ROOT, check=True))
         ok, message = check_docs(manifest, ROOT, DOC_INDEX)
         if not ok:
             errors.append(message)
@@ -400,10 +462,18 @@ def cmd_run(argv):
 
 
 def cmd_generate(args):
+    tokens = list(getattr(args, "args", []) or [])
+    if tokens[:1] == ["config"]:
+        parser = argparse.ArgumentParser(prog="toolchain.py generate config")
+        parser.add_argument("--check", action="store_true", help="check projections without writing")
+        config_args = parser.parse_args(tokens[1:])
+        errors = _sync_configs(ROOT, check=config_args.check)
+        _print_issues(errors, [])
+        return EXIT_FAIL if errors else EXIT_OK
     toolbox = ROOT / "scripts" / "codegen" / "toolbox.py"
     if not toolbox.is_file():
         raise ToolchainError(f"generator toolbox missing: {toolbox}")
-    return _run_child([sys.executable, str(toolbox)] + list(getattr(args, "args", []) or []))
+    return _run_child([sys.executable, str(toolbox)] + tokens)
 
 
 def _pwsh():
@@ -516,7 +586,7 @@ def build_parser():
     # Dispatched in main() before argparse so the literal `--` separator survives.
     subparsers.add_parser("run", help="run a CLI/gate/build/content tool")
 
-    generate_parser = subparsers.add_parser("generate", help="delegate to the generator toolbox")
+    generate_parser = subparsers.add_parser("generate", help="generate config projections or run a code generator")
     generate_parser.add_argument("args", nargs=argparse.REMAINDER)
     generate_parser.set_defaults(func=cmd_generate)
 

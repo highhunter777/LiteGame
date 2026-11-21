@@ -35,7 +35,7 @@ namespace LiteGame.Battle.Feedback.DamageNumbers
         private const float CameraScaleMin = 0.6f;
         private const float CameraScaleMax = 1.4f;
 
-        private readonly SimView _view;
+        private readonly BattleEntityView _view;
         private readonly Func<TextMeshPro> _factory;
         private readonly IWorldClock _clock;
         private readonly DamageNumberStyleResolver _style;
@@ -75,7 +75,7 @@ namespace LiteGame.Battle.Feedback.DamageNumbers
             public double SpawnedAt;       // 淘汰"最旧"的判据
         }
 
-        public BattleDamageNumberDriver(SimView view, Func<TextMeshPro> factory, IWorldClock clock,
+        public BattleDamageNumberDriver(BattleEntityView view, Func<TextMeshPro> factory, IWorldClock clock,
             DamageNumberStyleResolver style = null, Func<UnityEngine.Camera> cameraOf = null,
             DamageNumberMaterialSet materials = null, IDevSession dev = null,
             DamageNumberMotionProfile? motion = null)

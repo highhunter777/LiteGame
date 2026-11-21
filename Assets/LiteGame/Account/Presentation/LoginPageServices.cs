@@ -12,5 +12,12 @@ namespace LiteGame.Account.Presentation
             Account = account ?? throw new ArgumentNullException(nameof(account));
         }
         public AccountLogin Account { get; }
+
+        internal static void RegisterPage(Action<int, PageServices> bind, UINavigationController nav,
+            UIService ui, AccountLogin account)
+        {
+            if (bind == null) throw new ArgumentNullException(nameof(bind));
+            bind(PageIds.Page_Login, new LoginPageServices(nav, ui, account));
+        }
     }
 }

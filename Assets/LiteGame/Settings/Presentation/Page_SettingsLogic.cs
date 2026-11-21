@@ -1,6 +1,8 @@
+using UnityEngine;
+using UnityEngine.UI;
+using LiteFramework.Services.UI.Widgets.Nav;
 using LiteGame.Account;
 using LiteGame.App.Pages;
-using LiteGame.Lobby.Navigation;
 using LiteGame.Settings;
 using System;
 using Cysharp.Threading.Tasks;
@@ -15,6 +17,101 @@ namespace LiteGame.Settings.Presentation
     /// <summary>设置页：五页签（音频/图形/显示/控制/常规），即改即生效、关闭落盘、对局中锁显示类。</summary>
     public sealed class Page_SettingsLogic : PageLogicBase
     {
+        [SerializeField] private Button _closeButton;
+        [SerializeField] private Button _exitMatchButton;
+        [SerializeField] private Button _resetDefaultsButton;
+        [SerializeField] private RectTransform _audioPanelContainer;
+        [SerializeField] private RectTransform _controlPanelContainer;
+        [SerializeField] private RectTransform _displayPanelContainer;
+        [SerializeField] private RectTransform _generalPanelContainer;
+        [SerializeField] private RectTransform _graphicsPanelContainer;
+        [SerializeField] private Dropdown _displayModeDropdown;
+        [SerializeField] private Dropdown _frameRateDropdown;
+        [SerializeField] private Dropdown _languageDropdown;
+        [SerializeField] private Dropdown _qualityDropdown;
+        [SerializeField] private Dropdown _resolutionDropdown;
+        [SerializeField] private Dropdown _vSyncDropdown;
+        [SerializeField] private Slider _adsSensitivitySlider;
+        [SerializeField] private Slider _lookSensitivitySlider;
+        [SerializeField] private Slider _volumeSlider;
+        [SerializeField] private ToggleTabGroup _settingsTabs;
+        [SerializeField] private Toggle _invertLookYToggle;
+        [SerializeField] private Toggle _soundToggle;
+        [SerializeField] private Text _accountText;
+        [SerializeField] private Text _adsSensitivityText;
+        [SerializeField] private Text _adsSensitivityValueText;
+        [SerializeField] private Text _closeText;
+        [SerializeField] private Text _displayModeText;
+        [SerializeField] private Text _exitMatchText;
+        [SerializeField] private Text _frameRateText;
+        [SerializeField] private Text _invertLookYText;
+        [SerializeField] private Text _languageText;
+        [SerializeField] private Text _lookSensitivityText;
+        [SerializeField] private Text _lookSensitivityValueText;
+        [SerializeField] private Text _qualityText;
+        [SerializeField] private Text _resetDefaultsText;
+        [SerializeField] private Text _resolutionText;
+        [SerializeField] private Text _serverAddressText;
+        [SerializeField] private Text _soundText;
+        [SerializeField] private Text _tabAudioText;
+        [SerializeField] private Text _tabControlText;
+        [SerializeField] private Text _tabDisplayText;
+        [SerializeField] private Text _tabGeneralText;
+        [SerializeField] private Text _tabGraphicsText;
+        [SerializeField] private Text _titleText;
+        [SerializeField] private Text _vSyncText;
+        [SerializeField] private Text _versionText;
+        [SerializeField] private Text _volumeText;
+
+        public override void ValidateBindings(Action<string> reportMissing)
+        {
+            Required(_closeButton, nameof(_closeButton), reportMissing);
+            Required(_exitMatchButton, nameof(_exitMatchButton), reportMissing);
+            Required(_resetDefaultsButton, nameof(_resetDefaultsButton), reportMissing);
+            Required(_audioPanelContainer, nameof(_audioPanelContainer), reportMissing);
+            Required(_controlPanelContainer, nameof(_controlPanelContainer), reportMissing);
+            Required(_displayPanelContainer, nameof(_displayPanelContainer), reportMissing);
+            Required(_generalPanelContainer, nameof(_generalPanelContainer), reportMissing);
+            Required(_graphicsPanelContainer, nameof(_graphicsPanelContainer), reportMissing);
+            Required(_displayModeDropdown, nameof(_displayModeDropdown), reportMissing);
+            Required(_frameRateDropdown, nameof(_frameRateDropdown), reportMissing);
+            Required(_languageDropdown, nameof(_languageDropdown), reportMissing);
+            Required(_qualityDropdown, nameof(_qualityDropdown), reportMissing);
+            Required(_resolutionDropdown, nameof(_resolutionDropdown), reportMissing);
+            Required(_vSyncDropdown, nameof(_vSyncDropdown), reportMissing);
+            Required(_adsSensitivitySlider, nameof(_adsSensitivitySlider), reportMissing);
+            Required(_lookSensitivitySlider, nameof(_lookSensitivitySlider), reportMissing);
+            Required(_volumeSlider, nameof(_volumeSlider), reportMissing);
+            Required(_settingsTabs, nameof(_settingsTabs), reportMissing);
+            Required(_invertLookYToggle, nameof(_invertLookYToggle), reportMissing);
+            Required(_soundToggle, nameof(_soundToggle), reportMissing);
+            Required(_accountText, nameof(_accountText), reportMissing);
+            Required(_adsSensitivityText, nameof(_adsSensitivityText), reportMissing);
+            Required(_adsSensitivityValueText, nameof(_adsSensitivityValueText), reportMissing);
+            Required(_closeText, nameof(_closeText), reportMissing);
+            Required(_displayModeText, nameof(_displayModeText), reportMissing);
+            Required(_exitMatchText, nameof(_exitMatchText), reportMissing);
+            Required(_frameRateText, nameof(_frameRateText), reportMissing);
+            Required(_invertLookYText, nameof(_invertLookYText), reportMissing);
+            Required(_languageText, nameof(_languageText), reportMissing);
+            Required(_lookSensitivityText, nameof(_lookSensitivityText), reportMissing);
+            Required(_lookSensitivityValueText, nameof(_lookSensitivityValueText), reportMissing);
+            Required(_qualityText, nameof(_qualityText), reportMissing);
+            Required(_resetDefaultsText, nameof(_resetDefaultsText), reportMissing);
+            Required(_resolutionText, nameof(_resolutionText), reportMissing);
+            Required(_serverAddressText, nameof(_serverAddressText), reportMissing);
+            Required(_soundText, nameof(_soundText), reportMissing);
+            Required(_tabAudioText, nameof(_tabAudioText), reportMissing);
+            Required(_tabControlText, nameof(_tabControlText), reportMissing);
+            Required(_tabDisplayText, nameof(_tabDisplayText), reportMissing);
+            Required(_tabGeneralText, nameof(_tabGeneralText), reportMissing);
+            Required(_tabGraphicsText, nameof(_tabGraphicsText), reportMissing);
+            Required(_titleText, nameof(_titleText), reportMissing);
+            Required(_vSyncText, nameof(_vSyncText), reportMissing);
+            Required(_versionText, nameof(_versionText), reportMissing);
+            Required(_volumeText, nameof(_volumeText), reportMissing);
+        }
+
         private SettingsPageServices Context => RequireContext<SettingsPageServices>();
         private ISettingsPagePort Settings => Context.Settings;
         private AccountLogin Meta => Context.Account;
@@ -27,12 +124,6 @@ namespace LiteGame.Settings.Presentation
             "UI.Settings.Tab.Audio", "UI.Settings.Tab.Graphics", "UI.Settings.Tab.Display",
             "UI.Settings.Tab.Control", "UI.Settings.Tab.General",
         };
-        private static readonly string[] TabTextNodes =
-            { "Txt_TabAudio", "Txt_TabGraphics", "Txt_TabDisplay", "Txt_TabControl", "Txt_TabGeneral" };
-        private static readonly string[] Panels =
-        {
-            "Cot_AudioPanel", "Cot_GraphicsPanel", "Cot_DisplayPanel", "Cot_ControlPanel", "Cot_GeneralPanel",
-        };
         private static readonly int[] DisplayModeValues = { 0, 1, 2 };
         private static readonly string[] DisplayModeKeys =
         {
@@ -40,12 +131,6 @@ namespace LiteGame.Settings.Presentation
         };
         private static readonly int[] VSyncValues = { -1, 1, 0 };
         private static readonly string[] VSyncKeys = { "UI.Settings.FollowPreset", "Common.On", "Common.Off" };
-        private static readonly string[] SettingsControls =
-        {
-            "Sld_Volume", "Tgl_Sound", "Ddl_Quality", "Ddl_DisplayMode", "Ddl_Resolution", "Ddl_FrameRate",
-            "Ddl_VSync", "Sld_LookSensitivity", "Sld_AdsSensitivity", "Tgl_InvertLookY", "Ddl_Language",
-            "Btn_ResetDefaults",
-        };
 
         private const int TabCount = 5;
         private const int WindowedMode = 2;
@@ -66,11 +151,11 @@ namespace LiteGame.Settings.Presentation
             var pageData = data as SettingsPageData;
             _exitable = pageData != null && pageData.BattleExit;
             _leaving = false;
-            SetVisible("Btn_ExitMatch", _exitable);
+            _exitMatchButton.gameObject.SetActive(_exitable);
             if (_exitable)
             {
-                SetTextKey("Txt_ExitMatch", string.IsNullOrEmpty(pageData.ExitKey) ? "UI.Settings.Exit" : pageData.ExitKey);
-                OnButtonClick("Btn_ExitMatch", ConfirmExit);
+                SetTextKey(_exitMatchText, string.IsNullOrEmpty(pageData.ExitKey) ? "UI.Settings.Exit" : pageData.ExitKey);
+                OnButtonClick(_exitMatchButton, ConfirmExit);
             }
 
             PushReadOnlyFacts();
@@ -78,47 +163,47 @@ namespace LiteGame.Settings.Presentation
             _tab = settings.LastTab + 1;
             if (_tab < 1 || _tab > TabCount) _tab = 1;
             ApplyTab(_tab);
-            Index.SetTab("Tabs_Settings", _tab - 1);
+            _settingsTabs.SelectSilent(_tab - 1);
 
             PushAllOptions();
             RefreshControls();
 
-            Index.OnTabChanged("Tabs_Settings", index => OnTab(index + 1));
-            Index.OnSliderChanged("Sld_Volume", value => settings.SetVolume(value));
-            Index.OnToggleChanged("Tgl_Sound", on => settings.SetSoundEnabled(on));
-            Index.OnDropdownChanged("Ddl_Quality", index => settings.SetQuality(index));
-            Index.OnDropdownChanged("Ddl_DisplayMode", index =>
+            ListenForTabChanges();
+            Listen(_volumeSlider.onValueChanged, value => settings.SetVolume(value));
+            Listen(_soundToggle.onValueChanged, on => settings.SetSoundEnabled(on));
+            Listen(_qualityDropdown.onValueChanged, index => settings.SetQuality(index));
+            Listen(_displayModeDropdown.onValueChanged, index =>
             {
                 settings.SetDisplayMode(DisplayModeValues[index]);
                 RefreshResolutionRow();
             });
-            Index.OnDropdownChanged("Ddl_Resolution", index => settings.SetResolutionIndex(index));
-            Index.OnDropdownChanged("Ddl_FrameRate", index => settings.SetFrameRate(settings.FrameRateOption(index)));
-            Index.OnDropdownChanged("Ddl_VSync", index => settings.SetVSync(VSyncValues[index]));
-            Index.OnSliderChanged("Sld_LookSensitivity", value =>
+            Listen(_resolutionDropdown.onValueChanged, index => settings.SetResolutionIndex(index));
+            Listen(_frameRateDropdown.onValueChanged, index => settings.SetFrameRate(settings.FrameRateOption(index)));
+            Listen(_vSyncDropdown.onValueChanged, index => settings.SetVSync(VSyncValues[index]));
+            Listen(_lookSensitivitySlider.onValueChanged, value =>
             {
                 settings.SetLookSensitivity(value);
                 PushSensitivityText();
             });
-            Index.OnSliderChanged("Sld_AdsSensitivity", value =>
+            Listen(_adsSensitivitySlider.onValueChanged, value =>
             {
                 settings.SetAdsSensitivity(value);
                 PushSensitivityText();
             });
-            Index.OnToggleChanged("Tgl_InvertLookY", on => settings.SetInvertLookY(on));
-            Index.OnDropdownChanged("Ddl_Language", index =>
+            Listen(_invertLookYToggle.onValueChanged, on => settings.SetInvertLookY(on));
+            Listen(_languageDropdown.onValueChanged, index =>
             {
                 settings.SetLanguage(LanguageOptions.CodeAt(index));
                 Locale?.SetLocale(settings.Language);
                 PushAllOptions();                          // 新语言下重建全部下拉文本
             });
-            OnButtonClick("Btn_ResetDefaults", ConfirmReset);
-            OnButtonClick("Btn_Close", CloseWithSave);
+            OnButtonClick(_resetDefaultsButton, ConfirmReset);
+            OnButtonClick(_closeButton, CloseWithSave);
 
             bool locked = _exitable;
-            SetInteractable("Ddl_DisplayMode", !locked);
-            SetInteractable("Ddl_VSync", !locked);
-            if (locked) SetInteractable("Ddl_Resolution", false);
+            _displayModeDropdown.interactable = !locked;
+            _vSyncDropdown.interactable = !locked;
+            if (locked) _resolutionDropdown.interactable = false;
         }
 
         /// <summary>无装配面（页面上下文未注入）：设置控件全部禁用、页签仍可切换，关闭键保留——不抛。</summary>
@@ -126,57 +211,74 @@ namespace LiteGame.Settings.Presentation
         {
             _tab = 1;
             ApplyTab(_tab);
-            foreach (string node in SettingsControls)
-                if (HasControl(node)) SetInteractable(node, false);
-            if (HasControl("Tabs_Settings"))
+            Selectable[] controls =
             {
-                Index.SetTab("Tabs_Settings", 0);
-                Index.OnTabChanged("Tabs_Settings", index => OnTab(index + 1));
-            }
-            OnButtonClick("Btn_Close", CloseWithSave);
+                _volumeSlider, _soundToggle, _qualityDropdown, _displayModeDropdown, _resolutionDropdown,
+                _frameRateDropdown, _vSyncDropdown, _lookSensitivitySlider, _adsSensitivitySlider,
+                _invertLookYToggle, _languageDropdown, _resetDefaultsButton,
+            };
+            foreach (Selectable control in controls) control.interactable = false;
+            _settingsTabs.SelectSilent(0);
+            ListenForTabChanges();
+            OnButtonClick(_closeButton, CloseWithSave);
         }
 
         private void PushStaticTexts()
         {
-            SetTextKey("Txt_Title", "Common.Settings");
-            SetTextKey("Txt_Close", "Common.Close");
-            for (int i = 0; i < TabCount; i++) SetTextKey(TabTextNodes[i], TabTextKeys[i]);
-            SetTextKey("Txt_Volume", "UI.Settings.Volume");
-            SetTextKey("Txt_Sound", "UI.Settings.Sound");
-            SetTextKey("Txt_Quality", "UI.Settings.Quality");
-            SetTextKey("Txt_DisplayMode", "UI.Settings.DisplayMode");
-            SetTextKey("Txt_Resolution", "UI.Settings.Resolution");
-            SetTextKey("Txt_FrameRate", "UI.Settings.FrameRate");
-            SetTextKey("Txt_VSync", "UI.Settings.VSync");
-            SetTextKey("Txt_LookSensitivity", "UI.Settings.LookSensitivity");
-            SetTextKey("Txt_AdsSensitivity", "UI.Settings.AdsSensitivity");
-            SetTextKey("Txt_InvertLookY", "UI.Settings.InvertLookY");
-            SetTextKey("Txt_Language", "UI.Settings.Language");
-            SetTextKey("Txt_ResetDefaults", "UI.Settings.ResetDefaults");
-            SetTextKey("Txt_Version", "Common.Version", Services != null ? Meta.Version : string.Empty);
+            SetTextKey(_titleText, "Common.Settings");
+            SetTextKey(_closeText, "Common.Close");
+            SetTextKey(_tabAudioText, TabTextKeys[0]);
+            SetTextKey(_tabGraphicsText, TabTextKeys[1]);
+            SetTextKey(_tabDisplayText, TabTextKeys[2]);
+            SetTextKey(_tabControlText, TabTextKeys[3]);
+            SetTextKey(_tabGeneralText, TabTextKeys[4]);
+            SetTextKey(_volumeText, "UI.Settings.Volume");
+            SetTextKey(_soundText, "UI.Settings.Sound");
+            SetTextKey(_qualityText, "UI.Settings.Quality");
+            SetTextKey(_displayModeText, "UI.Settings.DisplayMode");
+            SetTextKey(_resolutionText, "UI.Settings.Resolution");
+            SetTextKey(_frameRateText, "UI.Settings.FrameRate");
+            SetTextKey(_vSyncText, "UI.Settings.VSync");
+            SetTextKey(_lookSensitivityText, "UI.Settings.LookSensitivity");
+            SetTextKey(_adsSensitivityText, "UI.Settings.AdsSensitivity");
+            SetTextKey(_invertLookYText, "UI.Settings.InvertLookY");
+            SetTextKey(_languageText, "UI.Settings.Language");
+            SetTextKey(_resetDefaultsText, "UI.Settings.ResetDefaults");
+            SetTextKey(_versionText, "Common.Version", Services != null ? Meta.Version : string.Empty);
         }
 
         private void PushReadOnlyFacts()
         {
             string account = Meta.AccountId;
-            SetVisible("Txt_Account", !string.IsNullOrEmpty(account));
-            if (!string.IsNullOrEmpty(account)) SetTextKey("Txt_Account", "UI.Settings.Account", account);
+            _accountText.gameObject.SetActive(!string.IsNullOrEmpty(account));
+            if (!string.IsNullOrEmpty(account)) SetTextKey(_accountText, "UI.Settings.Account", account);
 
             string server = Meta.ServerUrl;
-            SetVisible("Txt_ServerAddress", !string.IsNullOrEmpty(server));
-            if (!string.IsNullOrEmpty(server)) SetTextKey("Txt_ServerAddress", "UI.Settings.Server", server);
+            _serverAddressText.gameObject.SetActive(!string.IsNullOrEmpty(server));
+            if (!string.IsNullOrEmpty(server)) SetTextKey(_serverAddressText, "UI.Settings.Server", server);
+        }
+
+        private void ListenForTabChanges()
+        {
+            void Changed(int index) => OnTab(index + 1);
+            _settingsTabs.OnTabChanged += Changed;
+            TrackListener(() => _settingsTabs.OnTabChanged -= Changed);
         }
 
         private void OnTab(int index)
         {
             _tab = index;
             ApplyTab(index);
-            Settings.SetLastTab(index - 1);
+            if (Services != null) Settings.SetLastTab(index - 1);
         }
 
         private void ApplyTab(int index)
         {
-            for (int i = 0; i < TabCount; i++) SetVisible(Panels[i], i + 1 == index);
+            _audioPanelContainer.gameObject.SetActive(index == 1);
+            _graphicsPanelContainer.gameObject.SetActive(index == 2);
+            _displayPanelContainer.gameObject.SetActive(index == 3);
+            _controlPanelContainer.gameObject.SetActive(index == 4);
+            _generalPanelContainer.gameObject.SetActive(index == 5);
         }
 
         /// <summary>下拉项文本：语言切换后整批重建（下拉是引擎组件，不随 LText 自动刷新）。</summary>
@@ -184,23 +286,23 @@ namespace LiteGame.Settings.Presentation
         {
             var quality = new string[QualityKeys.Length];
             for (int i = 0; i < QualityKeys.Length; i++) quality[i] = Text(QualityKeys[i]);
-            Index.SetDropdownOptions("Ddl_Quality", quality);
+            SetDropdownOptions(_qualityDropdown, quality);
 
             var modes = new string[DisplayModeKeys.Length];
             for (int i = 0; i < DisplayModeKeys.Length; i++) modes[i] = Text(DisplayModeKeys[i]);
-            Index.SetDropdownOptions("Ddl_DisplayMode", modes);
+            SetDropdownOptions(_displayModeDropdown, modes);
 
             var vsync = new string[VSyncKeys.Length];
             for (int i = 0; i < VSyncKeys.Length; i++) vsync[i] = Text(VSyncKeys[i]);
-            Index.SetDropdownOptions("Ddl_VSync", vsync);
+            SetDropdownOptions(_vSyncDropdown, vsync);
 
             PushFrameRateOptions();
             RefreshResolutionRow();
 
             var locales = new string[LanguageOptions.Count];
             for (int i = 0; i < LanguageOptions.Count; i++) locales[i] = Text(LanguageOptions.LabelKeyAt(i));
-            Index.SetDropdownOptions("Ddl_Language", locales);
-            Index.SetDropdownValue("Ddl_Language", LanguageOptions.IndexOf(Settings.Language));
+            SetDropdownOptions(_languageDropdown, locales);
+            _languageDropdown.SetValueWithoutNotify(LanguageOptions.IndexOf(Settings.Language));
         }
 
         private void PushFrameRateOptions()
@@ -214,7 +316,7 @@ namespace LiteGame.Settings.Presentation
                 options[i] = cap == 0 ? Text("UI.Settings.FrameRate.Unlimited")
                                       : cap.ToString(System.Globalization.CultureInfo.InvariantCulture);
             }
-            Index.SetDropdownOptions("Ddl_FrameRate", options);
+            SetDropdownOptions(_frameRateDropdown, options);
         }
 
         /// <summary>分辨率行：仅窗口模式可改；全屏/无边框显示"跟随显示器"并置灰。</summary>
@@ -223,26 +325,26 @@ namespace LiteGame.Settings.Presentation
             ISettingsPagePort settings = Settings;
             if (settings.DisplayMode != WindowedMode)
             {
-                Index.SetDropdownOptions("Ddl_Resolution", new[] { Text("UI.Settings.Resolution.FollowDisplay") });
-                Index.SetDropdownValue("Ddl_Resolution", 0);
-                SetInteractable("Ddl_Resolution", false);
+                SetDropdownOptions(_resolutionDropdown, new[] { Text("UI.Settings.Resolution.FollowDisplay") });
+                _resolutionDropdown.SetValueWithoutNotify(0);
+                _resolutionDropdown.interactable = false;
                 return;
             }
 
             int count = settings.ResolutionCount();
             var options = new string[count];
             for (int i = 0; i < count; i++) options[i] = settings.ResolutionLabel(i);
-            Index.SetDropdownOptions("Ddl_Resolution", options);
+            SetDropdownOptions(_resolutionDropdown, options);
             int index = settings.ResolutionIndex;
-            Index.SetDropdownValue("Ddl_Resolution", index >= 0 ? index : 0);
-            SetInteractable("Ddl_Resolution", !_exitable);
+            _resolutionDropdown.SetValueWithoutNotify(index >= 0 ? index : 0);
+            _resolutionDropdown.interactable = !_exitable;
         }
 
         private void PushSensitivityText()
         {
             ISettingsPagePort settings = Settings;
-            SetText("Txt_LookSensitivityValue", Percent(settings.LookSensitivity));
-            SetText("Txt_AdsSensitivityValue", Percent(settings.AdsSensitivity));
+            SetText(_lookSensitivityValueText, Percent(settings.LookSensitivity));
+            SetText(_adsSensitivityValueText, Percent(settings.AdsSensitivity));
         }
 
         private static string Percent(float value)
@@ -251,16 +353,16 @@ namespace LiteGame.Settings.Presentation
         private void RefreshControls()
         {
             ISettingsPagePort settings = Settings;
-            Index.SetSlider("Sld_Volume", settings.Volume);
-            Index.SetToggle("Tgl_Sound", settings.SoundEnabled);
-            Index.SetDropdownValue("Ddl_Quality", settings.Quality);
-            Index.SetDropdownValue("Ddl_DisplayMode", IndexOf(DisplayModeValues, settings.DisplayMode, 1));
+            _volumeSlider.SetValueWithoutNotify(settings.Volume);
+            _soundToggle.SetIsOnWithoutNotify(settings.SoundEnabled);
+            _qualityDropdown.SetValueWithoutNotify(settings.Quality);
+            _displayModeDropdown.SetValueWithoutNotify(IndexOf(DisplayModeValues, settings.DisplayMode, 1));
             RefreshResolutionRow();
-            Index.SetDropdownValue("Ddl_FrameRate", FrameRateIndex(settings));
-            Index.SetDropdownValue("Ddl_VSync", IndexOf(VSyncValues, settings.VSync, 0));
-            Index.SetSlider("Sld_LookSensitivity", settings.LookSensitivity);
-            Index.SetSlider("Sld_AdsSensitivity", settings.AdsSensitivity);
-            Index.SetToggle("Tgl_InvertLookY", settings.InvertLookY);
+            _frameRateDropdown.SetValueWithoutNotify(FrameRateIndex(settings));
+            _vSyncDropdown.SetValueWithoutNotify(IndexOf(VSyncValues, settings.VSync, 0));
+            _lookSensitivitySlider.SetValueWithoutNotify(settings.LookSensitivity);
+            _adsSensitivitySlider.SetValueWithoutNotify(settings.AdsSensitivity);
+            _invertLookYToggle.SetIsOnWithoutNotify(settings.InvertLookY);
             PushSensitivityText();
         }
 
@@ -297,21 +399,21 @@ namespace LiteGame.Settings.Presentation
 
         private void ConfirmExit() => ConfirmExitAsync().ForgetLogged("Page_Settings.exit");
 
-        /// <summary>确认离房：只表达离房意图，页面保留到统一恢复清理完成后由 PageFlow 回大厅。</summary>
+        /// <summary>确认退出后提交离场请求，由当前对局流程清理资源并恢复页面。</summary>
         private async UniTask ConfirmExitAsync()
         {
             if (_leaving) return;
             _leaving = true;
-            SetInteractable("Btn_ExitMatch", false);
+            _exitMatchButton.interactable = false;
             IConfirmDialog confirm = Confirm;
             int generation = Form.DisplayGeneration;
             bool ok = await confirm.ShowAsync(Text("UI.Settings.ExitConfirmTitle"),
                 Text("UI.Settings.ExitConfirmMessage"), Text("Common.Confirm"), Text("Common.Cancel"));
             if (!Form.IsDisplayCurrent(generation)) return;
             _leaving = false;
-            SetInteractable("Btn_ExitMatch", true);
+            _exitMatchButton.interactable = true;
             if (!ok) return;
-            Context.Rooms.LeaveMatch();
+            Context.LeaveMatch();
         }
 
         private void CloseWithSave()

@@ -2,7 +2,6 @@ using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.Session.Identity;
 using LiteSim.Combat.Config;
 using System;
-using LiteSync.Client;
 using System.Threading;
 using LiteFramework;
 using LiteFramework.Hosting.Identity;
@@ -34,7 +33,7 @@ using LiteSync.Client.Session;
 namespace LiteGame.Battle.Session.Runtime
 {
     /// <summary>
-    /// 对局上下文：一局对局的**运行态编排**——网络事件 → 持久镜像重建（协议单源 SnapshotReassembler）→ 预测/和解（RollbackSim）→ 表现视图（SimView/相机/动画）→ 输入上行。
+    /// 对局上下文：一局对局的**运行态编排**——网络事件 → 持久镜像重建（协议单源 SnapshotReassembler）→ 预测/和解（RollbackSim）→ 表现视图（BattleEntityView/相机/动画）→ 输入上行。
     /// </summary>
     public sealed class BattleContext : IDisposable
     {
@@ -51,7 +50,7 @@ namespace LiteGame.Battle.Session.Runtime
         public BattleRunOutcome? EndedReason { get; private set; }
 
         public ClientSessionPhase SessionPhase => _battle.Phase;
-        public int PlayerId => _battle.Client.PlayerId;
+        public int PlayerId => _battle.PlayerId;
         /// <summary>本局标识（StartGame.MatchId；空 = 未开局）——日志关联/现场包共用。</summary>
         public string MatchId => _matchId;
         /// <summary>本局玩法配置摘要（ConfigHash 复算值；0 = 未校验）——现场包身份面。</summary>
@@ -59,7 +58,7 @@ namespace LiteGame.Battle.Session.Runtime
 
         /// <summary>现场包身份（BuildHash/AppVersion/Platform；装配注入，测试可为空）。</summary>
         public DiagnosticIdentity DiagnosticsIdentity => _diagnosticsIdentity;
-        public LiteSync.Protocol.Proto.MatchEnded MatchResult => _battle.Client.MatchResult;
+        public LiteSync.Protocol.Proto.MatchEnded MatchResult => _battle.MatchResult;
 
         /// <summary>本地玩家实体 Id（0 = 尚未对齐——首份快照按 Slot==PlayerId 解析）。</summary>
         public long LocalEntityId => _state.LocalEntityId;
@@ -87,7 +86,7 @@ namespace LiteGame.Battle.Session.Runtime
         public MatchTestRules MatchRules => _state.Rules;
 
         /// <summary>最近一次收到的快照帧号（诊断/兜底——视点帧请用 <see cref="ViewRenderFrame"/>）。</summary>
-        public int LastSnapshotFrame => _battle.Client.LastSnapshotFrame;
+        public int LastSnapshotFrame => _battle.LastSnapshotFrame;
 
         /// <summary>视图当前渲染帧（tick 帧轴；延迟补偿的 `viewFrame` 单源）。视图未挂/尚无快照时
         /// 回落 <see cref="LastSnapshotFrame"/>（纯会话/测试形态）。</summary>
@@ -105,12 +104,8 @@ namespace LiteGame.Battle.Session.Runtime
         /// <summary>网络质量观测（会话面透传——HUD 展示；表现/诊断面，不参与判定）。</summary>
         public NetworkQuality NetworkQuality => _battle.Quality;
 
-        /// <summary>调试口（开发装配消费）：会话客户端端口——断线/重连动作经 <c>DebugKernel.Network</c> 收口，
-        /// 投影不直调（《GM 与调试工具分层专项设计》§7"投影不另写动作"）。发布形态无写入者。</summary>
-        public IBattleClient DebugBattle => _battle;
-
-        /// <summary>调试口（开发装配消费的开关面；发布形态无写入者，默认值＝产品行为）。</summary>
-        public BattleDebugPort DebugPort { get; } = new BattleDebugPort();
+        internal IBattleClient SessionClient => _battle;
+        internal BattleDebugPort DebugPort { get; }
 
         private readonly BattleLogContext _battleLogContext;
         private readonly IBattleClient _battle;
@@ -156,6 +151,7 @@ namespace LiteGame.Battle.Session.Runtime
             if (accountScope == null) throw new ArgumentNullException(nameof(accountScope));
             if (map == null) throw new ArgumentException(
                 "地图必填——装配经 IMatchRuntime.Maps 注入（D22：无回退地图）", nameof(map));
+            DebugPort = new BattleDebugPort(_battle.Disconnect, _battle.BeginReconnect);
             _publishRules = PublishRules;
             _state = new BattleSimulationState(map,
                 matchIdentity ?? new GameplayMatchIdentity(gameplayDigestBase), rules);
@@ -164,37 +160,37 @@ namespace LiteGame.Battle.Session.Runtime
             _events = events;         // 局内事件总线（Match Scope 持有；null = 测试直构）
             // 定容依据＝**JoinAck 权威事实**（开房参数批：玩家开房时可选人数；0 = 未标注 → 默认 2 座回落）。
             // 构造点晚于 JoinAck（同地图：MapId 已定值）——见 BattleDomainFactory 装配序。
-            ExpectedPlayers = battle.Client.ExpectedPlayers > 0
-                ? battle.Client.ExpectedPlayers
+            ExpectedPlayers = battle.ExpectedPlayers > 0
+                ? battle.ExpectedPlayers
                 : DefaultExpectedPlayers;
             _inputs = new BattleInputPipeline(_battle, inputProvider, ExpectedPlayers);
             try
             {
                 _matchScope = accountScope.CreateChild("Battle");
-                RoomClient client = _battle.Client;
                 // 先登记退订，再接线；构造失败也能撤销已成功的订阅。
                 _matchScope.Register(new DelegatedDisposable(() =>
                 {
-                    client.OnStartGame -= OnStartGame;
-                    client.OnSnapshot -= OnSnapshot;
-                    client.OnCombatEvents -= OnCombatEvents;
-                    client.OnMatchEnded -= OnMatchEnded;
-                    client.OnReconnectResponse -= OnReconnectResponse;
-                    client.OnPhaseChanged -= OnPhaseChanged;
+                    _battle.StartGameReceived -= OnStartGame;
+                    _battle.SnapshotReceived -= OnSnapshot;
+                    _battle.CombatEventsReceived -= OnCombatEvents;
+                    _battle.MatchEndedReceived -= OnMatchEnded;
+                    _battle.ReconnectResponseReceived -= OnReconnectResponse;
+                    _battle.PhaseChanged -= OnPhaseChanged;
                     UnityEngine.Application.logMessageReceivedThreaded -= OnUnityLogForDiagnostics;
                 }));
-                client.OnStartGame += OnStartGame;
-                client.OnSnapshot += OnSnapshot;
-                client.OnCombatEvents += OnCombatEvents;
-                client.OnMatchEnded += OnMatchEnded;
-                client.OnReconnectResponse += OnReconnectResponse;
-                client.OnPhaseChanged += OnPhaseChanged;
+                _battle.StartGameReceived += OnStartGame;
+                _battle.SnapshotReceived += OnSnapshot;
+                _battle.CombatEventsReceived += OnCombatEvents;
+                _battle.MatchEndedReceived += OnMatchEnded;
+                _battle.ReconnectResponseReceived += OnReconnectResponse;
+                _battle.PhaseChanged += OnPhaseChanged;
                 UnityEngine.Application.logMessageReceivedThreaded += OnUnityLogForDiagnostics;
 
                 // 补上接线前已到达的开局/终局事实。
-                var late = client.StartGame;
+                var late = _battle.StartGame;
                 if (late != null) OnStartGame(late);
-                if (client.MatchResult != null) OnMatchEnded(client.MatchResult);
+                var result = _battle.MatchResult;
+                if (result != null) OnMatchEnded(result);
             }
             catch (Exception failure)
             {
@@ -218,7 +214,7 @@ namespace LiteGame.Battle.Session.Runtime
             // 回滚/和解 → 视图静默闸；帧事件在**逻辑帧边界**交付（事件是帧内瞬态，事后轮询读不到）。
             if (_state.Sim != null)
             {
-                WireSimView(view);
+                WireSimulationToView(view);
                 View.AlignLocal(_state.LocalEntityId);
             }
         }
@@ -271,7 +267,7 @@ namespace LiteGame.Battle.Session.Runtime
         private void End(BattleRunOutcome reason)
         {
             if (Interlocked.Exchange(ref _ended, 1) != 0) return;   // 恰好一次（重复 Leave 不重复发）
-            if (reason == BattleRunOutcome.Leave) _battle.Client.SendLeave();   // 先告知服务端释放席位（未入座/已断开自动 no-op）
+            if (reason == BattleRunOutcome.Leave) _battle.SendLeave();   // 先告知服务端释放席位（未入座/已断开自动 no-op）
             EndedReason = reason;
             Ended?.Invoke(reason);
         }
@@ -291,15 +287,15 @@ namespace LiteGame.Battle.Session.Runtime
                 End(BattleRunOutcome.SessionFailed);
                 return;
             }
-            if (View != null) WireSimView(View);
+            if (View != null) WireSimulationToView(View);
         }
 
         private void PublishRules(MatchTestRules rules) => RulesBound?.Invoke(rules);
 
         /// <summary>Sim → 视图接线（单写者：重复绑定先摘旧视图，避免 event 叠加重复投递）。</summary>
-        private void WireSimView(IBattleView view)
+        private void WireSimulationToView(IBattleView view)
         {
-            view.SetSnapshotHz(_battle.Client.SnapshotHz > 0 ? _battle.Client.SnapshotHz : global::LiteSync.Protocol.ProtocolConstants.DefaultSnapshotHz);
+            view.SetSnapshotHz(_battle.SnapshotHz > 0 ? _battle.SnapshotHz : global::LiteSync.Protocol.ProtocolConstants.DefaultSnapshotHz);
             if (_state.Sim == null) return;
             if (_wiredView != null)
             {
@@ -328,7 +324,7 @@ namespace LiteGame.Battle.Session.Runtime
 
             if (_state.ApplySnapshot(snapshot, PlayerId, View, _publishRules))
             {
-                _battle.Client.SendMismatch(snapshot.Frame);
+                _battle.SendMismatch(snapshot.Frame);
                 CaptureDiagnosticsBundle(snapshot.Frame, "checksum-mismatch");
             }
             _state.PushToView(View);
@@ -358,7 +354,7 @@ namespace LiteGame.Battle.Session.Runtime
 
         /// <summary>
         /// 重连恢复（§9.3 步骤 3~5）：仅 Restoring 相位可应用——权威全量重建镜像 → 和解到该帧 →
-        /// <see cref="RoomClient.CompleteRestore"/> 发恢复 ACK（服务器收到前抑制本席位增量广播）。
+        /// <see cref="IBattleClient.CompleteRestore"/> 发恢复 ACK（服务器收到前抑制本席位增量广播）。
         /// </summary>
         private void OnReconnectResponse(LiteSync.Protocol.Proto.ReconnectResponse response)
         {
@@ -370,7 +366,7 @@ namespace LiteGame.Battle.Session.Runtime
 
             _state.Restore(response.Snapshot, PlayerId, View);
 
-            _battle.Client.CompleteRestore();
+            _battle.CompleteRestore();
         }
 
         /// <summary>相位迁移：断线自动重连（凭票据；调试开关可抑制）；Failed → 对局终结（流程层裁决去留）。</summary>
@@ -400,10 +396,21 @@ namespace LiteGame.Battle.Session.Runtime
         }
     }
 
-    /// <summary>对局调试口：开发装配的开关面（与 <see cref="BattleContext"/> 同文件——同一变化原因，不引新单元）。
-    /// 发布形态无写入者，开关恒默认值＝产品行为。</summary>
+    /// <summary>对局网络调试口：仅提供断线、手动重连和自动重连抑制；发布形态不开启抑制。</summary>
     public sealed class BattleDebugPort
     {
+        private readonly Action _disconnect;
+        private readonly Func<bool> _beginReconnect;
+
+        internal BattleDebugPort(Action disconnect, Func<bool> beginReconnect)
+        {
+            _disconnect = disconnect;
+            _beginReconnect = beginReconnect;
+        }
+
+        internal void ForceDisconnect() => _disconnect();
+        internal bool BeginReconnect() => _beginReconnect();
+
         /// <summary>true = <see cref="ClientSessionPhase.SuspectedLost"/> 时不自动重连（停在断线态等手动恢复）。</summary>
         public bool SuppressAutoReconnect { get; set; }
     }

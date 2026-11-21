@@ -44,7 +44,7 @@ namespace LiteGame.Battle.Camera
         private readonly CameraAimBlendDriver _aimBlend;   // 瞄准事实 → 相机混合（宽度取相机域常量单源）
 
         private bool _disposed;
-        private SimView _view;
+        private BattleEntityView _view;
         private ILookDevice _lookDevice;              // 自由视角设备能力（增量/肩位/自由观察冻结；null = 无形态）
         private Func<Vector2> _lookDeltaOf;           // 视角增量来源（设备源适配器 LookDelta；随本局设备源挂/摘）
         private Func<bool> _shoulderSwapOf;            // 左右肩切换沿（设备源适配器；随本局设备源挂/摘）
@@ -70,7 +70,7 @@ namespace LiteGame.Battle.Camera
         public Vector3? AimPoint => _aimPointOf?.Invoke();
 
         /// <summary>挂本局视图与设备源适配器（设备源已在装配根装好；本件只取增量/瞄准点读口）。</summary>
-        public void Attach(SimView view)
+        public void Attach(BattleEntityView view)
         {
             if (_disposed) throw new ObjectDisposedException(nameof(BattleLookController));
             _view = view;
@@ -169,11 +169,6 @@ namespace LiteGame.Battle.Camera
             if (!pointerLocked && (_freeLooking || _recenterRemaining > 0f)) ExitFreeLookImmediate();
 
             _aimBlend.Tick(aiming, elapseSeconds);
-            if (_camera != null)                 // 瞄准点（世界）→ 瞄准机近距后撤（适配器按视角前向投影换算）
-            {
-                Vector3? aimPoint = _aimPointOf?.Invoke();
-                _camera.SetAimPoint(aimPoint ?? default, aimPoint.HasValue);
-            }
 
             // 指针锁定（TPS 输入形态）：控制中 = 锁定+隐藏（准心是唯一瞄准标示）；
             // 门被拦/视图未建/死亡 = 解锁恢复（模态要点按钮）。Cursor 唯一写者是 PointerLockService。
@@ -265,7 +260,7 @@ namespace LiteGame.Battle.Camera
             FreezeAim(false);
         }
 
-        /// <summary>本地是否阵亡（预测态锁存判据——<see cref="SimView.IsDead"/> 单源）。</summary>
+        /// <summary>本地是否阵亡（预测态锁存判据——<see cref="BattleEntityView.IsDead"/> 单源）。</summary>
         private bool IsLocalDead()
         {
             int slot = LocalSlot();

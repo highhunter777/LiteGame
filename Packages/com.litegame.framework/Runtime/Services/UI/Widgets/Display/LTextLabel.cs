@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using LiteFramework;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+
 using LiteFramework.Core.Logging;
 using LiteFramework.Hosting.Lifecycle;
 using LiteFramework.Services.UI.Anim;
@@ -168,7 +169,7 @@ namespace LiteFramework.Services.UI.Widgets.Display
             OnCompleted?.Invoke();
         }
 
-        /// <summary>解析文本目标（一次；TMP 优先回退 UGUI Text——与 UIBindIndex.SetText 同序）。</summary>
+        /// <summary>解析文本目标（优先 TMP，回退到 UGUI Text）。</summary>
         private bool ResolveTarget()
         {
             if (_targetResolved) return _tmp != null || _legacy != null;

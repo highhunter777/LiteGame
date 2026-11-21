@@ -4,15 +4,82 @@
   "name": "litegame-toolchain",
   "updatedAt": "2026-11-10",
   "categories": [
-    { "id": "baking", "title": "内容烘焙", "order": 10, "docs": "Docs/设计文档/游戏玩法/烘焙工具箱专项设计.md" },
-    { "id": "ui", "title": "UI 工具", "order": 20, "docs": "Docs/设计文档/客户端/UI系统/UI编辑器工具链专项设计.md" },
-    { "id": "debug", "title": "调试与诊断", "order": 30, "docs": "Docs/设计文档/架构/GM与调试工具分层专项设计.md", "allowDocs": ["Docs/说明/11-构建与本地联测.md", "Docs/说明/13-调试面与排障.md"] },
-    { "id": "codegen", "title": "代码生成", "order": 40, "docs": "Docs/设计文档/架构/生成器工具箱专项设计.md", "allowDocs": ["Docs/说明/14-代码地图与根目录.md", "Docs/说明/11-构建与本地联测.md", "Docs/设计文档/客户端/UI系统/UI编辑器工具链专项设计.md"] },
-    { "id": "deploy", "title": "部署与云运维", "order": 45, "docs": "Docs/说明/12-云侧部署与联机测试.md", "allowDocs": ["Docs/说明/12-云侧部署与联机测试.md"] },
-    { "id": "quality", "title": "质量门禁", "order": 50, "docs": "Docs/说明/10-测试与门禁.md", "allowDocs": ["Docs/规范/03-领域查询表.md", "Docs/说明/15-工具链手册.md"] },
-    { "id": "build", "title": "构建", "order": 60, "docs": "Docs/说明/10-测试与门禁.md" },
-    { "id": "content", "title": "内容发布", "order": 65, "docs": "Docs/设计文档/客户端/内容/资源收集目录专项设计.md" },
-    { "id": "env", "title": "环境与索引", "order": 70, "docs": "Docs/说明/15-工具链手册.md", "allowDocs": ["Docs/说明/10-测试与门禁.md", "Docs/说明/16-环境复原与机器差异.md", "Docs/说明/11-构建与本地联测.md", "Docs/说明/15-工具链手册.md", "Docs/设计文档/测试与性能/调试与开发工具链演进路线图.md"] }
+    {
+      "id": "baking",
+      "title": "内容烘焙",
+      "order": 10,
+      "docs": "Docs/设计文档/游戏玩法/烘焙工具箱专项设计.md"
+    },
+    {
+      "id": "ui",
+      "title": "UI 工具",
+      "order": 20,
+      "docs": "Docs/设计文档/客户端/UI系统/UI编辑器工具链专项设计.md"
+    },
+    {
+      "id": "debug",
+      "title": "调试与诊断",
+      "order": 30,
+      "docs": "Docs/设计文档/架构/GM与调试工具分层专项设计.md",
+      "allowDocs": [
+        "Docs/说明/11-构建与本地联测.md",
+        "Docs/说明/13-调试面与排障.md"
+      ]
+    },
+    {
+      "id": "codegen",
+      "title": "代码生成",
+      "order": 40,
+      "docs": "Docs/设计文档/架构/生成器工具箱专项设计.md",
+      "allowDocs": [
+        "Docs/说明/14-代码地图与根目录.md",
+        "Docs/说明/11-构建与本地联测.md",
+        "Docs/设计文档/客户端/UI系统/UI编辑器工具链专项设计.md"
+      ]
+    },
+    {
+      "id": "deploy",
+      "title": "部署与云运维",
+      "order": 45,
+      "docs": "Docs/说明/12-云侧部署与联机测试.md",
+      "allowDocs": [
+        "Docs/说明/12-云侧部署与联机测试.md"
+      ]
+    },
+    {
+      "id": "quality",
+      "title": "质量门禁",
+      "order": 50,
+      "docs": "Docs/说明/10-测试与门禁.md",
+      "allowDocs": [
+        "Docs/说明/15-工具链手册.md"
+      ]
+    },
+    {
+      "id": "build",
+      "title": "构建",
+      "order": 60,
+      "docs": "Docs/说明/10-测试与门禁.md"
+    },
+    {
+      "id": "content",
+      "title": "内容发布",
+      "order": 65,
+      "docs": "Docs/设计文档/客户端/内容/资源收集目录专项设计.md"
+    },
+    {
+      "id": "env",
+      "title": "环境与索引",
+      "order": 70,
+      "docs": "Docs/说明/15-工具链手册.md",
+      "allowDocs": [
+        "Docs/说明/10-测试与门禁.md",
+        "Docs/说明/16-环境复原与机器差异.md",
+        "Docs/说明/11-构建与本地联测.md",
+        "Docs/说明/15-工具链手册.md",
+        "Docs/设计文档/测试与性能/调试与开发工具链演进路线图.md"
+      ]
+    }
   ],
   "tools": [
     {
@@ -26,7 +93,9 @@
       "summary": "身位/枪口/持枪/爆头/根位移/地图的统一烘焙入口。",
       "docs": "Docs/设计文档/游戏玩法/烘焙工具箱专项设计.md",
       "menu": "LiteGame/烘焙工具箱",
-      "writes": ["generated"],
+      "writes": [
+        "generated"
+      ],
       "destructive": false,
       "order": 10
     },
@@ -40,14 +109,26 @@
       "handler": "baking.body",
       "summary": "从 Player(Rifle) 的 CharacterController 写 #combatgeom 的 body_radius/hitscan_height 并同步入库 CC 夹具（可预览/回滚）。",
       "docs": "Docs/设计文档/游戏玩法/烘焙工具箱专项设计.md",
-      "writes": ["generated"],
+      "writes": [
+        "generated"
+      ],
       "destructive": false,
       "order": 20,
       "outputs": [
-        { "path": "Luban/Data/#combatgeom.xlsx", "kind": "data" },
-        { "path": "Tests/EditMode/Fixtures/BodyCc.json", "kind": "data" }
+        {
+          "path": "Luban/Data/#combatgeom.xlsx",
+          "kind": "data"
+        },
+        {
+          "path": "Tests/EditMode/Fixtures/BodyCc.json",
+          "kind": "data"
+        }
       ],
-      "safety": { "dryRun": "supported", "undo": "file", "confirmation": "none" }
+      "safety": {
+        "dryRun": "supported",
+        "undo": "file",
+        "confirmation": "none"
+      }
     },
     {
       "id": "baking.muzzle",
@@ -59,13 +140,22 @@
       "handler": "baking.muzzle",
       "summary": "采样 Muzzle 锚点写 #combatgeom 的 muzzle_fwd/muzzle_right/muzzle_height（可预览/回滚）。",
       "docs": "Docs/设计文档/游戏玩法/烘焙工具箱专项设计.md",
-      "writes": ["generated"],
+      "writes": [
+        "generated"
+      ],
       "destructive": false,
       "order": 30,
       "outputs": [
-        { "path": "Luban/Data/#combatgeom.xlsx", "kind": "data" }
+        {
+          "path": "Luban/Data/#combatgeom.xlsx",
+          "kind": "data"
+        }
       ],
-      "safety": { "dryRun": "supported", "undo": "file", "confirmation": "none" }
+      "safety": {
+        "dryRun": "supported",
+        "undo": "file",
+        "confirmation": "none"
+      }
     },
     {
       "id": "baking.grip",
@@ -77,13 +167,22 @@
       "handler": "baking.grip",
       "summary": "采样持枪手/武器骨局部变换写 grip.bin 数据产物（可预览/回滚）。",
       "docs": "Docs/设计文档/游戏玩法/烘焙工具箱专项设计.md",
-      "writes": ["generated"],
+      "writes": [
+        "generated"
+      ],
       "destructive": false,
       "order": 40,
       "outputs": [
-        { "path": "Assets/GameData/Config/runtime/grip.bin", "kind": "data" }
+        {
+          "path": "Assets/GameData/Config/runtime/grip.bin",
+          "kind": "data"
+        }
       ],
-      "safety": { "dryRun": "supported", "undo": "file", "confirmation": "none" }
+      "safety": {
+        "dryRun": "supported",
+        "undo": "file",
+        "confirmation": "none"
+      }
     },
     {
       "id": "baking.root-motion",
@@ -95,13 +194,22 @@
       "handler": "baking.root-motion",
       "summary": "按 RootMotionBakeConfig 写 rootmotion.bin 数据产物（可预览/回滚）。",
       "docs": "Docs/设计文档/游戏玩法/烘焙工具箱专项设计.md",
-      "writes": ["generated"],
+      "writes": [
+        "generated"
+      ],
       "destructive": false,
       "order": 50,
       "outputs": [
-        { "path": "Assets/GameData/Config/runtime/rootmotion.bin", "kind": "data" }
+        {
+          "path": "Assets/GameData/Config/runtime/rootmotion.bin",
+          "kind": "data"
+        }
       ],
-      "safety": { "dryRun": "supported", "undo": "file", "confirmation": "none" }
+      "safety": {
+        "dryRun": "supported",
+        "undo": "file",
+        "confirmation": "none"
+      }
     },
     {
       "id": "baking.map",
@@ -113,240 +221,39 @@
       "handler": "baking.map",
       "summary": "按 BakeTargets.Maps 逐图烘焙 Luban JSON（可预览/回滚）。",
       "docs": "Docs/设计文档/游戏玩法/烘焙工具箱专项设计.md",
-      "writes": ["generated"],
+      "writes": [
+        "generated"
+      ],
       "destructive": false,
       "order": 60,
       "outputs": [
-        { "path": "Luban/Data/Map/", "kind": "data" }
+        {
+          "path": "Luban/Data/Map/",
+          "kind": "data"
+        }
       ],
-      "safety": { "dryRun": "supported", "undo": "file", "confirmation": "none" }
-    },
-    {
-      "id": "ui.workbench",
-      "title": "UI 工作台",
-      "category": "ui",
-      "kind": "window",
-      "plane": "editor",
-      "purpose": "dev",
-      "handler": "ui.workbench",
-      "summary": "UI 制作唯一入口：页面/控件库/绑定/校验四透视，角色 Lane 与阶段门控。",
-      "docs": "Docs/设计文档/客户端/UI系统/UI编辑器工具链专项设计.md",
-      "menu": "LiteGame/UI/制作/UI 工作台",
-      "writes": ["asset", "source"],
-      "destructive": false,
-      "order": 30
-    },
-    {
-      "id": "ui.page-scaffold",
-      "title": "起页（美术）",
-      "category": "ui",
-      "kind": "window",
-      "plane": "editor",
-      "purpose": "dev",
-      "handler": "ui.page-scaffold",
-      "summary": "从视觉基线复制自包含 prefab、补页根契约并写页面清单草稿；不写表。",
-      "docs": "Docs/设计文档/客户端/UI系统/UI编辑器工具链专项设计.md",
-      "menu": "LiteGame/UI/制作/起页（仅 prefab）",
-      "writes": ["asset"],
-      "outputs": [
-        { "path": "Assets/LiteGame/Modules/UI/Content/Screens/", "kind": "asset" },
-        { "path": "Assets/LiteGame/Editor/UITools/UIPageManifest.json", "kind": "data" }
-      ],
-      "destructive": false,
-      "order": 35
-    },
-    {
-      "id": "ui.page-register",
-      "title": "页面登记（工程）",
-      "category": "ui",
-      "kind": "window",
-      "plane": "editor",
-      "purpose": "dev",
-      "handler": "ui.page-register",
-      "summary": "草稿页登记：tbuiform 行、Luban+BuildHash、清单状态/缓存。",
-      "docs": "Docs/设计文档/客户端/UI系统/UI编辑器工具链专项设计.md",
-      "menu": "LiteGame/UI/制作/页面登记",
-      "writes": ["asset", "source", "generated"],
-      "outputs": [
-        { "path": "Luban/Data/#uiform.xlsx", "kind": "data" },
-        { "path": "Assets/GameData/Generated/", "kind": "generated" },
-        { "path": "Assets/LiteGame/Editor/UITools/UIPageManifest.json", "kind": "data" }
-      ],
-      "destructive": false,
-      "order": 36
-    },
-    {
-      "id": "ui.preview-matrix",
-      "title": "UI 截图矩阵",
-      "category": "ui",
-      "kind": "window",
-      "plane": "editor",
-      "purpose": "dev",
-      "handler": "ui.preview-matrix",
-      "summary": "页×设备档×语言×字体缩放组合截图（Play 内逐档应用→稳定帧→ScreenCapture），产物落 Artifacts/PreviewMatrix/（不入库）。",
-      "docs": "Docs/设计文档/客户端/UI系统/UI编辑器工具链专项设计.md",
-      "menu": "LiteGame/UI/预览/截图矩阵",
-      "writes": ["none"],
-      "outputs": [
-        { "path": "Artifacts/PreviewMatrix/", "kind": "report" }
-      ],
-      "destructive": false,
-      "order": 37
+      "safety": {
+        "dryRun": "supported",
+        "undo": "file",
+        "confirmation": "none"
+      }
     },
     {
       "id": "ui.validate",
-      "title": "校验 UI 资产",
+      "title": "检查 UI 页面",
       "category": "ui",
       "kind": "action",
       "plane": "editor",
       "purpose": "dev",
       "handler": "ui.validate",
-      "summary": "跑 UI 规则集（视觉单一来源、绑定命名、生成物 hash、表路径）。",
-      "docs": "Docs/设计文档/客户端/UI系统/UI编辑器工具链专项设计.md",
-      "menu": "LiteGame/UI/校验/校验 UI 资产",
-      "writes": ["none"],
+      "summary": "检查客户端页面目录的重复登记、Prefab 和必需控件引用。",
+      "docs": "Docs/规范/04-UI制作与交接.md",
+      "menu": "LiteGame/UI/检查 UI 页面",
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 50
-    },
-    {
-      "id": "ui.style.colors-refresh",
-      "title": "刷新 UI 颜色",
-      "category": "ui",
-      "kind": "action",
-      "plane": "editor",
-      "purpose": "dev",
-      "handler": "ui.style.colors-refresh",
-      "summary": "三段式刷新：UiStyleRef 按声明应用 → 三 widget 状态色迁移填 token → 裸值最近匹配收敛（P2-3 B2）。",
-      "docs": "Docs/设计文档/客户端/UI系统/UI编辑器工具链专项设计.md",
-      "menu": "LiteGame/UI/样式工具/刷新 UI 颜色（按 token 收敛）",
-      "writes": ["asset"],
-      "outputs": [
-        { "path": "Assets/ShareResource/UI/Widgets/", "kind": "asset" },
-        { "path": "Assets/LiteGame/Modules/UI/Content/Screens/", "kind": "asset" }
-      ],
-      "destructive": false,
-      "order": 60
-    },
-    {
-      "id": "ui.style.colors-report",
-      "title": "对账 UI 颜色",
-      "category": "ui",
-      "kind": "action",
-      "plane": "editor",
-      "purpose": "dev",
-      "handler": "ui.style.colors-report",
-      "summary": "报告 UI 颜色与 token 的漂移，不改资产。",
-      "docs": "Docs/设计文档/客户端/UI系统/UI编辑器工具链专项设计.md",
-      "menu": "LiteGame/UI/样式工具/对账 UI 颜色（漂移报告）",
-      "writes": ["none"],
-      "destructive": false,
-      "order": 70
-    },
-    {
-      "id": "ui.style.text-report",
-      "title": "对账文字档",
-      "category": "ui",
-      "kind": "action",
-      "plane": "editor",
-      "purpose": "dev",
-      "handler": "ui.style.text-report",
-      "summary": "报告文字样式档位漂移，不改资产。",
-      "docs": "Docs/设计文档/客户端/UI系统/UI编辑器工具链专项设计.md",
-      "menu": "LiteGame/UI/样式工具/对账文字档（漂移报告）",
-      "writes": ["none"],
-      "destructive": false,
-      "order": 80
-    },
-    {
-      "id": "ui.style.text-apply",
-      "title": "应用文字档",
-      "category": "ui",
-      "kind": "action",
-      "plane": "editor",
-      "purpose": "dev",
-      "handler": "ui.style.text-apply",
-      "summary": "按标记收敛文字样式并写回 prefab。",
-      "docs": "Docs/设计文档/客户端/UI系统/UI编辑器工具链专项设计.md",
-      "menu": "LiteGame/UI/样式工具/应用文字档（按标记收敛）",
-      "writes": ["asset"],
-      "outputs": [
-        { "path": "Assets/ShareResource/UI/Widgets/", "kind": "asset" },
-        { "path": "Assets/LiteGame/Modules/UI/Content/Screens/", "kind": "asset" }
-      ],
-      "destructive": false,
-      "order": 90
-    },
-    {
-      "id": "ui.binding-hash-all",
-      "title": "记录绑定生成物 hash（全部）",
-      "category": "ui",
-      "kind": "action",
-      "plane": "editor",
-      "purpose": "dev",
-      "handler": "ui.binding-hash-all",
-      "summary": "重记录全部 BindRoot prefab 的绑定面指纹。",
-      "docs": "Docs/设计文档/客户端/UI系统/UI编辑器工具链专项设计.md",
-      "menu": "LiteGame/UI/绑定/生成物 hash/记录（全部）",
-      "writes": ["asset"],
-      "outputs": [
-        { "path": "Assets/LiteGame/Editor/UITools/UIBindManifest.json", "kind": "data" }
-      ],
-      "destructive": false,
-      "order": 100
-    },
-    {
-      "id": "ui.binding-hash-selected",
-      "title": "记录绑定生成物 hash（选中）",
-      "category": "ui",
-      "kind": "action",
-      "plane": "editor",
-      "purpose": "dev",
-      "handler": "ui.binding-hash-selected",
-      "summary": "记录当前选中的 BindRoot prefab 指纹。",
-      "docs": "Docs/设计文档/客户端/UI系统/UI编辑器工具链专项设计.md",
-      "menu": "LiteGame/UI/绑定/生成物 hash/记录（选中 Prefab）",
-      "writes": ["asset"],
-      "outputs": [
-        { "path": "Assets/LiteGame/Editor/UITools/UIBindManifest.json", "kind": "data" }
-      ],
-      "destructive": false,
-      "order": 110
-    },
-    {
-      "id": "ui.widget-manifest",
-      "title": "生成控件清单",
-      "category": "ui",
-      "kind": "action",
-      "plane": "editor",
-      "purpose": "dev",
-      "handler": "ui.widget-manifest",
-      "summary": "扫 Tmp_* 模板与 WidgetSpec 生成控件清单生成物。",
-      "docs": "Docs/设计文档/客户端/UI系统/UI编辑器工具链专项设计.md",
-      "menu": "LiteGame/UI/契约/生成控件清单",
-      "writes": ["asset"],
-      "outputs": [
-        { "path": "Assets/LiteGame/Editor/UITools/UIWidgetManifest.json", "kind": "data" }
-      ],
-      "destructive": false,
-      "order": 140
-    },
-    {
-      "id": "ui.page-manifest",
-      "title": "对账页面清单",
-      "category": "ui",
-      "kind": "action",
-      "plane": "editor",
-      "purpose": "dev",
-      "handler": "ui.page-manifest",
-      "summary": "tbuiform + 已有清单对账，刷新身份字段并保留维护字段。",
-      "docs": "Docs/设计文档/客户端/UI系统/UI编辑器工具链专项设计.md",
-      "menu": "LiteGame/UI/契约/对账页面清单",
-      "writes": ["asset"],
-      "outputs": [
-        { "path": "Assets/LiteGame/Editor/UITools/UIPageManifest.json", "kind": "data" }
-      ],
-      "destructive": false,
-      "order": 150
     },
     {
       "id": "debug.test-mode",
@@ -355,11 +262,15 @@
       "kind": "page",
       "plane": "runtime",
       "purpose": "debug",
-      "requires": ["play"],
+      "requires": [
+        "play"
+      ],
       "handler": "debug.test-mode",
       "summary": "本地测试模式（Room-Test）开关 + 云端测试房创建/选图 + 云端 GM 规则。",
       "docs": "Docs/设计文档/架构/GM与调试工具分层专项设计.md",
-      "writes": ["none"],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 10
     },
@@ -370,11 +281,15 @@
       "kind": "page",
       "plane": "runtime",
       "purpose": "debug",
-      "requires": ["play"],
+      "requires": [
+        "play"
+      ],
       "handler": "debug.tunables",
       "summary": "按功能 provider 自动发现的可调参数（滑杆/开关/复位，运行时覆写）。",
       "docs": "Docs/设计文档/架构/GM与调试工具分层专项设计.md",
-      "writes": ["none"],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 15
     },
@@ -385,11 +300,15 @@
       "kind": "page",
       "plane": "runtime",
       "purpose": "debug",
-      "requires": ["play"],
+      "requires": [
+        "play"
+      ],
       "handler": "debug.commands",
       "summary": "经命令中心发命令并查看审计记录。",
       "docs": "Docs/设计文档/架构/GM与调试工具分层专项设计.md",
-      "writes": ["none"],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 20
     },
@@ -400,11 +319,15 @@
       "kind": "page",
       "plane": "runtime",
       "purpose": "debug",
-      "requires": ["play"],
+      "requires": [
+        "play"
+      ],
       "handler": "debug.scene",
       "summary": "供调试使用的场景加载/对象操作入口。",
       "docs": "Docs/设计文档/架构/GM与调试工具分层专项设计.md",
-      "writes": ["none"],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 30
     },
@@ -415,11 +338,15 @@
       "kind": "page",
       "plane": "runtime",
       "purpose": "debug",
-      "requires": ["play"],
+      "requires": [
+        "play"
+      ],
       "handler": "debug.config-diagnostics",
       "summary": "查看配置表/装载状态与表路径诊断。",
       "docs": "Docs/设计文档/架构/GM与调试工具分层专项设计.md",
-      "writes": ["none"],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 40
     },
@@ -433,7 +360,9 @@
       "handler": "debug.local-chain",
       "summary": "本地 Meta/Room/Mongo 进程、BuildHash 与日志尾随。",
       "docs": "Docs/说明/11-构建与本地联测.md",
-      "writes": ["none"],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 50
     },
@@ -444,11 +373,15 @@
       "kind": "page",
       "plane": "runtime",
       "purpose": "debug",
-      "requires": ["play"],
+      "requires": [
+        "play"
+      ],
       "handler": "debug.net-diag",
       "summary": "联机链路与对局状态诊断。",
       "docs": "Docs/说明/13-调试面与排障.md",
-      "writes": ["none"],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 60
     },
@@ -461,18 +394,63 @@
       "purpose": "debug",
       "summary": "按对局/席位/帧/标签/级别/时间/关键字检索客户端 JSONL 日志（persistentDataPath/logs）。",
       "docs": "Docs/说明/13-调试面与排障.md",
-      "command": ["python", "scripts/logs/query.py"],
-      "args": [
-        { "name": "path", "type": "path", "required": true, "description": "日志文件或目录" },
-        { "name": "match", "type": "string", "description": "对局 id 子串" },
-        { "name": "player", "type": "int", "description": "本地席位" },
-        { "name": "level", "type": "enum", "values": ["info", "warning", "error", "fatal"], "description": "最低级别" },
-        { "name": "contains", "type": "string", "description": "消息子串（不区分大小写）" },
-        { "name": "limit", "type": "int", "default": 50, "description": "尾部条数（0=全部）" },
-        { "name": "json", "type": "bool", "description": "输出 JSON 行" },
-        { "name": "stats", "type": "bool", "description": "只出汇总" }
+      "command": [
+        "python",
+        "scripts/diagnostics/query.py"
       ],
-      "writes": ["none"],
+      "args": [
+        {
+          "name": "path",
+          "type": "path",
+          "required": true,
+          "description": "日志文件或目录"
+        },
+        {
+          "name": "match",
+          "type": "string",
+          "description": "对局 id 子串"
+        },
+        {
+          "name": "player",
+          "type": "int",
+          "description": "本地席位"
+        },
+        {
+          "name": "level",
+          "type": "enum",
+          "values": [
+            "info",
+            "warning",
+            "error",
+            "fatal"
+          ],
+          "description": "最低级别"
+        },
+        {
+          "name": "contains",
+          "type": "string",
+          "description": "消息子串（不区分大小写）"
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "default": 50,
+          "description": "尾部条数（0=全部）"
+        },
+        {
+          "name": "json",
+          "type": "bool",
+          "description": "输出 JSON 行"
+        },
+        {
+          "name": "stats",
+          "type": "bool",
+          "description": "只出汇总"
+        }
+      ],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 70
     },
@@ -483,10 +461,15 @@
       "kind": "hud",
       "plane": "runtime",
       "purpose": "debug",
-      "requires": ["play", "player"],
+      "requires": [
+        "play",
+        "player"
+      ],
       "summary": "游戏内只读统计面板：F1 总开关，模块/联机/性能/日志四段。",
       "docs": "Docs/设计文档/架构/GM与调试工具分层专项设计.md",
-      "writes": ["none"],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 80
     },
@@ -499,15 +482,35 @@
       "purpose": "dev",
       "summary": "从共享源集生成两端握手常量（改 Sim/协议/生成读码面后必跑）。",
       "docs": "Docs/设计文档/架构/生成器工具箱专项设计.md",
-      "command": ["python", "scripts/codegen/toolbox.py", "build-hash"],
-      "args": [
-        { "name": "check", "type": "bool", "description": "复算并比对两个常量，不写文件" },
-        { "name": "check-shared", "type": "bool", "description": "只复算共享源集常量（出包门禁）" }
+      "command": [
+        "python",
+        "scripts/codegen/toolbox.py",
+        "build-hash"
       ],
-      "writes": ["generated"],
+      "args": [
+        {
+          "name": "check",
+          "type": "bool",
+          "description": "复算并比对两个常量，不写文件"
+        },
+        {
+          "name": "check-shared",
+          "type": "bool",
+          "description": "只复算共享源集常量（出包门禁）"
+        }
+      ],
+      "writes": [
+        "generated"
+      ],
       "outputs": [
-        { "path": "Packages/com.litegame.sync/Protocol/BuildHash.g.cs", "kind": "generated" },
-        { "path": "Server/MetaServer/Host/BuildHash.g.cs", "kind": "generated" }
+        {
+          "path": "Packages/com.litegame.sync/Protocol/BuildHash.g.cs",
+          "kind": "generated"
+        },
+        {
+          "path": "Server/Apps/Meta/BuildHash.g.cs",
+          "kind": "generated"
+        }
       ],
       "destructive": false,
       "order": 10
@@ -521,59 +524,29 @@
       "purpose": "dev",
       "summary": "battle.proto → Proto/Generated/Battle.cs（需 --protoc）。",
       "docs": "Docs/设计文档/架构/生成器工具箱专项设计.md",
-      "command": ["python", "scripts/codegen/toolbox.py", "proto"],
-      "args": [
-        { "name": "protoc", "type": "path", "description": "protoc.exe 路径（与运行时 Google.Protobuf 对齐）" }
+      "command": [
+        "python",
+        "scripts/codegen/toolbox.py",
+        "proto"
       ],
-      "writes": ["generated"],
+      "args": [
+        {
+          "name": "protoc",
+          "type": "path",
+          "description": "protoc.exe 路径（与运行时 Google.Protobuf 对齐）"
+        }
+      ],
+      "writes": [
+        "generated"
+      ],
       "outputs": [
-        { "path": "Packages/com.litegame.sync/Protocol/Proto/Generated/Battle.cs", "kind": "generated" }
+        {
+          "path": "Packages/com.litegame.sync/Protocol/Proto/Generated/Battle.cs",
+          "kind": "generated"
+        }
       ],
       "destructive": false,
       "order": 20
-    },
-    {
-      "id": "codegen.ui-page",
-      "title": "页面目录生成",
-      "category": "codegen",
-      "kind": "cli",
-      "plane": "external",
-      "purpose": "dev",
-      "summary": "#uiform + 页面 prefab → UIPageCatalog.g.cs（PageDefinition 单源）+ PageIds.g.cs（页面 id 常量）。",
-      "docs": "Docs/设计文档/架构/生成器工具箱专项设计.md",
-      "command": ["python", "scripts/codegen/toolbox.py", "ui-page"],
-      "args": [
-        { "name": "check", "type": "bool", "description": "只复算并比对生成物，不写文件" }
-      ],
-      "writes": ["generated"],
-      "outputs": [
-        { "path": "Assets/LiteGame/App/Pages/Generated/UIPageCatalog.g.cs", "kind": "generated" },
-        { "path": "Assets/LiteGame/App/Pages/Generated/PageIds.g.cs", "kind": "generated" }
-      ],
-      "destructive": false,
-      "order": 25
-    },
-    {
-      "id": "codegen.ui-api",
-      "title": "UI API 生成",
-      "category": "codegen",
-      "kind": "cli",
-      "plane": "external",
-      "purpose": "dev",
-      "summary": "UIApiSpec.json → UIBindIndex 声明 / UIBindBase 转发 / 清单 / 参考表（UI API 单源）。",
-      "docs": "Docs/设计文档/架构/生成器工具箱专项设计.md",
-      "command": ["python", "scripts/codegen/toolbox.py", "ui-api"],
-      "args": [
-        { "name": "check", "type": "bool", "description": "只复算并比对生成物，不写文件" }
-      ],
-      "writes": ["generated"],
-      "outputs": [
-        { "path": "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindIndex.Api.g.cs", "kind": "generated" },
-        { "path": "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindBase.Api.g.cs", "kind": "generated" },
-        { "path": "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Generated/UIApiManifest.g.cs", "kind": "generated" }
-      ],
-      "destructive": false,
-      "order": 26
     },
     {
       "id": "codegen.luban",
@@ -584,11 +557,23 @@
       "purpose": "dev",
       "summary": "Luban 表源 → C#/二进制。",
       "docs": "Docs/设计文档/架构/生成器工具箱专项设计.md",
-      "command": ["python", "scripts/codegen/toolbox.py", "luban"],
-      "writes": ["generated"],
+      "command": [
+        "python",
+        "scripts/codegen/toolbox.py",
+        "luban"
+      ],
+      "writes": [
+        "generated"
+      ],
       "outputs": [
-        { "path": "Assets/GameData/Generated/", "kind": "generated" },
-        { "path": "Assets/GameData/Config/", "kind": "data" }
+        {
+          "path": "Assets/GameData/Generated/",
+          "kind": "generated"
+        },
+        {
+          "path": "Assets/GameData/Config/",
+          "kind": "data"
+        }
       ],
       "destructive": false,
       "order": 30
@@ -602,10 +587,19 @@
       "purpose": "dev",
       "summary": "[StateLayer] 字段 → EntitySlot.Sync.g.cs。",
       "docs": "Docs/设计文档/架构/生成器工具箱专项设计.md",
-      "command": ["python", "scripts/codegen/toolbox.py", "sync-code"],
-      "writes": ["generated"],
+      "command": [
+        "python",
+        "scripts/codegen/toolbox.py",
+        "sync-code"
+      ],
+      "writes": [
+        "generated"
+      ],
       "outputs": [
-        { "path": "Packages/com.litegame.sim/World/EntitySlot.Sync.g.cs", "kind": "generated" }
+        {
+          "path": "Packages/com.litegame.sim/World/EntitySlot.Sync.g.cs",
+          "kind": "generated"
+        }
       ],
       "destructive": false,
       "order": 40
@@ -619,17 +613,45 @@
       "purpose": "dev",
       "summary": "生成 → RoomServer 重建 → Unity 重编译 → 双端对账。",
       "docs": "Docs/设计文档/架构/生成器工具箱专项设计.md",
-      "command": ["python", "scripts/codegen/toolbox.py", "refresh-hash"],
-      "args": [
-        { "name": "config", "type": "path", "description": "RoomServer 配置路径" },
-        { "name": "skip-server-build", "type": "bool", "description": "跳过 RoomServer 重建" },
-        { "name": "skip-unity-recompile", "type": "bool", "description": "跳过 Unity 重编译" },
-        { "name": "allow-incomplete", "type": "bool", "description": "服务端哈希不可读时显式降级为警告" }
+      "command": [
+        "python",
+        "scripts/codegen/toolbox.py",
+        "refresh-hash"
       ],
-      "writes": ["generated"],
+      "args": [
+        {
+          "name": "config",
+          "type": "path",
+          "description": "RoomServer 配置路径"
+        },
+        {
+          "name": "skip-server-build",
+          "type": "bool",
+          "description": "跳过 RoomServer 重建"
+        },
+        {
+          "name": "skip-unity-recompile",
+          "type": "bool",
+          "description": "跳过 Unity 重编译"
+        },
+        {
+          "name": "allow-incomplete",
+          "type": "bool",
+          "description": "服务端哈希不可读时显式降级为警告"
+        }
+      ],
+      "writes": [
+        "generated"
+      ],
       "outputs": [
-        { "path": "Packages/com.litegame.sync/Protocol/BuildHash.g.cs", "kind": "generated" },
-        { "path": "Server/MetaServer/Host/BuildHash.g.cs", "kind": "generated" }
+        {
+          "path": "Packages/com.litegame.sync/Protocol/BuildHash.g.cs",
+          "kind": "generated"
+        },
+        {
+          "path": "Server/Apps/Meta/BuildHash.g.cs",
+          "kind": "generated"
+        }
       ],
       "destructive": false,
       "order": 50
@@ -645,26 +667,22 @@
       "summary": "生成 Sim 三角函数查表（生成期允许 Math.Sin）。",
       "docs": "Docs/说明/14-代码地图与根目录.md",
       "menu": "LiteSim/生成 SimTrig 查表",
-      "writes": ["generated"],
+      "writes": [
+        "generated"
+      ],
       "destructive": false,
       "order": 60,
       "outputs": [
-        { "path": "Packages/com.litegame.sim/Determinism/SimTrigTables.cs", "kind": "generated" }
+        {
+          "path": "Packages/com.litegame.sim/Determinism/SimTrigTables.cs",
+          "kind": "generated"
+        }
       ],
-      "safety": { "dryRun": "supported", "undo": "file", "confirmation": "none" }
-    },
-    {
-      "id": "codegen.bind",
-      "title": "BindRoot 绑定生成",
-      "category": "codegen",
-      "kind": "docs",
-      "plane": "none",
-      "purpose": "dev",
-      "summary": "经 BindRoot Inspector 或资源右键菜单使用；Hub 只提供说明。",
-      "docs": "Docs/设计文档/客户端/UI系统/UI编辑器工具链专项设计.md",
-      "writes": ["none"],
-      "destructive": false,
-      "order": 90
+      "safety": {
+        "dryRun": "supported",
+        "undo": "file",
+        "confirmation": "none"
+      }
     },
     {
       "id": "quality.l0",
@@ -675,8 +693,13 @@
       "purpose": "delivery",
       "summary": "manifest/依赖/许可证/密钥静态扫描。",
       "docs": "Docs/说明/10-测试与门禁.md",
-      "command": ["python", "scripts/gate/l0-dep-scan.py"],
-      "writes": ["none"],
+      "command": [
+        "python",
+        "scripts/gate/l0-dep-scan.py"
+      ],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 10
     },
@@ -689,15 +712,44 @@
       "purpose": "delivery",
       "summary": "dotnet 侧纯逻辑测试（含纪律扫描）。",
       "docs": "Docs/说明/10-测试与门禁.md",
-      "command": ["python", "scripts/gate/test.py", "--suite", "L1", "--profile", "PullRequest"],
-      "args": [
-        { "name": "profile", "type": "enum", "values": ["PullRequest", "Nightly", "Release"], "description": "测试 Profile" },
-        { "name": "project-path", "type": "path", "description": "工程根路径" },
-        { "name": "results-directory", "type": "path", "description": "测试结果目录" }
+      "command": [
+        "python",
+        "scripts/gate/test.py",
+        "--suite",
+        "L1",
+        "--profile",
+        "PullRequest"
       ],
-      "writes": ["none"],
+      "args": [
+        {
+          "name": "profile",
+          "type": "enum",
+          "values": [
+            "PullRequest",
+            "Nightly",
+            "Release"
+          ],
+          "description": "测试 Profile"
+        },
+        {
+          "name": "project-path",
+          "type": "path",
+          "description": "工程根路径"
+        },
+        {
+          "name": "results-directory",
+          "type": "path",
+          "description": "测试结果目录"
+        }
+      ],
+      "writes": [
+        "none"
+      ],
       "outputs": [
-        { "path": "TestResults/", "kind": "report" }
+        {
+          "path": "TestResults/",
+          "kind": "report"
+        }
       ],
       "destructive": false,
       "order": 20
@@ -709,20 +761,50 @@
       "kind": "gate",
       "plane": "external",
       "purpose": "delivery",
-      "requires": ["unity-batch"],
+      "requires": [
+        "unity-batch"
+      ],
       "summary": "meta 扫描 + Unity 编译 + EditMode/PlayMode。",
       "docs": "Docs/说明/10-测试与门禁.md",
-      "command": ["python", "scripts/gate/l2-unity-gate.py"],
-      "args": [
-        { "name": "project-path", "type": "path", "description": "Unity 工程根路径" },
-        { "name": "unity-exe", "type": "path", "description": "Unity 可执行文件路径" },
-        { "name": "test-output", "type": "path", "description": "EditMode 结果 XML 输出路径" },
-        { "name": "meta-scan-only", "type": "bool", "description": "只做 meta 扫描" },
-        { "name": "run-editmode-tests", "type": "bool", "description": "运行 EditMode 测试" }
+      "command": [
+        "python",
+        "scripts/gate/l2-unity-gate.py"
       ],
-      "writes": ["none"],
+      "args": [
+        {
+          "name": "project-path",
+          "type": "path",
+          "description": "Unity 工程根路径"
+        },
+        {
+          "name": "unity-exe",
+          "type": "path",
+          "description": "Unity 可执行文件路径"
+        },
+        {
+          "name": "test-output",
+          "type": "path",
+          "description": "EditMode 结果 XML 输出路径"
+        },
+        {
+          "name": "meta-scan-only",
+          "type": "bool",
+          "description": "只做 meta 扫描"
+        },
+        {
+          "name": "run-editmode-tests",
+          "type": "bool",
+          "description": "运行 EditMode 测试"
+        }
+      ],
+      "writes": [
+        "none"
+      ],
       "outputs": [
-        { "path": "TestResults/", "kind": "report" }
+        {
+          "path": "TestResults/",
+          "kind": "report"
+        }
       ],
       "destructive": false,
       "order": 30
@@ -736,15 +818,44 @@
       "purpose": "delivery",
       "summary": "真 IO/网络/进程内服务端的集成与端到端测试。",
       "docs": "Docs/说明/10-测试与门禁.md",
-      "command": ["python", "scripts/gate/test.py", "--suite", "L3", "--profile", "PullRequest"],
-      "args": [
-        { "name": "profile", "type": "enum", "values": ["PullRequest", "Nightly", "Release"], "description": "测试 Profile" },
-        { "name": "project-path", "type": "path", "description": "工程根路径" },
-        { "name": "results-directory", "type": "path", "description": "测试结果目录" }
+      "command": [
+        "python",
+        "scripts/gate/test.py",
+        "--suite",
+        "L3",
+        "--profile",
+        "PullRequest"
       ],
-      "writes": ["none"],
+      "args": [
+        {
+          "name": "profile",
+          "type": "enum",
+          "values": [
+            "PullRequest",
+            "Nightly",
+            "Release"
+          ],
+          "description": "测试 Profile"
+        },
+        {
+          "name": "project-path",
+          "type": "path",
+          "description": "工程根路径"
+        },
+        {
+          "name": "results-directory",
+          "type": "path",
+          "description": "测试结果目录"
+        }
+      ],
+      "writes": [
+        "none"
+      ],
       "outputs": [
-        { "path": "TestResults/", "kind": "report" }
+        {
+          "path": "TestResults/",
+          "kind": "report"
+        }
       ],
       "destructive": false,
       "order": 40
@@ -758,15 +869,42 @@
       "purpose": "delivery",
       "summary": "文档索引/链接/设计-进度分离与生成索引新鲜度。",
       "docs": "Docs/说明/10-测试与门禁.md",
-      "command": ["python", "scripts/gate/test.py", "--suite", "Doc"],
-      "args": [
-        { "name": "profile", "type": "enum", "values": ["PullRequest", "Nightly", "Release"], "description": "测试 Profile" },
-        { "name": "project-path", "type": "path", "description": "工程根路径" },
-        { "name": "results-directory", "type": "path", "description": "测试结果目录" }
+      "command": [
+        "python",
+        "scripts/gate/test.py",
+        "--suite",
+        "Doc"
       ],
-      "writes": ["none"],
+      "args": [
+        {
+          "name": "profile",
+          "type": "enum",
+          "values": [
+            "PullRequest",
+            "Nightly",
+            "Release"
+          ],
+          "description": "测试 Profile"
+        },
+        {
+          "name": "project-path",
+          "type": "path",
+          "description": "工程根路径"
+        },
+        {
+          "name": "results-directory",
+          "type": "path",
+          "description": "测试结果目录"
+        }
+      ],
+      "writes": [
+        "none"
+      ],
       "outputs": [
-        { "path": "TestResults/", "kind": "report" }
+        {
+          "path": "TestResults/",
+          "kind": "report"
+        }
       ],
       "destructive": false,
       "order": 50
@@ -782,7 +920,9 @@
       "summary": "R1～R15 机制纪律扫描（常规随 L1）。",
       "docs": "Docs/说明/10-测试与门禁.md",
       "menu": "Tools/纪律扫描",
-      "writes": ["none"],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 60
     },
@@ -797,7 +937,9 @@
       "summary": "对账 IEEE 基线（SimTrig 等）。",
       "docs": "Docs/说明/10-测试与门禁.md",
       "menu": "LiteSim/对账 IEEE 基线",
-      "writes": ["none"],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 70
     },
@@ -810,12 +952,25 @@
       "purpose": "dev",
       "summary": "AR3：AOT 程序集不得引用 hot 程序集（三类分区，精确名优先前缀兜底）；默认即 error（有违规退出 1）。",
       "docs": "Docs/说明/10-测试与门禁.md",
-      "command": ["python", "scripts/gate/hot-boundary-check.py"],
-      "args": [
-        { "name": "project-path", "type": "path", "description": "Unity 工程根路径" },
-        { "name": "json", "type": "bool", "description": "输出 JSON" }
+      "command": [
+        "python",
+        "scripts/gate/hot-boundary-check.py"
       ],
-      "writes": ["none"],
+      "args": [
+        {
+          "name": "project-path",
+          "type": "path",
+          "description": "Unity 工程根路径"
+        },
+        {
+          "name": "json",
+          "type": "bool",
+          "description": "输出 JSON"
+        }
+      ],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 75
     },
@@ -828,55 +983,83 @@
       "purpose": "delivery",
       "summary": "AR1：代码目录路径逐段等于命名空间（零例外，客户端 + 共享包 8 根）；已接入 L1，默认对基线棘轮、只拦新增，--all 普查。",
       "docs": "Docs/说明/10-测试与门禁.md",
-      "command": ["python", "scripts/gate/namespace-path.py"],
-      "args": [
-        { "name": "all", "type": "bool", "description": "全量普查（报告模式，不红）" },
-        { "name": "strict", "type": "bool", "description": "配合 --all：有违规即红" },
-        { "name": "update-baseline", "type": "bool", "description": "按当前树收紧基线（只减不增）" },
-        { "name": "scope", "type": "string", "description": "只扫某个仓库相对子目录" },
-        { "name": "json", "type": "path", "description": "违规清单落盘路径" }
+      "command": [
+        "python",
+        "scripts/gate/namespace-path.py"
       ],
-      "writes": ["none"],
+      "args": [
+        {
+          "name": "all",
+          "type": "bool",
+          "description": "全量普查（报告模式，不红）"
+        },
+        {
+          "name": "strict",
+          "type": "bool",
+          "description": "配合 --all：有违规即红"
+        },
+        {
+          "name": "update-baseline",
+          "type": "bool",
+          "description": "按当前树收紧基线（只减不增）"
+        },
+        {
+          "name": "merge-baseline",
+          "type": "bool",
+          "description": "按当前树并入基线（旧条目一条不删，只补新增；无基线等价新建）"
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "description": "只扫某个仓库相对子目录"
+        },
+        {
+          "name": "json",
+          "type": "path",
+          "description": "违规清单落盘路径"
+        }
+      ],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 21
     },
     {
-      "id": "quality.reference-graph",
-      "title": "引用图（只判跨目录引用）",
+      "id": "quality.server-arch",
+      "title": "服务端三层架构守卫",
       "category": "quality",
-      "kind": "cli",
+      "kind": "gate",
       "plane": "external",
-      "purpose": "dev",
-      "summary": "扫描三个客户端代码根，建「目录 ↔ 命名空间 ↔ 被引用的命名空间」图，判定「A 功能目录是否引用另一个功能目录里的类型」（粒度见 FEATURE_ROOTS，实测 276 条目录对）；默认报告模式恒退出 0，--strict 才退出 1。未接入任何 lane。",
+      "purpose": "delivery",
+      "summary": "服务端分层架构守卫：L1 层目录准入 / L1b 过渡目录棘轮 / L1c Features 域登记表 / G1 依赖方向单向和退役房间包禁用 / G2 日志指标出口单源 / G3 无归属容器。已串入 L1。",
       "docs": "Docs/说明/10-测试与门禁.md",
-      "command": ["python", "scripts/gate/reference-graph.py"],
-      "args": [
-        { "name": "all", "type": "bool", "description": "逐条列出每个跨目录引用" },
-        { "name": "strict", "type": "bool", "description": "有非 allowed 的跨目录引用即退出 1" },
-        { "name": "allow", "type": "string", "description": "允许的目录前缀（可逗号分隔、可重复传）" },
-        { "name": "json", "type": "path", "description": "边清单落盘路径" }
+      "command": [
+        "python",
+        "scripts/gate/server-arch.py"
       ],
-      "writes": ["none"],
-      "destructive": false,
-      "order": 24
-    },
-    {
-      "id": "quality.coldstart-probe",
-      "title": "AR1 冷启动子代理探针",
-      "category": "quality",
-      "kind": "cli",
-      "plane": "external",
-      "purpose": "dev",
-      "summary": "生成域级 brief 并量一次施工的触碰面；用于 AR1 验收代理（AR2 预算已废除）。",
-      "docs": "Docs/说明/10-测试与门禁.md",
-      "command": ["python", "scripts/arch/coldstart-probe.py"],
       "args": [
-        { "name": "domain", "type": "string", "description": "域目录（生成 brief）" },
-        { "name": "copy", "type": "bool", "description": "把 brief 写入 .dsh-artifacts" }
+        {
+          "name": "root",
+          "type": "path",
+          "description": "仓库根（默认脚本上两级）"
+        },
+        {
+          "name": "json",
+          "type": "path",
+          "description": "违规清单落盘路径"
+        },
+        {
+          "name": "max-print",
+          "type": "int",
+          "description": "最多打印多少条违规"
+        }
       ],
-      "writes": ["none"],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
-      "order": 78
+      "order": 22
     },
     {
       "id": "build.hybridclr",
@@ -885,19 +1068,44 @@
       "kind": "cli",
       "plane": "external",
       "purpose": "dev",
-      "requires": ["unity-batch"],
+      "requires": [
+        "unity-batch"
+      ],
       "summary": "安装 HybridCLR il2cpp（每机一次）、生成 hot 程序集与 AOT 泛型引用、查看安装状态。",
       "docs": "Docs/说明/10-测试与门禁.md",
-      "command": ["python", "scripts/build/hybridclr.py"],
-      "args": [
-        { "name": "command", "type": "string", "description": "status / install / generate" },
-        { "name": "project-path", "type": "path", "description": "Unity 工程根路径" },
-        { "name": "pipeline", "type": "bool", "description": "驱动运行中的编辑器（默认 batchmode）" }
+      "command": [
+        "python",
+        "scripts/build/hybridclr.py"
       ],
-      "writes": ["generated"],
+      "args": [
+        {
+          "name": "command",
+          "type": "string",
+          "description": "status / install / generate"
+        },
+        {
+          "name": "project-path",
+          "type": "path",
+          "description": "Unity 工程根路径"
+        },
+        {
+          "name": "pipeline",
+          "type": "bool",
+          "description": "驱动运行中的编辑器（默认 batchmode）"
+        }
+      ],
+      "writes": [
+        "generated"
+      ],
       "outputs": [
-        { "path": "Library/HybridCLR/HotUpdateDlls", "kind": "generated" },
-        { "path": "Assets/HybridCLRGenerate", "kind": "generated" }
+        {
+          "path": "Library/HybridCLR/HotUpdateDlls",
+          "kind": "generated"
+        },
+        {
+          "path": "Assets/HybridCLRGenerate",
+          "kind": "generated"
+        }
       ],
       "destructive": false,
       "order": 5
@@ -909,20 +1117,50 @@
       "kind": "build",
       "plane": "external",
       "purpose": "delivery",
-      "requires": ["unity-batch"],
+      "requires": [
+        "unity-batch"
+      ],
       "summary": "走 restore/L0/BuildHash/内置包/IL2CPP 的出包链。",
       "docs": "Docs/说明/10-测试与门禁.md",
-      "command": ["python", "scripts/build/build-player.py"],
-      "args": [
-        { "name": "project-path", "type": "path", "description": "Unity 工程根路径" },
-        { "name": "profile", "type": "path", "description": "构建 Profile JSON 路径" },
-        { "name": "skip-restore-check", "type": "bool", "description": "跳过环境还原校验" },
-        { "name": "skip-bundles", "type": "bool", "description": "跳过内置内容包构建" },
-        { "name": "skip-hybridclr", "type": "bool", "description": "跳过 HybridCLR GenerateAll（仅限无热更面的调试构建）" }
+      "command": [
+        "python",
+        "scripts/build/build-player.py"
       ],
-      "writes": ["distribution"],
+      "args": [
+        {
+          "name": "project-path",
+          "type": "path",
+          "description": "Unity 工程根路径"
+        },
+        {
+          "name": "profile",
+          "type": "path",
+          "description": "构建 Profile JSON 路径"
+        },
+        {
+          "name": "skip-restore-check",
+          "type": "bool",
+          "description": "跳过环境还原校验"
+        },
+        {
+          "name": "skip-bundles",
+          "type": "bool",
+          "description": "跳过内置内容包构建"
+        },
+        {
+          "name": "skip-hybridclr",
+          "type": "bool",
+          "description": "跳过 HybridCLR GenerateAll（仅限无热更面的调试构建）"
+        }
+      ],
+      "writes": [
+        "distribution"
+      ],
       "outputs": [
-        { "path": "Builds/", "kind": "binary" }
+        {
+          "path": "Builds/",
+          "kind": "binary"
+        }
       ],
       "destructive": false,
       "order": 10
@@ -934,31 +1172,109 @@
       "kind": "build",
       "plane": "external",
       "purpose": "delivery",
-      "requires": ["player"],
+      "requires": [
+        "player"
+      ],
       "summary": "启动构建产物并等待定义态标记（desktop 起 exe 读 Player.log；android 走 adb install/am start/logcat）。",
       "docs": "Docs/说明/10-测试与门禁.md",
-      "command": ["python", "scripts/build/player-smoke.py"],
-      "args": [
-        { "name": "project-path", "type": "path", "description": "Unity 工程根路径" },
-        { "name": "platform", "type": "enum", "values": ["desktop", "android"], "description": "冒烟通道（默认 desktop）" },
-        { "name": "exe-path", "type": "path", "description": "Player 可执行文件路径（desktop）" },
-        { "name": "apk-path", "type": "path", "description": "APK 路径（android，默认 Builds/android/Test.apk）" },
-        { "name": "adb-path", "type": "path", "description": "adb 可执行文件（默认取 PATH；编辑器自带在 PlaybackEngines/AndroidPlayer/SDK/platform-tools）" },
-        { "name": "adb-serial", "type": "string", "description": "设备序列号（多设备时必填；也可先 adb connect）" },
-        { "name": "package-name", "type": "string", "description": "安卓包名（默认读 ProjectSettings 的 applicationIdentifier）" },
-        { "name": "log-artifact", "type": "path", "description": "会话日志工件导出路径（默认 TestResults/android-smoke/<时间戳>.log）" },
-        { "name": "keep-installed", "type": "bool", "description": "冒烟后不卸载（默认卸载清理）" },
-        { "name": "skip-arm-preflight", "type": "bool", "description": "跳过 ARM 翻译预检（abilist 需含 arm64-v8a）" },
-        { "name": "timeout-sec", "type": "int", "description": "启动等待秒数（android 未显式指定时抬到 120）" },
-        { "name": "player-arg", "type": "string", "description": "追加传给 Player 的参数（可重复）" },
-        { "name": "mem-loop", "type": "bool", "description": "启用内存循环采样" },
-        { "name": "mem-loop-cycles", "type": "int", "description": "内存循环轮数" },
-        { "name": "mem-loop-max-growth-mb", "type": "string", "description": "内存增长上限（MB）" },
-        { "name": "input-modal", "type": "bool", "description": "启用输入弹窗检查" }
+      "command": [
+        "python",
+        "scripts/build/player-smoke.py"
       ],
-      "writes": ["none"],
+      "args": [
+        {
+          "name": "project-path",
+          "type": "path",
+          "description": "Unity 工程根路径"
+        },
+        {
+          "name": "platform",
+          "type": "enum",
+          "values": [
+            "desktop",
+            "android"
+          ],
+          "description": "冒烟通道（默认 desktop）"
+        },
+        {
+          "name": "exe-path",
+          "type": "path",
+          "description": "Player 可执行文件路径（desktop）"
+        },
+        {
+          "name": "apk-path",
+          "type": "path",
+          "description": "APK 路径（android，默认 Builds/android/Test.apk）"
+        },
+        {
+          "name": "adb-path",
+          "type": "path",
+          "description": "adb 可执行文件（默认取 PATH；编辑器自带在 PlaybackEngines/AndroidPlayer/SDK/platform-tools）"
+        },
+        {
+          "name": "adb-serial",
+          "type": "string",
+          "description": "设备序列号（多设备时必填；也可先 adb connect）"
+        },
+        {
+          "name": "package-name",
+          "type": "string",
+          "description": "安卓包名（默认读 ProjectSettings 的 applicationIdentifier）"
+        },
+        {
+          "name": "log-artifact",
+          "type": "path",
+          "description": "会话日志工件导出路径（默认 TestResults/android-smoke/<时间戳>.log）"
+        },
+        {
+          "name": "keep-installed",
+          "type": "bool",
+          "description": "冒烟后不卸载（默认卸载清理）"
+        },
+        {
+          "name": "skip-arm-preflight",
+          "type": "bool",
+          "description": "跳过 ARM 翻译预检（abilist 需含 arm64-v8a）"
+        },
+        {
+          "name": "timeout-sec",
+          "type": "int",
+          "description": "启动等待秒数（android 未显式指定时抬到 120）"
+        },
+        {
+          "name": "player-arg",
+          "type": "string",
+          "description": "追加传给 Player 的参数（可重复）"
+        },
+        {
+          "name": "mem-loop",
+          "type": "bool",
+          "description": "启用内存循环采样"
+        },
+        {
+          "name": "mem-loop-cycles",
+          "type": "int",
+          "description": "内存循环轮数"
+        },
+        {
+          "name": "mem-loop-max-growth-mb",
+          "type": "string",
+          "description": "内存增长上限（MB）"
+        },
+        {
+          "name": "input-modal",
+          "type": "bool",
+          "description": "启用输入弹窗检查"
+        }
+      ],
+      "writes": [
+        "none"
+      ],
       "outputs": [
-        { "path": "TestResults/", "kind": "report" }
+        {
+          "path": "TestResults/",
+          "kind": "report"
+        }
       ],
       "destructive": false,
       "order": 20
@@ -974,9 +1290,14 @@
       "summary": "构建 Offline 内置 Bundle 包。",
       "docs": "Docs/设计文档/客户端/内容/资源收集目录专项设计.md",
       "menu": "LiteGame/Resource/构建内置 Bundle 包（Offline）",
-      "writes": ["distribution"],
+      "writes": [
+        "distribution"
+      ],
       "outputs": [
-        { "path": "Bundles/", "kind": "binary" }
+        {
+          "path": "Bundles/",
+          "kind": "binary"
+        }
       ],
       "destructive": false,
       "order": 30
@@ -992,40 +1313,17 @@
       "summary": "构建候选 Bundle（不覆盖内置包）。",
       "docs": "Docs/设计文档/客户端/内容/资源收集目录专项设计.md",
       "menu": "LiteGame/Resource/样例：构建候选 Bundle（不覆盖内置包）",
-      "writes": ["distribution"],
+      "writes": [
+        "distribution"
+      ],
       "outputs": [
-        { "path": "Bundles/", "kind": "binary" }
+        {
+          "path": "Bundles/",
+          "kind": "binary"
+        }
       ],
       "destructive": false,
       "order": 40
-    },
-    {
-      "id": "content.gen-candidate",
-      "title": "生成签名候选",
-      "category": "content",
-      "kind": "content",
-      "plane": "external",
-      "purpose": "delivery",
-      "summary": "生成签名内容候选信封（需 -ContentDir/-ReleaseId/-Revision）。",
-      "docs": "Docs/设计文档/客户端/内容/资源收集目录专项设计.md",
-      "command": ["python", "scripts/content/gen-candidate.py"],
-      "args": [
-        { "name": "content-dir", "type": "path", "required": true, "description": "内容目录" },
-        { "name": "release-id", "type": "string", "required": true, "description": "发布标识" },
-        { "name": "revision", "type": "int", "required": true, "description": "修订号" },
-        { "name": "out-file", "type": "path", "description": "候选信封输出路径" },
-        { "name": "expires-in-days", "type": "int", "description": "签名有效期（天）" },
-        { "name": "platform", "type": "string", "description": "目标平台" },
-        { "name": "anchors-cs", "type": "path", "description": "锚常量 C# 文件路径" },
-        { "name": "key-path", "type": "path", "description": "签名私钥路径" },
-        { "name": "key-id", "type": "string", "description": "签名密钥标识" }
-      ],
-      "writes": ["distribution"],
-      "outputs": [
-        { "path": "content/candidate.json", "kind": "data" }
-      ],
-      "destructive": false,
-      "order": 60
     },
     {
       "id": "content.publish-candidate",
@@ -1034,24 +1332,83 @@
       "kind": "content",
       "plane": "external",
       "purpose": "delivery",
-      "summary": "CDN 布局 + 签名一条龙（需 -ContentDir；可选 -CdnRoot/-ReleaseId/-Revision）。",
+      "summary": "布局候选内容、签名并用内置锚验证信封。",
       "docs": "Docs/设计文档/客户端/内容/资源收集目录专项设计.md",
-      "command": ["python", "scripts/content/publish-candidate.py"],
-      "args": [
-        { "name": "content-dir", "type": "path", "required": true, "description": "内容目录" },
-        { "name": "cdn-root", "type": "path", "description": "CDN 根目录" },
-        { "name": "release-id", "type": "string", "description": "发布标识" },
-        { "name": "revision", "type": "int", "description": "修订号" },
-        { "name": "expires-in-days", "type": "int", "description": "签名有效期（天）" },
-        { "name": "bundle-source", "type": "path", "description": "Bundle 来源目录" },
-        { "name": "config-path", "type": "path", "description": "CDN 配置文件路径" },
-        { "name": "key-path", "type": "path", "description": "签名私钥路径" },
-        { "name": "anchors-cs", "type": "path", "description": "锚常量 C# 文件路径" },
-        { "name": "key-id", "type": "string", "description": "签名密钥标识" }
+      "command": [
+        "python",
+        "scripts/content/publish-candidate.py"
       ],
-      "writes": ["distribution"],
+      "args": [
+        {
+          "name": "content-dir",
+          "type": "path",
+          "required": true,
+          "description": "内容目录"
+        },
+        {
+          "name": "cdn-root",
+          "type": "path",
+          "description": "CDN 根目录"
+        },
+        {
+          "name": "release-id",
+          "type": "string",
+          "description": "发布标识"
+        },
+        {
+          "name": "revision",
+          "type": "int",
+          "description": "修订号"
+        },
+        {
+          "name": "expires-in-days",
+          "type": "int",
+          "description": "签名有效期（天）"
+        },
+        {
+          "name": "bundle-source",
+          "type": "path",
+          "description": "Bundle 来源目录"
+        },
+        {
+          "name": "config-path",
+          "type": "path",
+          "description": "CDN 配置文件路径"
+        },
+        {
+          "name": "key-path",
+          "type": "path",
+          "description": "签名私钥路径"
+        },
+        {
+          "name": "anchors-cs",
+          "type": "path",
+          "description": "锚常量 C# 文件路径"
+        },
+        {
+          "name": "key-id",
+          "type": "string",
+          "description": "签名密钥标识"
+        },
+        {
+          "name": "platform",
+          "type": "string",
+          "description": "目标平台"
+        },
+        {
+          "name": "required-capability",
+          "type": "string",
+          "description": "候选要求的能力键（可重复）"
+        }
+      ],
+      "writes": [
+        "distribution"
+      ],
       "outputs": [
-        { "path": "LocalCDN/", "kind": "distribution" }
+        {
+          "path": "LocalCDN/",
+          "kind": "distribution"
+        }
       ],
       "destructive": false,
       "order": 70
@@ -1065,14 +1422,35 @@
       "purpose": "delivery",
       "summary": "启动本地内容 CDN。",
       "docs": "Docs/设计文档/客户端/内容/资源收集目录专项设计.md",
-      "command": ["python", "scripts/content/serve-cdn.py"],
-      "args": [
-        { "name": "config-path", "type": "path", "description": "CDN 配置文件路径" },
-        { "name": "port", "type": "int", "description": "监听端口（0 表示按配置）" },
-        { "name": "bind", "type": "string", "description": "绑定地址" },
-        { "name": "directory", "type": "path", "description": "静态根目录" }
+      "command": [
+        "python",
+        "scripts/content/serve-cdn.py"
       ],
-      "writes": ["none"],
+      "args": [
+        {
+          "name": "config-path",
+          "type": "path",
+          "description": "CDN 配置文件路径"
+        },
+        {
+          "name": "port",
+          "type": "int",
+          "description": "监听端口（0 表示按配置）"
+        },
+        {
+          "name": "bind",
+          "type": "string",
+          "description": "绑定地址"
+        },
+        {
+          "name": "directory",
+          "type": "path",
+          "description": "静态根目录"
+        }
+      ],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 80
     },
@@ -1085,8 +1463,13 @@
       "purpose": "delivery",
       "summary": "校验 Unity/.NET/Python/包/付费插件等环境项。",
       "docs": "Docs/说明/16-环境复原与机器差异.md",
-      "command": ["python", "scripts/gate/restore-check.py"],
-      "writes": ["none"],
+      "command": [
+        "python",
+        "scripts/gate/restore-check.py"
+      ],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 10
     },
@@ -1099,10 +1482,18 @@
       "purpose": "delivery",
       "summary": "L1 + L2 夜间编排并落盘日志。",
       "docs": "Docs/说明/10-测试与门禁.md",
-      "command": ["python", "scripts/gate/nightly-gate.py"],
-      "writes": ["none"],
+      "command": [
+        "python",
+        "scripts/gate/nightly-gate.py"
+      ],
+      "writes": [
+        "none"
+      ],
       "outputs": [
-        { "path": "TestResults/nightly/", "kind": "report" }
+        {
+          "path": "TestResults/nightly/",
+          "kind": "report"
+        }
       ],
       "destructive": false,
       "order": 20
@@ -1116,16 +1507,46 @@
       "purpose": "delivery",
       "summary": "把 Windows 计划任务修回 python + scripts/gate/nightly-gate.py（--force 覆盖既有任务）。",
       "docs": "Docs/说明/15-工具链手册.md",
-      "command": ["python", "scripts/gate/install-nightly-task.py", "--force"],
-      "args": [
-        { "name": "project-path", "type": "path", "description": "工程根路径" },
-        { "name": "task-name", "type": "string", "description": "计划任务名称" },
-        { "name": "script", "type": "path", "description": "夜间入口脚本路径" },
-        { "name": "time", "type": "string", "description": "每日触发时间 HH:MM" },
-        { "name": "force", "type": "bool", "description": "覆盖既有任务" },
-        { "name": "dry-run", "type": "bool", "description": "只打印将注册的任务，不写系统（别名 --what-if）" }
+      "command": [
+        "python",
+        "scripts/gate/install-nightly-task.py",
+        "--force"
       ],
-      "writes": ["none"],
+      "args": [
+        {
+          "name": "project-path",
+          "type": "path",
+          "description": "工程根路径"
+        },
+        {
+          "name": "task-name",
+          "type": "string",
+          "description": "计划任务名称"
+        },
+        {
+          "name": "script",
+          "type": "path",
+          "description": "夜间入口脚本路径"
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "description": "每日触发时间 HH:MM"
+        },
+        {
+          "name": "force",
+          "type": "bool",
+          "description": "覆盖既有任务"
+        },
+        {
+          "name": "dry-run",
+          "type": "bool",
+          "description": "只打印将注册的任务，不写系统（别名 --what-if）"
+        }
+      ],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 25
     },
@@ -1138,8 +1559,17 @@
       "purpose": "debug",
       "summary": "用 ReplayTool 重放房间命令日志并定位首分歧（需 replay <file>）。",
       "docs": "Docs/设计文档/测试与性能/调试与开发工具链演进路线图.md",
-      "command": ["dotnet", "run", "--project", "Server/ReplayTool/ReplayTool.csproj", "--", "replay"],
-      "writes": ["none"],
+      "command": [
+        "dotnet",
+        "run",
+        "--project",
+        "Server/ReplayTool/ReplayTool.csproj",
+        "--",
+        "replay"
+      ],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 30
     },
@@ -1152,7 +1582,9 @@
       "purpose": "dev",
       "summary": "com.unity.pipeline 的版本、本地补丁与 HTTP 驱动说明。",
       "docs": "Docs/说明/15-工具链手册.md",
-      "writes": ["none"],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 40
     },
@@ -1165,7 +1597,9 @@
       "purpose": "dev",
       "summary": "运行 python scripts/toolchain.py doctor 检查环境/清单/注册面。",
       "docs": "Docs/说明/15-工具链手册.md",
-      "writes": ["none"],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 50
     },
@@ -1178,15 +1612,40 @@
       "purpose": "delivery",
       "summary": "校验/安装云上 embedded Python 并上传 remote_runner.py（部署前置）。",
       "docs": "Docs/说明/12-云侧部署与联机测试.md",
-      "command": ["python", "scripts/deploy/bootstrap-cloud-python.py"],
-      "args": [
-        { "name": "ssh-host", "type": "string", "description": "SSH 主机或别名" },
-        { "name": "python-url", "type": "string", "description": "embeddable Python zip 地址" },
-        { "name": "sha256", "type": "string", "description": "zip SHA256（自定义 URL 时用于校验）" },
-        { "name": "force", "type": "bool", "description": "已安装时强制重装" },
-        { "name": "dry-run", "type": "bool", "description": "只打印计划，不下载/上传（别名 --what-if）" }
+      "command": [
+        "python",
+        "scripts/deploy/bootstrap-cloud-python.py"
       ],
-      "writes": ["none"],
+      "args": [
+        {
+          "name": "ssh-host",
+          "type": "string",
+          "description": "SSH 主机或别名"
+        },
+        {
+          "name": "python-url",
+          "type": "string",
+          "description": "embeddable Python zip 地址"
+        },
+        {
+          "name": "sha256",
+          "type": "string",
+          "description": "zip SHA256（自定义 URL 时用于校验）"
+        },
+        {
+          "name": "force",
+          "type": "bool",
+          "description": "已安装时强制重装"
+        },
+        {
+          "name": "dry-run",
+          "type": "bool",
+          "description": "只打印计划，不下载/上传（别名 --what-if）"
+        }
+      ],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 5
     },
@@ -1199,17 +1658,45 @@
       "purpose": "delivery",
       "summary": "发布/打包/停服/上传/解压/起服/回读判据；改房间服二进制或配置后使用。",
       "docs": "Docs/说明/12-云侧部署与联机测试.md",
-      "command": ["python", "scripts/deploy/deploy-room.py"],
-      "args": [
-        { "name": "project-path", "type": "path", "description": "工程根路径" },
-        { "name": "skip-publish", "type": "bool", "description": "跳过 dotnet publish" },
-        { "name": "with-config", "type": "bool", "description": "同时上传房间配置" },
-        { "name": "skip-tables", "type": "bool", "description": "跳过表数据同步" },
-        { "name": "ssh-host", "type": "string", "description": "SSH 主机或别名" }
+      "command": [
+        "python",
+        "scripts/deploy/deploy-room.py"
       ],
-      "writes": ["distribution"],
+      "args": [
+        {
+          "name": "project-path",
+          "type": "path",
+          "description": "工程根路径"
+        },
+        {
+          "name": "skip-publish",
+          "type": "bool",
+          "description": "跳过 dotnet publish"
+        },
+        {
+          "name": "with-config",
+          "type": "bool",
+          "description": "同时上传房间配置"
+        },
+        {
+          "name": "skip-tables",
+          "type": "bool",
+          "description": "跳过表数据同步"
+        },
+        {
+          "name": "ssh-host",
+          "type": "string",
+          "description": "SSH 主机或别名"
+        }
+      ],
+      "writes": [
+        "distribution"
+      ],
       "outputs": [
-        { "path": "Builds/win-server/", "kind": "binary" }
+        {
+          "path": "Builds/win-server/",
+          "kind": "binary"
+        }
       ],
       "destructive": true,
       "order": 10
@@ -1223,22 +1710,86 @@
       "purpose": "delivery",
       "summary": "经 SSH 隧道调用云上 GM 端点（rooms/diag-list/diag-fetch/start/abort/kick/settle-flush/rules）。",
       "docs": "Docs/说明/12-云侧部署与联机测试.md",
-      "command": ["python", "scripts/deploy/gm.py"],
-      "args": [
-        { "name": "action", "type": "enum", "required": true, "values": ["rooms", "diag-list", "diag-fetch", "start", "abort", "kick", "settle-flush", "rules"], "description": "GM 动作（权威：Server/RoomServer/gm-contract.json）" },
-        { "name": "room", "type": "string", "description": "房间号" },
-        { "name": "player", "type": "int", "description": "玩家编号" },
-        { "name": "flags", "type": "int", "description": "规则标志位" },
-        { "name": "file", "type": "string", "description": "diag-fetch 的目录直下文件名" },
-        { "name": "no-death", "type": "bool", "description": "规则：关闭死亡" },
-        { "name": "infinite-ammo", "type": "bool", "description": "规则：无限弹药" },
-        { "name": "ssh-host", "type": "string", "description": "SSH 主机或别名" },
-        { "name": "remote-host", "type": "string", "description": "GM 端点主机（隧道侧）" },
-        { "name": "remote-port", "type": "int", "description": "GM 端点端口" },
-        { "name": "local-port", "type": "int", "description": "本机隧道端口" },
-        { "name": "keep-tunnel", "type": "bool", "description": "动作结束后保留隧道" }
+      "command": [
+        "python",
+        "scripts/deploy/gm.py"
       ],
-      "writes": ["none"],
+      "args": [
+        {
+          "name": "action",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "rooms",
+            "diag-list",
+            "diag-fetch",
+            "start",
+            "abort",
+            "kick",
+            "settle-flush",
+            "rules"
+          ],
+          "description": "GM 动作（权威：Server/Apps/GameRoom/gm-contract.json）"
+        },
+        {
+          "name": "room",
+          "type": "string",
+          "description": "房间号"
+        },
+        {
+          "name": "player",
+          "type": "int",
+          "description": "玩家编号"
+        },
+        {
+          "name": "flags",
+          "type": "int",
+          "description": "规则标志位"
+        },
+        {
+          "name": "file",
+          "type": "string",
+          "description": "diag-fetch 的目录直下文件名"
+        },
+        {
+          "name": "no-death",
+          "type": "bool",
+          "description": "规则：关闭死亡"
+        },
+        {
+          "name": "infinite-ammo",
+          "type": "bool",
+          "description": "规则：无限弹药"
+        },
+        {
+          "name": "ssh-host",
+          "type": "string",
+          "description": "SSH 主机或别名"
+        },
+        {
+          "name": "remote-host",
+          "type": "string",
+          "description": "GM 端点主机（隧道侧）"
+        },
+        {
+          "name": "remote-port",
+          "type": "int",
+          "description": "GM 端点端口"
+        },
+        {
+          "name": "local-port",
+          "type": "int",
+          "description": "本机隧道端口"
+        },
+        {
+          "name": "keep-tunnel",
+          "type": "bool",
+          "description": "动作结束后保留隧道"
+        }
+      ],
+      "writes": [
+        "none"
+      ],
       "destructive": true,
       "order": 20
     },
@@ -1251,18 +1802,51 @@
       "purpose": "delivery",
       "summary": "云上生成 WireGuard 密钥并追加 peer，本机落地测试者 .conf。",
       "docs": "Docs/说明/12-云侧部署与联机测试.md",
-      "command": ["python", "scripts/deploy/wg-peer.py"],
-      "args": [
-        { "name": "name", "type": "string", "required": true, "description": "测试者标识" },
-        { "name": "ip", "type": "string", "description": "分配的隧道地址" },
-        { "name": "endpoint", "type": "string", "description": "隧道端点 host:port" },
-        { "name": "dry-run", "type": "bool", "description": "只打印将执行的远端动作" },
-        { "name": "ssh-host", "type": "string", "description": "SSH 主机或别名" },
-        { "name": "out-dir", "type": "path", "description": "本机 .conf 输出目录" }
+      "command": [
+        "python",
+        "scripts/deploy/wg-peer.py"
       ],
-      "writes": ["distribution"],
+      "args": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "测试者标识"
+        },
+        {
+          "name": "ip",
+          "type": "string",
+          "description": "分配的隧道地址"
+        },
+        {
+          "name": "endpoint",
+          "type": "string",
+          "description": "隧道端点 host:port"
+        },
+        {
+          "name": "dry-run",
+          "type": "bool",
+          "description": "只打印将执行的远端动作"
+        },
+        {
+          "name": "ssh-host",
+          "type": "string",
+          "description": "SSH 主机或别名"
+        },
+        {
+          "name": "out-dir",
+          "type": "path",
+          "description": "本机 .conf 输出目录"
+        }
+      ],
+      "writes": [
+        "distribution"
+      ],
       "outputs": [
-        { "path": "Dist/out/", "kind": "distribution" }
+        {
+          "path": "Dist/out/",
+          "kind": "distribution"
+        }
       ],
       "destructive": true,
       "order": 30
@@ -1276,45 +1860,116 @@
       "purpose": "debug",
       "summary": "init/meta/room/up/status/keys；按机器私有密钥起本地 Meta/RoomServer。",
       "docs": "Docs/说明/11-构建与本地联测.md",
-      "command": ["python", "scripts/local/local-chain.py"],
-      "writes": ["source", "distribution"],
+      "command": [
+        "python",
+        "scripts/local/local-chain.py"
+      ],
+      "writes": [
+        "source",
+        "distribution"
+      ],
       "outputs": [
-        { "path": "deploy/.env", "kind": "data" }
+        {
+          "path": "deploy/.env",
+          "kind": "data"
+        }
       ],
       "destructive": true,
       "order": 15
     },
     {
-      "id": "quality.doc-lint",
-      "title": "文档纪律扫描",
+      "id": "quality.unity-tests",
+      "title": "Unity 定向测试",
       "category": "quality",
       "kind": "gate",
       "plane": "external",
       "purpose": "delivery",
-      "summary": "检查设计/进度分离、索引覆盖、链接/锚与命名（Doc 车道同源）。",
-      "docs": "Docs/规范/03-领域查询表.md",
-      "command": ["python", "scripts/gate/doc-lint.py"],
-      "writes": ["none"],
+      "summary": "用 Unity Pipeline 运行指定 Editor 或 PlayMode 用例。",
+      "docs": "Docs/说明/10-测试与门禁.md",
+      "command": [
+        "python",
+        "scripts/gate/unity-tests.py"
+      ],
+      "args": [
+        {
+          "name": "mode",
+          "type": "enum",
+          "values": [
+            "editor",
+            "playmode",
+            "all"
+          ],
+          "description": "测试模式"
+        },
+        {
+          "name": "filter",
+          "type": "string",
+          "required": true,
+          "description": "测试名、程序集或类别"
+        },
+        {
+          "name": "filter-type",
+          "type": "enum",
+          "values": [
+            "testName",
+            "assembly",
+            "category"
+          ],
+          "description": "过滤类型"
+        },
+        {
+          "name": "timeout",
+          "type": "int",
+          "description": "超时秒数"
+        }
+      ],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
       "order": 55
     },
     {
-      "id": "quality.scan-missing-guids",
-      "title": "缺失 GUID 扫描",
-      "category": "quality",
+      "id": "build.plan",
+      "title": "构建 preflight",
+      "category": "build",
       "kind": "cli",
       "plane": "external",
       "purpose": "delivery",
-      "summary": "扫描 Assets/ProjectSettings 中指向不存在资产的 GUID 引用。",
-      "docs": "Docs/说明/15-工具链手册.md",
-      "command": ["python", "scripts/content/scan-missing-guids.py"],
-      "writes": ["none"],
+      "summary": "按 git diff 输出内环和交付重建集，识别 GameRoom 与 Meta 的共同编译输入（只读）。",
+      "docs": "Docs/说明/10-测试与门禁.md",
+      "command": [
+        "python",
+        "scripts/build/build-plan.py"
+      ],
+      "args": [
+        {
+          "name": "base",
+          "type": "string",
+          "description": "git 基线（默认 origin/main）"
+        },
+        {
+          "name": "changed-file",
+          "type": "string",
+          "description": "直接指定改动路径（可重复，绕过 git）"
+        },
+        {
+          "name": "json",
+          "type": "bool",
+          "description": "输出机器可读 JSON"
+        },
+        {
+          "name": "project-path",
+          "type": "path",
+          "description": "工程根（必须是当前仓库）"
+        }
+      ],
+      "writes": [
+        "none"
+      ],
       "destructive": false,
-      "order": 60
+      "order": 5
     }
-,
-    {"id": "build.plan", "title": "构建 preflight", "category": "build", "kind": "cli", "plane": "external", "purpose": "delivery", "summary": "按 git diff 输出内环/交付两套最小重建集（只读，零写盘）。", "docs": "Docs/说明/10-测试与门禁.md", "command": ["python", "scripts/build/build-plan.py"], "args": [{"name": "base", "type": "string", "description": "git 基线（默认 origin/main）"}, {"name": "changed-file", "type": "string", "description": "直接指定改动路径（可重复，绕过 git）"}, {"name": "json", "type": "bool", "description": "输出机器可读 JSON"}, {"name": "project-path", "type": "path", "description": "工程根（必须是当前仓库）"}], "writes": ["none"], "destructive": false, "order": 5},
-    {"id": "ui.style.tokens", "title": "生成主题资产（JSON→SO）", "category": "ui", "kind": "action", "plane": "editor", "purpose": "dev", "handler": "ui.style.tokens", "summary": "从令牌源 UIStyleTokens.json 确定性生成 UiThemeAsset（幂等；失败零写盘）。", "docs": "Docs/设计文档/客户端/UI系统/UI编辑器工具链专项设计.md", "menu": "LiteGame/UI/样式工具/生成主题资产（令牌 JSON→SO）", "writes": ["asset", "generated"], "outputs": [{"path": "Assets/GameData/Config/UI/", "kind": "asset"}], "destructive": false, "order": 59}
   ],
   "surfaces": [
     {
@@ -1350,16 +2005,31 @@
   },
   "python": {
     "minVersion": "3.10",
-    "packages": ["openpyxl"],
+    "packages": [
+      "openpyxl"
+    ],
     "purpose": "scripts/toolchain.py 统一 CLI、scripts/codegen/ 生成器工具箱"
   },
   "packages": {
     "vendored": [
-      { "name": "com.tuyoogame.yooasset", "version": "3.0.5", "license": "MIT", "path": "Packages/com.tuyoogame.yooasset" },
-      { "name": "com.code-philosophy.luban", "version": "见 package.json", "license": "MIT", "path": "Packages/com.code-philosophy.luban" }
+      {
+        "name": "com.tuyoogame.yooasset",
+        "version": "3.0.5",
+        "license": "MIT",
+        "path": "Packages/com.tuyoogame.yooasset"
+      },
+      {
+        "name": "com.code-philosophy.luban",
+        "version": "见 package.json",
+        "license": "MIT",
+        "path": "Packages/com.code-philosophy.luban"
+      }
     ],
     "registry": "Packages/manifest.json（com.unity.* 固定版本）",
-    "localTooling": ["Packages/MCPForUnity", "Packages/com.unity.pipeline"]
+    "localTooling": [
+      "Packages/MCPForUnity",
+      "Packages/com.unity.pipeline"
+    ]
   },
   "paidOrRestrictedPlugins": [
     {
@@ -1378,7 +2048,11 @@
   ],
   "android": {
     "status": "未配置",
-    "requires": ["JDK 11", "Android SDK (API 34)", "Android NDK (r23+)"],
+    "requires": [
+      "JDK 11",
+      "Android SDK (API 34)",
+      "Android NDK (r23+)"
+    ],
     "note": "C0-② 构建 Android IL2CPP 前须安装；restore-check 以警告报告，不阻塞 Windows 开发"
   },
   "platformDefines": {

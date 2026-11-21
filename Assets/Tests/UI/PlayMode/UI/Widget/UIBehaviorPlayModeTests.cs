@@ -104,18 +104,16 @@ namespace LiteGame.Tests.UI.PlayMode
         private UIService _ui;
         private SwitchableLocale _locale;
         private CountingLogic _loginLogic;
-        private bool _assetsReady;
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
             _scope = new PlayModeTestScope(nameof(UIBehaviorPlayModeTests));
-            if (!_assetsReady)
+            if (TestContent.Content?.IsInitialized != true)
             {
                 var init = TestContent.InitAsync();
                 yield return Wait(init, 60f);
                 Assert.AreNotEqual(UniTaskStatus.Pending, init.Status, "资源包初始化超时（60s）");
-                _assetsReady = true;
             }
 
             _locale = new SwitchableLocale(
@@ -149,68 +147,6 @@ namespace LiteGame.Tests.UI.PlayMode
             yield return _scope.DisposeAsync();
         }
 
-        // ---- 复用视觉残留 ----
-
-        [UnityTest]
-        public IEnumerator 复用复位_脏化CanvasGroup与位置_重开后全复位()
-        {
-            var open = _ui.ShowAsync(PageLogin);
-            yield return Wait(open, 20f);
-            UIForm form = open.GetAwaiter().GetResult();
-            Assert.IsNotNull(form, "首次打开须成功");
-
-            // 脏化框架复位面（模拟展示期被表现/异常改脏）
-            form.CanvasGroup.alpha = 0.3f;
-            form.CanvasGroup.interactable = false;
-            form.CanvasGroup.blocksRaycasts = false;
-            Vector2 dirtyPos = new Vector2(123f, -45f);
-            ((RectTransform)form.Root.transform).anchoredPosition = dirtyPos;
-            int showsBefore = _loginLogic.Shows;
-
-            var close = _ui.CloseAsync(PageLogin);
-            yield return Wait(close, 20f);
-            yield return Frames(2);                       // 关闭收尾（退订/落池）
-
-            var reopen = _ui.ShowAsync(PageLogin);
-            yield return Wait(reopen, 20f);
-            UIForm reused = reopen.GetAwaiter().GetResult();
-            Assert.IsNotNull(reused, "复用打开须成功");
-
-            Assert.AreEqual(1f, reused.CanvasGroup.alpha, 0.0001f, "复用复位：alpha 回 1");
-            Assert.IsTrue(reused.CanvasGroup.interactable, "复用复位：interactable 回 true");
-            Assert.IsTrue(reused.CanvasGroup.blocksRaycasts, "复用复位：blocksRaycasts 回 true");
-            Vector2 pos = ((RectTransform)reused.Root.transform).anchoredPosition;
-            Assert.AreNotEqual(dirtyPos, pos, "复用复位：anchoredPosition 回基线（非脏化值）");
-            Assert.AreEqual(showsBefore + 1, _loginLogic.Shows, "复用重跑 OnShow（生命週期口径）");
-        }
-
-        // ---- 语言切换 ----
-
-        [UnityTest]
-        public IEnumerator 语言切换_静态文案重写且OnShow不重跑()
-        {
-            var open = _ui.ShowAsync(PageLogin);
-            yield return Wait(open, 20f);
-            UIForm form = open.GetAwaiter().GetResult();
-            Assert.IsNotNull(form);
-
-            TMP_Text title = FindText(form.Root, "Txt_Title");
-            Assert.IsNotNull(title, "Page_Login 的静态文案节点须在（LTextKeyRef 试点）");
-            string zhText = title.text;
-            int showsBefore = _loginLogic.Shows;
-
-            _locale.SetLocale("en");                      // 触发 OnLocaleChanged——只重写绑定，不重跑 OnShow
-            yield return Frames(2);
-
-            Assert.AreNotEqual(zhText, title.text, "静态文案须换语言值");
-            StringAssert.Contains("English Title", title.text, "写入英文值（服务单源）");
-            Assert.AreEqual(showsBefore, _loginLogic.Shows, "语言切换不得重跑 OnShow（不重发业务请求）");
-
-            _locale.SetLocale("zh-CN");
-            yield return Frames(2);
-            Assert.AreEqual(zhText, title.text, "切回中文恢复源语言值");
-        }
-
         // ---- 模态射线穿透 ----
 
         [UnityTest]
@@ -237,15 +173,6 @@ namespace LiteGame.Tests.UI.PlayMode
             yield return Wait(closeDialog, 20f);
             yield return Frames(2);
             Assert.IsTrue(baseForm.CanvasGroup.blocksRaycasts, "模态关闭后底层页面命中恢复");
-        }
-
-        // ---- 辅助 ----
-
-        private static TMP_Text FindText(GameObject root, string nodeName)
-        {
-            foreach (TMP_Text text in root.GetComponentsInChildren<TMP_Text>(true))
-                if (text.name == nodeName) return text;
-            return null;
         }
 
         private static async UniTask<IUIPrefabLease> LoadLeaseAsync(string location, CancellationToken ct)

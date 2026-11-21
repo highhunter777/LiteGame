@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">  <!--
+    全局唯一三层 · 第一层：Core（最内层，零依赖）。
+    依赖方向由编译器强制：本工程不得引用 Features / Apps，也不得引用任何 NuGet 包——
+    只有 BCL。Core 里的代码若出现第三方 using，编译即失败。
+  -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Server.Core</AssemblyName>
+    <RootNamespace>Server.Core</RootNamespace>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>9.0</LangVersion>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+</Project>

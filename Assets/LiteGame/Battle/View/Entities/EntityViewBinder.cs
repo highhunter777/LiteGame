@@ -39,7 +39,7 @@ namespace LiteGame.Battle.View.Entities
                     var view = _views.Create(i, slot);
                     if (view != null)
                     {
-                        SimViewMath.Place(view.transform, in slot.Pos, slot.Yaw);
+                        BattleEntityViewMath.Place(view.transform, in slot.Pos, slot.Yaw);
                         // 远端实体禁 CC：实体间碰撞 Sim 未建模，实心胶囊会挡本地 CC 造成表现/权威分叉。
                         var cc = view.GetComponent<CharacterController>();
                         if (cc != null && slot.Id != localEntityId) cc.enabled = false;
@@ -67,7 +67,7 @@ namespace LiteGame.Battle.View.Entities
                     pos = slot.Pos;
                     yaw = slot.Yaw;
                 }
-                SimViewMath.Place(view.transform, in pos, yaw);
+                BattleEntityViewMath.Place(view.transform, in pos, yaw);
             }
         }
     }

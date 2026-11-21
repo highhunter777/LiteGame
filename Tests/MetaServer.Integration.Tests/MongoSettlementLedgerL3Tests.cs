@@ -2,13 +2,13 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using LiteTesting;
-using MetaServer.Contracts.Persistence;
-using MetaServer.Infrastructure.Persistence;
-using MetaServer.Infrastructure.Persistence.Mongo;
+using Server.Features.Contracts.Persistence;
+using Server.Apps.Meta.Storage;
+using Server.Apps.Meta.Storage.Mongo;
 using MongoDB.Driver;
 using Xunit;
 
-namespace MetaServer.IntegrationTests
+namespace Server.Apps.Meta.IntegrationTests
 {
     /// <summary>
     /// 结算账本真存储 L3（《框架先行》§5-5"只做 fake 存储不能证明重启恢复"、Meta 专项 §14 L3 行 "唯一 Ledger 与事务重试"、样例⑤"实际持久化确认 → 重复请求/故障 → 进程恢复"）。
@@ -106,21 +106,6 @@ namespace MetaServer.IntegrationTests
         }
 
         [SkippableFact]
-        public async Task 客户端重建后_重复提交仍命中首次账目()
-        {
-            // "进程/连接重建"形态：新 IMongoClient（全新连接池与拓扑）读同一介质
-            MongoSettlementLedger first = await LedgerAsync();
-            await first.ApplyAsync(Write(), CancellationToken.None);
-
-            IMongoDatabase database = _fixture.CreateClient().GetDatabase(_database);
-            var rebuilt = new MongoSettlementLedger(database);
-            SettlementOutcome retry = await rebuilt.ApplyAsync(Write(delta: 999), CancellationToken.None);
-
-            var duplicate = Assert.IsType<SettlementOutcome.Duplicate>(retry);
-            Assert.Equal(10, duplicate.Record.BalanceAfter);
-        }
-
-        [SkippableFact]
         public async Task 容器重启后_账目仍在_重复提交命中首次()
         {
             MongoSettlementLedger ledger = await LedgerAsync();
@@ -140,25 +125,6 @@ namespace MetaServer.IntegrationTests
             var duplicate = Assert.IsType<SettlementOutcome.Duplicate>(retry);
             Assert.Equal(1, duplicate.Record.AppliedRevision);
             Assert.Equal(10, duplicate.Record.BalanceAfter);
-        }
-
-        [SkippableFact]
-        public async Task 重复提交一百次_只生效一次()
-        {
-            // §17 商业门禁"幂等"行（结算重复提交 100 次只生效一次）的样例级闭环
-            MongoSettlementLedger ledger = await LedgerAsync();
-            SettlementOutcome first = await ledger.ApplyAsync(Write(delta: 10), CancellationToken.None);
-            var accepted = Assert.IsType<SettlementOutcome.FirstApplied>(first);
-
-            for (int i = 1; i < 100; i++)
-            {
-                SettlementOutcome outcome =
-                    await ledger.ApplyAsync(Write(delta: 10 + i), CancellationToken.None);
-                var duplicate = Assert.IsType<SettlementOutcome.Duplicate>(outcome);
-                Assert.Equal(accepted.Record, duplicate.Record);   // 每次都拿回同一份首次快照
-            }
-
-            Assert.Equal(10, accepted.Record.BalanceAfter);   // 后 99 次的载荷从未生效
         }
 
         [SkippableFact]

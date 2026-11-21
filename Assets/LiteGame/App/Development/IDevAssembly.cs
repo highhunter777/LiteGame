@@ -2,6 +2,7 @@ using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.Session.Runtime;
 using LiteGame.Battle.View.Assembly;
 using System;
+using System.Collections.Generic;
 using LiteFramework;
 
 using LiteGame;
@@ -11,6 +12,7 @@ using LiteNet.Transport;
 using LiteGame.Battle.View;
 using LiteFramework.Core.Clock;
 using LiteFramework.Core.Command;
+using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Event;
 using LiteFramework.Services.Scene;
 
@@ -26,12 +28,10 @@ namespace LiteGame.App.Development
         /// <summary>建开发会话（发布形态不走本接口——空实现直接 `NullDevSession`）。</summary>
         IDevSession CreateSession();
 
-        /// <summary>本地传输工厂（测试房/进程内本地服；发布形态未实现即 null）。</summary>
-        ILocalTransportFactory LocalTransport { get; }
-
         /// <summary>装配 GM 命令、弱网与调试内核；返回的句柄负责注销并清理本次装饰的运行期读口。</summary>
         IDisposable Decorate(CommandBus commands, IDevSession session, ISceneService scenes,
-            InputService input, global::LiteGame.Battle.Config.SimParamsOverrides simParams, BattleLogContext battleLogContext);
+            InputService input, global::LiteGame.Battle.Config.SimParamsOverrides simParams, BattleLogContext battleLogContext,
+            IReadOnlyList<IModuleStats> stats);
 
         /// <summary>包装本局传输（弱网注入装饰器）：输入测试房标记与原传输，返回装饰后的传输。
         /// **只认传输本身**（<c>IClientTransport</c>）——本局规则实例由会话域持有、不经开发面下发；

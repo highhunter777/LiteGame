@@ -1,6 +1,8 @@
 using LiteSim.Combat.Shooting;
+using LiteSim.Determinism;
 using System.Collections.Generic;
 using LiteSim.Map;
+using LiteSim.Determinism;
 using System.IO;
 using System.Text;
 using cfg;
@@ -52,7 +54,7 @@ namespace LiteGame.Tests.EditMode
 
                 var proxies = new HashSet<Collider>(root.GetComponentsInChildren<Collider>());
                 Assert.AreEqual(map.ObstacleCount, proxies.Count,
-                    "代理件数 ≠ 障碍数——场景改动未重烘（工具箱「地图」页 → gen.bat）");
+                    "代理件数 ≠ 障碍数——场景改动未重烘（工具箱「地图」页 → Luban 生成）");
                 Physics.SyncTransforms();
 
                 var rng = new System.Random(20261014);
@@ -71,8 +73,8 @@ namespace LiteGame.Tests.EditMode
 
                     var dir = Quaternion.Euler(0f, Rand(rng, 0f, 360f), 0f) * Vector3.forward;
 
-                    bool simHit = SimRaycast.RaycastObstacles(map, origin.x, origin.y, origin.z,
-                        dir.x, dir.z, MaxRange, out float simT);
+                    bool simHit = SimRaycast.RaycastObstacles(map, new SimVector3(origin.x, origin.y, origin.z),
+                        new SimVector3(dir.x, dir.y, dir.z), MaxRange, out float simT);
                     bool physHit = TryProxyRaycast(proxies, origin, dir, out float physT);
                     if (simHit) hits++;
 

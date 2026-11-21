@@ -1,5 +1,5 @@
 using LiteGame.Lobby.Queries;
-using LiteGame.Lobby.RoomFlow;
+using LiteGame.App.Contracts.BattleLifecycle;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -11,7 +11,7 @@ using LiteFramework.Services.UI.Form;
 using LiteFramework.Services.UI.Navigation;
 using LiteFramework.Services.UI.Service;
 using LiteGame.Account.Http;
-using LiteGame.App.Pages.Generated;
+using LiteGame.App.Pages;
 using LiteGame.Battle.Map;
 using LiteGame.Battle.Session.Room;
 using LiteGame.Lobby;
@@ -19,7 +19,6 @@ using LiteGame.Lobby.Presentation;
 using LiteSim.Map;
 using LiteTesting;
 using LiteTesting.Unity;
-using MetaWire;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -53,7 +52,7 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
             _lobby = new FakeLobby();
             _room = new FakeRoom();
             _toasts.Clear();
-            _ui = new UIService(UIPageCatalog.Instance, loadPrefab: LoadPrefab,
+            _ui = new UIService(UIPageDirectory.Instance, loadPrefab: LoadPrefab,
                 localeProvider: () => new EchoLocale(),
                 showToast: text => _toasts.Add(text),
                 pageContextProvider: page => page.Id == PageIds.Page_Lobby
@@ -77,29 +76,6 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
         }
 
         [UnityTest]
-        public IEnumerator CharacterPointerCyclesThreeLinesAndPooledShowResetsCycle()
-        {
-            var open = _nav.GoAsync(PageIds.Page_Lobby);
-            yield return Wait(open, 20f);
-            UIForm first = open.GetAwaiter().GetResult();
-            var character = Node(first, "Btn_Character").GetComponent<Button>();
-            foreach (int line in new[] { 2, 3, 1, 2 })
-            {
-                yield return Click(character);
-                Assert.IsTrue(Node(first, "Cot_Bubble").gameObject.activeSelf);
-                Assert.AreEqual("UI.Lobby.Bubble" + line, Node(first, "Txt_Bubble").GetComponent<Text>().text);
-            }
-            yield return Wait(_ui.CloseAsync(PageIds.Page_Lobby, UIService.CloseReason.User), 20f);
-            var reopen = _nav.GoAsync(PageIds.Page_Lobby);
-            yield return Wait(reopen, 20f);
-            UIForm second = reopen.GetAwaiter().GetResult();
-            Assert.AreSame(first, second, "必须验证缓存实例的OnShow复位");
-            Assert.IsFalse(Node(second, "Cot_Bubble").gameObject.activeSelf);
-            yield return Click(Node(second, "Btn_Character").GetComponent<Button>());
-            Assert.AreEqual("UI.Lobby.Bubble2", Node(second, "Txt_Bubble").GetComponent<Text>().text);
-        }
-
-        [UnityTest]
         public IEnumerator CreatePanelPointerCancelDropdownSelectionAndConfirmReachNarrowPort()
         {
             var open = _nav.GoAsync(PageIds.Page_Lobby);
@@ -118,7 +94,9 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
             Assert.AreEqual(4, players.options.Count);
             yield return SelectDropdown(map, 1);
             yield return SelectDropdown(players, 2);
+            int completedNavigations = _nav.Executed;
             yield return Click(Node(lobby, "Btn_ConfirmCreate").GetComponent<Button>());
+            yield return Until(() => _nav.Executed > completedNavigations, 20f, "建房后替换导航应完成转场");
             yield return Until(() => _ui.IsOpen(PageIds.Page_Room), 20f, "建房成功应换到真实房间页");
             Assert.AreEqual(1, _lobby.CreateCalls);
             Assert.AreEqual(42, _lobby.MapId);
@@ -151,14 +129,16 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
             AssertNotHit(start);
             yield return Click(Node(form, "Btn_Leave").GetComponent<Button>());
             Assert.AreEqual(1, _room.LeaveCalls, "真实指针应到达离房能力端口");
-            yield return Wait(_ui.CloseAsync(PageIds.Page_Room, UIService.CloseReason.User), 20f);
+            yield return Wait(_nav.CloseIfOpenAsync(PageIds.Page_Room), 20f);
             Assert.AreEqual(0, _room.OwnerListeners, "关闭必须退订房间事件");
             _room.SetOwner(true);
-            var reopen = _nav.GoAsync(PageIds.Page_Room, new RoomPageData("room-reused"));
+            var reopen = _nav.GoAsync(PageIds.Page_Room, new RoomPageData("room-reopened"));
             yield return Wait(reopen, 20f);
-            Assert.AreSame(form, reopen.GetAwaiter().GetResult());
+            var reopened = reopen.GetAwaiter().GetResult();
+            Assert.AreNotSame(form, reopened);
+            start = Node(reopened, "Btn_StartMatch").GetComponent<Button>();
             Assert.IsTrue(start.gameObject.activeInHierarchy, "重开读取当前房主事实");
-            Assert.IsTrue(start.interactable, "池复用清除开局在途状态");
+            Assert.IsTrue(start.interactable, "重开清除开局在途状态");
             yield return Click(start);
             Assert.AreEqual(3, _room.StartCalls);
         }
@@ -184,7 +164,7 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
             EventSystem.current.RaycastAll(pointer, hits);
             Assert.IsNotEmpty(hits, selectable.name + " 必须能命中");
             Assert.AreEqual(selectable.gameObject, ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject),
-                selectable.name + " 必须是首个可点命中");
+                selectable.name + " 必须是首个可点命中，实际命中 " + hits[0].gameObject.name);
             Assert.IsInstanceOf<InputSystemUIInputModule>(EventSystem.current.currentInputModule);
             InputSystem.QueueStateEvent(_mouse, new MouseState { position = pointer.position });
             yield return null;
@@ -285,10 +265,9 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
             public UniTask<MetaResult<string>> QuickEnterAsync(CancellationToken ct = default) => throw new NotSupportedException();
             public UniTask<MetaResult<string>> EnterRoomAsync(string roomId, CancellationToken ct = default) => throw new NotSupportedException();
             public UniTask<MetaResult<IReadOnlyList<MetaRecordRow>>> ListRecordsAsync(CancellationToken ct = default) => throw new NotSupportedException();
-            public void LeaveMatch() => throw new NotSupportedException();
         }
 
-        private sealed class FakeRoom : IRoomView, IRoomFlow
+        private sealed class FakeRoom : IRoomView, IBattleTerminator
         {
             private Action<bool> _ownerChanged;
             public bool IsOwner { get; private set; }
@@ -304,9 +283,6 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
             public void DenyStart() => StartMatchDenied?.Invoke("test-denied");
             public bool LeaveMatch() { LeaveCalls++; return true; }
             public UniTask<bool> LeaveMatchAsync(CancellationToken ct = default) => UniTask.FromResult(LeaveMatch());
-            public UniTask<MetaCall<JoinTicketInfo>> EnterRoomAsync(string roomId, CancellationToken ct = default) => throw new NotSupportedException();
-            public UniTask<MetaCall<JoinTicketInfo>> CreateRoomAsync(int mapId = 0, int expectedPlayers = 0, CancellationToken ct = default) => throw new NotSupportedException();
-            public UniTask<MetaCall<JoinTicketInfo>> CreateRoomAsync(int mapId, int expectedPlayers, string template, string gmKey, CancellationToken ct = default) => throw new NotSupportedException();
         }
     }
 }

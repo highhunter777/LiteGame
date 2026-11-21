@@ -9,11 +9,11 @@ using LiteTesting;
 using LiteSync.Protocol;
 using LiteSync.Protocol.Proto;
 using LiteNet.Transport;
-using RoomServer;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Tests;
-
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Rooms;
 namespace LiteNet.Tests
 {
     public sealed class SecureEnvelopeTransportTests

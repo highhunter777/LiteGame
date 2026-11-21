@@ -22,17 +22,17 @@ namespace LiteGame.Tests.EditMode
             {
                 rig.Client.TicketResponse = MetaCall<JoinTicketInfo>.Failed(
                     MetaFailure.Rejected(503, "room.rejected", "模拟拒绝"));
-                MetaCall<JoinTicketInfo> rejected = rig.Flow.EnterRoomAsync("Room-Quick").GetAwaiter().GetResult();
+                var rejected = rig.Flow.EnterRoomAsync("Room-Quick").GetAwaiter().GetResult();
 
                 Assert.IsFalse(rejected.Ok, "拒绝必须原样成为失败结果");
-                Assert.AreEqual(MetaFailureKind.Rejected, rejected.Failure.Kind);
+                Assert.AreEqual("room.rejected", rejected.Reason);
                 Assert.IsFalse(rig.Machine.HasPending, "取票被拒不得排队 Match");
                 Assert.AreEqual(0, rig.Accounts.CreateAttempts, "取票被拒不得建连接");
                 Assert.AreEqual(ProcedureId.Main, rig.Machine.Current, "流程停留 Main");
 
                 rig.Client.TicketResponse = null;
                 int tickets = rig.Client.TicketCalls;
-                MetaCall<JoinTicketInfo> retry = rig.Flow.EnterRoomAsync("Room-Quick").GetAwaiter().GetResult();
+                var retry = rig.Flow.EnterRoomAsync("Room-Quick").GetAwaiter().GetResult();
 
                 Assert.IsTrue(retry.Ok, "失败后占用须释放，可再次取票");
                 Assert.AreEqual(tickets + 1, rig.Client.TicketCalls, "重试确实重新取票");
@@ -40,7 +40,7 @@ namespace LiteGame.Tests.EditMode
             }
             finally
             {
-                rig.Session.LeaveMatch();
+                rig.BattleTerminator.LeaveMatch();
                 rig.AdvanceUntilNoPending();
             }
         }
@@ -54,16 +54,16 @@ namespace LiteGame.Tests.EditMode
             {
                 rig.Client.TicketResponse = MetaCall<JoinTicketInfo>.Failed(
                     MetaFailure.Network("模拟网络中断"));
-                MetaCall<JoinTicketInfo> failed = rig.Flow.EnterRoomAsync("Room-Quick").GetAwaiter().GetResult();
+                var failed = rig.Flow.EnterRoomAsync("Room-Quick").GetAwaiter().GetResult();
 
                 Assert.IsFalse(failed.Ok);
-                Assert.AreEqual(MetaFailureKind.Network, failed.Failure.Kind);
+                Assert.AreEqual("Network", failed.Reason);
                 Assert.IsFalse(rig.Machine.HasPending, "网络失败不得排队 Match");
                 Assert.AreEqual(0, rig.Accounts.CreateAttempts, "网络失败不得建连接");
 
                 rig.Client.TicketResponse = null;
                 int tickets = rig.Client.TicketCalls;
-                MetaCall<JoinTicketInfo> retry = rig.Flow.EnterRoomAsync("Room-Quick").GetAwaiter().GetResult();
+                var retry = rig.Flow.EnterRoomAsync("Room-Quick").GetAwaiter().GetResult();
 
                 Assert.IsTrue(retry.Ok, "网络失败后占用须释放，可再次取票");
                 Assert.AreEqual(tickets + 1, rig.Client.TicketCalls);
@@ -71,7 +71,7 @@ namespace LiteGame.Tests.EditMode
             }
             finally
             {
-                rig.Session.LeaveMatch();
+                rig.BattleTerminator.LeaveMatch();
                 rig.AdvanceUntilNoPending();
             }
         }
@@ -86,11 +86,10 @@ namespace LiteGame.Tests.EditMode
             try
             {
                 rig.Client.TicketResponse = MetaCall<JoinTicketInfo>.OkResult(Payload(mode));
-                MetaCall<JoinTicketInfo> call = rig.Flow.EnterRoomAsync("Room-Quick").GetAwaiter().GetResult();
+                var call = rig.Flow.EnterRoomAsync("Room-Quick").GetAwaiter().GetResult();
 
-                Assert.IsNotNull(call, "畸形成功响应不得以 NRE 逃逸");
                 Assert.IsFalse(call.Ok, "缺值/缺票/非法地址不得被当作可入场");
-                Assert.AreEqual(MetaFailureKind.InvalidResponse, call.Failure.Kind, "稳定失败（确定性，不重试）");
+                Assert.AreEqual("InvalidResponse", call.Reason, "稳定失败（确定性，不重试）");
                 Assert.IsFalse(rig.Machine.HasPending, "畸形票据不得排队 Match");
                 Assert.AreEqual(0, rig.Accounts.CreateAttempts, "畸形票据不得建连接");
                 Assert.AreEqual(ProcedureId.Main, rig.Machine.Current, "流程停留 Main");
@@ -117,7 +116,7 @@ namespace LiteGame.Tests.EditMode
                 Assert.AreEqual("room.flow-busy", duplicate.Reason, "排队未消费时重复进入 = 稳定忙结果");
                 Assert.AreEqual(tickets, rig.Client.TicketCalls, "重复进入不得发第二票");
 
-                rig.Session.LeaveMatch();
+                rig.BattleTerminator.LeaveMatch();
                 MetaResult<string> whileQueued = rig.Session.QuickEnterAsync().GetAwaiter().GetResult();
                 Assert.IsFalse(whileQueued.Ok, "无效 queue 尚未消费前仍拒新票");
                 Assert.AreEqual("room.flow-busy", whileQueued.Reason);
@@ -142,7 +141,7 @@ namespace LiteGame.Tests.EditMode
             }
             finally
             {
-                rig.Session.LeaveMatch();
+                rig.BattleTerminator.LeaveMatch();
                 rig.AdvanceUntilNoPending();
             }
         }
@@ -186,7 +185,7 @@ namespace LiteGame.Tests.EditMode
             }
             finally
             {
-                rig.Session.LeaveMatch();
+                rig.BattleTerminator.LeaveMatch();
                 rig.AdvanceUntilNoPending();
             }
         }

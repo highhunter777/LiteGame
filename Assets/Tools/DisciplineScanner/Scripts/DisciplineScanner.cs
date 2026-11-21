@@ -38,7 +38,7 @@ namespace Tools.DisciplineScan
         /// <summary>R10 禁 INetworkService（`UI 层`）：UI 层不得直发业务包（网络契约归框架层，业务数据经事件/桥过）。</summary>
         R10UiSendsBusinessPacket = 10,
 
-        /// <summary>R11 RoomServer/Core 纯化（《商业级通用服务端框架总设计》§8.1 禁止项）：
+        /// <summary>R11 房间内核纯化（《商业级通用服务端框架总设计》§8.1 禁止项）：
         /// 禁 Transport/Socket/kcp、系统墙钟/Stopwatch/LongSleep、Console、文件 IO、proto/LiteNet 引用与全局随机。</summary>
         R11RuntimePurity = 11,
 
@@ -121,7 +121,7 @@ namespace Tools.DisciplineScan
         private static readonly Regex R10Regex = new Regex(@"\bINetworkService\b", RegexOptions.Compiled);
 
         /// <summary>
-        /// R11：RoomServer/Core 纯化（§8.1 禁止项——Runtime 只持确定性房间状态，时间经 RoomCommand.Tick 注入、 输入经 ClientInputBatch 纯数据。）。
+        /// R11：房间内核纯化（§8.1 禁止项——Runtime 只持确定性房间状态，时间经 RoomCommand.Tick 注入、 输入经 ClientInputBatch 纯数据。）。
         /// </summary>
         private static readonly Regex R11Regex = new Regex(
             @"\bConsole\s*\.\s*(?:Write|WriteLine|WriteAsync|WriteLineAsync|Error|Out|In|Read|ReadLine|ReadKey)" +
@@ -136,16 +136,11 @@ namespace Tools.DisciplineScan
             @"|\busing\s+LiteNet\b" +
             @"|\bLiteNet\s*\." +
             @"|\bGoogle\s*\.\s*Protobuf\b" +
+            @"|\bLiteSync\s*\.\s*Protocol\s*\.\s*Proto\b" +
             @"|\bSystem\s*\.\s*IO\b" +
             @"|\bFile\s*\.\s*(?:Open|Read|Write|Delete|Exists|Create|Append|Move|Copy)" +
             @"|\bnew\s+Random\s*\(",
             RegexOptions.Compiled);
-
-        /// <summary>R12：适配器实现的 import——按<b>文件路径</b>决定是否放行（见 <see cref="IsAdapterBoundaryAllowed"/>）。
-        /// Newtonsoft 亦在表内：JSON 序列化器是第三方实现，业务/框架代码只认 <c>IJsonSerializer</c>/<c>IJsonCodec</c> 端口。</summary>
-        private static readonly Regex R12Regex = new Regex(
-            @"^\s*using\s+(YooAsset|DG\.Tweening|UnityEngine\.InputSystem|Cinemachine|Newtonsoft)\b",
-            RegexOptions.Compiled | RegexOptions.Multiline);
 
         /// <summary>
         /// R13：数值读口禁读（机制面）——技术债 #1 防复辟（见枚举注释）。
@@ -215,6 +210,18 @@ namespace Tools.DisciplineScan
             }),
         };
 
+        private static readonly Regex R12Regex = BuildAdapterRegex();
+
+        private static Regex BuildAdapterRegex()
+        {
+            var adapters = new List<string>();
+            foreach (var (adapter, _) in R12Boundaries)
+                adapters.Add(Regex.Escape(adapter).Replace(@"\.", @"\s*\.\s*"));
+            string names = "(" + string.Join("|", adapters) + ")";
+            return new Regex(@"^\s*(?:global\s+)?using\s+" + names + @"\b|(?<![\w.])" + names + @"\s*\.",
+                RegexOptions.Compiled);
+        }
+
         /// <summary>
         /// R12 边界表的**存在性守卫**：每条 AllowedRoots 必须在 repoRoot 下真实存在，否则报违规。
         /// </summary>
@@ -267,11 +274,15 @@ namespace Tools.DisciplineScan
             return false;
         }
 
-        /// <summary>从一行 `using X;` 中取出适配器名（非适配器 import 返回 null）。</summary>
-        private static string AdapterOf(string codeLine)
+        private static bool HasAdapterBoundaryViolation(string code, string fileName)
         {
-            Match m = R12Regex.Match(codeLine);
-            return m.Success ? m.Groups[1].Value : null;
+            foreach (Match match in R12Regex.Matches(StripStrings(code)))
+            {
+                string matched = match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value;
+                string adapter = Regex.Replace(matched, @"\s+", string.Empty);
+                if (!IsAdapterBoundaryAllowed(fileName, adapter)) return true;
+            }
+            return false;
         }
 
         private static readonly Regex NumericLiteral = new Regex(
@@ -372,15 +383,12 @@ namespace Tools.DisciplineScan
         {
             var result = new List<LintViolation>();
             string root = Path.Combine(projectRoot, relativeRoot);
-            if (!Directory.Exists(root)) return result;
-
             string[] files = Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories);
             Array.Sort(files, StringComparer.Ordinal); // 固定顺序 → 输出稳定
             for (int i = 0; i < files.Length; i++)
             {
-                string normalized = files[i].Replace('\\', '/');
-                if (IsExcluded(normalized, includeEditorDirs)) continue;
-                string display = RelativeDisplay(projectRoot, normalized);
+                string display = RelativeDisplay(projectRoot, files[i].Replace('\\', '/'));
+                if (IsExcluded(display, includeEditorDirs)) continue;
                 if (IsUnderExcludedRoot(display, excludeRoots)) continue;
                 result.AddRange(ScanText(display, File.ReadAllText(files[i]), rules));
             }
@@ -499,14 +507,7 @@ namespace Tools.DisciplineScan
                 case LintRule.R9ModInSim: return R9Regex.IsMatch(code);
                 case LintRule.R10UiSendsBusinessPacket: return R10Regex.IsMatch(code);
                 case LintRule.R11RuntimePurity: return R11Regex.IsMatch(code);
-                case LintRule.R12AdapterBoundary:
-                {
-                    string adapter = AdapterOf(code);
-                    // 非适配器 import 行：不归 R12 管
-                    if (adapter == null) return false;
-                    // 适配器 import 行：只有落在该适配器的边界目录内才放行
-                    return !IsAdapterBoundaryAllowed(fileName, adapter);
-                }
+                case LintRule.R12AdapterBoundary: return HasAdapterBoundaryViolation(code, fileName);
                 case LintRule.R13StaticConfigPort: return R13Regex.IsMatch(code);
                 case LintRule.R14ProjectionDebugPort: return R14Regex.IsMatch(StripStrings(code));
                 case LintRule.R15PlatformFork:

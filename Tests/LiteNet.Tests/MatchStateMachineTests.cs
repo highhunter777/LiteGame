@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using RoomServer;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Tests;
 

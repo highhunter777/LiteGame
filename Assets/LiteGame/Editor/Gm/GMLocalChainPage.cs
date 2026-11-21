@@ -23,6 +23,10 @@ namespace LiteGame.Editor.Gm
         private const string LogDirRelative = "deploy/logs";
         private const string MetaLogName = "meta.log";
         private const string RoomLogName = "room.log";
+        private const string MetaProject = "Server/Apps/Meta/Meta.csproj";
+        private const string RoomProject = "Server/Apps/GameRoom/GameRoom.csproj";
+        private const string MetaProcessName = "Server.Apps.Meta";
+        private const string RoomProcessName = "Server.Apps.GameRoom";
 
         /// <summary>状态标记列宽——容得下 "[ON]"/"[--]" 四字符（24 会把右括号裁掉）。</summary>
         private const int MarkerWidth = 32;
@@ -133,8 +137,8 @@ namespace LiteGame.Editor.Gm
                 var env = ReadDotEnv(envFile);
                 s.BakedArgs = ReadDeployArgs(Path.Combine(root, DeployArgsRelative));
 
-                s.MetaProc = IsAlive(metaProc) || Process.GetProcessesByName("MetaServer").Length > 0;
-                s.RoomProc = IsAlive(roomProc) || Process.GetProcessesByName("RoomServer").Length > 0;
+                s.MetaProc = IsAlive(metaProc) || Process.GetProcessesByName(MetaProcessName).Length > 0;
+                s.RoomProc = IsAlive(roomProc) || Process.GetProcessesByName(RoomProcessName).Length > 0;
 
                 s.MetaLive = ProbeHttp(env.TryGetValue("META_BIND", out var bind) ? bind : "http://127.0.0.1:5000", "/live");
 
@@ -355,23 +359,26 @@ namespace LiteGame.Editor.Gm
                 _lastAction = "deploy/.env 已存在（保持机器密钥——重生成请删文件或用 -Force 走脚本）";
                 return;
             }
-            RunHidden("scripts/local/local-chain.ps1 init");
-            _lastAction = "init 完成（local-chain.ps1）——密钥与客户端烙入已生成";
+            if (!RunPython("scripts/local/local-chain.py init"))
+            {
+                _lastAction = "init 未完成——查看 local-chain.py 的执行结果";
+                return;
+            }
+            _lastAction = "init 完成（local-chain.py）——密钥与客户端烙入已生成";
             RequestProbe();
         }
 
-        /// <summary>隐藏式调用 local-chain.ps1（复用单一来源逻辑；同步等待，init 秒级）。</summary>
-        private void RunHidden(string scriptRelative)
+        private bool RunPython(string arguments)
         {
-            var psi = new ProcessStartInfo("powershell",
-                "-NoProfile -ExecutionPolicy Bypass -File \"" + Path.Combine(_root, scriptRelative.Replace('/', '\\')) + "\"")
+            var psi = new ProcessStartInfo("python", arguments)
             {
                 WorkingDirectory = _root,
                 UseShellExecute = false,
                 CreateNoWindow = true,
             };
             using var p = Process.Start(psi);
-            p.WaitForExit(30_000);
+            p.WaitForExit();
+            return p.ExitCode == 0;
         }
 
         private void RevealEnv()
@@ -390,15 +397,15 @@ namespace LiteGame.Editor.Gm
 
         private void StartMeta()
         {
-            if (IsAlive(_metaProc) || Process.GetProcessesByName("MetaServer").Length > 0)
+            if (IsAlive(_metaProc) || Process.GetProcessesByName(MetaProcessName).Length > 0)
             {
                 _lastAction = "MetaServer 已在运行";
                 return;
             }
-            if (EnsureBuilt("Server\\MetaServer\\MetaServer.csproj")) return;
+            if (EnsureBuilt(MetaProject)) return;
             WriteBinAppSettings();
             _metaProc = LaunchCaptured(
-                Path.Combine(_root, "Server", "MetaServer", "bin", "Debug", "net8.0", "MetaServer.exe"),
+                DebugOutput(MetaProject, MetaProcessName + ".exe"),
                 "--bind " + EnvOf("META_BIND", "http://127.0.0.1:5000"),
                 LogPath(MetaLogName));
             _lastAction = "MetaServer started（日志尾随见下）";
@@ -406,12 +413,12 @@ namespace LiteGame.Editor.Gm
 
         private void StartRoom()
         {
-            if (IsAlive(_roomProc) || Process.GetProcessesByName("RoomServer").Length > 0)
+            if (IsAlive(_roomProc) || Process.GetProcessesByName(RoomProcessName).Length > 0)
             {
                 _lastAction = "RoomServer 已在运行";
                 return;
             }
-            if (EnsureBuilt("Server\\RoomServer\\RoomServer.csproj")) return;
+            if (EnsureBuilt(RoomProject)) return;
             var env = ReadDotEnv(_envFile);
             string args = "--config " + (env.TryGetValue("ROOM_CONFIG", out var rc) ? rc : "Config/roomserver.json")
                 + " --port " + (env.TryGetValue("ROOM_PORT", out var rp) && int.TryParse(rp, out int port) ? port : DefaultRoomPort)
@@ -420,7 +427,7 @@ namespace LiteGame.Editor.Gm
                 + " --lobby-instance-key " + env.GetValueOrDefault("LOBBY_INSTANCE_KEY")
                 + " --settlement-instance-key " + env.GetValueOrDefault("SETTLEMENT_KEY");
             _roomProc = LaunchCaptured(
-                Path.Combine(_root, "Server", "RoomServer", "bin", "Debug", "net8.0", "RoomServer.exe"),
+                DebugOutput(RoomProject, RoomProcessName + ".exe"),
                 args,
                 LogPath(RoomLogName));
             _lastAction = "RoomServer started（日志尾随见下）";
@@ -428,7 +435,7 @@ namespace LiteGame.Editor.Gm
 
         private void StopMeta()
         {
-            foreach (var p in Process.GetProcessesByName("MetaServer"))
+            foreach (var p in Process.GetProcessesByName(MetaProcessName))
             {
                 p.Kill();       // apphost 直起单进程（无子进程树——netstandard2.1 无 Kill(bool)）
                 p.Dispose();
@@ -439,7 +446,7 @@ namespace LiteGame.Editor.Gm
 
         private void StopRoom()
         {
-            foreach (var p in Process.GetProcessesByName("RoomServer"))
+            foreach (var p in Process.GetProcessesByName(RoomProcessName))
             {
                 p.Kill();       // 同上：单进程 Kill
                 p.Dispose();
@@ -450,11 +457,19 @@ namespace LiteGame.Editor.Gm
 
         // ---- 基础设施 ----
 
+        private string DebugOutput(string projectRelative, string fileName) =>
+            Path.Combine(_root, Path.GetDirectoryName(projectRelative), "bin", "Debug", "net8.0", fileName);
+
         private bool EnsureBuilt(string csprojRelative)
         {
             string csproj = Path.Combine(_root, csprojRelative.Replace('\\', '/'));
             try
             {
+                if (!RunPython("scripts/build/pack-shared.py --ensure"))
+                {
+                    _lastAction = "共享包打包失败（pack-shared.py --ensure）";
+                    return true;
+                }
                 var psi = new ProcessStartInfo("dotnet", "build \"" + csproj + "\" --nologo -v q")
                 {
                     WorkingDirectory = _root,
@@ -480,7 +495,7 @@ namespace LiteGame.Editor.Gm
         private void WriteBinAppSettings()
         {
             var env = ReadDotEnv(_envFile);
-            string bin = Path.Combine(_root, "Server", "MetaServer", "bin", "Debug", "net8.0", "appsettings.json");
+            string bin = DebugOutput(MetaProject, "appsettings.json");
             string json = "{\n" +
                 "  \"Meta\": {\n" +
                 "    \"BindAddress\": \"" + EnvOf("META_BIND", "http://127.0.0.1:5000") + "\",\n" +

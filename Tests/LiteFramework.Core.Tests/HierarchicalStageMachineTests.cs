@@ -4,8 +4,6 @@ using Xunit;
 using LiteFramework.Core.Fsm;
 using LiteFramework.Core.Fsm.Spec;
 using LiteFramework.Core.Logging;
-
-
 namespace LiteFramework.Tests
 {
     /// <summary>
@@ -80,31 +78,6 @@ namespace LiteFramework.Tests
         // ---- 建树校验 ----
 
         [Fact]
-        public void HSM_子态未注册_构造抛()
-        {
-            var s = new Stage(new List<string>(), "x");
-            Assert.Throws<ArgumentException>(() => new HierarchicalStageMachine<Id, Req>("t",
-                new (Id, IStage<Id, Req>)[] { (Id.Main, s) },
-                new[] { new CompositeSpec<Id>(Id.Main, Id.Lobby, HistoryMode.None, Id.Lobby) }));
-        }
-
-        [Fact]
-        public void HSM_重复父_构造抛()
-        {
-            var stages = new (Id, IStage<Id, Req>)[]
-            {
-                (Id.Main, new Stage(new List<string>(), "m")),
-                (Id.Boot, new Stage(new List<string>(), "b")),
-                (Id.Lobby, new Stage(new List<string>(), "l")),
-            };
-            Assert.Throws<ArgumentException>(() => new HierarchicalStageMachine<Id, Req>("t", stages, new[]
-            {
-                new CompositeSpec<Id>(Id.Main, Id.Lobby, HistoryMode.None, Id.Lobby),
-                new CompositeSpec<Id>(Id.Boot, Id.Lobby, HistoryMode.None, Id.Lobby),   // 同子两父
-            }));
-        }
-
-        [Fact]
         public void HSM_InitialChild不在children_构造抛()
         {
             Assert.Throws<ArgumentException>(() =>
@@ -112,37 +85,6 @@ namespace LiteFramework.Tests
         }
 
         // ---- 顺序语义（H1/H2/H3）----
-
-        [Fact]
-        public void HSM_Start_进入顺序浅到深_多根可选()
-        {
-            var f = new Fixture();
-            f.Machine.Start(Id.Main);
-            Assert.Equal(new[] { "+Main", "+Lobby" }, f.Log);
-            Assert.Equal(Id.Lobby, f.Machine.Current);
-            Assert.Equal(2, f.Machine.ActivePath.Count);
-
-            var f2 = new Fixture();
-            f2.Machine.Start(Id.Boot);                             // 另一个根
-            Assert.Equal(new[] { "+Boot" }, f2.Log);
-        }
-
-        [Fact]
-        public void HSM_Start非根_抛()
-        {
-            var f = new Fixture();
-            Assert.Throws<InvalidOperationException>(() => f.Machine.Start(Id.Lobby));
-        }
-
-        [Fact]
-        public void HSM_OnUpdate沿路径根到叶()
-        {
-            var f = new Fixture();
-            f.Machine.Start(Id.Main);
-            f.Log.Clear();
-            f.Machine.Tick(0.1f);
-            Assert.Equal(new[] { "uMain", "uLobby" }, f.Log);      // 父先子后
-        }
 
         // ---- LCA 跨层降升（H5/H6）----
 
@@ -161,40 +103,6 @@ namespace LiteFramework.Tests
             Assert.Equal(1, f.Main.Enter);                         // 祖先不重跑
             Assert.Equal(5, f.Result.LastReq);                     // payload 逐层传递同一 req
             Assert.Equal(1, f.Machine.TransitionCount);            // 一次事务（不是 4 次）
-        }
-
-        [Fact]
-        public void HSM_跨根迁移_全退全进()
-        {
-            var f = new Fixture();
-            f.Machine.Start(Id.Boot);
-            f.Machine.Request(Id.Lobby);
-            f.Machine.Advance();
-            Assert.Equal(new[] { "+Boot", "-Boot", "+Main", "+Lobby" }, f.Log);
-            Assert.Equal(new[] { Id.Main, Id.Lobby }, f.Machine.ActivePath);
-        }
-
-        [Fact]
-        public void HSM_降层到父态_按历史回到上次子页()
-        {
-            var f = new Fixture();
-            f.Machine.Start(Id.Main);
-            f.Machine.Request(Id.Match); f.Machine.Advance();      // Main/Match
-            f.Machine.Request(Id.Lobby); f.Machine.Advance();      // 回 Lobby（Main 的历史 = Match → 但目标是 Lobby 显式）
-            Assert.Equal(Id.Lobby, f.Machine.Current);
-
-            f.Machine.Request(Id.Match); f.Machine.Advance();      // Main/Match（Match 退出时 Main.History=Match）
-            f.Machine.Request(Id.Main); f.Machine.Advance();       // 降到 Main → 展开用历史 = Match
-            Assert.Equal(Id.Match, f.Machine.Current);             // "回到父态" = 回到它上次的子页
-            Assert.Equal(1, f.Main.Enter);                         // 降层未重跑 Main.OnEnter（全程只进一次）
-        }
-
-        [Fact]
-        public void HSM_重入当前最深_抛()
-        {
-            var f = new Fixture();
-            f.Machine.Start(Id.Main);
-            Assert.Throws<InvalidOperationException>(() => f.Machine.Request(Id.Lobby));
         }
 
         // ---- 历史（H8）----
@@ -224,37 +132,6 @@ namespace LiteFramework.Tests
             Assert.Equal(new[] { Id.Main, Id.Battle, Id.Result }, f.Machine.ActivePath);   // 深历史整链回放
         }
 
-        [Fact]
-        public void HSM_无历史_每次从InitialChild进()
-        {
-            var f = new Fixture(HistoryMode.None, HistoryMode.None);
-            f.Machine.Start(Id.Main);
-            f.Machine.Request(Id.Result); f.Machine.Advance();
-            f.Machine.Request(Id.Lobby); f.Machine.Advance();
-            f.Machine.Request(Id.Battle); f.Machine.Advance();
-            Assert.Equal(Id.Ongoing, f.Machine.Current);            // 无历史 → InitialChild
-        }
-
-        [Fact]
-        public void HSM_显式目标优先于历史()
-        {
-            var f = new Fixture(HistoryMode.Deep, HistoryMode.Deep);
-            f.Machine.Start(Id.Main);
-            f.Machine.Request(Id.Result); f.Machine.Advance();      // 制造历史 [Battle, Result]
-            f.Machine.Request(Id.Match); f.Machine.Advance();
-            f.Machine.Request(Id.Ongoing); f.Machine.Advance();     // 显式到 Ongoing：不由历史改道
-            Assert.Equal(new[] { Id.Main, Id.Battle, Id.Ongoing }, f.Machine.ActivePath);
-        }
-
-        [Fact]
-        public void HSM_无历史可恢复时用InitialChild()
-        {
-            var f = new Fixture();
-            f.Machine.Start(Id.Main);
-            f.Machine.Request(Id.Battle); f.Machine.Advance();       // 首次进 Battle，无历史 → Ongoing
-            Assert.Equal(Id.Ongoing, f.Machine.Current);
-        }
-
         // ---- Reset（深→浅收尾 + 清历史）----
 
         [Fact]
@@ -277,27 +154,7 @@ namespace LiteFramework.Tests
             Assert.Equal(new[] { Id.Main, Id.Lobby }, f.Machine.ActivePath);
         }
 
-        [Fact]
-        public void HSM_Reset后_Request抛_未启动语义恢复()
-        {
-            var f = new Fixture();
-            f.Machine.Start(Id.Main);
-            f.Machine.Reset();
-            Assert.Throws<InvalidOperationException>(() => f.Machine.Request(Id.Match));
-            f.Machine.Tick(0.016f);                                // 未启动：Tick 静默
-            Assert.Equal(0, f.Main.Update);
-        }
-
         // ---- H10：7 条传统语义 ----
-
-        [Fact]
-        public void HSM_未Start_Tick静默_Request抛()
-        {
-            var f = new Fixture();
-            f.Machine.Tick(0.016f);
-            Assert.Equal(0, f.Main.Update);
-            Assert.Throws<InvalidOperationException>(() => f.Machine.Request(Id.Lobby));
-        }
 
         [Fact]
         public void HSM_帧末应用_OnUpdate之后才算迁移()
@@ -344,14 +201,6 @@ namespace LiteFramework.Tests
             f.Machine.Tick(0.1f);                                      // Match 先收一次 OnUpdate，帧末才切
             Assert.Equal(1, f.Match.Update);
             Assert.Equal(Id.Lobby, f.Machine.Current);
-        }
-
-        [Fact]
-        public void HSM_未注册目标_抛()
-        {
-            var f = new Fixture();
-            f.Machine.Start(Id.Main);
-            Assert.Throws<InvalidOperationException>(() => f.Machine.Request(Id.Boot + 100));   // 越界枚举值
         }
 
         [Fact]

@@ -24,6 +24,8 @@ namespace LiteFramework.Services.UI.Navigation
         /// <summary>EventSystem 解析缝（默认 <c>EventSystem.current</c>——Play 模式由主循环置位；
         /// EditMode 用例直注实例——<c>current</c> 在编辑器不更新（实测），实例方法可用）。</summary>
         private readonly Func<EventSystem> _resolve;
+        private EventSystem _pausedEventSystem;
+        private bool _inputPaused;
 
         /// <summary>平台返回入口（宿主装配点接线——产品组合根挂 <c>UINavigationController.BackAsync</c>）。
         /// 未接线时 RequestBack 返回 false（框架先行形态：无导航者即无返回）。</summary>
@@ -34,7 +36,24 @@ namespace LiteFramework.Services.UI.Navigation
             _resolve = resolveEventSystem ?? (() => EventSystem.current);
         }
 
-        private EventSystem Es => _resolve();
+        private EventSystem Es => _pausedEventSystem != null ? _pausedEventSystem : _resolve();
+
+        /// <summary>暂停设备分发和平台返回，保留页面转场提交时的焦点记录。作用域不可嵌套。</summary>
+        public IDisposable PauseInput()
+        {
+            if (_inputPaused) throw new InvalidOperationException("UI 输入已暂停");
+            _inputPaused = true;
+            var es = _resolve();
+            bool wasEnabled = es != null && es.enabled;
+            _pausedEventSystem = es;
+            if (wasEnabled) es.enabled = false;
+            return new LiteFramework.Core.Scope.DelegatedDisposable(() =>
+            {
+                if (wasEnabled && es != null) es.enabled = true;
+                _pausedEventSystem = null;
+                _inputPaused = false;
+            });
+        }
 
         /// <summary>打开接管（打开/复用管线尾段调用）：聚焦首个可交互 Selectable（无则不动）。</summary>
         public void OnFormActivated(UIForm form)
@@ -90,6 +109,7 @@ namespace LiteFramework.Services.UI.Navigation
         /// 异步回执由导航器队列自理（单写者串行）；未接线 = false。</summary>
         public bool RequestBack()
         {
+            if (_inputPaused) return false;
             var handler = PlatformBack;
             if (handler == null) return false;
             handler().ForgetLogged("UIFocusCoordinator");

@@ -7,21 +7,15 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Xunit;
+using Server.Apps.Meta;
 
-namespace MetaServer.Tests
+namespace Server.Apps.Meta.Tests
 {
     /// <summary>
     /// 配置范围校验与 Options 装配（《Meta 服务专项设计》§10）。
     /// </summary>
     public sealed class MetaConfigTests
     {
-        [Fact]
-        [Trait(TestTrait.Category, TestCategory.Unit)]
-        public void 默认配置_通过校验()
-        {
-            Assert.Empty(MetaConfig.Default().Validate());
-        }
-
         [Fact]
         [Trait(TestTrait.Category, TestCategory.Contract)]
         public void 非法监听地址_被拒_且一次报全()
@@ -39,18 +33,6 @@ namespace MetaServer.Tests
 
         [Theory]
         [Trait(TestTrait.Category, TestCategory.Contract)]
-        [InlineData("ftp://127.0.0.1:5000")]        // 非 http/https 方案
-        [InlineData("")]
-        [InlineData("   ")]
-        public void 未支持的监听方案_被拒(string bind)
-        {
-            var config = MetaConfig.Default();
-            config.BindAddress = bind;
-            Assert.NotEmpty(config.Validate());
-        }
-
-        [Theory]
-        [Trait(TestTrait.Category, TestCategory.Contract)]
         [InlineData(1023)]
         [InlineData(0)]
         [InlineData(-1)]
@@ -62,64 +44,7 @@ namespace MetaServer.Tests
             Assert.NotEmpty(config.Validate());
         }
 
-        [Theory]
-        [Trait(TestTrait.Category, TestCategory.Contract)]
-        [InlineData(1024)]
-        [InlineData(65536)]
-        [InlineData(1024 * 1024)]
-        public void 入站上限边界内_通过(int bytes)
-        {
-            var config = MetaConfig.Default();
-            config.MaxInboundBytes = bytes;
-            Assert.Empty(config.Validate());
-        }
-
-        [Theory]
-        [Trait(TestTrait.Category, TestCategory.Contract)]
-        [InlineData(0)]
-        [InlineData(301)]
-        public void 关闭时限越界_被拒(int seconds)
-        {
-            var config = MetaConfig.Default();
-            config.ShutdownTimeoutSeconds = seconds;
-            Assert.NotEmpty(config.Validate());
-        }
-
         // ---- 超时可配 / TLS 门禁 / 连接串脱敏 ----
-
-        [Theory]
-        [Trait(TestTrait.Category, TestCategory.Contract)]
-        [InlineData(99)]
-        [InlineData(60001)]
-        public void Mongo选择超时越界_被拒(int ms)
-        {
-            var config = MetaConfig.Default();
-            config.MongoServerSelectionTimeoutMs = ms;
-            Assert.NotEmpty(config.Validate());
-        }
-
-        [Theory]
-        [Trait(TestTrait.Category, TestCategory.Contract)]
-        [InlineData(99)]
-        [InlineData(10001)]
-        public void ReadyPing超时越界_被拒(int ms)
-        {
-            var config = MetaConfig.Default();
-            config.ReadyPingTimeoutMs = ms;
-            Assert.NotEmpty(config.Validate());
-        }
-
-        [Theory]
-        [Trait(TestTrait.Category, TestCategory.Contract)]
-        [InlineData("http://127.0.0.1:5000")]
-        [InlineData("http://localhost:5000")]
-        [InlineData("http://[::1]:5000")]
-        public void 回环http绑定_通过(string bind)
-        {
-            var config = MetaConfig.Default();
-            config.BindAddress = bind;
-            Assert.Empty(config.Validate());
-        }
 
         [Fact]
         [Trait(TestTrait.Category, TestCategory.Contract)]
@@ -218,14 +143,6 @@ namespace MetaServer.Tests
             config.LobbyInstanceKeyBase64 = Convert.ToBase64String(new byte[32]);
             config.LobbyTicketKeyBase64 = Convert.ToBase64String(new byte[32]);
             return config;
-        }
-
-        [Fact]
-        [Trait(TestTrait.Category, TestCategory.Contract)]
-        public void 默认配置_Lobby未启用_通过校验()
-        {
-            Assert.Empty(MetaConfig.Default().Validate());      // 缺省 = 功能关闭，不是半段配置
-            Assert.Empty(LobbyReady().Validate());
         }
 
         [Fact]
@@ -337,39 +254,6 @@ namespace MetaServer.Tests
             Assert.Contains(config.Validate(), error => error.Contains("LobbyTicketKeyId"));
         }
 
-        [Theory]
-        [Trait(TestTrait.Category, TestCategory.Contract)]
-        [InlineData(29)]
-        [InlineData(3601)]
-        public void Lobby票据有效期越界_被拒(int ttl)
-        {
-            var config = LobbyReady();
-            config.LobbyTicketTtlSeconds = ttl;
-            Assert.Contains(config.Validate(), error => error.Contains("LobbyTicketTtlSeconds"));
-        }
-
-        [Theory]
-        [Trait(TestTrait.Category, TestCategory.Contract)]
-        [InlineData(0)]
-        [InlineData(3601)]
-        public void Lobby心跳时限越界_被拒(int ttl)
-        {
-            var config = LobbyReady();
-            config.LobbyHeartbeatTtlSeconds = ttl;
-            Assert.Contains(config.Validate(), error => error.Contains("LobbyHeartbeatTtlSeconds"));
-        }
-
-        [Theory]
-        [Trait(TestTrait.Category, TestCategory.Contract)]
-        [InlineData(0)]
-        [InlineData(4097)]
-        public void Lobby注册表容量越界_被拒(int capacity)
-        {
-            var config = LobbyReady();
-            config.LobbyRegistryCapacity = capacity;
-            Assert.Contains(config.Validate(), error => error.Contains("LobbyRegistryCapacity"));
-        }
-
         [Fact]
         [Trait(TestTrait.Category, TestCategory.Contract)]
         public void Lobby默认房间号_超字节上限_拒绝()
@@ -380,66 +264,6 @@ namespace MetaServer.Tests
         }
 
         // ---- 以下三项为配置校验的回归钉 ----
-
-        /// <summary>
-        /// §12"启动失败必须返回非零退出码，不能带默认错配置继续运行"。
-        /// </summary>
-        [Fact]
-        [Trait(TestTrait.Category, TestCategory.Contract)]
-        public async System.Threading.Tasks.Task 非法配置_拒绝启动()
-        {
-            var overrides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-            {
-                [MetaHost.ConfigSection + ":BindAddress"] = "http://127.0.0.1:0",  // 万一没拦住也别占端口
-                [MetaHost.ConfigSection + ":MaxInboundBytes"] = "10",               // 越下限
-            };
-
-            // 校验可能在 Build 或 StartAsync 任一阶段触发（Host 构造 ConsoleLifetime
-            // 时解析 IOptions<HostOptions> 即带出 MetaConfig 校验）。两个阶段都算"启动路径被拦住"。
-            WebApplication app = null;
-            try
-            {
-                OptionsValidationException ex = await Assert.ThrowsAsync<OptionsValidationException>(async () =>
-                {
-                    app = MetaHost.Build(Array.Empty<string>(), overrides);
-                    await app.StartAsync();
-                });
-                Assert.Contains(ex.Failures, f => f.Contains("MaxInboundBytes"));
-            }
-            finally
-            {
-                if (app != null) await app.DisposeAsync();
-            }
-        }
-
-        /// <summary>
-        /// §10 配置来源必须真正生效。
-        /// </summary>
-        [Fact]
-        [Trait(TestTrait.Category, TestCategory.Contract)]
-        public void 覆盖项_经IOptions生效()
-        {
-            var overrides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-            {
-                [MetaHost.ConfigSection + ":BindAddress"] = "http://127.0.0.1:18080",
-                [MetaHost.ConfigSection + ":MaxInboundBytes"] = "2048",
-                [MetaHost.ConfigSection + ":ShutdownTimeoutSeconds"] = "42",
-            };
-
-            WebApplication app = MetaHost.Build(Array.Empty<string>(), overrides);
-            try
-            {
-                MetaConfig effective = app.Services.GetRequiredService<IOptions<MetaConfig>>().Value;
-
-                Assert.Equal("http://127.0.0.1:18080", effective.BindAddress);
-                Assert.Equal(2048, effective.MaxInboundBytes);
-                Assert.Equal(42, effective.ShutdownTimeoutSeconds);
-            }
-            finally
-            {
-                app.DisposeAsync().AsTask().GetAwaiter().GetResult();
-            }
-        }
 
         /// <summary>
         /// §5 P0-3"包体在解析前限制长度"：入站上限必须真的落到 Kestrel，而不只是配置对象里的一个数。

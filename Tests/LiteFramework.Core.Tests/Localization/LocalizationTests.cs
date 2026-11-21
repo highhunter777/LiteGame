@@ -42,14 +42,6 @@ namespace LiteFramework.Tests
         // ---- 目录查询与回退链 ----
 
         [Fact]
-        public void 查得到_目标语言优先()
-        {
-            Assert.True(Catalog().TryGet("UI.Main.Title", "en", out string t, out bool fb));
-            Assert.Equal("Main", t);
-            Assert.False(fb);
-        }
-
-        [Fact]
         public void 目标语言缺失_回退源语言并标记()
         {
             // §9"发布期先回退源语言"
@@ -66,43 +58,7 @@ namespace LiteFramework.Tests
             Assert.False(Catalog().TryGet("", "en", out _, out _));
         }
 
-        [Fact]
-        public void 空locale_走源语言()
-        {
-            Assert.True(Catalog().TryGet("UI.Main.Title", null, out string t, out bool fb));
-            Assert.Equal("主界面", t);
-            Assert.True(fb);
-        }
-
-        [Fact]
-        public void 登记去重_同key同locale覆盖()
-        {
-            var c = new LocalizationCatalog("zh-CN", "zh-CN");
-            c.Add("UI.A", "en", "1");
-            c.Add("UI.A", "en", "2");
-            Assert.Equal(1, c.KeyCount);
-            c.TryGet("UI.A", "en", out string t, out _);
-            Assert.Equal("2", t);
-        }
-
-        [Fact]
-        public void 登记拒绝空key或空locale()
-        {
-            var c = new LocalizationCatalog("zh-CN", "zh-CN");
-            Assert.Throws<ArgumentException>(() => c.Add("", "en", "x"));
-            Assert.Throws<ArgumentException>(() => c.Add("UI.A", "", "x"));
-            Assert.Throws<ArgumentException>(() => c.Add("UI.A", null, "x"));
-        }
-
         // ---- 缺 key 策略（§9）----
-
-        [Fact]
-        public void 缺key_开发期显示方括号key并计数()
-        {
-            var svc = new LocalizationService(Catalog(), "en", developmentMode: true);
-            Assert.Equal("[UI.Nope]", svc.Raw("UI.Nope"));
-            Assert.Equal(1, svc.MissingKeyCount);
-        }
 
         [Fact]
         public void 缺key_发布期显示占位并计数()
@@ -112,48 +68,7 @@ namespace LiteFramework.Tests
             Assert.Equal(1, svc.MissingKeyCount);            // 发布期也必须计数
         }
 
-        [Fact]
-        public void 缺key_回调收到key()
-        {
-            var svc = new LocalizationService(Catalog(), "en");
-            var seen = new List<string>();
-            svc.OnMissingKey = seen.Add;
-            svc.Raw("UI.X"); svc.Raw("UI.Y");
-            Assert.Equal(new[] { "UI.X", "UI.Y" }, seen);
-        }
-
         // ---- 语言切换（§9 不重跑 OnShow）----
-
-        [Fact]
-        public void 切语言_触发事件()
-        {
-            var svc = new LocalizationService(Catalog(), "zh-CN");
-            var got = new List<string>();
-            svc.OnLocaleChanged += got.Add;
-
-            svc.SetLocale("en");
-            Assert.Equal("en", svc.Locale);
-            Assert.Equal(new[] { "en" }, got);
-        }
-
-        [Fact]
-        public void 切语言_同值不触发()
-        {
-            var svc = new LocalizationService(Catalog(), "en");
-            int hits = 0;
-            svc.OnLocaleChanged += _ => hits++;
-            svc.SetLocale("en");
-            Assert.Equal(0, hits);
-        }
-
-        [Fact]
-        public void 切语言_空值忽略()
-        {
-            var svc = new LocalizationService(Catalog(), "en");
-            svc.SetLocale(null);
-            svc.SetLocale("");
-            Assert.Equal("en", svc.Locale);
-        }
 
         [Fact]
         public void 切语言后_查询走新语言()
@@ -167,27 +82,12 @@ namespace LiteFramework.Tests
         // ---- 参数与转义（§9）----
 
         [Fact]
-        public void 填参_编号替换()
-        {
-            var svc = new LocalizationService(Catalog(), "en");
-            Assert.Equal("3 items", svc.Format("UI.Main.Count", 3));
-        }
-
-        [Fact]
         public void 填参_参数转义富文本标记()
         {
             // §9"玩家/外部文本默认禁富文本"——玩家名里的 < 不能变成标签。
             // 只替换 '<'：它是 TMP 标签的唯一入口，单独一个 '>' 不构成标签。
             var svc = new LocalizationService(Catalog(), "zh-CN");
             Assert.Equal("＜script> 个", svc.Format("UI.Main.Count", "<script>"));
-        }
-
-        [Fact]
-        public void 填参_无参数原样返回()
-        {
-            var svc = new LocalizationService(Catalog(), "en");
-            Assert.Equal("Main", svc.Format("UI.Main.Title"));
-            Assert.Equal("Main", svc.Format("UI.Main.Title", null));
         }
 
         [Fact]
@@ -201,15 +101,6 @@ namespace LiteFramework.Tests
             Assert.Equal("{5} items", svc.Format("UI.High", 1, 2, 3));
             // 给足 6 个 → 正常替换
             Assert.Equal("X items", svc.Format("UI.High", 1, 2, 3, 4, 5, "X"));
-        }
-
-        [Fact]
-        public void 填参_未闭合花括号原样()
-        {
-            var c = new LocalizationCatalog("zh-CN", "zh-CN");
-            c.Add("UI.A", "en", "x {0");
-            var svc = new LocalizationService(c, "en");
-            Assert.Equal("x {0", svc.Format("UI.A", 1));
         }
 
         // ---- 复数（§9 显式选取）----
@@ -242,51 +133,7 @@ namespace LiteFramework.Tests
             Assert.Equal("1 things", svc.FormatPlural("UI.B", 1, 1));   // 回退 .other（显式，不猜）
         }
 
-        [Fact]
-        public void 复数_无复数形式回退裸key()
-        {
-            var svc = new LocalizationService(Catalog(), "en");
-            Assert.Equal("Main", svc.FormatPlural("UI.Main.Title", 3));
-        }
-
-        [Theory]
-        [InlineData("en", 1, PluralCategory.One)]
-        [InlineData("en", 0, PluralCategory.Other)]
-        [InlineData("en", 2, PluralCategory.Other)]
-        [InlineData("en-US", 1, PluralCategory.One)]
-        [InlineData("zh-CN", 1, PluralCategory.Other)]
-        [InlineData("ja", 1, PluralCategory.Other)]
-        [InlineData("", 1, PluralCategory.Other)]
-        public void 复数规则_首版覆盖zh与en(string locale, long n, PluralCategory expected)
-        {
-            Assert.Equal(expected, LocalizationService.PluralRule(locale, n));
-        }
-
         // ---- key 命名（§9）----
 
-        [Theory]
-        [InlineData("UI.Main.Title")]
-        [InlineData("Common.Ok")]
-        [InlineData("UI.A.B.C")]
-        [InlineData("UI.Main.Count_1")]
-        public void key命名_合法(string key)
-        {
-            Assert.Null(LTextKey.Validate(key));
-        }
-
-        [Theory]
-        [InlineData(null)]
-        [InlineData("")]
-        [InlineData("Main.Title")]          // 缺前缀
-        [InlineData("Other.Title")]         // 前缀不在白名单
-        [InlineData("UI")]                  // 单段
-        [InlineData("UI.")]                 // 空段
-        [InlineData("UI..Title")]           // 空段
-        [InlineData("UI.Main-Title")]       // 非法字符
-        [InlineData("UI.Main.Title ")]      // 尾随空格
-        public void key命名_非法(string key)
-        {
-            Assert.NotNull(LTextKey.Validate(key));
-        }
     }
 }

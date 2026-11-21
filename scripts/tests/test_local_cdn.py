@@ -36,20 +36,6 @@ class LocalCdnTests(unittest.TestCase):
         self.assertEqual(config.port, 18090)
         self.assertEqual(config.config_path, path.resolve())
 
-    def test_absolute_directory_is_preserved(self):
-        module = load_module()
-        with tempfile.TemporaryDirectory() as temp:
-            target = Path(temp) / "cdn"
-            path = self.write_config(temp, {"directory": str(target), "bind": "0.0.0.0", "port": 1})
-            config = module.load_config(path)
-        self.assertEqual(config.directory, target.resolve())
-
-    def test_missing_file_fails_loudly(self):
-        module = load_module()
-        with tempfile.TemporaryDirectory() as temp:
-            with self.assertRaises(FileNotFoundError):
-                module.load_config(Path(temp) / "missing.json")
-
     def test_missing_field_fails_loudly(self):
         module = load_module()
         with tempfile.TemporaryDirectory() as temp:

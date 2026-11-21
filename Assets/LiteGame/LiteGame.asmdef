@@ -4,6 +4,7 @@
   "references": [
     "Cinemachine",
     "LiteFramework",
+    "LiteGame.App.Contracts",
     "LiteGame.Bootstrap",
     "LiteNet",
     "LiteSim",

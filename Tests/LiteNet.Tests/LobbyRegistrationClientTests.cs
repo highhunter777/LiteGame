@@ -7,8 +7,10 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using LiteTesting;
-using RoomServer;
 using Xunit;
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Monitor;
+using Server.Features.Contracts.Persistence;
 
 namespace LiteNet.Tests
 {

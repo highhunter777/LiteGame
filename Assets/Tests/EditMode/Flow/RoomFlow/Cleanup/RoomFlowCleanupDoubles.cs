@@ -17,7 +17,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using LiteGame.Battle.Settlement;
-using LiteGame.Lobby.Navigation;
 using LiteFramework.Services.Scene;
 
 

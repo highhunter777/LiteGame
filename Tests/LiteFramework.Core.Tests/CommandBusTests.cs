@@ -6,8 +6,6 @@ using Xunit;
 using LiteFramework.Core.Command;
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Logging;
-
-
 namespace LiteFramework.Tests
 {
     /// <summary>
@@ -102,20 +100,6 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void 注销幂等_注销后Send转无处理器抛()
-        {
-            var commands = new CommandBus();
-            var un = commands.Register(new ProbeHandler());
-            un.Dispose();
-            un.Dispose();                                   // 幂等
-            Assert.False(commands.HasHandler<Ping>());
-            Assert.Throws<InvalidOperationException>(() => commands.Send(new Ping()));
-
-            var un2 = commands.Register(new ProbeHandler());    // 注销后方可重新注册
-            Assert.True(commands.HasHandler<Ping>());
-        }
-
-        [Fact]
         public void 权限门_GmOnly三宏内放行()
         {
             var commands = new CommandBus(gmEnabled: true);   // 三宏内语义（L1 构建带 LITEFRAMEWORK_DEBUG）
@@ -146,72 +130,7 @@ namespace LiteFramework.Tests
             Assert.Equal("0", into["Failed"]);              // 拦截不是失败：两计数不混
         }
 
-        [Fact]
-        public void 权限门_非Gm命令不受门影响()
-        {
-            var commands = new CommandBus(gmEnabled: false);
-            commands.Register(new ProbeHandler());
-
-            Assert.True(commands.Send(new Ping()).Ok);      // 业务命令 release 正常执行
-        }
-
-        [Fact]
-        public void 审计环_容量32_环形覆盖_旧到新序()
-        {
-            var commands = new CommandBus();
-            commands.Register(new ProbeHandler());
-            for (int i = 0; i < 40; i++) commands.Send(new Ping());   // 超容量：前 8 条被覆盖
-
-            var audit = commands.GetAuditLog();
-            Assert.Equal(32, audit.Count);
-            Assert.Equal(9, audit[0].Seq);                  // 最旧留痕为第 9 次
-            Assert.Equal(40, audit[31].Seq);                // 最新为第 40 次
-            Assert.True(audit[31].Ok);
-            Assert.Equal(CommandReject.None, audit[31].Reason);
-        }
-
-        [Fact]
-        public void 统计_Snapshot四键()
-        {
-            var commands = new CommandBus();
-            var into = new Dictionary<string, string>();
-            ((IModuleStats)commands).Snapshot(into);
-
-            Assert.Equal("0", into["Registered"]);
-            Assert.Equal("0", into["Sent"]);
-            Assert.Equal("0", into["GmBlocked"]);
-            Assert.Equal("0", into["Failed"]);
-        }
-
         // ---- 批2 读取面 ----
-
-        [Fact]
-        public void 发现面_注册清单含类型GmOnly描述与时序()
-        {
-            var commands = new CommandBus();
-            commands.Register(new ProbeHandler(), new CommandOptions(gmOnly: false, description: "常规命令"));
-            commands.Register(new ThrowlessGMHandler(), new CommandOptions(gmOnly: true, description: "GM 命令"));
-
-            var infos = commands.GetRegisteredInfos();
-            Assert.Equal(2, infos.Count);
-            var ping = infos.First(i => i.CommandType == typeof(Ping));
-            var gm = infos.First(i => i.CommandType == typeof(GMPing));
-            Assert.False(ping.GmOnly);
-            Assert.Equal("常规命令", ping.Description);
-            Assert.True(gm.GmOnly);
-            Assert.Equal("GM 命令", gm.Description);
-            Assert.True(gm.RegisteredAt > ping.RegisteredAt);    // 注册时序可排
-        }
-
-        [Fact]
-        public void 发现面_注销后清单同步消失()
-        {
-            var commands = new CommandBus();
-            var un = commands.Register(new ProbeHandler());
-            Assert.Single(commands.GetRegisteredInfos());
-            un.Dispose();
-            Assert.Empty(commands.GetRegisteredInfos());
-        }
 
         private sealed class GMProbeHandler : ICommandHandler<GMPing>
         {

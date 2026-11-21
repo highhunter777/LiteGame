@@ -1,8 +1,9 @@
 using System;
 using System.Text;
 using LiteTesting;
-using RoomServer.Application;
 using Xunit;
+using Server.Features.Room.Hosting;
+using Server.Features.Contracts.Auth;
 
 namespace LiteNet.Tests
 {

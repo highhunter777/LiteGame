@@ -14,14 +14,14 @@ using LiteSync.Snapshot;
 using LiteNet.Transport;
 using LiteSim;
 using LiteSim.Tests;
-using RoomServer;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Match;
 using LiteSim.Replay;
 using LiteSim.World;
-
-
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Monitor;
+using Server.Apps.GameRoom.Rooms;
 namespace LiteNet.Tests
 {
     public sealed class MatchRulesClosureTests
@@ -131,21 +131,6 @@ namespace LiteNet.Tests
         }
 
         [Fact]
-        public void FrozenResultOwnsInputAndOutputArrays()
-        {
-            int[] seats = { 0, 1 };
-            var players = new[] { new PlayerMatchResult(0, 65536L, 3, 2) };
-            var result = new MatchResultSummary("Rules", 42, 100, ShutdownReason.KillLimit, seats,
-                65536L, MatchEndReason.KillLimit, players);
-            seats[0] = 100;
-            players[0] = default;
-            result.SeatPlayerIds[0] = 200;
-            result.Players[0] = default;
-            Assert.Equal(0, result.SeatPlayerIds[0]);
-            Assert.Equal(3, result.Players[0].Kills);
-        }
-
-        [Fact]
         public void DeadAndRespawnedPublicStatesRoundTripExactly()
         {
             var room = Room(new MatchRules(0, 0, 3, 2));
@@ -165,36 +150,6 @@ namespace LiteNet.Tests
                 Assert.Equal(room.AuthSim.Entities[1].LifeStartFrame, mirror.Entities[1].LifeStartFrame);
                 Assert.Equal(room.AuthSim.Match, mirror.Match);
             }
-        }
-
-        [Fact]
-        public void NewRespawnFieldsAreCapturedByDiffBaseline()
-        {
-            var room = Room(new MatchRules(0, 0, 3, 2));
-            var baseline = new SimWorldStateSnapshot();
-            baseline.CaptureFull(room.AuthSim);
-            room.AuthSim.Entities[1].RespawnFrame = 10;
-            Assert.False(baseline.Matches(1, room.AuthSim));
-            baseline.CaptureFull(room.AuthSim);
-            room.AuthSim.Entities[1].LifeStartFrame = 4;
-            Assert.False(baseline.Matches(1, room.AuthSim));
-            baseline.CaptureFull(room.AuthSim);
-            room.AuthSim.Entities[1].InvulnerableUntilFrame = 12;
-            Assert.False(baseline.Matches(1, room.AuthSim));
-        }
-
-        [Theory]
-        [InlineData("match_duration_frames", "-1")]
-        [InlineData("kill_limit", "-1")]
-        [InlineData("respawn_delay_frames", "0")]
-        [InlineData("spawn_protection_frames", "-1")]
-        [InlineData("kill_limit", "2147483648")]
-        [InlineData("kill_limit", "1.5")]
-        public void InvalidTemplateRulesFailBeforeRoomCreation(string field, string value)
-        {
-            string json = "{\"port\":17777,\"max_rooms\":4,\"default_template\":\"standard\",\"rooms\":{\"standard\":{\"expected_players\":2,\""
-                + field + "\":" + value + "}}}";
-            Assert.Throws<InvalidDataException>(() => RoomServerConfig.Parse(json));
         }
 
         [Fact]

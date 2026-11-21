@@ -6,6 +6,8 @@ using LiteNet.Transport;
 using Xunit;
 
 using LiteSync.Client;
+using Server.Features.Room.Hosting;
+using Server.Apps.GameRoom.Monitor;
 namespace LiteNet.Tests
 {
     /// <summary>

@@ -11,9 +11,6 @@ namespace LiteFramework.Core.Tests
     public sealed class OperationScopeGuardTests
     {
         [Theory]
-        [InlineData("Packages/com.litegame.framework/Runtime/Services/UI/Service/UIService.cs")]
-        [InlineData("Packages/com.litegame.framework/Runtime/Services/UI/Navigation/UINavigationController.cs")]
-        [InlineData("Packages/com.litegame.framework/Runtime/Services/UI/Transition/TransitionContext.cs")]
         [InlineData("Packages/com.litegame.framework/Runtime/Services/Content/Activation/PatchRunner.cs")]
         [InlineData("Packages/com.litegame.framework/Runtime/Services/Content/Candidate/Http/HttpCandidateFetcher.cs")]
         public void 已迁移文件_只经OperationScope持有取消(string relativePath)
@@ -29,15 +26,18 @@ namespace LiteFramework.Core.Tests
         }
 
         [Fact]
-        public void 转场_取消源归作用域_播放容器只读令牌()
+        public void UI打开和转场_取消源随调用释放_导航只传令牌()
         {
             string root = RepoRoot();
-            string motion = File.ReadAllText(Path.Combine(root, "Packages/com.litegame.framework/Runtime/Services/UI/Anim/MotionOutcome.cs"));
-            Assert.DoesNotContain("new CancellationTokenSource", motion);
+            const string ui = "Packages/com.litegame.framework/Runtime/Services/UI/";
+            string service = File.ReadAllText(Path.Combine(root, ui + "Service/UIService.cs"));
+            string runner = File.ReadAllText(Path.Combine(root, ui + "Transition/UITransitionRunner.cs"));
+            string nav = File.ReadAllText(Path.Combine(root, ui + "Navigation/UINavigationController.cs"));
 
-            string context = File.ReadAllText(Path.Combine(root, "Packages/com.litegame.framework/Runtime/Services/UI/Transition/TransitionContext.cs"));
-            Assert.Contains("OperationScope Scope { get; }", context);
-            Assert.DoesNotContain("CancellationTokenSource", context);
+            Assert.Contains("using var opening = CancellationTokenSource.CreateLinkedTokenSource(ct)", service);
+            Assert.Contains("using var playback = CancellationTokenSource.CreateLinkedTokenSource(ct)", runner);
+            Assert.Contains("using var timeout", runner);
+            Assert.DoesNotContain("CancellationTokenSource", nav);
         }
 
         [Fact]

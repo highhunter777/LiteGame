@@ -30,7 +30,7 @@ namespace LiteGame.Modules.Config
                 throw new InvalidDataException("tbmap 未装载——表链缺 Map 域（TableLayout.Files 应含 " + TableFile + "）");
             cfg.map row = tables.Tbmap.GetOrDefault(mapId);
             if (row == null)
-                throw new InvalidDataException($"tbmap 缺 map_id={mapId} 行——地图数据未生成/行键漂移（跑 Luban/gen.bat）");
+                throw new InvalidDataException($"tbmap 缺 map_id={mapId} 行——地图数据未生成/行键漂移（跑 python scripts/codegen/toolbox.py luban）");
             return Project(row);
         }
 
@@ -81,7 +81,7 @@ namespace LiteGame.Modules.Config
             if (!string.Equals(digest, row.ContentDigest, StringComparison.Ordinal))
                 throw new InvalidDataException(
                     $"tbmap content_digest 不符：行内={row.ContentDigest ?? "(null)"} 复算={digest}"
-                    + "——烘焙源/生成物/手改走样（map.json 勿手改；改布局＝改场景重烘 → gen.bat）");
+                    + "——烘焙源/生成物/手改走样（map.json 勿手改；改布局＝改场景重烘 → Luban 生成）");
             return map;
         }
     }

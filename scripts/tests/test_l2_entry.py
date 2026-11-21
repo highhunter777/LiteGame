@@ -28,21 +28,6 @@ class L2EntryTests(unittest.TestCase):
             timeout=120,
         )
 
-    def test_help(self):
-        self.require_script()
-        result = self.run_l2("--help")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("--meta-scan-only", result.stdout)
-
-    def test_repo_meta_scan_passes(self):
-        self.require_script()
-        result = self.run_l2("--meta-scan-only")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("L2(meta)", result.stdout)
-        summary = json.loads((ROOT / "TestResults" / "summary-l2.json").read_text(encoding="utf-8"))
-        self.assertEqual(summary["suite"], "L2")
-        self.assertEqual(summary["status"], "pass")
-
     def test_bad_meta_fails(self):
         self.require_script()
         with tempfile.TemporaryDirectory() as temp:

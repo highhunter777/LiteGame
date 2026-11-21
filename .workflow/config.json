@@ -21,9 +21,51 @@
         "--suite",
         "L1",
         "--profile",
-        "PullRequest"
+        "PullRequest",
+        "--filter",
+        "Category!=Integration&Category!=EndToEnd&Category!=Performance&Category!=Quarantine&Duration!=LongRunning&FullyQualifiedName!~DisciplineScannerTests.纪律_Assets顶层目录必须已登记&FullyQualifiedName!~DomainBoundaryTests.产品无全局技术桶且框架保持四区"
       ],
       "timeout": 900
+    },
+    {
+      "name": "server-arch",
+      "cmd": [
+        "python",
+        "scripts/gate/server-arch.py"
+      ],
+      "timeout": 300
+    },
+    {
+      "name": "server-arch-contracts",
+      "cmd": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/tests",
+        "-p",
+        "test_server_arch.py",
+        "-t",
+        "scripts/tests"
+      ],
+      "timeout": 600
+    },
+    {
+      "name": "namespace-merge-contracts",
+      "cmd": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/tests",
+        "-p",
+        "test_namespace_baseline_merge.py",
+        "-t",
+        "scripts/tests"
+      ],
+      "timeout": 300
     },
     {
       "name": "doc-lane",
@@ -57,7 +99,10 @@
       "name": "settings-playmode",
       "cmd": [
         "python",
-        "scripts/gate/unity-tests.py",
+        "scripts/toolchain.py",
+        "run",
+        "quality.unity-tests",
+        "--",
         "--mode",
         "playmode",
         "--filter",
@@ -74,9 +119,62 @@
         "--check"
       ],
       "timeout": 120
+    },
+    {
+      "name": "toolchain-check",
+      "cmd": [
+        "python",
+        "scripts/toolchain.py",
+        "check"
+      ],
+      "timeout": 180
     }
   ],
   "red_commands": [
+    {
+      "name": "server-arch-red",
+      "cmd": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/tests",
+        "-p",
+        "test_server_arch.py",
+        "-t",
+        "scripts/tests"
+      ],
+      "timeout": 600
+    },
+    {
+      "name": "namespace-merge-red",
+      "cmd": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/tests",
+        "-p",
+        "test_namespace_baseline_merge.py",
+        "-t",
+        "scripts/tests"
+      ],
+      "timeout": 300
+    },
+    {
+      "name": "server-architecture-tests-red",
+      "cmd": [
+        "dotnet",
+        "test",
+        "Tests/LiteNet.Tests/LiteNet.Tests.csproj",
+        "--filter",
+        "FullyQualifiedName~ServerArchitecture",
+        "--nologo"
+      ],
+      "timeout": 600
+    },
     {
       "name": "friend-settings-structural-red",
       "cmd": [

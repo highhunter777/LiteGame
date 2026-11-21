@@ -1,3 +1,4 @@
+using LiteSim.Weapons;
 using LiteSim.Combat.Config;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -33,5 +34,7 @@ namespace LiteGame.App.Content.Config
         /// 未装载即访问抛（与 <see cref="Tables"/> 同判据）。
         /// </summary>
         CombatValues TableCombatValues { get; }
+
+        WeaponTable Weapons { get; }
     }
 }

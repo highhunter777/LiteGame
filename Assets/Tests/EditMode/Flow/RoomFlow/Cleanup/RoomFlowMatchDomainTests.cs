@@ -36,7 +36,7 @@ namespace LiteGame.Tests.EditMode
             }
             finally
             {
-                rig.Session.LeaveMatch();
+                rig.BattleTerminator.LeaveMatch();
                 rig.AdvanceUntilNoPending();
                 rig.Scenes.CompleteUnload();
                 rig.LeaveToMain();
@@ -52,7 +52,7 @@ namespace LiteGame.Tests.EditMode
                 MetaFailure.Rejected(503, "room.rejected", "模拟拒绝"));
             try
             {
-                MetaCall<JoinTicketInfo> rejected = rig.Flow.EnterRoomAsync("Room-Quick").GetAwaiter().GetResult();
+                var rejected = rig.Flow.EnterRoomAsync("Room-Quick").GetAwaiter().GetResult();
 
                 Assert.IsFalse(rejected.Ok);
                 Assert.AreEqual(0, rig.Accounts.CreateAttempts, "取票被拒不得创建 Match 域");
@@ -77,7 +77,7 @@ namespace LiteGame.Tests.EditMode
                 ControlledMatchSession session = rig.Accounts.Last;
                 Assert.IsNotNull(session, "Match 域已建（前置，JoinAck 未到）");
 
-                rig.Session.LeaveMatch();
+                rig.BattleTerminator.LeaveMatch();
                 rig.Machine.Advance();
                 for (int i = 0; i < 120 && session.DisposeCount == 0; i++) yield return null;
 
@@ -110,7 +110,7 @@ namespace LiteGame.Tests.EditMode
                 Assert.AreEqual(ProcedureId.Battle, rig.Machine.Current, "已进入 Battle（前置）");
                 Assert.AreEqual(1, rig.Runs.CreateCount, "Battle 已接管运行（前置）");
 
-                rig.Session.LeaveMatch();
+                rig.BattleTerminator.LeaveMatch();
                 rig.Machine.Advance();
                 rig.Scenes.CompleteUnload();
                 for (int i = 0; i < 120 && session.DisposeCount == 0; i++) yield return null;

@@ -6,6 +6,7 @@ using Xunit;
 
 using LiteSync.Client;
 using LiteSync.Client.Session;
+using Server.Features.Room.Hosting;
 
 namespace LiteNet.Tests
 {

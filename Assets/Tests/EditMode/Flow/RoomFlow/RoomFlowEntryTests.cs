@@ -119,7 +119,7 @@ namespace LiteGame.Tests.EditMode
                 Assert.IsTrue(rig.Machine.HasPending, "票据成功已排队 Match（前置）");
                 Assert.AreEqual(ProcedureId.Match, rig.Machine.PendingId);
 
-                rig.Session.LeaveMatch();
+                rig.BattleTerminator.LeaveMatch();
                 rig.AdvanceUntilNoPending();
 
                 Assert.AreEqual(0, rig.Accounts.CreateCount, "Main→Match 排队后离房必须使排队入场失效，零建连接");
@@ -137,7 +137,7 @@ namespace LiteGame.Tests.EditMode
             var rig = new RoomFlowRig();
             rig.Login();
             var surface = new RecordingLoginSurface();
-            var reentry = new AccountReentry(rig.Flow, surface);
+            var reentry = new AccountReentry(rig.Flow, rig.BattleTerminator, rig.Domain, surface);
             rig.Client.GateTickets = true;
             try
             {

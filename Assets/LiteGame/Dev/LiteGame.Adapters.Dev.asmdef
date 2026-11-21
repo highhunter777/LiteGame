@@ -8,8 +8,6 @@
     "LiteNet",
     "LiteSync",
     "LiteSim",
-    "RoomServer.Application.Runtime",
-    "RoomServer.Runtime",
     "UniTask",
     "Unity.TextMeshPro"
   ],

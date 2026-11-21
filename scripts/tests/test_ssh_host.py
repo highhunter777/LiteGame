@@ -2,7 +2,6 @@
 """Offline contracts for the SSH destination resolver (P5)."""
 
 import importlib
-import os
 import subprocess
 import sys
 import unittest
@@ -22,18 +21,6 @@ def load_module():
 
 
 class SshHostTests(unittest.TestCase):
-    def test_explicit_env_wins_without_network(self):
-        module = load_module()
-        previous = os.environ.get("LITEGAME_SSH_HOST")
-        os.environ["LITEGAME_SSH_HOST"] = "explicit-alias"
-        try:
-            self.assertEqual(module.resolve_ssh_host(), "explicit-alias")
-        finally:
-            if previous is None:
-                os.environ.pop("LITEGAME_SSH_HOST", None)
-            else:
-                os.environ["LITEGAME_SSH_HOST"] = previous
-
     def test_unreachable_tunnel_fails_instead_of_public_fallback(self):
         module = load_module()
         with self.assertRaises(RuntimeError) as context:

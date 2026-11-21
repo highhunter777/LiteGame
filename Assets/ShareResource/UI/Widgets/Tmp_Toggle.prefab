@@ -11,9 +11,6 @@ GameObject:
   - component: {fileID: 866857852351057552}
   - component: {fileID: 7546572808583760179}
   - component: {fileID: 6224849957664282716}
-  - component: {fileID: 8418560151085513762}
-  - component: {fileID: 4077357964736971857}
-  - component: {fileID: 5412666372566733875}
   m_Layer: 0
   m_Name: Tmp_Toggle
   m_TagString: Untagged
@@ -103,53 +100,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Toggle: {fileID: 7546572808583760179}
---- !u!114 &8418560151085513762
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4363311222436513575}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: "\u754C\u9762\u7EA7\u547D\u540D\uFF1A\u5982 AutoReadyToggle"
-  CustomTypeName: 
-  BindName: 
---- !u!114 &4077357964736971857
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4363311222436513575}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 35059a1057521374b8c333746a839fa3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Owner: art.ui
-  Summary: "\u5F00\u5173"
-  Slots: []
-  States: 0000000001000000020000000300000004000000
-  Events:
-  - UIToggleWrap.OnChanged
-  SizeBehavior: 2
-  Constraints: []
---- !u!114 &5412666372566733875
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4363311222436513575}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6520777769920864680ef6cbc4d53a3d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &6050587157606031213
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,6 +1,6 @@
 using LiteGame.Lobby.Http;
 using LiteGame.Lobby.Queries;
-using LiteGame.Lobby.RoomFlow;
+using LiteGame.App.Contracts.BattleLifecycle;
 using LiteGame.Account;
 using LiteGame.Account.Http;
 using System;
@@ -12,7 +12,7 @@ using MetaWire;
 
 namespace LiteGame.Lobby
 {
-    /// <summary>大厅用例入口：房间与战绩投影、进退房请求；账号生命周期由 Account 持有。</summary>
+    /// <summary>大厅用例入口：房间与战绩投影、联机入场请求。</summary>
     public sealed class LobbySession : ILobbySession
     {
         /// <summary>战绩查询条数（服务端上限 100 裁剪）。</summary>
@@ -23,16 +23,17 @@ namespace LiteGame.Lobby
         private readonly IAccountDomain _domain;
         private readonly IMetaConfigFacts _facts;
         private readonly ILobbyAccountSession _account;
-        private readonly IRoomFlow _rooms;
+        private readonly IBattleLauncher _battleLauncher;
         private readonly Func<cfg.Tables> _tables;
 
-        public LobbySession(IAccountDomain domain, IMetaConfigFacts facts, ILobbyAccountSession account, IRoomFlow rooms,
+        public LobbySession(IAccountDomain domain, IMetaConfigFacts facts, ILobbyAccountSession account,
+            IBattleLauncher battleLauncher,
             Func<cfg.Tables> tables = null)
         {
             _domain = domain ?? throw new ArgumentNullException(nameof(domain));
             _facts = facts ?? throw new ArgumentNullException(nameof(facts));
             _account = account ?? throw new ArgumentNullException(nameof(account));
-            _rooms = rooms ?? throw new ArgumentNullException(nameof(rooms));
+            _battleLauncher = battleLauncher ?? throw new ArgumentNullException(nameof(battleLauncher));
             _tables = tables;
         }
 
@@ -66,29 +67,24 @@ namespace LiteGame.Lobby
             return MetaResult<IReadOnlyList<MetaRoomRow>>.Success(rows);
         }
 
-        public async UniTask<MetaResult<string>> QuickEnterAsync(CancellationToken ct = default)
-        {
-            if (!IsConfigured) return MetaResult<string>.Fail("entry.not-configured");
-            if (RequireAccount() == null) return MetaResult<string>.Fail(NotLoggedInCode);
-            MetaCall<JoinTicketInfo> call = await _rooms.EnterRoomAsync("", ct);
-            return call.Ok ? MetaResult<string>.Success(call.Value.RoomId) : MetaResult<string>.Fail(MetaFailure.GetReason(call.Failure));
-        }
+        public UniTask<MetaResult<string>> QuickEnterAsync(CancellationToken ct = default)
+            => EnterRoomAsync(string.Empty, ct);
 
         public async UniTask<MetaResult<string>> CreateRoomAsync(int mapId, int expectedPlayers,
             CancellationToken ct = default)
         {
             if (!IsConfigured) return MetaResult<string>.Fail("entry.not-configured");
             if (RequireAccount() == null) return MetaResult<string>.Fail(NotLoggedInCode);
-            MetaCall<JoinTicketInfo> call = await _rooms.CreateRoomAsync(mapId, expectedPlayers, ct);
-            return call.Ok ? MetaResult<string>.Success(call.Value.RoomId) : MetaResult<string>.Fail(MetaFailure.GetReason(call.Failure));
+            BattleLaunchResult result = await _battleLauncher.CreateRoomAsync(mapId, expectedPlayers, ct);
+            return ToLobbyResult(result);
         }
 
         public async UniTask<MetaResult<string>> EnterRoomAsync(string roomId, CancellationToken ct = default)
         {
             if (!IsConfigured) return MetaResult<string>.Fail("entry.not-configured");
             if (RequireAccount() == null) return MetaResult<string>.Fail(NotLoggedInCode);
-            MetaCall<JoinTicketInfo> call = await _rooms.EnterRoomAsync(roomId ?? string.Empty, ct);
-            return call.Ok ? MetaResult<string>.Success(call.Value.RoomId) : MetaResult<string>.Fail(MetaFailure.GetReason(call.Failure));
+            BattleLaunchResult result = await _battleLauncher.EnterRoomAsync(roomId ?? string.Empty, ct);
+            return ToLobbyResult(result);
         }
 
         public async UniTask<MetaResult<IReadOnlyList<MetaRecordRow>>> ListRecordsAsync(
@@ -115,7 +111,8 @@ namespace LiteGame.Lobby
             return MetaResult<IReadOnlyList<MetaRecordRow>>.Success(rows);
         }
 
-        public void LeaveMatch() => _rooms.LeaveMatch();
+        private static MetaResult<string> ToLobbyResult(BattleLaunchResult result)
+            => result.Ok ? MetaResult<string>.Success(result.RoomId) : MetaResult<string>.Fail(result.Reason);
 
         private ILobbyAccountSession RequireAccount() => _domain.IsOpen ? _account : null;
 

@@ -1,3 +1,4 @@
+using LiteGame.Battle.View.Entities;
 using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Battle.Session.Runtime;
 using System;
@@ -8,7 +9,6 @@ using LiteFramework.Adapters.Unity.Objects;
 using LiteSim;
 using LiteSim.Determinism;
 using UnityEngine;
-using LiteFramework.Services.UI.Style.Theme;
 using LiteGame;
 using LiteGame.Battle.Camera;
 using LiteGame.Battle.Input;
@@ -22,7 +22,7 @@ using LiteGame.Battle.Feedback;
 using LiteGame.Battle.Hud;
 using LiteGame.Battle.Hud.Crosshair;
 using LiteGame.Battle.Hud.Model;
-using LiteGame.Battle.Session;
+using LiteGame.Battle.Session;
 using LiteFramework.Core.Command;
 using LiteFramework.Core.Logging;
 using LiteFramework.Core.Scope;
@@ -30,6 +30,10 @@ using LiteFramework.Services.Audio;
 using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Vfx;
 using LiteSim.World;
+using LiteSim.Map;
+using LiteSim.Weapons;
+using LiteFramework.Core.Event;
+using LiteNet.Quality;
 
 
 namespace LiteGame.Battle.View.Assembly
@@ -69,7 +73,7 @@ namespace LiteGame.Battle.View.Assembly
         internal BattleViewRig(IContentService content, InputService input, ICameraService camera,
             ClientScope account, IVfxService vfx = null, global::LiteFramework.Core.Clock.IWorldClock worldClock = null,
             AudioService audio = null, CommandBus commands = null, CrosshairFeelProfile crosshairFeel = null,
-            Func<UIThemeAsset> themeProvider = null, global::LiteGame.App.Development.IDevSession dev = null,
+            global::LiteGame.App.Development.IDevSession dev = null,
             IBattleDevOverlay devOverlay = null, Action<SimVector3> teleportDispatch = null,
             LookPreferences lookPreferences = null, RootMotionDigestHolder rootMotionDigest = null,
             BattleStrategyProfile? strategy = null)
@@ -93,7 +97,7 @@ namespace LiteGame.Battle.View.Assembly
                 if (Application.isPlaying) UnityEngine.Object.DontDestroyOnLoad(_viewRootGo);
                 _viewRoot = _viewRootGo.transform;
 
-                _assets = new BattleViewAssets(content, _viewScope, _viewRoot, themeProvider);
+                _assets = new BattleViewAssets(content, _viewScope, _viewRoot);
                 _hudAssembler = new BattleHudAssembler(crosshairFeel, _strategy);
                 _feedbackAssembler = new BattleFeedbackAssembler(vfx, audio, worldClock, camera, _assets, _viewRoot, dev,
                     _strategy);
@@ -119,13 +123,13 @@ namespace LiteGame.Battle.View.Assembly
         // ---- 诊断观测面（**仅测试/诊断用**：冒烟用例核对"视图组已建/挂载点/准心"；产品路径不读）----。
 
         /// <summary>视图是否已建并接线（<see cref="Attach"/> 之后 = true，<see cref="Dispose"/> 之后 = false）。</summary>
-        internal bool IsBuilt => _context != null && _viewAssembler.View != null;
+        internal bool IsBuilt => _context != null && _viewAssembler.EntityView != null;
 
         /// <summary>HUD 族装配器（观测面：根件/准心）。</summary>
         internal BattleHudAssembler Hud => _hudAssembler;
 
         /// <summary>视图装配件（观测面：本地实体/视图实例）。</summary>
-        internal BattleViewSceneAssembler View => _viewAssembler;
+        internal BattleEntityView EntityView => _viewAssembler.EntityView;
 
         /// <summary>战斗反馈装配件（观测面：伤害数字在册数）。</summary>
         internal BattleFeedbackAssembler Feedback => _feedbackAssembler;
@@ -222,47 +226,62 @@ namespace LiteGame.Battle.View.Assembly
         // ---- 装配（建视图 + 接线；须在 StartGame 之后调用）----。
 
         /// <summary>
-        /// 建视图并接线：SimView（镜像/插值/静默门/相机服务）→ 移动动画驱动 → HUD 族 → 瞄准激光/保护壳 → 命中分发与反馈消费者 →〔编辑器〕爆头诊断件 → 传送命令登记。
+        /// 建视图并接线：BattleEntityView（镜像/插值/静默门/相机服务）→ 移动动画驱动 → HUD 族 → 瞄准激光/保护壳 → 命中分发与反馈消费者 →〔编辑器〕爆头诊断件 → 传送命令登记。
         /// </summary>
         public void Attach(BattleContext context, Action openBattleMenu = null)
         {
             if (_disposed) throw new ObjectDisposedException(nameof(BattleViewRig));
             _context = context ?? throw new ArgumentNullException(nameof(context));
-            UnityEngine.Events.UnityAction menuClick =
-                openBattleMenu != null ? new UnityEngine.Events.UnityAction(openBattleMenu) : null;
-
-            _viewAssembler.AttachCore(_context.Sim.State, _context.Weapons, _context.Events, _context.AttachView,
-                _viewRoot, _assets.Prefab, _camera, _context.AimMoveSpeed,
-                aimPointOf: () => _lookController.AimPoint,
-                gripCatalog: _gripCatalog);
-
-            HitFeedbackDispatcher dispatcher = _feedbackAssembler.CreateDispatcher(_viewAssembler.View);
-            // 读模型在装配点构造（唯一翻译点是 BattleReadModel）：HUD 族只接读模型实例，不认 Sim 布局。
-            Func<long> localEntityIdOf = () => _viewAssembler.View != null ? _viewAssembler.View.LocalEntityId : 0L;
-            var predictedFacts = new BattleReadModel(() => _context.Sim.State, localEntityIdOf);
-            var publicFacts = new BattleReadModel(PublicFactState, localEntityIdOf);
-            var respawnFacts = new BattleReadModel(PublicFactState, localEntityIdOf, _viewAssembler.IsLocalDead);
-            var hudModel = new BattleHudModel(predictedFacts, publicFacts, respawnFacts, localEntityIdOf,
-                () => _context.NetworkQuality, _context.CombatFeed);
-            _hudAssembler.Attach(_viewAssembler.View, _input,
-                _assets.HudView, _assets.TakeHudInstance(), menuClick, dispatcher, hudModel);
-
-            _viewAssembler.AttachLaser(_input, _assets.LaserBeam, _context.Sim, _context.Map, _context.MatchRules, _dev);
-            _viewAssembler.AttachProtectionFx(_assets.ProtectionShellLease);
-            _hudAssembler.AttachRespawnHud(dispatcher);
-            _lookController.Attach(_viewAssembler.View);
-            _feedbackAssembler.AttachConsumers(_context.CombatFeed, _viewAssembler.View);
-            // 开发叠加层（爆头区域常驻可视化 + 爆头自动验证件）：由 Dev 装配实现，发布形态 null = 零开销。
-            _devOverlay?.Attach(_context.Sim, _context.LocalEntityId, () => _context?.MatchRules, _input,
+            SimWorldState state = context.Sim.State;
+            AttachCore(state, context.Weapons, context.Events, context.AttachView, context.AimMoveSpeed,
+                context.Map, context.CombatFeed, () => context.AuthorityState ?? state,
+                () => context.NetworkQuality, openBattleMenu);
+            _devOverlay?.Attach(context.Sim, context.LocalEntityId, _input,
                 consumer => _feedbackAssembler.Register(consumer));
-            AttachInputWiring();
+            context.AttachInput(_input);
             if (_commands != null && _teleportDispatch != null)
             {
                 _teleportReg = _commands.RegisterUndoable(new TeleportToAimHandler(
                     aimOf: () => _lookController.AimPoint,
                     originOf: ReadLocalOrigin,
-                    dispatch: _teleportDispatch));                     // 传送命令化：撤销/重做随命令总线可用
+                    dispatch: _teleportDispatch));
             }
+        }
+
+        internal void AttachOffline(OfflineTrainingSession session, Action openBattleMenu)
+        {
+            if (_disposed) throw new ObjectDisposedException(nameof(BattleViewRig));
+            SimWorldState state = session.State;
+            AttachCore(state, session.Weapons, session.Events, session.AttachView, session.AimMoveSpeed,
+                session.Map, session.CombatFeed, () => state, null, openBattleMenu);
+        }
+
+        private void AttachCore(SimWorldState state, WeaponTable weapons, IEventBus events,
+            Action<IBattleView> attachView, float aimMoveSpeed, SimMapData map, PublicCombatFeed feed,
+            Func<SimWorldState> publicState, Func<NetworkQuality> quality, Action openBattleMenu)
+        {
+            UnityEngine.Events.UnityAction menuClick =
+                openBattleMenu != null ? new UnityEngine.Events.UnityAction(openBattleMenu) : null;
+
+            _viewAssembler.AttachEntityView(state, weapons, events, attachView,
+                _viewRoot, _assets.Prefab, _camera, aimMoveSpeed,
+                aimPointOf: () => _lookController.AimPoint, gripCatalog: _gripCatalog);
+
+            HitFeedbackDispatcher dispatcher = _feedbackAssembler.CreateDispatcher(_viewAssembler.EntityView);
+            Func<long> localEntityIdOf = () => _viewAssembler.EntityView.LocalEntityId;
+            var predictedFacts = new BattleReadModel(() => state, localEntityIdOf);
+            var publicFacts = new BattleReadModel(publicState, localEntityIdOf);
+            var respawnFacts = new BattleReadModel(publicState, localEntityIdOf, _viewAssembler.IsLocalDead);
+            var hudModel = new BattleHudModel(predictedFacts, publicFacts, respawnFacts, localEntityIdOf, quality, feed);
+            _hudAssembler.Attach(_viewAssembler.EntityView, _input,
+                _assets.HudView, _assets.TakeHudInstance(), menuClick, dispatcher, hudModel);
+
+            _viewAssembler.AttachLaser(_input, _assets.LaserBeam, state, map, _dev);
+            _viewAssembler.AttachProtectionFx(_assets.ProtectionShellLease);
+            _hudAssembler.AttachRespawnHud(dispatcher);
+            _lookController.Attach(_viewAssembler.EntityView);
+            _feedbackAssembler.AttachConsumers(feed, _viewAssembler.EntityView);
+            AttachInputWiring();
             Log.Info($"view-attached prefab={BattleViewAssets.EntityPrefab}", GameLogTags.Battle);
         }
 
@@ -303,7 +322,6 @@ namespace LiteGame.Battle.View.Assembly
                 else Log.Warning("对局渲染相机未解析到——瞄准/移动继续用设备源现持相机", GameLogTags.Battle);
             }
 
-            _context.AttachInput(_input);
             _camera?.Reset();                                     // 镜头重新落位（不从上一局位置飞过来）
         }
 
@@ -320,6 +338,7 @@ namespace LiteGame.Battle.View.Assembly
             cleanup.Try(_hudAssembler.DisposeKillFeed, nameof(BattleHudAssembler.DisposeKillFeed));
             cleanup.Try(_feedbackAssembler.DisposeRemoteFire, nameof(BattleFeedbackAssembler.DisposeRemoteFire));
             cleanup.Try(_hudAssembler.DisposeNetworkHud, nameof(BattleHudAssembler.DisposeNetworkHud));
+            cleanup.Try(_hudAssembler.DisposeMatchTimer, nameof(BattleHudAssembler.DisposeMatchTimer));
             cleanup.Try(_hudAssembler.DisposePanel, nameof(BattleHudAssembler.DisposePanel));
             cleanup.Try(_hudAssembler.DisposeRespawnHud, nameof(BattleHudAssembler.DisposeRespawnHud));
             cleanup.Try(_hudAssembler.DisposeCrosshair, nameof(BattleHudAssembler.DisposeCrosshair));
@@ -365,13 +384,5 @@ namespace LiteGame.Battle.View.Assembly
             if (!_context.Sim.State.TryResolve(_context.LocalEntityId, out int slot)) return null;
             return _context.Sim.State.Entities[slot].Pos;
         }
-
-        /// <summary>
-        /// 公共事实读源：**权威镜像优先**（`BattleContext.AuthorityState`，首份快照后可用）， 首快照前回落本地预测态。
-        /// </summary>
-        private SimWorldState PublicFactState()
-            => _context != null
-                ? (_context.AuthorityState ?? _context.Sim?.State)
-                : null;
     }
 }

@@ -38,7 +38,7 @@ namespace LiteGame.Battle.Dev.Tunables
             AddLook(into);
         }
 
-        // ---- 爆头区（判定面沙箱件；活动局 + 跨局待用值双落）----。
+        // ---- 爆头区（待导出的编辑器调参值）----。
 
         public float CurrentHeadLine()
         {
@@ -66,7 +66,7 @@ namespace LiteGame.Battle.Dev.Tunables
             {
                 Id = "head.line",
                 Group = "爆头区",
-                Label = "爆头线下沿（m）",
+                Label = "待导出爆头线下沿（m）",
                 Kind = DebugTunableKind.Float,
                 Scope = DebugTunableScope.Sandbox,
                 Default = LiteSim.Combat.Config.CombatConfig.Geometry.HeadHitLine,
@@ -82,7 +82,7 @@ namespace LiteGame.Battle.Dev.Tunables
             {
                 Id = "head.radius",
                 Group = "爆头区",
-                Label = "爆头柱半径（m）",
+                Label = "待导出爆头柱半径（m）",
                 Kind = DebugTunableKind.Float,
                 Scope = DebugTunableScope.Sandbox,
                 Default = LiteSim.Combat.Config.CombatConfig.Geometry.HeadshotRadius,
@@ -139,7 +139,7 @@ namespace LiteGame.Battle.Dev.Tunables
                 () => CrosshairTuning.BurstCapDevOverride = -1f);
             AddCrosshair(into, "crosshair.kick", "每发后坐冲量（px）",
                 d.Kick, 0f, 30f,
-                () => CrosshairTuning.KickOf(d.Kick),
+                () => CrosshairTuning.GetShotKick(d.Kick),
                 value => CrosshairTuning.KickDevOverride = value,
                 () => CrosshairTuning.KickDevOverride = -1f);
             AddCrosshair(into, "crosshair.burst-recover", "连发回正速率（1/s）",
@@ -149,7 +149,7 @@ namespace LiteGame.Battle.Dev.Tunables
                 () => CrosshairTuning.BurstRecoverDevOverride = -1f);
             AddCrosshair(into, "crosshair.kick-recover", "后坐回弹速率（1/s）",
                 BattleCrosshairDriver.KickRecoverPerSecond, 2f, 30f,
-                () => CrosshairTuning.KickRecoverOf(BattleCrosshairDriver.KickRecoverPerSecond),
+                () => CrosshairTuning.GetKickRecoveryRate(BattleCrosshairDriver.KickRecoverPerSecond),
                 value => CrosshairTuning.KickRecoverDevOverride = value,
                 () => CrosshairTuning.KickRecoverDevOverride = -1f);
         }

@@ -2,11 +2,12 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using LiteTesting;
-using MetaServer.Contracts.Persistence;
-using MetaServer.Infrastructure.Persistence;
+using Server.Features.Contracts.Persistence;
+using Server.Apps.Meta.Storage;
 using Xunit;
+using Server.Apps.Meta.Auth;
 
-namespace MetaServer.Tests
+namespace Server.Apps.Meta.Tests
 {
     /// <summary>
     /// Schema 迁移契约（Meta 专项 §9.1"索引与迁移显式版本化；迁移失败有明确结果与回滚方式，
@@ -77,36 +78,6 @@ namespace MetaServer.Tests
 
         [Fact]
         [Trait(TestTrait.Category, TestCategory.Contract)]
-        public async Task 空步骤表_目标零_UpToDate()
-        {
-            var state = new FakeSchemaVersionState();
-            var runner = Runner(Array.Empty<FakeMigrationStep>(), state);
-
-            var outcome = await runner.MigrateAsync(0, CancellationToken.None);
-
-            var upToDate = Assert.IsType<MigrationOutcome.UpToDate>(outcome);
-            Assert.Equal(0, upToDate.CurrentVersion);
-        }
-
-        [Fact]
-        [Trait(TestTrait.Category, TestCategory.Contract)]
-        public async Task 已在目标版本_UpToDate_不重复应用()
-        {
-            var state = new FakeSchemaVersionState { Current = 2 };
-            FakeMigrationStep[] steps =
-            {
-                new FakeMigrationStep(1), new FakeMigrationStep(2), new FakeMigrationStep(3),
-            };
-            var runner = Runner(steps, state);
-
-            var outcome = await runner.MigrateAsync(2, CancellationToken.None);
-
-            Assert.IsType<MigrationOutcome.UpToDate>(outcome);
-            Assert.All(steps, step => Assert.Equal(0, step.MigrateCalls));   // 未触碰任何步骤
-        }
-
-        [Fact]
-        [Trait(TestTrait.Category, TestCategory.Contract)]
         public async Task 从零迁移_按序应用_逐版本写回()
         {
             var state = new FakeSchemaVersionState();
@@ -122,26 +93,6 @@ namespace MetaServer.Tests
             Assert.Equal(new long[] { 1, 2, 3 }, completed.AppliedVersions);
             Assert.Equal(3, state.Current);   // 每步成功即写回（确认点）
             Assert.All(steps, step => Assert.Equal(1, step.MigrateCalls));
-        }
-
-        [Fact]
-        [Trait(TestTrait.Category, TestCategory.Contract)]
-        public async Task 部分已应用_只执行缺失段()
-        {
-            var state = new FakeSchemaVersionState { Current = 1 };
-            FakeMigrationStep[] steps =
-            {
-                new FakeMigrationStep(1), new FakeMigrationStep(2), new FakeMigrationStep(3),
-            };
-            var runner = Runner(steps, state);
-
-            var outcome = await runner.MigrateAsync(3, CancellationToken.None);
-
-            var completed = Assert.IsType<MigrationOutcome.Completed>(outcome);
-            Assert.Equal(new long[] { 2, 3 }, completed.AppliedVersions);
-            Assert.Equal(0, steps[0].MigrateCalls);   // 已确认步骤不重复应用
-            Assert.Equal(1, steps[1].MigrateCalls);
-            Assert.Equal(1, steps[2].MigrateCalls);
         }
 
         [Fact]

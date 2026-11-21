@@ -96,7 +96,6 @@
   -->
   <ItemGroup>
     <Compile Include="..\..\Assets\LiteGame\Battle\Config\SimParamsOverrides.cs" Link="Config\SimParamsOverrides.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Config\SimParamsGate.cs" Link="Config\SimParamsGate.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Config\SimParamsActivation.cs" Link="Config\SimParamsActivation.cs" />
   </ItemGroup>
 

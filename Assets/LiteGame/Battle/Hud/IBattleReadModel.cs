@@ -64,6 +64,22 @@ namespace LiteGame.Battle.Hud
         }
     }
 
+    /// <summary>对局时钟读取事实（局时倒计时）。</summary>
+    public readonly struct BattleMatchClockFacts
+    {
+        /// <summary>对局阶段（<c>SimMatchPhase</c>：0=未托管 1=进行 2=已结束）。</summary>
+        public readonly int Phase;
+
+        /// <summary>剩余逻辑帧（0 = 不限时或已归零）。</summary>
+        public readonly int RemainingFrames;
+
+        public BattleMatchClockFacts(int phase, int remainingFrames)
+        {
+            Phase = phase;
+            RemainingFrames = remainingFrames;
+        }
+    }
+
     /// <summary>
     /// 对局只读事实端口（路线图 M0 接缝 2 / M2）：表现层（HUD/排行/击杀提示/复活面板）只经本端口取事实， 不直读 SimWorldState 的槽位数组布局——测试可注入替身。
     /// </summary>
@@ -80,6 +96,9 @@ namespace LiteGame.Battle.Hud
 
         /// <summary>本地阵亡等待事实；未对齐/未解析 = false（调用方如实收起面板）。</summary>
         bool TryGetLocalRespawn(out BattleRespawnFacts respawn);
+
+        /// <summary>对局时钟事实（预测态 <c>Match.Phase/Timer</c>）；无 Sim = false（调用方如实隐藏）。</summary>
+        bool TryGetMatchClock(out BattleMatchClockFacts clock);
 
         /// <summary>参赛玩家数（读取即刷新规范序）。</summary>
         int PlayerCount { get; }

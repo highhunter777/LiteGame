@@ -27,7 +27,7 @@ namespace LiteGame.Editor.Baking.Map
 
         private const string HelperRelativePath = "scripts/codegen/_combatgeom_row.py";
         private const int ProcessTimeoutMs = 300000;
-        private const string NextStep = "下一步：Luban/gen.bat → python scripts/codegen/toolbox.py build-hash";
+        private const string NextStep = "下一步：python scripts/codegen/toolbox.py luban → python scripts/codegen/toolbox.py build-hash";
 
         /// <summary>读表源当前数据行（列名 → 数值文本，InvariantCulture）；失败返回 false 并给出原因。</summary>
         public static bool TryReadRow(out Dictionary<string, string> row, out string error)

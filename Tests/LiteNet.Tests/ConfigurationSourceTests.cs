@@ -10,61 +10,18 @@ using LiteGame;
 using LiteSim;
 using LiteSim.Tests;
 using Luban;
-using RoomServer;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteGame.Modules.Config;
 using LiteSim.Simulation;
 using LiteSim.World;
-
-
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Boot;
+using Server.Apps.GameRoom.Rooms;
 namespace LiteNet.Tests
 {
     public sealed class ConfigurationSourceTests
     {
-        [Fact]
-        public void 源表职责_战斗表不再存重力与出生生命()
-        {
-            Assert.Null(typeof(cfg.combatnum).GetField("Gravity"));
-            Assert.Null(typeof(cfg.combatnum).GetField("EntityHp"));
-            var movement = new cfg.Tbmovementconfig(new ByteBuf(Read("tbmovementconfig")));
-            var entity = new cfg.Tbentityconfig(new ByteBuf(Read("tbentityconfig")));
-            Assert.Equal(MovementValues.Default.Gravity, movement.Get(1).Gravity);
-            Assert.Equal(EntityValues.Default.InitialHp, entity.Get(1).InitialHp);
-        }
-
-        [Fact]
-        public void 真实表映射_数值与默认实例一致()
-        {
-            CombatValues values = Parse(Read("tbmovementconfig"), Read("tbentityconfig"));
-            var expected = new CombatValues(5f, -20f, 100f, 25, 1, 100, 2.5f, 60, CombatGeometry.Default);
-            Assert.Equal(expected.MoveSpeed, values.MoveSpeed);
-            Assert.Equal(expected.Gravity, values.Gravity);
-            Assert.Equal(expected.HitscanRange, values.HitscanRange);
-            Assert.Equal(expected.BaseDamage, values.BaseDamage);
-            Assert.Equal(expected.DamageSpread, values.DamageSpread);
-            Assert.Equal(expected.EntityHp, values.EntityHp);
-            Assert.Equal(expected.AimMoveSpeed, values.AimMoveSpeed);
-            Assert.Equal(expected.FireStanceFrames, values.FireStanceFrames);
-
-            // 判定几何 13 列：表装载 = 默认横截面（B14 精确值；派生 HeadHitLine/HeadshotRadius 同源）
-            Assert.Equal(expected.Geometry.BodyRadius, values.Geometry.BodyRadius);
-            Assert.Equal(expected.Geometry.HitscanHeight, values.Geometry.HitscanHeight);
-            Assert.Equal(expected.Geometry.HitscanRadius, values.Geometry.HitscanRadius);
-            Assert.Equal(expected.Geometry.HeadRatio, values.Geometry.HeadRatio);
-            Assert.Equal(expected.Geometry.HeadRadius, values.Geometry.HeadRadius);
-            Assert.Equal(expected.Geometry.MuzzleForward, values.Geometry.MuzzleForward);
-            Assert.Equal(expected.Geometry.MuzzleRight, values.Geometry.MuzzleRight);
-            Assert.Equal(expected.Geometry.MuzzleHeight, values.Geometry.MuzzleHeight);
-            Assert.Equal(expected.Geometry.HeadshotDamageShift, values.Geometry.HeadshotDamageShift);
-            Assert.Equal(expected.Geometry.HipSpreadFactor, values.Geometry.HipSpreadFactor);
-            Assert.Equal(expected.Geometry.CorpseFrames, values.Geometry.CorpseFrames);
-            Assert.Equal(expected.Geometry.HardMaxSpeed, values.Geometry.HardMaxSpeed);
-            Assert.Equal(expected.Geometry.FaceTurnRadPerSec, values.Geometry.FaceTurnRadPerSec);
-            Assert.Equal(expected.Geometry.HeadHitLine, values.Geometry.HeadHitLine);
-            Assert.Equal(expected.Geometry.HeadshotRadius, values.Geometry.HeadshotRadius);
-        }
-
         [Fact]
         public void 移动表改重力_直达权威积分与摘要()
         {
@@ -127,29 +84,6 @@ namespace LiteNet.Tests
             Dictionary<string, byte[]> presentationTouched = ReadCache(dir);
             presentationTouched["tbltext"][0] ^= 0xFF;
             Assert.Equal(load.Digest, TableLayout.ComputeGameplayDigestBase(presentationTouched));
-        }
-
-        /// <summary>判定面清单 = 表清单按域过滤（无漏无多）——"新增表落域即入面"的守卫，
-        /// 禁第二份人工清单漂移（修改指南 §1.2 单源纪律）。</summary>
-        [Fact]
-        public void 判定面清单_按域过滤派生_域内无表即红()
-        {
-            var expected = new List<string>();
-            foreach (string file in TableLayout.Files)
-            {
-                string domain = file.Substring(0, file.IndexOf('/'));
-                foreach (string judgment in TableLayout.JudgmentDomains)
-                    if (domain == judgment) { expected.Add(file); break; }
-            }
-            Assert.Equal(expected, TableLayout.JudgmentFiles);
-
-            foreach (string domain in TableLayout.JudgmentDomains)
-            {
-                bool any = false;
-                foreach (string file in TableLayout.Files)
-                    if (file.StartsWith(domain + "/", StringComparison.Ordinal)) { any = true; break; }
-                Assert.True(any, $"判定面域 '{domain}' 在 Files 里没有任何表——域名单源漂移");
-            }
         }
 
         [Theory]

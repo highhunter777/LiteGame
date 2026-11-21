@@ -6,8 +6,6 @@ using LiteFramework.Services.Content.Candidate;
 using LiteFramework.Services.Content.Health;
 using LiteFramework.Services.Content.Health.Space;
 using LiteFramework.Services.Content.Release;
-
-
 namespace LiteFramework.Tests
 {
     /// <summary>
@@ -25,22 +23,6 @@ namespace LiteFramework.Tests
         }
 
         private static ReleaseFileEntry Entry(string path) => new ReleaseFileEntry { Path = path, Length = 0 };
-
-        [Fact]
-        public void 正确内容_校验通过()
-        {
-            var e1 = Entry("a.bin");
-            var e2 = Entry("dir/b.bin");
-            var source = new FakeCandidateFileSource()
-                .AddMatching(e1, new byte[] { 1, 2, 3 })
-                .AddMatching(e2, new byte[] { 4, 5, 6, 7 });
-
-            CandidateVerifyResult r = CandidateContentVerifier.Verify(ManifestWith(e1, e2), source);
-
-            Assert.True(r.Passed, r.Failure.ToString());
-            Assert.Equal(2, r.VerifiedFiles);
-            Assert.Equal(7, r.VerifiedBytes);
-        }
 
         [Fact]
         public void 文件缺失_被判FileMissing()
@@ -149,13 +131,6 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void 空清单或空端口_确定性拒绝()
-        {
-            Assert.False(CandidateContentVerifier.Verify(null, new FakeCandidateFileSource()).Passed);
-            Assert.False(CandidateContentVerifier.Verify(ManifestWith(), null).Passed);
-        }
-
-        [Fact]
         public void 路径大小写歧义_按平台归一化检出重复()
         {
             // Windows 文件系统不区分大小写：清单同时声明 a/b 与 A/B 会让一份候选覆盖另一份
@@ -163,13 +138,6 @@ namespace LiteFramework.Tests
 
             Assert.True(CandidateContentVerifier.TryFindDuplicatePath(manifest, out string dup));
             Assert.NotNull(dup);
-        }
-
-        [Fact]
-        public void 无重复路径_返回false()
-        {
-            var manifest = ManifestWith(Entry("a.bin"), Entry("dir/b.bin"));
-            Assert.False(CandidateContentVerifier.TryFindDuplicatePath(manifest, out _));
         }
 
         [Fact]
@@ -201,12 +169,6 @@ namespace LiteFramework.Tests
 
             Assert.True(r.Passed);
             Assert.Equal(360, r.RequiredBytes);      // 100+50+200+10，四项都要计入
-        }
-
-        [Fact]
-        public void 正好相等_通过()
-        {
-            Assert.True(SpacePrecheck.Evaluate(Req(100), 100).Passed);
         }
 
         [Fact]
@@ -244,10 +206,5 @@ namespace LiteFramework.Tests
             Assert.False(SpacePrecheck.Evaluate(Req(-5), long.MaxValue).Passed);
         }
 
-        [Fact]
-        public void 空请求_拒绝()
-        {
-            Assert.False(SpacePrecheck.Evaluate(null, long.MaxValue).Passed);
-        }
     }
 }

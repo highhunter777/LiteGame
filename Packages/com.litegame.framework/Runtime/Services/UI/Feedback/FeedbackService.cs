@@ -98,7 +98,7 @@ namespace LiteFramework.Services.UI.Feedback
             _toastFormId = options.ToastFormId;
             _loadingMessage = options.LoadingMessage;
             _open = open ?? (id => _nav.GoAsync(id));
-            _close = close ?? (id => _ui.CloseAsync(id, UIService.CloseReason.User));
+            _close = close ?? CloseThroughNavigationAsync;
             _isOpen = isOpen ?? _ui.IsOpen;
 
             // Back 链首位：Loading 阻断期消费返回（取消当前操作），其余穿透到模态/页面链。
@@ -212,6 +212,11 @@ namespace LiteFramework.Services.UI.Feedback
                 _loadingCts = null;
                 CloseLoadingAsync().ForgetLogged("FeedbackService");
             }
+        }
+
+        private async UniTask CloseThroughNavigationAsync(int id)
+        {
+            await _nav.CloseIfOpenAsync(id);
         }
 
         private async UniTask CloseLoadingAsync()

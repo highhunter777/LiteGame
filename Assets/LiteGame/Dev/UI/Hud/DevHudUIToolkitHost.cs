@@ -135,6 +135,12 @@ namespace LiteGame.Dev.UI.Hud
             ApplyFontSize(Mathf.RoundToInt(fontSize * Mathf.Clamp(scale, 0.5f, 3f)));
             _status.text = status ?? string.Empty;
 
+            if (sections.Count == 0)
+            {
+                foreach (SectionView view in _views.Values)
+                    view.Root.style.display = DisplayStyle.None;
+            }
+
             for (int i = 0; i < sections.Count; i++)
             {
                 DevHudSectionData data = sections[i];

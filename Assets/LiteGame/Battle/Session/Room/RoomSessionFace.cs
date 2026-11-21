@@ -2,11 +2,9 @@ using LiteGame.Battle.Session.Network;
 using System;
 using LiteSync.Protocol.Proto;
 
-using LiteSync.Client;
 namespace LiteGame.Battle.Session.Room
 {
-    /// <summary>会话客户端端口 → 房间会话端口适配（四透传 + 事件透传；由 BattleSession 装配）。
-    /// 只经 <see cref="IBattleClient"/> 端口读写——不认具体客户端实现（A1 解耦）。</summary>
+    /// <summary>从对局客户端投影房间席位、房主与开局操作。</summary>
     public sealed class RoomSessionFace : IRoomSessionFace
     {
         private readonly IBattleClient _battle;
@@ -16,26 +14,26 @@ namespace LiteGame.Battle.Session.Room
 
         public bool IsOwner => _battle.IsOwner;
 
-        public int ExpectedPlayers => _battle.Client.ExpectedPlayers;
+        public int ExpectedPlayers => _battle.ExpectedPlayers;
 
-        public RoomSeats Seats => _battle.Client.Seats;
+        public RoomSeats Seats => _battle.Seats;
 
         public event Action<StartMatchResponse> StartMatchDenied
         {
-            add => _battle.Client.OnStartMatchResponse += value;
-            remove => _battle.Client.OnStartMatchResponse -= value;
+            add => _battle.StartMatchDenied += value;
+            remove => _battle.StartMatchDenied -= value;
         }
 
         public event Action<OwnerChanged> OwnerChanged
         {
-            add => _battle.Client.OnOwnerChanged += value;
-            remove => _battle.Client.OnOwnerChanged -= value;
+            add => _battle.OwnerChanged += value;
+            remove => _battle.OwnerChanged -= value;
         }
 
         public event Action<RoomSeats> RoomSeatsChanged
         {
-            add => _battle.Client.OnRoomSeats += value;
-            remove => _battle.Client.OnRoomSeats -= value;
+            add => _battle.RoomSeatsChanged += value;
+            remove => _battle.RoomSeatsChanged -= value;
         }
 
         public void SendStartMatchRequest() => _battle.SendStartMatchRequest();

@@ -3,7 +3,7 @@
 namespace LiteGame.Battle.Camera
 {
     /// <summary>
-    /// TPS 相机视角数学（纯函数）：视角状态 → Cinemachine POV 轴角、恒定臂长俯仰弧、视线方向。
+    /// TPS 相机视角数学（纯函数）：视角状态 → Cinemachine POV 轴角、恒定臂长俯仰弧。
     /// </summary>
     public static class TpsCameraMath
     {
@@ -27,10 +27,6 @@ namespace LiteGame.Battle.Camera
                 armY * cos - armZ * sin,   // y
                 armY * sin + armZ * cos);  // z
         }
-
-        /// <summary>视线方向（轨道坐标系：x 右、y 上、z 前）：pitch 正 = 上仰。</summary>
-        public static Vector3 ViewDirection(float pitchRad)
-            => new Vector3(0f, Mathf.Sin(pitchRad), Mathf.Cos(pitchRad));
 
         /// <summary>角度归一化到 [-180,180)。</summary>
         public static float NormalizeDegrees(float degrees)

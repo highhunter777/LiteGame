@@ -8,7 +8,7 @@
           + LiteNet + Bootstrap；
         · hot＝LiteGame（产品单程序集，含经 asmref 同编的 21 份共享契约源）
           + LiteSim + LiteSync（Luban 生成读码经 asmref 同编进 LiteGame）；
-        · 不参与分区（非玩家侧）＝RoomServer*、MetaServer*、LiteTesting*、LiteCodeGen.Editor、
+        · 不参与分区（非玩家侧）＝服务端工程、LiteTesting*、LiteCodeGen.Editor、
           DisciplineScanner*、ReplayTool、测试工程、Unity.Pipeline*、MCPForUnity*。
           非玩家侧不在玩家包的热更面上，把它算成 hot 只会产出「分区定义产物」而非实锤。
         精确程序集名优先于前缀兜底：LiteGame.Bootstrap（AOT）先于 LiteGame.*（hot）命中；
@@ -42,7 +42,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from _common import EXIT_OK, configure_stdio, fail, info  # noqa: E402
+from _common import EXIT_OK, configure_stdio, fail, info, repo_root  # noqa: E402
 
 TOOL = "quality/hot-boundary"
 HYBRIDCLR_SETTINGS = "ProjectSettings/HybridCLRSettings.asset"
@@ -89,8 +89,6 @@ PARTITION = {
     "outside": {
         "assemblies": ("ReplayTool", "LiteCodeGen.Editor"),
         "assemblyPrefixes": (
-            "RoomServer",
-            "MetaServer",
             "LiteTesting",
             # LiteCodeGen.* 编辑器与代码生成工具的前缀兜底。
             "LiteCodeGen",
@@ -100,7 +98,6 @@ PARTITION = {
         ),
         "assemblySuffixes": ("Tests",),  # LiteGame.EditModeTests / *.Tests 等测试工程
         "paths": (
-            "Assets/RoomServer/",
             "Assets/LiteTesting/",
             "Assets/LiteCodeGen/",
             "Assets/Tests/",
@@ -403,7 +400,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     project = Path(args.project_path).resolve() if args.project_path else \
-        Path(__file__).resolve().parents[2]
+        repo_root()
     result = scan(project)
 
     if args.json:

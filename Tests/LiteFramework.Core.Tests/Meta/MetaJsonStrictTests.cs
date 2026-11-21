@@ -5,8 +5,6 @@ using Xunit;
 using LiteGame.Account.Http;
 using LiteGame.Lobby.Http;
 using LiteFramework.Core.Serialization;
-
-
 namespace LiteFramework.Core.Tests.Meta
 {
     /// <summary>

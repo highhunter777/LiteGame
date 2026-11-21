@@ -30,7 +30,7 @@ namespace LiteGame.Battle.Feedback.DamageNumbers
         /// <summary>出场缩放时长（0.6 → 1）。</summary>
         public const float PopSeconds = 0.09f;
 
-        /// <summary>水平推挤距离（种子确定性散开——防叠字；俯视角垂直上浮＋横向散布即 DNP"推挤"的对应物）。</summary>
+        /// <summary>屏幕上的水平散开距离，由种子确定方向。</summary>
         public const float PushDistance = 0.28f;
 
         /// <summary>锚点追随速度（m/s——合并时锚点目标改最新受击点，驱动以恒速靠近：数字平滑滑向

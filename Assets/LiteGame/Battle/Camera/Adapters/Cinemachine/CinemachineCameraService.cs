@@ -24,8 +24,6 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
         // ---- 瞄准相机（ADS 接管，持续预放置形态：接线前置到绑定时刻，全程跟着玩家预先就位）----。
         private int _aimPriorityAtBind;            // 接管前优先级（场景配置值——抬升基准由主相机派生，释放时还原回场景值）
         private bool _aiming;                      // 当前语义态（变化沿生效）
-        private Vector3 _aimPoint;                 // 最近一帧解算的瞄准点（世界）
-        private bool _hasAimPoint;                 // 本帧是否有解算结果（false = 不动作，保持现值）
 
         // ---- 本地视角状态（第三人称自由视角：AddLookDelta 累进；纯视图侧，不进意图三件/不上行）----。
 
@@ -195,8 +193,7 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
         /// 视角派生写入（双机同写）：轨道 yaw 与 POV 水平轴共用 _lookYaw，POV 垂直轴 按 TpsCameraMath.PovVerticalDegrees（pitch 正 = 上仰）。
         /// </summary>
         private void ApplyRigDerived()
-            => _rig.Apply(_hasFocus, _lookYaw, _lookPitch, _shoulderLeft,
-                _aiming, _hasAimPoint, _aimPoint, _binding.Target);
+            => _rig.Apply(_hasFocus, _lookYaw, _lookPitch, _shoulderLeft);
 
         /// <summary>固定 16:9 信箱式视口（N1）：3D 相机视口居中裁成 16:9，非 16:9 屏幕留黑边；
         /// X/Y 可见范围在任意屏幕上一致。只在视口变化时写 Camera.rect 并留痕。</summary>
@@ -221,20 +218,16 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
             {
                 if (_aiming && _binding.Aim != null && !ReferenceEquals(_binding.Aim, null)
                     && _binding.Aim.gameObject.scene.IsValid())
-                {
-                    ApplyRigDerived();                        // 已接管：每帧按瞄准点刷新近距前移与 POV 轴
                     return;
-                }
                 if (_binding.Main == null || ReferenceEquals(_binding.Main, null)) return;   // 主机未接线：保持未接管重试
                 BindAimCamera();                              // 幂等：未接线则接线（预放置语义见上）
                 if (_binding.Aim == null || ReferenceEquals(_binding.Aim, null)) return;
 
-                if (!_aiming)                                 // 上升沿：翻优先级 + 刷新派生写入
+                if (!_aiming)                                 // 上升沿：切换相机优先级
                 {
                     _aiming = true;
                     _aimPriorityAtBind = _binding.Aim.Priority;
                     _binding.Aim.Priority = _binding.Main.Priority + AimPriorityBoost;   // 基准派生：主 vcam 场景优先级 + 本值
-                    ApplyRigDerived();
                     Log.Info($"[Camera] 瞄准机接管「{_binding.Aim.name}」prio={_binding.Aim.Priority}", GameLogTags.Camera);
                 }
             }
@@ -245,7 +238,6 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
                 if (_binding.Aim != null && !ReferenceEquals(_binding.Aim, null))
                 {
                     _binding.Aim.Priority = _aimPriorityAtBind;   // 还原优先级；Follow/LookAt 保持接线（持续预放置）
-                    ApplyRigDerived();                        // 近距前移同样还原场景值
                     Log.Info($"[Camera] 瞄准机释放「{_binding.Aim.name}」prio={_binding.Aim.Priority}", GameLogTags.Camera);
                 }
             }
@@ -285,15 +277,6 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
             _shutdown = true;
             SceneManager.sceneLoaded -= OnSceneLoaded;   // 退订：静态事件不平账 = 跨 Play 的悬挂回调
             Unbind();
-        }
-
-        /// <summary>瞄准点通知（<see cref="ICameraService.SetAimPoint"/> 契约）：缓存本帧解算结果；
-        /// 瞄准期立即刷新瞄准机近距前移（<see cref="ApplyRigDerived"/>），非瞄准期只存值。</summary>
-        public void SetAimPoint(in Vector3 point, bool hasPoint)
-        {
-            _aimPoint = point;
-            _hasAimPoint = hasPoint;
-            if (_aiming) ApplyRigDerived();
         }
     }
 }

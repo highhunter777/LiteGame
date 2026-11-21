@@ -7,7 +7,6 @@ using LiteGame.Battle.Dev.Session;
 namespace LiteGame.Battle.Dev
 {
     using Debug = UnityEngine.Debug;
-using LiteSim.Match;
 using LiteSim.Simulation;
 using LiteSim.World;
 using LiteSync.Client.Prediction;
@@ -20,19 +19,15 @@ using LiteSync.Client.Prediction;
     {
         private readonly RollbackSim _sim;
 
-        /// <summary>本局规则提供者（对局上下文持有；null = 无测试规则 → 用烘焙默认）。</summary>
-        private readonly System.Func<MatchTestRules> _rules;
-
         /// <summary>水平圆的折线段数（诊断观感——段数越高越圆，绘制量线性增长）。</summary>
         private const int Segments = 20;
 
         /// <summary>身位圆柱轮廓色（灰——与爆头带的两色区分：柱=判定边界，带=奖励区）。</summary>
         private static readonly Color BodyColor = new Color(0.65f, 0.65f, 0.65f);
 
-        public BattleHeadshotDebugDrawer(RollbackSim sim, System.Func<MatchTestRules> rules = null)
+        public BattleHeadshotDebugDrawer(RollbackSim sim)
         {
-            _sim = sim;
-            _rules = rules;
+            _sim = sim ?? throw new System.ArgumentNullException(nameof(sim));
         }
 
         /// <summary>每渲染帧重画（常驻跟随）。开关关时立即返回（零开销）。</summary>
@@ -41,8 +36,10 @@ using LiteSync.Client.Prediction;
             if (!TestModeRuntime.Current.DrawHeadshotDebug) return;
             SimWorldState s = _sim.State;
 
-            float radius = CombatConfig.Geometry.HitscanRadius;
-            float bodyTop = CombatConfig.Geometry.HitscanHeight;
+            CombatGeometry geometry = CombatConfig.Geometry;
+            float radius = geometry.HitscanRadius;
+            float bodyTop = geometry.HitscanHeight;
+            float headR = geometry.HeadshotRadius;
 
             for (int i = 0; i < SimConfig.MaxEntities; i++)
             {
@@ -52,8 +49,7 @@ using LiteSync.Client.Prediction;
 
                 Vector3 foot = new Vector3(e.Pos.X, e.Pos.Y, e.Pos.Z);
                 Vector3 top = foot + Vector3.up * bodyTop;                        // 身位上沿（= 顶面）
-                Vector3 headLow = foot + Vector3.up * CombatConfig.Geometry.HeadHitLine;   // 双柱分界（表几何）
-                float headR = CombatConfig.Geometry.HeadshotRadius;                       // 爆头柱半径（表几何）
+                Vector3 headLow = foot + Vector3.up * geometry.HeadHitLine;         // 双柱分界
 
                 // 服务端命中几何＝双柱阶梯：灰＝身体柱 [0, 分界) × 命中柱全径（含台阶顶面圈）；
                 // 黄红＝爆头柱 [分界, 顶] × 爆头柱半径。分界以上的环状空隙按裁决不可命中——不画。

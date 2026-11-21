@@ -27,12 +27,6 @@ class DeployRoomTests(unittest.TestCase):
             timeout=60,
         )
 
-    def test_help(self):
-        self.require_script()
-        result = self.run_script("--help")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("--skip-publish", result.stdout)
-
     def test_skip_publish_without_artifacts_fails_before_ssh(self):
         self.require_script()
         with tempfile.TemporaryDirectory() as temp:

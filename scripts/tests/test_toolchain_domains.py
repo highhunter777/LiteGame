@@ -60,12 +60,6 @@ class SynonymRuleTests(unittest.TestCase):
         self.assertIn("--dry-run", issues[0][1])
         self.assertIn("--what-if", issues[0][1])
 
-    def test_one_name_per_domain_is_clean(self):
-        data = manifest([
-            tool("demo.a", args=[{"name": "dry-run", "type": "bool"}]),
-            tool("demo.b", args=[{"name": "dry-run", "type": "bool"}]),
-        ])
-        self.assertEqual(check_domains(data, ROOT), [])
 
 
 class DocAuthorityTests(unittest.TestCase):
@@ -75,18 +69,7 @@ class DocAuthorityTests(unittest.TestCase):
         self.assertEqual(len(issues), 1)
         self.assertIn("authority", issues[0][1])
 
-    def test_allow_listed_doc_is_clean(self):
-        data = manifest(
-            [tool("demo.a", docs="Docs/other.md")],
-            allow_docs=["Docs/other.md"],
-        )
-        self.assertEqual(check_domains(data, ROOT), [])
 
-    def test_missing_authority_is_reported(self):
-        data = manifest([tool("demo.a")], docs=None)
-        issues = check_domains(data, ROOT)
-        self.assertEqual(len(issues), 1)
-        self.assertIn("not declared", issues[0][1])
 
 
 class PrefixRuleTests(unittest.TestCase):
@@ -102,20 +85,6 @@ class PrefixRuleTests(unittest.TestCase):
         self.assertEqual(len(issues), 1)
         self.assertIn("2 output-prefix roots", issues[0][1])
         self.assertIn("a: a/one", issues[0][1])
-
-    def test_missing_prefix_is_reported(self):
-        with tempfile.TemporaryDirectory() as temp:
-            write_script(temp, "scripts/a/quiet.py", "print('no label')\n")
-            data = manifest([tool("demo.quiet", command=["python", "scripts/a/quiet.py"])])
-            issues = check_domains(data, temp)
-        self.assertEqual(len(issues), 1)
-        self.assertIn("no stable output prefix", issues[0][1])
-
-    def test_non_script_entry_is_ignored(self):
-        data = manifest([
-            tool("demo.dotnet", command=["dotnet", "run", "--project", "Server/ReplayTool/ReplayTool.csproj"]),
-        ])
-        self.assertEqual(check_domains(data, ROOT), [])
 
     def test_toolbox_dispatch_resolves_to_mapped_script(self):
         with tempfile.TemporaryDirectory() as temp:

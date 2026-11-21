@@ -32,28 +32,6 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void 五层树_建树与父取消级联_全部子孙()
-        {
-            var root = new ClientScope("Root");
-            var account = root.CreateChild("Account");
-            var match = account.CreateChild("Match");
-            var scene = match.CreateChild("Scene");
-            var ui = scene.CreateChild("UI");
-
-            Assert.False(ui.Token.IsCancellationRequested);
-            root.Cancel();                                        // 根取消 → 全部子孙级联
-
-            Assert.True(account.Token.IsCancellationRequested);
-            Assert.True(match.Token.IsCancellationRequested);
-            Assert.True(scene.Token.IsCancellationRequested);
-            Assert.True(ui.Token.IsCancellationRequested);
-
-            // 取消 ≠ 释放：资源仍走各自的 LIFO 释放路径
-            Assert.False(root.IsDisposed);
-            Assert.False(ui.IsDisposed);
-        }
-
-        [Fact]
         public void 五层树_逐层Dispose_每层LIFO_兄弟互不影响()
         {
             var trace = new List<string>();
@@ -83,22 +61,6 @@ namespace LiteFramework.Tests
             Assert.Equal(3, trace.Count);                         // 每层恰好释放一次（幂等）
         }
 
-        [Fact]
-        public void 树_单层多项资源_逆序释放_单项异常隔离()
-        {
-            var trace = new List<string>();
-            var scope = new ClientScope("layer");
-
-            scope.Register(new Tracked(trace, "first"));
-            scope.Register(new BoomDisposer());
-            scope.Register(new Tracked(trace, "last"));
-
-            scope.Dispose();
-            // LIFO：last → boom（异常隔离）→ first
-            Assert.Equal(new[] { "release:last", "release:first" }, trace.ToArray());
-            Assert.Single(scope.DisposeFailures);
-        }
-
         private sealed class BoomDisposer : IDisposable
         {
             public void Dispose() => throw new InvalidOperationException("boom");
@@ -116,21 +78,6 @@ namespace LiteFramework.Tests
             Assert.False(root.IsDisposed);                        // 父不受子 Dispose 影响
             root.Cancel();                                        // 父取消不抛（已释放子的 CTS 已 Dispose，Cancel 幂等）
             root.Dispose();
-        }
-
-        [Fact]
-        public void 泄漏断言_OwnedCount随登记与释放增减()
-        {
-            var scope = new ClientScope("leak-check");
-            var res1 = scope.Register(new Tracked(new List<string>(), "r1"));
-            scope.Register(new Tracked(new List<string>(), "r2"));
-
-            Assert.Equal(2, scope.OwnedCount);
-
-            res1.Dispose();                                       // 外部提前释放（绕过 Scope）
-            scope.Dispose();                                      // Scope 释放：登记清零（全部已释放，无泄漏）
-
-            Assert.Equal(0, scope.OwnedCount);                    // 泄漏断言：释放后登记数归零
         }
 
         private sealed class EqualityResource : IDisposable

@@ -6,6 +6,7 @@
         "Cinemachine",
         "LiteFramework",
         "LiteGame.Bootstrap",
+        "LiteGame.App.Contracts",
         "LiteGame.Adapters.Dev",
         "LiteSim",
         "LiteSync",
@@ -17,7 +18,6 @@
         "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "LiteNet",
-        "RoomServer.Runtime",
         "UnityEngine.UI"
     ],
     "includePlatforms": [],

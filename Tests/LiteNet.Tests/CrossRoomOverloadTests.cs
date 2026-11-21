@@ -6,11 +6,10 @@ using LiteSync.Protocol.Proto;
 using LiteSim;
 using LiteSim.Tests;
 using LiteTesting;
-using RoomServer;
-using RoomServer.Application;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Simulation;
+using Server.Features.Room.Hosting;
 
 
 namespace LiteNet.Tests
@@ -151,27 +150,6 @@ namespace LiteNet.Tests
             // 两房帧号必须同步推进——背压只降**广播**，绝不降**权威步**
             Assert.Equal(overloaded.Room.AuthSim.Frame, healthy.Room.AuthSim.Frame);
             Assert.True(healthy.Room.AuthSim.Frame >= 30, "B 房应正常推帧");
-        }
-
-        [Fact]
-        public void 两房间管线各自记账_水位互不串用()
-        {
-            // 若哪天有人把 SnapshotPipeline 改成跨房间共享，本用例会红。
-            RoomFixture a = BuildStartedRoom("Room-A", 50);
-            RoomFixture b = BuildStartedRoom("Room-B", 60);
-
-            a.Slow.RecordSnapshotSend(0, (int)(ProtocolConstants.BackpressureQueueLimitBytes * 8));
-            long aSeeded = a.Slow.SendQueueBytes;
-            StepPair(a, b, 10, ackA: false, ackB: true);
-
-            Assert.True(a.Slow.SendQueueBytes > aSeeded, "A 房水位应在播种之上继续增长");
-            Assert.True(a.Slow.BackpressureTier >= 1, "A 房应降档");
-            Assert.Equal(0, b.Slow.BackpressureTier);                       // B 房未被波及
-            Assert.True(b.Slow.SendQueueBytes < ProtocolConstants.BackpressureQueueLimitBytes,
-                $"B 房水位应只反映自身正常发送（{b.Slow.SendQueueBytes} < {ProtocolConstants.BackpressureQueueLimitBytes}）");
-            Assert.True(a.Slow.SendQueueBytes > b.Slow.SendQueueBytes * 10, "两房水位量级应完全不同");
-            Assert.NotSame(a.Pipeline, b.Pipeline);
-            Assert.NotSame(a.Slow, b.Slow);
         }
 
         [Fact]

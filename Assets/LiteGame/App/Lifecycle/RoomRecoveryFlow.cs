@@ -3,8 +3,8 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Core.Logging;
 using LiteFramework.Services.UI.Feedback;
-using LiteGame.Lobby.Navigation;
-using LiteGame.Lobby.RoomFlow;
+using LiteGame.App.Pages;
+using LiteGame.Battle.Session.RoomFlow;
 
 namespace LiteGame.App.Lifecycle
 {

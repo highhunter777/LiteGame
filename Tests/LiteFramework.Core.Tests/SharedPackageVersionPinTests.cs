@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -7,7 +7,7 @@ using Xunit;
 namespace LiteFramework.Core.Tests
 {
     /// <summary>
-    /// 共享包版本单源守卫：服务端宿主的 <c>LiteGame.*</c> PackageReference 必须写**精确版本字面量** （L0 依赖扫描禁浮动/属性版本）。
+    /// 共享包版本单源守卫：服务端 Features 的 <c>LiteGame.*</c> PackageReference 必须写**精确版本字面量** （L0 依赖扫描禁浮动/属性版本）。
     /// </summary>
     public sealed class SharedPackageVersionPinTests
     {
@@ -24,9 +24,10 @@ namespace LiteFramework.Core.Tests
             Assert.True(single.Success, "SharedPackages.props 缺 <LiteGameSharedVersion>");
             string expected = single.Groups[1].Value.Trim();
 
-            string csproj = File.ReadAllText(Path.Combine(root, "Server", "RoomServer", "RoomServer.csproj"));
+            string csproj = File.ReadAllText(Path.Combine(root, "Server", "Features", "Features.csproj"));
             var pins = Pin.Matches(csproj).Cast<Match>().ToList();
-            Assert.True(pins.Count >= 5, "宿主少了 LiteGame.* 包引用（当前 " + pins.Count + " 条）");
+            Assert.Equal(new[] { "LiteGame.Net", "LiteGame.Sim", "LiteGame.Sync" },
+                pins.Select(pin => pin.Groups[1].Value).OrderBy(id => id, StringComparer.Ordinal));
 
             foreach (Match pin in pins)
             {

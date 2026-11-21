@@ -10,7 +10,7 @@ namespace LiteGame.Battle.Characters.Drivers.Aim
     /// <summary>把视图运动与权威战斗事实写入原生 Animator；槽位随视图建立和释放。</summary>
     public sealed class CharacterLocomotionDriver : IDisposable, IModuleStats
     {
-        private readonly SimView _view;
+        private readonly BattleEntityView _view;
         private readonly float _aimMoveSpeed;
         private readonly CharacterAnimationSlot[] _slots = new CharacterAnimationSlot[SimConfig.MaxEntities];
         private readonly Func<float> _cameraPitchOf;
@@ -19,7 +19,7 @@ namespace LiteGame.Battle.Characters.Drivers.Aim
         private bool _warnedMissingGripCatalog;
         private bool _disposed;
 
-        public CharacterLocomotionDriver(SimView view, float aimMoveSpeed, Func<float> cameraPitchOf = null,
+        public CharacterLocomotionDriver(BattleEntityView view, float aimMoveSpeed, Func<float> cameraPitchOf = null,
             Func<Vector3?> aimPointOf = null, WeaponGripCatalog gripCatalog = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
@@ -42,7 +42,7 @@ namespace LiteGame.Battle.Characters.Drivers.Aim
             }
         }
 
-        /// <summary>SimView 落位后调用；原生 Animator 随 Unity 帧循环采样，姿态约束在 LateUpdate 落地。</summary>
+        /// <summary>BattleEntityView 落位后调用；原生 Animator 随 Unity 帧循环采样，姿态约束在 LateUpdate 落地。</summary>
         public void Tick(float realDelta)
         {
             if (_disposed) throw new ObjectDisposedException(nameof(CharacterLocomotionDriver));

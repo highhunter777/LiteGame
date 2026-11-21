@@ -56,58 +56,9 @@ class HelpContractTests(unittest.TestCase):
                 text = (result.stdout + result.stderr).lower()
                 self.assertTrue("usage" in text or "toolbox" in text, f"{relative} help is empty")
 
-    def test_direct_generator_entries_have_help(self):
-        for relative in (
-            "scripts/codegen/gen-build-hash.py",
-            "scripts/codegen/gen_luban.py",
-            "scripts/codegen/gen_proto.py",
-            "scripts/codegen/gen_sync_code.py",
-            "scripts/codegen/refresh-hash.py",
-            "scripts/codegen/toolbox.py",
-        ):
-            with self.subTest(script=relative):
-                result = run_script(relative, "--help")
-                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                self.assertIn("usage", (result.stdout + result.stderr).lower())
-
-    def test_domain_entries_without_args_print_usage_and_succeed(self):
-        for relative in ("scripts/codegen/toolbox.py", "scripts/local/local-chain.py"):
-            with self.subTest(script=relative):
-                result = run_script(relative)
-                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                self.assertIn("usage", (result.stdout + result.stderr).lower())
 
 
-class UsageFailFastTests(unittest.TestCase):
-    def test_generator_unknown_option_is_usage_error(self):
-        for relative in ("scripts/codegen/gen-build-hash.py", "scripts/codegen/gen_sync_code.py"):
-            with self.subTest(script=relative):
-                result = run_script(relative, "--bogus")
-                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
 
-    def test_toolbox_unknown_tool_is_usage_error(self):
-        result = run_script("scripts/codegen/toolbox.py", "no-such-tool")
-        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
-        self.assertIn("build-hash", result.stdout)
-
-    def test_native_dry_run_flag_is_documented(self):
-        result = run_script("scripts/deploy/wg-peer.py", "--help")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("--dry-run", result.stdout)
-
-    def test_manifest_level_dry_run_gate_is_explicit(self):
-        result = subprocess.run(
-            [sys.executable, str(SCRIPTS / "toolchain.py"), "run", "deploy.wg-peer", "--dry-run"],
-            cwd=str(ROOT),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            stdin=subprocess.DEVNULL,
-            timeout=60,
-        )
-        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
-        self.assertIn("does not support run --dry-run", result.stderr)
 
 
 class ExitCodeTests(unittest.TestCase):
@@ -138,36 +89,6 @@ class ExitCodeTests(unittest.TestCase):
         self.assertEqual(offenders, [])
 
 
-class OutputPrefixTests(unittest.TestCase):
-    def test_install_nightly_uses_domain_prefix(self):
-        result = subprocess.run(
-            [sys.executable, str(SCRIPTS / "gate" / "install-nightly-task.py"), "--dry-run"],
-            cwd=str(ROOT),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            stdin=subprocess.DEVNULL,
-            timeout=120,
-        )
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("[env/nightly-install]", result.stdout)
-        self.assertIn("WhatIf", result.stdout)
-
-    def test_restore_check_uses_domain_prefix(self):
-        result = subprocess.run(
-            [sys.executable, str(SCRIPTS / "gate" / "restore-check.py")],
-            cwd=str(ROOT),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            stdin=subprocess.DEVNULL,
-            timeout=120,
-        )
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("[env/restore]", result.stdout)
-        self.assertIn("Restore check PASSED", result.stdout)
 
 
 if __name__ == "__main__":

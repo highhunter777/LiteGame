@@ -109,7 +109,7 @@ namespace LiteGame.Battle.Hud.Crosshair
             => BurstCapDevOverride >= 0f ? BurstCapDevOverride : tableValue;
 
         /// <summary>解析后坐冲量（覆写优先，否则表值）。</summary>
-        public static float KickOf(float tableValue)
+        public static float GetShotKick(float tableValue)
             => KickDevOverride >= 0f ? KickDevOverride : tableValue;
 
         /// <summary>解析连发回正速率（覆写优先，否则机制常量）。</summary>
@@ -117,7 +117,7 @@ namespace LiteGame.Battle.Hud.Crosshair
             => BurstRecoverDevOverride >= 0f ? BurstRecoverDevOverride : constValue;
 
         /// <summary>解析后坐回弹速率（覆写优先，否则机制常量）。</summary>
-        public static float KickRecoverOf(float constValue)
+        public static float GetKickRecoveryRate(float constValue)
             => KickRecoverDevOverride >= 0f ? KickRecoverDevOverride : constValue;
     }
 }

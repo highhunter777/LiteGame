@@ -37,6 +37,221 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -380}
   m_SizeDelta: {x: 1200, y: 56}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &340898130026270556
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8916454583469208778}
+  - component: {fileID: 1989177574166311734}
+  - component: {fileID: 8687574428873911958}
+  - component: {fileID: 6687546050552178079}
+  m_Layer: 0
+  m_Name: Txt_Offline
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8916454583469208778
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 340898130026270556}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8815553046471399962}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &1989177574166311734
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 340898130026270556}
+  m_CullTransparentMesh: 1
+--- !u!114 &8687574428873911958
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 340898130026270556}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.101960786, g: 0.07058824, b: 0.019607844, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FontData:
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_FontSize: 24
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 10
+    m_MaxSize: 40
+    m_Alignment: 4
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 1
+    m_VerticalOverflow: 1
+    m_LineSpacing: 1
+  m_Text: "\u79BB\u7EBF\u8BAD\u7EC3"
+--- !u!114 &6687546050552178079
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 340898130026270556}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 468e940f4a4ffc2478b8b26a60537c27, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Key: UI.Login.Offline
+--- !u!1 &1567320671542517600
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8815553046471399962}
+  - component: {fileID: 7903982334817076423}
+  - component: {fileID: 3620367791251515268}
+  - component: {fileID: 8117177946263628474}
+  m_Layer: 0
+  m_Name: Btn_Offline
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8815553046471399962
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1567320671542517600}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8916454583469208778}
+  m_Father: {fileID: 6471643326985098790}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -130}
+  m_SizeDelta: {x: 360, y: 72}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &7903982334817076423
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1567320671542517600}
+  m_CullTransparentMesh: 1
+--- !u!114 &3620367791251515268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1567320671542517600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: a724fbbfd16cbf8468eb20b1a63b5c78, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!114 &8117177946263628474
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1567320671542517600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 2
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 21300000, guid: adf1c3437dfc8c84c826b883f9a1ebe1,
+      type: 3}
+    m_PressedSprite: {fileID: 21300000, guid: f80eaf7f032c40f45b1bc2307bb9e672, type: 3}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 21300000, guid: c978b7266a029ce4eaf6b7ac2c5cb897, type: 3}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 3620367791251515268}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &2050011178342601886
 GameObject:
   m_ObjectHideFlags: 0
@@ -48,7 +263,6 @@ GameObject:
   - component: {fileID: 382626622541700565}
   - component: {fileID: 5373162929852344031}
   - component: {fileID: 1581483879091561067}
-  - component: {fileID: 4605619203154180351}
   m_Layer: 0
   m_Name: Txt_Settings
   m_TagString: Untagged
@@ -117,21 +331,6 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
---- !u!114 &4605619203154180351
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2050011178342601886}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Text
-  BindName: Txt_Settings
 --- !u!1 &2139572279457449913
 GameObject:
   m_ObjectHideFlags: 0
@@ -300,6 +499,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f3200066b2ae614cb4428582fb84f85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _guestLoginButton: {fileID: 4320336606124780898}
+  _offlineButton: {fileID: 8117177946263628474}
+  _settingsButton: {fileID: 906480165052118266}
+  _guestLoginText: {fileID: 4206708411417053951}
+  _settingsText: {fileID: 1581483879091561067}
+  _statusText: {fileID: 2279047070134884114}
+  _titleText: {fileID: 8707215075296874325}
+  _versionText: {fileID: 6587415696350053491}
 --- !u!1 &2391910497042741397
 GameObject:
   m_ObjectHideFlags: 0
@@ -311,7 +518,6 @@ GameObject:
   - component: {fileID: 6347530066411088956}
   - component: {fileID: 6213498833880470534}
   - component: {fileID: 4206708411417053951}
-  - component: {fileID: 1788449493451354542}
   m_Layer: 0
   m_Name: Txt_GuestLogin
   m_TagString: Untagged
@@ -380,21 +586,6 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
---- !u!114 &1788449493451354542
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2391910497042741397}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Text
-  BindName: Txt_GuestLogin
 --- !u!1 &2510861519309509903
 GameObject:
   m_ObjectHideFlags: 0
@@ -428,6 +619,7 @@ RectTransform:
   - {fileID: 5455783473360242096}
   - {fileID: 7321463336263583733}
   - {fileID: 747812309871467906}
+  - {fileID: 8815553046471399962}
   m_Father: {fileID: 7904878887166330568}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -484,7 +676,6 @@ GameObject:
   - component: {fileID: 6841699751729318769}
   - component: {fileID: 5380576331821934554}
   - component: {fileID: 6587415696350053491}
-  - component: {fileID: 1105180936977277491}
   m_Layer: 0
   m_Name: Txt_Version
   m_TagString: Untagged
@@ -553,21 +744,6 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
---- !u!114 &1105180936977277491
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2540345388532376832}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Text
-  BindName: Txt_Version
 --- !u!1 &3447642516581917249
 GameObject:
   m_ObjectHideFlags: 0
@@ -616,7 +792,6 @@ GameObject:
   - component: {fileID: 7321463336263583733}
   - component: {fileID: 3094282319667014281}
   - component: {fileID: 2279047070134884114}
-  - component: {fileID: 7192526035908378819}
   m_Layer: 0
   m_Name: Txt_Status
   m_TagString: Untagged
@@ -685,21 +860,6 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
---- !u!114 &7192526035908378819
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4368663197489867118}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Text
-  BindName: Txt_Status
 --- !u!1 &7620559856674967741
 GameObject:
   m_ObjectHideFlags: 0
@@ -712,7 +872,6 @@ GameObject:
   - component: {fileID: 1476668759796573987}
   - component: {fileID: 4783227215672019852}
   - component: {fileID: 4320336606124780898}
-  - component: {fileID: 538528147638028279}
   m_Layer: 0
   m_Name: Btn_GuestLogin
   m_TagString: Untagged
@@ -823,21 +982,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &538528147638028279
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7620559856674967741}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Button
-  BindName: Btn_GuestLogin
 --- !u!1 &7738550778874343277
 GameObject:
   m_ObjectHideFlags: 0
@@ -850,7 +994,6 @@ GameObject:
   - component: {fileID: 5836359698163133580}
   - component: {fileID: 3567104295786315408}
   - component: {fileID: 906480165052118266}
-  - component: {fileID: 9213099274819013103}
   m_Layer: 0
   m_Name: Btn_Settings
   m_TagString: Untagged
@@ -961,21 +1104,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &9213099274819013103
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7738550778874343277}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Button
-  BindName: Btn_Settings
 --- !u!1 &8193633109492331033
 GameObject:
   m_ObjectHideFlags: 0
@@ -987,7 +1115,6 @@ GameObject:
   - component: {fileID: 5455783473360242096}
   - component: {fileID: 7058188884557735160}
   - component: {fileID: 8707215075296874325}
-  - component: {fileID: 1566033992502757045}
   m_Layer: 0
   m_Name: Txt_Title
   m_TagString: Untagged
@@ -1056,18 +1183,3 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: LiteGame
---- !u!114 &1566033992502757045
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8193633109492331033}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Text
-  BindName: Txt_Title

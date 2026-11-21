@@ -101,7 +101,7 @@ namespace LiteGame.Tests.EditMode
                 Assert.GreaterOrEqual(pov.m_VerticalAxis.m_MaxValue, 70f,
                     $"{vcam.name} 俯仰上限应覆盖 PUBG 量级低头（≥ 70°）");
 
-                // 机位调参只归主相机：ADS 位置由主视线+前移派生，瞄准机再挂一份就是死配置。
+                // 机位调参只归主相机：ADS 与主相机共用肩位和俯仰弧。
                 if (vcam.name == "Player Camera")
                 {
                     var rig = vcam.GetComponent<TpsCameraRigTuning>();
@@ -141,8 +141,8 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void 越肩rig_玩家prefab带Player标记_供相机忽略自身()
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SimView.DefaultEntityPrefab);
-            Assert.IsNotNull(prefab, $"玩家 prefab 缺失：{SimView.DefaultEntityPrefab}");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BattleEntityView.DefaultEntityPrefab);
+            Assert.IsNotNull(prefab, $"玩家 prefab 缺失：{BattleEntityView.DefaultEntityPrefab}");
             Assert.AreEqual("Player", prefab.tag,
                 "玩家根必须带 Player tag——CinemachineCollider.m_IgnoreTag 靠它忽略自身胶囊");
         }
@@ -162,7 +162,6 @@ namespace LiteGame.Tests.EditMode
             {
                 new[] { "Adapters/Cinemachine/CinemachineCameraService", "2c8f5b1e7d3a946b5e8c2f0a4d6b9371" },
                 new[] { "Adapters/Cinemachine/TpsCameraRigTuning", "65388625a53d93347b8e368ec4f73955" },
-                new[] { "AimOffsetCurve", "4d7a1c63e8b24f5091a3c6d0be285713" },
                 new[] { "CameraAspectLetterbox", "b050d9bcd1e8001409487d0dc0844c91" },
                 new[] { "CameraBlendDefaults", "1e2a3e6fe40aa4c48bf1405146bee46d" },
                 new[] { "ICameraService", "1e6a4c9d2f7b8305a4c1e9f6b2d74058" },

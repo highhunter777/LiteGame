@@ -1,12 +1,14 @@
 using System.Threading;
 using System.Threading.Tasks;
 using LiteTesting;
-using MetaServer.Contracts.Persistence;
-using MetaServer.Contracts.Profile;
-using MetaServer.Modules.Profile;
+using Server.Features.Contracts.Persistence;
+using Server.Features.Contracts.Profile;
+using Server.Apps.Meta.Profile;
 using Xunit;
+using Server.Apps.Meta.Auth;
+using Server.Apps.Meta.Storage;
 
-namespace MetaServer.Tests
+namespace Server.Apps.Meta.Tests
 {
     /// <summary>
     /// 对局结算落库用例（<see cref="ApplyMatchResultUseCase"/>）L1：《Meta 服务专项设计》§8.2 结算链 Profile.Apply 半边——验证 → 逐玩家幂等落账 → 类型化终态。

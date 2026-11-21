@@ -1,5 +1,4 @@
 using LiteGame.Battle.View.Entities;
-using LiteSim.Combat.Config;
 using LiteSim.Combat.Shooting;
 using System;
 using LiteFramework;
@@ -12,9 +11,7 @@ using UnityEngine.Rendering;
 using LiteGame;
 using LiteGame.Battle.Input;
 
-using LiteGame.Battle.View;
 using LiteGame.Battle.Weapons;
-using LiteSim.Match;
 using LiteSim.Simulation;
 using LiteSim.World;
 using LiteSync.Client.Prediction;
@@ -27,11 +24,10 @@ namespace LiteGame.Battle.Weapons.Fx
     /// </summary>
     public sealed class BattleLaserDriver : IDisposable
     {
-        private readonly SimView _view;
+        private readonly BattleEntityView _view;
         private readonly InputService _input;          // 仅被拦门（模态 UI）；null = 无输入形态（不拦）
-        private readonly RollbackSim _sim;             // 本地预测态（SelectedWeapon/WeaponDefId——只读）
+        private readonly SimWorldState _state;             // 本地预测态（SelectedWeapon/WeaponDefId——只读）
         private readonly SimMapData _map;              // 障碍射线用图（两端单源：同份 tbmap 投影——经 BattleContext 注入）
-        private readonly MatchTestRules _rules;        // 本局规则持有件（构造注入一次——不读 ILocalTestHooks 静态读口）
         private readonly global::LiteGame.App.Development.IDevSession _dev;  // 开发会话端口（激光开关；null = 发布/测试装配 = 恒按支持位）
         private readonly LineRenderer _beam;
         private bool _disposed;
@@ -39,17 +35,20 @@ namespace LiteGame.Battle.Weapons.Fx
         private GameObject _mountView;                 // 挂载点缓存键：所属视图实例（视图重建 → 重解析重挂）
         private Transform _mount;                     // 武器激光挂载点（Weapon_Rifle/Muzzle）
 
-        /// <param name="rules">本局规则持有件（<see cref="BattleContext.MatchRules"/>——爆头带/爆头柱覆写随动；
-        /// null = 无测试规则，恒用烘焙导出值）。**每局稳定引用**，构造注入一次，帧路径不碰静态读口。</param>
-        public BattleLaserDriver(SimView view, InputService input, RollbackSim sim, SimMapData map,
-            LineRenderer beam, MatchTestRules rules = null, global::LiteGame.App.Development.IDevSession dev = null)
+        public BattleLaserDriver(BattleEntityView view, InputService input, RollbackSim sim, SimMapData map,
+            LineRenderer beam, global::LiteGame.App.Development.IDevSession dev = null)
+            : this(view, input, sim?.State ?? throw new ArgumentNullException(nameof(sim)), map, beam, dev)
+        {
+        }
+
+        internal BattleLaserDriver(BattleEntityView view, InputService input, SimWorldState state, SimMapData map,
+            LineRenderer beam, global::LiteGame.App.Development.IDevSession dev = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _input = input;
-            _sim = sim ?? throw new ArgumentNullException(nameof(sim));
+            _state = state ?? throw new ArgumentNullException(nameof(state));
             _map = map ?? throw new ArgumentNullException(nameof(map));
             _beam = beam ?? throw new ArgumentNullException(nameof(beam));
-            _rules = rules;
             _dev = dev;
 
             // 实例一次性配置（prefab 是 2 点/宽 0.03 的美术资产，驱动只改驱动面）：
@@ -75,7 +74,7 @@ namespace LiteGame.Battle.Weapons.Fx
             if (!show) return;
 
             _beam.SetPosition(0, Vector3.zero);         // 挂载点本位
-            _beam.SetPosition(1, localEnd);              // 挂载点本地空间端点（模式见 TryResolveFacts）
+            _beam.SetPosition(1, localEnd);              // 挂载点本地空间端点
         }
 
 /// <summary>
@@ -88,9 +87,9 @@ namespace LiteGame.Battle.Weapons.Fx
             if (_view.IsDead(slot)) return false;                    // 尸体不出激光（本地槽读预测态）
 
             // 武器支持位：未装备 → 藏；def id 走策略（测试模式直通——任何武器都支持）。
-            ref EntitySlot e = ref _sim.State.Entities[slot];
+            ref EntitySlot e = ref _state.Entities[slot];
             if (e.SelectedWeapon < 0 || e.SelectedWeapon >= SimConfig.WeaponSlotsPerEntity) return false;
-            int defId = _sim.State.Weapons[slot * SimConfig.WeaponSlotsPerEntity + e.SelectedWeapon].WeaponDefId;
+            int defId = _state.Weapons[slot * SimConfig.WeaponSlotsPerEntity + e.SelectedWeapon].WeaponDefId;
             if (!LaserSightPolicy.Supports(defId, _dev)) return false;
 
             // 激光器装在武器上：无挂载点（灰盒无武器）→ 无激光——诚实退化，不拿 Sim 原点造第二视觉源。
@@ -102,32 +101,20 @@ namespace LiteGame.Battle.Weapons.Fx
             // 不读 AimPoint/准心，也不因瞄准/开火窗改变方向（用户裁决：激光落点不用跟准心）。
             Vector3 forward = mount.forward;
             Vector3 origin = mount.position;
-            float t = TraceBeam(origin.x, origin.y, origin.z,
-                forward.x, forward.z, forward.y, CombatConfig.HitscanRange, slot);
+            float t = TraceBeam(new SimVector3(origin.x, origin.y, origin.z),
+                new SimVector3(forward.x, forward.y, forward.z), slot);
             Vector3 endWorld = origin + forward * t;
             localEnd = mount.InverseTransformPoint(endWorld);
             return true;
         }
 
-        /// <summary>
-        /// 束的截停距离（**与 ShootingSystem 同式同量纲**，专项设计 §4/C9）： 实体走三维入口（方向含 Y），障碍仍在 XZ 平面按**水平距离**求解后折回三维参数 （t_3d = t_xz / h。）。
-        /// </summary>
-        private float TraceBeam(float ox, float oy, float oz, float dx, float dz, float dy, float maxT, int skipSlot)
+        private float TraceBeam(in SimVector3 origin, in SimVector3 direction, int skipSlot)
         {
-            SimRaycast.RaycastEntities(_sim.State, skipSlot,
-                new SimVector3(ox, oy, oz), new SimVector3(dx, dy, dz), maxT, out _, out float t, CombatConfig.Geometry);
-
-            float h = Mathf.Sqrt(dx * dx + dz * dz);
-            if (h > SimRaycast.ParallelEpsilon)
-            {
-                float invH = 1f / h;
-                if (SimRaycast.RaycastObstacles(_map, ox, oy, oz, dx * invH, dz * invH, maxT, out float tFlat))
-                {
-                    float tObstacle = tFlat * invH;
-                    if (tObstacle < t) t = tObstacle;
-                }
-            }
-            return t;
+            float range = _state.Values.HitscanRange;
+            SimRaycast.RaycastEntities(_state, skipSlot, in origin, in direction, range,
+                out _, out float t, _state.Values.Geometry);
+            return SimRaycast.RaycastObstacles(_map, in origin, in direction, t, out float obstacleT)
+                ? obstacleT : t;
         }
 
         /// <summary>武器激光挂载点（按视图实例缓存——视图回收/重建后重解析）。</summary>

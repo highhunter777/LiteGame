@@ -188,8 +188,9 @@ namespace LiteFramework.Services.UI.Dialog
         private async UniTask CloseOwnForm(Entry entry)
         {
             _activeByFormId.Remove(entry.FormId);
-            if (entry.FormId >= 0 && _ui.IsOpen(entry.FormId))
-                await _ui.CloseAsync(entry.FormId, UIService.CloseReason.User);
+            if (entry.FormId < 0 || !_ui.IsOpen(entry.FormId)) return;
+            if (_nav != null) await _nav.CloseIfOpenAsync(entry.FormId);
+            else await _ui.CloseAsync(entry.FormId, UIService.CloseReason.User);
         }
 
         /// <summary>释放组占用与登记（幂等；FormId 清 -1 = 收口登记已摘）。</summary>

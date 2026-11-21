@@ -6,14 +6,17 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using LiteTesting;
-using MetaServer.Contracts.Lobby;
-using MetaServer.Modules.Auth;
+using Server.Features.Contracts.Lobby;
+using Server.Apps.Meta.Auth;
 using Microsoft.Extensions.DependencyInjection;
-using RoomServer;
-using RoomServer.Application;
 using Xunit;
-
-namespace MetaServer.Tests
+using Server.Features.Room.Hosting;
+using Server.Apps.Meta;
+using Server.Apps.Meta.Lobby;
+using Server.Apps.Meta.Storage;
+using Server.Features.Contracts.Auth;
+using Server.Apps.GameRoom.Monitor;
+namespace Server.Apps.Meta.Tests
 {
     /// <summary>
     /// Lobby HTTP 端到端（《Meta 服务专项设计》§7、《上云测试专项设计》§2）： 实例注册 → 容量分配 → Join Ticket 签发 → **房间端验证器验签**闭环。

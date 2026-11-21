@@ -11,14 +11,17 @@ using LiteNet;
 using LiteSync.Snapshot;
 using LiteNet.Transport;
 using LiteSim;
-using RoomServer;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 
 using LiteSync.Client;
 using LiteSim.Simulation;
 using LiteSim.World;
 using LiteSync.Client.Prediction;
 using LiteSync.Client.Session;
+using Server.Features.Room.Hosting;
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Monitor;
+using Server.Apps.GameRoom.Rooms;
 
 namespace LiteNet.Tests
 {
@@ -68,7 +71,7 @@ namespace LiteNet.Tests
             transport.OnConnected += () =>
             {
                 if (Client.Phase == ClientSessionPhase.Idle)
-                    Client.SendJoin(RoomId, "harness", RoomServer.ServerHost.ServerBuildHash);
+                    Client.SendJoin(RoomId, "harness", Server.Apps.GameRoom.Rooms.ServerHost.ServerBuildHash);
             };
             Client.Connect("127.0.0.1", port);
         }

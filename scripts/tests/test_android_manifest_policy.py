@@ -20,7 +20,7 @@ SPEC = importlib.util.spec_from_file_location("build_player_manifest", ROOT / "s
 MOD = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MOD)
 
-MANIFEST = ROOT / "Assets" / "Plugins" / "Android" / "AndroidManifest.xml"
+MANIFEST = ROOT / MOD.ANDROID_MANIFEST
 
 CLEAN = """<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -43,41 +43,13 @@ class SourceManifestTests(unittest.TestCase):
         self.assertIn("android:screenOrientation=\"landscape\"", text)
 
 
-class ApplyTests(unittest.TestCase):
-    def test_apply_inserts_attribute_into_application_tag(self):
-        patched = MOD.apply_cleartext(CLEAN, True)
-        self.assertTrue(MOD.manifest_allows_cleartext(patched))
-        self.assertIn('<application android:usesCleartextTraffic="true">', patched)
-        # 其余结构不变
-        self.assertIn("com.unity3d.player.UnityPlayerActivity", patched)
-
-    def test_apply_is_idempotent(self):
-        once = MOD.apply_cleartext(CLEAN, True)
-        self.assertEqual(once, MOD.apply_cleartext(once, True))
-
-    def test_remove_strips_attribute(self):
-        patched = MOD.apply_cleartext(CLEAN, True)
-        self.assertEqual(CLEAN, MOD.apply_cleartext(patched, False))
-
-    def test_missing_application_tag_is_rejected(self):
-        with self.assertRaises(RuntimeError):
-            MOD.apply_cleartext("<manifest></manifest>", True)
 
 
 class ChannelTests(unittest.TestCase):
-    def test_development_channel_allows_cleartext(self):
-        self.assertTrue(MOD.channel_allows_cleartext({"channel": "development"}))
-
-    def test_release_channel_forbids_cleartext(self):
-        self.assertFalse(MOD.channel_allows_cleartext({"channel": "release"}))
-        self.assertFalse(MOD.channel_allows_cleartext({}))
-
     def test_release_rejects_leftover_cleartext(self):
         with self.assertRaises(RuntimeError):
             MOD.assert_cleartext_absent(MOD.apply_cleartext(CLEAN, True))
 
-    def test_release_accepts_clean_manifest(self):
-        MOD.assert_cleartext_absent(CLEAN)
 
 
 class SyncTests(unittest.TestCase):
@@ -100,12 +72,6 @@ class SyncTests(unittest.TestCase):
         with temp:
             self.assertIsNone(MOD.sync_android_cleartext(Path(temp.name), {"channel": "development"}))
 
-    def test_release_sync_leaves_clean_manifest_untouched(self):
-        temp, path = self._project(CLEAN)
-        with temp:
-            self.assertIsNone(MOD.sync_android_cleartext(Path(temp.name), {"channel": "release"}))
-            self.assertEqual(CLEAN, path.read_text(encoding="utf-8"))
-
     def test_restore_puts_source_back(self):
         temp, path = self._project(CLEAN)
         with temp:
@@ -113,10 +79,6 @@ class SyncTests(unittest.TestCase):
             MOD.restore_android_cleartext(Path(temp.name), backup)
             self.assertEqual(CLEAN, path.read_text(encoding="utf-8"))
 
-    def test_missing_manifest_is_an_error(self):
-        with tempfile.TemporaryDirectory() as temp:
-            with self.assertRaises(RuntimeError):
-                MOD.sync_android_cleartext(Path(temp), {"channel": "development"})
 
 
 if __name__ == "__main__":

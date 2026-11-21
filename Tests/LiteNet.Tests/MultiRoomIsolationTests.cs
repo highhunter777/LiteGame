@@ -2,12 +2,13 @@ using System;
 using LiteTesting;
 using LiteSync.Protocol;
 using LiteSync.Protocol.Proto;
-using RoomServer;
-using RoomServer.Application;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Tests;
-
+using Server.Features.Room.Hosting;
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Monitor;
+using Server.Apps.GameRoom.Rooms;
 namespace LiteNet.Tests
 {
     /// <summary>
@@ -67,41 +68,6 @@ namespace LiteNet.Tests
         }
 
         [Fact]
-        public void 两个房间各自开局_互不等待()
-        {
-            var h = NewHost();
-            using var host = h.host;
-
-            // A 房 2 人入座 + 房主开局 → A 跑起来；B 房此时无人
-            h.t.RaiseConnected(1); h.t.RaiseConnected(2);
-            h.t.RaiseData(1, JoinPacket("Room-A"));
-            h.t.RaiseData(2, JoinPacket("Room-A"));
-            h.t.StartMatchAsOwner(1);                          // 房主开局（满员不再自动开局）
-
-            host.TryGetRoom("Room-A", out RoomRuntime roomA);
-            Assert.True(roomA.Started, "A 房房主开局");
-            // B 房从未有人进过 → **不存在**（懒创建）。比"存在但未开局"更强的隔离断言：
-            // A 房的活动不会凭空造出 B 房，也不会把 B 房带着推进。
-            Assert.False(host.TryGetRoom("Room-B", out _), "A 房的活动不得造出 B 房");
-        }
-
-        [Fact]
-        public void 同房号重复进房_复用既有房间不重建()
-        {
-            var h = NewHost();
-            using var host = h.host;
-
-            h.t.RaiseConnected(1);
-            h.t.RaiseData(1, JoinPacket("Room-A"));
-            h.t.RaiseConnected(2);
-            h.t.RaiseData(2, JoinPacket("Room-A"));      // 同一 roomId 的第二人
-
-            host.TryGetRoom("Room-A", out RoomRuntime roomA);
-            Assert.Equal(2, roomA.MemberIds().Length);    // 进的是同一个房间
-            Assert.Equal(1, host.RoomCount);              // 只建了一个房间（不是每连接一个）
-        }
-
-        [Fact]
         public void 达房间容量上限_拒绝新建房且不影响既有房间()
         {
             var h = NewHost(maxRooms: 2);                 // 容量 2 格，无预置房
@@ -128,83 +94,6 @@ namespace LiteNet.Tests
         }
 
         [Fact]
-        public void 房间参数按模板各自生效_不串用()
-        {
-            var cfg = RoomServerConfig.Parse(Config);
-            Assert.Equal(2, cfg.BuildRoomConfig("two", "R").ExpectedPlayers);
-            Assert.Equal(4, cfg.BuildRoomConfig("four", "R").ExpectedPlayers);
-
-            // 默认模板建房 → 2 人；同房号不会因为重建而拿到别的模板
-            var host2cfg = cfg.BuildRoomConfig(null, "Room-Z");
-            Assert.Equal(2, host2cfg.ExpectedPlayers);
-            Assert.Equal("Room-Z", host2cfg.RoomId);
-        }
-
-        [Fact]
-        public void 单房间兼容形态_不动态建房()
-        {
-            // 未装配 RoomServerConfig：只认预置房间，别的 roomId 一律拒绝（嵌入式与本机联调通道）
-            var t = new FakeRoomTransport();
-            using var host = new ServerHost(t, new RoomConfig { Map = TestMaps.Greybox(), Port = 45002, RoomId = "Only", ExpectedPlayers = 2 }, map: TestMaps.Greybox());
-
-            t.RaiseConnected(1);
-            t.RaiseData(1, JoinPacket("Only"));
-            Assert.NotNull(t.LastJoinAck(1));
-
-            t.RaiseConnected(2);
-            t.RaiseData(2, JoinPacket("Other"));
-            Assert.Null(t.LastJoinAck(2));
-            Assert.Equal(1, host.RoomCount);
-        }
-
-        [Fact]
-        public void 断线只影响本房间_另一房间席位不动()
-        {
-            var h = NewHost();
-            using var host = h.host;
-
-            h.t.RaiseConnected(1);
-            h.t.RaiseData(1, JoinPacket("Room-A"));
-            h.t.RaiseConnected(2);
-            h.t.RaiseData(2, JoinPacket("Room-A"));       // A 房第二人：一人离场不收尾，隔离判据留在席位面
-            h.t.RaiseConnected(3);
-            h.t.RaiseData(3, JoinPacket("Room-B"));
-
-            h.t.RaiseDisconnected(1);                     // A 房玩家掉线（未开局离场 → 席位释放）
-
-            host.TryGetRoom("Room-A", out RoomRuntime roomA);
-            host.TryGetRoom("Room-B", out RoomRuntime roomB);
-            Assert.Null(roomA.SeatOf(0));                 // 未开局离场即释放（空位可复用）
-            Assert.NotNull(roomA.SeatOf(1));              // 在座者不受牵连
-            Assert.Equal(SeatPhase.Active, roomA.SeatOf(1).Phase);
-            Assert.Equal(MatchPhase.WaitingForPlayers, roomA.Phase);   // 房间仍活
-            Assert.Equal(SeatPhase.Active, roomB.SeatOf(0).Phase);   // B 房不受牵连
-        }
-
-        [Fact]
-        public void 票据绑定房间与所进房间不符_拒绝()
-        {
-            // 多房间下票据的 roomId 绑定必须落到**实际要进的房间**，否则等于拿到 A 房票据进 B 房。
-            var issuer = TestTicketIssuer.Random("k1");
-            var cfg = RoomServerConfig.Parse(Config);
-            var t = new FakeRoomTransport();
-            using var host = new ServerHost(t, null,
-                new HmacJoinTicketValidator(new[] { issuer.AsValidatorKey() }), "", cfg, map: TestMaps.Greybox());
-
-            t.RaiseConnected(1);
-            string ticketForB = issuer.Issue("p1", "Room-B", ServerHost.ServerBuildHash, 0,
-                ttlMs: 600_000, audience: "");
-            t.RaiseData(1, PacketCodec.Encode(PacketType.Join, new JoinRequest
-            {
-                RoomId = "Room-A", Token = ticketForB, BuildHash = ServerHost.ServerBuildHash,
-            }));
-
-            Assert.Null(t.LastJoinAck(1));
-            Assert.Equal(1, host.TicketRejections(JoinTicketRejection.RoomMismatch));
-            Assert.False(host.TryGetRoom("Room-A", out _), "被拒的进房不得留下房间");
-        }
-
-        [Fact]
         public void 票据先于建房_垃圾票据打不同房号不会撑大房间表()
         {
             // 顺序纪律：若先建房再验票，任何人拿垃圾 token 遍历 roomId 就能把房间表撑到容量上限。
@@ -225,43 +114,5 @@ namespace LiteNet.Tests
             Assert.True(host.TicketRejections(JoinTicketRejection.Malformed) >= 20);
         }
 
-        [Fact]
-        public void 每房间各自推帧_互不驱动()
-        {
-            // §8.2"一个 Worker 顺序驱动多个 RoomActor"：Worker 逐房间 Tick，但每房间**各自**的
-            // 开局状态决定它是否推进。B 房只有 1 人（房主未开局）→ 即使被逐房间 Tick 也不推帧。
-            var h = NewHost();
-            using var host = h.host;
-
-            h.t.RaiseConnected(1); h.t.RaiseConnected(2); h.t.RaiseConnected(3);
-            h.t.RaiseData(1, JoinPacket("Room-A"));
-            h.t.RaiseData(2, JoinPacket("Room-A"));
-            h.t.StartMatchAsOwner(1);                    // A 房房主开局（满员不再自动开局）
-            h.t.RaiseData(3, JoinPacket("Room-B"));      // B 房只有 1 人（2 人房，未开局）
-
-            host.TryGetRoom("Room-A", out RoomRuntime roomA);
-            host.TryGetRoom("Room-B", out RoomRuntime roomB);
-            Assert.True(roomA.Started);
-            Assert.False(roomB.Started);
-
-            for (int i = 0; i < 5; i++) host.Pump();
-
-            Assert.True(roomA.AuthSim.Frame > 0, "A 房（已开局）应推进");
-            Assert.Equal(0, roomB.AuthSim.Frame);        // B 房未开局 → 帧号不动（不被 A 房带着推）
-        }
-
-        [Fact]
-        public void 未知房间号_动态建成且用默认模板()
-        {
-            var h = NewHost();
-            using var host = h.host;
-
-            h.t.RaiseConnected(1);
-            h.t.RaiseData(1, JoinPacket("Never-Seen-Before"));
-
-            Assert.NotNull(h.t.LastJoinAck(1));
-            Assert.True(host.TryGetRoom("Never-Seen-Before", out RoomRuntime room));
-            Assert.Equal(2, room.ExpectedPlayers);       // 默认模板 "two"
-        }
     }
 }

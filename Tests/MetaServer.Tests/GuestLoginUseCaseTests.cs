@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using MetaServer.Contracts.Auth;
-using MetaServer.Contracts.Persistence;
-using MetaServer.Modules.Auth;
+using Server.Features.Contracts.Auth;
+using Server.Features.Contracts.Persistence;
+using Server.Apps.Meta.Auth;
 using Xunit;
 
-namespace MetaServer.Tests
+namespace Server.Apps.Meta.Tests
 {
     /// <summary>
     /// 游客登录用例（<see cref="GuestLoginUseCase"/>）L1：《Meta 服务专项设计》§6.1/§5.3—— deviceId 唯一键 get-or-create 幂等、并发撞键重读收敛。

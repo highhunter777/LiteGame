@@ -18,11 +18,11 @@ namespace LiteGame.Battle.Feedback
     internal sealed class AuthoritativeCombatFeedback : IDisposable
     {
         private readonly PublicCombatFeed _feed;
-        private readonly SimView _view;
+        private readonly BattleEntityView _view;
         private readonly HitFeedbackDispatcher _dispatcher;
         private bool _disposed;
 
-        public AuthoritativeCombatFeedback(PublicCombatFeed feed, SimView view,
+        public AuthoritativeCombatFeedback(PublicCombatFeed feed, BattleEntityView view,
             HitFeedbackDispatcher dispatcher)
         {
             _feed = feed;

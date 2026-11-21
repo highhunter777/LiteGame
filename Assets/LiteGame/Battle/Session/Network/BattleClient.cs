@@ -7,8 +7,10 @@ using LiteNet.Security.Crypto;
 using LiteFramework;
 
 using LiteSync.Client;
-using LiteGame.Battle.Session;
+using LiteGame.Battle.Session;
+using LiteSim.Input;
 using LiteSync.Client.Session;
+using LiteSync.Protocol.Proto;
 
 
 namespace LiteGame.Battle.Session.Network
@@ -27,8 +29,16 @@ namespace LiteGame.Battle.Session.Network
         private readonly string _buildHash;
         private string _lastError;
 
-        /// <summary>RoomClient 会话面（事件订阅/相位观测的直通道）。</summary>
-        public RoomClient Client => _client;
+        public int PlayerId => _client.PlayerId;
+        public int MapId => _client.MapId;
+        public int ExpectedPlayers => _client.ExpectedPlayers;
+        public RoomSeats Seats => _client.Seats;
+
+        public bool HasStarted => _client.HasStartGame && _client.StartGame != null;
+        public StartGame StartGame => _client.StartGame;
+        public MatchEnded MatchResult => _client.MatchResult;
+        public int SnapshotHz => _client.SnapshotHz;
+        public int LastSnapshotFrame => _client.LastSnapshotFrame;
 
         /// <summary>会话相位（转发 <see cref="RoomClient.Phase"/>）。</summary>
         public ClientSessionPhase Phase => _client.Phase;
@@ -42,9 +52,70 @@ namespace LiteGame.Battle.Session.Network
         /// <summary>最近一次传输错误文本（诊断用；null = 无。仅 KCP 实现提供 OnError）。</summary>
         public string LastError => _lastError;
 
-        /// <param name="transport">注入传输（测试假件/本地服；null = 新建 KCP——生产形态，所有权归本类）。</param>
-        /// <param name="secureEnvelopeOptions">安全信封密钥（PSK）。真实 KCP（自建或注入）必须装配——
-        /// 缺失即抛（fail-closed，与 RoomServer 装配口径对称）；LocalServerTransport 等进程内传输不受影响。</param>
+        public event Action<JoinAck> JoinAcknowledged
+        {
+            add => _client.OnJoinAck += value;
+            remove => _client.OnJoinAck -= value;
+        }
+
+        public event Action<StartMatchResponse> StartMatchDenied
+        {
+            add => _client.OnStartMatchResponse += value;
+            remove => _client.OnStartMatchResponse -= value;
+        }
+
+        public event Action<OwnerChanged> OwnerChanged
+        {
+            add => _client.OnOwnerChanged += value;
+            remove => _client.OnOwnerChanged -= value;
+        }
+
+        public event Action<RoomSeats> RoomSeatsChanged
+        {
+            add => _client.OnRoomSeats += value;
+            remove => _client.OnRoomSeats -= value;
+        }
+
+        public event Action<StartGame> StartGameReceived
+        {
+            add => _client.OnStartGame += value;
+            remove => _client.OnStartGame -= value;
+        }
+
+        public event Action<StateSnapshot> SnapshotReceived
+        {
+            add => _client.OnSnapshot += value;
+            remove => _client.OnSnapshot -= value;
+        }
+
+        public event Action<CombatEventBatch> CombatEventsReceived
+        {
+            add => _client.OnCombatEvents += value;
+            remove => _client.OnCombatEvents -= value;
+        }
+
+        public event Action<MatchEnded> MatchEndedReceived
+        {
+            add => _client.OnMatchEnded += value;
+            remove => _client.OnMatchEnded -= value;
+        }
+
+        public event Action<ReconnectResponse> ReconnectResponseReceived
+        {
+            add => _client.OnReconnectResponse += value;
+            remove => _client.OnReconnectResponse -= value;
+        }
+
+        public event Action<ClientSessionPhase, ClientSessionPhase> PhaseChanged
+        {
+            add => _client.OnPhaseChanged += value;
+            remove => _client.OnPhaseChanged -= value;
+        }
+
+        /// <param name="transport">已装配的传输（会话域按 <c>ProductTransportFactory</c> 产出：安全信封 + KCP；
+        /// null = 本类自建 KCP——直构形态）。测试可注入假件，但产品路径**只有真 UDP 一种**。</param>
+        /// <param name="secureEnvelopeOptions">安全信封密钥（PSK）。自建 KCP 必须装配——
+        /// 缺失即抛（fail-closed，与 RoomServer 装配口径对称）；已装配的传输（会话域产出）不重复包装。</param>
         /// <param name="nowMsProvider">单调毫秒源（测试注入虚拟时钟；null = Stopwatch 兜底——Unity 可编译）。</param>
         public BattleClient(string host, int port, string roomId, string token, string buildHash,
             IClientTransport transport = null, Func<long> nowMsProvider = null,
@@ -96,6 +167,13 @@ namespace LiteGame.Battle.Session.Network
 
         /// <summary>房主提前开局请求（开房裁决：转发 RoomClient——相位守卫/被拒反馈/成功广播归它）。</summary>
         public void SendStartMatchRequest() => _client.SendStartMatchRequest();
+
+        public void SendInput(int frame, in SimInputFrame input, int viewFrame)
+            => _client.SendInput(frame, in input, viewFrame);
+
+        public void SendMismatch(int frame) => _client.SendMismatch(frame);
+        public bool CompleteRestore() => _client.CompleteRestore();
+        public void SendLeave() => _client.SendLeave();
 
         /// <summary>主动断开（离场路径；相位迁移由 RoomClient 状态机裁决）。</summary>
         public void Disconnect() => _client.Disconnect();

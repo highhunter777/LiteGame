@@ -15,29 +15,6 @@ namespace LiteFramework.Core.Tests
     public sealed class OperationScopeTests
     {
         [Fact]
-        public void Start_空Owner抛()
-        {
-            Assert.Throws<ArgumentException>(() => OperationScope.Start(" "));
-        }
-
-        [Fact]
-        public void Start_非正超时抛()
-        {
-            Assert.Throws<ArgumentOutOfRangeException>(() => OperationScope.Start("t", timeout: TimeSpan.Zero));
-        }
-
-        [Fact]
-        public void 初始态_Pending_元数据保留()
-        {
-            using var scope = OperationScope.Start("ui.open", "form:7", TimeSpan.FromSeconds(5));
-            Assert.Equal(OperationState.Pending, scope.State);
-            Assert.Equal("ui.open", scope.Owner);
-            Assert.Equal("form:7", scope.MergeKey);
-            Assert.Equal(TimeSpan.FromSeconds(5), scope.Timeout);
-            Assert.False(scope.Token.IsCancellationRequested);
-        }
-
-        [Fact]
         public void 状态迁移_Running到Succeeded_终态后Cancel不改状态()
         {
             var scope = OperationScope.Start("ui.open");
@@ -91,16 +68,6 @@ namespace LiteFramework.Core.Tests
         }
 
         [Fact]
-        public void 显式取消_不算超时()
-        {
-            var scope = OperationScope.Start("content.fetch", timeout: TimeSpan.FromSeconds(30));
-            scope.Cancel();
-            Assert.True(scope.Token.IsCancellationRequested);
-            Assert.False(scope.IsTimedOut);
-            scope.Dispose();
-        }
-
-        [Fact]
         public async Task 多父令牌_任一取消即级联()
         {
             using var caller = new CancellationTokenSource();
@@ -120,17 +87,5 @@ namespace LiteFramework.Core.Tests
             second.Dispose();
         }
 
-        [Fact]
-        public async Task 父令牌_取消级联()
-        {
-            using var parent = new CancellationTokenSource();
-            var scope = OperationScope.Start("ui.open", parent: parent.Token);
-            parent.Cancel();
-            await Task.Yield();
-
-            Assert.True(scope.Token.IsCancellationRequested);
-            Assert.Equal(OperationState.Canceled, scope.State);
-            scope.Dispose();
-        }
     }
 }

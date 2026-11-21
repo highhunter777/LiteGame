@@ -1,6 +1,6 @@
 using LiteGame.App.Diagnostics.Logging;
 using LiteGame.App.Lifecycle;
-using LiteGame.Lobby.RoomFlow;
+using LiteGame.Battle.Session.RoomFlow;
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -8,10 +8,10 @@ using LiteFramework;
 using LiteFramework.Services.UI.Feedback;
 using LiteSync.Protocol.Proto;
 
-using LiteSync.Client;
+using LiteSync.Client;
 using LiteFramework.Core.Fsm;
 using LiteFramework.Core.Logging;
-using LiteFramework.Hosting.Lifecycle;
+using LiteFramework.Hosting.Lifecycle;
 using LiteFramework.Adapters.Unity.Async;
 
 
@@ -22,10 +22,11 @@ namespace LiteGame.Battle.Session.Entry
     /// </summary>
     public sealed class ProcedureMatch : ProcedureStageBase<ProcedureId, ProcedureArgs>
     {
-        /// <summary>本地测试模式的占位端点（进程内 LocalServerTransport 不建 Socket；GM 本地联测页复用端口常量）。</summary>
+        /// <summary>开发直入的本机服务端端点（手动启动 `Server/Apps/GameRoom`；客户端走真 KCP 拨它——
+        /// 与生产同一条网络路径。GM 本地联测页复用端口常量）。</summary>
         public const string TestHost = "127.0.0.1";
         public const int TestPort = 17777;
-        /// <summary>本地测试模式房间号（进程内 Room-Test；全房免死规则见 <see cref="LiteGame.App.Development.ILocalTestHooks"/>）。</summary>
+        /// <summary>开发直入使用的外部 Room 房间号。</summary>
         public const string TestRoomId = "Room-Test";
 
         /// <summary>JoinAck 等待预算（毫秒）——超时进 Error（确定失败态，不静默重试）。</summary>
@@ -91,7 +92,8 @@ namespace LiteGame.Battle.Session.Entry
                 {
                     return;
                 }
-                local.MarkQueuedMatch(new MetaJoin(TestHost, TestPort, TestRoomId, string.Empty));
+                // 仅供本机未装配验签器的 Room-Test 通过协议字段的非空校验，不是 Meta 票据。
+                local.MarkQueuedMatch(new MetaJoin(TestHost, TestPort, TestRoomId, "local-room-test-marker"));
                 if (!_lifetime.TryConsumeMatch(local, out MetaJoin localJoin))
                 {
                     if (!RootToken.IsCancellationRequested) m.Request(ProcedureId.Main);
@@ -116,7 +118,7 @@ namespace LiteGame.Battle.Session.Entry
             IMatchSession account = null;
             bool handedToFlow = false;
             // 进房等待场在票据验活后才开场；JoinAck/失败/取消三路都收口。
-            LaunchLoading.Begin(_feedback, "正在进入房间…");
+            using var loading = _feedback?.BeginLoading("正在进入房间…");
             CancellationToken loadingToken = _feedback?.LoadingToken ?? CancellationToken.None;
             using CancellationTokenSource linkedCts =
                 CancellationTokenSource.CreateLinkedTokenSource(ct, loadingToken, operation.Token);
@@ -127,14 +129,17 @@ namespace LiteGame.Battle.Session.Entry
                 _pending = account;                       // 交给 OnUpdate 驱动泵（握手/收发全靠它推进）
 
                 await WaitJoined(account, linkedCts.Token);
+                linkedCts.Token.ThrowIfCancellationRequested();
                 Log.Info("[Battle] joined (JoinAck)", GameLogTags.Battle);
 
                 _pending = null;                          // 泵交棒给对局运行端口（不双泵）
                 if (!_lifetime.TryQueueBattle(operation, account))
                     throw new OperationCanceledException(operation.Token);
                 handedToFlow = true;
+                // 开发直入没有房间页。JoinAck 已写入房主事实，发送后由 Battle 继续驱动传输。
+                if (testRoom && account.Client.IsOwner)
+                    account.Client.SendStartMatchRequest();
                 account = null;                           // 会话已由句柄托管，等待 Battle 接管
-                LaunchLoading.End();                      // 移交后遮罩不能挡房间页/对局
                 if (!m.Request(ProcedureId.Battle, new ProcedureArgs().WithRoomOperation(operation)))
                     throw new InvalidOperationException("Battle 阶段未接受入场请求");
             }
@@ -181,7 +186,6 @@ namespace LiteGame.Battle.Session.Entry
             finally
             {
                 _pending = null;
-                LaunchLoading.End();
                 if (!handedToFlow)
                 {
                     account?.Dispose();                   // 未移交：本次会话恰一次释放

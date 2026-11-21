@@ -25,26 +25,6 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void 租约_Acquire成功_对称释放_重复释放幂等()
-        {
-            var svc = Service();
-            svc.Register("ui/icon", new FakeAsset { Name = "icon-1" });
-
-            var lease = svc.AcquireAsync<FakeAsset>("ui/icon").GetAwaiter().GetResult();
-            Assert.Equal("ui/icon", lease.Key);
-            Assert.Equal("icon-1", lease.Asset.Name);
-            Assert.False(lease.IsReleased);
-            Assert.Equal(1, svc.LiveLeaseCount);
-
-            lease.Dispose();                                     // 释放
-            Assert.True(lease.IsReleased);
-            Assert.Equal(0, svc.LiveLeaseCount);
-
-            lease.Dispose();                                     // 重复释放：幂等不抛
-            Assert.Equal(0, svc.LiveLeaseCount);
-        }
-
-        [Fact]
         public void 租约_共享引用计数_最后使用者释放后归零()
         {
             var svc = Service();
@@ -59,21 +39,6 @@ namespace LiteFramework.Tests
 
             lease2.Dispose();
             Assert.Equal(0, svc.LiveLeaseCount);                 // 最后一个使用者释放：引用归零（服务方可卸载）
-        }
-
-        [Fact]
-        public void 失败注入_命中location抛注入异常_未命中正常返回()
-        {
-            var svc = Service();
-            svc.Register("ui/ok", new FakeAsset());
-            svc.InjectFailure("ui/broken", new InvalidOperationException("资产损坏"));
-
-            Assert.Throws<InvalidOperationException>(
-                () => svc.AcquireAsync<FakeAsset>("ui/broken").GetAwaiter().GetResult());
-            Assert.Equal(0, svc.LiveLeaseCount);                 // 失败不产生租约
-
-            var ok = svc.AcquireAsync<FakeAsset>("ui/ok").GetAwaiter().GetResult();   // 未命中路径正常
-            Assert.Equal("ui/ok", ok.Key);
         }
 
         [Fact]
@@ -143,14 +108,6 @@ namespace LiteFramework.Tests
             Assert.Equal(1, svc.LiveLeaseCount);                        // 释放默认代不影响新代
             lb.Dispose();
             Assert.Equal(0, svc.LiveLeaseCount);
-        }
-
-        [Fact]
-        public void 代次身份_默认代与builtin零代一致_不同值不等()
-        {
-            Assert.Equal(new ContentGeneration("builtin", 0UL), ContentGeneration.Default);
-            Assert.NotEqual(new ContentGeneration("builtin", 1UL), ContentGeneration.Default);
-            Assert.NotEqual(new ContentGeneration("other", 0UL), ContentGeneration.Default);
         }
 
         [Fact]

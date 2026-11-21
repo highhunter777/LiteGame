@@ -91,7 +91,7 @@ namespace LiteSync.Client.Session
         public int LastAckSnapshot => _inbound.LastAckInput;
 
         /// <summary>最近一次收到的快照帧号（**单调**：旧包/重复包在入口丢弃）。视点帧由
-        /// `SimView.RenderFrame`（jitter buffer 渲染帧）提供，见 `BattleContext.ViewRenderFrame`。</summary>
+        /// 客户端的插值渲染时间轴提供，不以此接收帧代替。</summary>
         public int LastSnapshotFrame => _inbound.LastSnapshotFrame;
 
         /// <summary>StartGame 是否已到达（版本确认基准已就位）。</summary>

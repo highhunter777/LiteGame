@@ -3,7 +3,6 @@ using LiteSim.Combat;
 using System;
 using System.Globalization;
 using Xunit;
-
 namespace LiteSim.Tests
 {
     /// <summary>

@@ -19,16 +19,15 @@ using LiteGame.Battle.Weapons.Fx;
 using LiteFramework.Core.Event;
 using LiteFramework.Core.Logging;
 using LiteFramework.Services.Content.Loading;
-using LiteSim.Match;
 using LiteSim.World;
-using LiteSync.Client.Prediction;
+
 
 
 
 namespace LiteGame.Battle.View.Assembly
 {
     /// <summary>
-    /// 对局**视图本体装配器**：SimView（镜像/插值/静默门/相机服务）→ 移动动画驱动 → 瞄准激光 → 出生保护壳。
+    /// 对局**视图本体装配器**：BattleEntityView（镜像/插值/静默门/相机服务）→ 移动动画驱动 → 瞄准激光 → 出生保护壳。
     /// </summary>
     internal sealed class BattleViewSceneAssembler
     {
@@ -36,51 +35,46 @@ namespace LiteGame.Battle.View.Assembly
         private GameObject _prefab;
         private AssetLease<GameObject> _protectionShellLease;
 
-        public SimView View { get; private set; }
+        public BattleEntityView EntityView { get; private set; }
         public CharacterLocomotionDriver Locomotion { get; private set; }
         public BattleLaserDriver Laser { get; private set; }
         public BattleProtectionFxDriver ProtectionFx { get; private set; }
 
         /// <summary>建视图 + 挂本局数据源 + 移动动画驱动（须在 StartGame 之后调用）。</summary>
         /// <param name="attachView">视图端口挂载口（把建好的视图交给对局上下文接线；本件不认识上下文）。</param>
-        public void AttachCore(SimWorldState predictedState, WeaponTable weapons, IEventBus events, Action<IBattleView> attachView,
+        public void AttachEntityView(SimWorldState predictedState, WeaponTable weapons, IEventBus events, Action<IBattleView> attachView,
             Transform viewRoot, GameObject prefab, ICameraService camera, float aimMoveSpeed,
             Func<Vector3?> aimPointOf = null,
             WeaponGripCatalog gripCatalog = null)
         {
             _viewRoot = viewRoot;
             _prefab = prefab;
-            View = new SimView(predictedState, weapons, viewRoot,
+            EntityView = new BattleEntityView(predictedState, weapons, viewRoot,
                 factory: InstantiateView,
                 recycler: null,                                   // 自有池（EntityService 接线归表现域批）
                 camera: camera,
                 events: events);                                  // 帧事件唯一投递面（Match 作用域总线）
-            attachView?.Invoke(View);
+            attachView?.Invoke(EntityView);
 
-            Locomotion = new CharacterLocomotionDriver(View, aimMoveSpeed,
+            Locomotion = new CharacterLocomotionDriver(EntityView, aimMoveSpeed,
                 cameraPitchOf: camera != null ? (Func<float>)(() => camera.LookPitch) : null,   // TPS 俯仰姿态源
                 aimPointOf: aimPointOf,                           // ADS/腰射枪口对齐源（准心世界点）
                 gripCatalog: gripCatalog);                        // grip.bin 装载的持枪数据（null = 降级）
         }
 
         /// <summary>挂瞄准激光（端点判定与显隐归驱动；本方法只装配）。</summary>
-        public void AttachLaser(InputService input, GameObject laserBeam, RollbackSim sim, SimMapData map,
-            MatchTestRules rules, global::LiteGame.App.Development.IDevSession dev = null)
+        public void AttachLaser(InputService input, GameObject laserBeam, SimWorldState state, SimMapData map,
+            global::LiteGame.App.Development.IDevSession dev = null)
         {
             if (laserBeam == null) return;                        // 资产缺失已在取件处降级（警告过）
-            if (sim == null)
-            {
-                Log.Warning("Sim 未建——瞄准激光本局降级（Attach 早于 StartGame 的装配序）", GameLogTags.Battle);
-                return;
-            }
             var line = laserBeam.GetComponent<UnityEngine.LineRenderer>();
             if (line == null)
             {
                 Log.Warning($"激光束 prefab 缺 LineRenderer——瞄准激光降级:{BattleViewAssets.LaserSightPrefab}", GameLogTags.Battle);
                 return;
             }
-            // 本局规则随装配注入（爆头带覆写随动；驱动不读 ILocalTestHooks 静态读口）。
-            Laser = new BattleLaserDriver(View, input, sim, map, line, rules, dev);
+            // 本局显示规则随视图装配注入。
+            Laser = new BattleLaserDriver(EntityView, input, state, map, line, dev);
             Log.Info("laser-attached", GameLogTags.Battle);
         }
 
@@ -90,7 +84,7 @@ namespace LiteGame.Battle.View.Assembly
             if (shellLease == null) return;                       // 取件降级已警告
             _protectionShellLease = shellLease;
             ProtectionFx = new BattleProtectionFxDriver(
-                View.IsProtected,
+                EntityView.IsProtected,
                 ViewOf,
                 slot =>
                 {
@@ -134,7 +128,7 @@ namespace LiteGame.Battle.View.Assembly
         /// <summary>视图引用清空（视图根销毁前调用；租约引用归 assets 清）。</summary>
         public void Detach()
         {
-            View = null;
+            EntityView = null;
             _prefab = null;
             _viewRoot = null;
         }
@@ -142,30 +136,30 @@ namespace LiteGame.Battle.View.Assembly
         /// <summary>本地槽位（未对齐/解析失败 = -1）——死亡 HUD / 保护壳驱动的注入缝。</summary>
         public int LocalSlot()
         {
-            if (View == null || View.LocalEntityId == 0L) return -1;
-            return View.TryGetSlot(View.LocalEntityId, out int slot) ? slot : -1;
+            if (EntityView == null || EntityView.LocalEntityId == 0L) return -1;
+            return EntityView.TryGetSlot(EntityView.LocalEntityId, out int slot) ? slot : -1;
         }
 
-        /// <summary>本地是否阵亡（预测态锁存判据——<see cref="SimView.IsDead"/> 单源）。</summary>
+        /// <summary>本地是否阵亡（预测态锁存判据——<see cref="BattleEntityView.IsDead"/> 单源）。</summary>
         public bool IsLocalDead()
         {
             int slot = LocalSlot();
-            return slot >= 0 && View.IsDead(slot);
+            return slot >= 0 && EntityView.IsDead(slot);
         }
 
         /// <summary>本地玩家是否处于瞄准态（右键 ADS）——喂相机语义源。</summary>
         public bool IsLocalAiming()
         {
-            return View != null && View.LocalEntityId != 0
-                && View.TryGetSlot(View.LocalEntityId, out int slot)
-                && View.IsAiming(slot);
+            return EntityView != null && EntityView.LocalEntityId != 0
+                && EntityView.TryGetSlot(EntityView.LocalEntityId, out int slot)
+                && EntityView.IsAiming(slot);
         }
 
-        public long LocalEntityId => View != null ? View.LocalEntityId : 0L;
+        public long LocalEntityId => EntityView != null ? EntityView.LocalEntityId : 0L;
 
         /// <summary>槽位 → 角色视图（保护壳跟随目标；缺 = null）。</summary>
         private GameObject ViewOf(int slot)
-            => View != null && View.TryGetView(slot, out GameObject view) ? view : null;
+            => EntityView != null && EntityView.TryGetView(slot, out GameObject view) ? view : null;
 
         private GameObject InstantiateView(string location, Transform parent)
         {

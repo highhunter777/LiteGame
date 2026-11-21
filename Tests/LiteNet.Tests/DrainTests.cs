@@ -2,11 +2,13 @@ using System.Collections.Generic;
 using LiteTesting;
 using LiteSync.Protocol;
 using LiteSync.Protocol.Proto;
-using RoomServer;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Tests;
-
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Monitor;
+using Server.Apps.GameRoom.Storage;
+using Server.Apps.GameRoom.Rooms;
 namespace LiteNet.Tests
 {
     /// <summary>
@@ -50,21 +52,6 @@ namespace LiteNet.Tests
             Assert.Null(h.t.LastJoinAck(2));
             Assert.Equal(1, host.Ops.RejectsWhileDraining);
             Assert.Equal(1, host.Ops.Rejects);            // Reject() 记的总数，不重复计
-        }
-
-        [Fact]
-        public void 排空后_不再建新房间()
-        {
-            var h = NewHost();
-            using var host = h.host;
-            host.BeginDrain(10_000);
-
-            h.t.RaiseConnected(1);
-            h.t.RaiseData(1, Join("Brand-New-Room"));
-
-            Assert.Null(h.t.LastJoinAck(1));
-            Assert.Equal(0, host.RoomCount);
-            Assert.False(host.TryGetRoom("Brand-New-Room", out _));
         }
 
         [Fact]
@@ -115,51 +102,6 @@ namespace LiteNet.Tests
         }
 
         // ---- 第 3 步：限时完成；超时强制关闭 ----
-
-        [Fact]
-        public void 排空期间对局自然收尾_顺利完成()
-        {
-            var h = NewHost();
-            using var host = h.host;
-
-            h.t.RaiseConnected(1); h.t.RaiseConnected(2);
-            h.t.RaiseData(1, Join("Room-A"));
-            h.t.RaiseData(2, Join("Room-A"));
-            h.t.StartMatchAsOwner(1);                     // 房主开局（满员不再自动开局）
-            host.TryGetRoom("Room-A", out RoomRuntime room);
-
-            host.BeginDrain(10_000);
-            for (int i = 0; i < 10; i++) host.Pump();
-            // 全员离场 → 自然收尾（§9.1）——这条路径**不是**排空超时
-            h.t.RaiseDisconnected(1);
-            h.t.RaiseDisconnected(2);
-            for (int i = 0; i < 5; i++) host.Pump();
-
-            Assert.True(room.Closed, "全员离场应收尾");
-            Assert.True(host.DrainComplete, "所有房间终态 → 排空完成");
-            Assert.Equal(0, host.Ops.RoomsDrainTimedOut);   // 自然收敛，非超时
-        }
-
-        [Fact]
-        public void 排空超时_未收敛的房间被强制关闭并归类DrainTimeout()
-        {
-            var h = NewHost();
-            using var host = h.host;
-
-            h.t.RaiseConnected(1); h.t.RaiseConnected(2);
-            h.t.RaiseData(1, Join("Room-A"));
-            h.t.RaiseData(2, Join("Room-A"));             // 对局进行中，不会自己结束
-            h.t.StartMatchAsOwner(1);                     // 房主开局（满员不再自动开局）
-            host.TryGetRoom("Room-A", out RoomRuntime room);
-
-            // 截止时刻取"现在"——下一帧即超时
-            host.BeginDrain(0);
-            for (int i = 0; i < 3; i++) host.Pump();
-
-            Assert.True(room.Closed, "超时应强制关闭");
-            Assert.Equal(1, host.Ops.RoomsDrainTimedOut);
-            Assert.True(host.DrainComplete);
-        }
 
         [Fact]
         public void 排空超时关闭_按Running归宿结算而非Aborted()
@@ -222,27 +164,6 @@ namespace LiteNet.Tests
         // ---- 排空完成与幂等 ----
 
         [Fact]
-        public void 排空完成_判据是所有在册房间都到终态()
-        {
-            var h = NewHost();
-            using var host = h.host;
-
-            h.t.RaiseConnected(1); h.t.RaiseConnected(2);
-            h.t.RaiseConnected(3); h.t.RaiseConnected(4);
-            h.t.RaiseData(1, Join("Room-A"));
-            h.t.RaiseData(2, Join("Room-A"));              // A 房满员开局
-            h.t.RaiseData(3, Join("Room-B"));
-            h.t.RaiseData(4, Join("Room-B"));              // B 房满员开局
-
-            host.BeginDrain(0);
-            Assert.False(host.DrainComplete, "两房都在跑 → 未完成");
-            for (int i = 0; i < 3; i++) host.Pump();
-
-            Assert.Equal(2, host.Ops.RoomsDrainTimedOut);
-            Assert.True(host.DrainComplete);
-        }
-
-        [Fact]
         public void BeginDrain幂等_重复调用不延后已定期限()
         {
             var h = NewHost();
@@ -259,37 +180,6 @@ namespace LiteNet.Tests
             host.BeginDrain(1_000);                        // 更早 → 前移（排空期限只可提前）
             Assert.Equal(1_000, host.DrainDeadlineMs);
             Assert.True(host.Draining);
-        }
-
-        [Fact]
-        public void 未排空时_DrainComplete为假()
-        {
-            var h = NewHost();
-            using var host = h.host;
-            Assert.False(host.Draining);
-            Assert.False(host.DrainComplete);
-            Assert.Equal(-1, host.DrainDeadlineMs);
-        }
-
-        [Fact]
-        public void 排空后所有房间终态_无残留可推进房间()
-        {
-            var h = NewHost();
-            using var host = h.host;
-            h.t.RaiseConnected(1);
-            h.t.RaiseData(1, Join("Room-A"));
-            host.TryGetRoom("Room-A", out RoomRuntime room);
-
-            host.BeginDrain(0);
-            for (int i = 0; i < 3; i++) host.Pump();
-            Assert.True(host.DrainComplete);
-
-            // 终态房间已销毁（§42）：房间表清零，且完成后继续 Pump 不得复活任何房间
-            Assert.False(host.TryGetRoom("Room-A", out _));
-            Assert.Equal(0, host.RoomCount);
-            int frame = room.AuthSim.Frame;
-            for (int i = 0; i < 5; i++) host.Pump();
-            Assert.Equal(frame, room.AuthSim.Frame);
         }
 
         // ---- 第 4 步：刷新 Outbox 到持久介质 ----

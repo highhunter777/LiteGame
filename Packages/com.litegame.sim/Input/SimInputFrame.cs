@@ -1,7 +1,7 @@
 namespace LiteSim.Input
 {
     /// <summary>
-    /// 单玩家一帧的输入面（瞄准存**目标点**不存方向——AimPoint 单口径，《固定斜视角射击方案专项设计》§3； **P0 动作意图扩展**：《游戏业务系统总设计》§3.2 输入位和边沿）。
+    /// 单玩家一帧的输入面（瞄准存**目标点**不存方向——AimPoint 单口径； **P0 动作意图扩展**：《游戏业务系统总设计》§3.2 输入位和边沿）。
     /// </summary>
     public struct SimInputFrame
     {
@@ -61,7 +61,7 @@ namespace LiteSim.Input
         public float MoveZ;
 
         /// <summary>
-        /// **瞄准点世界 X**（AimPoint 单口径——判定点 = 准心射线命中点，**所见即所判**； 《固定斜视角射击方案专项设计》§3）。
+        /// **瞄准点世界 X**（AimPoint 单口径——判定点 = 准心射线命中点，**所见即所判**）。
         /// </summary>
         public float AimPointX;
 

@@ -1,38 +1,38 @@
-using LiteFramework;
-using LiteSim;
-
 using LiteGame.App.Development;
 using LiteSim.Match;
 
 
 namespace LiteGame.Battle.Session.Runtime
 {
-    /// <summary>
-    /// 每局规则播种（**装配根显式步骤**，不属于传输工厂）： 建本局 MatchTestRules 持有件并复位宿主钩子（测试模式开关 / bot 冻结与满血 / 传送分发 / 重置请求）。
-    /// </summary>
+    /// <summary>创建每局独有的规则持有件。</summary>
     public static class MatchRulesSeeder
     {
-        /// <summary>播种本局规则与宿主钩子，返回本局规则持有件（正式包 = null）。
-        /// `dev` = 开发会话端口（装配根注入；null 等价发布形态）。</summary>
-        public static MatchTestRules Seed(bool testRoom, IDevSession dev = null)
+        /// <summary>为外部 Room 对局创建客户端规则。免死与无限弹药由权威消息更新。</summary>
+        internal static MatchTestRules SeedClient(IDevSession dev)
         {
-            if (dev == null || !dev.IsDevelopmentBuild) return null;   // 发布形态：无测试规则面
+            if (dev == null || !dev.IsDevelopmentBuild) return null;
 
-            // 每局规则持有件：初值随入口定（常规入口一律 false——与既有"随入口复位"同语义）；
-            // 登记后客户端预测（对局运行端口 StartGame 绑定）与本地服（ForRoom 注入）同实例。
-            var rules = new MatchTestRules
+            return new MatchTestRules
             {
-                NoDeath = testRoom && dev.NoDeath,
-                InfiniteAmmo = testRoom && dev.InfiniteAmmo,
                 DamageOverride = dev.WeaponDamageOverride,
                 RpmOverride = dev.WeaponRpmOverride,
             };
+        }
+
+        /// <summary>播种内服规则并复位宿主钩子。</summary>
+        public static MatchTestRules Seed(bool testRoom, IDevSession dev = null)
+        {
+            MatchTestRules rules = SeedClient(dev);
+            if (rules == null) return null;
+
+            rules.NoDeath = testRoom && dev.NoDeath;
+            rules.InfiniteAmmo = testRoom && dev.InfiniteAmmo;
             ILocalTestHooks hooks = dev.LocalTest ?? NullLocalTestHooks.Instance;
-            hooks.Active = testRoom;                // 宿主钩子（冻结/传送/假人操作）开关
+            hooks.Active = testRoom;
             hooks.BotFrozen = testRoom && dev.BotFrozen;
-            hooks.BotInfiniteHp = testRoom && dev.BotInfiniteHp;   // 进房初值镜像
-            hooks.TeleportDispatch = false;         // 进房清残留请求
-            hooks.BotResetRequested = false;        // 同上（进房前的面板误点不带到对局）
+            hooks.BotInfiniteHp = testRoom && dev.BotInfiniteHp;
+            hooks.TeleportDispatch = false;
+            hooks.BotResetRequested = false;
             return rules;
         }
     }

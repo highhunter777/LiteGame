@@ -114,13 +114,28 @@ namespace LiteGame.Dev.Kernel
 
         public void Inject(IWorldClock world, IUIClock ui, EventBus events, CommandBus commands)
         {
-            _world = world; _ui = ui; _events = events; _commands = commands;
-            // GM 示范命令（§6/批2 消费端闭环）：发现面据此列命令，不硬编码清单；重注入先注销。
-            _gmCommandRegistration?.Dispose();
-            if (_commands != null)
-                _gmCommandRegistration = _commands.Register(new GMResetClockHandler(this),
+            Uninject();
+            if (commands != null)
+                _gmCommandRegistration = commands.Register(new GMResetClockHandler(this),
                     new CommandOptions(gmOnly: true, description: "重置时钟（Scale=1、不暂停）"));
+            _world = world;
+            _ui = ui;
+            _events = events;
+            _commands = commands;
         }
+
+        internal void Uninject()
+        {
+            IDisposable registration = _gmCommandRegistration;
+            _gmCommandRegistration = null;
+            _world = null;
+            _ui = null;
+            _events = null;
+            _commands = null;
+            registration?.Dispose();
+        }
+
+        private void OnDestroy() => Uninject();
 
         /// <summary>GM 面板执行入口（Inspector 右键菜单 = 离散动作的编辑器原生入口——经 Send 全链：权限门→处理器→审计）。</summary>
         [ContextMenu("GM 命令：重置时钟")]

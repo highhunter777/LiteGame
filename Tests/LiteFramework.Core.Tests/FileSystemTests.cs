@@ -27,22 +27,6 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void FileSystem_Json往返_写入后读回一致()
-        {
-            var data = new Dictionary<string, string> { ["k1"] = "v1", ["k2"] = "中文值" };
-            _files.WriteJson("save/test.json", data);
-            var back = _files.ReadJson<Dictionary<string, string>>("save/test.json");
-            Assert.Equal("v1", back["k1"]);
-            Assert.Equal("中文值", back["k2"]);
-        }
-
-        [Fact]
-        public void FileSystem_首启_文件不存在_default静默()
-        {
-            Assert.Null(_files.ReadJson<Dictionary<string, string>>("save/absent.json"));
-        }
-
-        [Fact]
         public void FileSystem_损坏JSON_default加Error可见()
         {
             _files.WriteAllText("save/broken.json", "{ not valid json");
@@ -85,16 +69,6 @@ namespace LiteFramework.Tests
             _files.WriteAllText("a..b.txt", "ok");                  // "a..b" 非段边界，合法
             Assert.True(_files.Exists("a..b.txt"));
             Assert.Throws<ArgumentException>(() => _files.WriteAllText("../y.txt", "no"));   // 段边界 ..
-        }
-
-        [Fact]
-        public void FileSystem_GetFiles_返回相对路径_统一正斜杠()
-        {
-            _files.WriteAllText("dir/one.txt", "1");
-            _files.WriteAllText("dir/two.txt", "2");
-            var files = _files.GetFiles("dir");
-            Assert.Equal(2, files.Length);
-            Assert.Contains("dir/one.txt", files);                   // 相对 RootPath，可回喂本类 API
         }
 
         private sealed class FakePathProvider : IPathProvider

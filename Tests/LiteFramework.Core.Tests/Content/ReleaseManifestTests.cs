@@ -6,8 +6,6 @@ using Xunit;
 using LiteFramework.Services.Content.Config;
 using LiteFramework.Services.Content.Release;
 using LiteFramework.Services.Content.Version;
-
-
 namespace LiteFramework.Tests.Content
 {
     /// <summary>

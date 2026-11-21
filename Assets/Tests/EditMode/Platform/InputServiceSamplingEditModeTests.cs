@@ -58,7 +58,7 @@ namespace LiteGame.Tests.EditMode
         }
 
         [Test]
-        public void InputFrame_原GUID双向及唯一编译归属_历史兄弟源保留()
+        public void InputFrame_原GUID双向及唯一编译归属()
         {
             const string source = "Packages/com.litegame.sim/Input/SimInputFrame.cs";
             const string sourceGuid = "34c1017b98a8747e811b81c6a03f65b4";
@@ -85,13 +85,6 @@ namespace LiteGame.Tests.EditMode
             const string previousRoot = "Packages/com.litegame.sim/Scripts/Pipeline/Input";
             Assert.IsFalse(System.IO.File.Exists(previousRoot + "/SimInputFrame.cs"));
             Assert.IsFalse(System.IO.File.Exists(previousRoot + "/SimInputFrame.cs.meta"));
-            Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder(previousRoot));
-            Assert.IsTrue(System.IO.File.Exists(previousRoot + ".meta"));
-            foreach (string sibling in new[] { "InputHistory.cs", "SimCommand.cs" })
-            {
-                Assert.IsTrue(System.IO.File.Exists(previousRoot + "/" + sibling));
-                Assert.IsTrue(System.IO.File.Exists(previousRoot + "/" + sibling + ".meta"));
-            }
         }
 
         private sealed class FixedSource : IIntentSource

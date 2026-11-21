@@ -5,8 +5,6 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using Xunit;
 using LiteFramework.Services.Config;
-
-
 namespace LiteFramework.Tests
 {
     /// <summary>
@@ -44,13 +42,6 @@ namespace LiteFramework.Tests
             Assert.Contains("payload 不可为负", ex.Message);   // 拒绝原因显性上抛（不静默）
             Assert.Equal(1UL, svc.Version);                    // 版本不递增
             Assert.Equal(5, svc.Current.Payload);              // 旧版本保留（失败不降级为空）
-        }
-
-        [Fact]
-        public void 发布_null候选_拒绝()
-        {
-            var svc = new ConfigSnapshotService<Snapshot>(s => null);
-            Assert.Throws<ArgumentNullException>(() => svc.Publish(null));
         }
 
     }

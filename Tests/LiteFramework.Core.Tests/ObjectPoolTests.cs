@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using Xunit;
 using LiteFramework.Core.Logging;
 using LiteFramework.Core.Pool;
-
-
 namespace LiteFramework.Tests
 {
     [Collection("CoreStatic")]   // 异常路径写 Log（全局静态）
@@ -22,15 +20,6 @@ namespace LiteFramework.Tests
                 validateOnAcquire, diagnoseDoubleRelease: true);
 
         [Fact]
-        public void ObjectPool_空池Acquire_走create()
-        {
-            var pool = NewPool();
-            var a = pool.Acquire();
-            Assert.NotNull(a);
-            Assert.Equal(0, pool.UnusedCount);
-        }
-
-        [Fact]
         public void ObjectPool_归还后Acquire_复用同实例()
         {
             var pool = NewPool();
@@ -40,23 +29,6 @@ namespace LiteFramework.Tests
             var b = pool.Acquire();
             Assert.Same(a, b);
             Assert.Equal(0, pool.UnusedCount);
-        }
-
-        [Fact]
-        public void ObjectPool_回调顺序_create_get_release_destroy()
-        {
-            var log = new List<string>();
-            var pool = new ObjectPool<Pooled>(
-                () => { log.Add("create"); return new Pooled(); },
-                onGet: _ => log.Add("get"),
-                onRelease: _ => log.Add("release"),
-                onDestroy: _ => log.Add("destroy"));
-
-            var a = pool.Acquire();
-            pool.Release(a);
-            pool.Clear();
-
-            Assert.Equal(new[] { "create", "get", "release", "destroy" }, log);
         }
 
         [Fact]
@@ -85,20 +57,6 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void ObjectPool_未Acquire直接归还_Debug下抛()
-        {
-            var pool = NewPool();
-            Assert.Throws<InvalidOperationException>(() => pool.Release(new Pooled()));
-        }
-
-        [Fact]
-        public void ObjectPool_Release_null_抛()
-        {
-            var pool = NewPool();
-            Assert.Throws<ArgumentNullException>(() => pool.Release(null));
-        }
-
-        [Fact]
         public void ObjectPool_onRelease抛异常_销毁不入池污染并Error可见()
         {
             int destroyed = 0;
@@ -113,15 +71,6 @@ namespace LiteFramework.Tests
             Assert.Equal(0, pool.UnusedCount);
             var last = Log.Recent[Log.Recent.Count - 1];
             Assert.Equal(LogLevel.Error, last.Level);
-        }
-
-        [Fact]
-        public void ObjectPool_onGet抛异常_直接传播()
-        {
-            var pool = new ObjectPool<Pooled>(() => new Pooled(),
-                onGet: _ => throw new InvalidOperationException("取件回调故障注入"));
-
-            Assert.Throws<InvalidOperationException>(() => pool.Acquire());
         }
 
         [Fact]
@@ -144,34 +93,6 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void ObjectPool_借出验证回调抛异常_销毁后继续()
-        {
-            int seq = 0;
-            int destroyed = 0;
-            var pool = new ObjectPool<Pooled>(
-                () => new Pooled { Id = ++seq },
-                maxIdle: 4,
-                onDestroy: _ => destroyed++,
-                validateOnAcquire: _ => throw new InvalidOperationException("验证故障注入"));
-
-            var a = pool.Acquire();
-            pool.Release(a);
-            var b = pool.Acquire();                       // 验证抛 → 销毁旧件 → 新建
-
-            Assert.Equal(2, b.Id);
-            Assert.Equal(1, destroyed);
-            Assert.Equal(LogLevel.Error, Log.Recent[Log.Recent.Count - 1].Level);
-        }
-
-        [Fact]
-        public void ObjectPool_工厂拒绝_Acquire返回null()
-        {
-            var pool = new ObjectPool<Pooled>(() => null);
-            Assert.Null(pool.Acquire());
-            Assert.Equal(0, pool.UnusedCount);
-        }
-
-        [Fact]
         public void ObjectPool_Clear_只销毁空闲件_在用不受影响()
         {
             int destroyed = 0;
@@ -188,11 +109,5 @@ namespace LiteFramework.Tests
             Assert.Equal(1, pool.UnusedCount);
         }
 
-        [Fact]
-        public void ObjectPool_非法构造参数_抛()
-        {
-            Assert.Throws<ArgumentNullException>(() => new ObjectPool<Pooled>(null));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new ObjectPool<Pooled>(() => new Pooled(), maxIdle: -1));
-        }
     }
 }

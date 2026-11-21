@@ -106,10 +106,6 @@ namespace LiteGame.Tests.EditMode
             Vector2 noFollow = TpsCameraMath.PitchArm(30f * Mathf.Deg2Rad, 0f, armY, armZ);
             Assert.AreEqual(armY, noFollow.x, 1e-4f, "follow=0：位置完全不跟俯仰");
             Assert.AreEqual(armZ, noFollow.y, 1e-4f);
-
-            Vector3 view = TpsCameraMath.ViewDirection(30f * Mathf.Deg2Rad);
-            Assert.AreEqual(0.5f, view.y, 1e-4f, "视线方向上仰分量");
-            Assert.AreEqual(Mathf.Cos(30f * Mathf.Deg2Rad), view.z, 1e-4f, "视线方向前向分量");
         }
     }
 }

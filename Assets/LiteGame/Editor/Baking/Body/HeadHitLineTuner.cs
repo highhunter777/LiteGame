@@ -13,7 +13,7 @@ using LiteGame.Editor.Baking.Targets;
 namespace LiteGame.Editor.Baking.Body
 {
     /// <summary>
-    /// 爆头区调带器（烘焙工具箱「爆头带」页承载——《固定斜视角射击方案专项设计》§5 的视觉调带裁决工具）： Scene 视图里对 <see cref="BakeTargets.PrefabPath"/>（AimIdle 参考。）。
+    /// 爆头区调带器（烘焙工具箱「爆头带」页承载）： Scene 视图里对 <see cref="BakeTargets.PrefabPath"/>（AimIdle 参考。）。
     /// </summary>
     public sealed class HeadHitLineTuner
     {
@@ -100,8 +100,8 @@ namespace LiteGame.Editor.Baking.Body
             }
 
             EditorGUILayout.HelpBox(
-                "对局内实机调：F9 进测试模式 → GM 面板开身位可视化 → 拖「爆头线下沿/爆头柱半径」滑杆（判定实时随动），"
-                + "定型后回本页/面板「导出」。导出只写表源——需跑 Luban/gen.bat → python scripts/codegen/toolbox.py build-hash 后进房生效。",
+                "在 Scene 视图预览爆头带。定型后导出表源，运行 python scripts/codegen/toolbox.py luban 与 "
+                + "python scripts/codegen/toolbox.py build-hash，重启独立 RoomServer 后重新进房验证。",
                 MessageType.Info);
         }
 

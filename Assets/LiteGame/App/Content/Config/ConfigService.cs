@@ -32,7 +32,7 @@ namespace LiteGame.App.Content.Config
         /// 单源在 <see cref="TableLayout"/>（领域分类布局，服务端源链接共编）。</summary>
         public static readonly string DataDir = TableLayout.DataDir;
 
-        /// <summary>gen.bat 产出的表数据文件清单（**领域相对路径**：领域子目录/表名，不带扩展名）
+        /// <summary>Luban 生成 产出的表数据文件清单（**领域相对路径**：领域子目录/表名，不带扩展名）
         /// ——单源在 <see cref="TableLayout.Files"/>，gen_luban.py 据此分域归位 bin 产物。</summary>
         public static readonly string[] TableDataFiles = TableLayout.Files;
 
@@ -75,7 +75,7 @@ namespace LiteGame.App.Content.Config
             get
             {
                 if (_tables == null)
-                    throw new InvalidOperationException("配置未加载——LoadAsync 完成前禁止查表（ProcedurePreload 尾部放行）");
+                    throw new InvalidOperationException("配置未加载——LoadAsync 完成前禁止查表");
                 return _tables;
             }
         }
@@ -93,6 +93,15 @@ namespace LiteGame.App.Content.Config
         }
 
         /// <summary>表装载的判定数值（合并前保存；不含覆写）。未装载即访问抛——与 <see cref="Tables"/> 同判据。</summary>
+        public WeaponTable Weapons
+        {
+            get
+            {
+                if (!Loaded) throw new InvalidOperationException("配置未加载，武器表不可读");
+                return _battle.Weapons;
+            }
+        }
+
         public CombatValues TableCombatValues
         {
             get

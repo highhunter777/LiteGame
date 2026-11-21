@@ -18,7 +18,7 @@ namespace LiteGame.Battle.Session.Simulation
     internal sealed class BattleSnapshotMirror
     {
         private SimWorldState _state;                                              // 持久权威镜像（懒建）
-        // 视图插值源轮转：容量必须 > SimView 的 jitter buffer（8）——只在两份之间轮转会覆盖
+        // 视图插值源轮转：容量必须 > BattleEntityView 的 jitter buffer（8）——只在两份之间轮转会覆盖
         // 视图仍持有的旧快照（其对象被新帧覆写后，帧号序被打乱，插值直接跨帧）。
         private readonly SimWorldStateSnapshot[] _viewSnapshots = new SimWorldStateSnapshot[16];
         private int _viewSnapWrite;                                                // 下一次写入下标（环形）

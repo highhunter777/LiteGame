@@ -1,5 +1,4 @@
 using System;
-using LiteFramework;
 using UnityEngine;
 using UnityEngine.UI;
 using LiteFramework.Core.Errors;
@@ -62,34 +61,44 @@ namespace LiteGame.Bootstrap
         {
             if (GameObject.Find(ErrorUIRootName) != null) return;   // 幂等：Error 可重入
 
-            var root = new GameObject(ErrorUIRootName, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            var canvas = root.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = root.GetComponent<CanvasScaler>();
+            var text = CreateOverlay(ErrorUIRootName, out var root);
+            var scaler = root.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080);
-
-            var bg = new GameObject("Background", typeof(Image));
-            bg.transform.SetParent(root.transform, false);
-            var bgImage = bg.GetComponent<Image>();
-            bgImage.color = new Color(0.05f, 0.05f, 0.08f, 1f);
-            bgImage.rectTransform.anchorMin = Vector2.zero;
-            bgImage.rectTransform.anchorMax = Vector2.one;
-            bgImage.rectTransform.offsetMin = Vector2.zero;
-            bgImage.rectTransform.offsetMax = Vector2.zero;
-
-            var textGo = new GameObject("Message", typeof(Text));
-            textGo.transform.SetParent(root.transform, false);
-            var text = textGo.GetComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.fontSize = 28;
+            text.text = $"BOOT FAILED [{kind}]\n\n{message}\n\n{HintFor(kind)}\nSee Player.log for details.";
+            var padding = new Vector2(120, 120);
+            text.rectTransform.offsetMin = padding;
+            text.rectTransform.offsetMax = -padding;
+        }
+
+        internal static Text CreateOverlay(string name, out GameObject root, Transform parent = null)
+        {
+            root = new GameObject(name, typeof(Canvas), typeof(GraphicRaycaster));
+            if (parent != null)
+                root.transform.SetParent(parent, false);
+            root.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+
+            var background = new GameObject("Background", typeof(Image)).GetComponent<Image>();
+            background.transform.SetParent(root.transform, false);
+            background.color = new Color(0.05f, 0.05f, 0.08f);
+            Stretch(background.rectTransform);
+
+            var text = new GameObject("Message", typeof(Text)).GetComponent<Text>();
+            text.transform.SetParent(root.transform, false);
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.alignment = TextAnchor.MiddleCenter;
             text.color = Color.white;
-            text.text = $"BOOT FAILED [{kind}]\n\n{message}\n\n{HintFor(kind)}\nSee Player.log for details.";
-            text.rectTransform.anchorMin = Vector2.zero;
-            text.rectTransform.anchorMax = Vector2.one;
-            text.rectTransform.offsetMin = new Vector2(120, 120);
-            text.rectTransform.offsetMax = new Vector2(-120, -120);
+            Stretch(text.rectTransform);
+            return text;
+        }
+
+        private static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
         }
     }
 }

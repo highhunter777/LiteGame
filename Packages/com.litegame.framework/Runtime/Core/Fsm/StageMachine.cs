@@ -25,6 +25,9 @@ namespace LiteFramework.Core.Fsm
         /// <summary>是否已 Start。</summary>
         public override bool Started => _current != null;
 
+        /// <summary>完成进入或停止阶段后通知；订阅方读取 Started/Current 获取实际状态。</summary>
+        public event Action StageChanged;
+
         /// <summary>启动（一次）；全部阶段已 OnInit。</summary>
         public void Start(TId initialId)
         {
@@ -36,6 +39,7 @@ namespace LiteFramework.Core.Fsm
             _stageTime = 0f;
             _stageFrames = 0;
             stage.OnEnter(this, default);                       // 初始进入无 leave，立即执行（payload 用 default）
+            StageChanged?.Invoke();
         }
 
         /// <summary>应用挂起请求：`OnLeave`(旧) → `OnEnter`(新, in payload)。</summary>
@@ -59,6 +63,7 @@ namespace LiteFramework.Core.Fsm
             _stageTime = 0f;
             _stageFrames = 0;
             next.OnEnter(this, in req);                         // 此处再 Request → 写 pending，下次 Advance 生效（不递归）
+            StageChanged?.Invoke();
         }
 
         /// <summary>
@@ -75,7 +80,11 @@ namespace LiteFramework.Core.Fsm
                     _inLeave = true;                             // 与 Advance 的离场窗口同语义：OnLeave 内再 Request 当场抛
                     leaving.OnLeave(this);
                 }
-                finally { ClearRuntimeState(); }
+                finally
+                {
+                    ClearRuntimeState();
+                    StageChanged?.Invoke();
+                }
                 return;
             }
             ClearRuntimeState();

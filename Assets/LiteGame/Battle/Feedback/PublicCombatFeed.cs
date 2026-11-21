@@ -1,4 +1,5 @@
 using LiteSim.Combat.Events;
+using LiteSim.World;
 using System.Collections.Generic;
 using LiteSync.Protocol;
 using LiteSync.Events;
@@ -130,6 +131,16 @@ namespace LiteGame.Battle.Feedback
                 if (IsSeen(in e)) continue;
                 MarkSeen(in e);
                 Dispatch(in e);
+            }
+        }
+
+        /// <summary>本地权威帧只交付一次，直接消费帧事件。</summary>
+        internal void IngestLocal(SimWorldState state)
+        {
+            for (int i = 0; i < state.Events.Count; i++)
+            {
+                var record = CombatEventRecord.From(in state.Events.Items[i], state.Frame);
+                Dispatch(in record);
             }
         }
 

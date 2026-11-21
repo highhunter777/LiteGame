@@ -4,10 +4,11 @@ using System.Linq;
 using System.Reflection;
 using LiteGame.Modules.Config;
 using LiteSim;
-using RoomServer;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Match;
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Boot;
 
 
 namespace LiteNet.Tests

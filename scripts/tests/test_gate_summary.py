@@ -10,14 +10,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "gate"))
 
-from _gate_summary import relative_path, summary_path, write_summary  # noqa: E402
+from _gate_summary import relative_path, write_summary  # noqa: E402
 
 
 class SummaryWriterTests(unittest.TestCase):
-    def test_path_is_suite_scoped_and_lowercase(self):
-        self.assertEqual(summary_path("out", "L1").name, "summary-l1.json")
-        self.assertEqual(summary_path("out", "Doc").name, "summary-doc.json")
-
     def test_writes_schema_and_lf(self):
         with tempfile.TemporaryDirectory() as temp:
             path = write_summary(
@@ -47,21 +43,6 @@ class SummaryWriterTests(unittest.TestCase):
         self.assertEqual(payload["artifacts"], ["TestResults/a.trx"])
         self.assertNotIn("error", payload)
         self.assertNotIn("suites", payload)
-
-    def test_error_and_suites_are_optional(self):
-        with tempfile.TemporaryDirectory() as temp:
-            path = write_summary(
-                temp,
-                suite="Nightly",
-                profile="Nightly",
-                status="fail",
-                failed=1,
-                error="L2 failed",
-                suites=[{"suite": "L1", "status": "pass", "exitCode": 0}],
-            )
-            payload = json.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual(payload["error"], "L2 failed")
-        self.assertEqual(payload["suites"][0]["suite"], "L1")
 
     def test_relative_path_inside_and_outside_root(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -88,12 +88,13 @@ namespace Tools.DisciplineScan
             LintRule.R10UiSendsBusinessPacket,
         };
 
-        /// <summary>RoomServer/Core：R11 纯化（《商业级通用服务端框架总设计》§8.1 禁止项——
+        /// <summary>房间内核：R11 纯化（《商业级通用服务端框架总设计》§8.1 禁止项——
         /// Transport/墙钟/Console/文件/proto 引用一概不得进入纯运行时层）＋ R13 数值读口禁读
         /// （机制面：内核不读静态读口——值经房间快照参数传递）。</summary>
         public static readonly LintRule[] RuntimePurityRules =
         {
             LintRule.R11RuntimePurity,
+            LintRule.R12AdapterBoundary,
             LintRule.R13StaticConfigPort,
         };
 
@@ -125,7 +126,7 @@ namespace Tools.DisciplineScan
 
         /// <summary>MetaServer：R11 同类把守（《Meta 服务专项设计》§3.2/§4.2）——
         /// Meta 的模块层与契约层不得引用 IO/墙钟/Console，也不得引用 LiteNet/proto/Kcp：
-        /// 局外契约不混进战斗协议，且 Meta 类型永不进入 RoomServer/Core。
+        /// 局外契约不混进战斗协议，且 Meta 类型永不进入房间内核。
         /// 宿主装配层（Host/Infrastructure）合法使用 Web/IO，故排除在外。</summary>
         public static readonly LintRule[] MetaPurityRules =
         {
@@ -143,7 +144,14 @@ namespace Tools.DisciplineScan
         /// **自动**纳入扫描，无需再改本文件。</summary>
         public static readonly string[] MetaHostExcludes =
         {
-            "Server/MetaServer/Host",
+            // 宿主面豁免（进程入口/装配/配置 + HTTP 端点层）：
+            // 宿主必须能读时钟、写控制台、做文件 IO，R11 只约束模块层。
+            "Server/Apps/Meta/Program.cs",
+            "Server/Apps/Meta/MetaHost.cs",
+            "Server/Apps/Meta/MetaConfig.cs",
+            "Server/Apps/Meta/MetaHostOptions.cs",
+            "Server/Apps/Meta/MetaServiceRegistration.cs",
+            "Server/Apps/Meta/Endpoints",
         };
 
         /// <summary>
@@ -166,7 +174,6 @@ namespace Tools.DisciplineScan
             "LiteCodeGen",
             "LiteGame",
             "LiteTesting",
-            "RoomServer",
             "Tests",
             "Tools",
             "Resources",
@@ -221,7 +228,13 @@ namespace Tools.DisciplineScan
             }
         }
 
-        /// <summary>默认扫描根登记表（必须在 <see cref="Default"/> 之前——静态字段按声明顺序初始化）。</summary>
+        private static readonly LintRule[] RoomHostingRules =
+        {
+            LintRule.R12AdapterBoundary,
+            LintRule.R13StaticConfigPort,
+        };
+
+        /// <summary>默认扫描根登记表（必须在 <see cref="Default"/> 之前初始化）。</summary>
         private static readonly ScanEntry[] DefaultEntries =
         {
             new ScanEntry("Packages/com.litegame.sim", "SimRules", "SimLayerExcludes", false),
@@ -236,11 +249,11 @@ namespace Tools.DisciplineScan
             new ScanEntry("Packages/com.litegame.shared", "GameRules", null, false),
             new ScanEntry("Assets/LiteGame", "GameRules", null, false),
             new ScanEntry("Packages/com.litegame.framework/Runtime/Services/UI", "UILayerRules", null, false),
-            new ScanEntry("Assets/RoomServer/Core", "RuntimePurityRules", null, false),
+            new ScanEntry("Server/Features/Room/Kernel", "RuntimePurityRules", null, true),
             new ScanEntry("Packages/com.litegame.sim", "ConfigPortRules", "ConfigPortExcludes", false),
-            new ScanEntry("Assets/RoomServer/Modules", "ConfigPortRules", null, false),
-            new ScanEntry("Server/RoomServer", "ConfigPortRules", null, false),
-            new ScanEntry("Server/MetaServer", "MetaPurityRules", "MetaHostExcludes", false),
+            new ScanEntry("Server/Features/Room/Hosting", "RoomHostingRules", null, true),
+            new ScanEntry("Server/Apps/GameRoom", "ConfigPortRules", null, false),
+            new ScanEntry("Server/Apps/Meta", "MetaPurityRules", "MetaHostExcludes", false),
             new ScanEntry("Assets/LiteGame/Dev/UI", "ProjectionRules", null, false),
             new ScanEntry("Assets/LiteGame/Editor/Gm", "ProjectionRules", null, true),
         };
@@ -271,6 +284,7 @@ namespace Tools.DisciplineScan
                 case "UILayerRules": return UILayerRules;
                 case "RuntimePurityRules": return RuntimePurityRules;
                 case "ConfigPortRules": return ConfigPortRules;
+                case "RoomHostingRules": return RoomHostingRules;
                 case "MetaPurityRules": return MetaPurityRules;
                 case "ProjectionRules": return ProjectionRules;
                 default: throw new ArgumentException("未登记的扫描规则集：" + name);
@@ -299,29 +313,13 @@ namespace Tools.DisciplineScan
         };
 
         /// <summary>
-        /// **客户端对服务端程序集的引用登记表**（《客户端与服务端共享代码范围专项设计》§3 规则 D2）。
-        /// </summary>
-        public static readonly string[] DevHostMayReferenceServerAssemblies =
-        {
-            // 唯一合法档位：开发装配层（离线隔离开发的本地服 + 本地传输工厂 + 投影件）。
-            "Assets/LiteGame/Dev",
-        };
-
-        /// <summary>客户端侧禁止出现的服务端程序集名（引它们必须落在上表的登记目录里）。</summary>
-        public static readonly string[] ServerAssemblyNames =
-        {
-            "RoomServer.Runtime",
-            "RoomServer.Application.Runtime",
-        };
-
-        /// <summary>
         /// **服务端产线**（《共享代码范围专项设计》§3 规则 D1）：服务端宿主工程**只准**依赖
         /// S0/S1/S2，不得依赖客户端面（S3/S4）。本表把该约定钉成可执行判据。
         /// </summary>
         public static readonly string[] ServerHostProjects =
         {
-            "Server/RoomServer/RoomServer.csproj",
-            "Server/MetaServer/MetaServer.csproj",
+            "Server/Apps/GameRoom/GameRoom.csproj",
+            "Server/Apps/Meta/Meta.csproj",
         };
 
         /// <summary>服务端宿主工程不得引用的客户端面程序集关键字（出现在 ProjectReference 即违规）。
@@ -338,8 +336,6 @@ namespace Tools.DisciplineScan
         public static readonly string[] SharedAssemblyDefs =
         {
             // S1 机制共享：两端都要跑这套机制，但结果不需逐位一致
-            "Assets/RoomServer/Core/RoomServer.Runtime.asmdef",
-            "Assets/RoomServer/Modules/RoomServer.Application.Runtime.asmdef",
             "Packages/com.litegame.net/LiteNet.asmdef",
         };
 
@@ -380,9 +376,8 @@ namespace Tools.DisciplineScan
                     string dep = raw.Replace("\"", string.Empty).Trim();
                     if (dep.Length == 0) continue;
                     bool isAllowed = Array.IndexOf(allowed, dep) >= 0;
-                    // 本仓自研程序集（Lite* / RoomServer*）不算第三方
-                    if (!isAllowed && (dep.StartsWith("Lite", StringComparison.Ordinal)
-                                       || dep.StartsWith("RoomServer", StringComparison.Ordinal)))
+                    // 本仓自研程序集（Lite*）不算第三方
+                    if (!isAllowed && dep.StartsWith("Lite", StringComparison.Ordinal))
                         isAllowed = true;
                     if (!isAllowed)
                         problems.Add("S2 契约层引用了第三方实现依赖（义务②要求零第三方）：" + rel + " -> " + dep);
@@ -463,36 +458,6 @@ namespace Tools.DisciplineScan
         }
 
         /// <summary>
-        /// **登记表存在性守卫**（同 R12 的 <c>ValidateAdapterBoundaries</c>）：登记目录必须在仓库里真实存在，
-        /// 且该目录下确有 asmdef 引用了服务端程序集——否则登记表陈旧 = 规则静默失效。
-        /// </summary>
-        public static List<string> ValidateDevHostReferences(string projectRoot)
-        {
-            var problems = new List<string>();
-            foreach (string root in DevHostMayReferenceServerAssemblies)
-            {
-                string dir = Path.Combine(projectRoot, root.Replace('/', Path.DirectorySeparatorChar));
-                if (!Directory.Exists(dir))
-                {
-                    problems.Add("登记目录不存在：" + root + "（登记表陈旧 → D2 规则静默失效）");
-                    continue;
-                }
-                bool referencesServer = false;
-                foreach (string asmdef in Directory.GetFiles(dir, "*.asmdef", SearchOption.AllDirectories))
-                {
-                    string text = File.ReadAllText(asmdef);
-                    foreach (string asm in ServerAssemblyNames)
-                        if (text.Contains("\"" + asm + "\"")) { referencesServer = true; break; }
-                    if (referencesServer) break;
-                }
-                if (!referencesServer)
-                    problems.Add("登记目录下无 asmdef 引用服务端程序集：" + root
-                        + "（登记表陈旧 → D2 规则静默失效）");
-            }
-            return problems;
-        }
-
-        /// <summary>
         /// **客户端框架侧纯度**（《客户端总设计》§5.1）：框架整体（单程序集 `LiteFramework`）不得引用 任何 `LiteGame.*` 程序集——产品面依赖框架。
         /// </summary>
         public static readonly string[] ClientFrameworkPurityAsmdefs =
@@ -511,7 +476,7 @@ namespace Tools.DisciplineScan
             "Assets/LiteTesting",
             "Assets/Tools",
             "Assets/Tests",
-            "RoomServer",
+            "Server/Features/Room",
             "Tests",
         };
 

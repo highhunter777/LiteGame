@@ -1,4 +1,4 @@
-﻿using LiteSim.Combat.Config;
+using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using System;
 using System.Buffers.Binary;
@@ -8,10 +8,11 @@ using LiteFramework;
 using LiteGame;
 using LiteSim;
 using LiteSim.Tests;
-using RoomServer;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteGame.Modules.Config;
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Boot;
 
 namespace LiteNet.Tests
 {
@@ -27,7 +28,7 @@ namespace LiteNet.Tests
         {
             string path = Path.Combine(RepoRoot(), TableRelativePath.Replace('/', Path.DirectorySeparatorChar));
             Assert.True(File.Exists(path),
-                $"缺数值表产物：{TableRelativePath}（跑 Luban/gen.bat Pass 1——数值缺失等于两端分叉）");
+                $"缺数值表产物：{TableRelativePath}（跑 python scripts/codegen/toolbox.py luban Pass 1——数值缺失等于两端分叉）");
 
             ServerCombatValues v = Parse(File.ReadAllBytes(path));
 
@@ -47,7 +48,7 @@ namespace LiteNet.Tests
         public void 客户端bin产物存在()
         {
             string bin = TableBin("tbcombatnum");
-            Assert.True(File.Exists(bin), "缺客户端数值 bin（gen.bat Pass 1）——ConfigService 预取会直接抛");
+            Assert.True(File.Exists(bin), "缺客户端数值 bin（Luban 生成 Pass 1）——ConfigService 预取会直接抛");
         }
 
         [Fact]

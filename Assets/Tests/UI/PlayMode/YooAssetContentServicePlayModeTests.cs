@@ -1,5 +1,7 @@
 #if UNITY_EDITOR
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Adapters.Newtonsoft;
 using LiteFramework.Adapters.Unity.IO;
@@ -7,12 +9,52 @@ using LiteFramework.Adapters.YooAsset;
 using LiteFramework.Core.IO;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace LiteGame.Tests.UI.PlayMode
 {
     [Category("Contract")]
     public sealed class YooAssetContentServicePlayModeTests
     {
+        private const string CollectedPrefab = "Assets/ShareResource/UI/Screens/Tmp_Dialog.prefab";
+        private readonly List<YooAssetContentService> _services = new List<YooAssetContentService>();
+        private YooAsset.ResourcePackage _externalPackage;
+
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            yield return TestContent.ShutdownAsync().ToCoroutine();
+            if (YooAsset.YooAssets.IsInitialized)
+                Assert.IsFalse(YooAsset.YooAssets.TryGetPackage(YooAssetContentService.DefaultPackageName, out _),
+                    "Another owner still has the package after shutting down TestContent");
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            try
+            {
+                for (int i = _services.Count - 1; i >= 0; i--)
+                {
+                    var service = _services[i];
+                    if (service.IsInitialized)
+                        yield return service.ShutdownAsync().ToCoroutine();
+                }
+                if (_externalPackage != null && YooAsset.YooAssets.IsInitialized
+                    && YooAsset.YooAssets.TryGetPackage(YooAssetContentService.DefaultPackageName, out var registered)
+                    && ReferenceEquals(registered, _externalPackage))
+                {
+                    yield return _externalPackage.DestroyPackageAsync();
+                    YooAsset.YooAssets.RemovePackage(YooAssetContentService.DefaultPackageName);
+                }
+            }
+            finally
+            {
+                foreach (var service in _services) service.Dispose();
+                _services.Clear();
+                _externalPackage = null;
+            }
+        }
         [UnityEngine.TestTools.UnityTest]
         public System.Collections.IEnumerator OwnedPackage_RestartAcquire_ConcurrentShutdownDispose_ThenNewOwner()
         {
@@ -22,7 +64,7 @@ namespace LiteGame.Tests.UI.PlayMode
             yield return content.ShutdownAsync().ToCoroutine();
             Assert.IsFalse(content.IsInitialized);
             yield return content.InitializeAsync().ToCoroutine();
-            var load = content.AcquireAsync<GameObject>(LiteGame.Battle.View.BattleViewPaths.DefaultEntityPrefab);
+            var load = content.AcquireAsync<GameObject>(CollectedPrefab);
             yield return load.ToCoroutine(lease => { Assert.IsNotNull(lease.Asset); lease.Dispose(); });
             var stop = content.ShutdownAsync();
             content.Dispose();
@@ -46,7 +88,7 @@ namespace LiteGame.Tests.UI.PlayMode
         {
             if (!YooAsset.YooAssets.IsInitialized) YooAsset.YooAssets.Initialize();
             Assert.IsFalse(YooAsset.YooAssets.TryGetPackage(YooAssetContentService.DefaultPackageName, out _), "fixture requires no preexisting package");
-            var package = YooAsset.YooAssets.CreatePackage(YooAssetContentService.DefaultPackageName);
+            var package = _externalPackage = YooAsset.YooAssets.CreatePackage(YooAssetContentService.DefaultPackageName);
             var content = NewContent();
             var candidate = new LiteFramework.Services.Content.Release.ReleaseManifest { ReleaseId = "external-test" };
             try
@@ -72,15 +114,13 @@ namespace LiteGame.Tests.UI.PlayMode
                 Assert.AreEqual(YooAsset.EOperationStatus.Succeeded, manifest.Status);
                 var adopted = NewContent();
                 yield return adopted.InitializeAsync().ToCoroutine();
-                var load = adopted.AcquireAsync<GameObject>(LiteGame.Battle.View.BattleViewPaths.DefaultEntityPrefab);
+                var load = adopted.AcquireAsync<GameObject>(CollectedPrefab);
                 yield return load.ToCoroutine(lease => { Assert.IsNotNull(lease.Asset); lease.Dispose(); });
                 yield return adopted.ShutdownAsync().ToCoroutine();
                 adopted.Dispose();
                 Assert.IsTrue(package.PackageValid, "non-owner disposal must preserve external package readability");
             }
             finally { content.Dispose(); }
-            yield return package.DestroyPackageAsync();
-            YooAsset.YooAssets.RemovePackage(YooAssetContentService.DefaultPackageName);
         }
 
         [UnityEngine.TestTools.UnityTest]
@@ -159,8 +199,12 @@ namespace LiteGame.Tests.UI.PlayMode
             finally { content.Dispose(); YooAsset.YooAssets.Destroy(); }
         }
 
-        private static YooAssetContentService NewContent()
-            => new YooAssetContentService(new FileSystem(new UnityPathProvider(), new NewtonsoftJsonSerializer()));
+        private YooAssetContentService NewContent()
+        {
+            var service = new YooAssetContentService(new FileSystem(new UnityPathProvider(), new NewtonsoftJsonSerializer()));
+            _services.Add(service);
+            return service;
+        }
 
     }
 }

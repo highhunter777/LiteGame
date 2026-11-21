@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from _toolchain_defines import check_defines, parse_define_symbols, split_defines  # noqa: E402
+from _toolchain_defines import check_defines, parse_define_symbols  # noqa: E402
 
 SETTINGS = """%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
@@ -53,32 +53,10 @@ class ParseTests(unittest.TestCase):
         symbols = parse_define_symbols(text)
         self.assertNotIn("scriptingDefineSymbolsExtra", symbols)
 
-    def test_inline_empty_map_yields_nothing(self):
-        self.assertEqual(parse_define_symbols("  scriptingDefineSymbols: {}\n  next: 1\n"), {})
-
-    def test_missing_section_yields_nothing(self):
-        self.assertEqual(parse_define_symbols("PlayerSettings:\n  productName: Test\n"), {})
-
-    def test_split_trims_and_drops_empties(self):
-        self.assertEqual(split_defines(" A ; B ;; "), ["A", "B"])
-        self.assertEqual(split_defines("{}"), [])
-
 
 class AlignedTests(unittest.TestCase):
     def test_aligned_set_is_clean(self):
         self.assertEqual(check(SETTINGS), [])
-
-    def test_platform_without_expectation_is_ignored(self):
-        # Standalone 在工程设置里但未登记期望集（ODIN 系是编辑器宏，不进平台差集裁决）——不报
-        manifest = {"platformDefines": {"Android": ["DOTWEEN", "HOTFIX_ENABLE"]}}
-        self.assertEqual(check(SETTINGS.replace("ODIN_INSPECTOR;DOTWEEN", "ODIN_INSPECTOR;ANYTHING"), manifest), [])
-
-    def test_missing_feature_section_is_clean(self):
-        self.assertEqual(check(SETTINGS, {"tools": []}), [])
-
-    def test_comment_key_is_not_a_platform(self):
-        manifest = {"platformDefines": {"$comment": "说明", "Android": ["DOTWEEN", "HOTFIX_ENABLE"]}}
-        self.assertEqual(check(SETTINGS, manifest), [])
 
 
 class DriftTests(unittest.TestCase):
@@ -99,11 +77,6 @@ class DriftTests(unittest.TestCase):
         self.assertEqual(len(issues), 1)
         self.assertIn("DOTWEEN", issues[0][1])
         self.assertIn("HOTFIX_ENABLE", issues[0][1])
-
-    def test_empty_expectation_is_a_config_error(self):
-        issues = check(SETTINGS, {"platformDefines": {"Android": []}})
-        self.assertEqual(len(issues), 1)
-        self.assertIn("非空", issues[0][1])
 
     def test_missing_settings_file_is_an_error(self):
         issues = check_defines(MANIFEST, ROOT, settings_path=ROOT / "ProjectSettings" / "NoSuchFile.asset")

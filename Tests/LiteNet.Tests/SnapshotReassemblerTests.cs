@@ -10,6 +10,7 @@ using LiteSim.Actions;
 using LiteSim.Match;
 using LiteSim.Simulation;
 using LiteSim.World;
+using Server.Apps.GameRoom.Monitor;
 
 
 namespace LiteNet.Tests

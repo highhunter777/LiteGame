@@ -6,7 +6,7 @@ using LiteNet.Transport;
 using LiteGame.Dev.WeakNet.Profile;
 namespace LiteGame.Dev.WeakNet.Transport
 {
-    /// <summary>传输工厂包装：只包真 KCP 形态，本地测试房（进程内服）不包。</summary>
+    /// <summary>传输工厂包装：开发直入的测试房不注入弱网。</summary>
     public static class WeakNetWiring
     {
         /// <summary>包装传输（规则持有件由会话域自己持有，本层不碰）：本地测试房不注入弱网，

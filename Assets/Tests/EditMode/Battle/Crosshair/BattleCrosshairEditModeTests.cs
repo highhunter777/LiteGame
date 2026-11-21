@@ -20,7 +20,7 @@ using LiteGame.Battle.Input;
 using LiteGame.Battle.Feedback;
 using LiteGame.Battle.View;
 using LiteGame.Battle.Hud.Crosshair;
-using LiteGame.App.Content.Config;
+using LiteGame.App.Content.Config;
 using LiteSim.World;
 
 
@@ -33,9 +33,9 @@ namespace LiteGame.Tests.EditMode
     public sealed class BattleCrosshairEditModeTests : UnityTestBase
     {
         /// <summary>灰盒视图 + 本地对齐（IsAiming 走预测态分支，同 CharacterLocomotionEditModeTests 形态）。</summary>
-        private SimView BuildLocalView(SimWorldState world, long selfId)
+        private BattleEntityView BuildLocalView(SimWorldState world, long selfId)
         {
-            SimView view = new SimView(world, WeaponConfig.Loaded, null,
+            BattleEntityView view = new BattleEntityView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),
                 recycler: null);
             view.AlignLocal(selfId);
@@ -75,13 +75,13 @@ namespace LiteGame.Tests.EditMode
         {
             var world = new SimWorldState { RngState = 1UL };
             long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
-            SimView view = BuildLocalView(world, selfId);
+            BattleEntityView view = BuildLocalView(world, selfId);
             var (plane, reticle) = BuildCanvasRects();
             var (hip, ads) = BuildFormObjects(reticle);
 
             var driver = new BattleCrosshairDriver(view, null, plane, reticle, hip, ads);
 
-            world.Entities[0].Flags |= EntityFlags.Aiming;        // 本地预测态瞄准位（驱动读 SimView.IsAiming）
+            world.Entities[0].Flags |= EntityFlags.Aiming;        // 本地预测态瞄准位（驱动读 BattleEntityView.IsAiming）
             driver.Tick(0f);
             Assert.IsTrue(ads.activeSelf, "瞄准位 → Ads 形");
             Assert.IsFalse(hip.activeSelf, "瞄准位 → Hip 收");
@@ -100,7 +100,7 @@ namespace LiteGame.Tests.EditMode
         {
             var world = new SimWorldState { RngState = 1UL };
             long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
-            SimView view = BuildLocalView(world, selfId);
+            BattleEntityView view = BuildLocalView(world, selfId);
             var (plane, reticle) = BuildCanvasRects();
             var (hip, ads) = BuildFormObjects(reticle);
 
@@ -137,7 +137,7 @@ namespace LiteGame.Tests.EditMode
             ResetCrosshairTuning();   // 静态调参面隔离（本用例断言绝对缩放值）
             var world = new SimWorldState { RngState = 1UL };
             long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
-            SimView view = BuildLocalView(world, selfId);
+            BattleEntityView view = BuildLocalView(world, selfId);
             var (plane, reticle) = BuildCanvasRects();
             var (hip, ads) = BuildFormObjects(reticle);
 
@@ -174,7 +174,7 @@ namespace LiteGame.Tests.EditMode
         {
             var world = new SimWorldState { RngState = 1UL };
             world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
-            SimView view = new SimView(world, WeaponConfig.Loaded, null,
+            BattleEntityView view = new BattleEntityView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),
                 recycler: null);                                  // 未 AlignLocal/未 Tick：LocalEntityId=0、HasLocalDisplay=false
             var (plane, reticle) = BuildCanvasRects();
@@ -215,7 +215,7 @@ namespace LiteGame.Tests.EditMode
             ResetCrosshairTuning();
             var world = new SimWorldState { RngState = 1UL };
             long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
-            SimView view = BuildLocalView(world, selfId);
+            BattleEntityView view = BuildLocalView(world, selfId);
             var (plane, reticle) = BuildCanvasRects();
             var (hip, ads) = BuildFormObjects(reticle);
             WeaponSystem.Run(world, new[] { new SimInputFrame { EntityId = selfId } }, WeaponTable.Default);   // 懒装备（def id 0）
@@ -251,7 +251,7 @@ namespace LiteGame.Tests.EditMode
             ResetCrosshairTuning();
             var world = new SimWorldState { RngState = 1UL };
             long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
-            SimView view = BuildLocalView(world, selfId);
+            BattleEntityView view = BuildLocalView(world, selfId);
             var (plane, reticle) = BuildCanvasRects();
             var (hip, ads) = BuildFormObjects(reticle);
 
@@ -285,14 +285,14 @@ namespace LiteGame.Tests.EditMode
             ResetCrosshairTuning();
             var world = new SimWorldState { RngState = 1UL };
             long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out int slot);
-            SimView view = BuildLocalView(world, selfId);
+            BattleEntityView view = BuildLocalView(world, selfId);
             var (plane, reticle) = BuildCanvasRects();
             var (hip, ads) = BuildFormObjects(reticle);
 
-            // 懒装备（def id 0——EditMode 下 SimView 读口解析走 WeaponConfig 回落表，步枪行在册）
+            // 懒装备（def id 0——EditMode 下 BattleEntityView 读口解析走 WeaponConfig 回落表，步枪行在册）
             WeaponSystem.Run(world, new[] { new SimInputFrame { EntityId = selfId } }, WeaponTable.Default);
             Assert.IsTrue(view.TryGetWeaponDefId(slot, out int defId) && defId == 0,
-                "SimView 武器定义 Id 读口：本地预测态选中武器可解析");
+                "BattleEntityView 武器定义 Id 读口：本地预测态选中武器可解析");
 
             // book 行值 ≠ 防御默认行——满张倍率由 book 行驱动（不落代码常量/默认行）
             var rows = new Dictionary<int, CrosshairFeel>
@@ -334,6 +334,50 @@ namespace LiteGame.Tests.EditMode
             Assert.AreEqual(CrosshairFeel.Default.BurstGrowth, row.BurstGrowth, 1e-4f, "连发增量同源");
             Assert.AreEqual(CrosshairFeel.Default.BurstCap, row.BurstCap, 1e-4f, "连发上限同源");
             Assert.AreEqual(CrosshairFeel.Default.Kick, row.Kick, 1e-4f, "后坐冲量同源");
+        }
+
+        [Test]
+        [Category(TestCategory.Contract)]
+        public void 准心_本地阵亡时隐藏_复活后恢复()
+        {
+            var world = new SimWorldState { RngState = 1UL };
+            long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
+            BattleEntityView view = BuildLocalView(world, selfId);
+            var (plane, reticle) = BuildCanvasRects();
+            var (hip, ads) = BuildFormObjects(reticle);
+
+            bool dead = false;
+            var driver = new BattleCrosshairDriver(view, null, plane, reticle, hip, ads,
+                isLocalDead: () => dead);
+
+            driver.Tick(0f);
+            Assert.IsTrue(reticle.gameObject.activeSelf, "存活 → 准心在显");
+
+            dead = true;                                     // 阵亡：复活面板大数字占屏心
+            driver.Tick(0f);
+            Assert.IsFalse(reticle.gameObject.activeSelf, "阵亡 → 藏准心（不与复活倒计时相撞）");
+
+            dead = false;                                    // 复活
+            driver.Tick(0f);
+            Assert.IsTrue(reticle.gameObject.activeSelf, "复活 → 准心恢复");
+
+            driver.Dispose();
+        }
+
+        [Test]
+        [Category(TestCategory.Contract)]
+        public void 准心_无阵亡事实时不施加阵亡门()
+        {
+            var world = new SimWorldState { RngState = 1UL };
+            long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
+            BattleEntityView view = BuildLocalView(world, selfId);
+            var (plane, reticle) = BuildCanvasRects();
+            var (hip, ads) = BuildFormObjects(reticle);
+
+            var driver = new BattleCrosshairDriver(view, null, plane, reticle, hip, ads);   // 不传 isLocalDead
+            driver.Tick(0f);
+            Assert.IsTrue(reticle.gameObject.activeSelf, "无阵亡事实 → 门不生效（如实不猜，行为同改前）");
+            driver.Dispose();
         }
 
         /// <summary>直建真实表集（.bytes 缓存 + Luban 同步 loader——CombatValuesEditModeTests 同形态，

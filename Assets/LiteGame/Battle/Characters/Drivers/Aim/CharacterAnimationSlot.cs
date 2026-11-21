@@ -26,6 +26,7 @@ namespace LiteGame.Battle.Characters.Drivers.Aim
         private readonly float _runSeconds;
         private readonly float _reloadSeconds;
         private readonly float _aimMoveSpeed;
+        private readonly int _reloadLayer;
         private bool _disposed;
 
         internal GameObject View { get; }
@@ -51,6 +52,7 @@ namespace LiteGame.Battle.Characters.Drivers.Aim
             _walkSeconds = ClipSeconds(animator, NativeAnimatorContract.WalkClip);
             _runSeconds = ClipSeconds(animator, NativeAnimatorContract.RunClip);
             _reloadSeconds = ClipSeconds(animator, NativeAnimatorContract.ReloadClip);
+            _reloadLayer = animator.GetLayerIndex(NativeAnimatorContract.ReloadLayer);
             animator.applyRootMotion = false;
             animator.updateMode = AnimatorUpdateMode.UnscaledTime;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
@@ -84,6 +86,8 @@ namespace LiteGame.Battle.Characters.Drivers.Aim
             _animator.SetFloat(ReloadRateId, reloadTargetSeconds > 0f
                 ? Mathf.Clamp(_reloadSeconds / reloadTargetSeconds,
                     NativeAnimatorContract.ReloadRateMin, NativeAnimatorContract.ReloadRateMax) : 1f);
+            // 换弹层权重：只在换弹期拉起。层常开会把上半身洗成绑定姿势（空状态无 motion）。
+            _animator.SetLayerWeight(_reloadLayer, !dead && reloading ? 1f : 0f);
             _posture.SetFacts(local, !dead && aiming, !dead && firing, !dead && reloading);
         }
 
@@ -128,7 +132,7 @@ namespace LiteGame.Battle.Characters.Drivers.Aim
             int body = _animator.GetLayerIndex(NativeAnimatorContract.BaseLayer);
             int upper = _animator.GetLayerIndex(NativeAnimatorContract.ReloadLayer);
             _animator.SetLayerWeight(body, 1f);
-            _animator.SetLayerWeight(upper, 1f);
+            _animator.SetLayerWeight(upper, 0f);   // 换弹层平时关闭（空状态无 motion，开权重会洗掉上半身姿势）
             if (!_animator.isActiveAndEnabled) return;
             _animator.Play(NativeAnimatorContract.BaseLayer + "." + NativeAnimatorContract.LocomotionState, body, 0f);
             _animator.Play(NativeAnimatorContract.ReloadLayer + "." + NativeAnimatorContract.EmptyState, upper, 0f);

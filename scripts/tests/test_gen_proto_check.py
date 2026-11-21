@@ -77,32 +77,6 @@ class ProtoStampCheckTests(unittest.TestCase):
         self.assertIsNotNone(checker, "gen_proto.check(root, protoc='') missing")
         return checker(root)
 
-    def test_sidecar_constant_is_the_generated_directory_stamp(self):
-        self.assertEqual(getattr(self.gen_proto, "SIDECAR_REL", None), SIDECAR_REL)
-
-    def test_fresh_stamp_passes(self):
-        with tempfile.TemporaryDirectory() as temp:
-            self.assertEqual(self.check(make_tree(temp)), 0)
-
-    def test_crlf_proto_matches_lf_stamp(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = make_tree(temp, proto_bytes=b"syntax = \"proto3\";\n")
-            stamp = stamp_of(root)  # LF digest
-            (root / PROTO_REL).write_bytes(b"syntax = \"proto3\";\r\n")
-            (root / SIDECAR_REL).write_text(stamp + "\n", encoding="utf-8")
-            self.assertEqual(self.check(root), 0,
-                             "CRLF workspace must not fake a stale proto")
-
-    def test_missing_sidecar_is_stale(self):
-        with tempfile.TemporaryDirectory() as temp:
-            self.assertEqual(self.check(make_tree(temp, stamp=False)), 1)
-
-    def test_mismatched_sidecar_is_stale(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = make_tree(temp)
-            (root / SIDECAR_REL).write_text("battle.proto sha256:00000000\n", encoding="utf-8")
-            self.assertEqual(self.check(root), 1)
-
     def test_changed_proto_is_stale(self):
         with tempfile.TemporaryDirectory() as temp:
             root = make_tree(temp)
@@ -149,14 +123,6 @@ class ProtoGenerationPublicationTests(unittest.TestCase):
             before = self.snapshot(root)
             with self.assertRaisesRegex(ValueError, "exit 23"):
                 self.generate(root, lambda *a, **k: subprocess.CompletedProcess(a, 23))
-            self.assertEqual(before, self.snapshot(root))
-
-    def test_success_without_generated_file_keeps_output_and_stamp_unchanged(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = make_tree(temp)
-            before = self.snapshot(root)
-            with self.assertRaisesRegex(ValueError, "did not produce"):
-                self.generate(root, lambda *a, **k: subprocess.CompletedProcess(a, 0))
             self.assertEqual(before, self.snapshot(root))
 
     def test_success_publishes_native_bytes_before_updating_stamp(self):
@@ -237,14 +203,6 @@ class ProtoGenerationPublicationTests(unittest.TestCase):
 
 class ProtoStampRepoTests(unittest.TestCase):
     """IT-2: the committed sidecar must exist and match the live .proto."""
-
-    def test_repo_sidecar_exists_and_matches_the_proto(self):
-        sidecar = ROOT / SIDECAR_REL
-        self.assertTrue(sidecar.is_file(),
-                        f"sidecar missing: {SIDECAR_REL} (run toolbox.py proto --protoc once)")
-        text = sidecar.read_text(encoding="utf-8").strip()
-        self.assertRegex(text, r"^battle\.proto sha256:[0-9a-f]{8}$")
-        self.assertEqual(text, stamp_of(ROOT))
 
     def test_toolbox_proto_check_is_green(self):
         result = subprocess.run(

@@ -11,11 +11,13 @@ import subprocess
 import sys
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "codegen"))
 from _codegen import load_module  # noqa: E402
 from _common import EXIT_FAIL, EXIT_OK, configure_stdio, fail, info, repo_root  # noqa: E402
+from _server_projects import GAME_ROOM_PROJECT, META_PROJECT, assembly_name  # noqa: E402
 
 # The client constant path comes from gen-build-hash.shared_out_file (single
 # source); local-chain never keeps its own copy of the BuildHash location.
@@ -61,12 +63,15 @@ def write_deploy_args(path, envelope_key, meta_url):
     info("env/local-chain", f"deploy.args written: {path} (editor/exe zero-arg startup)")
 
 
-def start_console(title, root, inner):
-    command = f'title {title} & cd /d "{root}" & {inner}'
-    if sys.platform == "win32":
-        subprocess.Popen(["cmd", "/k", command], creationflags=subprocess.CREATE_NEW_CONSOLE)
-    else:
-        subprocess.Popen(["sh", "-c", inner], cwd=str(root))
+def start_console(root, args, env=None):
+    flags = subprocess.CREATE_NEW_CONSOLE if sys.platform == "win32" else 0
+    subprocess.Popen(args, cwd=root, env=env, creationflags=flags)
+
+
+def ensure_shared_packages(root):
+    result = subprocess.run([sys.executable, str(root / "scripts/build/pack-shared.py"), "--ensure"], cwd=root)
+    if result.returncode != 0:
+        raise RuntimeError(f"shared package preparation failed (exit {result.returncode})")
 
 
 def invoke_init(root, env_file, deploy_args, force):
@@ -118,37 +123,39 @@ def convert_meta_appsettings(cfg, out_path):
     out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 
-def invoke_meta(root, env_file, deploy_args):
+def invoke_meta(root, env_file):
     cfg = get_config(env_file)
+    ensure_shared_packages(root)
+    project = root / META_PROJECT
     info("env/local-chain", "building MetaServer...")
-    result = subprocess.run(["dotnet", "build", str(root / "Server/MetaServer/MetaServer.csproj"), "--nologo", "-v", "q"])
+    result = subprocess.run(["dotnet", "build", str(project), "--nologo", "-v", "q"], cwd=root)
     if result.returncode != 0:
         raise RuntimeError(f"MetaServer build failed (exit {result.returncode})")
-    convert_meta_appsettings(cfg, root / "Server/MetaServer/bin/Debug/net8.0/appsettings.json")
+    convert_meta_appsettings(cfg, project.parent / "bin/Debug/net8.0/appsettings.json")
     info("env/local-chain", "keys applied to bin appsettings.json")
     info("env/local-chain", "persistence ON - make sure local MongoDB is running" if cfg.get("MONGO_CONNECTION") else "persistence OFF (Mongo empty in deploy/.env)")
-    start_console("MetaServer (local)", root, f'dotnet run --no-build --project Server\\MetaServer -- --bind {cfg.get("META_BIND", "")}')
+    start_console(root, ["dotnet", "run", "--no-build", "--project", str(project)])
     info("env/local-chain", "MetaServer starting in new window")
 
 
 def invoke_room(root, env_file):
     cfg = get_config(env_file)
-    inner = (
-        f'dotnet run --project Server\\RoomServer -- --config {cfg.get("ROOM_CONFIG", "")} '
-        f'--port {cfg.get("ROOM_PORT", "")} --envelope-key {cfg.get("ENVELOPE_PSK", "")} '
-        f'--ticket-key l1:{cfg.get("LOBBY_TICKET_KEY", "")} --lobby-instance-key {cfg.get("LOBBY_INSTANCE_KEY", "")} '
-        f'--settlement-instance-key {cfg.get("SETTLEMENT_KEY", "")}'
-    )
-    start_console("RoomServer (local)", root, inner)
+    ensure_shared_packages(root)
+    ticket = cfg.get("LOBBY_TICKET_KEY", "")
+    env = dict(os.environ, LITENET_SECURE_ENVELOPE_KEY=cfg.get("ENVELOPE_PSK", ""),
+               LITENET_TICKET_KEY=f"l1:{ticket}" if ticket else "",
+               LITENET_LOBBY_INSTANCE_KEY=cfg.get("LOBBY_INSTANCE_KEY", ""),
+               LITENET_SETTLEMENT_INSTANCE_KEY=cfg.get("SETTLEMENT_KEY", ""))
+    start_console(root, ["dotnet", "run", "--project", str(root / GAME_ROOM_PROJECT), "--",
+                         "--config", cfg.get("ROOM_CONFIG", "Config/roomserver.json"),
+                         "--port", cfg.get("ROOM_PORT", "17777")], env)
     info("env/local-chain", "RoomServer starting in new window; with ticket key configured F9 join is rejected - use login page")
 
 
 def invoke_keys(cfg):
-    for name in KEYS:
-        value = cfg.get(name, "")
-        masked = value[:6] + "..." if value else "(missing)"
-        print(f"{name:<28} {masked}")
-    for name in ("META_BIND", "META_URL", "MONGO_CONNECTION", "MONGO_DB", "ROOM_CONFIG", "ROOM_PORT"):
+    for name in (*KEYS, "META_BIND", "META_URL", "MONGO_CONNECTION"):
+        print(f"{name:<28} {'(set)' if cfg.get(name) else '(missing)'}")
+    for name in ("MONGO_DB", "ROOM_CONFIG", "ROOM_PORT"):
         print(f"{name:<28} {cfg.get(name, '')}")
     print(f"{'LOBBY_DEFAULT_ROOM_ID':<28} {cfg.get('LOBBY_DEFAULT_ROOM_ID') or DEFAULT_ROOM_ID + ' (default)'}")
 
@@ -195,16 +202,19 @@ def invoke_status(root, env_file, deploy_args):
             live = response.status == 200
     except Exception:
         pass
-    state = f"RUNNING ({bind}/live 200)" if live else "process alive but /live not answering" if tasklist("MetaServer.exe") else "not running"
-    print(f"process /live : {state}  [{bind}]")
+    meta_exe = f"{assembly_name(root / META_PROJECT)}.exe"
+    state = "RUNNING (/live 200)" if live else "process alive but /live not answering" if tasklist(meta_exe) else "not running"
+    print(f"process /live : {state}")
     mongo = cfg.get("MONGO_CONNECTION", "")
     if mongo:
-        host = re.sub(r"^mongodb://", "", mongo).split("/")[0].split(":")[0]
-        port = 27017
-        match = re.search(r":(\d+)", mongo)
-        if match:
-            port = int(match.group(1))
-        print(f"Mongo        : {'TCP reachable' if tcp_reachable(host, port) else 'NOT reachable'}  [{host}:{port}]")
+        state = "configured (TCP probe unavailable for this URI)"
+        try:
+            parsed = urlsplit(mongo)
+            if parsed.scheme == "mongodb" and parsed.hostname and "," not in parsed.netloc.rsplit("@", 1)[-1]:
+                state = "TCP reachable" if tcp_reachable(parsed.hostname, parsed.port or 27017) else "NOT reachable"
+        except ValueError:
+            pass
+        print(f"Mongo        : {state}")
     else:
         print("Mongo        : persistence OFF (MongoConnectionString empty)")
     info("env/local-chain", "== RoomServer ==")
@@ -214,17 +224,13 @@ def invoke_status(root, env_file, deploy_args):
     except OSError:
         netstat = ""
     bound = f":{room_port}" in netstat
-    room_state = f"RUNNING (UDP {room_port} bound)" if bound else "process alive but port not bound" if tasklist("RoomServer.exe") else "not running"
+    room_exe = f"{assembly_name(root / GAME_ROOM_PROJECT)}.exe"
+    room_state = f"RUNNING (UDP {room_port} bound)" if bound else "process alive but port not bound" if tasklist(room_exe) else "not running"
     print(f"process /UDP  : {room_state}  [UDP {room_port}]")
     print(f"envelope      : {'PSK set (secure channel on)' if cfg.get('ENVELOPE_PSK') else 'PSK MISSING - server would refuse to start'}")
     print(f"ticket gate   : {'ticket keys exist -> full chain (F9 test join REJECTED)' if cfg.get('LOBBY_TICKET_KEY') else 'no ticket keys -> F9 test join allowed (prototype)'}")
     info("env/local-chain", "== client (baked) ==")
-    if deploy_args.is_file():
-        print("deploy.args   :")
-        for line in deploy_args.read_text(encoding="utf-8", errors="replace").splitlines():
-            print(f"  {line}")
-    else:
-        print("deploy.args   : not baked (run init)")
+    print("deploy.args   : present" if deploy_args.is_file() else "deploy.args   : not baked (run init)")
     info("env/local-chain", "== keys ==")
     invoke_keys(cfg)
 
@@ -252,11 +258,11 @@ def main(argv=None):
         if args.command == "init":
             invoke_init(root, env_file, deploy_args, args.force)
         elif args.command == "meta":
-            invoke_meta(root, env_file, deploy_args)
+            invoke_meta(root, env_file)
         elif args.command == "room":
             invoke_room(root, env_file)
         elif args.command == "up":
-            invoke_meta(root, env_file, deploy_args)
+            invoke_meta(root, env_file)
             invoke_room(root, env_file)
         elif args.command == "keys":
             info("env/local-chain", "keys:")

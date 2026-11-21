@@ -1,4 +1,5 @@
-using LiteFramework;
+using LiteFramework;
+
 using LiteFramework.Services.Localization;
 
 
@@ -9,7 +10,7 @@ namespace LiteFramework.Services.UI.Localization
     /// </summary>
     public interface ILocaleBound
     {
-        /// <summary>绑定语言服务（幂等——重复注入先退订旧订阅再挂新，见 <c>UIBindIndex.BindLocale</c>）。</summary>
+        /// <summary>绑定语言服务，重复绑定时先退订旧服务。</summary>
         void BindLocale(ILocalizationService localization);
     }
 }

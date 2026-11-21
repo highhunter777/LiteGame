@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using LiteSim;
 using LiteSim.Input;
 using LiteSim.Determinism;
@@ -144,11 +144,13 @@ namespace LiteGame.Battle.Input
         /// 消费本渲染帧的输入结论并开放下一次采样；与预测共用同一份结论，未采到时上行全零。
         /// 每次采样结论只返回一次；无新结论返回 false 且 input 为 default，冗余重发由 RoomClient 负责。
         /// </summary>
-        public bool TryTakeForSend(out SimInputFrame input)
+        public bool TryTakeForSend(out SimInputFrame input) => TryConsumeRenderSample(out input);
+
+        internal bool TryConsumeRenderSample(out SimInputFrame input)
         {
             input = default;
             bool fresh = _sampledThisRenderFrame;
-            _sampledThisRenderFrame = false;               // 上行消费本帧结论 = 唯一清标记点（下一帧采样才重新开闸）
+            _sampledThisRenderFrame = false;               // 消费本帧结论时清标记（下一帧采样才重新开闸）
 
             if (!fresh) return false;
             input = _pending;
@@ -184,7 +186,7 @@ namespace LiteGame.Battle.Input
         {
             if (!IsFinite(input.MoveX)) input.MoveX = 0f;
             if (!IsFinite(input.MoveZ)) input.MoveZ = 0f;
-            // AimPoint（单口径——《固定斜视角射击方案专项设计》§3）：非有限一律清零——清零即"无点"：
+            // AimPoint：非有限一律清零——清零即"无点"：
             // 不派生朝向（保持上帧）、不产命中（Sim 侧只写 Fire 事件）。
             if (!IsFinite(input.AimPointX)) input.AimPointX = 0f;
             if (!IsFinite(input.AimPointY)) input.AimPointY = 0f;

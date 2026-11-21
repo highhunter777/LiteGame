@@ -7,13 +7,12 @@
 | 目录 | 职责 | 内容 |
 |---|---|---|
 | 根 | 开发工具链平台统一入口 | `toolchain.py`：`list / check / docs / open / run / generate / verify / build / doctor`；`check` 同时校验清单、注册面、孤儿脚本、编码与 EOL、域形态规则（`_toolchain_domains.py`）；编辑器侧入口 `LiteGame/工具链` |
-| `gate/` | 质量门禁（CI 调用面） | `test.py`（L1/L3 dotnet 车道、Doc 车道含生成索引新鲜度）、`doc-lint.py`（文档纪律；canonical `quality.doc-lint`）、`l0-dep-scan.py`、`l2-unity-gate.py`、`nightly-gate.py`、`restore-check.py`、`install-nightly-task.py`、`toolchain.json` |
-| `deploy/` | 云上发布与运维（Windows/SSH） | `bootstrap-cloud-python.py`（云上 embedded Python + runner 上传）、`deploy-room.py`（房间服发布）、`gm.py`（GM 端点；动作/字段由 `Server/RoomServer/gm-contract.json` 派生）、`wg-peer.py`（测试者隧道）、`_ssh_host.py`（SSH 选路）、`_remote.py`（远程调用内部库）；payload 在 [`deploy/remote_runner.py`](../deploy/remote_runner.py) |
-| `content/` | 候选发布与本地 CDN | `gen-candidate.py`（签名信封生成）、`publish-candidate.py`（CDN 布局 + 签名一条龙）、`serve-cdn.py`（本地 CDN 起服）、`scan-missing-guids.py`（缺失 GUID 扫描；canonical `quality.scan-missing-guids`）、`local-cdn.json` + `_local_cdn.py`（配置数据 + 内部加载器） |
+| `gate/` | 质量门禁（CI 调用面） | `test.py`（L1/L3 dotnet 车道、Doc 车道含生成索引新鲜度）、`doc-lint.py`（Doc 车道内部检查）、`l0-dep-scan.py`、`l2-unity-gate.py`、`nightly-gate.py`、`restore-check.py`、`install-nightly-task.py`、`toolchain.json` |
+| `deploy/` | 云上发布与运维（Windows/SSH） | `bootstrap-cloud-python.py`（云上 embedded Python + runner 上传）、`deploy-room.py`（房间服发布）、`gm.py`（GM 端点；动作/字段由 `Server/Apps/GameRoom/gm-contract.json` 派生）、`wg-peer.py`（测试者隧道）、`_ssh_host.py`（SSH 选路）、`_remote.py`（远程调用内部库）；payload 在 [`deploy/remote_runner.py`](../deploy/remote_runner.py) |
+| `content/` | 候选发布与本地 CDN | `publish-candidate.py`（CDN 布局 + 签名一条龙）、`serve-cdn.py`（本地 CDN 起服）、`_local_cdn.py`（读取 `Config/local-cdn.json`） |
 | `build/` | Player 构建与冒烟 | `build-player.py`（内含 buildHash `--check` 出包门禁，不可跳过）、`player-smoke.py`（`--player-arg` 透传部署参数） |
 | `local/` | 本地联测一键链（密钥机器私有） | `local-chain.py`：`init` 生成 `deploy/.env` + 编辑器 `deploy.args`；`meta`/`room`/`up` 按密钥起 Meta/RoomServer；`status` 一屏总览；`keys` 脱敏汇总。canonical `env.local-chain`；图形界面为 Hub 的「本地联测」页 |
-| `codegen/` | 派生物生成（生成器工具箱） | 统一入口 `toolbox.py`（build-hash / proto / luban / sync-code / refresh-hash）+ 共享单源 `_codegen.py`（五工具全 Python）；也可经 `python scripts/toolchain.py generate <tool>`。工具形态与操作权威见 [生成器工具箱专项设计](../Docs/设计文档/架构/生成器工具箱专项设计.md) |
-| `pipeline/` | Unity Pipeline 一次性补丁 | `patch_p1_plugin_metas.py`（文件头 `@oneshot`；不进入日常流程） |
+| `codegen/` | 派生物生成（生成器工具箱） | 统一入口 `toolbox.py`（build-hash / proto / luban / sync-code / refresh-hash）+ 共享单源 `_codegen.py`；也可经 `python scripts/toolchain.py generate <tool>`。工具形态与操作权威见 [生成器工具箱专项设计](../Docs/设计文档/架构/生成器工具箱专项设计.md) |
 | `tests/` | 脚本层契约测试 | `test_toolchain*.py`（清单、检查器、生成索引、新入口契约） |
 
 ## 角色与入口
@@ -56,12 +55,10 @@
 | `deploy.gm` | `python scripts/toolchain.py run deploy.gm -- --action <动作>` | 云端 GM 动作；破坏性 |
 | `deploy.wg-peer` | `python scripts/toolchain.py run deploy.wg-peer -- --name <测试者>` | 开通测试者隧道；破坏性 |
 | `env.local-chain` | `python scripts/toolchain.py run env.local-chain -- <init|meta|room|up|status|keys>` | 本地联测一键链 |
-| `quality.doc-lint` | `python scripts/toolchain.py run quality.doc-lint` | 文档纪律扫描（Doc 车道同源） |
-| `quality.scan-missing-guids` | `python scripts/toolchain.py run quality.scan-missing-guids` | 缺失 GUID 扫描 |
 
 ## 约定
 
 - 工程根统一由 `scripts/_common.py` 的 `repo_root()` 推导；`_codegen`/`_toolchain_manifest` 委托它，叶子脚本不得复制推导片段。各目录的 `sys.path.insert(...)` 只是导入引导，不是根推导；显式 `--project-path` 可覆盖。
 - 含中文的 `.ps1` 无 BOM 会被 PS 5.1 按 GBK 误解析——新脚本一律 ASCII-only；存量含中文脚本由 `pwsh` 启动，触碰时转 UTF-8 BOM 或去中文。
-- 本地 CDN 端到端：`content/publish-candidate.py` 发布 → `content/serve-cdn.py` 起服 → Player 带 `-content.cdnUrl` 启动（目录/地址见 `content/local-cdn.json`）。
+- 本地 CDN 端到端：`content/publish-candidate.py` 发布 → `content/serve-cdn.py` 起服 → Player 带 `-content.cdnUrl` 启动（目录/地址见 `Config/local-cdn.json`）。
 - 施工记录里引用的历史脚本路径是该次执行时的现状证据，不随本目录结构调整改写；活性入口以本 README、清单与生成索引为准。

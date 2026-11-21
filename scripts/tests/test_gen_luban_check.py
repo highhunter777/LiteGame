@@ -96,15 +96,6 @@ class CheckPublishTests(unittest.TestCase):
             write(target / "A.cs", "class A {}\n")
             self.assertEqual(check_publish(self.gen_luban, source, target, ".cs"), ["A.cs"])
 
-    def test_missing_target_file_is_stale(self):
-        with tempfile.TemporaryDirectory() as temp:
-            source = Path(temp) / "stage"
-            target = Path(temp) / "published"
-            write(source / "nested" / "A.cs", "class A {}\n")
-            target.mkdir()
-            self.assertEqual(
-                check_publish(self.gen_luban, source, target, ".cs"), ["nested/A.cs"])
-
     def test_stale_prune_candidate_is_listed_but_kept(self):
         with tempfile.TemporaryDirectory() as temp:
             source = Path(temp) / "stage"

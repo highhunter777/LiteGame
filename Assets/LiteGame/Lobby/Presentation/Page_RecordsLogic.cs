@@ -1,38 +1,57 @@
+using UnityEngine;
+using UnityEngine.UI;
+using LiteFramework.Services.UI.Widgets.List;
 using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Lobby.Queries;
 using LiteGame.Account.Http;
 using LiteGame.App.Pages;
-using LiteGame.App.Pages.Generated;
-using LiteGame.Lobby;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using Cysharp.Threading.Tasks;
-using LiteFramework;
 using LiteFramework.Services.UI.Form;
-using LiteFramework.Core.Logging;
+using LiteFramework.Core.Logging;
 using LiteFramework.Adapters.Unity.Async;
-
-
 
 namespace LiteGame.Lobby.Presentation
 {
     /// <summary>最近战绩页：进入即查最近 N 局（空表/未配置 = 空态），行点击无动作，返回大厅。</summary>
     public sealed class Page_RecordsLogic : PageLogicBase
     {
+        [SerializeField] private Button _backButton;
+        [SerializeField] private Text _backText;
+        [SerializeField] private Text _emptyText;
+        [SerializeField] private Text _headerKillsText;
+        [SerializeField] private Text _headerReasonText;
+        [SerializeField] private Text _headerTimeText;
+        [SerializeField] private Text _titleText;
+        [SerializeField] private SimpleListView _recordsList;
+
+        public override void ValidateBindings(Action<string> reportMissing)
+        {
+            Required(_backButton, nameof(_backButton), reportMissing);
+            Required(_backText, nameof(_backText), reportMissing);
+            Required(_emptyText, nameof(_emptyText), reportMissing);
+            Required(_headerKillsText, nameof(_headerKillsText), reportMissing);
+            Required(_headerReasonText, nameof(_headerReasonText), reportMissing);
+            Required(_headerTimeText, nameof(_headerTimeText), reportMissing);
+            Required(_titleText, nameof(_titleText), reportMissing);
+            RequiredList<MatchRecordRow>(_recordsList, nameof(_recordsList), reportMissing);
+        }
+
         private RecordsPageServices Context => RequireContext<RecordsPageServices>();
         private ILobbySession Meta => Context.Meta;
 
         protected override void OnShow(IUIData data)
         {
             if (Services == null) return;
-            SetTextKey("Txt_Title", "UI.Lobby.Records");
-            SetTextKey("Txt_Back", "Common.BackLobby");
-            SetText("Txt_HeaderTime", "时间");
-            SetText("Txt_HeaderKills", "击杀");
-            SetText("Txt_HeaderReason", "结束原因");
-            OnButtonClick("Btn_Back", () => Replace(PageIds.Page_Lobby));
-            SetVisible("Txt_Empty", false);                    // 查询返回前不显空态
+            SetTextKey(_titleText, "UI.Lobby.Records");
+            SetTextKey(_backText, "Common.BackLobby");
+            SetText(_headerTimeText, "时间");
+            SetText(_headerKillsText, "击杀");
+            SetText(_headerReasonText, "结束原因");
+            OnButtonClick(_backButton, CloseSelf);
+            _emptyText.gameObject.SetActive(false);
+            PageListSource.Clear(_recordsList);
             LoadAsync().ForgetLogged("Page_Records");
         }
 
@@ -62,30 +81,25 @@ namespace LiteGame.Lobby.Presentation
                 Empty();
                 return;
             }
-            SetVisible("Txt_Empty", false);
+            _emptyText.gameObject.SetActive(false);
             Push(result.Value);
         }
 
         private void Push(IReadOnlyList<MetaRecordRow> rows)
         {
-            var set = UIListRowSet.Create();
-            for (int i = 0; i < rows.Count; i++)
-            {
-                MetaRecordRow row = rows[i];
-                string reasonKey = "UI.Result.Reason." + row.Reason;   // 结束原因按枚举名拼键（设计 §8）
-                set.Row(row.MatchId)
-                    .Text("Txt_MatchTime", row.TimeText)
-                    .KeyText("Txt_Kills", "UI.Result.Kills", row.Kills)
-                    .KeyText("Txt_EndReason", reasonKey);
-            }
-            Index.SetList("VList_Records", set);
+            PageListSource.Show<MetaRecordRow, MatchRecordRow>(_recordsList, rows, (view, row) =>
+                view.Render(row.TimeText, Translate("UI.Result.Kills", row.Kills), Translate("UI.Result.Reason." + row.Reason)));
         }
+
+        protected override void OnLanguageChanged() => _recordsList.Refresh();
+
+        protected override void OnPageHide() => PageListSource.Clear(_recordsList);
 
         private void Empty()
         {
-            SetVisible("Txt_Empty", true);
-            SetTextKey("Txt_Empty", "UI.Records.Empty");
-            Index.SetList("VList_Records", UIListRowSet.Create());
+            _emptyText.gameObject.SetActive(true);
+            SetTextKey(_emptyText, "UI.Records.Empty");
+            PageListSource.Clear(_recordsList);
         }
     }
 }

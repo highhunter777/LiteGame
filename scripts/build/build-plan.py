@@ -13,10 +13,13 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from xml.etree import ElementTree
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from _common import repo_root as _repo_root_impl  # noqa: E402
+from _server_projects import (CORE_PROJECT, FEATURES_PROJECT, GAME_ROOM_PROJECT,  # noqa: E402
+                              META_PROJECT, META_SOURCE_DIRS, SHARED_PACKAGE_PROJECTS)
 
 SCHEMA_VERSION = 1
 
@@ -50,8 +53,7 @@ IGNORED_PREFIXES = (
 )
 
 CSProj_FILES = (
-    "Server/RoomServer/RoomServer.csproj",
-    "Server/MetaServer/MetaServer.csproj",
+    GAME_ROOM_PROJECT, META_PROJECT, FEATURES_PROJECT, CORE_PROJECT,
 )
 WILDCARD_WHITELIST = (
     "Packages/com.code-philosophy.luban/Runtime/*.cs",
@@ -80,14 +82,19 @@ AREA_RULES = {
         "inner": ["regen_buildhash", "run_authoritative_tests"],
         "delivery": ["regen_buildhash", "publish_meta"],
     },
+    "server_shared_config": {
+        "ring": "outer",
+        "inner": ["run_authoritative_tests"],
+        "delivery": [],
+    },
+    "meta_deploy": {
+        "ring": "outer",
+        "inner": ["run_authoritative_tests"],
+        "delivery": ["publish_meta"],
+    },
     "server": {
         "ring": "outer",
         "inner": ["run_authoritative_tests"],
-        "delivery": ["rebuild_server_room", "publish_server"],
-    },
-    "room_kernel": {
-        "ring": "outer",
-        "inner": ["editor_reload"],
         "delivery": ["rebuild_server_room", "publish_server"],
     },
     "editor_code": {
@@ -173,9 +180,6 @@ def normalize_path(path):
 def _is_shared_path(path, shared_files, shared_targets, shared_links):
     if path in shared_files or path in shared_links:
         return True
-    if path.startswith("Assets/LiteGame/Modules/Config/") and path.endswith(
-            ("SimConfigMapper.cs", "TableLayout.cs", "MapTableProjection.cs")):
-        return True
     if not path.endswith(".cs"):
         return False
     if "/Editor/" in path or path.startswith("Editor/") or "/bin/" in path or "/obj/" in path:
@@ -185,12 +189,6 @@ def _is_shared_path(path, shared_files, shared_targets, shared_links):
 
 def _area_for(path, shared_files, shared_targets, shared_links, meta_targets, meta_extra):
     p = path
-    if p in (
-        "Packages/com.litegame.sim/LiteSim.csproj",
-        "Packages/com.litegame.net/LiteNet.csproj",
-        "Packages/com.litegame.sync/LiteSync.csproj",
-    ):
-        return "project_settings"
     if _is_shared_path(p, shared_files, shared_targets, shared_links):
         return "shared"
     if p.lower().endswith(".proto"):
@@ -199,10 +197,17 @@ def _area_for(path, shared_files, shared_targets, shared_links, meta_targets, me
         return "luban"
     if any(p == item or p.startswith(item.rstrip("/") + "/") for item in meta_targets) or p in meta_extra:
         return "meta"
-    if p.startswith("Server/RoomServer/") or p.startswith("Server/MetaServer/") or p.startswith("Server/"):
+    if p == "SharedPackages.props" or any(p == project for _, project in SHARED_PACKAGE_PROJECTS):
+        return "server_shared_config"
+    if p in ("deploy/Dockerfile.metaserver", "deploy/Dockerfile.metaserver.dockerignore"):
+        return "meta_deploy"
+    if p in ("deploy/Dockerfile.roomserver", "deploy/Dockerfile.roomserver.dockerignore"):
         return "server"
-    if p.startswith("Assets/RoomServer/"):
-        return "room_kernel"
+    if p.startswith("Server/"):
+        return "server"
+    # Git diffs still report deletions from the former Unity source root during the move.
+    if p == "Assets/RoomServer" or p.startswith("Assets/RoomServer/"):
+        return "client_code"
     if "/Editor/" in p and p.endswith(".cs"):
         return "editor_code"
     if p.endswith(".asmdef"):
@@ -242,15 +247,21 @@ def _is_table_value(path):
     return path.startswith("Assets/GameData/Config/") and path.endswith(".bytes")
 
 
-def _finding_for(path, area, meta_extra):
+def _finding_for(path, area, room_inputs, meta_inputs):
     rule = AREA_RULES[area]
     inner = list(rule["inner"])
     delivery = list(rule["delivery"])
     base = path[:-5] if path.endswith(".meta") else path
-    if area == "meta" and base in meta_extra:
+    package_input = base == "SharedPackages.props" or any(
+        base == project or (base.startswith(project.rsplit("/", 1)[0] + "/")
+                            and base.endswith((".cs", ".props", ".targets", ".proto"))
+                            and not {"bin", "obj", ".dotnet", "Editor"}.intersection(base.split("/")))
+        for _, project in SHARED_PACKAGE_PROJECTS
+    )
+    if base in room_inputs or base.startswith(tuple(p + "/" for p in META_SOURCE_DIRS[1:])) or package_input:
         delivery.extend(["rebuild_server_room", "publish_server"])
-    if area == "server" and base.startswith("Server/MetaServer/"):
-        delivery = ["publish_meta"]
+    if base in meta_inputs or package_input:
+        delivery.append("publish_meta")
     if area == "server" and base.startswith("Server/ReplayTool/"):
         delivery = ["none"]
     if area == "package" and base.startswith("Packages/com.code-philosophy.luban/"):
@@ -265,7 +276,7 @@ def _finding_for(path, area, meta_extra):
         "area": area,
         "ring": rule["ring"],
         "innerActions": inner,
-        "deliveryActions": delivery,
+        "deliveryActions": _ordered_actions(delivery),
         "reason": reason,
     }
 
@@ -281,8 +292,10 @@ def _reason_for(path, area):
         return "Meta 身份源：发布前复算 BuildHash"
     if area == "server":
         return "服务端宿主：重建并发布上传"
-    if area == "room_kernel":
-        return "房间内核：服务端重建；本地服档位编辑器重编译"
+    if area == "server_shared_config":
+        return "服务端共享 NuGet 构建配置：重新打包并发布两个 Apps"
+    if area == "meta_deploy":
+        return "Meta 镜像构建配置：重新发布 Meta"
     if area == "editor_code":
         return "编辑器工具：不进包"
     if area == "client_code":
@@ -308,37 +321,34 @@ def _reason_for(path, area):
     return "未识别路径：保守升级为两端重建"
 
 
+def _external_links(links, project):
+    project_dir = Path(project).parent.as_posix() + "/"
+    for raw in links:
+        resolved = normalize_path(project_dir + raw.strip())
+        if not resolved.startswith(project_dir):
+            yield resolved
+
+
 def _actual_link_sets():
-    shared = set()
-    meta = set()
+    room, meta = set(), set()
+    root = _repo_root()
     for rel in CSProj_FILES:
-        path = _repo_root() / rel
-        if not path.is_file():
-            continue
-        for raw in parse_csproj(path.read_text(encoding="utf-8")):
-            resolved = _resolve_link(raw, _repo_root())
+        path = root / rel
+        links = parse_csproj(path.read_text(encoding="utf-8-sig"))
+        for resolved in _external_links(links, rel):
             if "*" in resolved:
                 continue
-            if rel.endswith("RoomServer.csproj"):
-                shared.add(resolved)
-            else:
+            if rel != META_PROJECT:
+                room.add(resolved)
+            if rel != GAME_ROOM_PROJECT:
                 meta.add(resolved)
-    return shared, meta
+    return room, meta
 
 
 def parse_csproj(text):
-    links = []
-    for match in re.finditer(r'<Compile\s+Include="([^"]+)"', text):
-        raw = match.group(1).replace("\\", "/")
-        links.append(raw)
-    return links
-
-
-def _resolve_link(raw, project):
-    normalized = normalize_path(raw)
-    while normalized.startswith("../"):
-        normalized = normalized[3:]
-    return normalized
+    return [item.replace("\\", "/")
+            for entry in ElementTree.fromstring(text).iter("Compile")
+            for item in entry.get("Include", "").split(";") if item.strip()]
 
 
 def drift_for_links(links, project, registered=None, wildcards=None):
@@ -348,8 +358,7 @@ def drift_for_links(links, project, registered=None, wildcards=None):
         registered_set = set(build_hash.SHARED_LINK_FILES) | set(build_hash.META_EXTRA_FILES)
     allowed_wildcards = tuple(WILDCARD_WHITELIST if wildcards is None else wildcards)
     drift = []
-    for raw in links:
-        resolved = _resolve_link(raw, project)
+    for resolved in _external_links(links, project):
         if "*" in resolved:
             if resolved in allowed_wildcards:
                 continue
@@ -366,10 +375,10 @@ def classify(paths):
     shared_files = {rel for rel, _ in build_hash.collect(
         build_hash.SHARED_TARGETS, build_hash.SHARED_LINK_FILES, manifest='SHARED_LINK_FILES')}
     shared_targets = tuple(build_hash.SHARED_TARGETS)
-    actual_shared, actual_meta = _actual_link_sets()
-    shared_links = set(build_hash.SHARED_LINK_FILES) | actual_shared
+    room_inputs, meta_inputs = _actual_link_sets()
     meta_targets = tuple(build_hash.META_TARGETS)
-    meta_extra = set(build_hash.META_EXTRA_FILES) | actual_meta
+    meta_extra = set(build_hash.META_EXTRA_FILES) | meta_inputs
+    shared_links = set(build_hash.SHARED_LINK_FILES) | (room_inputs - meta_extra)
     findings = []
     seen = set()
     for raw in paths:
@@ -382,7 +391,7 @@ def classify(paths):
         seen.add(key)
         area_path = normalized[:-5] if normalized.endswith(".meta") else normalized
         area = _area_for(area_path, shared_files, shared_targets, shared_links, meta_targets, meta_extra)
-        findings.append(_finding_for(normalized, area, meta_extra))
+        findings.append(_finding_for(normalized, area, room_inputs, meta_inputs))
     findings.sort(key=lambda item: item["path"].lower())
     return findings
 
@@ -408,11 +417,9 @@ def _manifest_drift():
     seen = set()
     for rel in CSProj_FILES:
         path = _repo_root() / rel
-        if not path.is_file():
-            continue
-        links = parse_csproj(path.read_text(encoding="utf-8"))
-        wildcards = WILDCARD_WHITELIST if rel.endswith("RoomServer.csproj") else ()
-        for entry in drift_for_links(links, _repo_root(), registered=registered, wildcards=wildcards):
+        links = parse_csproj(path.read_text(encoding="utf-8-sig"))
+        wildcards = WILDCARD_WHITELIST if rel == GAME_ROOM_PROJECT else ()
+        for entry in drift_for_links(links, rel, registered=registered, wildcards=wildcards):
             if entry["path"] in seen:
                 continue
             seen.add(entry["path"])
@@ -432,8 +439,6 @@ def build_plan(paths, base="", head="", ignored_count=0):
         notes.append("无改动，不需要出包")
     if any(item["area"] == "content" for item in findings):
         notes.append("内容仍走内置包：内环无需出包；外环交付需重打包 Player")
-    if any(item["area"] == "room_kernel" for item in findings):
-        notes.append("房间内核不在握手闭包：交付只重建/发布服务端，客户端不动")
     for entry in drift:
         notes.append(f"未登记源链接：{entry['path']}（保守提示）")
     return {

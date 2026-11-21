@@ -21,7 +21,7 @@ namespace LiteGame.Battle.Feedback
         /// <summary>事件对象 Id（见类注释义；Fire 无对象为 0）。</summary>
         public readonly long OtherId;
 
-        /// <summary>主体槽位（SimView 槽位解析；实体不存在/未对齐 = -1）。</summary>
+        /// <summary>主体槽位（BattleEntityView 槽位解析；实体不存在/未对齐 = -1）。</summary>
         public readonly int Slot;
 
         /// <summary>对象槽位（无对象或解析失败 = -1）。</summary>
@@ -30,7 +30,7 @@ namespace LiteGame.Battle.Feedback
         /// <summary>数值（Hit/Crit = 伤害量；其余按 Kind 释义）。</summary>
         public readonly int Value;
 
-        /// <summary>事件位置（Sim 空间直映世界——与 SimView.LocalDisplayPosition 同式）。</summary>
+        /// <summary>事件位置（Sim 空间直映世界——与 BattleEntityView.LocalDisplayPosition 同式）。</summary>
         public readonly Vector3 WorldPos;
 
         /// <summary>本地角色（造成/承受/旁观）。</summary>

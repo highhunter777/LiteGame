@@ -8,13 +8,14 @@ using LiteSync.Snapshot;
 using LiteSync.Protocol.Proto;
 using LiteSim;
 using LiteSim.Tests;
-using RoomServer;
-using RoomServer.Application;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Match;
 using LiteSim.Simulation;
 using LiteSim.World;
+using Server.Apps.GameRoom.Access;
+using Server.Features.Room.Hosting;
+using Server.Apps.GameRoom.Monitor;
 
 
 namespace LiteNet.Tests

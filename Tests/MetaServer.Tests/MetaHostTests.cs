@@ -12,8 +12,9 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Xunit;
-
-namespace MetaServer.Tests
+using Server.Apps.Meta;
+using MetaOps = Server.Apps.Meta.Ops.Ops;
+namespace Server.Apps.Meta.Tests
 {
     /// <summary>把宿主跑在临时端口上，用完即停。<see cref="BaseAddress"/> 取内核分配的真实地址。</summary>
     public sealed class MetaHostFixture : IAsyncDisposable
@@ -52,7 +53,7 @@ namespace MetaServer.Tests
             return new MetaHostFixture(app, address.TrimEnd('/'));
         }
 
-        public Ops Ops => _app.Services.GetRequiredService<Ops>();
+        public MetaOps Ops => _app.Services.GetRequiredService<MetaOps>();
 
         public MetaConfig Config => _app.Services.GetRequiredService<IOptions<MetaConfig>>().Value;
 
@@ -275,7 +276,7 @@ namespace MetaServer.Tests
         [Fact]
         public void Ops计数_并发不丢()
         {
-            var ops = new Ops();
+            var ops = new MetaOps(() => DateTime.UtcNow);
             const int threads = 8;
             const int perThread = 10_000;
 

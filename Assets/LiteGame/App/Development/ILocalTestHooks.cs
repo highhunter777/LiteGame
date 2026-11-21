@@ -1,10 +1,7 @@
-using LiteSim;
-using LiteSim.Determinism;
-
 namespace LiteGame.App.Development
 {
     /// <summary>
-    /// 本地测试房宿主钩子（开发/沙箱面端口）：产品只经本接口读写，具体实例住 `LiteGame.Dev`。
+    /// 内服规则播种的宿主标记。
     /// </summary>
     public interface ILocalTestHooks
     {
@@ -20,10 +17,7 @@ namespace LiteGame.App.Development
         /// <summary>重置假人：权威侧执行一次（消费即清）。</summary>
         bool BotResetRequested { get; set; }
 
-        /// <summary>传送分发：待权威侧执行一次。</summary>
+        /// <summary>进局时清除的传送分发标记。</summary>
         bool TeleportDispatch { get; set; }
-
-        /// <summary>传送目标点（世界坐标）。</summary>
-        SimVector3 TeleportTarget { get; set; }
     }
 }

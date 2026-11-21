@@ -1,9 +1,9 @@
 using System;
-using MetaServer.Contracts.Auth;
-using MetaServer.Modules.Auth;
+using Server.Features.Contracts.Auth;
+using Server.Apps.Meta.Auth;
 using Xunit;
 
-namespace MetaServer.Tests
+namespace Server.Apps.Meta.Tests
 {
     /// <summary>
     /// 访问令牌服务（<see cref="AccessTokenService"/>）L1：《Meta 服务专项设计》§6.1

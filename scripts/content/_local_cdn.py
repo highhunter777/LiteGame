@@ -19,7 +19,7 @@ class LocalCdnConfig:
 
 
 def default_config_path():
-    return Path(__file__).resolve().with_name("local-cdn.json")
+    return repo_root() / "Config" / "local-cdn.json"
 
 
 def load_config(config_path=None):

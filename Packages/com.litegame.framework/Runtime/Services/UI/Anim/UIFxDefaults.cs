@@ -1,7 +1,7 @@
 namespace LiteFramework.Services.UI.Anim
 {
     /// <summary>
-    /// 动效默认值单源表：C# 原语默认参（<see cref="UIFx"/>）、绑定索引默认参（<see cref="UIBindIndex"/>）、 控件调用点（<see cref="UIWidget"/> 按压微动效）。
+    /// UI 动效和按压反馈的默认参数。
     /// </summary>
     public static class UIFxDefaults
     {
@@ -16,6 +16,9 @@ namespace LiteFramework.Services.UI.Anim
 
         /// <summary>Slide 入场时长（秒）。</summary>
         public const float SlideDuration = 0.25f;
+
+        public const float PageSlideOffset = 40f;
+        public const float PageFadeOutDuration = 0.2f;
 
         /// <summary>气泡展示时长（秒；UIBubble 与页面逻辑缺省共用）。</summary>
         public const float BubbleDuration = 1.5f;

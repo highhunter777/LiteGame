@@ -6,10 +6,12 @@ using System.Net.Http;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
-using RoomServer;
-using RoomServer.Application;
-using RoomServer.Diagnostics;
+using Server.Features.Diagnostics;
 using Xunit;
+using Server.Apps.GameRoom;
+using Server.Features.Diagnostics;
+using Server.Apps.GameRoom.Monitor;
+using Server.Apps.GameRoom.Rooms;
 
 namespace LiteNet.Tests
 {

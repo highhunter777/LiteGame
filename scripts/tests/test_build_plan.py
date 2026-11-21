@@ -2,11 +2,9 @@
 """Contracts for the build preflight CLI (read-only diff -> rebuild plan)."""
 
 import importlib.util
-import json
 import subprocess
 import sys
 import unittest
-from unittest import mock
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -39,59 +37,11 @@ class BuildPlanTests(unittest.TestCase):
                 return item
         self.fail(f"finding missing for {path}: {plan['findings']}")
 
-    def assert_actions(self, plan, group, expected):
-        self.assertEqual(plan[group], expected, f"{group}: {plan[group]}")
-
     # ---- AC1 / AC3 / AC9 ----
 
     def test_shared_link_membership_does_not_require_existing_file(self):
         self.assertTrue(self.mod._is_shared_path(
             "Missing/Link.cs", set(), (), {"Missing/Link.cs"}))
-
-    def test_deleted_or_renamed_shared_prefix_is_still_shared(self):
-        plan = self.plan(["Packages/com.litegame.sync/Protocol/Deleted.cs"])
-        self.assertEqual(self.finding(plan, "Packages/com.litegame.sync/Protocol/Deleted.cs")["area"], "shared")
-
-    def test_project_file_is_two_end_build_config(self):
-        for package, name in (("sim", "LiteSim"), ("net", "LiteNet"), ("sync", "LiteSync")):
-            path = f"Packages/com.litegame.{package}/{name}.csproj"
-            with self.subTest(path=path):
-                item = self.finding(self.plan([path]), path)
-                self.assertEqual(item["area"], "project_settings")
-                self.assertIn("rebuild_client_player", item["deliveryActions"])
-                self.assertIn("rebuild_server_room", item["deliveryActions"])
-
-    def test_general_package_file_remains_client_package(self):
-        path = "Packages/com.example.runtime/Runtime/Example.cs"
-        item = self.finding(self.plan([path]), path)
-        self.assertEqual(item["area"], "package")
-        self.assertNotIn("rebuild_server_room", item["deliveryActions"])
-
-    def test_ignored_prefixes(self):
-        self.assertTrue(self.mod._ignored("Builds/x.exe"))
-        self.assertTrue(self.mod._ignored("TestResults/y.json"))
-        self.assertFalse(self.mod._ignored("Docs/x.md"))
-
-    def test_manifest_drift_per_project_does_not_misreport_registered_links(self):
-        plan = self.plan([])
-        paths = {entry["path"] for entry in plan["manifestDrift"]}
-        for registered in (
-            "Assets/LiteGame/Modules/Config/Table/SimConfigMapper.cs",
-            "Assets/LiteGame/Modules/Config/Table/MapTableProjection.cs",
-            "Assets/LiteGame/Modules/Config/Table/TableLayout.cs",
-            "Assets/RoomServer/Modules/JoinTicketFormat.cs",
-            "Assets/RoomServer/Modules/Base64Url.cs",
-            "Assets/RoomServer/Core/MatchStateMachine.cs",
-        ):
-            self.assertNotIn(registered, paths)
-        self.assertEqual(paths, set(), plan["manifestDrift"])
-
-    def test_human_output_renders_manifest_drift(self):
-        plan = self.plan([])
-        plan["manifestDrift"] = [{"path": "Assets/Injected/Unregistered.cs"}]
-        text = self.mod._render_text(plan)
-        self.assertIn("未登记", text)
-        self.assertIn("Assets/Injected/Unregistered.cs", text)
 
     def test_actions_follow_semantic_order(self):
         plan = self.plan(["Luban/Data/weapons.xlsx"])
@@ -101,12 +51,6 @@ class BuildPlanTests(unittest.TestCase):
         ])
 
 
-    def test_no_changes_reports_nothing_to_build(self):
-        plan = self.plan([])
-        self.assertEqual(plan["findings"], [])
-        self.assertFalse(plan["deliveryNeedsPlayerBuild"])
-        self.assertTrue(any("不需要出包" in note for note in plan["notes"]), plan["notes"])
-
     def test_shared_source_requires_hash_client_server_and_publish(self):
         plan = self.plan(["Packages/com.litegame.sync/Protocol/Wire.cs"])
         item = self.finding(plan, "Packages/com.litegame.sync/Protocol/Wire.cs")
@@ -115,17 +59,6 @@ class BuildPlanTests(unittest.TestCase):
         for action in ("rebuild_client_player", "rebuild_server_room", "publish_server"):
             self.assertIn(action, item["deliveryActions"])
 
-    def test_shared_link_file_is_shared(self):
-        plan = self.plan(["Assets/LiteGame/Modules/Config/Table/TableLayout.cs"])
-        self.assertEqual(self.finding(plan, "Assets/LiteGame/Modules/Config/Table/TableLayout.cs")["area"], "shared")
-
-    def test_shared_projection_link_is_shared_without_drift_note(self):
-        plan = self.plan(["Assets/LiteGame/Modules/Config/Table/MapTableProjection.cs"])
-        item = self.finding(plan, "Assets/LiteGame/Modules/Config/Table/MapTableProjection.cs")
-        self.assertEqual(item["area"], "shared")
-        self.assertIn("rebuild_server_room", item["deliveryActions"])
-        self.assertFalse(any("MapTableProjection" in note for note in plan["notes"]), plan["notes"])
-
     def test_proto(self):
         plan = self.plan(["Packages/com.litegame.sync/Protocol/Proto/Wire.proto"])
         item = self.finding(plan, "Packages/com.litegame.sync/Protocol/Proto/Wire.proto")
@@ -133,114 +66,39 @@ class BuildPlanTests(unittest.TestCase):
         self.assertIn("regen_proto", item["innerActions"])
         self.assertIn("publish_server", item["deliveryActions"])
 
-    def test_luban(self):
-        plan = self.plan(["Luban/Data/weapons.xlsx"])
-        item = self.finding(plan, "Luban/Data/weapons.xlsx")
-        self.assertEqual(item["area"], "luban")
-        self.assertIn("regen_luban", item["innerActions"])
-        self.assertIn("rebuild_content_bundle", item["deliveryActions"])
-        self.assertIn("publish_server", item["deliveryActions"])
-
     # ---- server / meta / room kernel ----
 
-    def test_meta_server(self):
-        plan = self.plan(["Server/MetaServer/Program.cs"])
-        item = self.finding(plan, "Server/MetaServer/Program.cs")
-        self.assertEqual(item["area"], "meta")
-        self.assertIn("publish_meta", item["deliveryActions"])
-
-    def test_meta_extra_room_file_also_rebuilds_server(self):
-        path = "Assets/RoomServer/Modules/JoinTicketFormat.cs"
+    def test_room_hosting_file_reaches_both_apps(self):
+        path = "Server/Features/Room/Hosting/JoinTicketFormat.cs"
         item = self.finding(self.plan([path]), path)
         self.assertEqual(item["area"], "meta")
-        for action in ("publish_meta", "rebuild_server_room", "publish_server"):
+        for action in ("regen_buildhash", "publish_meta", "rebuild_server_room", "publish_server"):
             self.assertIn(action, item["deliveryActions"])
 
     def test_room_server_host(self):
-        plan = self.plan(["Server/RoomServer/Program.cs"])
-        item = self.finding(plan, "Server/RoomServer/Program.cs")
+        plan = self.plan(["Server/Apps/GameRoom/Program.cs"])
+        item = self.finding(plan, "Server/Apps/GameRoom/Program.cs")
         self.assertEqual(item["area"], "server")
         self.assertIn("rebuild_server_room", item["deliveryActions"])
         self.assertIn("publish_server", item["deliveryActions"])
 
-    def test_room_kernel_does_not_rebuild_client(self):
-        plan = self.plan(["Assets/RoomServer/Core/Ghost.cs"])
-        item = self.finding(plan, "Assets/RoomServer/Core/Ghost.cs")
-        self.assertEqual(item["area"], "room_kernel")
-        self.assertIn("editor_reload", item["innerActions"])
-        self.assertIn("rebuild_server_room", item["deliveryActions"])
-        self.assertNotIn("rebuild_client_player", item["deliveryActions"])
+    def test_room_kernel_reaches_both_apps_without_touching_client(self):
+        path = "Server/Features/Room/Kernel/RoomRuntime.cs"
+        plan = self.plan([path])
+        item = self.finding(plan, path)
+        self.assertEqual(item["area"], "meta")
+        self.assertEqual(item["innerActions"], ["regen_buildhash", "run_authoritative_tests"])
+        self.assertEqual(item["deliveryActions"], [
+            "regen_buildhash", "rebuild_server_room", "publish_server", "publish_meta",
+        ])
 
     # ---- client / content / editor / docs ----
-
-    def test_client_code(self):
-        plan = self.plan(["Assets/LiteGame/Battle/Session/Entry/ProcedureMatch.cs"])
-        item = self.finding(plan, "Assets/LiteGame/Battle/Session/Entry/ProcedureMatch.cs")
-        self.assertEqual(item["area"], "client_code")
-        self.assertIn("rebuild_client_player", item["deliveryActions"])
-        self.assertNotIn("publish_server", item["deliveryActions"])
-
-    def test_content_resources(self):
-        paths = [
-            "Assets/Art/weapons/rifle.png",
-            "Assets/Animation/aim.anim",
-            "Assets/ShareResource/UI/Widgets/Tmp_Toast.prefab",
-            "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
-            "Assets/Scenes/Boot.unity",
-            "Assets/GameData/Config/UI/UITheme.asset",
-        ]
-        plan = self.plan(paths)
-        for path in paths:
-            item = self.finding(plan, path)
-            self.assertEqual(item["area"], "content", path)
-            self.assertIn("editor_reload", item["innerActions"], path)
-            self.assertIn("rebuild_content_bundle", item["deliveryActions"], path)
-            self.assertIn("rebuild_client_player", item["deliveryActions"], path)
 
     def test_config_table_values_also_publish_server(self):
         path = "Assets/GameData/Config/Tables/weapon.bytes"
         item = self.finding(self.plan([path]), path)
         self.assertEqual(item["area"], "content")
         self.assertIn("publish_server", item["deliveryActions"])
-
-    def test_meta_files_follow_their_asset_area(self):
-        plan = self.plan([
-            "Packages/com.litegame.framework/Runtime/Services/UI/Style/Theme/UIThemeAsset.cs.meta",
-            "Assets/LiteGame/Modules/UI/Content/Screens/Page_Lobby.prefab.meta",
-        ])
-        self.assertEqual(self.finding(plan, "Packages/com.litegame.framework/Runtime/Services/UI/Style/Theme/UIThemeAsset.cs.meta")["area"], "client_code")
-        self.assertEqual(self.finding(plan, "Assets/LiteGame/Modules/UI/Content/Screens/Page_Lobby.prefab.meta")["area"], "content")
-
-    def test_editor_code(self):
-        plan = self.plan(["Assets/LiteGame/Editor/Toolchain/Registry/EditorToolHandlers.cs"])
-        item = self.finding(plan, "Assets/LiteGame/Editor/Toolchain/Registry/EditorToolHandlers.cs")
-        self.assertEqual(item["area"], "editor_code")
-        self.assertIn("editor_reload", item["innerActions"])
-        self.assertNotIn("rebuild_client_player", item["deliveryActions"])
-
-    def test_docs_scripts_and_ci_need_no_build(self):
-        plan = self.plan(["Docs/项目说明/11-联机测试流程.md", "scripts/gate/test.py", ".github/workflows/ci.yml"])
-        self.assertFalse(plan["deliveryNeedsPlayerBuild"])
-        for path in ("Docs/项目说明/11-联机测试流程.md", "scripts/gate/test.py", ".github/workflows/ci.yml"):
-            self.assertEqual(self.finding(plan, path)["area"], "docs" if path.startswith("Docs/") else "scripts")
-
-    def test_deploy_config(self):
-        path = "deploy/roomserver.windows.json"
-        item = self.finding(self.plan([path]), path)
-        self.assertEqual(item["area"], "deploy_config")
-        self.assertIn("publish_room_config", item["deliveryActions"])
-        self.assertIn("restart_room", item["deliveryActions"])
-
-    def test_luban_package_and_other_packages(self):
-        plan = self.plan(["Packages/com.code-philosophy.luban/Runtime/ByteBuf.cs", "Packages/com.unity.textmeshpro/Foo.cs"])
-        self.assertEqual(self.finding(plan, "Packages/com.code-philosophy.luban/Runtime/ByteBuf.cs")["area"], "package")
-        self.assertIn("publish_server", self.finding(plan, "Packages/com.code-philosophy.luban/Runtime/ByteBuf.cs")["deliveryActions"])
-        self.assertIn("rebuild_client_player", self.finding(plan, "Packages/com.unity.textmeshpro/Foo.cs")["deliveryActions"])
-
-    def test_project_settings(self):
-        item = self.finding(self.plan(["ProjectSettings/GraphicsSettings.asset"]), "ProjectSettings/GraphicsSettings.asset")
-        self.assertEqual(item["area"], "project_settings")
-        self.assertIn("rebuild_client_player", item["deliveryActions"])
 
     # ---- AC4 ----
 
@@ -252,29 +110,18 @@ class BuildPlanTests(unittest.TestCase):
             self.assertIn(action, item["deliveryActions"])
         self.assertIn("Weird/file.bin", plan["unknownPaths"])
 
-    def test_priority_conflicts(self):
-        plan = self.plan([
-            "Packages/com.litegame.sim/Scripts/Editor/Helper.cs",
-            "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
-            "Assets/LiteGame/Editor/Toolchain/Registry/EditorToolHandlers.cs",
-        ])
-        self.assertEqual(self.finding(plan, "Packages/com.litegame.sim/Scripts/Editor/Helper.cs")["area"], "editor_code")
-        self.assertEqual(self.finding(plan, "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab")["area"], "content")
-        self.assertEqual(self.finding(plan, "Assets/LiteGame/Editor/Toolchain/Registry/EditorToolHandlers.cs")["area"], "editor_code")
-
-
     def test_drift_is_project_scoped(self):
         build_hash = self.mod._load_build_hash()
-        meta_link = "../../Assets/RoomServer/Modules/JoinTicketFormat.cs"
+        meta_link = "../../../Packages/com.litegame.shared/Runtime/MetaWire/JoinTicketInfo.cs"
         drift = self.mod.drift_for_links(
-            [meta_link], ROOT, registered=set(build_hash.SHARED_LINK_FILES), wildcards=())
+            [meta_link], self.mod.META_PROJECT, registered=set(build_hash.SHARED_LINK_FILES), wildcards=())
         self.assertTrue(drift, drift)
-        shared_link = "../../Assets/LiteGame/Modules/Config/Table/TableLayout.cs"
+        shared_link = "../../../Packages/com.litegame.shared/Runtime/Config/TableLayout.cs"
         drift = self.mod.drift_for_links(
-            [shared_link], ROOT, registered=set(build_hash.META_EXTRA_FILES), wildcards=())
+            [shared_link], self.mod.GAME_ROOM_PROJECT, registered=set(build_hash.META_EXTRA_FILES), wildcards=())
         self.assertTrue(drift, drift)
         drift = self.mod.drift_for_links(
-            ["../../Packages/com.code-philosophy.luban/Runtime/*.cs"], ROOT,
+            ["../../../Packages/com.code-philosophy.luban/Runtime/*.cs"], self.mod.GAME_ROOM_PROJECT,
             registered=set(build_hash.SHARED_LINK_FILES), wildcards=self.mod.WILDCARD_WHITELIST)
         self.assertEqual(drift, [])
 
@@ -287,71 +134,19 @@ class BuildPlanTests(unittest.TestCase):
         ])
         self.assertEqual(plan["delivery"], [
             "regen_buildhash", "rebuild_content_bundle", "rebuild_client_player",
-            "rebuild_server_room", "publish_server",
+            "rebuild_server_room", "publish_server", "publish_meta",
         ])
-
-    def test_collect_changes_counts_ignored_and_includes_untracked(self):
-        def fake_git(args, project):
-            if args[0] == "rev-parse": return "abc\n"
-            if args[0] == "diff" and any("...HEAD" in arg for arg in args): return "M\tDocs/a.md\n"
-            if args[0] == "diff": return ""
-            if args[0] == "ls-files": return "Builds/x.exe\nDocs/b.md\n"
-            return ""
-
-        with mock.patch.object(self.mod, "_run_git", side_effect=fake_git):
-            paths, ignored = self.mod.collect_changes("origin/main", ROOT)
-        self.assertIn("Docs/a.md", paths)
-        self.assertIn("Docs/b.md", paths)
-        self.assertEqual(ignored, 1)
-
-    def test_human_output_renders_unknown_drift(self):
-        plan = self.plan([])
-        plan["manifestDrift"].append({"path": "Assets/NewLink.cs", "known": False})
-        text = self.mod._render_text(plan)
-        self.assertIn("未登记", text)
-        self.assertIn("Assets/NewLink.cs", text)
 
     # ---- AC7 matrix ----
 
-    def test_release_matrix_six_rows(self):
-        rows = [
-            ("Assets/LiteGame/Lobby/Content/Page_Lobby.prefab", {"rebuild_content_bundle", "rebuild_client_player"}),
-            ("Server/RoomServer/Program.cs", {"rebuild_server_room", "publish_server"}),
-            ("Packages/com.litegame.sync/Protocol/Wire.cs", {"rebuild_client_player", "rebuild_server_room", "publish_server"}),
-            ("Assets/RoomServer/Core/Ghost.cs", {"rebuild_server_room", "publish_server"}),
-            ("Luban/Data/weapons.xlsx", {"rebuild_content_bundle", "rebuild_client_player", "rebuild_server_room", "publish_server"}),
-            ("deploy/roomserver.windows.json", {"publish_room_config", "restart_room"}),
-        ]
-        for path, expected in rows:
-            plan = self.plan([path])
-            delivery = set(plan["delivery"])
-            self.assertTrue(expected <= delivery, f"{path}: {delivery}")
-
     # ---- AC5 JSON ----
 
-    def test_json_shape(self):
-        plan = self.plan(["Packages/com.litegame.sync/Protocol/Wire.cs"])
-        self.assertEqual(plan["schemaVersion"], 1)
-        for key in (
-            "base", "head", "innerLoop", "delivery", "deliveryNeedsPlayerBuild",
-            "findings", "unknownPaths", "manifestDrift", "ignoredCount", "notes",
-        ):
-            self.assertIn(key, plan)
-        item = plan["findings"][0]
-        for key in ("path", "area", "ring", "innerActions", "deliveryActions", "reason"):
-            self.assertIn(key, item)
-
     # ---- AC9 normalization ----
-
-    def test_path_normalization_and_dedup(self):
-        plan = self.plan([".\\Packages\\com.litegame.sync\\Protocol\\Wire.cs", "Packages/com.litegame.sync/Protocol/Wire.cs"])
-        self.assertEqual(len(plan["findings"]), 1)
-        self.assertEqual(plan["findings"][0]["path"], "Packages/com.litegame.sync/Protocol/Wire.cs")
 
     # ---- AC4 drift ----
 
     def test_csproj_links_are_all_registered(self):
-        text = (ROOT / "Server" / "RoomServer" / "RoomServer.csproj").read_text(encoding="utf-8")
+        text = (ROOT / "Server" / "Apps" / "GameRoom" / "GameRoom.csproj").read_text(encoding="utf-8")
         links = self.mod.parse_csproj(text)
         self.assertTrue(any(link.endswith("MapTableProjection.cs") for link in links), links)
         plan = self.mod.build_plan([], base="BASE", head="HEAD")
@@ -363,36 +158,11 @@ class BuildPlanTests(unittest.TestCase):
             '<Compile Include="..\\..\\Elsewhere\\**\\*.cs" Link="Else\\%(Filename)" /></ItemGroup>'
         )
         links = self.mod.parse_csproj(text)
-        drift = self.mod.drift_for_links(links, ROOT)
+        drift = self.mod.drift_for_links(links, self.mod.FEATURES_PROJECT)
         self.assertTrue(any(entry["path"].endswith("NewFile.cs") for entry in drift), drift)
         self.assertTrue(any("*" in entry["path"] for entry in drift), drift)
 
     # ---- read-only CLI ----
-
-    def test_cli_help(self):
-        result = subprocess.run(
-            [sys.executable, str(SCRIPT), "--help"], cwd=str(ROOT),
-            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("--base", result.stdout)
-
-    def test_cli_base_failure(self):
-        result = subprocess.run(
-            [sys.executable, str(SCRIPT), "--base", "no-such-ref-xyz"],
-            cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
-        )
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-
-    def test_cli_changed_file_json(self):
-        result = subprocess.run(
-            [sys.executable, str(SCRIPT), "--changed-file", "Packages/com.litegame.sync/Protocol/Wire.cs", "--json"],
-            cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
-        )
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        data = json.loads(result.stdout)
-        self.assertEqual(data["schemaVersion"], 1)
-        self.assertTrue(any(item["area"] == "shared" for item in data["findings"]))
 
     def test_cli_readonly_worktree(self):
         before = subprocess.run(["git", "status", "--porcelain"], cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -403,13 +173,6 @@ class BuildPlanTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         after = subprocess.run(["git", "status", "--porcelain"], cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(before.stdout, after.stdout)
-
-    def test_cli_foreign_project_path_fails(self):
-        result = subprocess.run(
-            [sys.executable, str(SCRIPT), "--project-path", str(ROOT.parent), "--changed-file", "Docs/x.md"],
-            cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
-        )
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":

@@ -61,6 +61,10 @@ namespace LiteGame.Battle.Hud.Model
         [SerializeField] private RectTransform _netStatsRoot;
         [SerializeField] private TextMeshProUGUI _netStatsText;
 
+        [Header("局时倒计时（局时批：mm:ss——真值源=预测态 Match.Timer）")]
+        [SerializeField] private RectTransform _matchTimerRoot;
+        [SerializeField] private TextMeshProUGUI _matchTimerText;
+
         public RectTransform CrosshairRoot => _crosshairRoot;
         public GameObject HipForm => _hipForm;
         public GameObject AdsForm => _adsForm;
@@ -100,6 +104,8 @@ namespace LiteGame.Battle.Hud.Model
 
         public RectTransform NetStatsRoot => _netStatsRoot;
         public TextMeshProUGUI NetStatsText => _netStatsText;
+        public RectTransform MatchTimerRoot => _matchTimerRoot;
+        public TextMeshProUGUI MatchTimerText => _matchTimerText;
 
         /// <summary>死亡/复活件是否齐备（中央面板 3 件；保护角标可缺——驱动内静默降级）。</summary>
         public bool HasRespawnHud =>

@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using MetaServer.Contracts.Persistence;
+using Server.Features.Contracts.Persistence;
 
-namespace MetaServer.Tests
+namespace Server.Apps.Meta.Tests
 {
     // ===================================================================== 测试替身（《Meta 服务专项设计》§14、《测试开发框架总设计》分层）。
 

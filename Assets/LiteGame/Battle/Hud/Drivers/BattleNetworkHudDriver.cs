@@ -9,7 +9,7 @@ using LiteSync.Client;
 namespace LiteGame.Battle.Hud.Drivers
 {
     /// <summary>
-    /// 网络质量 HUD 驱动（ping/丢包批）：显示会话探针（NetworkQuality）推断的 **RTT / 丢包千分比**——48ms / 0.3% 一行。
+    /// 网络质量 HUD 驱动（ping/丢包批）：显示会话探针（NetworkQuality）推断的 **RTT / 丢包千分比**——48 ms · 0.3% 一行。
     /// </summary>
     public sealed class BattleNetworkHudDriver : IDisposable, IHudDriver
     {
@@ -50,7 +50,7 @@ namespace LiteGame.Battle.Hud.Drivers
             _lastRtt = q.RttMs;
             _lastLoss = q.LossPermille;
             // 千分比 → 百分比一位小数（Invariant：不受本机区域设置影响）。
-            _text.text = string.Format(CultureInfo.InvariantCulture, "{0}ms / {1:0.0}%", q.RttMs, q.LossPermille / 10f);
+            _text.text = string.Format(CultureInfo.InvariantCulture, "{0} ms · {1:0.0}%", q.RttMs, q.LossPermille / 10f);
         }
 
         /// <summary>离场收尾（HUD 实例随视图域销毁——本件只把件归位，幂等）。</summary>

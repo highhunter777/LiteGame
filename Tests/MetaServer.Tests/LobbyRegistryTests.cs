@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 using LiteTesting;
-using MetaServer.Contracts.Lobby;
-using MetaServer.Modules.Lobby;
+using Server.Features.Contracts.Lobby;
+using Server.Apps.Meta.Lobby;
 using Xunit;
-
-
-namespace MetaServer.Tests
+using Server.Features.Room.Kernel;
+using Server.Apps.Meta;
+using Server.Apps.Meta.Auth;
+namespace Server.Apps.Meta.Tests
 {
     /// <summary>
     /// Lobby 实例注册表（《Meta 服务专项设计》§7 实例注册/容量驱动分配/drain 协同；§13 有界要求）。

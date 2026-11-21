@@ -65,7 +65,7 @@ namespace LiteGame.Battle.Feedback
         public HitFeedbackDispatcher Dispatcher => _dispatcher;
 
         /// <summary>建命中分发器（视图已建；全体消费者注册到它）。</summary>
-        public HitFeedbackDispatcher CreateDispatcher(SimView view)
+        public HitFeedbackDispatcher CreateDispatcher(BattleEntityView view)
         {
             _dispatcher = new HitFeedbackDispatcher(view);
             return _dispatcher;
@@ -75,7 +75,7 @@ namespace LiteGame.Battle.Feedback
         public void Register(IHitFeedbackConsumer consumer) => _dispatcher?.Register(consumer);
 
         /// <summary>建反馈消费者并接线（伤害数字 → 战斗特效 → 远端火光 → 对局音效 → 权威反馈）。</summary>
-        public void AttachConsumers(PublicCombatFeed feed, SimView view)
+        public void AttachConsumers(PublicCombatFeed feed, BattleEntityView view)
         {
             AttachDamageNumbers(view);
             AttachCombatFx(view);
@@ -136,7 +136,7 @@ namespace LiteGame.Battle.Feedback
         /// 挂伤害数字（命中反馈首个消费者；文本/位形/池归驱动；寿命与合并窗走世界钟）。
         /// 底件缺 TMP 或世界钟未注入 → 警告并降级，不失败。
         /// </summary>
-        private void AttachDamageNumbers(SimView view)
+        private void AttachDamageNumbers(BattleEntityView view)
         {
             if (_assets.DamageNumberLease == null) return;             // 取件降级已警告
             if (_assets.DamageNumberLease.Asset == null
@@ -162,7 +162,7 @@ namespace LiteGame.Battle.Feedback
         }
 
         /// <summary>战斗特效装配（帧事件路由的 VFX 消费者）：火光吃 Fire、命中特效吃本地 Caused 的 Hit/Crit。</summary>
-        private void AttachCombatFx(SimView view)
+        private void AttachCombatFx(BattleEntityView view)
         {
             if (_vfx == null)
             {
@@ -176,7 +176,7 @@ namespace LiteGame.Battle.Feedback
         }
 
         /// <summary>挂远端开火火光：消费会话公共战斗事件面的开火队列，把他人开火落到其枪口挂点。</summary>
-        private void AttachRemoteFireFx(PublicCombatFeed feed, SimView view)
+        private void AttachRemoteFireFx(PublicCombatFeed feed, BattleEntityView view)
         {
             if (_vfx == null) return;                      // VFX 已整体降级（AttachCombatFx 处已警告）
             _remoteFire = new BattleRemoteMuzzleFlashDriver(view, feed, _vfx);

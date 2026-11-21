@@ -1,4 +1,4 @@
-﻿using LiteSim.Combat.Config;
+using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim.Input;
 using LiteSim.Determinism;
@@ -22,23 +22,28 @@ using LiteNet.Transport;
 using LiteSim;
 using LiteSim.Tests;
 using LiteTesting;
-using MetaServer.Contracts.Lobby;
-using MetaServer.Modules.Auth;
+using Server.Features.Contracts.Lobby;
+using Server.Apps.Meta.Auth;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
-using RoomServer;
-using RoomServer.Application;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteGame.Modules.Config;
 using LiteSim.Match;
 using LiteSim.World;
 using LiteSync.Client.Session;
-
-
-namespace MetaServer.IntegrationTests
+using Server.Features.Room.Hosting;
+using Server.Apps.Meta;
+using Server.Apps.GameRoom.Rooms;
+using Server.Features.Hosting;
+using Server.Apps.GameRoom.Monitor;
+using Server.Apps.GameRoom.Storage;
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Access;
+using Server.Apps.GameRoom.Boot;
+namespace Server.Apps.Meta.IntegrationTests
 {
     /// <summary>
     /// 上云测试回环（《上云测试专项设计》§3 批C 的服务端侧等价物）：**在本机把"云上"那条链完整跑一遍**。
@@ -109,7 +114,7 @@ namespace MetaServer.IntegrationTests
             (WebApplication meta, string metaBase) = await StartMetaAsync(_fixture.CreateDatabaseName());
 
             // ── ② 房间服宿主（真 KCP + 真票据验签 + 真注册/真结算管道）──────────────────
-            (ServerHost host, LobbyRegistrationClient lobby, SettlementSubmitService settlement, ServerLoop loop, int roomPort)
+            (ServerHost host, LobbyRegistrationClient lobby, SettlementSubmitService settlement, Pump loop, int roomPort)
                 = await StartRoomServerAsync(metaBase);
 
             // 注册心跳真打 Meta（真 HttpClient）——Meta 注册表由此出现本实例。
@@ -139,27 +144,28 @@ namespace MetaServer.IntegrationTests
             // 票据身份 → 席位账号 → 结算载荷（SeatAccountIds）这条链不在此处窥探内部状态： 它的可观察终点是"按各自账号查得到本局"（见 §⑥ 的按账号查询断言）—— 链上任一环断裂（票据身份丢失/席位账号空串/Meta 按账号落库错位）都会让该断言红。
 
             // ── ④ 真开火打真击杀（完整判定链）──────────────────────────────────────────
-            long entityA = host.Room.EntityIdOf(0);
-            long entityB = host.Room.EntityIdOf(1);
+            Assert.True(host.TryGetRoom(RoomId, out RoomRuntime room));
+            long entityA = room.EntityIdOf(0);
+            long entityB = room.EntityIdOf(1);
             Assert.NotEqual(0L, entityA);
             Assert.NotEqual(0L, entityB);
 
-            int kills = DriveKills(a, host, target: b, targetSlot: 1, budgetMs: 30_000);
+            DriveKills(a, room, targetSlot: 1, budgetMs: 30_000);
 
             // 权威 Sim 的 K/D 是本用例的"真值面"
-            int authKillsA = host.Room.AuthSim.Entities[0].Kills;
-            int authDeathsB = host.Room.AuthSim.Entities[1].Deaths;
-            int authDeathsA = host.Room.AuthSim.Entities[0].Deaths;   // 击杀者本人死亡；房间关闭后 host.Room 被移除，故在此先取
-            Assert.True(authKillsA >= 1, $"真击杀未发生（Kills={authKillsA}；Gate acc={host.Room.Gate.AcceptedCount} "
-                + $"stale={host.Room.Gate.DroppedStaleFrame} oor={host.Room.Gate.DroppedOutOfRange} "
-                + $"dup={host.Room.Gate.DroppedDuplicateFrame}）");
+            int authKillsA = room.AuthSim.Entities[0].Kills;
+            int authDeathsB = room.AuthSim.Entities[1].Deaths;
+            int authDeathsA = room.AuthSim.Entities[0].Deaths;
+            Assert.True(authKillsA >= 1, $"真击杀未发生（Kills={authKillsA}；Gate acc={room.Gate.AcceptedCount} "
+                + $"stale={room.Gate.DroppedStaleFrame} oor={room.Gate.DroppedOutOfRange} "
+                + $"dup={room.Gate.DroppedDuplicateFrame}）");
             Assert.Equal(authKillsA, authDeathsB);   // 每次击杀对应一次死亡
 
             // ── ⑤ 达上限关房 → 结算冻结 → Outbox → 提交管道 → Meta 落库 ────────────────
-            Assert.True(WaitFor(() => host.Room.Closed, 30_000), "达击杀上限后房间未关闭");
+            Assert.True(WaitFor(() => room.Closed, 30_000), "达击杀上限后房间未关闭");
             Assert.Equal(KillLimit, authKillsA);      // 恰好打满上限
 
-            string matchId = host.Room.MatchId;
+            string matchId = room.MatchId;
             Assert.False(string.IsNullOrEmpty(matchId));
 
             // 提交管道真打 Meta（间隔 1s）——等落库可查
@@ -201,7 +207,7 @@ namespace MetaServer.IntegrationTests
             Skip.If(!_fixture.Available, "Mongo 不可达且 docker 不可用（MONGO_TEST_URI / litegame-mongo 容器）");
 
             (WebApplication meta, string metaBase) = await StartMetaAsync(_fixture.CreateDatabaseName());
-            (ServerHost host, LobbyRegistrationClient lobby, _, ServerLoop loop, int roomPort)
+            (ServerHost host, LobbyRegistrationClient lobby, _, Pump loop, int roomPort)
                 = await StartRoomServerAsync(metaBase);
 
             Assert.True(lobby.TrySendOnce(out string regError), regError);   // Meta 注册表出现本实例
@@ -264,11 +270,11 @@ namespace MetaServer.IntegrationTests
             Assert.Equal(killLimit, loserRow.GetProperty("deaths").GetInt32());
         }
 
-        /// <summary>外接模式驱动：**唯一可观测面=客户端镜像**——目标位取镜像、帧号取镜像最新帧+2（恒领先）。</summary>
+        /// <summary>外接模式驱动：**唯一可观测面=客户端镜像**——以最新快照为帧锚，目标位置取自客户端镜像。</summary>
         private int DriveKillsViaMirror(LoopbackClient shooter, int targetSlot, int budgetMs, int killLimit)
         {
             var watch = Stopwatch.StartNew();
-            int kills = 0, sent = 0, skippedDead = 0, nextFrame = 0;
+            int kills = 0, sentThrough = 0;
             while (watch.ElapsedMilliseconds < budgetMs)
             {
                 kills = shooter.Mirror.Entities[0].Kills;
@@ -276,29 +282,20 @@ namespace MetaServer.IntegrationTests
 
                 if (shooter.HasStartGame && TryGetMirrorPos(shooter, targetSlot, out SimVector3 aim))
                 {
-                    int floor = shooter.Mirror.Frame + 2;
-                    if (nextFrame < floor) nextFrame = floor;
-                    var input = new SimInputFrame
+                    int anchor = shooter.Client.LastSnapshotFrame;
+                    // 只在快照推进时补帧，避免本地循环把输入推到服务器接收窗之外。
+                    for (int frame = Math.Max(sentThrough + 1, anchor + 1); frame <= anchor + 3; frame++)
                     {
-                        AimPointX = aim.X,
-                        AimPointY = aim.Y + 1.0f,   // 躯干中部（爆头带下沿 1.449 → 普通命中）
-                        AimPointZ = aim.Z,
-                        Buttons = SimInputFrame.ButtonFire,
-                    };
-                    shooter.SendInput(nextFrame, input);
-                    nextFrame++;
-                    sent++;
-                }
-                else
-                {
-                    skippedDead++;
+                        SendAimInput(shooter, frame, aim);
+                        sentThrough = frame;
+                    }
                 }
 
                 PumpAll();
-                Thread.Sleep(8);
+                Thread.Sleep(2);
             }
 
-            Assert.True(sent > 0, $"从未发出开火输入（外接，跳过={skippedDead}）");
+            Assert.True(sentThrough > 0, "从未发出开火输入（外接）");
             return kills;
         }
 
@@ -313,59 +310,42 @@ namespace MetaServer.IntegrationTests
 
         // ══════════════════════════════════════════════════════════════════════════════ 击杀驱动 ════════════════════════════════════════════════════════。
 
-        /// <summary>
-        /// 真开火直到权威 Sim 的击杀数达上限（或预算耗尽）。
-        /// </summary>
-        private int DriveKills(LoopbackClient shooter, ServerHost host, LoopbackClient target, int targetSlot,
-            int budgetMs)
+        private void DriveKills(LoopbackClient shooter, RoomRuntime room, int targetSlot, int budgetMs)
         {
             var watch = Stopwatch.StartNew();
-            int kills = 0;
-            int sent = 0;
-            int skippedDead = 0;
-            int nextFrame = 0;
-
-            while (watch.ElapsedMilliseconds < budgetMs)
+            int sentThrough = 0;
+            while (watch.ElapsedMilliseconds < budgetMs && !room.Closed)
             {
-                RoomRuntime room = host.Room;
-                if (room == null || room.Closed) break;
-
-                kills = room.AuthSim.Entities[0].Kills;
-                if (kills >= KillLimit) break;
-
-                // **每轮必须泵**（KCP 靠收发保活；任一分支跳过泵 → 10s 无消息即被判超时断链）
-                if (room.Started && !room.Closed)
+                if (room.Started && TryGetAuthoritativePos(room, targetSlot, out SimVector3 aim))
                 {
-                    if (TryGetAuthoritativePos(room, targetSlot, out SimVector3 aim))
+                    int serverFrame = room.AuthSim.Frame;
+                    // 锚定权威帧。补齐下一帧和一个预存帧，让冗余包覆盖服务器当前所需帧。
+                    for (int frame = Math.Max(sentThrough + 1, serverFrame + 1); frame <= serverFrame + 2; frame++)
                     {
-                        // 输入帧号：**单调前进且恒领先权威帧**（inputDelay=1 语义）。
-                        // 不能只读权威帧 +1——读与包到达之间服务器可能已推进，该帧即成 stale 被丢。
-                        int floor = room.AuthSim.Frame + 2;
-                        if (nextFrame < floor) nextFrame = floor;
-
-                        var input = new SimInputFrame
-                        {
-                            AimPointX = aim.X,
-                            AimPointY = aim.Y + 1.0f,   // 躯干中部（爆头带下沿 = 1.8×0.805 = 1.449 → 判普通命中）
-                            AimPointZ = aim.Z,
-                            Buttons = SimInputFrame.ButtonFire,
-                        };
-                        shooter.SendInput(nextFrame, input);
-                        nextFrame++;
-                        sent++;
-                    }
-                    else
-                    {
-                        skippedDead++;                  // 目标死亡窗口（等复活）：只泵不发
+                        SendAimInput(shooter, frame, aim);
+                        sentThrough = frame;
                     }
                 }
 
                 PumpAll();
-                Thread.Sleep(8);
+                Thread.Sleep(2);
             }
 
-            Assert.True(sent > 0, $"从未发出开火输入（跳过={skippedDead}）——瞄准/帧号前置失败");
-            return kills;
+            Assert.True(sentThrough > 0, "从未发出开火输入");
+        }
+
+        private static void SendAimInput(LoopbackClient shooter, int frame, SimVector3 aim)
+        {
+            // 实服默认步枪是半自动，交替提供按下与松开的逻辑帧。
+            uint fire = frame % 4 < 2 ? SimInputFrame.ButtonFire : 0u;
+            var input = new SimInputFrame
+            {
+                AimPointX = aim.X,
+                AimPointY = aim.Y + 1f,
+                AimPointZ = aim.Z,
+                Buttons = SimInputFrame.ButtonAim | fire,
+            };
+            shooter.SendInput(frame, input);
         }
 
         /// <summary>对手当前**权威**位（测试特权：进程内直读权威态；真客户端用其插值视图，差量微小）。</summary>
@@ -433,7 +413,7 @@ namespace MetaServer.IntegrationTests
         /// 起房间服宿主（真 KCP + 真票据验签 + 真注册/结算管道，端口系统分配）——两条 L3 用例共用： ① 上云回环主链（FFA 真击杀/结算）；② 多图批（真创建真进房/JoinAck 回执）。
         /// </summary>
         private async Task<(ServerHost host, LobbyRegistrationClient lobby, SettlementSubmitService settlement,
-            ServerLoop loop, int roomPort)> StartRoomServerAsync(string metaBase)
+            Pump loop, int roomPort)> StartRoomServerAsync(string metaBase)
         {
             await Task.CompletedTask;   // 与调用方 async 语境对齐（当前实现全同步——保持签名可演进）
 
@@ -444,7 +424,10 @@ namespace MetaServer.IntegrationTests
             var configJson = BuildRoomServerConfigJson(metaBase, journal);
             RoomServerConfig config = RoomServerConfig.Parse(configJson, "<cloud-loopback>");
 
-            SimMapData defaultMap = ServerMapLoader.LoadFromRepo();
+            // 结算回环使用固定、无遮挡的交火视线。多图路径仍由目录装载真实训练场。
+            var spawns = new[] { new SimVector3(-4f, 0f, 0f), new SimVector3(4f, 0f, 0f) };
+            SimMapData defaultMap = SimMapBuilder.Build(0f, 24f, 24f,
+                Array.Empty<SimObstacle>(), 0, spawns, spawns.Length);
             var mapCatalog = new ServerMapCatalog(ServerMapLoader.LoadFromRepo, defaultMap,
                 LiteGame.Modules.Config.MapTableProjection.DefaultMapId);
 
@@ -486,7 +469,7 @@ namespace MetaServer.IntegrationTests
             var host = provider.GetRequiredService<ServerHost>();
             LobbyRegistrationClient lobby = provider.GetRequiredService<LobbyRegistrationClient>();
             SettlementSubmitService settlement = provider.GetRequiredService<SettlementSubmitService>();
-            ServerLoop loop = provider.GetRequiredService<ServerLoop>();
+            Pump loop = provider.GetRequiredService<Pump>();
 
             int roomPort = host.BoundPort;   // port=0 → 系统分配，回读真端口
             Assert.True(roomPort > 0, "房间服未监听");
@@ -701,8 +684,8 @@ namespace MetaServer.IntegrationTests
 
         private sealed class LoopStopper : IDisposable
         {
-            private readonly ServerLoop _loop;
-            public LoopStopper(ServerLoop loop) => _loop = loop;
+            private readonly Pump _loop;
+            public LoopStopper(Pump loop) => _loop = loop;
             public void Dispose() => _loop.Stop();
         }
 

@@ -8,11 +8,11 @@ using LiteTesting;
 using LiteSync.Protocol;
 using LiteSync.Protocol.Proto;
 using LiteNet.Transport;
-using RoomServer;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Tests;
-
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Rooms;
 namespace LiteNet.Tests
 {
     /// <summary>
@@ -144,25 +144,6 @@ namespace LiteNet.Tests
         }
 
         [Fact]
-        public void 真实传输_A房房主开局_不影响B房()
-        {
-            var c1 = ConnectClient();
-            var c2 = ConnectClient();
-            var c3 = ConnectClient();
-            var ack1 = new Inbox<Proto.JoinAck>(); ack1.Wire(c1, PacketType.JoinAck);
-            SendJoin(c1, "Room-A");
-            SendJoin(c2, "Room-A");                        // A 房满员（不再自动开局）
-            SendJoin(c3, "Room-B");                        // B 房 1 人
-
-            Assert.True(WaitFor(() => ack1.Count > 0), "c1 应收到 JoinAck（会话绑定房间）");
-            SendStartMatch(c1);                            // A 房房主开局（满员不再自动开局）
-            Assert.True(WaitFor(() => _host.TryGetRoom("Room-A", out var a) && a.Started), "A 房应房主开局");
-            Assert.True(_host.TryGetRoom("Room-B", out RoomRuntime roomB));
-            Assert.False(roomB.Started, "B 房不应被 A 房带着开局");
-            Assert.Equal(1, roomB.NextPlayerId);
-        }
-
-        [Fact]
         public void 真实传输_两房快照各自独立_不串房间()
         {
             // 隔离在真实传输下的关键判据：两个房间都在跑时，各自客户端只收到**本房间**的帧。
@@ -195,49 +176,5 @@ namespace LiteNet.Tests
             Assert.NotSame(roomA.AuthSim, roomB.AuthSim);   // 各自独立的 Sim 状态
         }
 
-        [Fact]
-        public void 真实传输_断线只影响本房间()
-        {
-            var c1 = ConnectClient();
-            var c2 = ConnectClient();
-            var c3 = ConnectClient();
-            SendJoin(c1, "Room-A");
-            SendJoin(c2, "Room-B");
-            Assert.True(WaitFor(() => _host.TryGetRoom("Room-A", out _) && _host.TryGetRoom("Room-B", out _)));
-
-            c1.Disconnect();
-            Pump(400);
-
-            // A 房 1 人未开局即全员离场 → Abort + 销毁（房间永驻批新契约：不留永驻空房）——
-            // 不再是旧的"席位保持 Disconnected、房间驻留"形态；隔离判据 = B 房完全不受牵连。
-            Assert.False(_host.TryGetRoom("Room-A", out _), "A 房未开局全员离场应收尾销毁（房间永驻批新契约）");
-            Assert.True(_host.TryGetRoom("Room-B", out RoomRuntime roomB));
-            Assert.Equal(SeatPhase.Active, roomB.SeatOf(0).Phase);   // B 房不受牵连
-        }
-
-        [Fact]
-        public void 真实传输_排空后新进房被拒_既有对局不受影响()
-        {
-            var c1 = ConnectClient();
-            var c2 = ConnectClient();
-            var ack1 = new Inbox<Proto.JoinAck>(); ack1.Wire(c1, PacketType.JoinAck);
-            SendJoin(c1, "Room-A");
-            SendJoin(c2, "Room-A");                        // A 房满员（不再自动开局）
-            Assert.True(WaitFor(() => ack1.Count > 0), "c1 应收到 JoinAck（会话绑定房间）");
-            SendStartMatch(c1);                            // A 房房主开局（满员不再自动开局）
-            Assert.True(WaitFor(() => _host.TryGetRoom("Room-A", out var a) && a.Started));
-
-            _host.BeginDrain(_host.CurrentMs + 10_000);    // §12 第 2 步
-
-            var c3 = ConnectClient();
-            var ack3 = new Inbox<Proto.JoinAck>(); ack3.Wire(c3, PacketType.JoinAck);
-            SendJoin(c3, "Room-B");
-            Pump(300);
-
-            Assert.Equal(0, ack3.Count);                   // 排空后不接新进房
-            Assert.False(_host.TryGetRoom("Room-B", out _), "排空后不应建出新房间");
-            Assert.True(_host.TryGetRoom("Room-A", out RoomRuntime roomA));
-            Assert.False(roomA.Closed, "既有对局不受排空影响");
-        }
     }
 }

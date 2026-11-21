@@ -135,7 +135,7 @@ namespace LiteSync.Client.Prediction
             PrepareNext(s.Frame + 1);                         // 下一逻辑帧输入（多逻辑帧各自决议）
 
             // 帧事件交付**必须最后做**：FrameDriver 在回调返回后清空事件缓冲，
-            // 这里是消费方读事件的最后时机（SimView 静默门在此取件）。
+            // 这里是消费方读事件的最后时机。
             OnFrameEvents?.Invoke(s);
         }
 

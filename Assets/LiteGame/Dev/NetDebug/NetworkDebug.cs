@@ -1,4 +1,3 @@
-using LiteGame.Battle.Session.Network;
 using LiteGame.Battle.Session.Runtime;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using System;
@@ -8,7 +7,6 @@ using LiteNet.Quality;
 
 
 using LiteGame.Battle.Session;
-using LiteSync.Client;
 using LiteGame.Battle.Dev.Diagnostics;
 using LiteGame.Dev.WeakNet.Profile;
 using LiteGame.Dev.WeakNet.Stats;
@@ -23,21 +21,17 @@ namespace LiteGame.Dev.NetDebug
     {
         private readonly WeakNetRuntime _weakNet;
         private readonly Func<BattleDebugPort> _debugPort;
-        private readonly Func<IBattleClient> _battleClient;
 
         /// <param name="weakNet">弱网运行实例（可为 null——未装配时读模型显示"未启用"）。</param>
-        /// <param name="debugPort">当前对局调试开关面取件（通常 <c>() =&gt; BattleDiagnostics.Current?.DebugPort</c>；null = 恒无对局）。</param>
-        /// <param name="battleClient">当前对局会话客户端取件（断线/重连动作口；null = 恒无对局）。</param>
-        public NetworkDebug(WeakNetRuntime weakNet, Func<BattleDebugPort> debugPort,
-            Func<IBattleClient> battleClient)
+        /// <param name="debugPort">当前对局网络调试口（通常 <c>() =&gt; BattleDiagnostics.Current?.DebugPort</c>；null = 恒无对局）。</param>
+        public NetworkDebug(WeakNetRuntime weakNet, Func<BattleDebugPort> debugPort)
         {
             _weakNet = weakNet;
             _debugPort = debugPort;
-            _battleClient = battleClient;
         }
 
         /// <summary>当前对局是否存在（无对局时动作一律拒绝、读数整组隐藏）。</summary>
-        public bool HasBattle => BattleClient != null;
+        public bool HasBattle => DebugPort != null;
 
         /// <summary>当前会话相位（无对局 = Idle）。</summary>
         public ClientSessionPhase Phase
@@ -98,8 +92,8 @@ namespace LiteGame.Dev.NetDebug
         /// </summary>
         public bool TryForceDisconnect(out string error)
         {
-            IBattleClient client = BattleClient;
-            if (client == null || !BattleDiagnostics.TryTake(out BattleDiagnostics.Snapshot snapshot))
+            BattleDebugPort port = DebugPort;
+            if (port == null || !BattleDiagnostics.TryTake(out BattleDiagnostics.Snapshot snapshot))
             {
                 error = "无对局（未进房）";
                 return false;
@@ -112,7 +106,7 @@ namespace LiteGame.Dev.NetDebug
                 return false;
             }
 
-            client.Disconnect();
+            port.ForceDisconnect();
             error = null;
             return true;
         }
@@ -123,8 +117,8 @@ namespace LiteGame.Dev.NetDebug
         /// </summary>
         public bool TryBeginReconnect(out string error)
         {
-            IBattleClient client = BattleClient;
-            if (client == null || !BattleDiagnostics.TryTake(out BattleDiagnostics.Snapshot snapshot))
+            BattleDebugPort port = DebugPort;
+            if (port == null || !BattleDiagnostics.TryTake(out BattleDiagnostics.Snapshot snapshot))
             {
                 error = "无对局（未进房）";
                 return false;
@@ -137,7 +131,7 @@ namespace LiteGame.Dev.NetDebug
                 return false;
             }
 
-            if (!client.BeginReconnect())
+            if (!port.BeginReconnect())
             {
                 error = "重连未发起（票据已耗尽或相位已变化）";
                 return false;
@@ -156,8 +150,6 @@ namespace LiteGame.Dev.NetDebug
             => phase == ClientSessionPhase.SuspectedLost;
 
         private BattleDebugPort DebugPort => _debugPort != null ? _debugPort() : null;
-
-        private IBattleClient BattleClient => _battleClient != null ? _battleClient() : null;
 
         /// <summary>当前对局快照（读数一律经快照，不逐个抓上下文属性；无对局 = false）。</summary>
         private bool TryPeek(out BattleDiagnostics.Snapshot snapshot)

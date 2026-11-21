@@ -79,15 +79,19 @@ namespace LiteFramework.Core.Tests
             fixture.Source("Packages/com.litegame.net/Quality/Good.cs", "LiteNet.Quality");
             fixture.Source("Assets/LiteTesting/Runtime/Clock/Good.cs", "LiteTesting.Clock");
             fixture.Source("Assets/Tests/Feature/Good.cs", "LiteGame.Tests.Feature");
+            fixture.Source("Server/Features/Room/Kernel/Good.cs", "Server.Features.Room.Kernel");
+            fixture.Source("Server/Features/Room/Hosting/Bad.cs", "RoomServer.Hosting");
             var scoped = fixture.Run("--all", "--strict", "--scope", "Assets\\LiteGame\\Feature", "--json", fixture.Report);
             Assert.Equal(0, scoped.Exit);
             using (var report = JsonDocument.Parse(File.ReadAllText(fixture.Report))) Assert.Equal(0, report.RootElement.GetArrayLength());
             Assert.Equal(1, fixture.Run("--all", "--strict", "--json", fixture.Report).Exit);
             using (var report = JsonDocument.Parse(File.ReadAllText(fixture.Report)))
-                Assert.Equal("Assets/LiteGame/Other/Bad.cs", Assert.Single(report.RootElement.EnumerateArray()).GetProperty("file").GetString());
+                Assert.Equal(new[] { "Assets/LiteGame/Other/Bad.cs", "Server/Features/Room/Hosting/Bad.cs" },
+                    report.RootElement.EnumerateArray().Select(item => item.GetProperty("file").GetString()).OrderBy(file => file).ToArray());
             Assert.Equal(0, fixture.Run("--all").Exit);
             Assert.Equal(2, fixture.Run("--unsupported-option").Exit);
             fixture.Source("Assets/LiteGame/Other/Bad.cs", "LiteGame.Other");
+            fixture.Source("Server/Features/Room/Hosting/Bad.cs", "Server.Features.Room.Hosting");
             Assert.Equal(0, fixture.Run("--all", "--strict").Exit);
         }
 

@@ -8,12 +8,10 @@ using LiteSync.Protocol.Proto;
 using LiteSim;
 using LiteGame.Battle.Input;
 
-using LiteSync.Client;
 using LiteGame.Battle.Session.Network;
 using LiteGame.Battle.View;
 using LiteGame.App.Development;
 using LiteSim.Match;
-using LiteSync.Client.Session;
 
 
 
@@ -57,10 +55,10 @@ namespace LiteGame.Battle.Session.Runtime
         public long ReconcileCount => Context.ReconcileCount;
 
         /// <summary>本局地图行键（JoinAck 权威事实）。</summary>
-        public int MapId => _battle.Client.MapId;
+        public int MapId => _battle.MapId;
 
         /// <summary>StartGame 是否已到达（重入/迟到等待用）。</summary>
-        public bool HasStarted => _battle.Client.HasStartGame && _battle.Client.StartGame != null;
+        public bool HasStarted => _battle.HasStarted;
 
         /// <summary>解读世界是否已建立。</summary>
         public bool HasSimulation => Context.Sim != null;
@@ -74,7 +72,7 @@ namespace LiteGame.Battle.Session.Runtime
             IBattleDevDiagnostics diagnostics = null)
         {
             Match = match ?? throw new ArgumentNullException(nameof(match));
-            _battle = Match.BattleClient;
+            _battle = Context.SessionClient;
             _dev = dev;
             _diagnostics = diagnostics;
             _waitCancellation = new CancellationTokenSource();
@@ -132,13 +130,12 @@ namespace LiteGame.Battle.Session.Runtime
             if (Outcome.HasValue) return false;
 
             CancellationToken ownerToken = _waitCancellation.Token;
-            RoomClient client = _battle.Client;
             var ready = new UniTaskCompletionSource<bool>();
             void OnStart(StartGame _) => ready.TrySetResult(true);
             void OnEnd(BattleRunOutcome _) => ready.TrySetResult(false);
             try
             {
-                client.OnStartGame += OnStart;
+                _battle.StartGameReceived += OnStart;
                 Ended += OnEnd;
                 // 订阅后按开局、终局顺序复检；无早到事实时，各事件与取消先到先得。
                 if (HasStarted) return true;
@@ -151,7 +148,7 @@ namespace LiteGame.Battle.Session.Runtime
             }
             finally
             {
-                client.OnStartGame -= OnStart;
+                _battle.StartGameReceived -= OnStart;
                 Ended -= OnEnd;
             }
         }

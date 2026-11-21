@@ -28,6 +28,15 @@ namespace LiteGame.Tests.UI.PlayMode
             s_content = content;
         }
 
+        internal static async UniTask ShutdownAsync()
+        {
+            if (s_content == null) return;
+            var content = s_content;
+            await content.ShutdownAsync();
+            content.Dispose();
+            s_content = null;
+        }
+
         /// <summary>加载资产并立即归还句柄（与旧门面同语义；失败含 location）。</summary>
         public static async UniTask<T> LoadAssetAsync<T>(string location, CancellationToken ct = default)
             where T : UnityEngine.Object

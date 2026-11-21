@@ -1,11 +1,11 @@
 {
  "rule": "AR1 路径 = 命名空间：目录逐段等于 namespace（零例外）；存量棘轮只减不增",
  "guard": "python scripts/gate/namespace-path.py",
- "generator": "python scripts/gate/namespace-path.py --update-baseline",
+ "generator": "python scripts/gate/namespace-path.py --merge-baseline",
  "version": 1,
- "generatedAt": "2026-11-14T17:42:59+08:00",
- "gitHead": "12745ddc5bc1435fbd23ae0404d7483832f307f9",
- "dirty": false,
+ "generatedAt": "2026-11-19T21:12:32+08:00",
+ "gitHead": "ca4f710ba899e88b6741d80e50eb72a0ccb402ac",
+ "dirty": true,
  "scope": [
   "Assets/LiteGame",
   "Assets/LiteCodeGen",
@@ -14,20 +14,25 @@
   "Packages/com.litegame.framework",
   "Packages/com.litegame.sim",
   "Packages/com.litegame.net",
-  "Packages/com.litegame.sync"
+  "Packages/com.litegame.sync",
+  "Server/RoomServer",
+  "Server/MetaServer",
+  "Server/ReplayTool",
+  "Server/Core",
+  "Server/Features",
+  "Server/Apps"
  ],
  "dirNameReportOnly": [
   "Services"
  ],
  "noIntentReportOnly": {
-  "Core": 120,
-  "Services": 220
+  "Core": 86,
+  "Services": 183
  },
  "counts": {
-  "filesScanned": 1109,
-  "total": 854,
-  "namespace": 803,
-  "no-namespace": 15,
+  "total": 860,
+  "namespace": 804,
+  "no-namespace": 20,
   "dir-name": 36,
   "path-segment": 0
  },
@@ -313,6 +318,12 @@
    "file": "Assets/LiteGame/App/ClientEntry.cs",
    "expected": "LiteGame.App",
    "actual": "LiteGame"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/LiteGame/App/Pages/PageFlow.cs",
+   "expected": "LiteGame.App.Pages",
+   "actual": "LiteGame.Lobby.Navigation"
   },
   {
    "kind": "namespace",
@@ -5154,6 +5165,36 @@
    "kind": "no-namespace",
    "file": "Packages/com.litegame.sim/Properties/AssemblyInfo.cs",
    "expected": "LiteSim.Properties",
+   "actual": ""
+  },
+  {
+   "kind": "no-namespace",
+   "file": "Server/Apps/GameRoom/Program.cs",
+   "expected": "Server.Apps.GameRoom",
+   "actual": ""
+  },
+  {
+   "kind": "no-namespace",
+   "file": "Server/Apps/GameRoom/Properties/AssemblyInfo.cs",
+   "expected": "Server.Apps.GameRoom.Properties",
+   "actual": ""
+  },
+  {
+   "kind": "no-namespace",
+   "file": "Server/Apps/Meta/Program.cs",
+   "expected": "Server.Apps.Meta",
+   "actual": ""
+  },
+  {
+   "kind": "no-namespace",
+   "file": "Server/Apps/Meta/Properties/AssemblyInfo.cs",
+   "expected": "Server.Apps.Meta.Properties",
+   "actual": ""
+  },
+  {
+   "kind": "no-namespace",
+   "file": "Server/Features/Properties/AssemblyInfo.cs",
+   "expected": "Server.Features.Properties",
    "actual": ""
   }
  ]

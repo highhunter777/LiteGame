@@ -8,18 +8,21 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using LiteSim;
 using LiteTesting;
-using MetaServer.Modules.Auth;
+using Server.Apps.Meta.Auth;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
-using RoomServer;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Match;
+using Server.Apps.Meta;
+using MetaOps = Server.Apps.Meta.Ops.Ops;
+using Server.Features.Contracts.Persistence;
+using Server.Apps.GameRoom.Storage;
 
 
-namespace MetaServer.IntegrationTests
+namespace Server.Apps.Meta.IntegrationTests
 {
     /// <summary>
     /// 结算链真实端到端 L3（《上云测试专项设计》§6 第 4 条："结果在 Meta 可查（按账号）； 同一结果重复提交 100 次只落一条"）：真 Kestrel + 真 Mongo 测试容器 + 真迁移（v4）。
@@ -182,7 +185,7 @@ namespace MetaServer.IntegrationTests
                 if (matches[i].GetProperty("matchId").GetString() == matchId) mine++;
             Assert.Equal(1, mine);
 
-            Ops ops = app.Services.GetRequiredService<Ops>();
+            MetaOps ops = app.Services.GetRequiredService<MetaOps>();
             Assert.Equal(1, ops.MatchResultsStored);
             Assert.Equal(99, ops.MatchResultsDuplicates);
         }

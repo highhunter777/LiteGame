@@ -43,16 +43,16 @@ namespace LiteGame.Tests.EditMode
         [Category(TestCategory.Contract)]
         public void 屏心射线解算_瞄准点落屏心射线与地面交点()
         {
-            _camera.transform.position = new Vector3(5f, 10f, 7f);
-            _camera.transform.rotation = Quaternion.Euler(90f, 0f, 0f);   // 正下视：屏心射线打 (5,0,7)
+            _camera.transform.position = new Vector3(5f, 2f, 7f);
+            _camera.transform.rotation = Quaternion.Euler(45f, 0f, 0f);   // 屏心射线打在 (5,0,9)
 
             _source.Sample(new SimVector3(5f, 0f, 7f));
             bool has = _source.TryGetAimPoint(out Vector3 point);
 
-            Assert.IsTrue(has, "屏心射线必交地面 ⇒ 恒有点");
+            Assert.IsTrue(has, "有效俯角内，屏心射线与地面相交");
             Assert.AreEqual(5f, point.x, 0.01f, "屏心交点 X（不随鼠标位漂移）");
             Assert.AreEqual(0f, point.y, 0.01f, "地面点 Y=0");
-            Assert.AreEqual(7f, point.z, 0.01f, "屏心交点 Z");
+            Assert.AreEqual(9f, point.z, 0.01f, "屏心交点 Z");
         }
 
         [Test]

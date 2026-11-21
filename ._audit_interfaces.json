@@ -1,0 +1,1128 @@
+[
+ {
+  "name": "IVirtualListUnbind",
+  "file": "Runtime/Services/UI/Widgets/List/IVirtualListUnbind.cs",
+  "line": 11,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindListSource.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Widgets/List/VirtualList.cs x1"
+  ],
+  "refCount": 2
+ },
+ {
+  "name": "ITimelineRunner",
+  "file": "Runtime/Core/Clock/ITimelineRunner.cs",
+  "line": 10,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Clock/GameTimelineRunner.cs x1",
+   "Assets/LiteGame/App/Composition/CompositionRoot.cs x1",
+   "Tests/LiteFramework.Core.Tests/TimelineTests.cs x1"
+  ],
+  "refCount": 3
+ },
+ {
+  "name": "IUndoableCommandHandler",
+  "file": "Runtime/Core/Command/IUndoableCommandHandler.cs",
+  "line": 7,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Command/CommandBus.cs x1",
+   "Assets/LiteGame/Battle/Commands/TeleportToAimHandler.cs x1",
+   "Tests/LiteFramework.Core.Tests/CommandAdvancedTests.cs x1"
+  ],
+  "refCount": 3
+ },
+ {
+  "name": "IMatchEventBus",
+  "file": "Runtime/Core/Event/IEventBus.cs",
+  "line": 44,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Event/EventBus.cs x1",
+   "Assets/LiteGame/Battle/Session/Runtime/BattleDomainFactory.cs x1",
+   "Assets/Tests/EditMode/Battle/Session/BattleSessionLifetimeEditModeTests.cs x1"
+  ],
+  "refCount": 3
+ },
+ {
+  "name": "IMainThreadDispatcher",
+  "file": "Runtime/Core/Threading/IMainThreadDispatcher.cs",
+  "line": 9,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Threading/MainThreadDispatcher.cs x1",
+   "Packages/com.litegame.framework/Runtime/Hosting/Lifecycle/FrameworkInfrastructure.cs x2"
+  ],
+  "refCount": 3
+ },
+ {
+  "name": "ISetting",
+  "file": "Runtime/Services/Settings/ISetting.cs",
+  "line": 10,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/Settings/Setting.cs x1",
+   "Assets/LiteGame/Settings/GameSettings.cs x2"
+  ],
+  "refCount": 3
+ },
+ {
+  "name": "IHudView",
+  "file": "Runtime/Services/UI/Hud/IHudView.cs",
+  "line": 8,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Hud/HudAssemblerBase.cs x1",
+   "Assets/LiteGame/Battle/Hud/IBattleHudView.cs x1",
+   "Assets/LiteGame/Battle/Hud/Model/BattleHudView.cs x1"
+  ],
+  "refCount": 3
+ },
+ {
+  "name": "IVfxCatalog",
+  "file": "Runtime/Services/Vfx/IVfxCatalog.cs",
+  "line": 6,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/Vfx/Handle/VfxService.cs x2",
+   "Assets/LiteGame/Battle/View/Catalog/VfxCatalog.cs x1"
+  ],
+  "refCount": 3
+ },
+ {
+  "name": "IRecoveryActions",
+  "file": "Runtime/Hosting/Recovery/IRecoveryActions.cs",
+  "line": 9,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Hosting/Recovery/ErrorRecoveryService.cs x2",
+   "Assets/LiteGame/App/Lifecycle/AppRecoveryActions.cs x1",
+   "Tests/LiteFramework.Core.Tests/ErrorRecoveryServiceTests.cs x1"
+  ],
+  "refCount": 4
+ },
+ {
+  "name": "IContentLocationCatalog",
+  "file": "Runtime/Services/Content/Loading/IContentLocationCatalog.cs",
+  "line": 6,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Adapters/YooAsset/YooAssetContentService.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Health/AssetsHealthProbe.cs x2"
+  ],
+  "refCount": 4
+ },
+ {
+  "name": "IGameClock",
+  "file": "Runtime/Core/Clock/IGameClock.cs",
+  "line": 9,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Clock/GameClock.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Clock/GameTimelineRunner.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Audio/AudioService.cs x2"
+  ],
+  "refCount": 5
+ },
+ {
+  "name": "IContentCandidateRuntime",
+  "file": "Runtime/Services/Content/Activation/IContentActivator.cs",
+  "line": 10,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Adapters/YooAsset/YooAssetContentService.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Activation/PatchRunner.cs x2",
+   "Assets/LiteGame/App/Composition/CompositionRoot.cs x1",
+   "Assets/Tests/EditMode/Platform/GameEntryEditModeTests.cs x1"
+  ],
+  "refCount": 5
+ },
+ {
+  "name": "IContentCacheMaintenance",
+  "file": "Runtime/Services/Content/Activation/IContentCacheMaintenance.cs",
+  "line": 11,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/Content/Activation/ContentCacheMaintenance.cs x1",
+   "Assets/LiteGame/App/Composition/CompositionRoot.cs x1",
+   "Assets/LiteGame/App/Lifecycle/AppRecoveryActions.cs x3"
+  ],
+  "refCount": 5
+ },
+ {
+  "name": "IDiskSpaceProbe",
+  "file": "Runtime/Services/Content/Health/Space/IDiskSpaceProbe.cs",
+  "line": 6,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/Content/Activation/PatchCoordinator.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Health/Space/DriveInfoSpaceProbe.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Health/Space/WriteProbeDiskSpaceProbe.cs x1",
+   "Tests/LiteFramework.Core.Tests/Content/FakeCandidateFileSource.cs x1"
+  ],
+  "refCount": 5
+ },
+ {
+  "name": "IReplaceTransition",
+  "file": "Runtime/Services/UI/Navigation/IReplaceTransition.cs",
+  "line": 12,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Service/UIService.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Transition/UITransitionRunner.cs x2",
+   "Assets/Tests/EditMode/UI/Navigation/UITransitionEditModeTests.cs x2"
+  ],
+  "refCount": 5
+ },
+ {
+  "name": "ISafeAreaStrategy",
+  "file": "Runtime/Services/UI/Style/Theme/ISafeAreaStrategy.cs",
+  "line": 7,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Widgets/Core/SafeAreaReceiver.cs x3",
+   "Assets/LiteGame/Dev/UI/Preview/PreviewSafeAreaStrategy.cs x1",
+   "Assets/Tests/EditMode/UI/Widget/Runtime/SafeAreaEditModeTests.cs x1"
+  ],
+  "refCount": 5
+ },
+ {
+  "name": "ITimeline",
+  "file": "Runtime/Core/Clock/ITimelineRunner.cs",
+  "line": 16,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Clock/GameTimelineRunner.cs x5",
+   "Tests/LiteFramework.Core.Tests/TimelineTests.cs x1"
+  ],
+  "refCount": 6
+ },
+ {
+  "name": "IContentActivator",
+  "file": "Runtime/Services/Content/Activation/IContentActivator.cs",
+  "line": 18,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/Content/Activation/PatchCoordinator.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Activation/PatchRunner.cs x1",
+   "Assets/Tests/EditMode/Content/Runtime/ContentRuntimeAdaptersEditModeTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/Content/PatchCoordinatorFixture.cs x1",
+   "Tests/LiteFramework.Core.Tests/Content/ReleaseRecoveryTests.cs x1"
+  ],
+  "refCount": 6
+ },
+ {
+  "name": "ICandidateFileSource",
+  "file": "Runtime/Services/Content/Candidate/ICandidateFileSource.cs",
+  "line": 7,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/Content/Activation/PatchCoordinator.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/CandidateContentVerifier.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/FileSystemCandidateFileSource.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/ReleaseCandidateStorage.cs x1",
+   "Tests/LiteFramework.Core.Tests/Content/FakeCandidateFileSource.cs x1"
+  ],
+  "refCount": 6
+ },
+ {
+  "name": "ICandidateProvider",
+  "file": "Runtime/Services/Content/Candidate/ICandidateProvider.cs",
+  "line": 9,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/Content/Activation/PatchRunner.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/FileSystemCandidateProvider.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/Http/HttpCandidateProvider.cs x1",
+   "Assets/LiteGame/App/Composition/CompositionRoot.cs x1",
+   "Assets/Tests/EditMode/Content/Runtime/ContentRuntimeAdaptersEditModeTests.cs x1"
+  ],
+  "refCount": 6
+ },
+ {
+  "name": "IPopInterceptor",
+  "file": "Runtime/Services/UI/Navigation/IPopInterceptor.cs",
+  "line": 6,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Dialog/DefaultPopInterceptor.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Navigation/UIStack.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Service/UIService.cs x2",
+   "Assets/Tests/EditMode/UI/Acceptance/UIU1EditModeTests.cs x2"
+  ],
+  "refCount": 6
+ },
+ {
+  "name": "IUIOperationQueue",
+  "file": "Runtime/Services/UI/Navigation/IUIOperationQueue.cs",
+  "line": 9,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Dialog/DialogService.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Navigation/UINavigationController.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Navigation/UIOperationQueue.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Transition/UITransitionRunner.cs x1",
+   "Tests/LiteFramework.Core.Tests/ArchitectureGuardTests.cs x2"
+  ],
+  "refCount": 6
+ },
+ {
+  "name": "ILogSink",
+  "file": "Runtime/Core/Logging/ILogSink.cs",
+  "line": 6,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Diagnostics/StructuredLogSink.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Logging/ILog.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Logging/Log.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Logging/LogService.cs x3",
+   "Assets/Tests/EditMode/Meta/MetaEntryEditModeTests.cs x1"
+  ],
+  "refCount": 7
+ },
+ {
+  "name": "IUIFormQuery",
+  "file": "Runtime/Services/UI/Form/IUIFormQuery.cs",
+  "line": 8,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Navigation/UIModalStack.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Service/UIService.cs x5"
+  ],
+  "refCount": 7
+ },
+ {
+  "name": "IEventSubscription",
+  "file": "Runtime/Core/Event/IEventBus.cs",
+  "line": 47,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Event/EventBus.cs x3",
+   "Assets/LiteGame/Battle/Feedback/HitFeedbackDispatcher.cs x1",
+   "Assets/Tests/EditMode/Battle/Session/BattleSessionLifetimeEditModeTests.cs x2",
+   "Tests/LiteFramework.Core.Tests/ChannelConformanceTests.cs x2"
+  ],
+  "refCount": 8
+ },
+ {
+  "name": "IEventChannel",
+  "file": "Runtime/Core/Event/IEventChannel.cs",
+  "line": 9,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Event/EventBus.cs x6",
+   "Packages/com.litegame.framework/Runtime/Core/Event/EventChannel.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Event/SignalChannel.cs x1"
+  ],
+  "refCount": 8
+ },
+ {
+  "name": "ILog",
+  "file": "Runtime/Core/Logging/ILog.cs",
+  "line": 9,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Logging/Log.cs x4",
+   "Packages/com.litegame.framework/Runtime/Core/Logging/LogService.cs x1",
+   "Packages/com.litegame.framework/Runtime/Hosting/Lifecycle/FrameworkInfrastructure.cs x2",
+   "Assets/Tests/EditMode/Platform/GameEntryEditModeTests.cs x1"
+  ],
+  "refCount": 8
+ },
+ {
+  "name": "ILogHelper",
+  "file": "Runtime/Core/Logging/ILogHelper.cs",
+  "line": 12,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Adapters/Unity/Logging/UnityLogHelper.cs x2",
+   "Packages/com.litegame.framework/Runtime/Core/Logging/ILog.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Logging/Log.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Logging/LogService.cs x2",
+   "Assets/Tests/EditMode/Battle/Session/BattleSessionLifetimeEditModeTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/LogTests.cs x1"
+  ],
+  "refCount": 8
+ },
+ {
+  "name": "ICandidateFile",
+  "file": "Runtime/Services/Content/Candidate/ICandidateFile.cs",
+  "line": 6,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/CandidateContentVerifier.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/FileSystemCandidateFileSource.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/ICandidateFileSource.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/ReleaseCandidateStorage.cs x1",
+   "Assets/Tests/EditMode/Content/Runtime/ContentRuntimeAdaptersEditModeTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/Content/FakeCandidateFileSource.cs x2"
+  ],
+  "refCount": 8
+ },
+ {
+  "name": "IVirtualListSource",
+  "file": "Runtime/Services/UI/Widgets/List/IVirtualListSource.cs",
+  "line": 10,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindListSource.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Widgets/List/SimpleListView.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Widgets/List/VirtualList.cs x2",
+   "Assets/Tests/UI/PlayMode/UI/Widget/ListPlayModeTests.cs x3"
+  ],
+  "refCount": 8
+ },
+ {
+  "name": "ICandidateFetcher",
+  "file": "Runtime/Services/Content/Candidate/ICandidateFetcher.cs",
+  "line": 12,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/Content/Activation/PatchCoordinator.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/Http/HttpCandidateFetcher.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/LocalDirectoryCandidateFetcher.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/ReleaseCandidateStorage.cs x3",
+   "Assets/LiteGame/App/Composition/CompositionRoot.cs x1",
+   "Tests/LiteFramework.Core.Tests/Content/PatchCoordinatorFixture.cs x1"
+  ],
+  "refCount": 9
+ },
+ {
+  "name": "ICandidateHealthCheck",
+  "file": "Runtime/Services/Content/Health/ICandidateHealthCheck.cs",
+  "line": 11,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/Content/Activation/PatchCoordinator.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/ReleaseCandidateStorage.cs x3",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Health/CompositeHealthCheck.cs x1",
+   "Assets/Tests/EditMode/Content/Runtime/ContentRuntimeAdaptersEditModeTests.cs x2",
+   "Tests/LiteFramework.Core.Tests/Content/PatchCoordinatorFixture.cs x1"
+  ],
+  "refCount": 9
+ },
+ {
+  "name": "IConfirmDialog",
+  "file": "Runtime/Services/UI/Navigation/IConfirmDialog.cs",
+  "line": 8,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Dialog/ConfirmDialogRouter.cs x2",
+   "Assets/LiteGame/Settings/Presentation/Page_SettingsLogic.cs x3",
+   "Assets/LiteGame/Settings/Presentation/SettingsPageServices.cs x2",
+   "Assets/Tests/EditMode/UI/Dialog/ConfirmDialogRouterEditModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/UI/SettingsPagePlayModeTests.cs x1"
+  ],
+  "refCount": 9
+ },
+ {
+  "name": "IThemeGraphicWriter",
+  "file": "Runtime/Services/UI/Style/Theme/IThemeGraphicWriter.cs",
+  "line": 9,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Form/UIForm.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Style/Theme/UIThemeBinder.cs x3",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Widgets/Bar/StarRating.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Widgets/Input/StateButton.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Widgets/Nav/TabGroup.cs x1",
+   "Assets/LiteGame/Editor/UITools/Validation/Rules/Visual/StyleRefRule.cs x1",
+   "Assets/Tests/EditMode/UI/Theme/UIThemeBinderEditModeTests.cs x1"
+  ],
+  "refCount": 9
+ },
+ {
+  "name": "IUIListRows",
+  "file": "Runtime/Services/UI/Widgets/List/IUIListRows.cs",
+  "line": 10,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindIndex.Api.g.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindIndex.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindListSource.cs x6",
+   "Assets/LiteGame/App/Pages/UIListRowSet.cs x1"
+  ],
+  "refCount": 9
+ },
+ {
+  "name": "IEventBus",
+  "file": "Runtime/Core/Event/IEventBus.cs",
+  "line": 14,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Event/EventBus.cs x1",
+   "Assets/LiteGame/Battle/Session/Runtime/BattleContext.cs x3",
+   "Assets/LiteGame/Battle/Session/Runtime/BattleDomainFactory.cs x1",
+   "Assets/LiteGame/Battle/View/Assembly/BattleViewSceneAssembler.cs x1",
+   "Assets/LiteGame/Battle/View/Entities/SimView.cs x3",
+   "Assets/Tests/EditMode/Sim/SimViewEditModeTests.cs x1"
+  ],
+  "refCount": 10
+ },
+ {
+  "name": "IWallClock",
+  "file": "Runtime/Core/Clock/IWallClock.cs",
+  "line": 8,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Clock/SystemWallClock.cs x2",
+   "Packages/com.litegame.framework/Runtime/Core/Diagnostics/StructuredLogSink.cs x2",
+   "Packages/com.litegame.framework/Runtime/Hosting/Diagnostics/StructuredLogInstaller.cs x1",
+   "Packages/com.litegame.framework/Runtime/Hosting/Lifecycle/FrameworkClocks.cs x3",
+   "Packages/com.litegame.framework/Runtime/Hosting/Lifecycle/FrameworkInfrastructure.cs x2",
+   "Tests/LiteFramework.Core.Tests/StructuredLogSinkTests.cs x1"
+  ],
+  "refCount": 11
+ },
+ {
+  "name": "IAsyncCommandHandler",
+  "file": "Runtime/Core/Command/IAsyncCommandHandler.cs",
+  "line": 9,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Command/CommandBus.cs x1",
+   "Assets/LiteGame/Dev/Commands/GMSceneCommands.cs x8",
+   "Tests/LiteFramework.Core.Tests/CommandAdvancedTests.cs x2"
+  ],
+  "refCount": 11
+ },
+ {
+  "name": "IPathProvider",
+  "file": "Runtime/Core/IO/IPathProvider.cs",
+  "line": 7,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Adapters/Unity/IO/UnityPathProvider.cs x2",
+   "Packages/com.litegame.framework/Runtime/Core/IO/FileSystem.cs x2",
+   "Assets/Tests/EditMode/Platform/GameEntryEditModeTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/Content/ContentCacheMaintenanceTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/Content/Json/ContentJsonTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/Content/ReleaseRecoveryTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/FileSystemTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/SettingServiceTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/SettingTests.cs x1"
+  ],
+  "refCount": 11
+ },
+ {
+  "name": "IActivationRecordIO",
+  "file": "Runtime/Services/Content/Activation/IActivationRecordIO.cs",
+  "line": 6,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/Content/Activation/ActivationTransactionStore.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Activation/FileActivationRecordIO.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/ICandidateFileSource.cs x1",
+   "Assets/Tests/EditMode/Content/Runtime/ContentRuntimeAdaptersEditModeTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/Content/ContentCacheMaintenanceTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/Content/PatchCoordinatorFixture.cs x1",
+   "Tests/LiteFramework.Core.Tests/Content/ReleaseRecoveryTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/Hosting/ActivationRecordIntegrityTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/Hosting/ActivationTransactionStoreTests.cs x1"
+  ],
+  "refCount": 11
+ },
+ {
+  "name": "IGenerationSink",
+  "file": "Runtime/Services/Content/Loading/IGenerationSink.cs",
+  "line": 8,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Adapters/YooAsset/YooAssetContentService.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Activation/PatchCoordinator.cs x2",
+   "Assets/LiteGame/App/Composition/CompositionRoot.cs x3",
+   "Assets/Tests/EditMode/Content/Runtime/ContentRuntimeAdaptersEditModeTests.cs x3",
+   "Assets/Tests/EditMode/Platform/GameEntryEditModeTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/Content/PatchCoordinatorFixture.cs x1"
+  ],
+  "refCount": 12
+ },
+ {
+  "name": "ISignatureVerifier",
+  "file": "Runtime/Services/Content/Release/ISignatureVerifier.cs",
+  "line": 6,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/Content/Activation/PatchRunner.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Release/ReleaseManifestValidator.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Release/RsaSignatureVerifier.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Release/TrustedKeyStore.cs x2",
+   "Assets/Tests/EditMode/Content/Candidate/HttpCandidateProviderEditModeTests.cs x1",
+   "Assets/Tests/EditMode/Content/Runtime/ContentRuntimeAdaptersEditModeTests.cs x2",
+   "Tests/LiteFramework.Core.Tests/Content/ReleaseManifestTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/IdentityContextTests.cs x1"
+  ],
+  "refCount": 12
+ },
+ {
+  "name": "ILocaleBound",
+  "file": "Runtime/Services/UI/Localization/ILocaleBound.cs",
+  "line": 10,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindBase.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Form/UIForm.cs x3",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Service/UIService.cs x1",
+   "Assets/Tests/EditMode/UI/LText/LTextWiringEditModeTests.cs x6"
+  ],
+  "refCount": 12
+ },
+ {
+  "name": "IUIInteractable",
+  "file": "Runtime/Services/UI/Widgets/Core/IUIInteractable.cs",
+  "line": 6,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindIndex.cs x3",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Widgets/Input/UIDropdownWrap.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Widgets/Input/UIInputFieldWrap.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Widgets/Input/UISliderWrap.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Widgets/Input/UIToggleWrap.cs x2",
+   "Assets/Tests/EditMode/UI/Binding/UIBindIndexInteractableEditModeTests.cs x1"
+  ],
+  "refCount": 12
+ },
+ {
+  "name": "IJsonSerializer",
+  "file": "Runtime/Core/IO/IJsonSerializer.cs",
+  "line": 7,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Adapters/Newtonsoft/NewtonsoftJsonSerializer.cs x2",
+   "Packages/com.litegame.framework/Runtime/Core/IO/FileSystem.cs x2",
+   "Assets/Tools/DisciplineScanner/Scripts/DisciplineScanner.cs x1",
+   "Tests/LiteFramework.Core.Tests/Content/ContentCacheMaintenanceTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/Content/Json/ContentJsonTests.cs x2",
+   "Tests/LiteFramework.Core.Tests/Content/ReleaseRecoveryTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/DisciplineScannerTests.cs x2",
+   "Tests/LiteFramework.Core.Tests/FileSystemTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/SettingServiceTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/SettingTests.cs x1"
+  ],
+  "refCount": 14
+ },
+ {
+  "name": "IHudDriver",
+  "file": "Runtime/Services/UI/Hud/IHudDriver.cs",
+  "line": 7,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Hud/HudAssemblerBase.cs x4",
+   "Assets/LiteGame/Battle/Hud/Crosshair/BattleCrosshairDriver.cs x1",
+   "Assets/LiteGame/Battle/Hud/Drivers/BattleHudDriver.cs x2",
+   "Assets/LiteGame/Battle/Hud/Drivers/BattleKillFeedDriver.cs x2",
+   "Assets/LiteGame/Battle/Hud/Drivers/BattleNetworkHudDriver.cs x2",
+   "Assets/LiteGame/Battle/Hud/Drivers/BattleRankboardDriver.cs x2",
+   "Assets/LiteGame/Battle/Hud/Drivers/BattleRespawnHudDriver.cs x2"
+  ],
+  "refCount": 15
+ },
+ {
+  "name": "ICommandHandler",
+  "file": "Runtime/Core/Command/ICommandHandler.cs",
+  "line": 5,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Command/CommandBus.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Command/IUndoableCommandHandler.cs x1",
+   "Assets/LiteGame/Dev/Console/GMResetClockHandler.cs x1",
+   "Assets/LiteGame/Dev/NetDebug/ForceDisconnectHandler.cs x1",
+   "Assets/LiteGame/Dev/NetDebug/ForceReconnectHandler.cs x1",
+   "Assets/LiteGame/Dev/NetDebug/SetAutoReconnectSuppressedHandler.cs x1",
+   "Assets/LiteGame/Dev/WeakNet/Commands/SetWeakNetPresetHandler.cs x1",
+   "Assets/Tests/EditMode/Debug/DebugKernelEditModeTests.cs x2",
+   "Assets/Tests/EditMode/Debug/Net/WeakNetWiringEditModeTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/CommandAdvancedTests.cs x3",
+   "Tests/LiteFramework.Core.Tests/CommandBusTests.cs x3"
+  ],
+  "refCount": 16
+ },
+ {
+  "name": "IVfxService",
+  "file": "Runtime/Services/Vfx/IVfxService.cs",
+  "line": 19,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/Vfx/Handle/VfxHandle.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Vfx/Handle/VfxService.cs x2",
+   "Assets/LiteGame/Battle/Feedback/BattleFeedbackAssembler.cs x2",
+   "Assets/LiteGame/Battle/View/Assembly/BattleViewGroupFactory.cs x2",
+   "Assets/LiteGame/Battle/View/Assembly/BattleViewRig.cs x1",
+   "Assets/LiteGame/Battle/Weapons/Fx/BattleImpactFxDriver.cs x2",
+   "Assets/LiteGame/Battle/Weapons/Fx/BattleMuzzleFlashDriver.cs x2",
+   "Assets/LiteGame/Battle/Weapons/Fx/BattleRemoteMuzzleFlashDriver.cs x2",
+   "Assets/Tests/EditMode/Battle/Fx/BattleCombatFxEditModeTests.cs x1",
+   "Assets/Tests/EditMode/Battle/Net/BattleRemoteFireEditModeTests.cs x1"
+  ],
+  "refCount": 16
+ },
+ {
+  "name": "ITickable",
+  "file": "Runtime/Core/Clock/ITickable.cs",
+  "line": 6,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Clock/IGameClock.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Clock/ITimelineRunner.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Command/CommandBus.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Event/IEventBus.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Fsm/HierarchicalStageMachine.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Fsm/StageMachine.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Threading/IMainThreadDispatcher.cs x1",
+   "Packages/com.litegame.framework/Runtime/Hosting/Lifecycle/IClientCompositionRoot.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Anim/UIAnimationClock.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Dialog/DialogService.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Feedback/Toast.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Service/UIService.cs x3",
+   "Packages/com.litegame.framework/Runtime/Services/Vfx/Handle/VfxService.cs x2",
+   "Assets/LiteGame/Battle/View/Entities/SimView.cs x1"
+  ],
+  "refCount": 17
+ },
+ {
+  "name": "IUIClock",
+  "file": "Runtime/Core/Clock/IGameClock.cs",
+  "line": 20,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Clock/GameClock.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Audio/AudioService.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Anim/UIAnimationClock.cs x4",
+   "Assets/LiteGame/App/Composition/CompositionRoot.cs x1",
+   "Assets/LiteGame/App/Development/IDevAssembly.cs x1",
+   "Assets/LiteGame/Dev/Assembly/DevAssemblyImpl.cs x1",
+   "Assets/LiteGame/Dev/Kernel/DebugRuntimeTuner.cs x2",
+   "Assets/Tests/EditMode/Battle/Hud/Feed/BattleKillFeedEditModeTests.cs x2",
+   "Assets/Tests/EditMode/Framework/Presentation/PresentationLifecycleEditModeTests.cs x1",
+   "Assets/Tests/EditMode/Framework/Presentation/PresentationOwnershipEditModeTests.cs x2",
+   "Tests/LiteFramework.Core.Tests/GameClockTests.cs x1"
+  ],
+  "refCount": 18
+ },
+ {
+  "name": "ITransitionStrategy",
+  "file": "Runtime/Services/UI/Transition/ITransitionStrategy.cs",
+  "line": 12,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Anim/FadeSlideTransition.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Navigation/IReplaceTransition.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Service/UIService.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Transition/Stages/InstantTransition.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Transition/UITransitionRunner.cs x2",
+   "Assets/Tests/EditMode/Flow/RoomFlow/Cleanup/RoomFlowCleanupDoubles.cs x1",
+   "Assets/Tests/EditMode/UI/Acceptance/UIU1EditModeTests.cs x3",
+   "Assets/Tests/EditMode/UI/Dialog/DialogServiceEditModeTests.cs x1",
+   "Assets/Tests/EditMode/UI/Feedback/FeedbackServiceEditModeTests.cs x1",
+   "Assets/Tests/EditMode/UI/Navigation/UINavModalEditModeTests.cs x1",
+   "Assets/Tests/EditMode/UI/Navigation/UITransitionEditModeTests.cs x3",
+   "Assets/Tests/EditMode/UI/Widget/Runtime/UICacheStrategyEditModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/UI/State/NavigationPlayModeTests.cs x1"
+  ],
+  "refCount": 18
+ },
+ {
+  "name": "IStage",
+  "file": "Runtime/Core/Fsm/IStage.cs",
+  "line": 9,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Fsm/HierarchicalStageMachine.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Fsm/ProcedureStageBase.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Fsm/StageMachine.cs x2",
+   "Packages/com.litegame.framework/Runtime/Core/Fsm/StageMachineCore.cs x4",
+   "Assets/Tests/EditMode/Flow/RoomFlow/RoomFlowRig.cs x1",
+   "Assets/Tests/EditMode/Flow/RoomFlow/RoomFlowTicketTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/HierarchicalStageMachineTests.cs x6",
+   "Tests/LiteFramework.Core.Tests/StageMachineTests.cs x3"
+  ],
+  "refCount": 19
+ },
+ {
+  "name": "IHealthProbe",
+  "file": "Runtime/Services/Content/Health/IHealthProbe.cs",
+  "line": 13,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/Content/Health/AssetsHealthProbe.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Health/CandidateConfigHealthProbe.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Health/CodeAssembliesHealthProbe.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Health/CompositeHealthCheck.cs x6",
+   "Assets/LiteGame/App/AppComposition.cs x4",
+   "Assets/LiteGame/App/Composition/CompositionRoot.cs x4",
+   "Assets/LiteGame/App/Content/Config/ConfigCandidateHealthProbe.cs x1",
+   "Tests/LiteFramework.Core.Tests/Content/PatchCoordinatorFixture.cs x1"
+  ],
+  "refCount": 19
+ },
+ {
+  "name": "IWorldClock",
+  "file": "Runtime/Core/Clock/IGameClock.cs",
+  "line": 19,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Clock/GameClock.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Audio/AudioService.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Vfx/Handle/VfxService.cs x2",
+   "Assets/LiteGame/App/Composition/CompositionRoot.cs x1",
+   "Assets/LiteGame/App/Development/IDevAssembly.cs x1",
+   "Assets/LiteGame/Battle/Feedback/BattleFeedbackAssembler.cs x2",
+   "Assets/LiteGame/Battle/Feedback/DamageNumbers/BattleDamageNumberDriver.cs x2",
+   "Assets/LiteGame/Battle/View/Assembly/BattleViewGroupFactory.cs x2",
+   "Assets/LiteGame/Battle/View/Assembly/BattleViewRig.cs x1",
+   "Assets/LiteGame/Dev/Assembly/DevAssemblyImpl.cs x1",
+   "Assets/LiteGame/Dev/Kernel/DebugRuntimeTuner.cs x2",
+   "Assets/Tests/EditMode/Battle/Fx/VfxServiceEditModeTests.cs x1",
+   "Assets/Tests/EditMode/Battle/Hud/Feed/BattleDamageNumberEditModeTests.cs x1",
+   "Assets/Tests/EditMode/Framework/Presentation/PresentationLifecycleEditModeTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/GameClockTests.cs x1"
+  ],
+  "refCount": 21
+ },
+ {
+  "name": "IClientCompositionRoot",
+  "file": "Runtime/Hosting/Lifecycle/IClientCompositionRoot.cs",
+  "line": 20,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Hosting/Lifecycle/ClientHost.cs x3",
+   "Packages/com.litegame.framework/Runtime/Hosting/Lifecycle/Shutdown/ShutdownCoordinator.cs x4",
+   "Assets/LiteGame/App/Composition/CompositionRoot.cs x1",
+   "Assets/Tests/EditMode/Platform/AppLifetimeEditModeTests.cs x2",
+   "Assets/Tests/EditMode/Platform/GameEntryEditModeTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/AssemblyReportTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/ClientCompositionTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/ClientHostTests.cs x5",
+   "Tests/LiteFramework.Core.Tests/Hosting/ClientHostShutdownTests.cs x2",
+   "Tests/LiteFramework.Core.Tests/Hosting/ProcedureCancelTests.cs x2"
+  ],
+  "refCount": 22
+ },
+ {
+  "name": "IPageCatalog",
+  "file": "Runtime/Services/UI/Form/IPageCatalog.cs",
+  "line": 12,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Service/UIService.cs x2",
+   "Assets/LiteGame/App/Pages/Generated/UIPageCatalog.g.cs x2",
+   "Assets/LiteGame/App/Pages/UIPageDirectory.cs x2",
+   "Assets/Tests/EditMode/Flow/RoomFlow/Cleanup/RoomFlowCleanupDoubles.cs x1",
+   "Assets/Tests/EditMode/Flow/RoomFlow/RoomFlowLifecycleTests.cs x1",
+   "Assets/Tests/EditMode/Platform/GameEntryEditModeTests.cs x2",
+   "Assets/Tests/EditMode/UI/Acceptance/UIU1EditModeTests.cs x1",
+   "Assets/Tests/EditMode/UI/Dialog/DialogServiceEditModeTests.cs x1",
+   "Assets/Tests/EditMode/UI/Feedback/FeedbackServiceEditModeTests.cs x1",
+   "Assets/Tests/EditMode/UI/Navigation/UINavModalEditModeTests.cs x1",
+   "Assets/Tests/EditMode/UI/Page/PageFlowBattleMenuEditModeTests.cs x1",
+   "Assets/Tests/EditMode/UI/Text/UIStaticTextEditModeTests.cs x1",
+   "Assets/Tests/EditMode/UI/Widget/Runtime/UICacheStrategyEditModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/Presentation/FeedbackSurfacePlayModeTests.cs x2",
+   "Assets/Tests/UI/PlayMode/UI/Page/CSharpPagePlayModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/UI/State/NavigationPlayModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/UI/State/UIStatePlayModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/UI/State/UIThemeApplyPlayModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/UI/Widget/ListPlayModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/UI/Widget/UIBehaviorPlayModeTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/PageDefinitionGuardTests.cs x1"
+  ],
+  "refCount": 26
+ },
+ {
+  "name": "ISceneService",
+  "file": "Runtime/Services/Scene/ISceneService.cs",
+  "line": 10,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Adapters/YooAsset/Scene/SceneService.cs x1",
+   "Assets/LiteGame/App/AppComposition.cs x2",
+   "Assets/LiteGame/App/ClientEntry.cs x1",
+   "Assets/LiteGame/App/Composition/CompositionRoot.cs x4",
+   "Assets/LiteGame/App/Development/IDevAssembly.cs x1",
+   "Assets/LiteGame/Battle/Session/Runtime/ProcedureBattle.cs x2",
+   "Assets/LiteGame/Dev/Assembly/DevAssemblyImpl.cs x2",
+   "Assets/LiteGame/Dev/Commands/GMSceneCommands.cs x4",
+   "Assets/LiteGame/Editor/Gm/GMScenePage.cs x3",
+   "Assets/Tests/EditMode/Debug/Net/WeakNetWiringEditModeTests.cs x1",
+   "Assets/Tests/EditMode/Flow/RoomFlow/Cleanup/RoomFlowCleanupDoubles.cs x1",
+   "Assets/Tests/EditMode/Flow/RoomFlow/Cleanup/RoomFlowCleanupFailureTests.cs x1",
+   "Assets/Tests/EditMode/Flow/RoomFlow/RoomFlowLifecycleTests.cs x1",
+   "Assets/Tests/EditMode/Flow/RoomFlow/RoomFlowRig.cs x1",
+   "Assets/Tests/EditMode/Flow/RoomFlow/RoomFlowTestDoubles.cs x1",
+   "Tests/LiteFramework.Core.Tests/GMSceneCommandTests.cs x1"
+  ],
+  "refCount": 27
+ },
+ {
+  "name": "IJsonNode",
+  "file": "Runtime/Core/Serialization/IJsonNode.cs",
+  "line": 7,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Adapters/Newtonsoft/NewtonsoftJsonCodec.cs x4",
+   "Packages/com.litegame.framework/Runtime/Core/Serialization/IJsonCodec.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Serialization/JsonValueKind.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Health/CandidateConfigHealthProbe.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Release/SignedManifestEnvelope.cs x3",
+   "Tests/LiteFramework.Core.Tests/Meta/MetaJsonStrictTests.cs x14",
+   "Tests/LiteFramework.Core.Tests/Meta/StjJsonCodec.cs x4"
+  ],
+  "refCount": 28
+ },
+ {
+  "name": "IUIFormLogic",
+  "file": "Runtime/Services/UI/Form/IUIFormLogic.cs",
+  "line": 8,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindBase.cs x8",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Form/Logic/NullUIFormLogic.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Form/Logic/UIFormLogicBinder.cs x4",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Form/UIForm.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Localization/ILocaleBound.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Service/UIService.cs x1",
+   "Assets/LiteGame/Editor/UITools/Validation/Rules/Page/PageLogicRule.cs x1",
+   "Assets/LiteGame/Editor/UITools/Validation/UIRuleIds.cs x1",
+   "Assets/Tests/EditMode/Flow/RoomFlow/RoomFlowLifecycleTests.cs x1",
+   "Assets/Tests/EditMode/UI/Acceptance/UIU1EditModeTests.cs x4",
+   "Assets/Tests/EditMode/UI/LText/LTextWiringEditModeTests.cs x1",
+   "Assets/Tests/EditMode/UI/Page/PageFlowBattleMenuEditModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/UI/Page/CSharpPagePlayModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/UI/State/UIStatePlayModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/UI/State/UIThemeApplyPlayModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/UI/Widget/UIBehaviorPlayModeTests.cs x1"
+  ],
+  "refCount": 29
+ },
+ {
+  "name": "IJsonCodec",
+  "file": "Runtime/Core/Serialization/IJsonCodec.cs",
+  "line": 6,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Adapters/Newtonsoft/NewtonsoftJsonCodec.cs x2",
+   "Packages/com.litegame.framework/Runtime/Hosting/Lifecycle/FrameworkInfrastructure.cs x3",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/FileSystemCandidateProvider.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/Http/HttpCandidateProvider.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Health/CandidateConfigHealthProbe.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Release/SignedManifestEnvelope.cs x1",
+   "Assets/LiteGame/Account/Http/AccountJson.cs x2",
+   "Assets/LiteGame/Account/Http/AccountMetaClient.cs x1",
+   "Assets/LiteGame/Account/Http/MetaFailure.cs x1",
+   "Assets/LiteGame/Account/Http/MetaHttpClient.cs x2",
+   "Assets/LiteGame/App/Composition/CompositionRoot.cs x2",
+   "Assets/LiteGame/Lobby/Http/LobbyMetaClient.cs x2",
+   "Assets/LiteGame/Lobby/Http/MetaJson.cs x2",
+   "Assets/Tools/DisciplineScanner/Scripts/DisciplineScanner.cs x1",
+   "Tests/LiteFramework.Core.Tests/Content/Json/ContentJsonTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/DisciplineScannerTests.cs x2",
+   "Tests/LiteFramework.Core.Tests/Meta/StjJsonCodec.cs x2"
+  ],
+  "refCount": 30
+ },
+ {
+  "name": "IThemeBound",
+  "file": "Runtime/Services/UI/Style/Theme/IThemeBound.cs",
+  "line": 8,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Form/UIForm.cs x3",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Style/Theme/UISelectableTheme.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Style/Theme/UIThemeBinder.cs x3",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Widgets/Bar/StarRating.cs x3",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Widgets/Input/StateButton.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Widgets/Nav/TabGroup.cs x3",
+   "Assets/LiteGame/App/Composition/CompositionRoot.cs x1",
+   "Assets/LiteGame/Editor/Core/Style/Apply/UIStyleRefApplier.cs x2",
+   "Assets/LiteGame/Editor/UITools/Validation/Rules/Visual/StyleRefRule.cs x2",
+   "Assets/Tests/EditMode/UI/Style/UIStyleRefEditModeTests.cs x3",
+   "Assets/Tests/EditMode/UI/Style/UIStyleRefRuleEditModeTests.cs x1",
+   "Assets/Tests/EditMode/UI/Theme/UIThemeBinderEditModeTests.cs x1",
+   "Assets/Tests/EditMode/UI/Widget/UIWidgetThemeEditModeTests.cs x5"
+  ],
+  "refCount": 31
+ },
+ {
+  "name": "ILocalizationService",
+  "file": "Runtime/Services/Localization/ILocalizationService.cs",
+  "line": 9,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/Localization/LocalizationService.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindBase.cs x3",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindIndex.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindLocale.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Form/Logic/UIFormLogicBinder.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Form/UIForm.cs x3",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Localization/ILocaleBound.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Localization/UIStaticTextBinder.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Service/UIService.cs x1",
+   "Assets/LiteGame/App/Composition/CompositionRoot.cs x3",
+   "Assets/LiteGame/Dev/UI/Preview/PseudoLocale.cs x3",
+   "Assets/LiteGame/Dev/UI/Preview/UIPreviewDriver.cs x4",
+   "Assets/LiteGame/Dev/UI/Preview/UIPreviewLocale.cs x1",
+   "Assets/Tests/EditMode/UI/Preview/UIPreviewLocaleEditModeTests.cs x4",
+   "Assets/Tests/UI/PlayMode/UI/Page/LobbyPagePlayModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/UI/Page/UIPreviewDriverPlayModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/UI/SettingsPagePlayModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/UI/Widget/UIBehaviorPlayModeTests.cs x1"
+  ],
+  "refCount": 35
+ },
+ {
+  "name": "ICommand",
+  "file": "Runtime/Core/Command/ICommand.cs",
+  "line": 5,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Command/CommandBus.cs x20",
+   "Packages/com.litegame.framework/Runtime/Core/Command/IAsyncCommandHandler.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Command/ICommandHandler.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Command/IUndoableCommandHandler.cs x1",
+   "Assets/LiteGame/Battle/Commands/TeleportToAimCommand.cs x1",
+   "Assets/LiteGame/Dev/Commands/GMSceneCommands.cs x4",
+   "Assets/LiteGame/Dev/Console/GMResetClockCommand.cs x1",
+   "Assets/LiteGame/Dev/Kernel/DebugKernel.cs x3",
+   "Assets/LiteGame/Dev/NetDebug/ForceDisconnectCommand.cs x1",
+   "Assets/LiteGame/Dev/NetDebug/ForceReconnectCommand.cs x1",
+   "Assets/LiteGame/Dev/NetDebug/SetAutoReconnectSuppressedCommand.cs x1",
+   "Assets/LiteGame/Dev/WeakNet/Commands/SetWeakNetPresetCommand.cs x1",
+   "Assets/LiteGame/Editor/Gm/GMScenePage.cs x1",
+   "Assets/Tests/EditMode/Debug/DebugKernelEditModeTests.cs x2",
+   "Assets/Tests/EditMode/Debug/Net/WeakNetWiringEditModeTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/CommandAdvancedTests.cs x4",
+   "Tests/LiteFramework.Core.Tests/CommandBusTests.cs x3",
+   "Tests/LiteFramework.Core.Tests/ModuleInterfaceOwnershipTests.cs x1"
+  ],
+  "refCount": 48
+ },
+ {
+  "name": "IContentService",
+  "file": "Runtime/Services/Content/Loading/IContentService.cs",
+  "line": 13,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Adapters/YooAsset/YooAssetContentService.cs x3",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Activation/ContentCacheMaintenance.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Activation/PatchRunner.cs x3",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Health/AssetsHealthProbe.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Loading/AssetLease.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Loading/IContentLocationCatalog.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Loading/PrefabLeaseCache.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Service/UIPrefabLeases.cs x1",
+   "Assets/LiteGame/App/AppComposition.cs x5",
+   "Assets/LiteGame/App/ClientEntry.cs x1",
+   "Assets/LiteGame/App/Composition/CompositionRoot.cs x10",
+   "Assets/LiteGame/App/Lifecycle/ProcedurePatch.cs x2",
+   "Assets/LiteGame/Battle/View/Assembly/BattleViewAssets.cs x2",
+   "Assets/LiteGame/Battle/View/Assembly/BattleViewGroupFactory.cs x2",
+   "Assets/LiteGame/Battle/View/Assembly/BattleViewRig.cs x2",
+   "Assets/LiteGame/Editor/Gm/GMConfigDiagnosticsPage.cs x1",
+   "Assets/LiteGame/Editor/Gm/GMScenePage.cs x1",
+   "Assets/Tests/EditMode/Battle/Hud/BattleViewAssetsEditModeTests.cs x1",
+   "Assets/Tests/EditMode/Battle/Lifetime/BattleViewLifetimeEditModeTests.cs x1",
+   "Assets/Tests/EditMode/Framework/Presentation/PresentationOwnershipEditModeTests.cs x1",
+   "Assets/Tests/EditMode/Platform/GameEntryEditModeTests.cs x1",
+   "Assets/Tests/EditMode/Shared/ResourceOwnershipEditModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/Battle/BattleSmokePlayModeTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/Content/ContentCacheMaintenanceTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/Hosting/ContentContractTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/Hosting/FakeContentService.cs x2"
+  ],
+  "refCount": 51
+ },
+ {
+  "name": "IUIData",
+  "file": "Runtime/Services/UI/Form/IUIData.cs",
+  "line": 9,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindBase.cs x4",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Form/IUIFormLogic.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Form/Logic/NullUIFormLogic.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Form/UIForm.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Navigation/UINavigationController.cs x5",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Service/UIService.cs x3",
+   "Assets/LiteGame/Account/Presentation/Page_LoginLogic.cs x1",
+   "Assets/LiteGame/App/Pages/Demo/Page_ButtonDemoLogic.cs x1",
+   "Assets/LiteGame/App/Pages/PageLogicBase.cs x3",
+   "Assets/LiteGame/Battle/Settlement/Presentation/Page_ResultLogic.cs x1",
+   "Assets/LiteGame/Battle/Settlement/Presentation/ResultPageData.cs x1",
+   "Assets/LiteGame/Lobby/Navigation/PageFlow.cs x2",
+   "Assets/LiteGame/Lobby/Presentation/Page_LobbyLogic.cs x1",
+   "Assets/LiteGame/Lobby/Presentation/Page_RecordsLogic.cs x1",
+   "Assets/LiteGame/Lobby/Presentation/Page_RoomLogic.cs x1",
+   "Assets/LiteGame/Lobby/Presentation/RoomPageData.cs x1",
+   "Assets/LiteGame/Settings/Presentation/Page_SettingsLogic.cs x1",
+   "Assets/LiteGame/Settings/Presentation/SettingsPageData.cs x1",
+   "Assets/Tests/EditMode/Flow/RoomFlow/RoomFlowLifecycleTests.cs x2",
+   "Assets/Tests/EditMode/UI/Acceptance/UIU1EditModeTests.cs x7",
+   "Assets/Tests/EditMode/UI/Page/PageFlowBattleMenuEditModeTests.cs x3",
+   "Assets/Tests/EditMode/UIPageLogicScannerEditModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/Presentation/FeedbackSurfacePlayModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/UI/Page/CSharpPagePlayModeTests.cs x2",
+   "Assets/Tests/UI/PlayMode/UI/State/UIStatePlayModeTests.cs x2",
+   "Assets/Tests/UI/PlayMode/UI/State/UIThemeApplyPlayModeTests.cs x2",
+   "Assets/Tests/UI/PlayMode/UI/Widget/UIBehaviorPlayModeTests.cs x2"
+  ],
+  "refCount": 54
+ },
+ {
+  "name": "IUIPrefabLease",
+  "file": "Runtime/Services/UI/Form/IUIPrefabLease.cs",
+  "line": 10,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Services/UI/Form/UIFormStore.cs x5",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Service/UIPrefabLeases.cs x4",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Service/UIService.cs x4",
+   "Assets/LiteGame/App/Composition/CompositionRoot.cs x2",
+   "Assets/Tests/EditMode/Flow/RoomFlow/Cleanup/RoomFlowCleanupDoubles.cs x2",
+   "Assets/Tests/EditMode/Flow/RoomFlow/RoomFlowLifecycleTests.cs x1",
+   "Assets/Tests/EditMode/UI/Acceptance/UIU1EditModeTests.cs x9",
+   "Assets/Tests/EditMode/UI/Dialog/DialogServiceEditModeTests.cs x4",
+   "Assets/Tests/EditMode/UI/Feedback/FeedbackServiceEditModeTests.cs x3",
+   "Assets/Tests/EditMode/UI/Navigation/UINavModalEditModeTests.cs x3",
+   "Assets/Tests/EditMode/UI/Page/PageFlowBattleMenuEditModeTests.cs x1",
+   "Assets/Tests/EditMode/UI/Text/UIStaticTextEditModeTests.cs x1",
+   "Assets/Tests/EditMode/UI/Widget/Runtime/UICacheStrategyEditModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/Presentation/FeedbackSurfacePlayModeTests.cs x2",
+   "Assets/Tests/UI/PlayMode/UI/Page/CSharpPagePlayModeTests.cs x2",
+   "Assets/Tests/UI/PlayMode/UI/Page/LobbyPagePlayModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/UI/SettingsPagePlayModeTests.cs x1",
+   "Assets/Tests/UI/PlayMode/UI/State/NavigationPlayModeTests.cs x2",
+   "Assets/Tests/UI/PlayMode/UI/State/UIStatePlayModeTests.cs x2",
+   "Assets/Tests/UI/PlayMode/UI/State/UIThemeApplyPlayModeTests.cs x2",
+   "Assets/Tests/UI/PlayMode/UI/Widget/ListPlayModeTests.cs x2",
+   "Assets/Tests/UI/PlayMode/UI/Widget/UIBehaviorPlayModeTests.cs x2"
+  ],
+  "refCount": 56
+ },
+ {
+  "name": "IStageHost",
+  "file": "Runtime/Core/Fsm/IStageHost.cs",
+  "line": 8,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Fsm/HierarchicalStageMachine.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Fsm/IStage.cs x4",
+   "Packages/com.litegame.framework/Runtime/Core/Fsm/ProcedureStageBase.cs x6",
+   "Packages/com.litegame.framework/Runtime/Core/Fsm/StageMachine.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Fsm/StageMachineCore.cs x1",
+   "Assets/LiteGame/App/Lifecycle/ProcedureError.cs x2",
+   "Assets/LiteGame/App/Lifecycle/ProcedureLaunch.cs x2",
+   "Assets/LiteGame/App/Lifecycle/ProcedureMain.cs x3",
+   "Assets/LiteGame/App/Lifecycle/ProcedurePatch.cs x2",
+   "Assets/LiteGame/App/Lifecycle/ProcedurePreload.cs x2",
+   "Assets/LiteGame/Battle/Session/Entry/ProcedureMatch.cs x3",
+   "Assets/LiteGame/Battle/Session/Runtime/ProcedureBattle.cs x3",
+   "Assets/Tests/EditMode/Flow/RoomFlow/RoomFlowRig.cs x4",
+   "Assets/Tests/EditMode/Flow/RoomFlow/RoomFlowTicketTests.cs x4",
+   "Tests/LiteFramework.Core.Tests/HierarchicalStageMachineTests.cs x8",
+   "Tests/LiteFramework.Core.Tests/Hosting/ProcedureCancelTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/StageMachineTests.cs x12"
+  ],
+  "refCount": 59
+ },
+ {
+  "name": "IModuleStats",
+  "file": "Runtime/Core/Diagnostics/IModuleStats.cs",
+  "line": 9,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Core/Clock/IGameClock.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Clock/ITimelineRunner.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Command/CommandBus.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Event/EventBus.cs x1",
+   "Packages/com.litegame.framework/Runtime/Core/Fsm/HierarchicalStageMachine.cs x2",
+   "Packages/com.litegame.framework/Runtime/Core/Fsm/StageMachine.cs x2",
+   "Packages/com.litegame.framework/Runtime/Core/Threading/MainThreadDispatcher.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Audio/AudioService.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Entity/EntityService.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Service/UIService.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/UI/Transition/UITransitionRunner.cs x1",
+   "Packages/com.litegame.framework/Runtime/Services/Vfx/IVfxService.cs x1",
+   "Assets/LiteGame/App/ClientEntry.cs x2",
+   "Assets/LiteGame/App/Composition/CompositionRoot.cs x9",
+   "Assets/LiteGame/Battle/Characters/Drivers/Aim/CharacterLocomotionDriver.cs x3",
+   "Assets/LiteGame/Bootstrap/GameEntry.cs x2",
+   "Assets/LiteGame/Bootstrap/IClientEntry.cs x1",
+   "Assets/LiteGame/Dev/Kernel/DebugKernel.cs x2",
+   "Assets/LiteGame/Dev/Kernel/DebugStatsDiscovery.cs x12",
+   "Assets/LiteGame/Dev/UI/Console/DebugConsole.cs x1",
+   "Assets/LiteGame/Dev/UI/Hud/DevHud.cs x1",
+   "Assets/LiteGame/Dev/UI/Hud/DevHudSectionSet.cs x2",
+   "Assets/Tests/EditMode/Debug/DebugKernelEditModeTests.cs x9",
+   "Assets/Tests/EditMode/Platform/GameEntryEditModeTests.cs x4",
+   "Assets/Tests/UI/PlayMode/Battle/BattleSmokePlayModeTests.cs x3",
+   "Tests/LiteFramework.Core.Tests/CommandAdvancedTests.cs x2",
+   "Tests/LiteFramework.Core.Tests/CommandBusTests.cs x4",
+   "Tests/LiteFramework.Core.Tests/EventBusTests.cs x3"
+  ],
+  "refCount": 75
+ },
+ {
+  "name": "IFileStore",
+  "file": "Runtime/Core/IO/IFileStore.cs",
+  "line": 9,
+  "refFiles": [
+   "Packages/com.litegame.framework/Runtime/Adapters/YooAsset/YooAssetContentService.cs x3",
+   "Packages/com.litegame.framework/Runtime/Core/IO/FileSystem.cs x2",
+   "Packages/com.litegame.framework/Runtime/Hosting/Lifecycle/FrameworkInfrastructure.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Activation/ContentCacheMaintenance.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Activation/FileActivationRecordIO.cs x3",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/FileSystemCandidateFileSource.cs x7",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/FileSystemCandidateProvider.cs x3",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/Http/HttpCandidateFetcher.cs x4",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/LocalDirectoryCandidateFetcher.cs x4",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Candidate/ReleaseCandidateStorage.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Health/CandidateConfigHealthProbe.cs x4",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Health/CodeAssembliesHealthProbe.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Health/Space/DriveInfoSpaceProbe.cs x4",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Health/Space/WriteProbeDiskSpaceProbe.cs x4",
+   "Packages/com.litegame.framework/Runtime/Services/Content/Release/ReleaseLayout.cs x2",
+   "Packages/com.litegame.framework/Runtime/Services/Settings/SettingService.cs x3",
+   "Assets/LiteGame/App/AppComposition.cs x4",
+   "Assets/LiteGame/App/Composition/CompositionRoot.cs x10",
+   "Assets/LiteGame/App/Content/Config/CandidateConfigSource.cs x4",
+   "Assets/LiteGame/App/Content/Config/ConfigCandidateHealthProbe.cs x2",
+   "Assets/Tests/EditMode/Config/ConfigCandidateConfigEditModeTests.cs x1",
+   "Tests/LiteFramework.Core.Tests/Content/Json/ContentJsonTests.cs x4"
+  ],
+  "refCount": 76
+ }
+]

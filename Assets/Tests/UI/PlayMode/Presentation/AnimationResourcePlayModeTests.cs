@@ -57,7 +57,7 @@ namespace LiteGame.Tests.UI.PlayMode
             yield return Load();
             var world = new SimWorldState();
             long id = world.Spawn(new EntitySlot { Hp = 100 }, out _);
-            var view = new SimView(world, WeaponConfig.Loaded, null,
+            var view = new BattleEntityView(world, WeaponConfig.Loaded, null,
                 (path, parent) => _scope.Track(Object.Instantiate(_lease.Asset, parent)));
             view.AlignLocal(id);
             view.Tick(0.02f);
@@ -91,7 +91,7 @@ namespace LiteGame.Tests.UI.PlayMode
             yield return Load();
             var world = new SimWorldState();
             long id = world.Spawn(new EntitySlot { Hp = 100 }, out _);
-            var view = new SimView(world, WeaponConfig.Loaded, null,
+            var view = new BattleEntityView(world, WeaponConfig.Loaded, null,
                 (path, parent) => _scope.Track(Object.Instantiate(_lease.Asset, parent)));
             view.AlignLocal(id);
             view.Tick(0.02f);
@@ -127,7 +127,7 @@ namespace LiteGame.Tests.UI.PlayMode
         {
             var world = new SimWorldState();
             long id = world.Spawn(new EntitySlot { Hp = 100 }, out _);
-            var view = new SimView(world, new WeaponTable(), null, (path, parent) => _scope.CreateGameObject("Greybox"));
+            var view = new BattleEntityView(world, new WeaponTable(), null, (path, parent) => _scope.CreateGameObject("Greybox"));
             view.AlignLocal(id);
             view.Tick(0.02f);
             _driver = new CharacterLocomotionDriver(view, 2f);

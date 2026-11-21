@@ -6,10 +6,16 @@ namespace LiteGame.Battle.Characters.Profiles
     public static class NativeAnimatorContract
     {
         public const string ControllerPath = "Assets/LiteGame/Battle/Content/Characters/CombatGirls.controller";
-        public const string SourceControllerPath = "Assets/ThirdParty/CombatGirlsCharacterPack/RifleGirl/Animations/Rifle_Controller.controller";
-        public const string ViewPrefabPath = SimView.DefaultEntityPrefab;
+        public const string ViewPrefabPath = BattleEntityView.DefaultEntityPrefab;
         public const string UpperBodyMaskPath = "Assets/LiteGame/Battle/Content/Characters/ReloadUpper.mask";
-        public const string ClipsPath = "Assets/LiteGame/Battle/Content/Characters/Clips";
+
+        /// <summary>产品动画源：拷贝自角色包的 Humanoid fbx，片段按 fbx 内的同名 clip 取用（保留肌肉数据）。</summary>
+        public const string ClipsRoot = "Assets/LiteGame/Battle/Content/Characters/Fbx";
+        public const string NormalClipsRoot = ClipsRoot + "/Normal";
+        public const string AimingClipsRoot = ClipsRoot + "/Aiming";
+
+        /// <summary>角色骨架 avatar 源：与原始包一致（包内 prefab 全部共用这一份），换成别的 avatar 会绑定错位。</summary>
+        public const string AvatarModelPath = "Assets/LiteGame/Battle/Content/Characters/Fbx/Model/Humanoid_F.fbx";
         public const string ReferenceClip = AimIdleClip;
         public const float TransitionSeconds = 0.12f;
         public const float ReloadRateMin = 0.5f;
@@ -44,5 +50,21 @@ namespace LiteGame.Battle.Characters.Profiles
         public const string AimRightClip = "AimWalk_R";
         public const string AimBackClip = "AimWalk_B";
         public const string AimLeftClip = "AimWalk_L";
+
+        /// <summary>片段名 → fbx 相对路径（相对 <see cref="ClipsRoot"/>）；目标片段名即 fbx 内同名 clip。</summary>
+        public static readonly System.Collections.Generic.IReadOnlyDictionary<string, string> ClipSources =
+            new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.Ordinal)
+            {
+                { IdleClip, NormalClipsRoot + "/Idle.fbx" },
+                { WalkClip, NormalClipsRoot + "/Walk.fbx" },
+                { RunClip, NormalClipsRoot + "/Run.fbx" },
+                { ReloadClip, AimingClipsRoot + "/Reload.fbx" },
+                { DeathClip, NormalClipsRoot + "/Die2.fbx" },
+                { AimIdleClip, AimingClipsRoot + "/AimIdle.fbx" },
+                { AimForwardClip, AimingClipsRoot + "/AimWalk_F.fbx" },
+                { AimRightClip, AimingClipsRoot + "/AimWalk_R.fbx" },
+                { AimBackClip, AimingClipsRoot + "/AimWalk_B.fbx" },
+                { AimLeftClip, AimingClipsRoot + "/AimWalk_L.fbx" },
+            };
     }
 }

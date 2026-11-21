@@ -11,12 +11,8 @@ using UnityEngine;
 using UnityEngine.TestTools;
 using LiteGame.Battle.View.Catalog;
 using LiteGame.Battle.Feedback;
-using LiteFramework.Adapters.Newtonsoft;
-using LiteFramework.Adapters.Unity.IO;
-using LiteFramework.Adapters.YooAsset;
 using LiteFramework.Adapters.YooAsset.Scene;
 using LiteFramework.Core.Clock;
-using LiteFramework.Core.IO;
 using LiteFramework.Core.Logging;
 using LiteFramework.Services.Audio;
 using LiteFramework.Services.Content.Loading;
@@ -33,10 +29,9 @@ namespace LiteGame.Tests.UI.PlayMode
     public sealed class SceneAndPresentationPlayModeTests
     {
         /// <summary>已入库的受控场景（`Assets/Scenes/`；非美术内容，随库分发）。</summary>
-        private const string TestScene = "Assets/Scenes/Boot.unity";
+        private const string TestScene = "Assets/Scenes/BattleRig.unity";
 
         private PlayModeTestScope _scope;
-        private bool _assetsReady;
         private WorldClock _world;
         private UIClock _ui;
         private AudioService _audio;
@@ -46,12 +41,11 @@ namespace LiteGame.Tests.UI.PlayMode
         public IEnumerator SetUp()
         {
             _scope = new PlayModeTestScope(nameof(SceneAndPresentationPlayModeTests));
-            if (!_assetsReady)
+            if (TestContent.Content?.IsInitialized != true)
             {
                 var init = TestContent.InitAsync();
                 yield return Wait(init, 60f);
                 Assert.AreEqual(UniTaskStatus.Succeeded, init.Status, "资源包初始化未成功（faulted 会在此抛出）");
-                _assetsReady = true;
             }
 
             _world = new WorldClock();
@@ -115,31 +109,6 @@ namespace LiteGame.Tests.UI.PlayMode
             Assert.Greater(_world.Now, worldAtResume, "恢复后世界时钟应继续");
         }
 
-        [UnityTest]
-        public IEnumerator 暂停_世界停走时_其下游表现冻结()
-        {
-            // 分域时钟的**下游效果**：VFX 到期按 `_clock.Now` 推算（VfxService 注释"到期回收不依赖 粒子回调——按世界时钟推算"）。
-            var world = _scope.CreateGameObject("ClockFxWorld").transform;
-            var pool = _scope.CreateGameObject("ClockFxPool");
-            _vfx = new VfxService(SyncLoader, _world, new VfxCatalog(),
-                VfxBudget.Unlimited(), world, pool.transform);
-
-            VfxHandle h = _vfx.Play("fx_pause", world, follow: false);
-            Assert.IsTrue(h.IsValid);
-
-            _world.Paused = true;
-            float frozenAt = _world.Now;
-
-            yield return null;
-            yield return null;
-            yield return null;
-
-            Assert.AreEqual(frozenAt, _world.Now, 0.0001f, "暂停期间世界时间不得推进");
-            var snap = new Dictionary<string, string>();
-            _vfx.Snapshot(snap);
-            Assert.AreEqual("1", snap["活跃"], "世界停走时特效不应因时间推进而到期回收");
-        }
-
         // ---- 音效段 ----
 
         [UnityTest]
@@ -195,41 +164,6 @@ namespace LiteGame.Tests.UI.PlayMode
             yield return null;
         }
 
-        [UnityTest]
-        public IEnumerator 音效_同源重触发_连发零丢弃不占新代理_丢弃限频日志()
-        {
-            // 自动连发（600 RPM = 10 发/秒）的代理预算判据：**单代理**下旧形态第 2 发即丢，
-            // 同源重触发应做到「十发零丢弃、恒占一个代理、句柄不变」。
-            var audio = NewAudio(effectProxies: 1);
-            var clip = AudioClip.Create("gun", 44100, 1, 44100, false);
-
-            int h0 = audio.PlayRetrigger(AudioService.Group.Effect, BattleAudioDriver.LocalFireVoice, clip,
-                priority: BattleAudioDriver.LocalFirePriority);
-            Assert.AreNotEqual(0, h0, "首发取得代理");
-            for (int i = 0; i < 9; i++)
-            {
-                int h = audio.PlayRetrigger(AudioService.Group.Effect, BattleAudioDriver.LocalFireVoice, clip,
-                    priority: BattleAudioDriver.LocalFirePriority);
-                Assert.AreEqual(h0, h, "同源重触发返回同一句柄（同一代理重启，不换代理）");
-            }
-            Assert.AreEqual(10, audio.RetriggerCount, "十次重触发");
-            Assert.AreEqual(1, audio.VoiceCount, "恒一个 voice（连发不吃代理预算）");
-            Assert.AreEqual(0, audio.DroppedCount, "连发零丢弃（旧形态此处丢 9 发）");
-            var snap = new Dictionary<string, string>();
-            audio.Snapshot(snap);
-            Assert.AreEqual("1/1", snap["Effect"], "只占一个代理");
-
-            // 全忙且同优先级 → 丢弃：计数不受限频影响；日志限频（首条 + 每 100 条一条）
-            int loggedBefore = CountDropLogs();
-            for (int i = 0; i < 150; i++)
-                audio.PlayRetrigger(AudioService.Group.Effect, BattleAudioDriver.RemoteFireVoicePrefix + 1, clip);
-            Assert.AreEqual(150, audio.DroppedCount, "丢弃读数 = 真实次数（限频只压日志）");
-            Assert.LessOrEqual(CountDropLogs() - loggedBefore, 2, "150 次丢弃新增日志 ≤ 2 条（首条 + 第 100 条）");
-
-            audio.Shutdown();
-            yield return null;
-        }
-
         /// <summary>环形缓冲里"丢弃累计"日志条数（限频断言用；Recent 容量 32，被挤出时读数只少不多）。</summary>
         private static int CountDropLogs()
         {
@@ -248,6 +182,7 @@ namespace LiteGame.Tests.UI.PlayMode
             Assert.IsTrue(System.IO.File.Exists(TestScene), $"受控场景缺失：{TestScene}");
 
             var scene = new SceneService(TestContent.Content);
+            _scope.Core.OnCleanup(scene.ReleaseAll);
             Assert.IsFalse(scene.IsLoaded(TestScene), "初始未加载");
 
             // **用 Additive 而非 Single**：PlayMode 用例跑在 Unity 测试框架自己的场景里， 而 Single 模式会销毁当前所有场景——把测试场景一并干掉。
@@ -352,13 +287,9 @@ namespace LiteGame.Tests.UI.PlayMode
         public IEnumerator 租约_同location共享一份_卸载后归还且拒绝再取()
         {
             // 《框架先行》§6 样例③ 必测失败项「（卸载中）仍有租约」的落点。
-            var content = new YooAssetContentService(new FileSystem(new UnityPathProvider(), new NewtonsoftJsonSerializer()));
-            var init = content.InitializeAsync();
-            yield return Wait(init, 60f);
-            Assert.IsFalse(init.Status == UniTaskStatus.Pending, "内容服务初始化超时");
-
-            const string location = "Assets/LiteGame/Dev/UI/Content/Tmp_BaselineA.prefab";
-            var cache = new PrefabLeaseCache(content);
+            const string location = "Assets/ShareResource/UI/Screens/Tmp_Dialog.prefab";
+            var cache = new PrefabLeaseCache(TestContent.Content);
+            _scope.Core.OnCleanup(cache.ReleaseAll);
 
             var first = cache.GetAsync(location);
             yield return Wait(first, 30f);
@@ -380,34 +311,10 @@ namespace LiteGame.Tests.UI.PlayMode
             Assert.DoesNotThrow(() => cache.ReleaseAll(), "ReleaseAll 幂等");
 
             // **「卸载中仍有租约」的判据**：释放后拒绝再取（而非静默给一份已归还的引用）
-            Assert.Throws<InvalidOperationException>(
+            Assert.Throws<ObjectDisposedException>(
                 () => cache.GetAsync(location).GetAwaiter().GetResult(),
                 "已释放的租约缓存不得再提供 prefab（否则即为「卸载后仍有租约」）");
 
-            var shutdown = content.ShutdownAsync();
-            yield return Wait(shutdown, 30f);
-        }
-
-        [UnityTest]
-        public IEnumerator 租约_取到即被释放的竞态_就地归还且上抛()
-        {
-            // PrefabLeaseCache.GetAsync 的竞态分支：`await AcquireAsync` 期间被 ReleaseAll
-            // → **就地归还租约后上抛**（不能泄漏那份刚取到的引用）。这条与帧时序无关，是同步可判定的。
-            var content = new YooAssetContentService(new FileSystem(new UnityPathProvider(), new NewtonsoftJsonSerializer()));
-            var init = content.InitializeAsync();
-            yield return Wait(init, 60f);
-            Assert.IsFalse(init.Status == UniTaskStatus.Pending, "内容服务初始化超时");
-
-            var cache = new PrefabLeaseCache(content);
-
-            // 先释放，再取 —— 走的是「已释放」分支（与竞态分支同样必须上抛）
-            cache.ReleaseAll();
-            Assert.Throws<InvalidOperationException>(
-                () => cache.GetAsync("Assets/LiteGame/Dev/UI/Content/Tmp_BaselineA.prefab").GetAwaiter().GetResult(),
-                "已释放后取 prefab 必须上抛（含 location 诊断）");
-
-            var shutdown = content.ShutdownAsync();
-            yield return Wait(shutdown, 30f);
         }
 
         // ---- 辅助 ----

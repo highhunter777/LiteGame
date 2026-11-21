@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Concurrent;
 using System.Threading;
-using RoomServer;
 using Xunit;
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Rooms;
 
 namespace LiteNet.Tests
 {

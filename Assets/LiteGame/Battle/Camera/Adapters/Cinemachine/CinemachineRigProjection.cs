@@ -17,8 +17,6 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
         private bool _hasMainXAxis;
         private bool _hasAimXAxis;
         private TpsCameraRigTuning _mainRig;       // 主 vcam 的机位调参（俯仰弧跟随/枢轴/下限；场景单源）
-        private float _aimForwardDelta;            // 主/瞄准场景基座的 z 差（ADS 沿主视线前移距离）
-
 
         internal void CaptureMain(CinemachineVirtualCamera main)
         {
@@ -32,7 +30,7 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
         {
             _aim = aim;
             _hasAimFollowOffset = false;
-            _aimForwardDelta = 0f;
+            _hasAimXAxis = false;
         }
 
         internal void CaptureAim(CinemachineVirtualCamera aim)
@@ -41,13 +39,9 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
             if (_hasAimFollowOffset) return;
             _hasAimFollowOffset = TryReadFollowOffset(_aim, out _aimFollowOffsetAtBind);
             _hasAimXAxis = TryReadOrbitHeading(_aim, out _aimXAxisAtBind);
-            _aimForwardDelta = _hasMainFollowOffset
-                ? Mathf.Max(0f, _aimFollowOffsetAtBind.z - _mainFollowOffsetAtBind.z)
-                : 0f;
         }
 
-        internal void Apply(bool hasFocus, float yaw, float pitch, bool shoulderLeft,
-            bool aiming, bool hasAimPoint, in Vector3 aimPoint, Transform target)
+        internal void Apply(bool hasFocus, float yaw, float pitch, bool shoulderLeft)
         {
             if (!hasFocus) return;
             float yawDegrees = TpsCameraMath.PovHorizontalDegrees(yaw);
@@ -58,7 +52,7 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
             Vector3 mainOffset = ResolveMainOffset(pitch, shoulderLeft);
             ApplyFollowOffset(_main, mainOffset);
             if (_aim == null || ReferenceEquals(_aim, null) || !_hasAimFollowOffset) return;
-            ApplyFollowOffset(_aim, ResolveAimOffset(mainOffset, yaw, pitch, aiming, hasAimPoint, aimPoint, target));
+            ApplyFollowOffset(_aim, mainOffset);
         }
 
         private void ApplyPovAndYaw(CinemachineVirtualCamera vcam, float yawDegrees, float pitch)
@@ -98,21 +92,6 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
             return offset;
         }
 
-        private Vector3 ResolveAimOffset(in Vector3 mainOffset, float yaw, float pitch, bool aiming,
-            bool hasAimPoint, in Vector3 aimPoint, Transform target)
-        {
-            float forward = _aimForwardDelta;
-            if (aiming && hasAimPoint && target != null && !ReferenceEquals(target, null))
-            {
-                Vector3 viewWorld = Quaternion.Euler(
-                    0f, TpsCameraMath.PovHorizontalDegrees(yaw), 0f)
-                    * TpsCameraMath.ViewDirection(pitch);
-                float distance = Vector3.Dot(aimPoint - target.position, viewWorld);
-                forward = AimOffsetCurve.Z(Mathf.Max(0f, distance), forward);
-            }
-            return mainOffset + TpsCameraMath.ViewDirection(pitch) * forward;
-        }
-
         internal void Restore()
         {
             RestoreFollowOffset(_main, _hasMainFollowOffset, _mainFollowOffsetAtBind);
@@ -130,7 +109,7 @@ namespace LiteGame.Battle.Camera.Adapters.Cinemachine
             _main = null;
             _aim = null;
             _mainRig = null;
-            _aimForwardDelta = 0f;
+            _hasAimXAxis = false;
         }
 
         private static void RestoreFollowOffset(CinemachineVirtualCamera vcam, bool hasOffset, in Vector3 sceneOffset)

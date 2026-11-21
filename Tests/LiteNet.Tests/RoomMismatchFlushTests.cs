@@ -6,14 +6,13 @@ using System.Linq;
 using System.Threading;
 using LiteSim;
 using LiteSim.Tests;
-using RoomServer;
-using RoomServer.Diagnostics;
-using RoomServer.Runtime;
-using RoomServer.Runtime.Diagnostics;
+using Server.Features.Diagnostics;
+using Server.Features.Room.Kernel;
+using Server.Features.Room.Kernel.Diagnostics;
 using Xunit;
 using LiteSim.Match;
-
-
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Rooms;
 namespace LiteNet.Tests
 {
     /// <summary>

@@ -2,14 +2,13 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.Services.UI.Layer;
 using LiteFramework.Services.UI.Service;
 using LiteSim;
 using LiteSim.Input;
 using LiteSim.Determinism;
 using UnityEngine;
 using LiteGame.Battle.Input;
-using LiteGame.App.Pages.Generated;
+using LiteGame.App.Pages;
 using LiteFramework.Adapters.Unity.Async;
 
 
@@ -21,7 +20,6 @@ namespace LiteGame.App.Probes
     public static class InputModalProbe
     {
         private const string Arg = "-inputmodal";
-        private const string ModalFormPrefab = "LiteGame/Dev/UI/Content/Tmp_BaselineB.prefab";
         private const int FramesPerPhase = 8;
         private const float ReadyTimeoutSec = 180f;
         private const float RetryIntervalSec = 1f;
@@ -91,7 +89,7 @@ namespace LiteGame.App.Probes
 
                 // ── 模态段：真实窗体按生产约定登记为模态并打开——表与 prefab 都经内容租约
                 //    （ConfigService 惰性装载、内容服务在 Patch 初始化），未就绪按间隔重试直至超时 ──
-                int formId = 0;
+                const int formId = PageIds.Tmp_BaselineB;
                 float deadline = Time.realtimeSinceStartup + ReadyTimeoutSec;
                 int attempts = 0;
                 while (true)
@@ -99,17 +97,6 @@ namespace LiteGame.App.Probes
                     attempts++;
                     try
                     {
-                        if (formId <= 0)
-                        {
-                            string modalPrefab = "Assets/" + ModalFormPrefab;
-                            foreach (PageDefinition page in UIPageCatalog.All)
-                                if (page.Location == modalPrefab) { formId = page.Id; break; }
-                            if (formId <= 0)
-                            {
-                                Fail($"form-not-found prefab={ModalFormPrefab}——核对生成的页面目录");
-                                return;
-                            }
-                        }
                         ui.RegisterModal(formId);
                         await ui.ShowAsync(formId);
                         break;

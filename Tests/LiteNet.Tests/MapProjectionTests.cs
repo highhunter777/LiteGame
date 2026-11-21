@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using LiteSim.Map;
 using System.Collections.Generic;
 using System.IO;
@@ -7,10 +7,11 @@ using LiteGame;
 using LiteSim;
 using LiteSim.Tests;
 using Luban;
-using RoomServer;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteGame.Modules.Config;
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Boot;
 
 namespace LiteNet.Tests
 {
@@ -74,7 +75,7 @@ namespace LiteNet.Tests
             foreach (cfg.map row in tables.Tbmap.DataList)
             {
                 Assert.True(seenIds.Add(row.MapId), $"map_id 重复：{row.MapId}");
-                Assert.False(string.IsNullOrEmpty(row.Scene), $"map_id={row.MapId} 缺 scene 列（重烘 + gen.bat 后才有值）");
+                Assert.False(string.IsNullOrEmpty(row.Scene), $"map_id={row.MapId} 缺 scene 列（重烘 + Luban 生成 后才有值）");
                 Assert.StartsWith("Assets/Scenes/", row.Scene);
                 Assert.EndsWith(".unity", row.Scene);
                 Assert.True(seenScenes.Add(row.Scene), $"场景重复登记：{row.Scene}（多行共用场景会在卸载面去重，属可疑配置）");

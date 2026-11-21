@@ -1,7 +1,7 @@
 using System;
 using System.Security.Cryptography;
-using RoomServer.Application;
-
+using Server.Features.Room.Hosting;
+using Server.Features.Contracts.Auth;
 namespace LiteNet.Tests
 {
     /// <summary>

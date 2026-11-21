@@ -37,8 +37,9 @@ namespace LiteGame.Battle.Hud.Crosshair
         /// 间隔（0.1s/发）同量级——连发时冲量叠成有限"抖动带"（稳态 ≈ 每发冲量×射速/速率）而非飞走。</summary>
         public const float KickRecoverPerSecond = 10f;
 
-        private readonly SimView _view;
+        private readonly BattleEntityView _view;
         private readonly InputService _input;              // 上下文门被拦 → 藏准心还光标；null = 无输入形态（不拦）
+        private readonly Func<bool> _isLocalDead;           // 阵亡门：阵亡期间藏准心（null = 无阵亡事实，不施加该门）
         private readonly RectTransform _plane;               // Overlay 画布根（坐标换算基准；测试可用任意 RectTransform）
         private readonly RectTransform _reticle;
         private readonly GameObject _hip;
@@ -50,10 +51,11 @@ namespace LiteGame.Battle.Hud.Crosshair
         private float _kick;                                 // 后坐冲量残余（画布像素，≥0——上跳偏移）
         private bool _disposed;
 
-        public BattleCrosshairDriver(SimView view, InputService input, RectTransform plane,
+        public BattleCrosshairDriver(BattleEntityView view, InputService input, RectTransform plane,
             RectTransform reticle, GameObject hip, GameObject ads,
             Action<bool> setCursorVisible = null,
-            CrosshairFeelProfile feel = null)
+            CrosshairFeelProfile feel = null,
+            Func<bool> isLocalDead = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _input = input;
@@ -62,6 +64,7 @@ namespace LiteGame.Battle.Hud.Crosshair
             _hip = hip;
             _ads = ads;
             _feel = feel;
+            _isLocalDead = isLocalDead;                       // 可选：装配侧有阵亡事实时注入
             _setCursorVisible = setCursorVisible ?? NoCursorWrite;    // 光标实写收编 PointerLockService（TPS）；默认 no-op，注入位供测试
         }
 
@@ -76,7 +79,8 @@ namespace LiteGame.Battle.Hud.Crosshair
 
             bool blocked = _input != null && _input.IsBlocked;
             bool localReady = _view.HasLocalDisplay && _view.LocalEntityId != 0;
-            bool show = localReady && !blocked;
+            bool dead = _isLocalDead != null && _isLocalDead();   // 阵亡期间不显示准心（复活面板大数字占屏心）
+            bool show = localReady && !blocked && !dead;
 
             _reticle.gameObject.SetActive(show);
             _setCursorVisible(!show);                        // 准心替代光标；被拦/未建局时还光标（模态要点按钮）
@@ -94,7 +98,7 @@ namespace LiteGame.Battle.Hud.Crosshair
             if (dt > 0f)
             {
                 _burstOpen *= Mathf.Exp(-CrosshairTuning.BurstRecoverOf(BurstRecoverPerSecond) * dt);
-                _kick *= Mathf.Exp(-CrosshairTuning.KickRecoverOf(KickRecoverPerSecond) * dt);
+                _kick *= Mathf.Exp(-CrosshairTuning.GetKickRecoveryRate(KickRecoverPerSecond) * dt);
                 if (_burstOpen < 1e-4f) _burstOpen = 0f;
                 if (_kick < 0.05f) _kick = 0f;
             }
@@ -116,7 +120,7 @@ namespace LiteGame.Battle.Hud.Crosshair
 
         /// <summary>本地 Fire 帧事件 → 连发张开增量 + 后坐冲量（其余事件/他人开火不吃——
         /// <c>HitFeedbackDispatcher</c> 已把"我开枪"解析为 <see cref="HitLocalRole.Caused"/>；
-        /// 回滚重放段的静默门在其上游（SimView 静默门）保证，重放不重计入）。</summary>
+        /// 回滚重放段的静默门在其上游（BattleEntityView 静默门）保证，重放不重计入）。</summary>
         public void OnHitFeedback(in HitFeedbackContext ctx)
         {
             if (_disposed) return;
@@ -129,7 +133,7 @@ namespace LiteGame.Battle.Hud.Crosshair
             // Tick 处对总值二次钳——瞄准/腰射切换静态变低时同样不越 cap）
             float maxOpen = Mathf.Max(0f, CrosshairTuning.BurstCapOf(feel.BurstCap) - MinSpreadScale);
             _burstOpen = Mathf.Min(_burstOpen + CrosshairTuning.BurstGrowthOf(feel.BurstGrowth), maxOpen);
-            _kick += CrosshairTuning.KickOf(feel.Kick);
+            _kick += CrosshairTuning.GetShotKick(feel.Kick);
             ShotPulseCount++;
         }
 

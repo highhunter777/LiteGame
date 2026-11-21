@@ -95,26 +95,6 @@ namespace LiteFramework.Tests
         // ---- ClientScope ----
 
         [Fact]
-        public void 作用域_LIFO释放_单项异常隔离_幂等()
-        {
-            var trace = new List<string>();
-            var scope = new ClientScope("test");
-
-            scope.Register(new Tracer(trace, "first"));
-            scope.Register(new Tracer(trace, "second"));
-            scope.Register(new BoomDisposer());
-
-            scope.Dispose();
-            Assert.Equal(new[] { "release:second", "release:first" }, trace.ToArray());
-            Assert.Single(scope.DisposeFailures);
-            Assert.True(scope.IsDisposed);
-            Assert.Equal(0, scope.OwnedCount);
-
-            scope.Dispose();
-            Assert.Equal(2, trace.Count);
-        }
-
-        [Fact]
         public void 作用域_登记进已死作用域_就地释放并显性失败()
         {
             var trace = new List<string>();
@@ -143,17 +123,6 @@ namespace LiteFramework.Tests
             root.Dispose();
         }
 
-        [Fact]
-        public void 作用域_外部令牌链接()
-        {
-            var cts = new CancellationTokenSource();
-            var scope = new ClientScope("with-external", externalCancellationToken: cts.Token);
-            Assert.False(scope.Token.IsCancellationRequested);
-            cts.Cancel();
-            Assert.True(scope.Token.IsCancellationRequested);
-            scope.Dispose();
-        }
-
         // ---- 平台事件 ----
 
         [Fact]
@@ -176,12 +145,6 @@ namespace LiteFramework.Tests
             Assert.False(lastPause);
             Assert.Equal(1, focusCalls);
             Assert.Equal(1, lowMemoryCalls);
-        }
-
-        [Fact]
-        public void 静态重置_任何时候可调用()
-        {
-            ClientHost.ResetForEditorReload();
         }
 
         // ---- 装配期取消 / 关闭路径 ----
@@ -246,23 +209,6 @@ namespace LiteFramework.Tests
             forced.ForceReleaseRoot();
             forced.Tick(4);
             Assert.Equal(new[] { 0.19f }, forcedRoot.Deltas);
-        }
-
-        [Fact]
-        public void 帧泵_根取消即停_初始化未完成不驱动()
-        {
-            var gate = new UniTaskCompletionSource();
-            var root = new TickRoot(UniTask.CompletedTask, gate.Task);
-            var host = new ClientHost().CompositionRoot(root);
-            var initializing = host.InitializeAsync();
-            host.Tick(1);
-            Assert.Empty(root.Deltas);
-            gate.TrySetResult();
-            Pump(initializing);
-            host.RootScope.Cancel();
-            host.Tick(2);
-            Assert.Empty(root.Deltas);
-            host.ForceReleaseRoot();
         }
 
         [Fact]

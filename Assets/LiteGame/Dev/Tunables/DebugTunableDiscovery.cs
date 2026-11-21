@@ -1,7 +1,6 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using System;
 using System.Collections.Generic;
-using LiteFramework;
 using UnityEngine;
 using LiteFramework.Core.Logging;
 
@@ -9,34 +8,66 @@ using LiteFramework.Core.Logging;
 namespace LiteGame.Dev.Tunables
 {
     /// <summary>
-    /// 调参描述发现面：容器 provider + 场景组件 provider 合并、按 Id 去重、按 Group/Label 排序，
-    /// 并剔除已销毁组件的描述符。内核持有；编辑器页/运行期面板只读 <see cref="Tunables"/>。
+    /// 从显式装配的提供者收集参数描述，按 Id 去重并过滤运行期可见项。
     /// </summary>
     public sealed class DebugTunableDiscovery
     {
         private readonly List<DebugTunable> _tunables = new List<DebugTunable>(32);
-        private readonly List<IDebugTunableProvider> _containerProviders;
+        private readonly IReadOnlyList<DebugTunable> _view;
+        private readonly List<IDebugTunableProvider> _providers;
+        private IReadOnlyList<DebugTunable> _runtimeTunables = Array.Empty<DebugTunable>();
+        private IDebugTunableProvider _hostTuner;
+        private bool _initialized;
 
-        public DebugTunableDiscovery(IEnumerable<IDebugTunableProvider> containerProviders)
+        public DebugTunableDiscovery(IEnumerable<IDebugTunableProvider> providers)
         {
-            _containerProviders = containerProviders != null
-                ? new List<IDebugTunableProvider>(containerProviders)
+            _view = _tunables.AsReadOnly();
+            _providers = providers != null
+                ? new List<IDebugTunableProvider>(providers)
                 : new List<IDebugTunableProvider>();
         }
 
-        public IReadOnlyList<DebugTunable> Tunables => _tunables;
+        public IReadOnlyList<DebugTunable> Tunables
+        {
+            get
+            {
+                if (!_initialized) Rebuild();
+                Prune();
+                return _view;
+            }
+        }
+
+        internal IReadOnlyList<DebugTunable> RuntimeTunables
+        {
+            get
+            {
+                if (!_initialized) Rebuild();
+                Prune();
+                return _runtimeTunables;
+            }
+        }
+
+        internal void SetHostTuner(IDebugTunableProvider tuner)
+        {
+            _hostTuner = tuner;
+            _initialized = false;
+            _tunables.Clear();
+            _runtimeTunables = Array.Empty<DebugTunable>();
+        }
+
+        internal void Clear()
+        {
+            SetHostTuner(null);
+            _providers.Clear();
+        }
 
         public void Rebuild()
         {
             _tunables.Clear();
             var seen = new HashSet<string>(StringComparer.Ordinal);
-            for (int i = 0; i < _containerProviders.Count; i++)
-                Collect(_containerProviders[i], seen);
-
-            foreach (MonoBehaviour comp in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(
-                         FindObjectsInactive.Exclude, FindObjectsSortMode.None))
-                if (comp is IDebugTunableProvider provider)
-                    Collect(provider, seen);
+            for (int i = 0; i < _providers.Count; i++)
+                Collect(_providers[i], seen);
+            Collect(_hostTuner, seen);
 
             _tunables.Sort((a, b) =>
             {
@@ -45,22 +76,39 @@ namespace LiteGame.Dev.Tunables
                 int label = string.CompareOrdinal(a.Label, b.Label);
                 return label != 0 ? label : string.CompareOrdinal(a.Id, b.Id);
             });
+            RefreshRuntimeTunables();
+            _initialized = true;
         }
 
         /// <summary>剔除已销毁场景组件提供的参数（局部 UI/对局件卸载后旧引用失效）。</summary>
         public void Prune()
         {
+            if (_hostTuner is UnityEngine.Object host && host == null) _hostTuner = null;
+            int count = _tunables.Count;
             for (int i = _tunables.Count - 1; i >= 0; i--)
                 if (_tunables[i].Owner is UnityEngine.Object owner && owner == null)
                     _tunables.RemoveAt(i);
+            if (_tunables.Count != count) RefreshRuntimeTunables();
+        }
+
+        private void RefreshRuntimeTunables()
+        {
+            var visible = new List<DebugTunable>();
+            foreach (DebugTunable tunable in _tunables)
+                if (tunable.RuntimeVisible && tunable.Scope != DebugTunableScope.Product)
+                    visible.Add(tunable);
+            _runtimeTunables = visible.Count == 0
+                ? Array.Empty<DebugTunable>()
+                : visible.AsReadOnly();
         }
 
         public bool TryGet(string id, out DebugTunable tunable)
         {
-            for (int i = 0; i < _tunables.Count; i++)
+            IReadOnlyList<DebugTunable> tunables = Tunables;
+            for (int i = 0; i < tunables.Count; i++)
             {
-                if (!string.Equals(_tunables[i].Id, id, StringComparison.Ordinal)) continue;
-                tunable = _tunables[i];
+                if (!string.Equals(tunables[i].Id, id, StringComparison.Ordinal)) continue;
+                tunable = tunables[i];
                 return true;
             }
             tunable = null;

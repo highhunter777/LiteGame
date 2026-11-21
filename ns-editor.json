@@ -1,0 +1,686 @@
+[
+ {
+  "kind": "no-namespace",
+  "file": "Assets/LiteGame/Editor/AssemblyInfo.cs",
+  "expected": "LiteGame.Editor",
+  "actual": ""
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/HybridCLRTool.cs",
+  "expected": "LiteGame.Editor",
+  "actual": "LiteGame.Editor.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Baking/Body/BodyCylinderBaker.cs",
+  "expected": "LiteGame.Editor.Baking.Body",
+  "actual": "LiteGame.EditorTools"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Baking/Body/HeadHitLineTuner.cs",
+  "expected": "LiteGame.Editor.Baking.Body",
+  "actual": "LiteGame.EditorTools"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Baking/Map/CombatGeomTableWriter.cs",
+  "expected": "LiteGame.Editor.Baking.Map",
+  "actual": "LiteGame.EditorTools"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Baking/Map/SimMapBaker.cs",
+  "expected": "LiteGame.Editor.Baking.Map",
+  "actual": "LiteGame.EditorTools"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Baking/Targets/BakeTargets.cs",
+  "expected": "LiteGame.Editor.Baking.Targets",
+  "actual": "LiteGame.EditorTools"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Baking/Targets/SimMapSpawnGate.cs",
+  "expected": "LiteGame.Editor.Baking.Targets",
+  "actual": "LiteGame.EditorTools"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Baking/Targets/TrainingGroundLayout.cs",
+  "expected": "LiteGame.Editor.Baking.Targets",
+  "actual": "LiteGame.EditorTools"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Baking/Tooling/BakingToolbox.cs",
+  "expected": "LiteGame.Editor.Baking.Tooling",
+  "actual": "LiteGame.EditorTools"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Baking/Tooling/BinTextAssetImporter.cs",
+  "expected": "LiteGame.Editor.Baking.Tooling",
+  "actual": "LiteGame.Editor"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Baking/Tooling/SimParamsExporter.cs",
+  "expected": "LiteGame.Editor.Baking.Tooling",
+  "actual": "LiteGame.EditorTools"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Baking/Weapon/MuzzleOffsetBaker.cs",
+  "expected": "LiteGame.Editor.Baking.Weapon",
+  "actual": "LiteGame.EditorTools"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Baking/Weapon/RootMotionBaker.cs",
+  "expected": "LiteGame.Editor.Baking.Weapon",
+  "actual": "LiteGame.EditorTools"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Baking/Weapon/WeaponGripBaker.cs",
+  "expected": "LiteGame.Editor.Baking.Weapon",
+  "actual": "LiteGame.EditorTools"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/CollectRules/LiteGameIgnoreRule.cs",
+  "expected": "LiteGame.Editor.CollectRules",
+  "actual": "LiteGame.Editor"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Core/ToolchainManifest.cs",
+  "expected": "LiteGame.Editor.Core",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Core/UIThemePaths.cs",
+  "expected": "LiteGame.Editor.Core",
+  "actual": "LiteGame.EditorTools.UI"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Core/UITokenCatalog.cs",
+  "expected": "LiteGame.Editor.Core",
+  "actual": "LiteGame.EditorTools.UI"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Core/VisualConstructionScanner.cs",
+  "expected": "LiteGame.Editor.Core",
+  "actual": "LiteGame.Editor"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Core/Style/Apply/UISelectableThemeApplier.cs",
+  "expected": "LiteGame.Editor.Core.Style.Apply",
+  "actual": "LiteGame.EditorTools.UI"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Core/Style/Apply/UIStyleRefApplier.cs",
+  "expected": "LiteGame.Editor.Core.Style.Apply",
+  "actual": "LiteGame.EditorTools.UI"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Core/Style/Model/UIStyle.cs",
+  "expected": "LiteGame.Editor.Core.Style.Model",
+  "actual": "LiteGame.EditorTools.UI"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Core/Style/Model/UITextStyle.cs",
+  "expected": "LiteGame.Editor.Core.Style.Model",
+  "actual": "LiteGame.EditorTools.UI"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Core/Style/Model/UIThemeTokens.cs",
+  "expected": "LiteGame.Editor.Core.Style.Model",
+  "actual": "LiteGame.EditorTools.UI"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Core/Style/Theme/UIThemeAssetGenerator.cs",
+  "expected": "LiteGame.Editor.Core.Style.Theme",
+  "actual": "LiteGame.EditorTools.UI"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Core/Style/Theme/UIThemeColorHex.cs",
+  "expected": "LiteGame.Editor.Core.Style.Theme",
+  "actual": "LiteGame.EditorTools.UI"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Core/Style/Theme/UIThemeSnapshot.cs",
+  "expected": "LiteGame.Editor.Core.Style.Theme",
+  "actual": "LiteGame.EditorTools.UI"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Core/Style/Theme/UIThemeTokenJson.cs",
+  "expected": "LiteGame.Editor.Core.Style.Theme",
+  "actual": "LiteGame.EditorTools.UI"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Core/Style/Theme/UIThemeTokenValidator.cs",
+  "expected": "LiteGame.Editor.Core.Style.Theme",
+  "actual": "LiteGame.EditorTools.UI"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Core/Style/Tool/UIStyleTool.cs",
+  "expected": "LiteGame.Editor.Core.Style.Tool",
+  "actual": "LiteGame.EditorTools.UI"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Core/Style/Tool/UITextStyleTool.cs",
+  "expected": "LiteGame.Editor.Core.Style.Tool",
+  "actual": "LiteGame.EditorTools.UI"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Gm/GMCommandsPage.cs",
+  "expected": "LiteGame.Editor.Gm",
+  "actual": "LiteGame.Editor"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Gm/GMConfigDiagnosticsPage.cs",
+  "expected": "LiteGame.Editor.Gm",
+  "actual": "LiteGame.Editor"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Gm/GMDebugTunablesPage.cs",
+  "expected": "LiteGame.Editor.Gm",
+  "actual": "LiteGame.Editor"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Gm/GMEditorResolve.cs",
+  "expected": "LiteGame.Editor.Gm",
+  "actual": "LiteGame.Editor"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Gm/GMLocalChainPage.cs",
+  "expected": "LiteGame.Editor.Gm",
+  "actual": "LiteGame.Editor"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Gm/GMNetDiagPage.cs",
+  "expected": "LiteGame.Editor.Gm",
+  "actual": "LiteGame.Editor"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Gm/GMScenePage.cs",
+  "expected": "LiteGame.Editor.Gm",
+  "actual": "LiteGame.Editor"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Gm/GMTestModePage.cs",
+  "expected": "LiteGame.Editor.Gm",
+  "actual": "LiteGame.Editor"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Gm/IGMPage.cs",
+  "expected": "LiteGame.Editor.Gm",
+  "actual": "LiteGame.Editor"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Resource/BuiltinBundleBuildInvoker.cs",
+  "expected": "LiteGame.Editor.Resource",
+  "actual": "LiteGame.EditorTools"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Actions/BakingToolActions.cs",
+  "expected": "LiteGame.Editor.Toolchain.Actions",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Actions/SimTrigCli.cs",
+  "expected": "LiteGame.Editor.Toolchain.Actions",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Actions/SimTrigToolActions.cs",
+  "expected": "LiteGame.Editor.Toolchain.Actions",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Contracts/ToolRequest.cs",
+  "expected": "LiteGame.Editor.Toolchain.Contracts",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Contracts/ToolResult.cs",
+  "expected": "LiteGame.Editor.Toolchain.Contracts",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Contracts/ToolWriteScope.cs",
+  "expected": "LiteGame.Editor.Toolchain.Contracts",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Pages/ActionToolPage.cs",
+  "expected": "LiteGame.Editor.Toolchain.Pages",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Pages/CliToolPage.cs",
+  "expected": "LiteGame.Editor.Toolchain.Pages",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Pages/DocsToolPage.cs",
+  "expected": "LiteGame.Editor.Toolchain.Pages",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Pages/ErrorToolPage.cs",
+  "expected": "LiteGame.Editor.Toolchain.Pages",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Pages/HudToolPage.cs",
+  "expected": "LiteGame.Editor.Toolchain.Pages",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Pages/IEditorToolPage.cs",
+  "expected": "LiteGame.Editor.Toolchain.Pages",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Pages/ManifestErrorPage.cs",
+  "expected": "LiteGame.Editor.Toolchain.Pages",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Pages/WindowLauncherPage.cs",
+  "expected": "LiteGame.Editor.Toolchain.Pages",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Registry/EditorToolCatalog.cs",
+  "expected": "LiteGame.Editor.Toolchain.Registry",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Registry/EditorToolDescriptor.cs",
+  "expected": "LiteGame.Editor.Toolchain.Registry",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Registry/EditorToolHandlers.cs",
+  "expected": "LiteGame.Editor.Toolchain.Registry",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Registry/EditorToolRegistry.cs",
+  "expected": "LiteGame.Editor.Toolchain.Registry",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Utility/SymbolArchiver.cs",
+  "expected": "LiteGame.Editor.Toolchain.Utility",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Utility/ToolchainEditorUtility.cs",
+  "expected": "LiteGame.Editor.Toolchain.Utility",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/Toolchain/Window/LiteGameToolboxWindow.cs",
+  "expected": "LiteGame.Editor.Toolchain.Window",
+  "actual": "LiteGame.Toolchain"
+ },
+ {
+  "kind": "no-namespace",
+  "file": "Assets/LiteGame/Editor/UITools/AssemblyInfo.cs",
+  "expected": "LiteGame.Editor.UITools",
+  "actual": ""
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Page/Manifest/UIPageManifest.cs",
+  "expected": "LiteGame.Editor.UITools.Page.Manifest",
+  "actual": "LiteGame.Editor.UITools.Page"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Page/Manifest/UIPageManifestEditor.cs",
+  "expected": "LiteGame.Editor.UITools.Page.Manifest",
+  "actual": "LiteGame.Editor.UITools.Page"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Page/Manifest/UIPageManifestHash.cs",
+  "expected": "LiteGame.Editor.UITools.Page.Manifest",
+  "actual": "LiteGame.Editor.UITools.Page"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Page/Manifest/UIPageManifestJson.cs",
+  "expected": "LiteGame.Editor.UITools.Page.Manifest",
+  "actual": "LiteGame.Editor.UITools.Page"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Page/Manifest/UIPageManifestSync.cs",
+  "expected": "LiteGame.Editor.UITools.Page.Manifest",
+  "actual": "LiteGame.Editor.UITools.Page"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Page/Manifest/UIPageStatus.cs",
+  "expected": "LiteGame.Editor.UITools.Page.Manifest",
+  "actual": "LiteGame.Editor.UITools.Page"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Page/Process/UIPageToolProcess.cs",
+  "expected": "LiteGame.Editor.UITools.Page.Process",
+  "actual": "LiteGame.Editor.UITools.Page"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Page/Registration/UIPageRegisterWindow.cs",
+  "expected": "LiteGame.Editor.UITools.Page.Registration",
+  "actual": "LiteGame.Editor.UITools.Page"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Page/Registration/UIPageRegistration.cs",
+  "expected": "LiteGame.Editor.UITools.Page.Registration",
+  "actual": "LiteGame.Editor.UITools.Page"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Page/Scaffold/UIPageCodegenToolchain.cs",
+  "expected": "LiteGame.Editor.UITools.Page.Scaffold",
+  "actual": "LiteGame.Editor.UITools.Page"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Page/Scaffold/UIPageScaffold.cs",
+  "expected": "LiteGame.Editor.UITools.Page.Scaffold",
+  "actual": "LiteGame.Editor.UITools.Page"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Page/Scaffold/UIPageScaffoldWindow.cs",
+  "expected": "LiteGame.Editor.UITools.Page.Scaffold",
+  "actual": "LiteGame.Editor.UITools.Page"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Page/Table/IUIPageTablePort.cs",
+  "expected": "LiteGame.Editor.UITools.Page.Table",
+  "actual": "LiteGame.Editor.UITools.Page"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Page/Table/UIPageRowLookup.cs",
+  "expected": "LiteGame.Editor.UITools.Page.Table",
+  "actual": "LiteGame.Editor.UITools.Page"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Page/Table/UIPageTableHelper.cs",
+  "expected": "LiteGame.Editor.UITools.Page.Table",
+  "actual": "LiteGame.Editor.UITools.Page"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Page/Table/UIPageTableHelperPort.cs",
+  "expected": "LiteGame.Editor.UITools.Page.Table",
+  "actual": "LiteGame.Editor.UITools.Page"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Page/Table/UIPageTableRow.cs",
+  "expected": "LiteGame.Editor.UITools.Page.Table",
+  "actual": "LiteGame.Editor.UITools.Page"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Page/Table/UIPageTableWriteResult.cs",
+  "expected": "LiteGame.Editor.UITools.Page.Table",
+  "actual": "LiteGame.Editor.UITools.Page"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Copy/TextLocaleColumnRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Copy",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Copy/TextPlaceholderRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Copy",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Copy/TextRichTextRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Copy",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Copy/TextStaticKeyRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Copy",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Page/PageLogicRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Page",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Performance/PerformanceAnimatorRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Performance",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Performance/PerformanceLayoutDepthRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Performance",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Performance/PerformanceRaycastTargetRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Performance",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Structure/AssetTablePathRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Structure",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Structure/BindingNamingRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Structure",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Structure/PageManifestRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Structure",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Structure/PageStructureRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Structure",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Structure/UIBindingHashRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Structure",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Structure/WidgetManifestRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Structure",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Structure/WidgetSpecRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Structure",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Visual/LayoutScalerRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Visual",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Visual/RuntimeVisualRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Visual",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Visual/StyleColorDriftRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Visual",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Visual/StyleRefRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Visual",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Visual/StyleSelectableRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Visual",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Visual/StyleTextDriftRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Visual",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Validation/Rules/Visual/StyleTokenDriftRule.cs",
+  "expected": "LiteGame.Editor.UITools.Validation.Rules.Visual",
+  "actual": "LiteGame.Editor.UITools.Validation.Rules"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Workbench/Pages/UIWorkbenchPageEditor.cs",
+  "expected": "LiteGame.Editor.UITools.Workbench.Pages",
+  "actual": "LiteGame.Editor.UITools.Workbench"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Workbench/Pages/UIWorkbenchPageList.cs",
+  "expected": "LiteGame.Editor.UITools.Workbench.Pages",
+  "actual": "LiteGame.Editor.UITools.Workbench"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Workbench/Sections/UIWorkbenchPageSection.cs",
+  "expected": "LiteGame.Editor.UITools.Workbench.Sections",
+  "actual": "LiteGame.Editor.UITools.Workbench"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Workbench/State/UILanePolicy.cs",
+  "expected": "LiteGame.Editor.UITools.Workbench.State",
+  "actual": "LiteGame.Editor.UITools.Workbench"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Workbench/State/UIWorkbenchAvailability.cs",
+  "expected": "LiteGame.Editor.UITools.Workbench.State",
+  "actual": "LiteGame.Editor.UITools.Workbench"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Workbench/State/UIWorkbenchLane.cs",
+  "expected": "LiteGame.Editor.UITools.Workbench.State",
+  "actual": "LiteGame.Editor.UITools.Workbench"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Workbench/State/UIWorkbenchPerspective.cs",
+  "expected": "LiteGame.Editor.UITools.Workbench.State",
+  "actual": "LiteGame.Editor.UITools.Workbench"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Workbench/State/UIWorkbenchSettings.cs",
+  "expected": "LiteGame.Editor.UITools.Workbench.State",
+  "actual": "LiteGame.Editor.UITools.Workbench"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Workbench/State/UIWorkbenchState.cs",
+  "expected": "LiteGame.Editor.UITools.Workbench.State",
+  "actual": "LiteGame.Editor.UITools.Workbench"
+ },
+ {
+  "kind": "namespace",
+  "file": "Assets/LiteGame/Editor/UITools/Workbench/Window/UIWorkbenchWindow.cs",
+  "expected": "LiteGame.Editor.UITools.Workbench.Window",
+  "actual": "LiteGame.Editor.UITools.Workbench"
+ }
+]

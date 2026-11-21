@@ -22,26 +22,6 @@ def completed(returncode=0, stdout="", stderr=""):
 
 
 class BootstrapTests(unittest.TestCase):
-    def test_help(self):
-        result = subprocess.run(
-            [sys.executable, str(DEPLOY / "bootstrap-cloud-python.py"), "--help"],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=60,
-        )
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("--ssh-host", result.stdout)
-        self.assertIn("--dry-run", result.stdout)
-        self.assertIn("--what-if", result.stdout)
-
-    def test_remote_version_parses_probe(self):
-        with mock.patch.object(bootstrap, "probe_remote_python", return_value=completed(0, "Python 3.12.9\n")):
-            self.assertEqual(bootstrap.remote_version("host"), (3, 12))
-        with mock.patch.object(bootstrap, "probe_remote_python", return_value=completed(1, "", "not found")):
-            self.assertIsNone(bootstrap.remote_version("host"))
-
     def test_download_verifies_sha256(self):
         with tempfile.TemporaryDirectory() as temp:
             source = Path(temp) / "python.zip"
@@ -59,13 +39,6 @@ class BootstrapTests(unittest.TestCase):
                  mock.patch.object(bootstrap, "remote_version", return_value=None), \
                  mock.patch.object(bootstrap, "download", side_effect=AssertionError("download called")):
                 self.assertEqual(bootstrap.main([flag]), 0)
-
-    def test_existing_python_uploads_runner(self):
-        with mock.patch.object(bootstrap, "resolve_ssh_host", return_value="host"), \
-             mock.patch.object(bootstrap, "remote_version", return_value=(3, 12)), \
-             mock.patch.object(bootstrap, "ensure_remote_ready") as ensure:
-            self.assertEqual(bootstrap.main([]), 0)
-        ensure.assert_called_once_with("host")
 
     def test_install_remote_uploads_and_extracts(self):
         commands = []

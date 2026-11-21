@@ -8,12 +8,12 @@ using LiteSync.Events;
 using LiteSync.Protocol.Proto;
 using LiteSim;
 using LiteSim.Tests;
-using RoomServer.Application;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Combat;
 using LiteSim.Match;
 using LiteSim.Simulation;
+using Server.Features.Room.Hosting;
 
 
 namespace LiteNet.Tests

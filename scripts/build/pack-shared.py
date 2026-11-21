@@ -2,12 +2,7 @@
 # -*- coding: utf-8 -*-
 """共享包打包：把服务端与 Unity 共编的库打成 NuGet 包，落 LocalPackages/。
 
-包的集合与顺序（下游依赖上游）：
-    LiteGame.Sim              <- Packages/com.litegame.sim/LiteSim.csproj
-    LiteGame.Net              <- Packages/com.litegame.net/LiteNet.csproj
-    LiteGame.Sync             <- Packages/com.litegame.sync/LiteSync.csproj
-    LiteGame.Room.Core        <- Assets/RoomServer/Core/RoomServer.Runtime.csproj
-    LiteGame.Room.Application <- Assets/RoomServer/Modules/RoomServer.Application.Runtime.csproj
+包的集合与顺序见 _server_projects.SHARED_PACKAGE_PROJECTS（下游依赖上游）。
 
 版本单源：SharedPackages.props 的 <LiteGameSharedVersion>；PackageId 写在各自 csproj（命令行 -p:PackageId
 会让含 ProjectReference 的工程在 restore 阶段报 "Ambiguous project name"）。
@@ -27,17 +22,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _common import repo_root  # noqa: E402
+from _server_projects import SHARED_PACKAGE_PROJECTS  # noqa: E402
+
+ROOT = repo_root()
 FEED = ROOT / "LocalPackages"
 PROPS = ROOT / "SharedPackages.props"
-
-PACKAGES = [
-    ("LiteGame.Sim", "Packages/com.litegame.sim/LiteSim.csproj"),
-    ("LiteGame.Net", "Packages/com.litegame.net/LiteNet.csproj"),
-    ("LiteGame.Sync", "Packages/com.litegame.sync/LiteSync.csproj"),
-    ("LiteGame.Room.Core", "Assets/RoomServer/Core/RoomServer.Runtime.csproj"),
-    ("LiteGame.Room.Application", "Assets/RoomServer/Modules/RoomServer.Application.Runtime.csproj"),
-]
 
 
 def read_version() -> str:
@@ -58,7 +49,7 @@ def dotnet() -> str:
 def pack(version: str, configuration: str) -> None:
     FEED.mkdir(parents=True, exist_ok=True)
     exe = dotnet()
-    for package_id, rel in PACKAGES:
+    for package_id, rel in SHARED_PACKAGE_PROJECTS:
         project = ROOT / rel
         if not project.exists():
             raise SystemExit(f"缺工程：{rel}")
@@ -77,7 +68,7 @@ def pack(version: str, configuration: str) -> None:
         if proc.returncode != 0:
             raise SystemExit(f"打包失败：{package_id}（exit {proc.returncode}）")
     purge_nuget_cache(version)
-    print(f"[pack] 完成：{len(PACKAGES)} 个包 -> {FEED}")
+    print(f"[pack] 完成：{len(SHARED_PACKAGE_PROJECTS)} 个包 -> {FEED}")
 
 
 def newest_source(rel: str) -> float:
@@ -97,7 +88,7 @@ def newest_source(rel: str) -> float:
 def purge_nuget_cache(version: str) -> None:
     """同版本号重打包后，NuGet 全局包目录里的旧解压件不会自动刷新——不清理就会用到旧 DLL。"""
     base = Path(os.environ.get("NUGET_PACKAGES") or (Path.home() / ".nuget" / "packages"))
-    for package_id, _ in PACKAGES:
+    for package_id, _ in SHARED_PACKAGE_PROJECTS:
         target = base / package_id.lower() / version
         if target.is_dir():
             shutil.rmtree(target, ignore_errors=True)
@@ -109,16 +100,14 @@ def check(version: str) -> int:
         print(f"[pack] feed 不存在：{FEED}（先运行 python scripts/build/pack-shared.py）")
         return 1
     problems = []
-    for package_id, rel in PACKAGES:
-        hits = sorted(FEED.glob(f"{package_id}.*.nupkg"))
-        if not hits:
+    for package_id, rel in SHARED_PACKAGE_PROJECTS:
+        if not (ROOT / rel).is_file():
+            problems.append(f"缺工程：{rel}")
+            continue
+        nupkg = FEED / f"{package_id}.{version}.nupkg"
+        if not nupkg.is_file():
             problems.append(f"缺包 {package_id} {version}")
             continue
-        versions = {h.name[len(package_id) + 1:-6] for h in hits}
-        if version not in versions:
-            problems.append(f"{package_id} 现有 {sorted(versions)}，源单源是 {version}")
-            continue
-        nupkg = max(hits, key=lambda h: h.stat().st_mtime)
         src = newest_source(rel)
         if src > nupkg.stat().st_mtime:
             problems.append(f"{package_id} 落后于源码（{nupkg.name} 比源旧）")
@@ -127,7 +116,7 @@ def check(version: str) -> int:
         for p in problems:
             print("  -", p)
         return 1
-    print(f"[pack] OK：{len(PACKAGES)} 个包均为 {version}")
+    print(f"[pack] OK：{len(SHARED_PACKAGE_PROJECTS)} 个包均为 {version}")
     return 0
 
 

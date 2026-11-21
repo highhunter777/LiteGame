@@ -8,7 +8,6 @@ using LiteGame.Battle.View;
 using LiteGame.Battle.Dev;
 using LiteGame.Battle.Dev.Session;
 using LiteSim;
-using LiteSim.Match;
 using LiteSync.Client.Prediction;
 
 
@@ -24,11 +23,11 @@ namespace LiteGame.Battle.Dev
         private AutoHeadshotRig _autoHeadshot;
         private InputService _input;
 
-        public void Attach(RollbackSim sim, long localEntityId, Func<MatchTestRules> rulesOf, InputService input,
+        public void Attach(RollbackSim sim, long localEntityId, InputService input,
             Action<IHitFeedbackConsumer> register)
         {
             _input = input;
-            _headshotDebug = new BattleHeadshotDebugDrawer(sim, rulesOf);
+            _headshotDebug = new BattleHeadshotDebugDrawer(sim);
             _autoHeadshot = new AutoHeadshotRig(sim.State, localEntityId);
             register?.Invoke(_autoHeadshot);
         }

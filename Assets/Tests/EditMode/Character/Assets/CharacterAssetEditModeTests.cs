@@ -12,7 +12,6 @@ namespace LiteGame.Tests.EditMode
     public sealed class CharacterAssetEditModeTests : UnityTestBase
     {
         [TestCase(NativeAnimatorContract.ViewPrefabPath, "Muzzle")]
-        [TestCase("Assets/LiteGame/Battle/Content/Characters/Player(Kazuko).prefab", "ClaymoreA")]
         public void ProductPrefabsHaveRootAnimatorAndPreserveAttachments(string path, string attachment)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -53,9 +52,13 @@ namespace LiteGame.Tests.EditMode
             foreach (var clip in controller.animationClips)
             {
                 Assert.Greater(clip.length, 0f, clip.name);
-                StringAssert.StartsWith(NativeAnimatorContract.ClipsPath + "/", AssetDatabase.GetAssetPath(clip));
+                StringAssert.StartsWith(NativeAnimatorContract.ClipsRoot + "/", AssetDatabase.GetAssetPath(clip));
+                Assert.IsTrue(clip.humanMotion, "片段须保留人形肌肉数据：" + clip.name);
             }
-            Assert.IsFalse(AssetDatabase.GetDependencies(NativeAnimatorContract.ControllerPath, true).Any(p => p.StartsWith("Assets/ThirdParty/")));
+            // 控制器自身的依赖只允许产品片段与 Mask（模型/材质属 prefab 侧，不在本断言范围）。
+            var controllerAssetDeps = AssetDatabase.GetDependencies(NativeAnimatorContract.ControllerPath, false);
+            Assert.IsFalse(controllerAssetDeps.Any(p => p.StartsWith("Assets/ThirdParty/")),
+                "控制器不得直接依赖第三方资产：" + string.Join(", ", controllerAssetDeps.Where(p => p.StartsWith("Assets/ThirdParty/"))));
         }
     }
 }

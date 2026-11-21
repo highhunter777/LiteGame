@@ -1,4 +1,4 @@
-using LiteGame.Lobby.RoomFlow;
+using LiteGame.App.Contracts.BattleLifecycle;
 using LiteGame.Account;
 using LiteFramework.Core.Scope;
 using LiteFramework.Hosting.Identity;
@@ -16,7 +16,6 @@ using LiteFramework.Services.UI.Service;
 using LiteFramework.Services.UI.Widgets.Nav;
 using LiteGame.Battle.Map;
 using LiteGame.Settings;
-using LiteGame.App.Pages.Generated;
 using LiteGame.App.Pages;
 using LiteGame.Settings.Presentation;
 using LiteSim;
@@ -141,14 +140,8 @@ namespace LiteGame.Tests.UI.PlayMode
         }
 
         /// <summary>设置页离房动作替身：无活动房间。</summary>
-        private sealed class FakeRoom : IRoomFlow
+        private sealed class FakeRoom : IBattleTerminator
         {
-            public UniTask<MetaCall<JoinTicketInfo>> EnterRoomAsync(string roomId, CancellationToken ct = default)
-                => throw new NotSupportedException();
-            public UniTask<MetaCall<JoinTicketInfo>> CreateRoomAsync(int mapId = 0, int expectedPlayers = 0, CancellationToken ct = default)
-                => throw new NotSupportedException();
-            public UniTask<MetaCall<JoinTicketInfo>> CreateRoomAsync(int mapId, int expectedPlayers, string template, string gmKey, CancellationToken ct = default)
-                => throw new NotSupportedException();
             public bool LeaveMatch() => false;
             public UniTask<bool> LeaveMatchAsync(CancellationToken ct = default) => UniTask.FromResult(false);
         }
@@ -167,7 +160,6 @@ namespace LiteGame.Tests.UI.PlayMode
         private FakeSettingsPort _settings;
         private UIService _ui;
         private UINavigationController _nav;
-        private bool _assetsReady;
 
         [UnitySetUp]
         public IEnumerator SetUp()
@@ -177,12 +169,11 @@ namespace LiteGame.Tests.UI.PlayMode
             _locale = new FakeLocale();
             _settings = new FakeSettingsPort();
 
-            if (!_assetsReady)
+            if (TestContent.Content?.IsInitialized != true)
             {
                 UniTask init = TestContent.InitAsync();
                 yield return WaitUniTask(init, 60f);
                 Assert.IsFalse(init.Status == UniTaskStatus.Pending, "资源包初始化超时（60s）");
-                _assetsReady = true;
             }
 
             var accountScope = _scope.Core.Track(new ClientScope("SettingsTestAccount"));
@@ -194,12 +185,10 @@ namespace LiteGame.Tests.UI.PlayMode
             var accountLogin = new AccountLogin(account, login);
 
             _ui = new UIService(
-                UIPageCatalog.Instance,
+                UIPageDirectory.Instance,
                 loadPrefab: LoadRealPrefabAsync,
                 localeProvider: () => _locale,
-                pageContextProvider: _ => _settings == null
-                    ? null
-                    : new SettingsPageServices(_nav, _ui, _settings, accountLogin, new FakeConfirm(), new FakeRoom()));
+                pageContextProvider: _ => new SettingsPageServices(_nav, _ui, _settings, accountLogin, new FakeConfirm(), new FakeRoom()));
             _nav = new UINavigationController(_ui);
 
             GameObject host = _scope.CreateGameObject("SettingsPlayModeHost");
@@ -253,92 +242,6 @@ namespace LiteGame.Tests.UI.PlayMode
             Assert.IsTrue(FindNode(form, AudioPath).gameObject.activeSelf, "用户切页签后音频面板可见");
             CollectionAssert.AreEqual(new[] { 0 }, _settings.LastTabWrites, "页签切换写回端口");
             Assert.AreEqual(0, _settings.ResetDefaultsCount, "未确认重置不落端口");
-        }
-
-        [UnityTest]
-        public IEnumerator PM_SET_2_改画质下拉_端口收到所选索引()
-        {
-            UniTask<UIForm> open = _ui.ShowAsync(PageIds.Page_Settings);
-            yield return WaitUniTask(open, 20f);
-            Assert.IsFalse(open.Status == UniTaskStatus.Pending, "设置页打开超时");
-            UIForm form = open.GetAwaiter().GetResult();
-
-            Control<Toggle>(form, TabsPath + "/Tgl_TabGraphics").isOn = true;
-            Dropdown quality = Control<Dropdown>(form, GraphicsPath + "/Ddl_Quality");
-            Assert.AreEqual(1, quality.value, "画质初始档位来自端口");
-
-            quality.value = 2;                              // 用户选择 → onValueChanged
-            Assert.AreEqual(1, _settings.QualityWrites.Count, "画质写入一次");
-            Assert.AreEqual(2, _settings.QualityWrites[0], "画质按所选索引写入端口");
-        }
-
-        [UnityTest]
-        public IEnumerator PM_SET_3_改音量滑块_端口收到所选值()
-        {
-            UniTask<UIForm> open = _ui.ShowAsync(PageIds.Page_Settings);
-            yield return WaitUniTask(open, 20f);
-            Assert.IsFalse(open.Status == UniTaskStatus.Pending, "设置页打开超时");
-            UIForm form = open.GetAwaiter().GetResult();
-
-            Control<Toggle>(form, TabsPath + "/Tgl_TabAudio").isOn = true;
-            Slider volume = Control<Slider>(form, AudioPath + "/Sld_Volume");
-            Assert.AreEqual(0.4f, volume.value, 1e-4f, "音量初始值来自端口");
-
-            volume.value = 0.73f;                           // 用户拖动 → onValueChanged
-            Assert.AreEqual(1, _settings.VolumeWrites.Count, "音量写入一次");
-            Assert.AreEqual(0.73f, _settings.VolumeWrites[0], 1e-4f, "音量按滑块值写入端口");
-        }
-
-        [UnityTest]
-        public IEnumerator PM_SET_4_关闭按钮与Back_均经OnPageHide落盘()
-        {
-            UniTask<UIForm> open = _ui.ShowAsync(PageIds.Page_Settings);
-            yield return WaitUniTask(open, 20f);
-            Assert.IsFalse(open.Status == UniTaskStatus.Pending, "设置页打开超时");
-            UIForm form = open.GetAwaiter().GetResult();
-
-            Control<Button>(form, HeaderPath + "/Btn_Close").onClick.Invoke();
-            yield return WaitUntilClosed(PageIds.Page_Settings, 20f);
-            Assert.IsFalse(_ui.IsOpen(PageIds.Page_Settings), "关闭按钮走真实关闭链");
-            Assert.AreEqual(2, _settings.SaveCount, "关闭按钮：CloseWithSave 一次 + OnPageHide 同径一次");
-
-            UniTask<UIForm> reopen = _ui.ShowAsync(PageIds.Page_Settings);
-            yield return WaitUniTask(reopen, 20f);
-            Assert.IsFalse(reopen.Status == UniTaskStatus.Pending, "设置页重开超时");
-            int saveBeforeBack = _settings.SaveCount;
-
-            UniTask back = _ui.CloseAsync(PageIds.Page_Settings, UIService.CloseReason.Back);
-            yield return WaitUniTask(back, 20f);
-            Assert.AreEqual(saveBeforeBack + 1, _settings.SaveCount, "Back 关闭同径 OnPageHide 落盘");
-            Assert.IsFalse(_ui.IsOpen(PageIds.Page_Settings), "Back 关闭完成");
-        }
-
-        [UnityTest]
-        public IEnumerator PM_SET_5_空端口_控件禁用且面板可见页签可切关闭可用()
-        {
-            _settings = null;                               // PageContext 的 Func<ISettingsPagePort> 返回 null
-
-            UniTask<UIForm> open = _ui.ShowAsync(PageIds.Page_Settings);
-            yield return WaitUniTask(open, 20f);
-            Assert.IsFalse(open.Status == UniTaskStatus.Pending, "空端口打开设置页不得抛/超时");
-            UIForm form = open.GetAwaiter().GetResult();
-
-            Assert.IsInstanceOf<Page_SettingsLogic>(form.Logic, "空端口仍加载真页面逻辑");
-            Assert.IsTrue(_ui.IsOpen(PageIds.Page_Settings), "空端口页面仍打开");
-            foreach (string path in SettingsControlPaths)
-                Assert.IsFalse(Control<Selectable>(form, path).interactable, "空端口设置控件禁用:" + path);
-
-            Assert.IsTrue(FindNode(form, PanelRootPath).gameObject.activeInHierarchy, "面板容器仍可见");
-            Assert.IsTrue(FindNode(form, AudioPath).gameObject.activeSelf, "空端口默认首签面板可见");
-            Assert.IsFalse(FindNode(form, DisplayPath).gameObject.activeSelf, "非当前页签面板保持收起");
-
-            Control<Toggle>(form, TabsPath + "/Tgl_TabDisplay").isOn = true;
-            yield return null;
-            Assert.IsTrue(FindNode(form, DisplayPath).gameObject.activeSelf, "空端口 Tabs 仍可切");
-            Assert.IsFalse(FindNode(form, AudioPath).gameObject.activeSelf, "切换后旧面板收起");
-
-            Assert.IsTrue(Control<Button>(form, HeaderPath + "/Btn_Close").interactable, "空端口 Btn_Close 仍可用");
-            Assert.AreEqual(0, _settings?.SaveCount ?? 0, "空端口未发生落盘");
         }
 
         [UnityTest]

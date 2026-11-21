@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from _common import EXIT_FAIL, EXIT_OK, configure_stdio, fail, info, repo_root  # noqa: E402
+from _server_projects import GAME_ROOM_PROJECT, WINDOWS_ROOM_APPHOST, assembly_name  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _ssh_host import resolve_ssh_host  # noqa: E402
 from _remote import ensure_remote_ready, run_remote_checked  # noqa: E402
@@ -38,11 +39,13 @@ def main(argv=None):
     room_dir = server_root / "room"
     tgz = server_root / "room.tgz"
     tables_tgz = server_root / "GameData-Config.tgz"
-    if args.skip_publish and not room_dir.is_dir():
-        return fail("deploy/room", f"找不到 {room_dir}：先跑一次不带 --skip-publish 的部署（会发布产物）")
+    project = repo / GAME_ROOM_PROJECT
 
     try:
-        ssh_host = args.ssh_host.strip() or resolve_ssh_host()
+        run_checked(
+            [sys.executable, str(repo / "scripts/codegen/toolbox.py"), "build-hash", "--check-shared"],
+            "check shared build hash",
+        )
         if not args.skip_publish:
             # 共享包（LiteGame.Sim/Net/Sync/Room.*）走本地 NuGet feed：发布前确保 feed 与源单源一致
             info("deploy/room", "确保共享包 feed（LocalPackages/）...")
@@ -53,13 +56,17 @@ def main(argv=None):
             info("deploy/room", "dotnet publish（win-x64 自包含）...")
             run_checked(
                 [
-                    "dotnet", "publish", str(repo / "Server/RoomServer/RoomServer.csproj"),
+                    "dotnet", "publish", str(project),
                     "-c", "Release", "-r", "win-x64", "--self-contained", "true",
                     "-o", str(room_dir), "--nologo", "-v", "q",
                 ],
                 "dotnet publish",
             )
 
+        if not all((room_dir / name).is_file() for name in
+                   (WINDOWS_ROOM_APPHOST, f"{assembly_name(project)}.dll")):
+            return fail("deploy/room", f"{room_dir} 缺现行 win-x64 发布产物；请重新发布 GameRoom")
+        ssh_host = args.ssh_host.strip() or resolve_ssh_host()
         info("deploy/room", "打包 room.tgz ...")
         server_root.mkdir(parents=True, exist_ok=True)
         tar_exe = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "tar.exe"

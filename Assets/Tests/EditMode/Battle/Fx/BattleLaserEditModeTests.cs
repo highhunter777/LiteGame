@@ -16,7 +16,6 @@ using LiteGame.Battle.Input;
 using LiteGame.Battle.View;
 using LiteGame.Battle.Weapons.Fx;
 using LiteGame.Battle.Dev.Session;
-using LiteSim.Match;
 using LiteSim.World;
 using LiteSync.Client.Prediction;
 
@@ -54,7 +53,7 @@ namespace LiteGame.Tests.EditMode
         }
 
         /// <summary>本地实体 (0,0,0) + 逐参数追加目标；灰盒视图 + 本地对齐（同准心 EditMode 形态）。</summary>
-        private (SimWorldState World, RollbackSim Sim, SimView View, GameObject LocalView) BuildBattle(
+        private (SimWorldState World, RollbackSim Sim, BattleEntityView View, GameObject LocalView) BuildBattle(
             SimMapData map, params Vector3[] others)
         {
             var world = new SimWorldState { RngState = 1UL };
@@ -62,7 +61,7 @@ namespace LiteGame.Tests.EditMode
             foreach (Vector3 o in others)
                 world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(o.x, o.y, o.z) }, out _);
             var sim = new RollbackSim(world, map, new[] { new SimInputFrame { EntityId = self } }, CombatValues.Default, WeaponTable.Default);
-            SimView view = new SimView(world, WeaponConfig.Loaded, null,
+            BattleEntityView view = new BattleEntityView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),
                 recycler: null);
             view.AlignLocal(self);
@@ -94,14 +93,14 @@ namespace LiteGame.Tests.EditMode
         }
 
         private (InputService Input, BattleLaserDriver Driver, LineRenderer Beam) BuildDriver(
-            SimView view, RollbackSim sim, SimMapData map, MatchTestRules rules = null,
+            BattleEntityView view, RollbackSim sim, SimMapData map,
             global::LiteGame.App.Development.IDevSession dev = null)
         {
             var input = new InputService();
             input.SetSource(new FixedAimSource());           // 只用被拦门；激光不读瞄准输入
             var beamGo = Scope.CreateGameObject("Beam", typeof(LineRenderer));
             LineRenderer beam = beamGo.GetComponent<LineRenderer>();
-            var driver = new BattleLaserDriver(view, input, sim, map, beam, rules, dev);
+            var driver = new BattleLaserDriver(view, input, sim, map, beam, dev);
             return (input, driver, beam);
         }
         /// <summary>生产序：渲染帧采样（门在此裁决）→ 上行取值（帧边界清）→ 供 Tick 消费。</summary>
@@ -364,7 +363,7 @@ namespace LiteGame.Tests.EditMode
             var world = new SimWorldState { RngState = 1UL };
             long self = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f) }, out _);
             var sim = new RollbackSim(world, map, new[] { new SimInputFrame { EntityId = self } }, CombatValues.Default, WeaponTable.Default);
-            SimView view = new SimView(world, WeaponConfig.Loaded, null,
+            BattleEntityView view = new BattleEntityView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),
                 recycler: null);                           // 未 AlignLocal：LocalEntityId=0、HasLocalDisplay=false
             var (input, driver, beam) = BuildDriver(view, sim, map);

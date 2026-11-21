@@ -3,7 +3,7 @@ using System;
 using System.IO;
 using LiteFramework.Core.Diagnostics;
 using Xunit;
-
+using Server.Features.Room.Hosting;
 namespace LiteNet.Tests
 {
     /// <summary>

@@ -3,11 +3,12 @@ using LiteSync.Protocol;
 using LiteSync.Protocol.Proto;
 using LiteSim;
 using LiteSim.Tests;
-using RoomServer;
-using RoomServer.Application;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
-
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Monitor;
+using Server.Features.Room.Hosting;
+using Server.Apps.GameRoom.Rooms;
 namespace LiteNet.Tests
 {
     /// <summary>

@@ -15,6 +15,8 @@
 | 5 | 战绩独立页（Page_Records） |
 | 6 | HUD 子件与容器排布批（排行格 / 击杀播报） |
 | 7 | HUD 弹药读出接线（当前弹匣 / 剩余备弹） |
+| 8 | HUD 表层重设计（方向 A · 四角无框） |
+| 9 | 准心阵亡门 ＋ 局时倒计时 |
 
 ---
 
@@ -163,7 +165,7 @@
 | 版本化布点工具 | 新件 `Assets/LiteGame/Editor/Baking/TrainingGroundLayout.cs`（原 `AgentScripts/BuildTrainingGroundMap.cs` 迁入产品 Editor 程序集）：**`EnsureSeed()`＝非破坏补齐**（只补缺失件——手工拖过的布点不被重跑抹掉）／**`RebuildSeed()`＝全量重建种子**（清旧 `MapCollision`，原 `All()` 语义）；菜单 `LiteGame/地图/训练场布点：…` 两条 + 烘焙工具箱「地图」页两钮 |
 | 布点安全闸（烘焙期） | `SimMapBaker`：出生点 **不落障碍内**（2.5D：站立区间 [y, y+1.8]（`BodyBake.Height` 单源）与障碍 y 区间相交 ＋ XZ 落在圆/AABB 内）／**不越边界**（`map_bounds` 的 half_width/half_depth）——违例 fail-fast 并点名（不产半成品）。两条既有地图实烘均通过 |
 | 旧入口 | `AgentScripts/BuildTrainingGroundMap.cs` 收成薄转发（`All() → RebuildSeed()`）——旧调用点语义不变 |
-| 布点调整链路（写进文档） | 手工调（场景里拖 `spawn_NN`/掩体）或改种子 → 烘焙工具箱「地图」页（训练场烘焙）→ `Luban/gen.bat` → `python scripts/codegen/gen-build-hash.py`；约束（≤16 出生点、名前缀、正缩放、yaw 仅 90° 倍数、不落障碍内/不越界）见《地图数据专项设计》§8.5 |
+| 布点调整链路（写进文档） | 手工调（场景里拖 `spawn_NN`/掩体）或改种子 → 烘焙工具箱「地图」页（训练场烘焙）→ `Luban/gen.bat` → `python scripts/codegen/gen-build-hash.py`；约束（≤16 出生点、名前缀、正缩放、yaw 仅 90° 倍数、不落障碍内/不越界）见[地图烘焙契约](../设计文档/游戏玩法/地图数据专项设计.md#ch-bake) |
 
 ### 交付 · B：真服务器多图
 
@@ -502,3 +504,109 @@
 | 登记 | 审计表新登记（并发回带第 2 次 + 工具面 CLI 失效），见《代码质量审计-客户端》"新登记"节 |
 
 **教训（建议进纪律）**：外部工具写 prefab 后，若用户 Stage 仍开着旧副本，**下一次 Stage 保存即回带**；本轮处置＝写后回读＋对账报告，**根治候选**（写前探测 Stage 并强制以 Stage 内容为基准写入／写后把盘面状态推回 Stage）留待裁决。
+
+---
+
+## 第8章 HUD 表层重设计（方向 A · 四角无框）
+
+<a id="ch8-HUD表层重设计"></a>
+
+对 `Hud_Battle.prefab` 除**血条（`Cot_Vitals`）与枪械（`Cot_Weapon`）**外的全部件做一轮去装饰重排（2026-11-21）。设计稿三方向 HTML 见 `LocalNotes/HudRedesign/`（不入库），用户选定方向 A：**沿用现有四角锚位，只换表层语言**。
+
+### 状态
+
+**已完成（Unity 重编译 0 错 · HUD EditMode 10/10 · 真机截图复验）**。
+
+### 改了什么（按件）
+
+| 件 | 改前 | 改后 |
+| --- | --- | --- |
+| 排行榜 `Cot_Rankboard` | Synty 斜角框 + 8×140 格 | 1088×48 单层圆角胶囊（`SPR_Ui_Hud_Round_01` 9-slice，`#0D0F14` α0.58）；格 128×48，名字左对齐 18 号、击杀右对齐 22 号；自己那格淡琥珀底 `#FFB840` α0.07 |
+| 击杀飞报 `Cot_KillFeed` | 行高 32、武器图标 100×100 溢出 | 行高 30、图标 56×28（`preserveAspect`）；杀手右对齐/受害者左对齐、`#EAF2FF`→`#B8C3D2` 两档明暗 |
+| 网络 `Cot_NetStats` | 裸文本 `0ms / 0.0%` | 152×30 圆角胶囊；文案改 `48 ms · 0.3%`（`BattleNetworkHudDriver` 单源） |
+| 设置 `Cot_Settings` | 170×44 `SETTINGS` 文字钮 | 44×44 圆角图标钮（`SPR_Ui_Hud_Gear_01` 24×24）；**`Txt_Settings` 空节点删除** |
+| 保护角标 `Cot_Protection` | 300×36 裸文本 `PROTECTED` | 132×30 圆角胶囊、文案「保护中」；左下 (88,92) 贴血条上方。**`ProtectedLabel` 死常量同批删除**（无消费者，文案单源在 prefab） |
+| 阵亡 `Cot_Respawn` | 标题 40 号 / 数字 72 号 | 标题 24 号 + 数字 **100 号**琥珀 + 新增 `Txt_RespawnHint`「秒后重生」16 号；整块上移 (0,120) 避开屏心准心 |
+| 技能槽 `Cot_Skills` | Synty 圆形底盘（仍 inactive） | 48×48 圆角空格 + 热键角标；**维持 `active=false`**（技能系统未落地） |
+
+### 新增素材
+
+| 文件 | 用途 | 导入 |
+| --- | --- | --- |
+| `Assets/ShareResource/UI/Icons/Hud/SPR_Ui_Hud_Round_01.png` | 64×64 圆角描边件，border 16 | Sprite/Single、无 mipmap、Uncompressed |
+| `Assets/ShareResource/UI/Icons/Hud/SPR_Ui_Hud_Gear_01.png` | 64×64 齿轮（自制，`SPR_Ui_Icon_Settings` 原图 64px 下发糊不可用） | 同上 |
+
+> 两者均为**自有素材**（非第三方复制件）→ 按 `.gitignore` 第三方节注释「自有可入库件需 `git add -f`」显式入库。
+
+### 验证
+
+| 面 | 证据 |
+| --- | --- |
+| 重编译 | `unity command recompile` → 0 error |
+| 结构守卫 | `BattleHudMenuEditModeTests` **10/10**（含改后的图标钮断言：图标有 sprite、不参与射线、热区 ≥44） |
+| 几何断言 | 1920 空间实测：排行榜 416→1504 居中、8 格均分、名字/击杀净距 8px 无重叠、设置钮 1844→1888、飞报 1548→1888、保护角标 88→220 与血条顶 70 无重叠 |
+| 真机观感 | Play 截图（DevHUD 剔除后 2× 超采样）：`Temp/hud_live2x.png`、`Temp/hud_final.png` |
+
+### 如实说明（边界）
+
+| 项 | 说明 |
+| --- | --- |
+| 血条/枪械未动 | 按用户指令保留现状；设计稿中以虚线区标注 |
+| 技能槽仍隐藏 | `Cot_Skills` 保持 `active=false`——本次只换语言，动显隐＝技能系统批的裁决 |
+| 准心未随阵亡隐藏 | 实测发现阵亡时 `BattleCrosshairDriver` 仍显示准心（`show = localReady && !blocked`，不含死亡门），与复活数字视觉相撞。**未在本批修**（属准心行为，用户本次范围是"扣站桩包硬凑的 UI"），登记为待裁决项 |
+| 半透明底值 | 胶囊底色 α 目前直接写在 prefab 颜色里；项目 `UIStyleTokens.json` 与 `UITheme.asset` 已在本轮重构中删除，暂无可挂的 `color.bg.hud.*` 令牌位——待令牌体系重建时回填 |
+| 设计稿 | `LocalNotes/HudRedesign/*.html`（B/C 两方向保留作对照，不入库） |
+
+---
+
+## 第9章 准心阵亡门 ＋ 局时倒计时
+
+<a id="ch9-准心阵亡门与局时倒计时"></a>
+
+第8章收尾时登记的两项待裁决，本轮一并落地（2026-11-21）。
+
+### 状态
+
+**已完成（Unity 重编译 0 错 · 三套 EditMode 26/26 · 真机截图复验）**。
+
+### A. 准心阵亡门
+
+| 面 | 落地 |
+| --- | --- |
+| 症状 | 阵亡时 `BattleCrosshairDriver` 仍显示准心（`show = localReady && !blocked` 无死亡门），与中央复活大数字视觉相撞 |
+| 改法 | 驱动加可选构造参数 `Func<bool> isLocalDead`；`show = localReady && !blocked && !dead` |
+| 装配 | `BattleHudAssembler.IsLocalDeadNow()` 经既有阵亡读源 `_model.Respawn.TryGetLocalRespawn` 取 `Dead`——**不新增依赖**，复用复活面板同一事实 |
+| 缺省语义 | 不传 `isLocalDead`（测试/无阵亡事实）⇒ 门不生效，行为同改前；未对齐/无源 ⇒ `TryGetLocalRespawn` 返回 false ⇒ 门不生效（**如实不猜**） |
+| 用例 | `准心_本地阵亡时隐藏_复活后恢复`、`准心_无阵亡事实时不施加阵亡门`（`BattleCrosshairEditModeTests`） |
+
+### B. 局时倒计时
+
+按《[UI 系统总设计](../设计文档/客户端/UI系统/UI系统总设计.md#ch-match-clock)》§对局倒计时实现，**未偏离契约**。
+
+| 面 | 落地 |
+| --- | --- |
+| 端口 | `IBattleReadModel.TryGetMatchClock(out BattleMatchClockFacts)`；`BattleMatchClockFacts{Phase, RemainingFrames}` |
+| 实现 | `BattleReadModel` 读预测态 `state.Match.Phase/Timer`（与面板/飞报同源；非墙钟、非权威镜像） |
+| 驱动 | 新件 `BattleMatchTimerDriver`：`Running && Timer>0` 显示、`Running && Timer==0` 视为不限时隐藏、`Finished` 冻结 `00:00`、未托管/无 Sim 隐藏；整秒脏位（同秒零写）；上取整（满局 `03:00` 而非 `02:59`，剩 1 帧仍 `00:01`）；隐藏后再显强制重写 |
+| prefab | `Hud_Battle/Cot_Panel/Cot_MatchTimer/Txt_MatchTimer`：顶部居中、位于排行榜下方 8px（y=-80）、120×34、字号 26、`#EBF5FF`、居中、`raycastTarget=false`、`richText=false`、`enableWordWrapping=false`、缺省 inactive |
+| 视图/装配 | `IBattleHudView`+`BattleHudView` 加 `MatchTimerRoot/MatchTimerText`；`BattleHudAssembler.AttachMatchTimer()` 随 HUD 装配、缺件记一次 Warning 跳过；`DisposeMatchTimer()` 已挂进 `BattleViewRig` 清理链 |
+| 用例 | `BattleMatchTimerEditModeTests` 5 例：上取整/整秒脏位/不限时隐藏/未托管与结束/无时钟事实/隐藏后再显重写；另 `BattleHudMenuEditModeTests` 加 `HUD_局时倒计时段_在位_引用已接_缺省非激活` |
+
+### 验证
+
+| 面 | 证据 |
+| --- | --- |
+| 重编译 | `unity command recompile` → 0 error |
+| EditMode | `BattleMatchTimerEditModeTests` 5/5 · `BattleCrosshairEditModeTests` 10/10 · `BattleHudMenuEditModeTests` 11/11 |
+| 门禁 | `doc-lint` 0/0 · `comment-lint` 无新增违规 · `l0-dep-scan` PASS |
+| 真机观感 | Play 截图（DevHUD 剔除后 2×）：`Temp/hud_timer_2x.png`（对局中，倒计时 `02:14` 在榜下）、`Temp/hud_dead_timer_2x.png`（阵亡：准心已隐藏、倒计时仍在） |
+
+### 如实说明（边界）
+
+| 项 | 说明 |
+| --- | --- |
+| 阵亡后光标 | 准心隐藏即 `_setCursorVisible(true)`（`show=false` 分支）——阵亡期还系统光标，与“模态要点按钮”同一路径；是否符合对局观感待实机确认 |
+| 倒计时跨分钟格式 | 分钟 <100 用 `mm:ss`，≥100 分钟按实际位数展开（不截断）；本项目局长 3 分钟不触及 |
+| 团队比分位 | `Txt_Score` 仍在榜容器内且 inactive；设计稿要求“团队比分启用时与计时器一起校验布局”——团队模式批再验 |
+| 低时提醒 | 变色/脉冲动效属设计文档 §12 扩展，本批不做 |
+

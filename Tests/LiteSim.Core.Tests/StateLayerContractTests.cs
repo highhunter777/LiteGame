@@ -13,7 +13,6 @@ using LiteSim.Combat;
 using LiteSim.Inventory;
 using LiteSim.Status;
 using LiteSim.World;
-
 namespace LiteSim.Tests
 {
     /// <summary>

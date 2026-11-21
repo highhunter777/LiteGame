@@ -4,8 +4,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using MongoDB.Driver;
 using Xunit;
+using Server.Apps.Meta.Storage;
+using Server.Apps.Meta.Storage.Mongo;
+using Server.Features.Contracts.Persistence;
 
-namespace MetaServer.IntegrationTests
+namespace Server.Apps.Meta.IntegrationTests
 {
     /// <summary>
     /// Mongo 测试夹具（Meta 专项 §14 L3"真实 HTTP + Mongo 测试容器"）。
@@ -105,14 +108,14 @@ namespace MetaServer.IntegrationTests
         public async Task MigrateToLatestAsync(string databaseName)
         {
             IMongoDatabase database = CreateClient().GetDatabase(databaseName);
-            var runner = new MetaServer.Infrastructure.Persistence.SchemaMigrationRunner(
-                MetaServer.Infrastructure.Persistence.Mongo.MongoMigrations.All(database),
-                new MetaServer.Infrastructure.Persistence.Mongo.MongoSchemaVersionStore(database));
+            var runner = new Server.Apps.Meta.Storage.SchemaMigrationRunner(
+                Server.Apps.Meta.Storage.Mongo.MongoMigrations.All(database),
+                new Server.Apps.Meta.Storage.Mongo.MongoSchemaVersionStore(database));
             var outcome = await runner.MigrateAsync(
-                MetaServer.Infrastructure.Persistence.Mongo.MongoMigrations.LatestVersion,
+                Server.Apps.Meta.Storage.Mongo.MongoMigrations.LatestVersion,
                 CancellationToken.None);
-            Assert.True(outcome is MetaServer.Contracts.Persistence.MigrationOutcome.Completed _
-                        || outcome is MetaServer.Contracts.Persistence.MigrationOutcome.UpToDate _,
+            Assert.True(outcome is Server.Features.Contracts.Persistence.MigrationOutcome.Completed _
+                        || outcome is Server.Features.Contracts.Persistence.MigrationOutcome.UpToDate _,
                 "前置迁移失败：" + outcome);
         }
 

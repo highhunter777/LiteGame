@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using LiteFramework.Services.UI.Bind.Index;
 using LiteFramework.Services.UI.Dialog;
 using LiteFramework.Services.UI.Feedback;
 using LiteFramework.Services.UI.Form;
@@ -11,12 +10,12 @@ using LiteFramework.Services.UI.Layer;
 using LiteFramework.Services.UI.Navigation;
 using LiteFramework.Services.UI.Service;
 using LiteFramework.Services.UI.Transition;
-using LiteFramework.Services.UI.Transition.Stages;
 using LiteFramework.Services.UI.Widgets.Panel;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 using UnityEngine.UI;
 using LiteFramework;
 
@@ -135,16 +134,9 @@ namespace LiteGame.Tests.EditMode
             return root;
         }
 
-        public sealed class ToastPage : UIBindBase
-        {
-            public void Notify(string text) => Index.ShowToast(text);
-            protected override void OnHide() => Index.UnbindAll();
-        }
-
         private GameObject FakePlainPrefab(string name)
         {
             var root = Scope.CreateGameObject(name, typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup));
-            root.AddComponent<ToastPage>();
             return root;
         }
 
@@ -333,12 +325,12 @@ namespace LiteGame.Tests.EditMode
         }
 
         [Test]
-        public void 页面索引_首次提示懒打开反馈面_不借用场景其他Toast()
+        public void 页面_首次提示懒打开反馈面_不借用场景其他Toast()
         {
             Toast unrelated = FakeToastPrefab("unrelated").GetComponent<Toast>();
             UIForm form = PumpAwait(_nav.GoAsync(NormalPageId));
             Assert.IsNull(_feedback.ToastHost);
-            form.Root.GetComponent<ToastPage>().Notify("页面首条");
+            form.ShowToast("页面首条");
             Pump();
             Assert.IsTrue(_ui.IsOpen(ToastFormId));
             Assert.AreEqual("页面首条", _feedback.CurrentToast);
@@ -347,21 +339,21 @@ namespace LiteGame.Tests.EditMode
         }
 
         [Test]
-        public void 页面复用与Toast重开_仍经同一反馈服务()
+        public void 页面与Toast重开_仍经同一反馈服务()
         {
             UIForm first = PumpAwait(_nav.GoAsync(NormalPageId));
-            first.Root.GetComponent<ToastPage>().Notify("第一条");
+            first.ShowToast("第一条");
             Pump();
             Toast host = _feedback.ToastHost;
             host.Tick(999f);
             PumpAwait(_ui.CloseAsync(NormalPageId));
             PumpAwait(_ui.CloseAsync(ToastFormId));
             UIForm reopened = PumpAwait(_nav.GoAsync(NormalPageId));
-            Assert.AreSame(first, reopened);
-            reopened.Root.GetComponent<ToastPage>().Notify("重开首条");
+            Assert.AreNotSame(first, reopened);
+            reopened.ShowToast("重开首条");
             Pump();
             Assert.IsTrue(_ui.IsOpen(ToastFormId));
-            Assert.AreSame(host, _feedback.ToastHost);
+            Assert.AreNotSame(host, _feedback.ToastHost);
             Assert.AreEqual("重开首条", _feedback.CurrentToast);
         }
 
@@ -380,10 +372,11 @@ namespace LiteGame.Tests.EditMode
         }
 
         [Test]
-        public void 未绑定的索引提示_按装配错误显性失败()
+        public void 未注入的页面提示_按装配错误显性失败()
         {
-            var index = new UIBindIndex(new Dictionary<string, Component>());
-            Assert.Throws<InvalidOperationException>(() => index.ShowToast("未装配"));
+            var form = new UIForm(new PageDefinition { Id = NormalPageId, Layer = 1 },
+                FakePlainPrefab("unwired-toast"));
+            Assert.Throws<InvalidOperationException>(() => form.ShowToast("未装配"));
         }
 
         // ---- Toast：多条并存 ----
@@ -560,21 +553,8 @@ namespace LiteGame.Tests.EditMode
             Assert.AreEqual(errors, LiteFramework.Core.Logging.Log.ErrorCount);
         }
 
-        [TestCase(UIOpenFailure.LoadFailed)]
-        [TestCase(UIOpenFailure.InitFailed)]
-        [TestCase(UIOpenFailure.Busy)]
-        [TestCase(UIOpenFailure.Rejected)]
-        [TestCase(UIOpenFailure.Timeout)]
-        public void LoadingOpenNonCancellationFailuresRemainObservable(UIOpenFailure reason)
-        {
-            AssertLoadingFailureLogged(new UIOpenException(reason, LoadingFormId, "must-observe-" + reason));
-        }
-
         [Test]
-        public void LoadingOpenUnexpectedFailureRemainsObservable()
-            => AssertLoadingFailureLogged(new ApplicationException("must-observe-unexpected"));
-
-        private void AssertLoadingFailureLogged(Exception failure)
+        public void LoadingOpenFailureRemainsObservable()
         {
             var pending = new UniTaskCompletionSource<UIForm>();
             using var feedback = new FeedbackService(_ui, _dialogs, _nav, FeedbackConfiguration.Create(),
@@ -582,6 +562,8 @@ namespace LiteGame.Tests.EditMode
             int errors = LiteFramework.Core.Logging.Log.ErrorCount;
             using (feedback.BeginLoading("failure-open"))
             {
+                var failure = new UIOpenException(UIOpenFailure.LoadFailed, LoadingFormId, "must-observe-LoadFailed");
+                LogAssert.Expect(LogType.Error, $"[UI] 加载遮罩打开失败[{LoadingFormId}]:{failure.Message}");
                 pending.TrySetException(failure);
                 Assert.AreEqual(errors + 1, LiteFramework.Core.Logging.Log.ErrorCount, "only cancellation is a normal outcome");
                 var recent = LiteFramework.Core.Logging.Log.Recent;

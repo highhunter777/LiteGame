@@ -39,8 +39,8 @@ namespace LiteGame.Battle.Session.Entry
         /// <summary>JoinAck 到达（进房阶段经端口等待；透传客户端事件）。</summary>
         public event Action<JoinAck> Joined
         {
-            add => Battle.Client.OnJoinAck += value;
-            remove => Battle.Client.OnJoinAck -= value;
+            add => Battle.JoinAcknowledged += value;
+            remove => Battle.JoinAcknowledged -= value;
         }
 
         /// <summary>推进接收泵（KCP 握手与收包；进房阶段由流程段每帧驱动）。</summary>

@@ -1,0 +1,362 @@
+{
+  "schema_version": 1,
+  "slug": "server-arch-s1",
+  "title": "服务端架构迁移 S1：三层骨架与进程壳/出口归位",
+  "status": "archived",
+  "current_stage": null,
+  "created_at": "2026-11-15T21:52:27+08:00",
+  "updated_at": "2026-11-17T18:52:39+08:00",
+  "completed_at": "2026-11-17T18:51:56+08:00",
+  "completed_stages": [
+    {
+      "id": "propose",
+      "title": "提出方案",
+      "completed_at": "2026-11-16T12:13:25+08:00"
+    },
+    {
+      "id": "review-plan",
+      "title": "子代理评审方案",
+      "completed_at": "2026-11-16T13:05:56+08:00"
+    },
+    {
+      "id": "confirm-acceptance",
+      "title": "用户确认验收标准",
+      "completed_at": "2026-11-16T17:16:43+08:00",
+      "approved_by": "用户 (confirm-v6 @ 2026-11-16T17:15+08:00)"
+    },
+    {
+      "id": "breakdown",
+      "title": "实施任务清单",
+      "completed_at": "2026-11-17T17:11:55+08:00"
+    },
+    {
+      "id": "review-tasks",
+      "title": "任务评审（本仓默认跳过：2026-11-09 用户裁决）",
+      "completed_at": "2026-11-17T17:12:17+08:00"
+    },
+    {
+      "id": "tests-first",
+      "title": "子代理先写测试",
+      "completed_at": "2026-11-17T17:35:04+08:00"
+    },
+    {
+      "id": "implement",
+      "title": "子代理正式施工",
+      "completed_at": "2026-11-17T18:27:54+08:00"
+    },
+    {
+      "id": "verify",
+      "title": "测试代码",
+      "completed_at": "2026-11-17T18:40:15+08:00"
+    },
+    {
+      "id": "review-code",
+      "title": "主代理评审代码",
+      "completed_at": "2026-11-17T18:50:14+08:00"
+    },
+    {
+      "id": "writeback",
+      "title": "回写与收尾",
+      "completed_at": "2026-11-17T18:51:56+08:00"
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-11-15T21:52:27+08:00",
+      "event": "init",
+      "stage": "propose"
+    },
+    {
+      "at": "2026-11-15T22:36:38+08:00",
+      "event": "advance",
+      "from": "propose",
+      "to": "review-plan",
+      "approved_by": null
+    },
+    {
+      "at": "2026-11-16T01:56:48+08:00",
+      "event": "advance",
+      "from": "review-plan",
+      "to": "confirm-acceptance",
+      "approved_by": null
+    },
+    {
+      "at": "2026-11-16T11:52:39+08:00",
+      "event": "advance",
+      "from": "confirm-acceptance",
+      "to": "breakdown",
+      "approved_by": "用户 (pause-decision @ 2026-11-16T11:50+08:00)"
+    },
+    {
+      "at": "2026-11-16T12:09:22+08:00",
+      "event": "rewind",
+      "to": "propose",
+      "reason": "2026-11-16 用户扩大范围：由 S1 四件先行扩为 A+C+D 全量三层迁移（RoomServer 三层化含 Apps/ 入口 + MetaServer 重排 + 双编包改名），并要求分三批施工、逐批验收；方案与验收标准需重写"
+    },
+    {
+      "at": "2026-11-16T12:13:25+08:00",
+      "event": "advance",
+      "from": "propose",
+      "to": "review-plan",
+      "approved_by": null
+    },
+    {
+      "at": "2026-11-16T13:05:56+08:00",
+      "event": "advance",
+      "from": "review-plan",
+      "to": "confirm-acceptance",
+      "approved_by": null
+    },
+    {
+      "at": "2026-11-16T17:16:43+08:00",
+      "event": "advance",
+      "from": "confirm-acceptance",
+      "to": "breakdown",
+      "approved_by": "用户 (confirm-v6 @ 2026-11-16T17:15+08:00)"
+    },
+    {
+      "at": "2026-11-17T17:11:55+08:00",
+      "event": "advance",
+      "from": "breakdown",
+      "to": "review-tasks",
+      "approved_by": null
+    },
+    {
+      "at": "2026-11-17T17:12:17+08:00",
+      "event": "advance",
+      "from": "review-tasks",
+      "to": "tests-first",
+      "approved_by": null
+    },
+    {
+      "at": "2026-11-17T17:35:04+08:00",
+      "event": "advance",
+      "from": "tests-first",
+      "to": "implement",
+      "approved_by": null
+    },
+    {
+      "at": "2026-11-17T18:27:54+08:00",
+      "event": "advance",
+      "from": "implement",
+      "to": "verify",
+      "approved_by": null
+    },
+    {
+      "at": "2026-11-17T18:40:15+08:00",
+      "event": "advance",
+      "from": "verify",
+      "to": "review-code",
+      "approved_by": null
+    },
+    {
+      "at": "2026-11-17T18:50:14+08:00",
+      "event": "advance",
+      "from": "review-code",
+      "to": "writeback",
+      "approved_by": null
+    },
+    {
+      "at": "2026-11-17T18:51:56+08:00",
+      "event": "advance",
+      "from": "writeback",
+      "to": null,
+      "approved_by": null
+    },
+    {
+      "at": "2026-11-17T18:52:39+08:00",
+      "event": "archive",
+      "path": "20261117-185239-server-arch-s1"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "B1-a 新增 server-arch.py 架构守卫",
+      "description": "",
+      "acceptance": "脚本存在；现行树 exit 0；8 类违规各 exit 1 并报对规则号；6 类误报陷阱 exit 0；3 类正向不误报；--help exit 0、未知参数 exit 2",
+      "verify": "python scripts/gate/server-arch.py；python -m unittest discover -s scripts/tests -p test_server_arch.py -t scripts/tests",
+      "files": [
+        "scripts/gate/server-arch.py",
+        "scripts/tests/test_server_arch.py"
+      ],
+      "deps": [],
+      "status": "done",
+      "evidence": "scripts/gate/server-arch.py 318 行（新增）。判据：契约 10 例全绿（Ran 10 tests OK）；真实仓库 exit 0（扫 46 文件 0 违规）；--help exit 0 / --bogus exit 2；主代理独立负向自检 12 项全吻合（8 类违规各红报对规则号、Application 5 个合法、6 类误报陷阱合法、MetaServer 不套 L1）。未改任何测试或范围外文件。",
+      "status_reason": "",
+      "created_at": "2026-11-17T17:11:08+08:00",
+      "started_at": "2026-11-17T17:35:25+08:00",
+      "completed_at": "2026-11-17T17:42:42+08:00"
+    },
+    {
+      "id": "T2",
+      "title": "B1-b 给 namespace-path 加 --merge-baseline 并入不删",
+      "description": "",
+      "acceptance": "新增 --merge-baseline 参数；并集语义（旧条目保留+新条目加入）；现有 --update-baseline 只缩小语义不变；3 条契约用例通过",
+      "verify": "python -m unittest discover -s scripts/tests -p test_namespace_baseline_merge.py -t scripts/tests",
+      "files": [
+        "scripts/gate/namespace-path.py",
+        "scripts/tests/test_namespace_baseline_merge.py"
+      ],
+      "deps": [
+        "T1"
+      ],
+      "status": "done",
+      "evidence": "scripts/gate/namespace-path.py 新增 53 行/删 1 行（最小改动）。判据：契约 3 例全绿；--merge-baseline 已在 --help 注册且语义为『旧条目一条不删，只补新增』；--update-baseline 语义未变（真实仓库跑仍 OK: 1078 文件/182 条/无增长）；arch/namespace-path-baseline.json 未被改动（git status 空）。",
+      "status_reason": "",
+      "created_at": "2026-11-17T17:11:09+08:00",
+      "started_at": "2026-11-17T17:42:43+08:00",
+      "completed_at": "2026-11-17T17:53:22+08:00"
+    },
+    {
+      "id": "T3",
+      "title": "B1-c namespace-path 纳入 Server 三根并重采基线",
+      "description": "",
+      "acceptance": "CODE_ROOTS 含 Server/{RoomServer,MetaServer,ReplayTool}；--merge-baseline 后 HEAD 854 集是新集子集；新增恰 17 条且逐条点名；672 条已解决条目仍在新集中；3 条永久 no-namespace 条目已说明",
+      "verify": "python scripts/gate/namespace-path.py",
+      "files": [
+        "scripts/gate/namespace-path.py",
+        "arch/namespace-path-baseline.json"
+      ],
+      "deps": [
+        "T2"
+      ],
+      "status": "done",
+      "evidence": "CODE_ROOTS 加 Server/{RoomServer,MetaServer,ReplayTool} 三根（含头部注释同步）。--merge-baseline 重采：854→871。三条判据机械验证全 PASS：①HEAD 854 集是新集子集（missing=0）；②新增恰 17 条且全部在 Server/ 下（14 namespace + 3 no-namespace，与方案预测逐条一致，非 Server 侧 0 条）；③dir-name 36→36、no-namespace 15→18（旧的 15 条全保留）。棘轮模式 exit 0；负向注入 Server/ReplayTool 违规立即 exit 1 报出。基线记录了 dirty=true（工作树含并发方改动，为事实）。",
+      "status_reason": "",
+      "created_at": "2026-11-17T17:11:09+08:00",
+      "started_at": "2026-11-17T17:53:22+08:00",
+      "completed_at": "2026-11-17T17:57:25+08:00"
+    },
+    {
+      "id": "T4",
+      "title": "B1-d 四件归位：时钟端口/日志/指标/进程壳",
+      "description": "",
+      "acceptance": "ServerClockPorts→Core/Clock/ClockPorts.cs(RoomServer.Core.Clock)；HostLog→Features/Logging；MetricsHttpListener→Features/Metrics；ServerLoop→Features/Hosting；旧位置零残留；两工程 0 错误",
+      "verify": "dotnet build Server/RoomServer/RoomServer.csproj",
+      "files": [
+        "Server/RoomServer/Core/Clock/ClockPorts.cs",
+        "Server/RoomServer/Features/Logging/HostLog.cs",
+        "Server/RoomServer/Features/Metrics/MetricsHttpListener.cs",
+        "Server/RoomServer/Features/Hosting/ServerLoop.cs"
+      ],
+      "deps": [
+        "T3"
+      ],
+      "status": "done",
+      "evidence": "四件归位完成：Core/Clock/ClockPorts.cs(RoomServer.Core.Clock)、Features/Logging/HostLog.cs、Features/Metrics/MetricsHttpListener.cs、Features/Hosting/ServerLoop.cs；四个旧位置 Test-Path 全 False。解环完成：ServerLoop 只剩通用构造（已无 ServerHost 便捷构造）；ServerHost.LoopStats 改 internal set；HostAssembly 改用 StopwatchClock.Instance+ThreadSleepDelay.Instance+host.Pump+SimTickHz（语义等价：原 pumpOverride 为 null）。测试侧 5 处只改构造调用，lambda 体与断言逐字未动（ShutdownChainTests:158 的 entered.Set()/gate.Wait 原样）。判据：RoomServer build 0 错误/15 警告；server-arch exit 0；结构用例 6/6 全绿（改前全红）；namespace-path exit 0；LiteNet.Tests 612/612 全绿（含新增 6 例）。L1 余 2 失败均为基线偏差：Assets/Artifacts 未登记、Assets/LiteGame/Modules 未跟踪（并发方新建，非本批）。",
+      "status_reason": "",
+      "created_at": "2026-11-17T17:11:09+08:00",
+      "started_at": "2026-11-17T17:57:26+08:00",
+      "completed_at": "2026-11-17T18:14:45+08:00"
+    },
+    {
+      "id": "T5",
+      "title": "B1-e 解命名空间环：ServerLoop 脱宿主 + LoopStats 收窄",
+      "description": "",
+      "acceptance": "ServerLoop 无接受 ServerHost 的构造；ServerHost.LoopStats setter 非 public；Features/Hosting 不含 ServerHost；5 处测试调用点改写且 lambda 体与断言一字不改",
+      "verify": "dotnet build Server/RoomServer/RoomServer.csproj；python scripts/gate/server-arch.py",
+      "files": [
+        "Server/RoomServer/Features/Hosting/ServerLoop.cs",
+        "Server/RoomServer/ServerHost.cs",
+        "Server/RoomServer/HostAssembly.cs",
+        "Tests/LiteNet.Tests/ServerLoopTests.cs",
+        "Tests/LiteNet.Tests/ShutdownChainTests.cs"
+      ],
+      "deps": [
+        "T4"
+      ],
+      "status": "done",
+      "evidence": "解环与 T4 搬迁同批完成（方案 B1 中间态规则强制要求，不可拆开）。三项判据：①ServerLoop 已删除 ServerHost 便捷构造，只剩通用构造 (IMonotonicClock, IDelayStrategy, Action, int, Action<Exception>)；②ServerHost.LoopStats 为 { get; internal set; }；③Features/Hosting 内无 ServerHost 类型名（server-arch.py G1 exit 0 佐证）。5 处测试调用点改写，lambda 体与断言逐字未动。结构用例中『进程壳构造不再接受宿主类型』『宿主节拍统计不可被外部改写』两例已转绿。",
+      "status_reason": "",
+      "created_at": "2026-11-17T17:11:33+08:00",
+      "started_at": "2026-11-17T18:15:08+08:00",
+      "completed_at": "2026-11-17T18:15:08+08:00"
+    },
+    {
+      "id": "T6",
+      "title": "B1-f 接线与注册：L1 串入守卫 + toolchain 登记",
+      "description": "",
+      "acceptance": "test.py 的 L1 在 namespace-path 后串 server-arch；toolchain.json 含 quality.server-arch；摘链后 L1 输出不再有 quality/server-arch 段",
+      "verify": "python scripts/toolchain.py check；python scripts/gate/test.py --suite L1 --profile PullRequest",
+      "files": [
+        "scripts/gate/test.py",
+        "scripts/gate/toolchain.json"
+      ],
+      "deps": [
+        "T5"
+      ],
+      "status": "done",
+      "evidence": "接线完成：test.py 新增 invoke_server_arch() 并在 L1/All 的 namespace-path 之后串入（第 284/352 行）；toolchain.json 注册 quality.server-arch（order 22）+ 给 quality.namespace-path 补 merge-baseline 参数；Docs/说明/工具索引.md 已重新生成。判据：L1 实际输出出现 [quality/server-arch] 段（证明接线生效，非源码可复核）；toolchain.py check OK 且告警回到基线 3 条（我初填的 docs 路径多出 1 条告警，已按同级守卫惯例改为 Docs/说明/10-测试与门禁.md 消除）；--help 与 --bogus 退出码契约保持。",
+      "status_reason": "",
+      "created_at": "2026-11-17T17:11:33+08:00",
+      "started_at": "2026-11-17T18:15:29+08:00",
+      "completed_at": "2026-11-17T18:20:28+08:00"
+    },
+    {
+      "id": "T7",
+      "title": "B1-g C# 结构用例（反射驱动）",
+      "description": "",
+      "acceptance": "6 例全通过且改前为真红；四件在目标命名空间、旧命名空间 null、无 ServerHost 构造、LoopStats setter 非 public、四旧路径消失、CODE_ROOTS 含 Server",
+      "verify": "dotnet test Tests/LiteNet.Tests/LiteNet.Tests.csproj --filter FullyQualifiedName~ServerArchitecture --nologo",
+      "files": [
+        "Tests/LiteNet.Tests/ServerArchitectureTests.cs"
+      ],
+      "deps": [
+        "T4"
+      ],
+      "status": "done",
+      "evidence": "ServerArchitectureTests.cs 150 行 6 例（反射驱动，无 using 新命名空间、无 Trait）。判据：6/6 全绿（改前 6/6 全红）；主代理反向验证有效——注入一个接受 ServerHost 的构造后『进程壳构造不再接受宿主类型』立刻红（1 失败/5 通过），恢复源文件并重建后重回 6/6 绿，证明用例真能抓回退而非空跑。含正向断言（属性必须存在且 getter public、目标目录必须存在），不是纯否定断言。",
+      "status_reason": "",
+      "created_at": "2026-11-17T17:11:33+08:00",
+      "started_at": "2026-11-17T18:20:28+08:00",
+      "completed_at": "2026-11-17T18:23:03+08:00"
+    },
+    {
+      "id": "T8",
+      "title": "B1-h 文档回写：设计 §2.3/§8 + 进度 + 登记 + 代码地图",
+      "description": "",
+      "acceptance": "设计 §2.3 落结论 A 含 B 复活条件；§8 G2 分层口径含 S2 复活条件；代码地图 :154 改真；类设计.md:8 标结清+归档；施工进度新增一章；Apps 面 G2 新债挂 S2；Doc 套件通过",
+      "verify": "python scripts/gate/test.py --suite Doc",
+      "files": [
+        "Docs/设计文档/架构/服务端通用架构专项设计.md",
+        "Docs/施工进度/服务端装配与结构线.md",
+        "Docs/审计/服务端/登记/类设计.md",
+        "Docs/说明/14-代码地图与根目录.md"
+      ],
+      "deps": [
+        "T6",
+        "T7"
+      ],
+      "status": "done",
+      "evidence": "文档回写 4 份：①设计 §2.3 由『待裁决』改为『裁决 A』并写 B 的复活条件；②设计 §8 G2 改分层口径（Core 零 Console / Features 除 Logging+Metrics / Apps 暂豁免 + 复活条件）；③代码地图 :151 改为真实结构（Core/Clock、Features/Hosting|Logging|Metrics 已归位，Application/Diagnostics 标过渡）；④施工进度新增第 8 章 + 索引行；⑤审计登记 类设计.md 命名空间环标『已结清』+ 归档追加一行；⑥不统一路径.md 新登记 Apps 面 G2 债并挂复活条件。判据：Doc 套件通过（我初次写错相对路径 ../../ → ../，被 doc-lint D4 抓到并已修）。",
+      "status_reason": "",
+      "created_at": "2026-11-17T17:11:33+08:00",
+      "started_at": "2026-11-17T18:23:03+08:00",
+      "completed_at": "2026-11-17T18:27:34+08:00"
+    }
+  ],
+  "verification": {
+    "at": "2026-11-17T18:48:56+08:00",
+    "ok": true,
+    "stale": false,
+    "evidence": "evidence/verify.json",
+    "command_fingerprint": "ad54d0dd84e4143f160dca6a238d0eda135649e781afc53ea870db58867953f0",
+    "summary": {
+      "total": 10,
+      "passed": 10
+    }
+  },
+  "red_verification": {
+    "at": "2026-11-17T17:34:41+08:00",
+    "ok": true,
+    "stale": false,
+    "evidence": "evidence/red.json",
+    "command_fingerprint": "734df23496b2fc5ef39a843eabfc9a73d22f815c167feff65ce1a8762e1f750e",
+    "summary": {
+      "total": 5,
+      "passed": 3
+    }
+  },
+  "archived_at": "2026-11-17T18:52:39+08:00"
+}

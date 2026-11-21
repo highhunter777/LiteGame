@@ -1,4 +1,5 @@
 {
+  "$comment": "Generated from Config/roomserver.deploy.json (windows); do not edit.",
   "port": 17777,
   "max_rooms": 8,
   "worker_count": 1,
@@ -6,19 +7,6 @@
   "audience": "lobby",
   "default_template": "standard",
   "metrics_port": 9100,
-  "gm_port": 9101,
-  "gm_bind": "10.8.0.1",
-
-  "diagnostics": {
-    "enabled": true,
-    "directory": "C:/litegame/room/diagnostics",
-    "max_files": 100,
-    "max_total_mb": 512,
-    "max_commands": 400000,
-    "max_steps": 100000,
-    "log_tail_lines": 200
-  },
-
   "rate_limit": {
     "ip_burst": 32,
     "ip_per_sec": 4,
@@ -31,18 +19,12 @@
     "buckets": 8192,
     "idle_ms": 120000
   },
-
   "lobby": {
-    "url": "http://10.8.0.1:5000/lobby/instances/register",
     "instance_id": "room-1",
-    "advertise_host": "10.8.0.1",
-    "heartbeat_interval_ms": 1000
+    "heartbeat_interval_ms": 1000,
+    "url": "http://10.8.0.1:5000/lobby/instances/register",
+    "advertise_host": "10.8.0.1"
   },
-
-  "settlement": {
-    "submit_url": "http://10.8.0.1:5000/matches/result"
-  },
-
   "rooms": {
     "standard": {
       "expected_players": 2,
@@ -54,7 +36,11 @@
       "respawn_delay_frames": 180,
       "spawn_protection_frames": 120,
       "snapshot_hz": 30,
-      "aoi": { "cell_size": 10, "radius": 30, "grid_extent_meters": 640 }
+      "aoi": {
+        "cell_size": 10,
+        "radius": 30,
+        "grid_extent_meters": 640
+      }
     },
     "four": {
       "expected_players": 4,
@@ -66,7 +52,11 @@
       "respawn_delay_frames": 180,
       "spawn_protection_frames": 120,
       "snapshot_hz": 30,
-      "aoi": { "cell_size": 10, "radius": 15, "grid_extent_meters": 640 }
+      "aoi": {
+        "cell_size": 10,
+        "radius": 15,
+        "grid_extent_meters": 640
+      }
     },
     "eight": {
       "expected_players": 8,
@@ -78,7 +68,11 @@
       "respawn_delay_frames": 180,
       "spawn_protection_frames": 120,
       "snapshot_hz": 30,
-      "aoi": { "cell_size": 10, "radius": 15, "grid_extent_meters": 640 }
+      "aoi": {
+        "cell_size": 10,
+        "radius": 15,
+        "grid_extent_meters": 640
+      }
     },
     "sandbox": {
       "expected_players": 2,
@@ -90,7 +84,25 @@
       "respawn_delay_frames": 60,
       "spawn_protection_frames": 120,
       "snapshot_hz": 30,
-      "aoi": { "cell_size": 10, "radius": 0, "grid_extent_meters": 640 }
+      "aoi": {
+        "cell_size": 10,
+        "radius": 0,
+        "grid_extent_meters": 640
+      }
     }
+  },
+  "settlement": {
+    "submit_url": "http://10.8.0.1:5000/matches/result"
+  },
+  "gm_port": 9101,
+  "gm_bind": "10.8.0.1",
+  "diagnostics": {
+    "enabled": true,
+    "directory": "C:/litegame/room/diagnostics",
+    "max_files": 100,
+    "max_total_mb": 512,
+    "max_commands": 400000,
+    "max_steps": 100000,
+    "log_tail_lines": 200
   }
 }

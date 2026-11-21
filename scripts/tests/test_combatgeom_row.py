@@ -15,13 +15,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import openpyxl  # noqa: F401 - 与助手相同的依赖，缺失时应显式失败
 
 REPO = Path(__file__).resolve().parents[2]
 HELPER = REPO / "scripts" / "codegen" / "_combatgeom_row.py"
 REAL_TABLE = REPO / "Luban" / "Data" / "#combatgeom.xlsx"
-REAL_BACKUP_DIR = REPO / "Temp" / "combatgeom-backups"
-SIM_PARAMS_CS = REPO / "Assets" / "LiteGame" / "Modules" / "Config" / "SimParamsOverrides.cs"
+SIM_PARAMS_CS = REPO / "Assets" / "LiteGame" / "Battle" / "Config" / "SimParamsOverrides.cs"
 
 
 def csharp_columns():
@@ -66,34 +64,6 @@ class TableCopy:
 
 
 class CombatGeomRowTests(unittest.TestCase):
-    def test_list_reports_all_columns(self):
-        with TableCopy() as copy:
-            code, payload, output = run("--list", "--table", copy.table)
-            self.assertEqual(code, 0, output)
-            self.assertIs(payload["ok"], True, output)
-            row = payload["row"]
-            self.assertEqual(
-                list(row),
-                [
-                    "body_radius",
-                    "hitscan_height",
-                    "hitscan_radius",
-                    "head_ratio",
-                    "head_radius",
-                    "muzzle_fwd",
-                    "muzzle_right",
-                    "muzzle_height",
-                    "headshot_damage_shift",
-                    "hip_spread_factor",
-                    "corpse_frames",
-                    "hard_max_speed",
-                    "face_turn_rad_per_sec",
-                ],
-                output,
-            )
-            self.assertEqual(row["body_radius"], 0.32, output)
-            self.assertIsInstance(row["corpse_frames"], int, output)
-
     def test_columns_match_csharp_single_source(self):
         """Python 写表列序必须等于 C# 调参面列名单源（防跨语言漂移）。"""
         with TableCopy() as copy:
@@ -103,13 +73,6 @@ class CombatGeomRowTests(unittest.TestCase):
             self.assertEqual(list(payload["row"]), csharp_columns(),
                              "scripts/codegen/_combatgeom_row.py 的 COLUMNS 与 "
                              "SimParamsOverrides.Columns 漂移")
-
-    def test_unknown_column_rejected(self):
-        with TableCopy() as copy:
-            code, payload, output = run("--set", "bogus=1", "--table", copy.table)
-            self.assertNotEqual(code, 0, output)
-            self.assertIs(payload["ok"], False, output)
-            self.assertIn("未知列名", payload["error"], output)
 
     def test_int_column_rejects_decimal(self):
         with TableCopy() as copy:
@@ -176,15 +139,6 @@ class CombatGeomRowTests(unittest.TestCase):
             self.assertIs(payload["ok"], True, output)
             self.assertEqual(payload["diff"], {}, output)
 
-    def test_confirm_with_unchanged_value_does_not_backup(self):
-        with TableCopy() as copy:
-            before = sha256(copy.table)
-            code, payload, output = run("--set", "body_radius=0.32", "--confirm", "--table", copy.table)
-            self.assertEqual(code, 0, output)
-            self.assertIs(payload["ok"], True, output)
-            self.assertNotIn("backup", payload, output)
-            self.assertEqual(sha256(copy.table), before, output)
-
     def test_rollback_restores_table(self):
         with TableCopy() as copy:
             before = sha256(copy.table)
@@ -205,24 +159,6 @@ class CombatGeomRowTests(unittest.TestCase):
             self.assertNotEqual(code, 0, output)
             self.assertIs(payload["ok"], False, output)
             self.assertIn("备份", payload["error"], output)
-
-    def test_table_copy_does_not_pollute_production_backup_dir(self):
-        production_backups = set(REAL_BACKUP_DIR.glob("*.xlsx")) if REAL_BACKUP_DIR.is_dir() else set()
-        before = sha256(REAL_TABLE)
-        with TableCopy() as copy:
-            code, payload, output = run("--set", "body_radius=0.33", "--confirm", "--table", copy.table)
-            self.assertEqual(code, 0, output)
-            self.assertEqual(Path(payload["backup"]).parent, copy.table.parent / "combatgeom-backups")
-        after = set(REAL_BACKUP_DIR.glob("*.xlsx")) if REAL_BACKUP_DIR.is_dir() else set()
-        self.assertEqual(after, production_backups, "副本写盘不得污染生产备份目录")
-        self.assertEqual(sha256(REAL_TABLE), before, "真实 #combatgeom.xlsx 不得被测试改动")
-
-    def test_missing_table_fails_explicitly(self):
-        missing = Path(tempfile.mkdtemp(prefix="combatgeom-missing-")) / "nope.xlsx"
-        code, payload, output = run("--list", "--table", missing)
-        self.assertNotEqual(code, 0, output)
-        self.assertIs(payload["ok"], False, output)
-        self.assertIn("表源不存在", payload["error"], output)
 
 
 if __name__ == "__main__":

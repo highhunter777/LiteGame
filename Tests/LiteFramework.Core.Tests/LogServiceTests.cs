@@ -4,8 +4,6 @@ using System.Threading.Tasks;
 using LiteGame.App.Diagnostics.Logging;
 using Xunit;
 using LiteFramework.Core.Logging;
-
-
 namespace LiteFramework.Tests
 {
     /// <summary>日志实例（B0）契约：作用域上下文写入记录；静态门面安装实例后转发。</summary>

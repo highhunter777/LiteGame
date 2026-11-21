@@ -14,9 +14,6 @@ using UnityEngine;
 
 namespace LiteGame.Tests.EditMode
 {
-    /// <summary>
-    /// 操作记录与取消验收（《UI框架总设计》§4.3——UI-03）： 并发 Show 合流共享一次加载（不返回 null）；数据冲突 Busy；调用方 token 只取消本人等待、 全员退出撤工作。
-    /// </summary>
     [Category("ClientSimplification")]
     public sealed class UIU1EditModeTests : UnityTestBase
     {
@@ -110,37 +107,32 @@ namespace LiteGame.Tests.EditMode
         }
 
         private UIService Service(FakeCatalog catalog, GateLoader loader, RecordingLogic logic = null,
-            IPopInterceptor pop = null, int cacheBudget = UIService.DefaultCacheBudget)
+            IPopInterceptor pop = null)
             => new UIService(catalog,
                 transitionStrategy: new MimicTransition(),
                 popInterceptor: pop,
                 logicResolver: _ => logic ?? new RecordingLogic(),
-                loadPrefab: loader.Loader,
-                cacheBudget: cacheBudget);
-        // ---- 并发合流（UI-03：不再返回 null）----
+                loadPrefab: loader.Loader);
+        // ---- 重复打开 ----
 
         [Test]
         [Category(TestCategory.Contract)]
-        public void 并发Show合流_共享一次加载_同数据两等待者同实例()
+        public void 并发Show_在途重复请求Busy_已打开返回现有实例()
         {
             var catalog = new FakeCatalog(); catalog.Add(1);
             var loader = new GateLoader();
-            var service = Service(catalog, loader);
+            using var service = Service(catalog, loader);
 
-            var prefab = FakePrefab("p1");
-            var t1 = service.ShowAsync(1);
-            var t2 = service.ShowAsync(1);                  // 加载窗口期内的并发请求
-            var t3 = service.ShowAsync(1);
-            Assert.AreEqual(1, loader.Calls, "三次并发 Show 必须共享一次底层加载");
+            var opening = service.ShowAsync(1);
+            var duplicate = Assert.Throws<UIOpenException>(() => service.ShowAsync(1).GetAwaiter().GetResult());
+            Assert.AreEqual(UIOpenFailure.Busy, duplicate.Reason);
+            Assert.AreEqual(1, loader.Calls);
 
-            loader.Deliver(prefab);
-            var f1 = Await(t1, service);
-            var f2 = Await(t2, service);
-            var f3 = Await(t3, service);
-
-            Assert.AreSame(f1, f2);
-            Assert.AreSame(f1, f3);                          // 同一实例（没有 null、没有双实例）
-            Await(service.CloseAsync(1), service);
+            loader.Deliver(FakePrefab("p1"));
+            var form = Await(opening, service);
+            Assert.IsNotNull(form);
+            Assert.AreSame(form, Await(service.ShowAsync(1), service));
+            Assert.AreEqual(1, loader.Calls);
         }
 
         [Test]
@@ -167,40 +159,42 @@ namespace LiteGame.Tests.EditMode
 
         [Test]
         [Category(TestCategory.Contract)]
-        public void 调用方取消_只退本人_共享工作继续_其余等待者成功()
+        public void 调用方取消在途打开_释放页面身份供重试()
         {
             var catalog = new FakeCatalog(); catalog.Add(1);
             var loader = new GateLoader();
-            var service = Service(catalog, loader);
-            var cts1 = new CancellationTokenSource();
+            using var service = Service(catalog, loader);
+            using var cts = new CancellationTokenSource();
 
-            var t1 = service.ShowAsync(1, null, cts1.Token);
-            var t2 = service.ShowAsync(1);
+            var opening = service.ShowAsync(1, ct: cts.Token);
+            cts.Cancel();
+            Assert.Catch<OperationCanceledException>(() => Await(opening, service));
+            Assert.IsTrue(loader.LastWorkCt.IsCancellationRequested);
+            Assert.IsFalse(service.IsOpen(1));
 
-            cts1.Cancel();                                    // 第一个等待者退出
-            Assert.Throws<OperationCanceledException>(() => t1.GetAwaiter().GetResult());
-            Assert.False(loader.LastWorkCt.IsCancellationRequested, "单人取消不牵连共享工作（§4.3）");
-
+            var retry = service.ShowAsync(1);
             loader.Deliver(FakePrefab("p1"));
-            var f2 = Await(t2, service);
-            Assert.NotNull(f2);
-            Await(service.CloseAsync(1), service);
+            Assert.IsNotNull(Await(retry, service));
+            Assert.AreEqual(2, loader.Calls);
         }
 
         [Test]
         [Category(TestCategory.Contract)]
-        public void 全部等待者退出_撤销在途工作()
+        public void 加载忽略取消_迟到租约仍释放()
         {
             var catalog = new FakeCatalog(); catalog.Add(1);
-            var loader = new GateLoader();
-            var service = Service(catalog, loader);
-            var cts = new CancellationTokenSource();
+            var delivery = new UniTaskCompletionSource<IUIPrefabLease>();
+            using var service = new UIService(catalog, loadPrefab: (_, _) => delivery.Task);
+            using var cts = new CancellationTokenSource();
 
-            var t = service.ShowAsync(1, null, cts.Token);
-            cts.Cancel();                                     // 唯一等待者退出
+            var opening = service.ShowAsync(1, ct: cts.Token);
+            cts.Cancel();
+            Assert.Catch<OperationCanceledException>(() => Await(opening, service));
+            var lease = new CountingLease(FakePrefab("late"));
+            delivery.TrySetResult(lease);
 
-            Assert.Throws<OperationCanceledException>(() => t.GetAwaiter().GetResult());
-            Assert.True(loader.LastWorkCt.IsCancellationRequested, "全员退出且未提交 → 撤销工作");
+            Assert.AreEqual(1, lease.Releases);
+            Assert.IsFalse(service.IsOpen(1));
         }
 
         [Test]
@@ -223,7 +217,6 @@ namespace LiteGame.Tests.EditMode
         [Category(TestCategory.Contract)]
         public void 交付链内紧接Close_真关闭_不被在途登记吞掉()
         {
-            // 打开任务在转场 FSM 收尾（Tick 内）才交付，交付是**内联同步链**：await 落点（异步状态机 续体）在 TrySetResult 的调用栈内执行——产品面就是这个形状（await ShowAsync 后就地做后续， 如进房快路径"打开加载遮罩随即收口"）。
             var catalog = new FakeCatalog(); catalog.Add(1);
             var loader = new GateLoader();
             var service = Service(catalog, loader);
@@ -272,7 +265,7 @@ namespace LiteGame.Tests.EditMode
 
         [Test]
         [Category(TestCategory.Contract)]
-        public void 展示代次_每次打开递增_迟到代次核验失败()
+        public void 重开创建新实例_旧代次核验失败()
         {
             var catalog = new FakeCatalog(); catalog.Add(1);
             var loader = new GateLoader();
@@ -285,11 +278,11 @@ namespace LiteGame.Tests.EditMode
             Assert.True(f1.IsDisplayCurrent(gen1));
             Await(service.CloseAsync(1), service);
 
-            var t2 = service.ShowAsync(1);                   // 池中复用 = 新的展示代次
+            var t2 = service.ShowAsync(1);
             loader.Deliver(FakePrefab("p1"));
             var f2 = Await(t2, service);
-            Assert.AreEqual(gen1 + 1, f2.DisplayGeneration, "每次打开递增（复用同实例）");
-            Assert.AreSame(f1, f2);
+            Assert.AreNotSame(f1, f2);
+            Assert.IsTrue(f1.Root == null, "关闭销毁旧实例");
             Assert.False(f1.IsDisplayCurrent(gen1), "旧代次核验失败——迟到回调不得写入（§4.3）");
             Assert.True(f2.IsDisplayCurrent(f2.DisplayGeneration));
             Await(service.CloseAsync(1), service);
@@ -351,7 +344,7 @@ namespace LiteGame.Tests.EditMode
             public void OnHide() { }
         }
 
-        // ---- U1-②：租约 / 缓存预算 / 销毁 / Shutdown（UI-05/06）----
+        // ---- 租约与关闭 ----
 
         private sealed class BlockingPop : IPopInterceptor
         {
@@ -361,7 +354,7 @@ namespace LiteGame.Tests.EditMode
 
         [Test]
         [Category(TestCategory.Contract)]
-        public void 租约生命周期_打开与缓存期间持有_销毁才释放()
+        public void 租约生命周期_打开期间持有_关闭释放_重开重新加载()
         {
             var catalog = new FakeCatalog(); catalog.Add(1);
             var loader = new GateLoader();
@@ -373,11 +366,8 @@ namespace LiteGame.Tests.EditMode
             Await(t, service);                                 // 打开
             Assert.AreEqual(0, lease.Releases, "打开期间持有租约（UI-05：不提前释放）");
 
-            Await(service.CloseAsync(1), service);             // 落池（缓存实例仍是租约使用者）
-            Assert.AreEqual(0, lease.Releases, "缓存期间继续持有（§5.2：缓存实例算使用者）");
-
-            service.Destroy(1);                                // 完整销毁
-            Assert.AreEqual(1, lease.Releases, "实例真正销毁后释放——底层引用归零");
+            Await(service.CloseAsync(1), service);
+            Assert.AreEqual(1, lease.Releases, "关闭销毁实例并释放租约");
 
             var t2 = service.ShowAsync(1);                     // 再开 = 全新实例 + 全新租约
             var lease2 = new CountingLease(FakePrefab("p1b"));
@@ -389,49 +379,37 @@ namespace LiteGame.Tests.EditMode
 
         [Test]
         [Category(TestCategory.Contract)]
-        public void 缓存预算_超预算LRU淘汰最旧非打开实例()
+        public void 关闭其他页面_不释放仍打开页面的租约()
         {
-            var catalog = new FakeCatalog();
-            catalog.Add(1); catalog.Add(2); catalog.Add(3);
+            var catalog = new FakeCatalog(); catalog.Add(1); catalog.Add(2);
             var loader = new GateLoader();
-            var service = Service(catalog, loader, cacheBudget: 2);   // 预算 2
-            var leases = new Dictionary<int, CountingLease>();
+            using var service = Service(catalog, loader);
+            var first = new CountingLease(FakePrefab("p1"));
+            var other = new CountingLease(FakePrefab("p2"));
+            var opening = service.ShowAsync(1);
+            loader.Deliver(first);
+            Await(opening, service);
+            opening = service.ShowAsync(2);
+            loader.Deliver(other);
+            Await(opening, service);
 
-            foreach (int id in new[] { 1, 2, 3 })             // 依次开-关三个界面（关闭即落池）
-            {
-                var t = service.ShowAsync(id);
-                leases[id] = new CountingLease(FakePrefab("p" + id));
-                loader.Deliver(leases[id]);
-                Await(t, service);
-                Await(service.CloseAsync(id), service);
-            }
-
-            Assert.AreEqual(1, leases[1].Releases, "LRU 淘汰最旧（id=1 最久未用）——租约释放");
-            Assert.AreEqual(0, leases[2].Releases, "预算内保留");
-            Assert.AreEqual(0, leases[3].Releases, "预算内保留");
-
-            var tAgain = service.ShowAsync(1);                // 被淘汰的再开 = 重新加载（全新租约）
-            Assert.AreEqual(4, loader.Calls, "淘汰后 id=1 再开触发第 4 次加载");
-            loader.Deliver(new CountingLease(FakePrefab("p1b")));
-            Await(tAgain, service);
-            Await(service.CloseAsync(1), service);
+            Await(service.CloseAsync(2), service);
+            Assert.AreEqual(1, other.Releases);
+            Assert.AreEqual(0, first.Releases);
+            Assert.IsTrue(service.IsOpen(1));
         }
 
         [Test]
         [Category(TestCategory.Contract)]
-        public void Destroy_打开中拒绝_关闭后可销毁()
+        public void Close_关闭时销毁_重复关闭按未打开失败()
         {
             var catalog = new FakeCatalog(); catalog.Add(1);
-            var loader = new GateLoader();
-            var service = Service(catalog, loader);
+            using var service = SyncService(catalog);
+            var form = Await(service.ShowAsync(1), service);
 
-            var t = service.ShowAsync(1);
-            loader.Deliver(FakePrefab("p1"));
-            Await(t, service);
-
-            Assert.Throws<InvalidOperationException>(() => service.Destroy(1), "打开中不可销毁（先 Close）");
             Await(service.CloseAsync(1), service);
-            Assert.DoesNotThrow(() => service.Destroy(1));     // 关闭（池中）后可销毁
+            Assert.IsTrue(form.Root == null);
+            Assert.Throws<KeyNotFoundException>(() => Await(service.CloseAsync(1), service));
         }
 
         [Test]
@@ -459,7 +437,7 @@ namespace LiteGame.Tests.EditMode
 
         [Test]
         [Category(TestCategory.Contract)]
-        public void Shutdown_全链释放_在途取消_缓存销毁_租约归零_Root销毁_幂等()
+        public void Shutdown_全链释放_在途取消_租约归零_Root销毁_幂等()
         {
             var catalog = new FakeCatalog();
             catalog.Add(1); catalog.Add(2); catalog.Add(3);
@@ -475,7 +453,7 @@ namespace LiteGame.Tests.EditMode
             var t2 = service.ShowAsync(2);
             loader.Deliver(lease2);
             Await(t2, service);
-            Await(service.CloseAsync(2), service);             // 池中的
+            Await(service.CloseAsync(2), service);
 
             var t3 = service.ShowAsync(3);                     // 在途加载（Shutdown 应取消）
 
@@ -484,11 +462,8 @@ namespace LiteGame.Tests.EditMode
             var ex = Assert.Throws<UIOpenException>(() => Await(t3, service, 2));
             Assert.AreEqual(UIOpenFailure.Canceled, ex.Reason, "在途打开被 Shutdown 取消");
             Assert.AreEqual(1, lease1.Releases, "打开实例的租约归零");
-            Assert.AreEqual(1, lease2.Releases, "缓存实例的租约归零");
-            Assert.Throws<UIOpenException>(() => service.ShowAsync(1).GetAwaiter().GetResult(),
-                "Shutdown 后停止接入");
-            Assert.AreEqual(UIOpenFailure.Rejected,
-                Assert.Throws<UIOpenException>(() => service.ShowAsync(1).GetAwaiter().GetResult()).Reason);
+            Assert.AreEqual(1, lease2.Releases, "已关闭实例的租约不重复释放");
+            Assert.Throws<ObjectDisposedException>(() => service.ShowAsync(1).GetAwaiter().GetResult());
 
             Assert.DoesNotThrow(() => Await(service.ShutdownAsync(), service, 1), "幂等");
             Assert.IsNull(FindUiRoot(), "DDoL Root 已销毁");
@@ -507,13 +482,12 @@ namespace LiteGame.Tests.EditMode
         private sealed class HoldTransition : ITransitionStrategy
         {
             public UIForm Captured;
-            public bool CtFired;
             private readonly UniTaskCompletionSource _gate = new UniTaskCompletionSource();
 
             public UniTask PlayShow(UIForm form, CancellationToken ct)
             {
                 Captured = form;
-                ct.Register(() => { CtFired = true; _gate.TrySetException(new OperationCanceledException(ct)); });
+                ct.Register(() => _gate.TrySetCanceled(ct));
                 return _gate.Task;
             }
 
@@ -575,47 +549,29 @@ namespace LiteGame.Tests.EditMode
             var service = SyncService(catalog, hold);
 
             var t = service.ShowAsync(1);
-            service.Tick(0.016f);                                   // 帧末：转场启动（接受即锁）
             Assert.IsNotNull(hold.Captured, "转场已开始");
             Assert.IsFalse(hold.Captured.CanvasGroup.interactable, "转场接受即锁（§6.3 不等策略开始）");
             Assert.IsTrue(hold.Captured.CanvasGroup.blocksRaycasts, "blocksRaycasts 全程不动——遮挡下层射线（§6.2 职责分离）");
 
             hold.Release();                                         // 策略正常完成
-            service.Tick(0.016f);                                   // 收尾
             var form = Await(t, service);
             Assert.IsTrue(form.CanvasGroup.interactable, "收尾按计算值恢复（非无条件 true）");
             Assert.IsTrue(form.CanvasGroup.blocksRaycasts);
             Await(service.CloseAsync(1), service);
         }
 
-        [Test]
-        [Category(TestCategory.Contract)]
-        public void 转场超时_取消策略工作_结果TimedOut_输入按计算值恢复()
-        {
-            var catalog = new FakeCatalog(); catalog.Add(1);
-            var hold = new HoldTransition();
-            var service = new UIService(catalog,
-                transitionStrategy: hold,
-                transitionMaxDuration: 0.5f,
-                logicResolver: _ => new RecordingLogic(),
-                loadPrefab: (loc, ct) => UniTask.FromResult<IUIPrefabLease>(UIPrefabLeases.Unowned(FakePrefab("p" + loc))));
-
-            var t = service.ShowAsync(1);
-            service.Tick(0.016f);                                   // 转场启动（挂起）
-            for (int i = 0; i < 6; i++) service.Tick(0.2f);         // 累计 >0.5s → 超时
-
-            Assert.IsTrue(hold.CtFired, "超时必须先停策略工作（§6.3：取消令牌送达）");
-            var form = Await(t, service);
-            Assert.IsTrue(form.CanvasGroup.interactable, "超时收尾按计算值恢复输入");
-            Assert.AreEqual(UIFormState.Active, form.State, "动效超时降级为立即完成页面操作（先复位）");
-            Await(service.CloseAsync(1), service);
-        }
         private sealed class FailingShowLogic : IUIFormLogic
         {
-            internal int Initializes, Shows;
-            internal bool FailShow;
+            public int Initializes;
+            public int Shows;
+            public bool FailShow;
+
             public void OnInit(UIForm form, IUIData data) => Initializes++;
-            public void OnShow(IUIData data) { Shows++; if (FailShow) throw new ApplicationException("show failure"); }
+            public void OnShow(IUIData data)
+            {
+                Shows++;
+                if (FailShow) throw new ApplicationException("show failure");
+            }
             public void OnUpdate(float dt) { }
             public void OnPause() { }
             public void OnCover() { }
@@ -625,41 +581,38 @@ namespace LiteGame.Tests.EditMode
 
         [TestCase(false)]
         [TestCase(true)]
-        public void FailedFirstOrCachedOnShowDestroysInstanceReleasesLeaseAndRetrySucceeds(bool cached)
+        public void FailedOnShowDestroysInstanceReleasesLeaseAndRetrySucceeds(bool reopen)
         {
             var catalog = new FakeCatalog(); catalog.Add(1);
             var loader = new GateLoader();
             var logic = new FailingShowLogic();
-            var service = new UIService(catalog, logicResolver: _ => logic, loadPrefab: loader.Loader);
-            var prefab = FakePrefab("show-regression");
-            var lease = new CountingLease(prefab);
-            UIForm first = null;
-            if (cached)
+            using var service = new UIService(catalog, logicResolver: _ => logic, loadPrefab: loader.Loader);
+            var prefab = FakePrefab("retry");
+            if (reopen)
             {
-                var opening = service.ShowAsync(1);
-                loader.Deliver(lease);
-                first = Await(opening, service);
+                var first = service.ShowAsync(1);
+                loader.Deliver(prefab);
+                Await(first, service);
                 Await(service.CloseAsync(1), service);
-                Assert.AreEqual(0, lease.Releases);
             }
+
             logic.FailShow = true;
             var failed = service.ShowAsync(1);
-            if (!cached) loader.Deliver(lease);
+            var failedLease = new CountingLease(prefab);
+            loader.Deliver(failedLease);
             var error = Assert.Throws<UIOpenException>(() => Await(failed, service));
             Assert.AreEqual(UIOpenFailure.InitFailed, error.Reason);
             Assert.IsFalse(service.IsOpen(1));
-            Assert.AreEqual(1, lease.Releases);
-            if (first != null) { Assert.AreEqual(UIFormState.Disposed, first.State); Assert.IsTrue(first.Root == null); }
-            Assert.AreEqual(0, GameObject.Find("[UIRoot]").GetComponentsInChildren<Canvas>(true).Length, "failed form leaves no cloned canvas");
+            Assert.AreEqual(1, failedLease.Releases);
+
             logic.FailShow = false;
             var retryLease = new CountingLease(prefab);
             var retry = service.ShowAsync(1);
             loader.Deliver(retryLease);
-            var reopened = Await(retry, service);
+            Assert.IsTrue(Await(retry, service).Root != null);
             Assert.IsTrue(service.IsOpen(1));
-            Assert.AreEqual(2, logic.Initializes, "each new instance initializes once; cached failed reopen does not initialize twice");
-            Assert.AreEqual(cached ? 3 : 2, logic.Shows);
-            Assert.IsTrue(reopened.Root != null);
+            Assert.AreEqual(reopen ? 3 : 2, logic.Initializes);
+            Assert.AreEqual(reopen ? 3 : 2, logic.Shows);
             service.Dispose();
             Assert.AreEqual(1, retryLease.Releases);
         }

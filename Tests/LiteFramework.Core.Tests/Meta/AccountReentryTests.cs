@@ -1,14 +1,14 @@
 using LiteGame.App.Lifecycle;
-using LiteGame.Lobby.RoomFlow;
+using LiteGame.App.Contracts.BattleLifecycle;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
-using MetaWire;
 using LiteGame;
 using Xunit;
 using LiteGame.Account;
+using LiteFramework.Core.Scope;
 using LiteGame.Lobby;
 using LiteGame.Account.Http;
 
@@ -40,17 +40,11 @@ namespace LiteFramework.Core.Tests
             }
         }
 
-        private sealed class FakeRooms : IRoomFlow
+        private sealed class FakeRooms : IBattleTerminator
         {
             private readonly FakeAccount _account;
             public FakeRooms(FakeAccount account) => _account = account;
 
-            public UniTask<MetaCall<JoinTicketInfo>> EnterRoomAsync(string roomId, CancellationToken ct = default)
-                => throw new NotSupportedException();
-            public UniTask<MetaCall<JoinTicketInfo>> CreateRoomAsync(int mapId = 0, int expectedPlayers = 0,
-                CancellationToken ct = default) => throw new NotSupportedException();
-            public UniTask<MetaCall<JoinTicketInfo>> CreateRoomAsync(int mapId, int expectedPlayers,
-                string template, string gmKey, CancellationToken ct = default) => throw new NotSupportedException();
             public bool LeaveMatch() => _account.LeaveMatch();
             public UniTask<bool> LeaveMatchAsync(CancellationToken ct = default)
                 => UniTask.FromResult(_account.LeaveMatch());
@@ -70,7 +64,9 @@ namespace LiteFramework.Core.Tests
         {
             var account = new FakeAccount { LeaveResult = true };
             var surface = new FakeSurface();
-            var reentry = new AccountReentry(account, new FakeRooms(account), null, surface);
+            using var root = new ClientScope("Root");
+            using var domain = new AccountDomain(root);
+            var reentry = new AccountReentry(account, new FakeRooms(account), domain, surface);
 
             bool navigated = await reentry.ReturnToLoginAsync("token-expired");
 
@@ -85,7 +81,9 @@ namespace LiteFramework.Core.Tests
         {
             var account = new FakeAccount { LeaveResult = false };
             var surface = new FakeSurface();
-            var reentry = new AccountReentry(account, new FakeRooms(account), null, surface);
+            using var root = new ClientScope("Root");
+            using var domain = new AccountDomain(root);
+            var reentry = new AccountReentry(account, new FakeRooms(account), domain, surface);
 
             Assert.True(await reentry.ReturnToLoginAsync("token-expired"));
             Assert.Equal(new[] { "logout:token-expired", "leave" }, account.Calls);
@@ -98,7 +96,9 @@ namespace LiteFramework.Core.Tests
         {
             var account = new FakeAccount();
             var surface = new FakeSurface { IsLoginOpen = true };
-            var reentry = new AccountReentry(account, new FakeRooms(account), null, surface);
+            using var root = new ClientScope("Root");
+            using var domain = new AccountDomain(root);
+            var reentry = new AccountReentry(account, new FakeRooms(account), domain, surface);
 
             Assert.False(await reentry.ReturnToLoginAsync("token-expired"));
             Assert.Empty(account.Calls);                           // 不清登录态（未失效路径不误伤）
@@ -110,7 +110,9 @@ namespace LiteFramework.Core.Tests
         {
             var account = new FakeAccount();
             var surface = new FakeSurface();
-            var reentry = new AccountReentry(account, new FakeRooms(account), null, surface);
+            using var root = new ClientScope("Root");
+            using var domain = new AccountDomain(root);
+            var reentry = new AccountReentry(account, new FakeRooms(account), domain, surface);
 
             Assert.False(await reentry.ReturnToLoginAsync("token-expired",
                 new CancellationToken(canceled: true)));
@@ -121,8 +123,12 @@ namespace LiteFramework.Core.Tests
         [Fact]
         public void 重入_端口为空_拒绝构造()
         {
-            Assert.Throws<ArgumentNullException>(() => new AccountReentry(null, new FakeSurface()));
-            Assert.Throws<ArgumentNullException>(() => new AccountReentry(new FakeAccount(), new FakeRooms(new FakeAccount()), null, null));
+            using var root = new ClientScope("Root");
+            using var domain = new AccountDomain(root);
+            var account = new FakeAccount();
+            var rooms = new FakeRooms(account);
+            Assert.Throws<ArgumentNullException>("account", () => new AccountReentry(null, rooms, domain, new FakeSurface()));
+            Assert.Throws<ArgumentNullException>("surface", () => new AccountReentry(account, rooms, domain, null));
         }
     }
 }

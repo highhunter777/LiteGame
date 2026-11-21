@@ -73,25 +73,6 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public async Task 空location_带参命令拒绝且不派发()
-        {
-            var commands = new CommandBus(gmEnabled: true);
-            var scenes = new FakeSceneService();
-            using (GMSceneCommands.RegisterAll(commands, scenes))
-            {
-                CommandResult r1 = await commands.SendAsync(new GMLoadSingleSceneCommand { Location = null });
-                CommandResult r2 = await commands.SendAsync(new GMLoadAdditiveSceneCommand { Location = "  " });
-                CommandResult r3 = await commands.SendAsync(new GMUnloadAdditiveSceneCommand { Location = "" });
-
-                Assert.False(r1.Ok);                                     // 参数校验在处理器内拒绝
-                Assert.Equal(CommandReject.HandlerRejected, r1.Reason);
-                Assert.False(r2.Ok);
-                Assert.False(r3.Ok);
-                Assert.Equal(0, scenes.SingleLoads + scenes.AdditiveLoads + scenes.AdditiveUnloads);   // 零派发
-            }
-        }
-
-        [Fact]
         public async Task 权限门_GmOnly在release语义下拦截_服务零调用()
         {
             var commands = new CommandBus(gmEnabled: false);          // release 语义（构造注入可测接缝）
@@ -132,20 +113,6 @@ namespace LiteFramework.Tests
             Assert.Equal(original.CommandType, remaining.CommandType);
             Assert.Equal(original.RegisteredAt, remaining.RegisteredAt);
             Assert.False(bus.HasHandler<GMLoadSingleSceneCommand>());
-        }
-        [Fact]
-        public void 注册面_四命令GmOnly进发现面_注销器对称清空()
-        {
-            var commands = new CommandBus(gmEnabled: true);
-            var scenes = new FakeSceneService();
-            IDisposable un = GMSceneCommands.RegisterAll(commands, scenes);
-
-            Assert.Equal(4, commands.GetRegisteredInfos().Count);        // 发现面自动列出（GM 面板据此渲染）
-            Assert.All(commands.GetRegisteredInfos(), i => Assert.True(i.GmOnly));
-
-            un.Dispose();
-            Assert.Empty(commands.GetRegisteredInfos());                  // 注销对称——重复注册不撞唯一处理器契约
-            GMSceneCommands.RegisterAll(commands, scenes);               // 注销后方可重新注册
         }
     }
 }

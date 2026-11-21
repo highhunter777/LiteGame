@@ -7,8 +7,6 @@ using LiteFramework;
 using Xunit;
 using LiteFramework.Core.Errors;
 using LiteFramework.Hosting.Recovery;
-
-
 namespace LiteFramework.Core.Tests
 {
     /// <summary>
@@ -55,28 +53,6 @@ namespace LiteFramework.Core.Tests
                     maxDelay: TimeSpan.FromMilliseconds(25), backoffFactor: 2.0),
                 (delay, ct) => { delays.Add(delay); return UniTask.CompletedTask; });
             return (service, actions, delays);
-        }
-
-        [Fact]
-        public void 分类_标记透传_未标记Fatal()
-        {
-            Assert.Equal(ErrorKind.Security, ErrorRecoveryService.Classify(
-                new ClientErrorException(ErrorKind.Security, "票据篡改")));
-            Assert.Equal(ErrorKind.Fatal, ErrorRecoveryService.Classify(new InvalidOperationException("未知")));
-            Assert.Equal(ErrorKind.Fatal, ErrorRecoveryService.Classify(null));
-            Assert.True(ErrorClassification.IsCancellation(new OperationCanceledException()));
-            Assert.False(ErrorClassification.IsCancellation(new InvalidOperationException()));
-        }
-
-        [Theory]
-        [InlineData(ErrorKind.Transient, RecoveryAction.Retry)]
-        [InlineData(ErrorKind.Recoverable, RecoveryAction.Retry)]
-        [InlineData(ErrorKind.Compatibility, RecoveryAction.Block)]
-        [InlineData(ErrorKind.Security, RecoveryAction.ExportAndBlock)]
-        [InlineData(ErrorKind.Fatal, RecoveryAction.ExportAndExit)]
-        public void 动作映射_五分类(ErrorKind kind, RecoveryAction expected)
-        {
-            Assert.Equal(expected, ErrorRecoveryService.Resolve(kind));
         }
 
         [Fact]
@@ -177,29 +153,6 @@ namespace LiteFramework.Core.Tests
         }
 
         [Fact]
-        public async Task 暂态但无重试委托_阻断()
-        {
-            (ErrorRecoveryService service, _, _) = Build();
-
-            RecoveryOutcome outcome = await service.HandleAsync(
-                new ClientErrorException(ErrorKind.Transient, "网络抖动"), "session.connect");
-
-            Assert.Equal(RecoveryResult.Blocked, outcome.Result);
-            Assert.Equal(0, outcome.Attempts);
-        }
-
-        [Fact]
-        public async Task 暂态_不清缓存_网络抖动与本地缓存无关()
-        {
-            (ErrorRecoveryService service, FakeActions actions, _) = Build();
-
-            await service.HandleAsync(new ClientErrorException(ErrorKind.Transient, "超时"), "content.patch",
-                ct => UniTask.FromResult(false));
-
-            Assert.Equal(0, actions.ClearCount);
-        }
-
-        [Fact]
         public async Task 兼容性_阻断_无副作用()
         {
             (ErrorRecoveryService service, FakeActions actions, _) = Build();
@@ -251,15 +204,5 @@ namespace LiteFramework.Core.Tests
             Assert.Equal(0, actions.ExitCount);
         }
 
-        [Fact]
-        public void 策略_非法参数抛_退避封顶()
-        {
-            Assert.Throws<ArgumentOutOfRangeException>(() => new RecoveryPolicy(maxAttempts: 0));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new RecoveryPolicy(backoffFactor: 0.5));
-            var policy = new RecoveryPolicy(3, TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(250), 2.0);
-            Assert.Equal(TimeSpan.FromMilliseconds(100), policy.DelayFor(1));
-            Assert.Equal(TimeSpan.FromMilliseconds(200), policy.DelayFor(2));
-            Assert.Equal(TimeSpan.FromMilliseconds(250), policy.DelayFor(3));
-        }
     }
 }

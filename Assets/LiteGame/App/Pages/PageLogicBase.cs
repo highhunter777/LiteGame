@@ -1,70 +1,169 @@
 using System;
-using Cysharp.Threading.Tasks;
-using LiteFramework;
-using LiteFramework.Services.UI.Bind.Index;
-using LiteFramework.Services.UI.Form;
-using LiteFramework.Services.UI.Navigation;
-using LiteFramework.Services.UI.Service;
-using LiteFramework.Core.Logging;
+using System.Collections.Generic;
 using LiteFramework.Adapters.Unity.Async;
-
-
+using LiteFramework.Services.Localization;
+using LiteFramework.Services.UI.Form;
+using LiteFramework.Services.UI.Localization;
+using LiteFramework.Services.UI.Navigation;
+using LiteFramework.Services.UI.Widgets.Display;
+using LiteFramework.Services.UI.Widgets.List;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
 
 namespace LiteGame.App.Pages
 {
-    /// <summary>
-    /// 页面逻辑基类：UIBindBase ＋ 装配面（PageServices）＋ 关闭即统一解绑。
-    /// 页面覆写 <c>OnPageHide</c>；<c>OnHide</c> 由本类封口，先跑页面收尾再统一解绑。
-    /// </summary>
-    public abstract class PageLogicBase : UIBindBase
+    public abstract class PageLogicBase : MonoBehaviour, IUIFormLogic, ILocaleBound
     {
+        private readonly List<Action> _unsubscribe = new List<Action>();
+        private readonly Dictionary<Text, Action> _localizedText = new Dictionary<Text, Action>();
+        private bool _showing;
 
-        /// <summary>页面装配面（未注入 = null；需要能力的页面在 OnShow 早退）。</summary>
+        protected UIForm Form { get; private set; }
+        protected ILocalizationService Locale { get; private set; }
         protected PageServices Services => Form?.PageContext as PageServices;
-
-        protected TContext RequireContext<TContext>() where TContext : PageServices
-            => Require(Form?.PageContext as TContext, typeof(TContext).Name);
-
-        /// <summary>导航单写者。</summary>
         protected UINavigationController Nav => Require(Services?.Nav, "导航");
 
-        /// <summary>关闭本页（经 UI 服务统一关闭路径；未装配 = no-op）。</summary>
-        protected void CloseSelf()
+        public abstract void ValidateBindings(Action<string> reportMissing);
+
+        protected static void Required(UnityEngine.Object value, string name, Action<string> reportMissing)
         {
-            UIService ui = Services?.UI;
-            if (ui == null || Form == null || !ui.IsOpen(Form.Id)) return;
-            ui.CloseAsync(Form.Id).ForgetLogged("PageLogic");
+            if (value == null) reportMissing(name);
         }
 
-        /// <summary>压栈打开（fire-and-forget；异常进日志）。</summary>
-        protected void Go(int pageId, IUIData data = null) => Navigate(pageId, data, replace: false);
-
-        /// <summary>替换打开（返回栈不残留）。</summary>
-        protected void Replace(int pageId, IUIData data = null) => Navigate(pageId, data, replace: true);
-
-        private void Navigate(int pageId, IUIData data, bool replace)
+        protected static void RequiredList<T>(SimpleListView list, string name, Action<string> reportMissing)
+            where T : PageListRow
         {
-            UINavigationController nav = Nav;
-            UniTask<UIForm> task = replace ? nav.ReplaceAsync(pageId, data) : nav.GoAsync(pageId, data);
-            UniTask<UIForm>.Awaiter awaiter = task.GetAwaiter();
-            awaiter.OnCompleted(() =>
-            {
-                try { awaiter.GetResult(); }
-                catch (Exception ex) { Log.Error("页面导航[" + pageId + "]:" + ex.Message, LogTag.UI); }
-            });
+            Required(list, name, reportMissing);
+            if (list == null) return;
+            Required(list.Template, name + ".Template", reportMissing);
+            if (list.Template == null) return;
+            T row = list.Template.GetComponent<T>();
+            string rowName = name + ".Template." + typeof(T).Name;
+            Required(row, rowName, reportMissing);
+            if (row != null) row.ValidateBindings(field => reportMissing(rowName + "." + field));
         }
 
-        /// <summary>关闭收尾（页面唯一覆写点；按钮/订阅/列表解绑由基类收口）。</summary>
-        protected sealed override void OnHide()
+        void IUIFormLogic.OnInit(UIForm form, IUIData data)
+        {
+            Form = form ?? throw new ArgumentNullException(nameof(form));
+            ValidateBindings(name => throw new InvalidOperationException($"{GetType().Name} 缺少 Prefab 引用 {name}"));
+        }
+
+        void IUIFormLogic.OnShow(IUIData data)
+        {
+            ClearDisplayBindings();
+            _showing = true;
+            if (Locale != null) Locale.OnLocaleChanged += RefreshLocale;
+            OnShow(data);
+        }
+
+        void IUIFormLogic.OnUpdate(float deltaTime) => OnUpdate(deltaTime);
+        void IUIFormLogic.OnPause() { }
+        void IUIFormLogic.OnCover() { }
+        void IUIFormLogic.OnReveal() => OnReveal();
+
+        void IUIFormLogic.OnHide()
         {
             try { OnPageHide(); }
-            finally { Index.UnbindAll(); }
+            finally { ClearDisplayBindings(); }
         }
 
-        /// <summary>页面关闭回调（此时尚未解绑；只清自有状态）。</summary>
-        protected virtual void OnPageHide() { }
+        void IUIFormLogic.Release()
+        {
+            ClearDisplayBindings();
+            Locale = null;
+        }
 
-        protected static T Require<T>(T value, string name) where T : class
+        public void BindLocale(ILocalizationService localization)
+        {
+            if (ReferenceEquals(Locale, localization)) return;
+            if (_showing && Locale != null) Locale.OnLocaleChanged -= RefreshLocale;
+            Locale = localization;
+            if (_showing && Locale != null) Locale.OnLocaleChanged += RefreshLocale;
+        }
+
+        private void ClearDisplayBindings()
+        {
+            if (_showing && Locale != null) Locale.OnLocaleChanged -= RefreshLocale;
+            _showing = false;
+            foreach (Action unsubscribe in _unsubscribe) unsubscribe();
+            _unsubscribe.Clear();
+            _localizedText.Clear();
+        }
+
+        protected abstract void OnShow(IUIData data);
+        protected virtual void OnUpdate(float deltaTime) { }
+        protected virtual void OnReveal() { }
+        protected virtual void OnPageHide() { }
+        protected virtual void OnLanguageChanged() { }
+
+        protected void TrackListener(Action unsubscribe) => _unsubscribe.Add(unsubscribe);
+
+        protected void Listen(UnityEvent source, UnityAction handler)
+        {
+            source.AddListener(handler);
+            TrackListener(() => source.RemoveListener(handler));
+        }
+
+        protected void Listen<T>(UnityEvent<T> source, UnityAction<T> handler)
+        {
+            source.AddListener(handler);
+            TrackListener(() => source.RemoveListener(handler));
+        }
+
+        protected void OnButtonClick(Button button, UnityAction handler) => Listen(button.onClick, handler);
+
+        protected void SetTextKey(Text label, string key, params object[] args)
+        {
+            void Refresh() => label.text = Translate(key, args);
+            _localizedText[label] = Refresh;
+            Refresh();
+        }
+
+        private void RefreshLocale(string locale)
+        {
+            foreach (Action refresh in _localizedText.Values) refresh();
+            OnLanguageChanged();
+        }
+
+        protected string Translate(string key, params object[] args)
+            => Locale == null ? key : args.Length == 0 ? Locale.Get(key) : Locale.Format(key, args);
+
+        protected void SetText(Text label, string value)
+        {
+            _localizedText.Remove(label);
+            if (label.TryGetComponent(out LTextLabel reveal)) reveal.Reveal(value);
+            else label.text = value;
+        }
+
+        protected static void SetDropdownOptions(Dropdown dropdown, IReadOnlyList<string> options)
+        {
+            int selected = dropdown.value;
+            var entries = new List<Dropdown.OptionData>(options.Count);
+            foreach (string option in options) entries.Add(new Dropdown.OptionData(option));
+            dropdown.options = entries;
+            dropdown.SetValueWithoutNotify(Mathf.Clamp(selected, 0, Mathf.Max(0, entries.Count - 1)));
+            dropdown.RefreshShownValue();
+        }
+
+        protected void ShowToast(string text) => Form.ShowToast(text);
+
+        protected TContext RequireContext<TContext>() where TContext : PageServices
+            => Require(Services as TContext, typeof(TContext).Name);
+
+        protected void CloseSelf()
+        {
+            if (Services != null) Nav.CloseIfOpenAsync(Form.Id).ForgetLogged("PageLogic.close");
+        }
+
+        protected void Go(int pageId, IUIData data = null)
+            => Nav.GoAsync(pageId, data).ForgetLogged("PageLogic.go");
+
+        protected void Replace(int pageId, IUIData data = null)
+            => Nav.ReplaceAsync(pageId, data).ForgetLogged("PageLogic.replace");
+
+        private static T Require<T>(T value, string name) where T : class
             => value ?? throw new InvalidOperationException("页面未注入 PageServices（缺 " + name + "）");
     }
 }

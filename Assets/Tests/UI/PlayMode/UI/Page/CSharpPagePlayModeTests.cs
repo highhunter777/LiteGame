@@ -18,8 +18,7 @@ using UnityEngine.TestTools;
 namespace LiteGame.Tests.UI.PlayMode
 {
     /// <summary>
-    /// 页面生命周期 PlayMode 用例（真页面逻辑载体＝C# 逻辑探针；语义保留：
-    /// 冷开 OnShow 一次、复用不重跑 OnInit、Shutdown 释放租约、在途取消类型化）。
+    /// 用真实 Prefab 和 C# 逻辑探针验证页面初始化、重建、租约释放及在途取消。
     /// </summary>
     [Category(TestCategory.Contract)]
     public sealed class CSharpPagePlayModeTests
@@ -69,7 +68,6 @@ namespace LiteGame.Tests.UI.PlayMode
         private ProbeLogic _probe;
         private UIService _ui;
         private UINavigationController _nav;
-        private bool _assetsReady;
 
         [UnitySetUp]
         public IEnumerator SetUp()
@@ -78,12 +76,11 @@ namespace LiteGame.Tests.UI.PlayMode
             CountingLease.Acquired = 0;
             CountingLease.Released = 0;
 
-            if (!_assetsReady)
+            if (TestContent.Content?.IsInitialized != true)
             {
                 var init = TestContent.InitAsync();
                 yield return WaitUniTask(init, 60f);
                 Assert.IsFalse(init.Status == UniTaskStatus.Pending, "资源包初始化超时（60s）");
-                _assetsReady = true;
             }
 
             _probe = new ProbeLogic();
@@ -125,11 +122,11 @@ namespace LiteGame.Tests.UI.PlayMode
             Assert.AreEqual(1, _probe.Inits, "OnInit 一次");
             Assert.AreEqual(1, _probe.Shows, "OnShow 恰好一次");
             Assert.AreEqual(1, CountingLease.Acquired, "冷开获取租约一次");
-            Assert.AreEqual(0, CountingLease.Released, "销毁前不得释放（租约覆盖缓存实例寿命，§5.2）");
+            Assert.AreEqual(0, CountingLease.Released, "打开期间持有租约");
         }
 
         [UnityTest]
-        public IEnumerator 真CSharp页面_关闭后复用_不重复OnInit但重跑OnShow()
+        public IEnumerator 真CSharp页面_关闭释放租约_重开重新初始化()
         {
             var open = _ui.ShowAsync(TestPageFormId);
             yield return WaitUniTask(open, 20f);
@@ -139,16 +136,17 @@ namespace LiteGame.Tests.UI.PlayMode
             var close = _ui.CloseAsync(TestPageFormId, UIService.CloseReason.User);
             yield return WaitUniTask(close, 20f);
             Assert.IsFalse(_ui.IsOpen(TestPageFormId), "已关闭");
+            Assert.AreEqual(1, CountingLease.Released, "关闭归还首个租约");
 
             var reopen = _ui.ShowAsync(TestPageFormId);
             yield return WaitUniTask(reopen, 20f);
-            Assert.IsFalse(reopen.Status == UniTaskStatus.Pending, "复用打开超时");
+            Assert.IsFalse(reopen.Status == UniTaskStatus.Pending, "重开超时");
             UIForm second = reopen.GetAwaiter().GetResult();
 
-            Assert.AreSame(first, second, "复用同一实例（Created 后 Reused，不是新建）");
-            Assert.AreEqual(1, _probe.Inits, "复用不重跑 OnInit");
-            Assert.AreEqual(2, _probe.Shows, "复用重跑 OnShow（§4.2 首次与复用合流）");
-            Assert.AreEqual(1, CountingLease.Acquired, "复用不再获取第二份租约");
+            Assert.AreNotSame(first, second, "重开创建新实例");
+            Assert.AreEqual(2, _probe.Inits, "每个新实例各初始化一次");
+            Assert.AreEqual(2, _probe.Shows, "重开再次执行 OnShow");
+            Assert.AreEqual(2, CountingLease.Acquired, "重开获取新租约");
         }
 
         [UnityTest]

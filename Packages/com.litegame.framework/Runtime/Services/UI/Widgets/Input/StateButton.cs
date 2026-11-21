@@ -2,17 +2,14 @@ using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using LiteFramework.Services.UI.Style;
-using LiteFramework.Services.UI.Style.Theme;
 using LiteFramework.Services.UI.Widgets.Core;
-
 
 namespace LiteFramework.Services.UI.Widgets.Input
 {
     /// <summary>
     /// 多态按钮：normal / pressed / disabled / selected 四态色彩 + 长按 + 连点保护。
     /// </summary>
-    public class StateButton : UIWidget, IPointerDownHandler, IPointerUpHandler, IThemeBound, IThemeGraphicWriter
+    public class StateButton : UIWidget, IPointerDownHandler, IPointerUpHandler
     {
         [Header("多态色彩")]
         public Color NormalColor;
@@ -21,14 +18,6 @@ namespace LiteFramework.Services.UI.Widgets.Input
         public Color SelectedColor;
 
         [Header("多态色彩令牌（空＝未令牌化，用上面序列化色）")]
-        [Tooltip("常态色令牌（如 color.state.interact.normal）")]
-        public string NormalColorToken;
-        [Tooltip("按压色令牌")]
-        public string PressedColorToken;
-        [Tooltip("禁用色令牌")]
-        public string DisabledColorToken;
-        [Tooltip("选中色令牌")]
-        public string SelectedColorToken;
 
         [Header("行为")]
         [Tooltip("长按触发时长（秒）")]
@@ -66,28 +55,11 @@ namespace LiteFramework.Services.UI.Widgets.Input
         {
             if (_image == null) _image = GetComponent<Image>();
             if (_image == null) return;
-            _image.color = !Interactable ? Resolve(DisabledColor, DisabledColorToken)
-                : _pressed ? Resolve(PressedColor, PressedColorToken)
-                : _selected ? Resolve(SelectedColor, SelectedColorToken)
-                : Resolve(NormalColor, NormalColorToken);
+            _image.color = !Interactable ? DisabledColor
+                : _pressed ? PressedColor
+                : _selected ? SelectedColor
+                : NormalColor;
         }
-
-        /// <summary>取值序（P2-3 B4）：token 可解析 → 令牌现值；否则序列化 fallback（未注入/未令牌化/未知——不猜色）。</summary>
-        private Color Resolve(Color fallback, string token)
-            => _theme?.Resolve(token, fallback) ?? fallback;
-
-        private UIStyleResolver _theme;
-
-        /// <summary>主题注入（IThemeBound）：持解析器实例并刷新表现；未注入走序列化 fallback，行为不变。</summary>
-        public void OnThemeBound(UIStyleResolver resolver)
-        {
-            _theme = resolver;
-            RefreshVisual();
-        }
-
-        /// <summary>写权：只拥有自身 Image（不认领子树）。</summary>
-        public bool Owns(UnityEngine.UI.Graphic graphic)
-            => graphic != null && graphic == GetComponent<UnityEngine.UI.Image>();
 
         public void OnPointerDown(PointerEventData eventData)
         {

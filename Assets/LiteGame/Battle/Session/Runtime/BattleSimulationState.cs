@@ -76,6 +76,7 @@ namespace LiteGame.Battle.Session.Runtime
 
             ConfigDigest = expectedDigest;
             SimWorldState world = MatchWorldFactory.Build(start, Map, values, expectedPlayers, out var template);
+            world.Values = values;
             // 客户端仅预测输入与弹药；命中、伤害、死亡与击杀由权威快照驱动。
             Sim = new RollbackSim(world, Map, template, values, weapons, rules, resolveCombat: false);
             Weapons = weapons;

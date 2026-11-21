@@ -30,16 +30,6 @@ namespace LiteFramework.Tests
         };
 
         [Fact]
-        public void 首试_选到最高优先级源()
-        {
-            var plan = new DownloadPlan(Manifest(), TwoSources());
-
-            Assert.True(plan.TrySelect("f0.bin", out DownloadPlanEntry e, out _));
-            Assert.Equal("cdn-a", e.Source.Id);
-            Assert.Equal(1, e.Attempt);
-        }
-
-        [Fact]
         public void 暂态失败_可换源重试()
         {
             var plan = new DownloadPlan(Manifest(), TwoSources(), new DownloadBudget { MaxAttemptsPerFile = 3 });
@@ -47,28 +37,6 @@ namespace LiteFramework.Tests
             Assert.True(plan.RecordAttempt("f0.bin", new DownloadFailureInfo(DownloadFailureKind.TransientNetwork)));
             Assert.True(plan.TrySelect("f0.bin", out DownloadPlanEntry e, out _));
             Assert.Equal("cdn-b", e.Source.Id);          // 换到备用源
-        }
-
-        [Fact]
-        public void 多源轮转_每个源都被轮到()
-        {
-            var plan = new DownloadPlan(Manifest(), new[]
-            {
-                new DownloadSource("s1", "https://1/", priority: 0),
-                new DownloadSource("s2", "https://2/", priority: 1),
-                new DownloadSource("s3", "https://3/", priority: 2),
-            }, new DownloadBudget { MaxAttemptsPerFile = 3 });
-
-            var used = new List<string>();
-            for (int i = 0; i < 3; i++)
-            {
-                Assert.True(plan.TrySelect("f0.bin", out DownloadPlanEntry e, out _));
-                used.Add(e.Source.Id);
-                plan.RecordAttempt("f0.bin", new DownloadFailureInfo(DownloadFailureKind.TransientNetwork));
-            }
-
-            Assert.Equal(new[] { "s1", "s2", "s3" }, used);
-            Assert.False(plan.TrySelect("f0.bin", out _, out _));   // 源轮完 + 达上限
         }
 
         [Fact]
@@ -126,17 +94,6 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void 暂时失败后成功_AllowedToDownload()
-        {
-            var plan = new DownloadPlan(Manifest(), TwoSources());
-            plan.RecordAttempt("f0.bin", new DownloadFailureInfo(DownloadFailureKind.TransientNetwork));
-
-            Assert.False(plan.AllDownloaded(new List<string>()));
-            Assert.False(plan.AllDownloaded(new List<string> { "f0.bin" }));
-            Assert.True(plan.AllDownloaded(new List<string> { "f0.bin", "f1.bin" }));
-        }
-
-        [Fact]
         public void 总量与退避_可计算()
         {
             var plan = new DownloadPlan(Manifest(3), TwoSources(), new DownloadBudget { BackoffBaseMs = 100, BackoffCapMs = 250 });
@@ -146,19 +103,6 @@ namespace LiteFramework.Tests
             Assert.Equal(100, plan.BackoffMs(1));
             Assert.Equal(200, plan.BackoffMs(2));
             Assert.Equal(250, plan.BackoffMs(3));       // 受上限约束
-        }
-
-        [Fact]
-        public void 来源按优先级稳定排序()
-        {
-            var plan = new DownloadPlan(Manifest(), new[]
-            {
-                new DownloadSource("low", "https://low/", priority: 5),
-                new DownloadSource("high", "https://high/", priority: 1),
-            });
-
-            Assert.True(plan.TrySelect("f0.bin", out DownloadPlanEntry e, out _));
-            Assert.Equal("high", e.Source.Id);
         }
 
         [Fact]

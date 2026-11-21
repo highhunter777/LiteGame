@@ -9,6 +9,8 @@ using Google.Protobuf.Reflection;
 using LiteSync.Protocol;
 using Proto = LiteSync.Protocol.Proto;
 using Xunit;
+using Server.Features.Contracts.Auth;
+using Server.Features.Contracts.Persistence;
 
 namespace LiteNet.Tests
 {

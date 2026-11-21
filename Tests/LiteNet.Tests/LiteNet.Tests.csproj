@@ -18,7 +18,9 @@
     <ProjectReference Include="..\..\Packages/com.litegame.net\LiteNet.csproj" />
     <ProjectReference Include="..\..\Packages/com.litegame.sync\LiteSync.csproj" />
     <ProjectReference Include="..\..\Packages/com.litegame.sim\LiteSim.csproj" />
-    <ProjectReference Include="..\..\Server\RoomServer\RoomServer.csproj" />
+    <ProjectReference Include="..\..\Server\Apps\GameRoom\GameRoom.csproj" />
+    <ProjectReference Include="..\..\Server\Features\Features.csproj" />
+    <ProjectReference Include="..\..\Server\Core\Core.csproj" />
     <ProjectReference Include="..\..\Server\ReplayTool\ReplayTool.csproj" />
     <ProjectReference Include="..\..\Assets\LiteTesting\LiteTesting.Core.csproj" />
     <ProjectReference Include="..\..\Packages\com.litegame.framework\LiteFramework.Core.csproj" />

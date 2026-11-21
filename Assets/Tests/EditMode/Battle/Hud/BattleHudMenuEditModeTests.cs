@@ -51,11 +51,16 @@ namespace LiteGame.Tests.EditMode
             Assert.IsTrue(image.raycastTarget, "菜单钮是 HUD 的射线命中面");
             Assert.IsNotNull(button.GetComponent<Button>(), "Button 组件在位");
 
-            Transform label = button.Find("Txt_Settings");
-            Assert.IsNotNull(label, "钮标签在位（HUD 固定英文口径）");
-            var tmp = label.GetComponent<TMP_Text>();
-            Assert.IsNotNull(tmp, "标签为 TMP");
-            Assert.IsFalse(tmp.raycastTarget, "标签不参与射线");
+            Transform icon = button.Find("Image_SettingsIcon");
+            Assert.IsNotNull(icon, "钮图标在位（图标化入口——无文字标签）");
+            var iconImage = icon.GetComponent<Image>();
+            Assert.IsNotNull(iconImage, "图标为 Image");
+            Assert.IsNotNull(iconImage.sprite, "图标有 sprite（不得为空图占位）");
+            Assert.IsFalse(iconImage.raycastTarget, "图标不参与射线（命中面只归钮底图）");
+
+            var buttonRect = (RectTransform)button;
+            Assert.GreaterOrEqual(buttonRect.sizeDelta.x, 44f, "钮热区宽 ≥44");
+            Assert.GreaterOrEqual(buttonRect.sizeDelta.y, 44f, "钮热区高 ≥44");
 
             int raycastTargets = 0;
             foreach (var graphic in root.GetComponentsInChildren<Graphic>(true))
@@ -68,7 +73,7 @@ namespace LiteGame.Tests.EditMode
         }
 
         [Test]
-        public void 设置页_退场钮在位_缺省隐藏_BindName同文()
+        public void 设置页_退场钮在位_缺省隐藏()
         {
             GameObject root = AssetDatabase.LoadAssetAtPath<GameObject>(SettingsPath);
             Assert.IsNotNull(root, "Page_Settings.prefab 在库");
@@ -78,22 +83,13 @@ namespace LiteGame.Tests.EditMode
             Assert.IsFalse(exit.gameObject.activeSelf, "缺省隐藏（显隐归页面逻辑门控——非对局入口不闪现）");
             Assert.IsNotNull(exit.GetComponent<Button>(), "Button 组件在位（克隆 Button_Close 形态）");
 
-            var bind = exit.GetComponent("BindNode");
-            Assert.IsNotNull(bind, "退场钮有 BindNode 标记（路径 A 索引）");
-            Assert.AreEqual("Btn_ExitMatch", new SerializedObject(bind).FindProperty("BindName").stringValue,
-                "BindName 与节点名同文（§9.1）");
-
             var label = exit.GetComponentInChildren<Text>(true);
             Assert.IsNotNull(label, "退场钮标签在位");
             Assert.AreEqual("Txt_ExitMatch", label.gameObject.name, "标签名随克隆同文改名");
-            var labelBind = label.GetComponent("BindNode");
-            Assert.IsNotNull(labelBind, "标签有 BindNode（SetTextKey 寻址）");
-            Assert.AreEqual("Txt_ExitMatch", new SerializedObject(labelBind).FindProperty("BindName").stringValue,
-                "标签 BindName 与节点名同文");
         }
 
         [Test]
-        public void 房间页_开局钮在位_BindName同文()
+        public void 房间页_开局钮在位()
         {
             GameObject root = AssetDatabase.LoadAssetAtPath<GameObject>(RoomPath);
             Assert.IsNotNull(root, "Page_Room.prefab 在库");
@@ -102,23 +98,13 @@ namespace LiteGame.Tests.EditMode
             Assert.IsNotNull(start, "房主开局钮在位（克隆 Button_Leave 形态）");
             Assert.IsNotNull(start.GetComponent<Button>(), "Button 组件在位");
 
-            var bind = start.GetComponent("BindNode");
-            Assert.IsNotNull(bind, "开局钮有 BindNode 标记（路径 A 索引）");
-            Assert.AreEqual("Btn_StartMatch", new SerializedObject(bind).FindProperty("BindName").stringValue,
-                "BindName 与节点名同文（UIBindIndex 只按 BindName 寻址——页面逻辑 `OnButtonClick(\"Btn_StartMatch\")`；"
-                + "原为 `StartMatch` 致运行时 KeyNotFound，创房批顺手修）");
-
             var label = start.GetComponentInChildren<Text>(true);
             Assert.IsNotNull(label, "开局钮标签在位");
             Assert.AreEqual("Txt_StartMatch", label.gameObject.name, "标签名随克隆同文改名");
-            var labelBind = label.GetComponent("BindNode");
-            Assert.IsNotNull(labelBind, "标签有 BindNode（SetTextKey 寻址）");
-            Assert.AreEqual("Txt_StartMatch", new SerializedObject(labelBind).FindProperty("BindName").stringValue,
-                "标签 BindName 与节点名同文（页面逻辑 `SetTextKey(\"Txt_StartMatch\")`）");
         }
 
         [Test]
-        public void 大厅页_创房钮在位_BindName同文_四入口不重叠()
+        public void 大厅页_创房钮在位_四入口不重叠()
         {
             GameObject root = AssetDatabase.LoadAssetAtPath<GameObject>(LobbyPath);
             Assert.IsNotNull(root, "Page_Lobby.prefab 在库");
@@ -128,18 +114,9 @@ namespace LiteGame.Tests.EditMode
             Assert.IsTrue(create.gameObject.activeSelf, "创房钮缺省可见（大厅常驻入口——无房主式门控）");
             Assert.IsNotNull(create.GetComponent<Button>(), "Button 组件在位");
 
-            var bind = create.GetComponent("BindNode");
-            Assert.IsNotNull(bind, "创房钮有 BindNode 标记（路径 A 索引）");
-            Assert.AreEqual("Btn_CreateRoom", new SerializedObject(bind).FindProperty("BindName").stringValue,
-                "BindName 与节点名同文（UIBindIndex 按该名寻址——页面逻辑 `OnButtonClick(\"Btn_CreateRoom\")`）");
-
             var label = create.GetComponentInChildren<Text>(true);
             Assert.IsNotNull(label, "创房钮标签在位");
             Assert.AreEqual("Txt_CreateRoom", label.gameObject.name, "标签名随克隆同文改名");
-            var labelBind = label.GetComponent("BindNode");
-            Assert.IsNotNull(labelBind, "标签有 BindNode（SetTextKey 寻址）");
-            Assert.AreEqual("Txt_CreateRoom", new SerializedObject(labelBind).FindProperty("BindName").stringValue,
-                "标签 BindName 与节点名同文");
 
             var entrances = new[] { "Btn_QuickEnter", "Btn_Rooms", "Btn_CreateRoom", "Btn_Records" };
             RectTransform previous = null;
@@ -159,7 +136,7 @@ namespace LiteGame.Tests.EditMode
         }
 
         [Test]
-        public void 大厅页_开房参数控件在位_引用名同文()
+        public void 大厅页_开房参数控件在位()
         {
             GameObject root = AssetDatabase.LoadAssetAtPath<GameObject>(LobbyPath);
             Assert.IsNotNull(root, "Page_Lobby.prefab 在库");
@@ -167,20 +144,11 @@ namespace LiteGame.Tests.EditMode
             Transform row = FindDeep(root.transform, "Cot_CreateParams");
             Assert.IsNotNull(row, "开房参数行在位（选图/选人数）");
 
-            foreach (string n in new[] { "Txt_MapLabel", "Ddl_Map", "Txt_PlayersLabel", "Ddl_Players" })
-            {
-                Transform t = FindDeep(row, n);
-                Assert.IsNotNull(t, $"{n} 在位");
-                var bind = t.GetComponent("BindNode");
-                Assert.IsNotNull(bind, $"{n} 有 BindNode（受控索引）");
-                Assert.AreEqual(n, new SerializedObject(bind).FindProperty("BindName").stringValue,
-                    $"{n} 的 BindName 与节点名同文（§9.1）");
-            }
+            foreach (string name in new[] { "Txt_MapLabel", "Txt_PlayersLabel" })
+                Assert.IsNotNull(FindDeep(row, name)?.GetComponent<Text>(), $"{name} 标签在位");
 
-            // 下拉控件由生成目录声明的原生 Dropdown 承载。
-            foreach (string n in new[] { "Ddl_Map", "Ddl_Players" })
-                Assert.IsNotNull(FindDeep(row, n).GetComponent<Dropdown>(),
-                    $"{n} 为生成目录声明的 Dropdown 控件");
+            foreach (string name in new[] { "Ddl_Map", "Ddl_Players" })
+                Assert.IsNotNull(FindDeep(row, name)?.GetComponent<Dropdown>(), $"{name} 下拉在位");
         }
 
         [Test]
@@ -327,6 +295,28 @@ namespace LiteGame.Tests.EditMode
                 Assert.IsNotNull(graphic, $"{t.name} 是 Graphic");
                 Assert.IsFalse(graphic.raycastTarget, $"{t.name} 不拦射线（HUD 唯一射线件仍是菜单钮）");
             }
+        }
+
+        [Test]
+        public void HUD_局时倒计时段_在位_引用已接_缺省非激活()
+        {
+            GameObject root = AssetDatabase.LoadAssetAtPath<GameObject>(HudPath);
+            Assert.IsNotNull(root, "Hud_Battle.prefab 在库");
+            var view = root.GetComponent<BattleHudView>();
+            Assert.IsNotNull(view, "BattleHudView 引用件在位");
+
+            Transform timer = FindDeep(root.transform, "Cot_MatchTimer");
+            Assert.IsNotNull(timer, "倒计时容器在位");
+            Transform txt = FindDeep(timer, "Txt_MatchTimer");
+            Assert.IsNotNull(txt, "倒计时文案件在位");
+
+            Assert.AreSame(timer, view.MatchTimerRoot, "容器引用已接");
+            Assert.AreSame(txt.GetComponent<TextMeshProUGUI>(), view.MatchTimerText, "文本引用已接");
+            Assert.IsFalse(view.MatchTimerRoot.gameObject.activeSelf, "缺省非激活（驱动按对局阶段开关）");
+
+            var graphic = txt.GetComponent<Graphic>();
+            Assert.IsNotNull(graphic, "倒计时文本是 Graphic");
+            Assert.IsFalse(graphic.raycastTarget, "倒计时不拦射线（HUD 唯一射线件仍是菜单钮）");
         }
 
         private static Transform FindDeep(Transform parent, string name)

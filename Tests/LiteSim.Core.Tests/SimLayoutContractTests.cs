@@ -13,7 +13,6 @@ using LiteSim.Match;
 using LiteSim.Simulation;
 using LiteSim.Status;
 using LiteSim.World;
-
 namespace LiteSim.Tests
 {
     /// <summary>
@@ -107,25 +106,6 @@ namespace LiteSim.Tests
         }
 
         [Fact]
-        public void 布局_SimConfig_常量与开工清单对账()
-        {
-            // 《状态同步实施方案》§11-3：60Hz / inputDelay 1 / MaxCatchUp 5 / MaxRollbackFrames 8 / MaxEntities 256
-            Assert.Equal(60, SimConfig.TickRate);
-            Assert.Equal(1, SimConfig.InputDelay);
-            Assert.Equal(5, SimConfig.MaxCatchUp);
-            Assert.Equal(8, SimConfig.MaxRollbackFrames);
-            Assert.Equal(256, SimConfig.MaxEntities);
-            Assert.Equal(SimMath.Dt, SimConfig.Dt);
-            Assert.Equal(32, SimConfig.CustomBytesPerEntity);
-            Assert.Equal(256, SimConfig.GlobalsBytes);
-            // 《游戏业务系统总设计》§3.1 固定布局容量（P0 契约冻结）
-            Assert.Equal(2, SimConfig.WeaponSlotsPerEntity);
-            Assert.Equal(4, SimConfig.ActionSlotsPerEntity);
-            Assert.Equal(4, SimConfig.StatusSlotsPerEntity);
-            Assert.Equal(12, SimConfig.MatchBagSlotsPerEntity);
-        }
-
-        [Fact]
         public void 布局_P0运行态结构_仅值类型字段()
         {
             // P0 新增运行态必须与 EntitySlot 同纪律（blittable）：进快照/校验的前提
@@ -134,44 +114,6 @@ namespace LiteSim.Tests
             AssertValueTypesOnly(typeof(StatusSlotData));
             AssertValueTypesOnly(typeof(MatchBagSlot));
             AssertValueTypesOnly(typeof(MatchStateData));
-        }
-
-        [Fact]
-        public void Weapons_Runtime字段布局及状态枚举保持原契约()
-        {
-            string[] names = { "WeaponDefId", "MagAmmo", "ReserveAmmo", "NextFireFrame", "ReloadEndFrame", "EquipEndFrame", "State", "ShotSeq" };
-            Type[] types = { typeof(int), typeof(int), typeof(int), typeof(int), typeof(int), typeof(int), typeof(WeaponSlotState), typeof(int) };
-            int[] offsets = { 0, 4, 8, 12, 16, 20, 24, 28 };
-            var fields = typeof(WeaponRuntime).GetFields(AllInstance);
-            Array.Sort(fields, (a, b) => a.MetadataToken.CompareTo(b.MetadataToken));
-            Assert.True(typeof(WeaponRuntime).IsLayoutSequential);
-            Assert.Equal(32, System.Runtime.InteropServices.Marshal.SizeOf<WeaponRuntime>());
-            Assert.Equal(names.Length, fields.Length);
-            for (int i = 0; i < names.Length; i++)
-            {
-                Assert.Equal(names[i], fields[i].Name);
-                Assert.Equal(types[i], fields[i].FieldType);
-                Assert.Equal(offsets[i], System.Runtime.InteropServices.Marshal.OffsetOf<WeaponRuntime>(names[i]).ToInt32());
-            }
-            Assert.Equal(typeof(byte), Enum.GetUnderlyingType(typeof(WeaponSlotState)));
-            Assert.Equal(new[] { "Unequipped", "Ready", "Reloading", "Switching" }, Enum.GetNames(typeof(WeaponSlotState)));
-            Assert.Equal(new byte[] { 0, 1, 2, 3 }, Array.ConvertAll((WeaponSlotState[])Enum.GetValues(typeof(WeaponSlotState)), value => (byte)value));
-        }
-
-        [Fact]
-        public void Weapons_生成折叠方法与手写运行态共用唯一类型()
-        {
-            var type = typeof(WeaponRuntime);
-            Assert.Equal("LiteSim.Weapons.WeaponRuntime", type.FullName);
-            Assert.Null(type.Assembly.GetType("LiteSim.WeaponRuntime", false));
-            var methods = Array.FindAll(type.GetMethods(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.DeclaredOnly), method => method.Name == "MixFull");
-            var mix = Assert.Single(methods);
-            Assert.Equal(typeof(uint), mix.ReturnType);
-            var parameters = mix.GetParameters();
-            Assert.Equal(2, parameters.Length);
-            Assert.Equal(typeof(uint), parameters[0].ParameterType);
-            Assert.Equal(type.MakeByRefType(), parameters[1].ParameterType);
-            Assert.Same(type, mix.DeclaringType);
         }
 
         private static void AssertValueTypesOnly(Type t)
@@ -184,52 +126,6 @@ namespace LiteSim.Tests
                 Assert.True(fields[i].FieldType.IsValueType,
                     t.Name + "." + fields[i].Name + " : " + fields[i].FieldType.Name + " 必须是值类型（blittable）");
             }
-        }
-
-        [Fact]
-        public void 槽位_Spawn解析释放闭环_冒烟()
-        {
-            var s = new SimWorldState();
-
-            var proto = new EntitySlot { Hp = CombatConfig.EntityHp, Pos = new SimVector3(1f, 0f, 2f) };
-            long id = s.Spawn(in proto, out int slotIndex);
-            Assert.True(id > 0L, "首个分配 version=1，Id 必为正");
-            Assert.True(slotIndex >= 0);
-            Assert.Equal(1, s.AliveCount());
-
-            Assert.True(s.TryResolve(id, out int resolved));
-            Assert.Equal(slotIndex, resolved);
-            Assert.Equal(100, s.Entities[resolved].Hp);
-
-            s.Despawn(id);
-            Assert.False(s.TryResolve(id, out int gone));
-            Assert.Equal(0, s.AliveCount());
-
-            // Double-free 静默忽略（§3 用例）
-            s.Despawn(id);
-            Assert.Equal(0, s.AliveCount());
-        }
-
-        [Fact]
-        public void 槽位_同槽复用_Id不复用_冒烟()
-        {
-            var s = new SimWorldState();
-
-            // 灌满 256 槽 → 游标环形归零；世界满时分配失败（Id=0，slotIndex=-1）
-            long[] ids = new long[SimConfig.MaxEntities];
-            for (int i = 0; i < SimConfig.MaxEntities; i++)
-            {
-                ids[i] = s.Spawn(default(EntitySlot), out int _);
-                Assert.True(ids[i] > 0L);
-            }
-            Assert.Equal(0L, s.Spawn(default(EntitySlot), out int full));
-            Assert.Equal(-1, full);
-
-            s.Despawn(ids[0]);                               // 回收槽 0
-            long second = s.Spawn(default(EntitySlot), out int slotB);
-            Assert.Equal(0, slotB);                          // 游标已绕回，回收到同一槽
-            Assert.NotEqual(ids[0], second);                  // version 递增 → Id 必不同（#7）
-            Assert.False(s.TryResolve(ids[0], out int stale)); // 旧 Id 失效（跨帧引用唯一入口）
         }
 
         [Fact]

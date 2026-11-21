@@ -5,7 +5,6 @@ using LiteFramework;
 using LiteGame;
 using LiteGame.Battle.Input;
 
-using LiteSync.Client;
 using LiteGame.Battle.Session;
 using LiteSync.Client.Prediction;
 
@@ -53,9 +52,9 @@ namespace LiteGame.Battle.Session.Simulation
 
             if (!_battle.Connected || !input.TryTakeForSend(out _)) return;
 
-            // viewFrame = **视图实际渲染帧**（SimView.RenderFrame，jitter buffer 的帧轴）——
+            // viewFrame = **视图实际渲染帧**（BattleEntityView.RenderFrame，jitter buffer 的帧轴）——
             // 不是"最新快照 + 插值帧"（后者在服务端再减 InterpFrames 会互相抵消，回溯到玩家没看到的帧）。
-            _battle.Client.SendInput(inputFrame, local, viewFrame: viewFrame);   // 发**同一份**（含 EntityId 对齐）
+            _battle.SendInput(inputFrame, local, viewFrame: viewFrame);   // 发**同一份**（含 EntityId 对齐）
 
             int steps = sim.PeekSteps(realDelta);
             if (steps < 2) return;                           // 单步/零步：没有额外帧
@@ -63,7 +62,7 @@ namespace LiteGame.Battle.Session.Simulation
             SimInputFrame carried = local;
             carried.Buttons &= SimInputFrame.PredictedButtons;   // 沿用形（与 PrepareNext 同口径，掩码幂等）
             for (int f = inputFrame + 1; f < inputFrame + steps; f++)
-                _battle.Client.SendInput(f, carried, viewFrame: viewFrame);
+                _battle.SendInput(f, carried, viewFrame: viewFrame);
         }
 
         /// <summary>
@@ -79,7 +78,7 @@ namespace LiteGame.Battle.Session.Simulation
                 if (!sim.TryGetExecutedInput(f, localEntityId, out SimInputFrame carried))
                     break;                                    // 理论不达（本渲染帧刚执行刚入史）
                 carried.EntityId = localEntityId;             // 服务器 InputGate 覆写防伪；与主路径同口径
-                _battle.Client.SendInput(f, carried, viewFrame: viewFrame);
+                _battle.SendInput(f, carried, viewFrame: viewFrame);
             }
         }
 
@@ -87,7 +86,7 @@ namespace LiteGame.Battle.Session.Simulation
         private void FillLocalInputs(in SimInputFrame local)
         {
             for (int i = 0; i < _localInputs.Length; i++) _localInputs[i] = default;
-            int slot = _battle.Client.PlayerId;
+            int slot = _battle.PlayerId;
             if (slot >= 0 && slot < _localInputs.Length) _localInputs[slot] = local;
         }
     }

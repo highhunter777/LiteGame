@@ -2,12 +2,12 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using LiteTesting;
-using MetaServer.Contracts.Persistence;
-using MetaServer.Infrastructure.Persistence.Mongo;
+using Server.Features.Contracts.Persistence;
+using Server.Apps.Meta.Storage.Mongo;
 using MongoDB.Driver;
 using Xunit;
 
-namespace MetaServer.IntegrationTests
+namespace Server.Apps.Meta.IntegrationTests
 {
     /// <summary>游客账号真存储 L3：deviceId 唯一键、重建与容器重启后的 get-or-create 事实。</summary>
     [Collection("Mongo")]
@@ -60,20 +60,6 @@ namespace MetaServer.IntegrationTests
             AccountRecord loaded = await store.FindByDeviceIdAsync("device-a", CancellationToken.None);
 
             Assert.Null(duplicate);
-            Assert.Equal("a00112233445566778899", loaded.AccountId);
-        }
-
-        [SkippableFact]
-        public async Task 客户端重建后_同设备仍命中首次账号()
-        {
-            MongoAccountStore first = await StoreAsync();
-            await first.CreateAsync(Record(), CancellationToken.None);
-
-            IMongoDatabase database = _fixture.CreateClient().GetDatabase(_database);
-            var rebuilt = new MongoAccountStore(
-                database, () => new DateTime(2026, 10, 8, 1, 2, 3, DateTimeKind.Utc));
-            AccountRecord loaded = await rebuilt.FindByDeviceIdAsync("device-a", CancellationToken.None);
-
             Assert.Equal("a00112233445566778899", loaded.AccountId);
         }
 

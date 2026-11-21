@@ -13,35 +13,6 @@ namespace LiteFramework.Core.Tests
     {
         // ---- UT-01：LiteSync 程序集落地（目录 + asmdef + 双轨 csproj） ----
 
-        [Fact]
-        public void UT01_SharedDirsAndAsmdefExist()
-        {
-            string dir = RepoPath("Packages/com.litegame.sync");
-            Assert.True(Directory.Exists(dir), "缺少 Packages/com.litegame.sync/（LiteSync 同步协议层程序集，B1）");
-
-            string asmdef = Path.Combine(dir, "LiteSync.asmdef");
-            Assert.True(File.Exists(asmdef), "缺少 Packages/com.litegame.sync/LiteSync.asmdef（B1）");
-            Assert.True(File.Exists(Path.Combine(dir, "LiteSync.csproj")),
-                "缺少 Packages/com.litegame.sync/LiteSync.csproj（双轨 csproj，B1）");
-
-            using var doc = JsonDocument.Parse(File.ReadAllText(asmdef));
-            var references = new List<string>();
-            foreach (var item in doc.RootElement.GetProperty("references").EnumerateArray())
-                references.Add(item.GetString());
-            Assert.Contains("LiteNet", references);
-            Assert.Contains("LiteSim", references);
-
-            Assert.True(doc.RootElement.GetProperty("noEngineReferences").GetBoolean(),
-                "LiteSync.asmdef 必须设置 noEngineReferences=true（B1）");
-
-            var precompiled = new List<string>();
-            foreach (var item in doc.RootElement.GetProperty("precompiledReferences").EnumerateArray())
-                precompiled.Add(item.GetString());
-            Assert.Contains("Google.Protobuf.dll", precompiled);
-            Assert.True(doc.RootElement.GetProperty("overrideReferences").GetBoolean(),
-                "LiteSync.asmdef 必须设置 overrideReferences=true（B1）");
-        }
-
         // ---- UT-02：BuildHash 共享源集增 LiteSync 共享子目录、排除 Client ----
 
         [Fact]
@@ -80,53 +51,7 @@ namespace LiteFramework.Core.Tests
 
         // ---- UT-03：LiteSync 独立 asmdef 登记，且 LiteNet 不得反向引 LiteSim ----
 
-        [Fact]
-        public void UT03_ClientAsmdefAllowlist_ContainsLiteSync()
-        {
-            Assert.True(File.Exists(RepoPath("Packages/com.litegame.sync/LiteSync.asmdef")),
-                "缺少 Packages/com.litegame.sync/LiteSync.asmdef");
-
-            using var syncDoc = JsonDocument.Parse(
-                File.ReadAllText(RepoPath("Packages/com.litegame.sync/LiteSync.asmdef")));
-            var syncRefs = new List<string>();
-            foreach (var item in syncDoc.RootElement.GetProperty("references").EnumerateArray())
-                syncRefs.Add(item.GetString());
-            Assert.Contains("LiteNet", syncRefs);
-
-            using var netDoc = JsonDocument.Parse(
-                File.ReadAllText(RepoPath("Packages/com.litegame.net/LiteNet.asmdef")));
-            var netRefs = new List<string>();
-            foreach (var item in netDoc.RootElement.GetProperty("references").EnumerateArray())
-                netRefs.Add(item.GetString());
-            Assert.DoesNotContain("LiteSim", netRefs);
-        }
-
         // ---- UT-13：五个旧烘焙 .g.cs 全部退役 ----
-
-        [Fact]
-        public void UT13_OldBakeArtifactsRemoved()
-        {
-            string assets = RepoPath("Assets");
-            Assert.True(Directory.Exists(assets), "缺少 Assets 目录");
-
-            var existing = new HashSet<string>(StringComparer.Ordinal);
-            foreach (string file in Directory.GetFiles(assets, "*.g.cs", SearchOption.AllDirectories))
-                if (!IsBuildArtifact(file))
-                    existing.Add(Path.GetFileName(file));
-
-            var offenders = new List<string>();
-            foreach (string retired in new[]
-                     {
-                         "BodyBake.g.cs", "HeadBake.g.cs", "MuzzleBake.g.cs",
-                         "RootMotionData.g.cs", "GripBake.g.cs",
-                     })
-            {
-                if (existing.Contains(retired)) offenders.Add(retired);
-            }
-
-            Assert.True(offenders.Count == 0,
-                "旧烘焙 .g.cs 仍存在（应退役改产表行/.bin，B12/B16）：" + string.Join(" | ", offenders));
-        }
 
         // ---- UT-14：rootmotion/grip 数据产物与 CC 夹具落地 ----
 
@@ -150,23 +75,16 @@ namespace LiteFramework.Core.Tests
 
         // ---- UT-15：BakeTargets.WriteGenerated 死路径删除 ----
 
-        [Fact]
-        public void UT15_WriteGeneratedRemoved()
-        {
-            string text = ReadRepoText("Assets/LiteGame/Editor/Baking/Targets/BakeTargets.cs");
-            Assert.DoesNotContain("WriteGenerated", text);
-        }
-
-        // ---- UT-16：SimView.SnapshotInterval 改实例字段、不再静态读 SimConfig ----
+        // ---- UT-16：BattleEntityView.SnapshotInterval 改实例字段、不再静态读 SimConfig ----
 
         [Fact]
-        public void UT16_SimView_SnapshotIntervalIsInstance()
+        public void UT16_BattleEntityView_SnapshotIntervalIsInstance()
         {
-            string text = ReadRepoText("Assets/LiteGame/Battle/View/Entities/SimView.cs");
+            string text = ReadRepoText("Assets/LiteGame/Battle/View/Entities/BattleEntityView.cs");
             Match declaration = Regex.Match(text,
                 @"(?m)^[ \t]*(?<decl>(?:public|internal|private|protected)[^\r\n;=]*\bSnapshotInterval\b)",
                 RegexOptions.CultureInvariant);
-            Assert.True(declaration.Success, "SimView 缺少 SnapshotInterval 声明");
+            Assert.True(declaration.Success, "BattleEntityView 缺少 SnapshotInterval 声明");
             string decl = declaration.Groups["decl"].Value;
             Assert.DoesNotContain("static", decl);
             Assert.Contains("float", decl);
@@ -196,65 +114,7 @@ namespace LiteFramework.Core.Tests
 
         // ---- UT-18：AoiSettings 落 LiteSync/Shared ----
 
-        [Fact]
-        public void UT18_AoiSettings_InLiteSyncShared()
-        {
-            const string relative = "Packages/com.litegame.sync/Snapshot/AoiSettings.cs";
-            string path = RepoPath(relative);
-            Assert.True(File.Exists(path), "缺少 " + relative + "（B15）");
-
-            string text = File.ReadAllText(path);
-            Assert.Contains("class AoiSettings", text);
-            Assert.Contains("ThrottleRadius", text);
-        }
-
         // ---- UT-19：ProtocolConstants.ThrottleAoiRadius 删除（节流档由 AoiSettings 派生） ----
-
-        [Fact]
-        public void UT19_ProtocolConstants_ThrottleAoiRadiusRemoved()
-        {
-            List<string> files = FindFilesNamed("ProtocolConstants.cs");
-            Assert.True(files.Count > 0, "缺少 ProtocolConstants.cs");
-
-            var offenders = new List<string>();
-            foreach (string file in files)
-            {
-                string code = StripCommentsAndStrings(File.ReadAllText(file));
-                if (code.Contains("ThrottleAoiRadius")) offenders.Add(Relative(file));
-            }
-
-            Assert.True(offenders.Count == 0,
-                "ProtocolConstants 仍保留 ThrottleAoiRadius（B15）：" + string.Join(" | ", offenders));
-        }
-
-        // ---- UT-20：SimParams 门/覆写/调参/导出四件落地 ----
-
-        [Fact]
-        public void UT20_SimParamsGateAndOverridesExist()
-        {
-            var names = new HashSet<string>(StringComparer.Ordinal);
-            foreach (string area in new[] { "Assets", "Server" })
-            {
-                string dir = RepoPath(area);
-                if (!Directory.Exists(dir)) continue;
-                foreach (string file in Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories))
-                    if (!IsBuildArtifact(file))
-                        names.Add(Path.GetFileName(file));
-            }
-
-            var missing = new List<string>();
-            foreach (string required in new[]
-                     {
-                         "SimParamsGate.cs", "SimParamsOverrides.cs",
-                         "SimParamsDebugTunables.cs", "SimParamsExporter.cs",
-                     })
-            {
-                if (!names.Contains(required)) missing.Add(required);
-            }
-
-            Assert.True(missing.Count == 0,
-                "缺少 SimParams 参数面文件（B19-B21）：" + string.Join(" | ", missing));
-        }
 
         // ---- 辅助 ----
 

@@ -85,6 +85,15 @@ namespace LiteGame.Battle.Hud.Model
             return true;
         }
 
+        public bool TryGetMatchClock(out BattleMatchClockFacts clock)
+        {
+            clock = default;
+            SimWorldState state = _stateOf();
+            if (state == null) return false;
+            clock = new BattleMatchClockFacts(state.Match.Phase, state.Match.Timer);
+            return true;
+        }
+
         public int PlayerCount
         {
             get

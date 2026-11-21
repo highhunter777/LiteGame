@@ -7,7 +7,7 @@ using LiteSim.World;
 namespace LiteSim.Combat.Shooting
 {
     /// <summary>
-    /// 射线判定单源（射击系统与瞄准激光共用的几何求交件，零引擎依赖）： **实体求交为三维射线 × 双柱阶梯**（俯视角爆头判定用——《固定斜视角射击方案专项设计》§5）。
+    /// 射击与激光共用的三维实体及静态障碍求交。
     /// </summary>
     public static class SimRaycast
     {
@@ -22,24 +22,14 @@ namespace LiteSim.Combat.Shooting
         public const float TouchEpsilon = 1e-5f;
 
         /// <summary>
-        /// 实体双柱射线·**三维**（活体且非尸体才可命中——与射击判定同语义；skipSlot 跳过射手自身）。
+        /// 以单位方向求最近的活体双柱交点，跳过指定槽位。未命中时返回槽位 -1 和距离 maxT。
         /// </summary>
-        /// <param name="s">世界状态（只读）。</param>
-        /// <param name="skipSlot">跳过的槽位（射手自身；&lt;0 = 不跳）。</param>
-        /// <param name="ox">射线原点 X（射手 XZ 位的 X 分量）。</param>
-        /// <param name="oy">射线原点高度（弹道出射高度 = 本体 + 烘焙枪口高）。</param>
-        /// <param name="oz">射线原点 Z。</param>
-        /// <param name="dx">射线方向 X（≈单位化，含 Y 分量时的水平投影）。</param>
-        /// <param name="dz">射线方向 Z（同上）。</param>
-        /// <param name="dy">射线方向 Y（**0 = 水平射线**，等价旧 2.5D 行为）。</param>
-        /// <param name="maxT">射程上界（沿三维方向的长度）。</param>
-        /// <param name="rules">本局测试规则（爆头带试验覆写随动；null = 烘焙导出值）。判定链经 SimStep 注入；
-        /// <param name="hitSlot">命中槽位（未命中 = -1）。</param>
-        /// <param name="t">命中距离（未命中 = maxT）。</param>
-        public static bool RaycastEntities(SimWorldState s, int skipSlot,
-            float ox, float oy, float oz, float dx, float dz, float dy, float maxT,
+        public static bool RaycastEntities(SimWorldState state, int skipSlot,
+            in SimVector3 origin, in SimVector3 direction, float maxT,
             out int hitSlot, out float t, in CombatGeometry geometry)
         {
+            float ox = origin.X, oy = origin.Y, oz = origin.Z;
+            float dx = direction.X, dy = direction.Y, dz = direction.Z;
             hitSlot = -1;
             float hitT = maxT;
 
@@ -58,9 +48,9 @@ namespace LiteSim.Combat.Shooting
             for (int j = 0; j < SimConfig.MaxEntities; j++)
             {
                 if (j == skipSlot) continue;                                  // lint-allow R3（整型等值，非浮点精度比较）
-                if ((s.AliveBitmap[j >> 5] & (1u << (j & 31))) == 0u) continue;
+                if ((state.AliveBitmap[j >> 5] & (1u << (j & 31))) == 0u) continue;
 
-                ref EntitySlot tgt = ref s.Entities[j];
+                ref EntitySlot tgt = ref state.Entities[j];
                 if (tgt.Hp <= 0) continue;                                    // 死亡目标不可命中（尸体非有效目标）
 
                 // 垂直射线：XZ 位置恒定 ⇒ 水平距离 = 原点到目标轴的垂距；逐柱判 Y 带内是否有交点。
@@ -176,132 +166,73 @@ namespace LiteSim.Combat.Shooting
             return true;
         }
 
-        /// <summary>
-        /// 实体圆柱射线·**二维便捷入口**（<c>dy = 0</c>，等价旧 2.5D 行为）。
-        /// </summary>
-        public static bool RaycastEntities(SimWorldState s, int skipSlot,
-            float ox, float oy, float oz, float dx, float dz, float maxT, out int hitSlot, out float t,
-            in CombatGeometry geometry)
-            => RaycastEntities(s, skipSlot, ox, oy, oz, dx, dz, 0f, maxT, out hitSlot, out t, geometry);
-
-        /// <summary>
-        /// 实体圆柱射线·**SimVector3 便捷入口**（三维）——**形参序不可能传错**：三维重载的 <c>(dx, dz, dy)</c> 邻位极易手误换位（实测事故：采集侧把方向按 <c>(x,y,z)</c> 顺序。）。
-        /// </summary>
-        public static bool RaycastEntities(SimWorldState s, int skipSlot,
-            in SimVector3 origin, in SimVector3 dir, float maxT, out int hitSlot, out float t,
-            in CombatGeometry geometry)
-            => RaycastEntities(s, skipSlot, origin.X, origin.Y, origin.Z, dir.X, dir.Z, dir.Y, maxT, out hitSlot, out t, geometry);
-
-        /// <summary>
-        /// 静态障碍射线（XZ 平面 + y 区间闸）：最近交点；起点在障碍内 → t=0。
-        /// </summary>
-        /// <returns>是否在 maxT 内命中障碍。</returns>
+        /// <summary>以单位方向求最近的三维障碍交点。起点在障碍内时距离为零。</summary>
         public static bool RaycastObstacles(in SimMapData map,
-            float ox, float oy, float oz, float dx, float dz, float maxT, out float t)
+            in SimVector3 origin, in SimVector3 direction, float maxT, out float t)
         {
-            float hitT = maxT;
+            float nearest = maxT;
             bool found = false;
-
-            for (int o = 0; o < map.ObstacleCount; o++)
+            float horizontalSq = SimMath.MulAdd2(direction.X, direction.X, direction.Z, direction.Z);
+            for (int i = 0; i < map.ObstacleCount; i++)
             {
-                if (!IntersectObstacle(ox, oy, oz, dx, dz, in map.Obstacles[o], out float to)) continue;
+                ref readonly SimObstacle obstacle = ref map.Obstacles[i];
+                float enter = 0f;
+                float leave = nearest;
+                if (!ClipAxis(origin.Y, direction.Y, obstacle.Center.Y,
+                        obstacle.Center.Y + obstacle.Height, ref enter, ref leave)) continue;
 
-                if (to < hitT)                          // 与实体同式：hitT 初值 = maxT ⇒ 射程外的障碍自然出局
-                {
-                    hitT = to;
-                    found = true;
-                }
+                bool intersects = obstacle.Kind is SimObstacleKind.Circle
+                    ? ClipCircle(in origin, in direction, in obstacle, horizontalSq, ref enter, ref leave)
+                    : ClipAxis(origin.X, direction.X, obstacle.Center.X - obstacle.HalfX,
+                          obstacle.Center.X + obstacle.HalfX, ref enter, ref leave)
+                      && ClipAxis(origin.Z, direction.Z, obstacle.Center.Z - obstacle.HalfZ,
+                          obstacle.Center.Z + obstacle.HalfZ, ref enter, ref leave);
+                if (!intersects || enter >= nearest) continue;
+
+                nearest = enter;
+                found = true;
             }
-
-            t = hitT;
+            t = nearest;
             return found;
         }
 
-        /// <summary>单障碍求交：y 区间闸先判（射线原点高度在障碍带外 → 不相交），再按形状分派。</summary>
-        private static bool IntersectObstacle(float ox, float oy, float oz, float dx, float dz,
-            in SimObstacle ob, out float t)
+        private static bool ClipAxis(float origin, float direction, float min, float max,
+            ref float enter, ref float leave)
         {
-            if (oy < ob.Center.Y) { t = 0f; return false; }
-            if (oy > ob.Center.Y + ob.Height) { t = 0f; return false; }
+            if (SimMath.Abs(direction) <= ParallelEpsilon) return origin >= min && origin <= max;
 
-            switch (ob.Kind)
-            {
-                case SimObstacleKind.Circle:
-                    return IntersectCircle(ox, oz, dx, dz, ob.Center.X, ob.Center.Z, ob.Radius, out t);
-                default:
-                    return IntersectBox(ox, oz, dx, dz, in ob, out t);
-            }
+            float inverse = 1f / direction;
+            float first = (min - origin) * inverse;
+            float last = (max - origin) * inverse;
+            if (direction < 0f) (first, last) = (last, first);
+            return ClipInterval(first, last, ref enter, ref leave);
         }
 
-        /// <summary>XZ 射线-圆（与实体圆柱同式；y 闸由调用方先判）。</summary>
-        private static bool IntersectCircle(float ox, float oz, float dx, float dz,
-            float cx, float cz, float radius, out float t)
+        private static bool ClipCircle(in SimVector3 origin, in SimVector3 direction, in SimObstacle obstacle,
+            float horizontalSq, ref float enter, ref float leave)
         {
-            float mx = cx - ox;
-            float mz = cz - oz;
-            float b = SimMath.MulAdd2(mx, dx, mz, dz);
-            if (b < 0f) { t = 0f; return false; }                             // 圆心在身后
+            float x = obstacle.Center.X - origin.X;
+            float z = obstacle.Center.Z - origin.Z;
+            float radiusSq = obstacle.Radius * obstacle.Radius;
+            if (horizontalSq <= ParallelEpsilon * ParallelEpsilon)
+                return SimMath.MulAdd2(x, x, z, z) <= radiusSq;
 
-            float r2 = radius * radius;
-            float c2 = SimMath.MulAddSub3(mx, mx, mz, mz, b, b);
-            if (c2 > r2) { t = 0f; return false; }                            // 垂距超出半径
+            // 平面投影与垂距都保留原三维方向参数，直接和 Y 轴区间求交。
+            float projection = SimMath.MulAdd2(x, direction.X, z, direction.Z);
+            float cross = SimMath.MulAdd2(x, direction.Z, -z, direction.X);
+            float discriminant = SimMath.MulAdd2(radiusSq, horizontalSq, -cross, cross);
+            if (discriminant < 0f) return false;
 
-            float tj = b - SimMath.Sqrt(r2 - c2);
-            if (tj < 0f) tj = 0f;                                             // 起点已在圆内
-            t = tj;
-            return true;
+            float halfWidth = SimMath.Sqrt(discriminant);
+            return ClipInterval((projection - halfWidth) / horizontalSq,
+                (projection + halfWidth) / horizontalSq, ref enter, ref leave);
         }
 
-        /// <summary>
-        /// XZ 射线-盒（slab 步进）：逐轴收敛 [tmin, tmax]；平行轴（|d| ≤ <see cref="ParallelEpsilon"/>）
-        /// 只做"原点在不在该轴区间内"判定。命中区间须与射线前向相交（tmax ≥ 0）；起点在盒内 → t=0。
-        /// </summary>
-        private static bool IntersectBox(float ox, float oz, float dx, float dz, in SimObstacle ob, out float t)
+        private static bool ClipInterval(float first, float last, ref float enter, ref float leave)
         {
-            float minX = ob.Center.X - ob.HalfX;
-            float maxX = ob.Center.X + ob.HalfX;
-            float minZ = ob.Center.Z - ob.HalfZ;
-            float maxZ = ob.Center.Z + ob.HalfZ;
-
-            float tmin = 0f;
-            float tmax = float.MaxValue;
-
-            // X 轴 slab
-            if (SimMath.Abs(dx) > ParallelEpsilon)
-            {
-                float inv = 1f / dx;
-                float t1 = (minX - ox) * inv;
-                float t2 = (maxX - ox) * inv;
-                if (t1 > t2) { float tmp = t1; t1 = t2; t2 = tmp; }
-                if (t1 > tmin) tmin = t1;
-                if (t2 < tmax) tmax = t2;
-                if (tmin > tmax) { t = 0f; return false; }
-            }
-            else if (ox < minX || ox > maxX)
-            {
-                t = 0f; return false;                                        // 平行且在区间外——永不进入
-            }
-
-            // Z 轴 slab
-            if (SimMath.Abs(dz) > ParallelEpsilon)
-            {
-                float inv = 1f / dz;
-                float t1 = (minZ - oz) * inv;
-                float t2 = (maxZ - oz) * inv;
-                if (t1 > t2) { float tmp = t1; t1 = t2; t2 = tmp; }
-                if (t1 > tmin) tmin = t1;
-                if (t2 < tmax) tmax = t2;
-                if (tmin > tmax) { t = 0f; return false; }
-            }
-            else if (oz < minZ || oz > maxZ)
-            {
-                t = 0f; return false;                                        // 平行且在区间外——永不进入
-            }
-
-            if (tmax < 0f) { t = 0f; return false; }                          // 盒整体在身后
-            if (tmin < 0f) tmin = 0f;                                        // 起点在盒内
-            t = tmin;
-            return true;
+            if (first > enter) enter = first;
+            if (last < leave) leave = last;
+            return enter <= leave;
         }
     }
 }

@@ -3,13 +3,11 @@ using System;
 using System.IO;
 using System.Linq;
 using LiteSim;
-using RoomServer.Diagnostics;
-using RoomServer.Runtime;
-using RoomServer.Runtime.Diagnostics;
+using Server.Features.Diagnostics;
+using Server.Features.Room.Kernel;
+using Server.Features.Room.Kernel.Diagnostics;
 using Xunit;
 using LiteSim.Match;
-
-
 namespace LiteNet.Tests
 {
     /// <summary>

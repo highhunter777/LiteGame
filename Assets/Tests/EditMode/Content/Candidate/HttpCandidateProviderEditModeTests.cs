@@ -37,7 +37,7 @@ namespace LiteGame.Tests.EditMode
         private static string ReadFixture()
         {
             Assert.IsTrue(File.Exists(FixturePath),
-                $"夹具缺失：{FixturePath}（应由 scripts/gen-candidate.ps1 生成并入库）");
+                $"夹具缺失：{FixturePath}（应检出仓库内的已签名测试夹具）");
             return File.ReadAllText(FixturePath);
         }
 
@@ -104,7 +104,7 @@ namespace LiteGame.Tests.EditMode
             yield return Provider().TryGetCandidateAsync().ToCoroutine(x => offer = x);
             Assert.IsFalse(offer.IsEmpty);
 
-            // 与组合根生产装配（BuildPatchChain）同一套信任面：内置锚表 → keyId 解析验签器（fail-closed）
+            // 与组合根生产装配（ContentPatchAssembly.CreateRunner）同一套信任面：内置锚表 → keyId 解析验签器（fail-closed）
             var trustedKeys = new TrustedKeyStore();
             ContentTrustAnchors.ApplyTo(trustedKeys);
             ISignatureVerifier verifier = trustedKeys.Resolve(offer.Manifest.KeyId);

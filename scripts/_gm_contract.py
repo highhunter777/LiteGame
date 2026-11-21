@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Single source for the cloud GM HTTP contract.
 
-`Server/RoomServer/gm-contract.json` is the authority: the Python CLI builds
+`Server/Apps/GameRoom/gm-contract.json` is the authority: the Python CLI builds
 requests from it, and L0 statically checks the C# server routes and editor GM
 page against it. No second action list is allowed on either side.
 """
@@ -10,8 +10,10 @@ import json
 import re
 from pathlib import Path
 
-CONTRACT_RELATIVE = "Server/RoomServer/gm-contract.json"
-SERVER_SOURCE = "Server/RoomServer/GmHttpListener.cs"
+from _server_projects import GAME_ROOM_DIR
+
+CONTRACT_RELATIVE = f"{GAME_ROOM_DIR}/gm-contract.json"
+SERVER_SOURCE = f"{GAME_ROOM_DIR}/Monitor/GmHttpListener.cs"
 EDITOR_SOURCE_GLOB = "Assets/LiteGame/Editor/Gm/*.cs"
 ROUTE_RE = re.compile(r'"/gm/([a-z0-9-]+)"')
 
@@ -40,7 +42,7 @@ def check_consistency(root):
     root = Path(root)
     contract_path = root / CONTRACT_RELATIVE
     if not contract_path.is_file():
-        return []  # minimal fixtures without a server checkout
+        return [f"GM contract missing: {CONTRACT_RELATIVE}"] if (root / GAME_ROOM_DIR).is_dir() else []
 
     try:
         contract = load(root)

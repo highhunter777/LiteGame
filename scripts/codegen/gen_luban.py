@@ -6,9 +6,7 @@
 #
 # Toolbox entry:  python scripts/codegen/toolbox.py luban [--check]
 # Direct entry:   python scripts/codegen/gen_luban.py [--check] [--python <python>]
-# Shim alias:     Luban/gen.bat (delegates here)
 # Outputs:        Assets/GameData/Generated/*.cs, Assets/GameData/Config/*.bytes,
-#                 (generated script-table outputs retired; see Lua退出专项设计 for migration facts)
 # Rerun when:     table source (Luban/Data/*.xlsx) or schema changed - then rerun
 #                 build-hash (the generated read-side code is in its source set; the
 #                 table .bytes values are out of it since 2026-10-14); Unity import is separate.

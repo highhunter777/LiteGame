@@ -1,9 +1,4 @@
-﻿using LiteFramework;
-using LiteSim;
-using LiteSim.Determinism;
-using LiteGame;
-
-namespace LiteGame.App.Development
+﻿namespace LiteGame.App.Development
 {
     /// <summary>发布形态的本地测试钩子：全关空实现（写入丢弃、读取恒默认），不产生任何测试副作用。</summary>
     internal sealed class NullLocalTestHooks : ILocalTestHooks
@@ -12,11 +7,10 @@ namespace LiteGame.App.Development
 
         private NullLocalTestHooks() { }
 
-        public bool Active { get; set; }
-        public bool BotFrozen { get; set; }
-        public bool BotInfiniteHp { get; set; }
-        public bool BotResetRequested { get; set; }
-        public bool TeleportDispatch { get; set; }
-        public SimVector3 TeleportTarget { get; set; }
+        public bool Active { get => false; set { } }
+        public bool BotFrozen { get => false; set { } }
+        public bool BotInfiniteHp { get => false; set { } }
+        public bool BotResetRequested { get => false; set { } }
+        public bool TeleportDispatch { get => false; set { } }
     }
 }

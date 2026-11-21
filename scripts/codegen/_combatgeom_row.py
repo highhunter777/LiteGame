@@ -4,8 +4,8 @@
 
 The Unity baking tools own the interactive flow; this helper is the only writer
 of the table source (`Luban/Data/#combatgeom.xlsx` by default). It never runs
-Luban itself: after a successful write the caller runs `Luban/gen.bat` and then
-`scripts/codegen/gen-build-hash.py`.
+Luban itself: after a successful write the caller runs `python scripts/codegen/toolbox.py luban` and then
+`python scripts/codegen/toolbox.py build-hash`.
 
 Output is one JSON object on stdout so the C# caller can render a deterministic
 result. `--set` is a dry run unless `--confirm` is given.

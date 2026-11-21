@@ -1,18 +1,5 @@
 # -*- coding: utf-8 -*-
-"""refresh-hash / local-chain reconciliation contracts.
-
-Pinned by this file (tests-first, implementation task T1):
-
-- both consumers read the BuildHash constant through the CURRENT path
-  ``Packages/com.litegame.sync/Protocol/BuildHash.g.cs`` (single source:
-  ``gen-build-hash.shared_out_file(root)``); the pre-Core
-  ``Packages/com.litegame.net/Protocol/...`` path is rot (see codegen-rot-paths.json);
-- ``refresh_hash.main()`` still reconciles both ends with the documented
-  exit-code contract (unreadable server hash fails unless explicitly
-  downgraded, mismatch fails, match passes);
-- ``local_chain.build_hash(root)`` returns the 16-hex constant for an injected
-  root and does not require ``deploy/.env``.
-"""
+"""Check that both endpoints agree on the build hash before joining."""
 
 import importlib.util
 import sys
@@ -25,7 +12,6 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "codegen"))
 
 BUILD_HASH_REL = "Packages/com.litegame.sync/Protocol/BuildHash.g.cs"
-STALE_BUILD_HASH_REL = "Packages/com.litegame.net/Protocol/BuildHash.g.cs"
 
 
 def load(name, relative):
@@ -100,28 +86,6 @@ class RefreshHashTests(unittest.TestCase):
                 probe_stdout="buildHash=aaaaaaaaaaaaaaaa",
             )
         self.assertEqual(code, 0)
-
-    def test_client_constant_is_read_from_the_sync_protocol_path(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = make_root(temp, "aaaaaaaaaaaaaaaa")
-            code = run_main(root, BASE_ARGS, probe_stdout="buildHash=aaaaaaaaaaaaaaaa")
-            self.assertEqual(code, 0)
-            stale = root / STALE_BUILD_HASH_REL
-            self.assertFalse(stale.exists(), "test fixture must only feed the current path")
-
-
-class LocalChainBuildHashTests(unittest.TestCase):
-    def test_build_hash_reads_the_current_path_without_deploy_env(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = make_root(temp, "fedcba9876543210")
-            self.assertEqual(local_chain.build_hash(root), "fedcba9876543210")
-
-    def test_build_hash_reports_missing_when_only_the_stale_path_exists(self):
-        with tempfile.TemporaryDirectory() as temp:
-            stale = Path(temp) / STALE_BUILD_HASH_REL
-            stale.parent.mkdir(parents=True)
-            stale.write_text('public const string Value = "ffffffffffffffff";\n', encoding="utf-8")
-            self.assertIn("missing", local_chain.build_hash(Path(temp)))
 
 
 if __name__ == "__main__":

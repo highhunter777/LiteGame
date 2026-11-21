@@ -5,24 +5,15 @@ using Xunit;
 
 namespace LiteFramework.Core.Tests
 {
-    /// <summary>
-    /// 页面单制品守卫（路线图 §4.7）：运行时页面程序集不得直读 #uiform / 清单 / 契约。
-    /// 允许面只有承载表布局的运行时常量（TableLayout）与生成器本身。
-    /// </summary>
+    /// <summary>产品页面由手写目录登记，运行时不读旧表、清单或契约。</summary>
     public sealed class PageDefinitionGuardTests
     {
-        private static readonly HashSet<string> Allowed = new HashSet<string>(StringComparer.Ordinal)
-        {
-            "Assets/LiteGame/Modules/Config/Table/TableLayout.cs",
-            "Assets/LiteGame/App/Pages/Generated/UIPageCatalog.g.cs",
-        };
-
         [Fact]
         public void 运行时页面程序集不得直读表清单契约()
         {
             string root = RepoRoot();
             var offenders = new List<string>();
-            string[] roots = { "Packages/com.litegame.framework/Runtime/Services", "Packages/com.litegame.framework/Runtime/Hosting", "Assets/LiteGame/App", "Assets/LiteGame/Modules" };
+            string[] roots = { "Packages/com.litegame.framework/Runtime", "Assets/LiteGame" };
 
             foreach (string relativeRoot in roots)
             {
@@ -31,7 +22,6 @@ namespace LiteFramework.Core.Tests
                 foreach (string file in Directory.GetFiles(directory, "*.cs", SearchOption.AllDirectories))
                 {
                     string rel = Path.GetRelativePath(root, file).Replace(Path.DirectorySeparatorChar, '/');
-                    if (Allowed.Contains(rel)) continue;
                     foreach (string line in File.ReadAllLines(file))
                     {
                         string trimmed = line.TrimStart();
@@ -48,7 +38,7 @@ namespace LiteFramework.Core.Tests
             }
 
             Assert.True(offenders.Count == 0,
-                "运行时页面程序集只能读 PageDefinition/IPageCatalog（允许面见 Allowed）:" + string.Join(" | ", offenders));
+                "运行时页面程序集只能读 PageDefinition/IPageCatalog:" + string.Join(" | ", offenders));
         }
 
         private static string RepoRoot()

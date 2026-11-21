@@ -103,7 +103,7 @@ namespace LiteGame.Tests.EditMode
             cache.ReleaseAll();
             Assert.AreEqual(0, cache.HeldLocations, "释放面归零（宿主关闭）");
 
-            Assert.Throws<InvalidOperationException>(
+            Assert.Throws<ObjectDisposedException>(
                 () => cache.GetAsync("Assets/UI/a").GetAwaiter().GetResult(), "释放后拒绝再取");
         }
 

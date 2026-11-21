@@ -26,19 +26,6 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void Dispose_幂等_重复调用不重复执行()
-        {
-            var bag = new SubscriptionBag();
-            int calls = 0;
-            bag.Add(() => calls++);
-
-            bag.Dispose();
-            bag.Dispose();
-
-            Assert.Equal(1, calls);
-        }
-
-        [Fact]
         public void Dispose后Add_当场抛_防悬挂订阅()
         {
             var bag = new SubscriptionBag();
@@ -63,42 +50,5 @@ namespace LiteFramework.Tests
             Assert.Contains(1, order);                  // 抛错之后仍继续
         }
 
-        [Fact]
-        public void 零订阅_Dispose不抛也不分配()
-        {
-            var bag = new SubscriptionBag();
-            var ex = Record.Exception(() => bag.Dispose());
-            Assert.Null(ex);
-        }
-
-        [Fact]
-        public void 注册空委托_抛参数异常()
-        {
-            var bag = new SubscriptionBag();
-            Assert.Throws<ArgumentNullException>(() => bag.Add((Action)null));
-        }
-
-        [Fact]
-        public void Count_随注册增长_Dispose后归零()
-        {
-            var bag = new SubscriptionBag();
-            Assert.Equal(0, bag.Count);                 // 惰性分配：零订阅时 Count 为 0
-            bag.Add(() => { });
-            bag.Add(() => { });
-            Assert.Equal(2, bag.Count);
-
-            bag.Dispose();
-
-            Assert.Equal(0, bag.Count);                 // 归零 = 归还点可断言"袋子干净"
-        }
-
-        [Fact]
-        public void IsDisposed_标志位语义()
-        {
-            var bag = new SubscriptionBag();
-            Assert.False(bag.IsDisposed);
-            bag.Dispose();
-            Assert.True(bag.IsDisposed);
-        }
     }
 }

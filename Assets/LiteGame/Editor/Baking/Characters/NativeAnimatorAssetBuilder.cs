@@ -19,48 +19,51 @@ namespace LiteGame.Editor.Baking.Characters
             NativeAnimatorContract.AimForwardClip, NativeAnimatorContract.AimRightClip,
             NativeAnimatorContract.AimBackClip, NativeAnimatorContract.AimLeftClip
         };
+        /// <summary>产品角色 prefab：Mask 骨架来源与控制器绑定目标（只含本项目使用的角色）。</summary>
         private static readonly string[] PrefabPaths = {
-            NativeAnimatorContract.ViewPrefabPath,
-            "Assets/LiteGame/Battle/Content/Characters/Player(Kazuko).prefab"
-        };
-        private static readonly string[] ExcludedMaskPaths = {
-            "root/pelvis/spine_01/spine_02/spine_03/add_chest_l01",
-            "root/pelvis/spine_01/spine_02/spine_03/add_chest_r01"
+            NativeAnimatorContract.ViewPrefabPath
         };
 
         [MenuItem("LiteGame/角色/构建原生动画资产")]
         public static void BuildMenu() => Log.Info(Build(), LogTag.Anim);
 
-        /// <summary>通过 Pipeline run_script 调用；运行时不创建控制器、片段或 Mask。</summary>
+        /// <summary>通过 Pipeline run_script 调用；运行时不创建控制器或 Mask。</summary>
         public static string Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("角色动画资产构建必须在 Edit Mode 执行");
-            var sourceClips = LoadSourceClips();
+            var clips = LoadSourceClips();
             ValidatePrefabs();
             var report = new List<string>();
-            EnsureFolder(NativeAnimatorContract.ClipsPath);
-            var clips = CopyClips(sourceClips, report);
             var mask = SaveMask(CreateMask(), report);
             var controller = SaveController(NativeAnimatorControllerRecipe.Create(clips, mask), report);
-            foreach (string dependency in AssetDatabase.GetDependencies(NativeAnimatorContract.ControllerPath, true))
-                if (dependency.StartsWith("Assets/ThirdParty/", StringComparison.Ordinal))
-                    throw new InvalidOperationException("产品控制器仍直接依赖第三方源：" + dependency);
+            foreach (AnimationClip clip in controller.animationClips.Distinct())
+            {
+                string clipPath = AssetDatabase.GetAssetPath(clip);
+                if (!clipPath.StartsWith(NativeAnimatorContract.ClipsRoot + "/", StringComparison.Ordinal))
+                    throw new InvalidOperationException("片段不在产品 fbx 目录内：" + clipPath);
+                if (!clip.humanMotion)
+                    throw new InvalidOperationException("片段丢失人形肌肉数据：" + clip.name);
+            }
             foreach (string prefab in PrefabPaths) BindPrefab(prefab, controller, report);
-            report.Add("source=" + NativeAnimatorContract.SourceControllerPath);
+            report.Add("clips=" + NativeAnimatorContract.ClipsRoot);
             return string.Join("\n", report);
         }
 
+        /// <summary>从产品 fbx 目录取内嵌人形片段（直接引用，不复制——复制会丢肌肉数据）。</summary>
         private static Dictionary<string, AnimationClip> LoadSourceClips()
         {
-            var source = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(NativeAnimatorContract.SourceControllerPath);
-            if (source == null) throw new InvalidOperationException("本机动画源未还原：" + NativeAnimatorContract.SourceControllerPath);
             var clips = new Dictionary<string, AnimationClip>(StringComparer.Ordinal);
             foreach (string name in ClipNames)
             {
-                var matches = source.animationClips.Where(c => c != null && c.name == name).Distinct().ToArray();
+                if (!NativeAnimatorContract.ClipSources.TryGetValue(name, out string fbxPath))
+                    throw new InvalidOperationException("片段未登记 fbx 来源：" + name);
+                var matches = AssetDatabase.LoadAllAssetsAtPath(fbxPath)
+                    .OfType<AnimationClip>()
+                    .Where(c => c.name == name)
+                    .ToArray();
                 if (matches.Length != 1 || !matches[0].humanMotion || matches[0].length <= 0f)
-                    throw new InvalidOperationException("动画源须有唯一、非空的人形片段：" + name);
+                    throw new InvalidOperationException($"动画源须有唯一、非空的人形片段：{name}（{fbxPath}）");
                 clips.Add(name, matches[0]);
             }
             return clips;
@@ -77,43 +80,10 @@ namespace LiteGame.Editor.Baking.Characters
             }
         }
 
-        private static Dictionary<string, AnimationClip> CopyClips(Dictionary<string, AnimationClip> sources, List<string> report)
-        {
-            var result = new Dictionary<string, AnimationClip>(StringComparer.Ordinal);
-            foreach (var pair in sources)
-            {
-                string path = NativeAnimatorContract.ClipsPath + "/" + pair.Key + ".anim";
-                var candidate = Object.Instantiate(pair.Value);
-                candidate.name = pair.Key;
-                var settings = AnimationUtility.GetAnimationClipSettings(candidate);
-                settings.loopTime = pair.Key != NativeAnimatorContract.ReloadClip && pair.Key != NativeAnimatorContract.DeathClip;
-                AnimationUtility.SetAnimationClipSettings(candidate, settings);
-                var existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
-                if (existing != null && EditorJsonUtility.ToJson(existing) == EditorJsonUtility.ToJson(candidate))
-                {
-                    Object.DestroyImmediate(candidate);
-                    result.Add(pair.Key, existing);
-                    report.Add("unchanged " + path);
-                    continue;
-                }
-                if (existing == null)
-                {
-                    AssetDatabase.CreateAsset(candidate, path);
-                    existing = candidate;
-                }
-                else
-                {
-                    EditorUtility.CopySerialized(candidate, existing);
-                    Object.DestroyImmediate(candidate);
-                    EditorUtility.SetDirty(existing);
-                }
-                AssetDatabase.SaveAssetIfDirty(existing);
-                result.Add(pair.Key, existing);
-                report.Add("written " + path);
-            }
-            return result;
-        }
-
+        /// <summary>
+        /// 上半身 Mask：人形位域只覆盖 Avatar 映射到的人形骨，骨架里的附加骨（武器骨等）必须经
+        /// transform 路径段进遮罩，否则叠加层对其曲线整体不可见。故默认全收，仅排除腿子树与人形根骨。
+        /// </summary>
         private static AvatarMask CreateMask()
         {
             var mask = new AvatarMask { name = Path.GetFileNameWithoutExtension(NativeAnimatorContract.UpperBodyMaskPath) };
@@ -122,42 +92,55 @@ namespace LiteGame.Editor.Baking.Characters
             foreach (var part in new[] { AvatarMaskBodyPart.Body, AvatarMaskBodyPart.Head, AvatarMaskBodyPart.LeftArm,
                 AvatarMaskBodyPart.RightArm, AvatarMaskBodyPart.LeftFingers, AvatarMaskBodyPart.RightFingers })
                 mask.SetHumanoidBodyPartActive(part, true);
-            var paths = new SortedDictionary<string, bool>(StringComparer.Ordinal);
-            foreach (string prefabPath in PrefabPaths)
+
+            var paths = new List<string>();
+            var root = PrefabUtility.LoadPrefabContents(PrefabPaths[0]);
+            try
             {
-                var root = PrefabUtility.LoadPrefabContents(prefabPath);
-                try
+                var animator = root.GetComponent<Animator>();
+                var legRoots = new List<Transform>();
+                foreach (var part in new[] { HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg })
                 {
-                    var animator = root.GetComponent<Animator>();
-                    var hips = animator.GetBoneTransform(HumanBodyBones.Hips);
-                    var humanRoot = hips;
-                    while (humanRoot != null && humanRoot.parent != null && humanRoot.parent != animator.transform)
-                        humanRoot = humanRoot.parent;
-                    var leftLeg = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
-                    var rightLeg = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
-                    foreach (var transform in root.GetComponentsInChildren<Transform>(true))
-                    {
-                        string path = AnimationUtility.CalculateTransformPath(transform, root.transform);
-                        bool active = transform != root.transform && transform != humanRoot
-                            && !Within(transform, leftLeg) && !Within(transform, rightLeg)
-                            && !ExcludedMaskPaths.Any(excluded => path == excluded || path.StartsWith(excluded + "/", StringComparison.Ordinal));
-                        paths[path] = paths.TryGetValue(path, out bool prior) ? prior && active : active;
-                    }
+                    Transform leg = animator.GetBoneTransform(part);
+                    if (leg != null) legRoots.Add(leg);
                 }
-                finally { PrefabUtility.UnloadPrefabContents(root); }
+                Transform humanRoot = FindHumanRootBone(animator);
+                WalkMask(root.transform, string.Empty, false, humanRoot, legRoots, paths);
             }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+
             mask.transformCount = paths.Count;
-            int index = 0;
-            foreach (var pair in paths)
+            for (int i = 0; i < paths.Count; i++)
             {
-                mask.SetTransformPath(index, pair.Key);
-                mask.SetTransformActive(index++, pair.Value);
+                mask.SetTransformPath(i, paths[i]);
+                mask.SetTransformActive(i, true);
             }
             return mask;
         }
 
-        private static bool Within(Transform transform, Transform root)
-            => root != null && (transform == root || transform.IsChildOf(root));
+        /// <summary>递归收集纳入路径：默认全收；腿子树整棵跳过；人形根骨只下行不登记（根位移归基础层）。</summary>
+        private static void WalkMask(Transform node, string path, bool inLegSubtree, Transform humanRoot,
+            IReadOnlyList<Transform> legRoots, List<string> into)
+        {
+            foreach (Transform child in node)
+            {
+                string childPath = path.Length == 0 ? child.name : path + "/" + child.name;
+                bool childInLeg = inLegSubtree || legRoots.Contains(child);
+                if (childInLeg) continue;
+                if (child != humanRoot) into.Add(childPath);
+                WalkMask(child, childPath, childInLeg, humanRoot, legRoots, into);
+            }
+        }
+
+        /// <summary>人形根骨 = Hips 沿父链上溯到动画机直系的那一节；Hips 未映射时返回 null（全收其余）。</summary>
+        private static Transform FindHumanRootBone(Animator animator)
+        {
+            Transform hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+            if (hips == null) return null;
+            Transform root = hips;
+            while (root.parent != null && root.parent != animator.transform) root = root.parent;
+            return root != animator.transform ? root : null;
+        }
 
         private static AvatarMask SaveMask(AvatarMask candidate, List<string> report)
         {
@@ -210,14 +193,19 @@ namespace LiteGame.Editor.Baking.Characters
 
         private static void BindPrefab(string path, RuntimeAnimatorController controller, List<string> report)
         {
+            var avatar = AssetDatabase.LoadAllAssetsAtPath(NativeAnimatorContract.AvatarModelPath)
+                .OfType<Avatar>().FirstOrDefault(a => a.isHuman);
+            if (avatar == null) throw new InvalidOperationException("角色 avatar 源缺人形 Avatar：" + NativeAnimatorContract.AvatarModelPath);
             var root = PrefabUtility.LoadPrefabContents(path);
             try
             {
                 var animator = root.GetComponent<Animator>();
-                bool changed = animator.runtimeAnimatorController != controller || animator.applyRootMotion
+                bool changed = animator.runtimeAnimatorController != controller || animator.avatar != avatar
+                    || animator.applyRootMotion
                     || animator.updateMode != AnimatorUpdateMode.UnscaledTime || animator.cullingMode != AnimatorCullingMode.AlwaysAnimate;
                 if (!changed) { report.Add("unchanged " + path); return; }
                 animator.runtimeAnimatorController = controller;
+                animator.avatar = avatar;
                 animator.applyRootMotion = false;
                 animator.updateMode = AnimatorUpdateMode.UnscaledTime;
                 animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;

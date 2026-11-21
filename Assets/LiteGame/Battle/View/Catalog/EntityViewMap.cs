@@ -22,8 +22,8 @@ namespace LiteGame.Battle.View.Catalog
     /// </summary>
     public sealed class EntityViewMap
     {
-        private readonly SimView.ViewFactory _factory;
-        private readonly SimView.ViewRecycler _recycler;
+        private readonly BattleEntityView.ViewFactory _factory;
+        private readonly BattleEntityView.ViewRecycler _recycler;
         private readonly Transform _root;
         private readonly Func<EntitySlot, string> _locationOf;
         private readonly int _poolMaxIdle;
@@ -33,7 +33,7 @@ namespace LiteGame.Battle.View.Catalog
         private readonly Dictionary<string, ObjectPool<GameObject>> _pools = new Dictionary<string, ObjectPool<GameObject>>(4);
         private int _count;
 
-        public EntityViewMap(SimView.ViewFactory factory, SimView.ViewRecycler recycler, Transform root,
+        public EntityViewMap(BattleEntityView.ViewFactory factory, BattleEntityView.ViewRecycler recycler, Transform root,
             Func<EntitySlot, string> locationOf = null, int poolMaxIdle = 32)
         {
             _factory = factory ?? throw new ArgumentNullException(nameof(factory));
@@ -140,7 +140,7 @@ namespace LiteGame.Battle.View.Catalog
         }
 
         private string ResolveLocation(in EntitySlot slot)
-            => _locationOf != null ? _locationOf(slot) : SimView.DefaultEntityPrefab;
+            => _locationOf != null ? _locationOf(slot) : BattleEntityView.DefaultEntityPrefab;
 
         /// <summary>池键：用视图名（工厂以 location 命名实例）——回收方为 null 的自有池路径使用。</summary>
         private static string PoolKey(GameObject view) => view.name;

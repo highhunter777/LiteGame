@@ -22,9 +22,6 @@ namespace LiteGame.Battle.Hud.Drivers
         /// <summary>无归属（自杀/环境伤害）时的标题。</summary>
         public const string DeathTitle = "已阵亡";
 
-        /// <summary>保护期角标文案（HUD 固定英文口径——同 `RELOADING`/`SETTINGS`）。</summary>
-        public const string ProtectedLabel = "PROTECTED";
-
         /// <summary>60Hz 逻辑帧 → 秒（倒计时换算；不引浮点取整误差）。</summary>
         private const int TicksPerSecond = 60;
 

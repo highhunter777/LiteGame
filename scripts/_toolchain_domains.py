@@ -2,7 +2,7 @@
 """Domain-level form checks for the toolchain platform.
 
 One domain = one manifest category. The rules are defined by the domain
-baseline design doc (Docs/设计文档/架构/工具链域形态基线专项设计.md); this module
+baseline design doc (Docs/设计文档/架构/开发工具链平台专项设计.md); this module
 only implements the mechanical half:
 
   R1  same meaning -> same argument name inside a domain (synonym groups);

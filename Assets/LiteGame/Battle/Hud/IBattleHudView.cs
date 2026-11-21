@@ -42,6 +42,9 @@ namespace LiteGame.Battle.Hud
         RectTransform NetStatsRoot { get; }
         TextMeshProUGUI NetStatsText { get; }
 
+        RectTransform MatchTimerRoot { get; }
+        TextMeshProUGUI MatchTimerText { get; }
+
         bool HasRespawnHud { get; }
         RectTransform RespawnRoot { get; }
         TextMeshProUGUI RespawnTitle { get; }

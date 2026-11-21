@@ -8,8 +8,6 @@ using LiteSim.Map;
 using System;
 using System.Text;
 using LiteSim.World;
-
-
 namespace LiteSim.Tests
 {
     /// <summary>

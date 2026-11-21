@@ -39,7 +39,6 @@ using UnityEngine;
 using LiteFramework.Core.Scope;
 using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Content.Version;
-using LiteSim.Match;
 using LiteSim.World;
 using LiteSync.Client.Prediction;
 
@@ -111,7 +110,6 @@ namespace LiteGame.Tests.EditMode.Battle.Lifetime
             public float LookPitch => 0f;
             public void Follow(in Vector3 target, in Quaternion facing, float deltaSeconds) { }
             public void SetAiming(bool aiming) { Aiming.Add(aiming); OnAiming?.Invoke(); ThrowCameraFailure(Failure); }
-            public void SetAimPoint(in Vector3 point, bool hasPoint) { }
             public void ToggleShoulder() { }
             public void SetLookAngles(float yawRad, float pitchRad) { }
             public void AddLookDelta(float yawDelta, float pitchDelta) { }
@@ -125,7 +123,7 @@ namespace LiteGame.Tests.EditMode.Battle.Lifetime
             public Exception Failure;
             public Action OnDetach;
             public int AttachCalls, DetachCalls;
-            public void Attach(RollbackSim sim, long localEntityId, Func<MatchTestRules> rulesOf,
+            public void Attach(RollbackSim sim, long localEntityId,
                 InputService input, Action<IHitFeedbackConsumer> register) => AttachCalls++;
             public void TickPreSample() { }
             public void Detach() { DetachCalls++; OnDetach?.Invoke(); ThrowOverlayFailure(Failure); }
@@ -194,7 +192,7 @@ namespace LiteGame.Tests.EditMode.Battle.Lifetime
             var camera = new CameraPort();
             var world = new SimWorldState();
             long id = world.Spawn(new EntitySlot { Hp = 100 }, out int slot);
-            var view = new SimView(world, new WeaponTable(), null, (path, parent) => Template("look-body"));
+            var view = new BattleEntityView(world, new WeaponTable(), null, (path, parent) => Template("look-body"));
             view.AlignLocal(id);
             view.Tick(FrameSeconds);
             Assert.IsTrue(view.HasLocalDisplay);
@@ -311,7 +309,7 @@ namespace LiteGame.Tests.EditMode.Battle.Lifetime
                     Assert.AreEqual(1, overlay.DetachCalls);
                     CollectionAssert.AreEqual(new[] { false }, camera.Aiming);
                     Assert.IsNull(rig.Feedback.Dispatcher);
-                    Assert.IsNull(rig.View.View);
+                    Assert.IsNull(rig.EntityView);
                     Assert.IsFalse(rig.IsBuilt);
                     Assert.IsNull(Observe<BattleInputPipeline>(context, "_inputs").Input);
                     Assert.IsNull(Observe<object>(rig, "_context"));

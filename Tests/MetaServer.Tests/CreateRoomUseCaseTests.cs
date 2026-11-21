@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using LiteTesting;
-using MetaServer.Contracts.Lobby;
-using MetaServer.Modules.Lobby;
-using RoomServer.Application;
+using Server.Features.Contracts.Lobby;
+using Server.Apps.Meta.Lobby;
 using Xunit;
-
-namespace MetaServer.Tests
+using Server.Features.Room.Hosting;
+using Server.Apps.Meta;
+using Server.Apps.Meta.Auth;
+using Server.Features.Contracts.Auth;
+namespace Server.Apps.Meta.Tests
 {
     /// <summary>
     /// 创建房间用例（房主开局批）：**出号唯一性**（对照注册表投影 + 保留集）、签发复用 （票据经房间端**真实**验签器——签发端形状漂移本组必红）、失败语义（无容量/版本不符）。

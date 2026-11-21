@@ -129,7 +129,7 @@ namespace LiteGame.Battle.View.Reconcile
             CharacterController cc = EnsureLocalCc(view);
             if (cc == null)
             {
-                SimViewMath.Place(view.transform, in _display, _yaw);
+                BattleEntityViewMath.Place(view.transform, in _display, _yaw);
                 return;
             }
 
@@ -148,7 +148,7 @@ namespace LiteGame.Battle.View.Reconcile
             {
                 cc.Move(delta);
             }
-            view.transform.rotation = SimViewMath.FacingRotation(_yaw);
+            view.transform.rotation = BattleEntityViewMath.FacingRotation(_yaw);
         }
 
         private CharacterController EnsureLocalCc(GameObject view)

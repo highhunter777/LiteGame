@@ -150,7 +150,7 @@ namespace LiteGame.Tests.EditMode
             _transport.Deliver(new JoinAck { PlayerId = 1, ReconnectToken = "ticket-1" }, PacketType.JoinAck);
 
             Assert.That(battle.Phase, Is.EqualTo(ClientSessionPhase.Connected));
-            Assert.That(battle.Client.PlayerId, Is.EqualTo(1));
+            Assert.That(battle.PlayerId, Is.EqualTo(1));
         }
 
         [Test]
@@ -173,7 +173,7 @@ namespace LiteGame.Tests.EditMode
             _transport.Deliver(new ReconnectResponse { Ok = true, BuildHash = LiteSync.Protocol.BuildHash.Value }, PacketType.ReconnectResponse);
             Assert.That(battle.Phase, Is.EqualTo(ClientSessionPhase.Restoring));
 
-            Assert.That(battle.Client.CompleteRestore(), Is.True);   // 恢复完成 ACK（Reliable）
+            Assert.That(battle.CompleteRestore(), Is.True);   // 恢复完成 ACK（Reliable）
             Assert.That(_transport.CountOf(PacketType.RestoreComplete), Is.EqualTo(1));
             Assert.That(battle.Phase, Is.EqualTo(ClientSessionPhase.Connected));
         }

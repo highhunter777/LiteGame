@@ -5,6 +5,7 @@ using LiteSim;
 using Xunit;
 using LiteSim.Simulation;
 using LiteSim.World;
+using Server.Apps.GameRoom.Monitor;
 
 
 namespace LiteNet.Tests

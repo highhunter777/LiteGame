@@ -1,6 +1,6 @@
 using LiteGame.Lobby.Http;
 using LiteGame.Lobby.Queries;
-using LiteGame.Lobby.RoomFlow;
+using LiteGame.App.Contracts.BattleLifecycle;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -157,28 +157,18 @@ namespace LiteGame.Tests.EditMode
             }
         }
 
-        private sealed class FakeRoomFlow : IRoomFlow
+        private sealed class FakeBattleLauncher : IBattleLauncher
         {
-            public int LeaveAsyncCalls;
+            public UniTask<BattleLaunchResult> EnterRoomAsync(string roomId, CancellationToken ct = default)
+                => UniTask.FromResult(BattleLaunchResult.Success(roomId));
 
-            public UniTask<MetaCall<JoinTicketInfo>> EnterRoomAsync(string roomId, CancellationToken ct = default)
-                => UniTask.FromResult(FakeMetaClient.Ticket(roomId, "ins-flow", "203.0.113.7:17777", "tkt-flow"));
-
-            public UniTask<MetaCall<JoinTicketInfo>> CreateRoomAsync(int mapId = 0, int expectedPlayers = 0,
+            public UniTask<BattleLaunchResult> CreateRoomAsync(int mapId = 0, int expectedPlayers = 0,
                 CancellationToken ct = default)
-                => UniTask.FromResult(FakeMetaClient.Ticket("Room-Create", "ins-flow", "203.0.113.7:17777", "tkt-flow"));
+                => UniTask.FromResult(BattleLaunchResult.Success("Room-Create"));
 
-            public UniTask<MetaCall<JoinTicketInfo>> CreateRoomAsync(int mapId, int expectedPlayers,
-                string template, string gmKey, CancellationToken ct = default)
-                => UniTask.FromResult(FakeMetaClient.Ticket("Room-Create", "ins-flow", "203.0.113.7:17777", "tkt-flow"));
-
-            public bool LeaveMatch() => true;
-
-            public UniTask<bool> LeaveMatchAsync(CancellationToken ct = default)
-            {
-                LeaveAsyncCalls++;
-                return UniTask.FromResult(true);
-            }
+            public UniTask<BattleLaunchResult> CreateTestRoomAsync(int mapId, string roomKey,
+                CancellationToken ct = default)
+                => UniTask.FromResult(BattleLaunchResult.Success("Room-Create"));
         }
 
         private sealed class CapturingSink : ILogSink
@@ -201,7 +191,6 @@ namespace LiteGame.Tests.EditMode
             public readonly ClientScope RootScope = new ClientScope("Root");
             public readonly FakeMetaClient Client;
             public readonly FakeAccountReentry Reentry = new();
-            public readonly FakeRoomFlow Rooms = new();
             public readonly IdentityContext Identity;
             public readonly MetaLoginService Login;
             public readonly AccountDomain Domain;
@@ -223,7 +212,7 @@ namespace LiteGame.Tests.EditMode
                 RootScope.Register(Domain);
 
                 Tickets = new AccountTicketSource(Domain, LobbyAccount, Login);
-                Facade = new global::LiteGame.Lobby.LobbySession(Domain, Login, LobbyAccount, Rooms);
+                Facade = new global::LiteGame.Lobby.LobbySession(Domain, Login, LobbyAccount, new FakeBattleLauncher());
             }
 
             public bool Login2() => AccountLogin.GuestLoginAsync().GetAwaiter().GetResult().Ok;
@@ -533,15 +522,12 @@ namespace LiteGame.Tests.EditMode
         public void 传输工厂_envelope注入优先_非法键fail_fast抛()
         {
             var good = new MetaEntryConfig { EnvelopeKeyBase64 = Convert.ToBase64String(new byte[32]) };
-            Assert.DoesNotThrow(() => ProductTransportFactory.CreateTransport(false, null, good),
+            Assert.DoesNotThrow(() => ProductTransportFactory.CreateTransport(good),
                 "合法 32 字节 Base64 键可构造信封传输");
 
             var bad = new MetaEntryConfig { EnvelopeKeyBase64 = "not-base64!!" };
-            Assert.Throws<FormatException>(() => ProductTransportFactory.CreateTransport(false, null, bad),
+            Assert.Throws<FormatException>(() => ProductTransportFactory.CreateTransport(bad),
                 "非法键当场抛（Convert.FromBase64String）——密钥配错不得静默回落环境变量");
-
-            Assert.Throws<InvalidOperationException>(() => ProductTransportFactory.CreateTransport(true, null),
-                "本地测试模式缺每局规则持有件 → 显式失败（播种步骤漏调不再静默）");
         }
 
         // ---- 账户域生命周期（真实 RootScope / 根容器 / AccountDomain / 门面）----

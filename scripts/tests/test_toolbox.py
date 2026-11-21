@@ -1,35 +1,12 @@
 # -*- coding: utf-8 -*-
-"""UT-10..UT-16: toolbox single entry, doctor/trig, deprecated contract, guard.
-
-Pinned by this file (tests-first, implementation tasks T4/T5/T6/T8):
-
-- ``toolbox.ALL_ORDER`` is the strict generation order
-  ``luban -> ui-page -> ui-api -> sync-code -> proto -> build-hash`` and never
-  contains ``trig``; ``all`` forwards ``--check`` to every step, fails fast
-  without ``--protoc`` in generation mode, passes ``--protoc`` only to the proto
-  step and stops at the first failing step (exit code normalised to 1);
-- ``toolbox.py doctor`` exits 0 on a healthy tree and lists every generator
-  (path_report providers) plus the executable call-site inventory;
-- ``toolbox.py trig`` is not part of ``all``; without a running Unity Pipeline
-  the conditional test is skipped (residual risk recorded in the build log);
-- direct invocation of the 7 toolbox generators prints ``[deprecated]`` and
-  points at the toolbox; invocation through the toolbox (and the
-  ``Luban/gen.bat`` helper) does not;
-- every literal ``(scripts/)codegen/<script>.py`` under the scanned surface is
-  classified in ``fixtures/codegen-call-sites.json``; an ``invocation`` may only
-  reference ``codegen/toolbox.py`` (0 unclassified / 0 illegal invocations);
-  ``contract-test`` (test_script_contracts_sb.py) and ``compat``
-  (Luban/gen.bat) are the only explicit exceptions.
-"""
+"""Generator sequencing, freshness and toolbox routing contracts."""
 
 import ast
 import contextlib
 import importlib.util
 import io
 import json
-import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -44,14 +21,12 @@ sys.path.insert(0, str(CODEGEN))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 TOOLBOX_LITERAL = "scripts/codegen/toolbox.py"
-EXPECTED_ORDER = ["luban", "ui-page", "ui-api", "sync-code", "proto", "build-hash"]
+EXPECTED_ORDER = ["luban", "sync-code", "proto", "build-hash"]
 GENERATORS = {
     "build-hash": "gen-build-hash.py",
     "proto": "gen_proto.py",
     "luban": "gen_luban.py",
     "sync-code": "gen_sync_code.py",
-    "ui-page": "gen-ui-page.py",
-    "ui-api": "gen-ui-api.py",
     "refresh-hash": "refresh-hash.py",
 }
 
@@ -118,57 +93,27 @@ class FakeToolsMixin:
     """Install fake per-tool scripts so ``all`` can be driven without generation."""
 
     def install_fake_tools(self, temp, return_codes=None):
-        marker = Path(temp) / "calls.txt"
         return_codes = return_codes or {}
         fake_tools = {}
         for name in EXPECTED_ORDER:
             script = Path(temp) / f"fake_{name.replace('-', '_')}.py"
-            script.write_text(
-                "import sys\n"
-                f"with open({str(marker)!r}, 'a', encoding='utf-8') as handle:\n"
-                f"    handle.write({name!r} + '|' + ','.join(sys.argv[1:]) + '\\n')\n"
-                f"sys.exit({return_codes.get(name, 0)})\n",
-                encoding="utf-8",
-            )
+            script.touch()
             fake_tools[name] = (str(script), "", f"fake {name}")
         return FakeAllRun(fake_tools, return_codes), fake_tools
 
     def run_all(self, runner, fake_tools, argv):
         with mock.patch.object(toolbox, "TOOLS", fake_tools), \
-             mock.patch.object(toolbox, "ALL_ORDER", EXPECTED_ORDER, create=True), \
              mock.patch.object(toolbox.subprocess, "run", side_effect=runner):
             return call_main(argv)
 
 
-class IndexAndForwardingTests(unittest.TestCase):
-    def test_index_lists_every_tool_and_states_the_deprecated_policy(self):
-        result = run_toolbox()
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        output = result.stdout + result.stderr
-        for name in list(GENERATORS) + ["all", "doctor", "trig"]:
-            self.assertIn(name, output)
-        self.assertIn("deprecated", output.lower())
-        self.assertNotIn("Direct per-script invocation stays valid", output)
-
-    def test_unknown_tool_is_a_usage_error(self):
-        result = run_toolbox("no-such-tool")
-        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
-
-
 class AllOrderContractTests(FakeToolsMixin, unittest.TestCase):
-    def test_all_order_constant_is_the_strict_sequence(self):
-        order = getattr(toolbox, "ALL_ORDER", None)
-        self.assertIsNotNone(order, "toolbox.ALL_ORDER missing (single source of the all order)")
-        self.assertEqual(list(order), EXPECTED_ORDER)
-        self.assertNotIn("trig", list(order))
-
     def test_all_without_protoc_fails_before_running_any_tool(self):
         with tempfile.TemporaryDirectory() as temp:
             runner, fake_tools = self.install_fake_tools(temp)
             code, out, err = self.run_all(runner, fake_tools, ["all"])
             self.assertIn("protoc", (out + err).lower())
-            self.assertNotEqual(code, 0)
-            self.assertNotEqual(code, None)
+            self.assertEqual(code, 2, out + err)
             self.assertEqual(runner.calls, [],
                              "missing --protoc must fail fast before any tool runs")
 
@@ -196,11 +141,11 @@ class AllOrderContractTests(FakeToolsMixin, unittest.TestCase):
 
     def test_all_stops_at_the_first_failing_step(self):
         with tempfile.TemporaryDirectory() as temp:
-            runner, fake_tools = self.install_fake_tools(temp, {"ui-api": 1})
+            runner, fake_tools = self.install_fake_tools(temp, {"sync-code": 1})
             code, out, err = self.run_all(runner, fake_tools, ["all", "--check"])
             self.assertEqual(code, 1, out + err)
             self.assertEqual([name for name, _args in runner.calls],
-                             ["luban", "ui-page", "ui-api"])
+                             ["luban", "sync-code"])
 
 
 class DoctorTests(unittest.TestCase):
@@ -211,12 +156,6 @@ class DoctorTests(unittest.TestCase):
         for name in list(GENERATORS) + ["local-chain"]:
             with self.subTest(tool=name):
                 self.assertIn(name, output)
-
-    def test_doctor_prints_the_executable_call_site_inventory(self):
-        result = run_toolbox("doctor")
-        output = result.stdout + result.stderr
-        self.assertRegex(output, r"call[\s_-]?sites?|调用点",
-                         "doctor must print the executable call-site inventory")
 
 
 class TrigContractTests(unittest.TestCase):
@@ -230,81 +169,9 @@ class TrigContractTests(unittest.TestCase):
         self.assertNotIn("SimTrigTableGenerator.Generate(", text.replace(" ", ""),
                          "trig must not call the generator's direct write entry")
 
-    def test_sim_trig_generator_exposes_a_read_only_up_to_date_check(self):
-        generator = ROOT / "Packages/com.litegame.sim/Editor/SimTrigTableGenerator.cs"
-        self.assertTrue(generator.is_file())
-        text = generator.read_text(encoding="utf-8", errors="replace")
-        self.assertIn("IsUpToDate", text)
-
     def test_trig_check_with_a_live_unity_pipeline(self):
-        port_file = ROOT / "Library" / "Pipeline" / ".unity-pipeline-port"
-        if not port_file.is_file() or not shutil.which("unity"):
-            self.skipTest("Unity Pipeline not running - toolbox trig needs a live editor "
-                          "(residual risk recorded in the build log)")
         result = run_toolbox("trig", "--check", timeout=300)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-
-
-class DeprecatedContractTests(unittest.TestCase):
-    def test_importing_the_toolbox_does_not_leak_the_transit_env(self):
-        self.assertNotIn(
-            "CODEGEN_VIA_TOOLBOX", os.environ,
-            "toolbox must pass the transit env only to forwarded child processes")
-
-    def test_transit_env_suppresses_the_deprecated_hint(self):
-        env = os.environ.copy()
-        env["CODEGEN_VIA_TOOLBOX"] = "1"
-        result = subprocess.run(
-            [sys.executable, str(CODEGEN / "gen-build-hash.py"), "--help"],
-            cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8",
-            errors="replace", env=env, timeout=60,
-        )
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertNotIn("deprecated", (result.stdout + result.stderr).lower())
-
-    def test_direct_generator_invocation_is_deprecated(self):
-        for tool, filename in GENERATORS.items():
-            with self.subTest(tool=tool):
-                result = run_script(f"scripts/codegen/{filename}", "--help", timeout=60)
-                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                output = (result.stdout + result.stderr).lower()
-                self.assertIn("[deprecated]", output,
-                              "direct invocation must print a [deprecated] hint")
-                self.assertIn("toolbox.py", output)
-
-    def test_toolbox_invocation_is_not_deprecated(self):
-        for tool in GENERATORS:
-            with self.subTest(tool=tool):
-                result = run_toolbox(tool, "--help", timeout=60)
-                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                self.assertNotIn("deprecated", (result.stdout + result.stderr).lower())
-
-    def test_failure_hints_point_at_the_toolbox(self):
-        for filename, pattern in (
-                ("gen-build-hash.py", r"rerun:[^\n]*toolbox\.py"),
-                ("gen-ui-page.py", r"CHECK FAILED[^\n]*toolbox\.py"),
-                ("gen-ui-api.py", r"CHECK FAILED[^\n]*toolbox\.py"),
-        ):
-            with self.subTest(script=filename):
-                text = (CODEGEN / filename).read_text(encoding="utf-8", errors="replace")
-                self.assertRegex(text, pattern)
-
-    def test_ui_page_stale_check_hint_points_at_the_toolbox(self):
-        with tempfile.TemporaryDirectory() as temp:
-            missing = Path(temp) / "UIPageCatalog.g.cs"
-            result = run_script("scripts/codegen/gen-ui-page.py", "--check",
-                                "--output", str(missing), timeout=120)
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn("toolbox.py ui-page", result.stdout + result.stderr)
-
-    def test_ui_tools_use_a_single_codegen_prefix(self):
-        for tool, args in (("ui-page", ("--check",)), ("ui-api", ("--check",))):
-            with self.subTest(tool=tool):
-                result = run_toolbox(tool, *args, timeout=180)
-                output = result.stdout + result.stderr
-                self.assertEqual(result.returncode, 0, output)
-                self.assertIn(f"[codegen/{tool}]", output)
-                self.assertNotIn("[codegen/codegen/", output)
 
 
 # ---------------------------------------------------------------------------
@@ -318,7 +185,6 @@ EXEMPT_FILES = {
     "scripts/tests/fixtures/codegen-call-sites.json",
 }
 CONTRACT_TEST_FILE = "scripts/tests/test_script_contracts_sb.py"
-COMPAT_FILE = "Luban/gen.bat"
 
 
 def normalise_slashes(text):
@@ -427,17 +293,17 @@ def load_call_site_fixture():
 
 class ScannerCoverageTests(unittest.TestCase):
     def test_scanner_reconstructs_join_concatenation_and_backslashes(self):
-        backslash = chr(92)
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             build = root / "scripts" / "build"
             build.mkdir(parents=True)
+            windows_path = r"scripts\codegen\gen_proto.py"
             (build / "probe.py").write_text(
                 "from pathlib import Path\n"
                 "import os\n"
                 "p = Path('scripts') / 'codegen' / 'gen-build-hash.py'\n"
                 "q = os.path.join('scripts', 'codegen', 'gen_sync_code.py')\n"
-                "r = 'scripts" + backslash + "codegen" + backslash + "gen_proto.py'\n"
+                f"r = {windows_path!r}\n"
                 "s = 'codegen/toolbox.py'\n",
                 encoding="utf-8",
             )
@@ -511,8 +377,6 @@ class CallSiteGuardTests(unittest.TestCase):
                 self.assertIn(entry["kind"], allowed)
                 if entry["kind"] == "contract-test":
                     self.assertEqual(entry["file"], CONTRACT_TEST_FILE)
-                if entry["kind"] == "compat":
-                    self.assertEqual(entry["file"], COMPAT_FILE)
                 if entry["kind"] == "toolbox":
                     self.assertEqual(entry["literal"], TOOLBOX_LITERAL)
 

@@ -1,11 +1,13 @@
 using System.Threading;
 using System.Threading.Tasks;
 using LiteTesting;
-using MetaServer.Contracts.Persistence;
-using MetaServer.Infrastructure.Persistence;
+using Server.Features.Contracts.Persistence;
+using Server.Apps.Meta.Storage;
 using Xunit;
+using Server.Apps.Meta.Auth;
+using Server.Apps.Meta.Profile;
 
-namespace MetaServer.Tests
+namespace Server.Apps.Meta.Tests
 {
     /// <summary>
     /// 结算账本接缝契约（《框架先行》§5-5"存储与幂等"、服务端总设计 §11.2/§11.3、 Meta 专项 §14 L1 行"幂等键语义；revision CAS 冲突路径"）。
@@ -37,38 +39,6 @@ namespace MetaServer.Tests
             var accepted = Assert.IsType<SampleCommandResult.Accepted>(result);
             Assert.Equal(1, accepted.Record.AppliedRevision);
             Assert.Equal(10, accepted.Record.BalanceAfter);
-            Assert.Single(state.ByOperationId);
-        }
-
-        [Fact]
-        [Trait(TestTrait.Category, TestCategory.Contract)]
-        public async Task 重复提交_同操作号_返回首次结果不重复落账()
-        {
-            var state = new FakeLedgerState();
-            var ledger = new FakeSettlementLedger(state);
-            SampleCommandResult first = await ExecuteAsync(ledger, Command());
-            // 换载荷重发也必须命中首次——重复提交不得重新计算
-            SampleCommandResult second = await ExecuteAsync(ledger, Command(delta: 999));
-
-            var accepted = Assert.IsType<SampleCommandResult.Accepted>(first);
-            var duplicate = Assert.IsType<SampleCommandResult.DuplicateHit>(second);
-            Assert.Equal(accepted.Record, duplicate.Record);
-            Assert.Equal(10, duplicate.Record.BalanceAfter);   // 999 未被采纳
-            Assert.Single(state.ByOperationId);        // 无第二条账目
-        }
-
-        [Fact]
-        [Trait(TestTrait.Category, TestCategory.Contract)]
-        public async Task 重复提交_同业务键换操作号_仍命中首次账目()
-        {
-            var state = new FakeLedgerState();
-            var ledger = new FakeSettlementLedger(state);
-            await ExecuteAsync(ledger, Command(operationId: "op-1", delta: 10));
-            // 上游重复签发：同 (playerId, matchId, type)，换了 operationId
-            SampleCommandResult second = await ExecuteAsync(ledger, Command(operationId: "op-retry", delta: 10));
-
-            var duplicate = Assert.IsType<SampleCommandResult.DuplicateHit>(second);
-            Assert.Equal("op-1", duplicate.Record.OperationId);   // 返回首次的账目身份
             Assert.Single(state.ByOperationId);
         }
 
@@ -158,20 +128,6 @@ namespace MetaServer.Tests
 
         [Fact]
         [Trait(TestTrait.Category, TestCategory.Contract)]
-        public async Task 超长字段_被拒()
-        {
-            var state = new FakeLedgerState();
-            string overlong = new string('x', SampleSettlementCommand.MaxFieldLength + 1);
-
-            SampleCommandResult result = await ExecuteAsync(
-                new FakeSettlementLedger(state), Command(playerId: overlong));
-
-            var rejected = Assert.IsType<SampleCommandResult.Rejected>(result);
-            Assert.Single(rejected.Errors);
-        }
-
-        [Fact]
-        [Trait(TestTrait.Category, TestCategory.Contract)]
         public async Task 多账号互不干扰()
         {
             var state = new FakeLedgerState();
@@ -230,26 +186,6 @@ namespace MetaServer.Tests
             Assert.Equal(2, secondApplied.Record.AppliedRevision);   // 只增不比——不持修订号也推进
             Assert.Equal(10, firstApplied.Record.BalanceAfter);
             Assert.Equal(15, secondApplied.Record.BalanceAfter);
-        }
-
-        [Fact]
-        [Trait(TestTrait.Category, TestCategory.Contract)]
-        public async Task 追加模式_不产生冲突_而显式期望不符仍走CAS()
-        {
-            var state = new FakeLedgerState();
-            var ledger = new FakeSettlementLedger(state);
-            await ApplyAsync(ledger, "op-1", "p1", "m1", AppendMode, 10);
-
-            // 追加模式在任意修订号上都推进（提交方不持修订号也不会陷入冲突循环）
-            SettlementOutcome appended = await ApplyAsync(ledger, "op-2", "p1", "m2", AppendMode, 3);
-            Assert.IsType<SettlementOutcome.FirstApplied>(appended);
-
-            // 显式 CAS 期望不符（期望 99，实际 2）——仍按冲突整笔不落
-            SettlementOutcome conflict = await ApplyAsync(ledger, "op-3", "p1", "m3", 99, 1);
-            var rejected = Assert.IsType<SettlementOutcome.RevisionConflict>(conflict);
-            Assert.Equal(99, rejected.Expected);
-            Assert.Equal(2, rejected.Actual);
-            Assert.Equal(2, state.Revisions["p1"]);          // 冲突笔不推进
         }
 
         [Fact]

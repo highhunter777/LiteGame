@@ -44,20 +44,18 @@ XLuaSamples/
 !Assets/LiteNet/*.csproj
 !Assets/Tools/DisciplineScanner/*.csproj
 !Assets/LiteTesting/*.csproj
-!RoomServer/*.csproj
-!Assets/RoomServer/Runtime/*.csproj
-!Assets/RoomServer/Application/*.csproj
-!Assets/LiteNet/Diagnostics/*.csproj
-!MetaServer/*.csproj
+!Packages/com.litegame.net/Diagnostics/*.csproj
+!Server/Core/Core.csproj
+!Server/Features/Features.csproj
+!Server/Apps/GameRoom/GameRoom.csproj
+!Server/Apps/Meta/Meta.csproj
+!Server/ReplayTool/ReplayTool.csproj
 !Tests/LiteFramework.Core.Tests/*.csproj
 !Tests/LiteSim.Core.Tests/*.csproj
 !Tests/LiteNet.Tests/*.csproj
 !Tests/LiteTesting.Core.Tests/*.csproj
 !Tests/MetaServer.Tests/*.csproj
 !Tests/MetaServer.Integration.Tests/*.csproj
-
-# 手写开发入口（非 Unity 生成物）：VS2022 服务端开发解决方案（经典 .sln 格式，全版本兼容）
-!RoomServer/*.sln
 
 # dotnet 侧构建输出（Directory.Build.props 重定向到点目录；三个工程的 .dotnet 一并覆盖）
 .dotnet/

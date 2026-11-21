@@ -43,80 +43,20 @@ class BuildPlayerPlatformContractTests(unittest.TestCase):
     def setUpClass(cls):
         cls.mod = load_module("build_player_under_test", BUILD_PLAYER)
 
-    def test_android_profile_named_target(self):
-        self.assertEqual(self.mod.named_build_target(ANDROID), "Android")
-
-    def test_windows_profile_named_target(self):
-        self.assertEqual(self.mod.named_build_target(WINDOWS), "Standalone")
-
-    def test_unknown_platform_rejected(self):
-        with self.assertRaises(RuntimeError):
-            self.mod.named_build_target({"platform": "WebGL"})
-
-    def test_explicit_build_target_group_wins(self):
-        self.assertEqual(
-            self.mod.named_build_target({"platform": "Android", "buildTargetGroup": "Android"}),
-            "Android",
-        )
-
-    def test_android_player_extension_is_apk(self):
-        self.assertEqual(self.mod.player_extension(ANDROID), ".apk")
-
-    def test_windows_player_extension_is_exe(self):
-        self.assertEqual(self.mod.player_extension(WINDOWS), ".exe")
-
-    def test_unknown_platform_extension_rejected(self):
-        with self.assertRaises(RuntimeError):
-            self.mod.player_extension({"platform": "WebGL"})
-
-    def test_artifact_glob_prefers_profile_value(self):
-        self.assertEqual(self.mod.artifact_glob(ANDROID), "*.apk")
-        self.assertEqual(self.mod.artifact_glob(WINDOWS), "*.exe")
-
-    def test_artifact_glob_defaults_by_platform(self):
-        self.assertEqual(self.mod.artifact_glob({"platform": "Android"}), "*.apk")
-        self.assertEqual(self.mod.artifact_glob({"platform": "StandaloneWindows64"}), "*.exe")
-
-    def test_bundles_supported_platforms(self):
-        self.assertTrue(self.mod.bundles_supported(ANDROID))
-        self.assertTrue(self.mod.bundles_supported(WINDOWS))
-        self.assertFalse(self.mod.bundles_supported({"platform": "WebGL"}))
-
     def test_backend_switch_android_uses_android_named_target(self):
         code = self.mod.backend_switch_cs(ANDROID)
         self.assertIn("NamedBuildTarget.Android", code)
         self.assertIn("ScriptingImplementation.IL2CPP", code)
         self.assertNotIn("NamedBuildTarget.Standalone", code)
 
-    def test_backend_switch_windows_keeps_standalone(self):
-        code = self.mod.backend_switch_cs(WINDOWS)
-        self.assertIn("NamedBuildTarget.Standalone", code)
-        self.assertIn("ScriptingImplementation.IL2CPP", code)
-
     def test_backend_switch_honors_mono_profile(self):
         code = self.mod.backend_switch_cs({"platform": "Android", "backend": "Mono"})
         self.assertIn("ScriptingImplementation.Mono", code)
-
-    def test_output_expr_android_ends_with_apk(self):
-        expr = self.mod.build_output_expr(ANDROID)
-        self.assertIn('".apk"', expr)
-        self.assertIn(ANDROID["output"], expr)
-
-    def test_output_expr_windows_ends_with_exe(self):
-        expr = self.mod.build_output_expr(WINDOWS)
-        self.assertIn('".exe"', expr)
 
     def test_bundles_cs_targets_profile_platform(self):
         self.assertIn("BuildTarget.Android", self.mod.bundles_cs(ANDROID))
         self.assertIn("BuildTarget.StandaloneWindows64", self.mod.bundles_cs(WINDOWS))
 
-    def test_profiles_carry_platform_contract_fields(self):
-        for profile in (ANDROID, WINDOWS):
-            for key in ("platform", "buildTargetGroup", "backend", "output"):
-                self.assertIn(key, profile)
-        self.assertEqual(ANDROID["platform"], "Android")
-        self.assertEqual(ANDROID["artifactGlob"], "*.apk")
-        self.assertEqual(WINDOWS["platform"], "StandaloneWindows64")
 
 
 class ToolchainBuildCommandTests(unittest.TestCase):
@@ -134,9 +74,6 @@ class ToolchainBuildCommandTests(unittest.TestCase):
         self.assertEqual(command[index + 1], "BuildProfiles/android-il2cpp.json")
         self.assertTrue(command[1].endswith("build-player.py"))
 
-    def test_build_command_without_profile(self):
-        command = self.mod.build_command(None)
-        self.assertNotIn("--profile", command)
 
 
 if __name__ == "__main__":

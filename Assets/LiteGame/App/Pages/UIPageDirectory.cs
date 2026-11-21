@@ -1,25 +1,49 @@
-using LiteGame.App.Pages.Generated;
+using System;
 using System.Collections.Generic;
+using System.IO;
 using LiteFramework.Services.UI.Form;
 using LiteFramework.Services.UI.Layer;
 
 namespace LiteGame.App.Pages
 {
-    /// <summary>
-    /// 页面目录生成物适配：目录本体 <see cref="UIPageCatalog"/>（`#uiform` 单源）。
-    /// 通过 <see cref="IPageCatalog"/> 接入框架 UI，实例无状态。
-    /// </summary>
     public sealed class UIPageDirectory : IPageCatalog
     {
-        /// <summary>共享实例（目录是生成物、本类只做转发——无需每装配点各建一份）。</summary>
-        public static readonly UIPageDirectory Instance = new UIPageDirectory();
+        private const string SharedDialogPrefab = "Assets/ShareResource/UI/Screens/Tmp_Dialog.prefab";
+
+        public static UIPageDirectory Instance { get; } = new UIPageDirectory();
+
+        public IReadOnlyList<PageDefinition> All { get; } = Array.AsReadOnly(new[]
+        {
+            Page(PageIds.Page_Login, "Assets/LiteGame/Account/Content/Page_Login.prefab", 0, true),
+            Page(PageIds.Page_Lobby, "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab", 0, true),
+            Page(PageIds.Page_Room, "Assets/LiteGame/Lobby/Content/Page_Room.prefab", 0, true),
+            Page(PageIds.Page_Result, "Assets/LiteGame/Battle/Settlement/Content/Page_Result.prefab", 0, true),
+            Page(PageIds.Page_Settings, "Assets/LiteGame/Settings/Content/Page_Settings.prefab", 1, true),
+            Page(PageIds.Page_Records, "Assets/LiteGame/Lobby/Content/Page_Records.prefab", 1, true),
+            Page(PageIds.Page_Offline, "Assets/LiteGame/Battle/Offline/Content/Page_Offline.prefab", 1, true),
+            Page(PageIds.Tmp_Dialog_201, SharedDialogPrefab, 3, false),
+            Page(PageIds.Tmp_Loading, "Assets/ShareResource/UI/Screens/Tmp_Loading.prefab", 3, false),
+            Page(PageIds.Tmp_Toast, "Assets/ShareResource/UI/Screens/Tmp_Toast.prefab", 3, false),
+            Page(PageIds.Tmp_BaselineB, SharedDialogPrefab, 2, true),
+            Page(PageIds.Tmp_Dialog_206, SharedDialogPrefab, 1, false),
+        });
 
         private UIPageDirectory() { }
 
-        /// <summary>全部页面定义（按 Id 升序；注册表填充与预载按它逐行处理）。</summary>
-        public IReadOnlyList<PageDefinition> All => UIPageCatalog.All;
+        public PageDefinition Get(int id)
+        {
+            foreach (PageDefinition page in All)
+                if (page.Id == id) return page;
+            throw new KeyNotFoundException($"页面未登记：{id}");
+        }
 
-        /// <inheritdoc />
-        public PageDefinition Get(int id) => UIPageCatalog.Instance.Get(id);
+        private static PageDefinition Page(int id, string prefab, int layer, bool fullScreen) => new PageDefinition
+        {
+            Id = id,
+            Name = Path.GetFileNameWithoutExtension(prefab),
+            Location = prefab,
+            Layer = layer,
+            FullScreen = fullScreen,
+        };
     }
 }

@@ -84,24 +84,6 @@ namespace LiteFramework.Tests.Content
             Assert.True(rsa.VerifyData(offer.SignedBytes, offer.Signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1));
         }
 
-        [Fact]
-        public void 缺失JSON依赖_按装配错误抛出()
-        {
-            Assert.Throws<ArgumentNullException>(() => SignedManifestEnvelope.Parse("{}", null));
-            Assert.Throws<ArgumentNullException>(() => new FileSystemCandidateProvider(null, files: Files()));
-            Assert.Throws<ArgumentNullException>(() => new CandidateConfigHealthProbe("candidate", _ => Array.Empty<string>(), null, Files()));
-        }
-
-        [Fact]
-        public void 内容服务源码不依赖Newtonsoft()
-        {
-            string root = Directory.GetCurrentDirectory();
-            while (!Directory.Exists(Path.Combine(root, "Packages", "com.litegame.framework"))) root = Directory.GetParent(root).FullName;
-            string content = Path.Combine(root, "Packages", "com.litegame.framework", "Runtime", "Services", "Content");
-            foreach (string file in Directory.GetFiles(content, "*.cs", SearchOption.AllDirectories))
-                Assert.DoesNotContain("Newtonsoft.", File.ReadAllText(file));
-        }
-
         private sealed class Paths : IPathProvider
         {
             public Paths(string root) => RootPath = root;

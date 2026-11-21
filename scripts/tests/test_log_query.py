@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""结构化日志检索的契约测试（scripts/logs/query.py）。
+"""结构化日志检索的契约测试（scripts/diagnostics/query.py）。
 
 覆盖：字段过滤（对局/席位/级别/关键字）、尾部 limit、--json 原样输出、--stats、坏行跳过。
 运行：python -m unittest discover -s scripts/tests -p "test_log_query*.py" -v
@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CLI = ROOT / "scripts" / "logs" / "query.py"
+CLI = ROOT / "scripts" / "diagnostics" / "query.py"
 
 
 def run_cli(*args, timeout=30):

@@ -81,6 +81,11 @@ jobs:
           echo "::error::基线文件被修改但未声明。请在 PR 标题/正文或提交信息中加 [baseline] 并说明为何重录（基线是确定性的裁判，静默改动会掩盖回归）。"
           exit 1
 
+      - name: 配置生成物新鲜度（仅 Windows 跑一次）
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: python scripts/toolchain.py generate config --check
+
       - name: L0 依赖与秘密扫描（仅 windows 跑一次）
         if: matrix.os == 'windows-latest'
         shell: pwsh

@@ -25,7 +25,7 @@ namespace LiteGame.Tests.EditMode
         private CharacterLocomotionDriver _driver;
         private SimWorldState _world;
         private long _entityId;
-        private SimView _view;
+        private BattleEntityView _view;
         private GameObject _body;
         private Animator _animator;
 
@@ -36,7 +36,7 @@ namespace LiteGame.Tests.EditMode
             _world = new SimWorldState();
             long id = _world.Spawn(new EntitySlot { Hp = 100, Pos = default, Yaw = 0f }, out _);
             _entityId = id;
-            _view = new SimView(_world, weapons ?? WeaponConfig.Loaded, null, (path, parent) => Scope.Track(Object.Instantiate(prefab, parent)));
+            _view = new BattleEntityView(_world, weapons ?? WeaponConfig.Loaded, null, (path, parent) => Scope.Track(Object.Instantiate(prefab, parent)));
             _view.AlignLocal(id);
             _view.Tick(Step);
             Assert.IsTrue(_view.TryGetView(0, out _body));

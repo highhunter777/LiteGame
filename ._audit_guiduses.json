@@ -1,0 +1,323 @@
+{
+ "Runtime/Services/UI/Style/Theme/UIThemeAsset.cs": [
+  "Assets/GameData/Config/UI/UITheme.asset"
+ ],
+ "Runtime/Services/UI/Bind/Markers/BindNode.cs": [
+  "Assets/LiteGame/Account/Content/Page_Login.prefab",
+  "Assets/LiteGame/Account/Content/Page_Login.prefab",
+  "Assets/LiteGame/Account/Content/Page_Login.prefab",
+  "Assets/LiteGame/Account/Content/Page_Login.prefab",
+  "Assets/LiteGame/Account/Content/Page_Login.prefab",
+  "Assets/LiteGame/Account/Content/Page_Login.prefab",
+  "Assets/LiteGame/Account/Content/Page_Login.prefab",
+  "Assets/LiteGame/Battle/Settlement/Content/Page_Result.prefab",
+  "Assets/LiteGame/Battle/Settlement/Content/Page_Result.prefab",
+  "Assets/LiteGame/Battle/Settlement/Content/Page_Result.prefab",
+  "Assets/LiteGame/Battle/Settlement/Content/Page_Result.prefab",
+  "Assets/LiteGame/Battle/Settlement/Content/Page_Result.prefab",
+  "Assets/LiteGame/Battle/Settlement/Content/Page_Result.prefab",
+  "Assets/LiteGame/Battle/Settlement/Content/Page_Result.prefab",
+  "Assets/LiteGame/Battle/Settlement/Content/Page_Result.prefab",
+  "Assets/LiteGame/Battle/Settlement/Content/Page_Result.prefab",
+  "Assets/LiteGame/Battle/Settlement/Content/Page_Result.prefab",
+  "Assets/LiteGame/Battle/Settlement/Content/Page_Result.prefab",
+  "Assets/LiteGame/Battle/Settlement/Content/Page_Result.prefab",
+  "Assets/LiteGame/Battle/Settlement/Content/Page_Result.prefab",
+  "Assets/LiteGame/Dev/UI/Content/Page_ButtonDemo.prefab",
+  "Assets/LiteGame/Dev/UI/Content/Page_ButtonDemo.prefab",
+  "Assets/LiteGame/Dev/UI/Content/Page_ButtonDemo.prefab",
+  "Assets/LiteGame/Dev/UI/Content/Page_ButtonDemo.prefab",
+  "Assets/LiteGame/Dev/UI/Content/Tmp_UITestPage.prefab",
+  "Assets/LiteGame/Dev/UI/Content/Tmp_UITestPage.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Records.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Records.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Records.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Records.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Records.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Records.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Records.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Records.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Room.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Room.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Room.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Room.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Room.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Room.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Room.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_AnimatedImage.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_AvatarFrame.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Baseline.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_BottomNav.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Bubble.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Countdown.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_CountText.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Dialog.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Dropdown.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_EventRelay.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_FlyText.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_GuideHighlight.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_HpBar.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_InputField.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Loading.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_ProgressBar.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_RedDot.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_RotatingImage.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_SafeArea.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_SimpleList.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Slider.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_StarRating.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_StateButton.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Stepper.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_TabGroup.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Toast.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Toggle.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_VirtualList.prefab"
+ ],
+ "Runtime/Services/UI/Style/Theme/UISelectableTheme.cs": [
+  "Assets/LiteGame/Battle/Content/Hud/Hud_Battle.prefab",
+  "Assets/LiteGame/Dev/UI/Content/Tmp_UITestPage.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_BottomNav.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_BottomNav.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_BottomNav.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_BottomNav.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Dialog.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Dialog.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Dropdown.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Dropdown.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_HpBar.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_InputField.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Slider.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Stepper.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Stepper.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_TabGroup.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_TabGroup.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_TabGroup.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Toggle.prefab"
+ ],
+ "Runtime/Services/UI/Style/UITextStyleRef.cs": [
+  "Assets/LiteGame/Battle/Content/Hud/Hud_Battle.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_BottomNav.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_BottomNav.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_BottomNav.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_BottomNav.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Bubble.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Dialog.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Dialog.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Dialog.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Dialog.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_FlyText.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_RankCell.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_SimpleList.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_StateButton.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Stepper.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Stepper.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_TabGroup.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_TabGroup.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_TabGroup.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Toast.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_VirtualList.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Bar/HpBar.cs": [
+  "Assets/LiteGame/Battle/Content/Hud/Hud_Battle.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_HpBar.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/List/SimpleListView.cs": [
+  "Assets/LiteGame/Battle/Settlement/Content/Page_Result.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Records.prefab",
+  "Assets/LiteGame/Lobby/Content/Page_Room.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_SimpleList.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Core/SafeAreaReceiver.cs": [
+  "Assets/LiteGame/Dev/UI/Content/Page_ButtonDemo.prefab",
+  "Assets/LiteGame/Dev/UI/Content/Tmp_ListScreen.prefab",
+  "Assets/LiteGame/Dev/UI/Content/Tmp_UITestPage.prefab",
+  "Assets/LiteGame/Editor/UITools/Templates/Tmp_Page.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_SafeArea.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Nav/ToggleTabGroup.cs": [
+  "Assets/LiteGame/Settings/Content/Page_Settings.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Display/AnimatedImage.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_AnimatedImage.prefab"
+ ],
+ "Runtime/Services/UI/Spec/WidgetSpec.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_AnimatedImage.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_AvatarFrame.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Baseline.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_BottomNav.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Bubble.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Countdown.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_CountText.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Dialog.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Dropdown.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_EventRelay.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_FlyText.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_GuideHighlight.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_HpBar.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_InputField.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_KillFeedRow.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Loading.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_ProgressBar.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_RankCell.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_RedDot.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_RotatingImage.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_SafeArea.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_SimpleList.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Slider.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_StarRating.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_StateButton.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Stepper.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_TabGroup.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Toast.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_Toggle.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_VirtualList.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Marker/AvatarFrame.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_AvatarFrame.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Nav/TabGroup.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_BottomNav.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_TabGroup.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Nav/BottomNav.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_BottomNav.prefab"
+ ],
+ "Runtime/Services/UI/Feedback/UIBubble.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_Bubble.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Display/Countdown.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_Countdown.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Display/CountText.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_CountText.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Panel/UIDialog.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_Dialog.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Input/UIDropdownWrap.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_Dropdown.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Core/UIEventRelay.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_EventRelay.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Panel/FlyTextPool.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_FlyText.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Marker/GuideHighlight.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_GuideHighlight.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Input/UIInputFieldWrap.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_InputField.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Bar/ProgressBar.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_Loading.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_ProgressBar.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Panel/LoadingMask.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_Loading.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Display/RotatingImage.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_Loading.prefab",
+  "Assets/ShareResource/UI/Widgets/Tmp_RotatingImage.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Core/UIWidget.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_RedDot.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Input/UISliderWrap.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_Slider.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Bar/StarRating.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_StarRating.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Input/StateButton.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_StateButton.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Bar/Stepper.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_Stepper.prefab"
+ ],
+ "Runtime/Services/UI/Feedback/Toast.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_Toast.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/Input/UIToggleWrap.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_Toggle.prefab"
+ ],
+ "Runtime/Services/UI/Widgets/List/VirtualList.cs": [
+  "Assets/ShareResource/UI/Widgets/Tmp_VirtualList.prefab"
+ ]
+}

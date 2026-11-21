@@ -1,8 +1,11 @@
 using System;
 using LiteTesting;
 using Xunit;
+using Server.Apps.Meta;
+using Server.Apps.Meta.Auth;
+using Server.Apps.Meta.Ops;
 
-namespace MetaServer.Tests
+namespace Server.Apps.Meta.Tests
 {
     /// <summary>
     /// 固定窗口限流器（未鉴权写面的兜底：游客登录）。纯逻辑 + 虚拟时钟——窗口边界不用 sleep、

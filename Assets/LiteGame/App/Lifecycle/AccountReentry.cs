@@ -1,5 +1,5 @@
 using LiteGame.App.Diagnostics.Logging;
-using LiteGame.Lobby.RoomFlow;
+using LiteGame.App.Contracts.BattleLifecycle;
 using LiteGame.Account;
 using System;
 using System.Threading;
@@ -16,23 +16,18 @@ namespace LiteGame.App.Lifecycle
     public sealed class AccountReentry : IAccountReentry
     {
         private readonly IAccountLoginControl _account;
-        private readonly IRoomFlow _rooms;
+        private readonly IBattleTerminator _battleTerminator;
         private readonly IAccountDomain _domain;
         private readonly ILoginSurface _surface;
         private bool _returning;
         private bool _navigating;
 
-        public AccountReentry(IAccountLoginControl account, ILoginSurface surface)
-            : this(account, null, null, surface)
-        {
-        }
-
-        public AccountReentry(IAccountLoginControl account, IRoomFlow rooms, IAccountDomain domain,
+        public AccountReentry(IAccountLoginControl account, IBattleTerminator battleTerminator, IAccountDomain domain,
             ILoginSurface surface)
         {
             _account = account ?? throw new ArgumentNullException(nameof(account));
-            _rooms = rooms;
-            _domain = domain;
+            _battleTerminator = battleTerminator ?? throw new ArgumentNullException(nameof(battleTerminator));
+            _domain = domain ?? throw new ArgumentNullException(nameof(domain));
             _surface = surface ?? throw new ArgumentNullException(nameof(surface));
         }
 
@@ -50,8 +45,8 @@ namespace LiteGame.App.Lifecycle
             try
             {
                 _account.Logout(reason);                                   // ① 令牌即弃
-                bool leftMatch = _rooms != null ? await _rooms.LeaveMatchAsync(ct) : true;
-                if (leftMatch) _domain?.Close(AccountCloseReason.Logout);   // ③ 仅在可安全关闭时硬释放
+                bool leftMatch = await _battleTerminator.LeaveMatchAsync(ct);
+                if (leftMatch) _domain.Close(AccountCloseReason.Logout);    // ③ 仅在可安全关闭时硬释放
                 _navigating = true;
                 _surface.ShowLogin(reason);                                // ④ 单写者替换为登录页
                 if (_surface.IsLoginOpen) _navigating = false;             // 同步落地：无需记忆位

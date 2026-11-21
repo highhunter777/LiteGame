@@ -33,6 +33,7 @@ namespace LiteGame.Battle.Hud.Model
         private BattleRankboardDriver _rankboard;
         private BattleKillFeedDriver _killFeed;
         private BattleNetworkHudDriver _netStats;
+        private BattleMatchTimerDriver _matchTimer;
         private BattleRespawnHudDriver _respawnHud;
         private BattleHudModel _model;
         private GameObject _hudInstance;
@@ -51,7 +52,7 @@ namespace LiteGame.Battle.Hud.Model
         internal GameObject Root => _hudInstance;
 
         /// <summary>建 HUD 族并接线（须在视图建立之后；HUD 件自身缺失时逐项静默降级）。</summary>
-        public void Attach(SimView view, InputService input,
+        public void Attach(BattleEntityView view, InputService input,
             IBattleHudView hudView, GameObject hudInstance, UnityEngine.Events.UnityAction menuClick,
             HitFeedbackDispatcher dispatcher, BattleHudModel model)
         {
@@ -65,6 +66,7 @@ namespace LiteGame.Battle.Hud.Model
             AttachRankboard();
             AttachKillFeed();
             AttachNetworkHud();
+            AttachMatchTimer();
             dispatcher?.Register(_crosshair);                 // 准心：本地 Fire → 连发张开/后坐（null 拒收 = 缺件降级）
         }
 
@@ -87,6 +89,13 @@ namespace LiteGame.Battle.Hud.Model
             _netStats?.Dispose();                     // 归位——同属视图消费者
             if (_netStats != null) Remove(_netStats);
             _netStats = null;
+        }
+
+        public void DisposeMatchTimer()
+        {
+            _matchTimer?.Dispose();                   // 清文本 + 收起根——同属视图消费者
+            if (_matchTimer != null) Remove(_matchTimer);
+            _matchTimer = null;
         }
 
         public void DisposePanel()
@@ -124,11 +133,15 @@ namespace LiteGame.Battle.Hud.Model
             Unbind();
         }
 
+        /// <summary>本地阵亡事实（复活读源；未对齐/无源 = 未知 → 不施加阵亡门——如实不猜）。</summary>
+        private bool IsLocalDeadNow()
+            => _model.Respawn.TryGetLocalRespawn(out BattleRespawnFacts facts) && facts.Dead;
+
         /// <summary>
         /// 挂对局准心（HUD prefab 内十字件——构建器确定性生成）：<see cref="BattleHudView"/> 缺失时静默降级。
         /// 准心画布无 GraphicRaycaster 且 CanvasGroup 不拦射线——**永不参与输入**；上下文门被拦时由驱动自己藏准心。
         /// </summary>
-        private void AttachCrosshair(SimView view, InputService input)
+        private void AttachCrosshair(BattleEntityView view, InputService input)
         {
             if (View == null)
             {
@@ -139,7 +152,8 @@ namespace LiteGame.Battle.Hud.Model
             _crosshair = new BattleCrosshairDriver(view, input, (RectTransform)View.RootTransform, View.CrosshairRoot,
                 hip: View.HipForm,
                 ads: View.AdsForm,
-                feel: _crosshairFeel);                             // 手感投影（null = 测试装配回落 Default）——位置恒屏心（TPS）
+                feel: _crosshairFeel,                              // 手感投影（null = 测试装配回落 Default）——位置恒屏心（TPS）
+                isLocalDead: IsLocalDeadNow);                       // 阵亡门：复活面板占屏心期间不显示准心
             Add(_crosshair);
             Log.Info("crosshair-attached", GameLogTags.Battle);
         }
@@ -211,6 +225,20 @@ namespace LiteGame.Battle.Hud.Model
                 View.NetStatsRoot.gameObject, View.NetStatsText);
             Add(_netStats);
             Log.Info("net-stats-attached", GameLogTags.Battle);
+        }
+
+        /// <summary>挂局时倒计时（mm:ss，预测态 Match.Timer）；件缺失 → 静默降级。</summary>
+        private void AttachMatchTimer()
+        {
+            if (View == null) return;                  // HUD 已整体降级（AttachHud/准心处已警告）
+            if (View.MatchTimerRoot == null || View.MatchTimerText == null)
+            {
+                Log.Warning("HUD prefab 局时倒计时期件缺失——倒计时静默降级", GameLogTags.Battle);
+                return;
+            }
+            _matchTimer = new BattleMatchTimerDriver(_model.Predicted, View.MatchTimerRoot, View.MatchTimerText);
+            Add(_matchTimer);
+            Log.Info("match-timer-attached", GameLogTags.Battle);
         }
 
         /// <summary>挂死亡/复活 HUD（中央倒计时 + 归属 + 保护角标）；件不齐 → 静默降级。

@@ -15,10 +15,10 @@ namespace LiteGame.Editor
     {
         private const string RetiredTablesAssembly = "Luban.Tables";
         private const string HotRoot = "Assets/StreamingAssets/HybridCLR";
-        private static readonly string[] RequiredHotAssemblies = { "LiteSim", "LiteSync", "LiteGame" };
+        private static readonly string[] RequiredHotAssemblies = { "LiteSim", "LiteSync", "LiteGame.App.Contracts", "LiteGame" };
         private static readonly string[] DevelopmentHotAssemblies =
         {
-            "LiteGame.Adapters.Dev", "RoomServer.Runtime", "RoomServer.Application.Runtime",
+            "LiteGame.Adapters.Dev",
         };
 
         [Serializable]

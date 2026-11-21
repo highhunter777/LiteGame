@@ -473,53 +473,30 @@ namespace LiteGame.Tests.EditMode
     public sealed class DebugStatsSourceEditModeTests
     {
         [NUnit.Framework.Test]
-        public void DiscoveryUsesReferenceIdentityAndDropsOldRootWhileKeepingLiveSceneStats()
+        public void InjectedStatsUseReferenceIdentityAndFilterDestroyedComponents()
         {
-            var go = new UnityEngine.GameObject("B1eStatsSource");
             var sceneGo = new UnityEngine.GameObject("B1eSceneStats");
             var sceneStat = sceneGo.AddComponent<B1eSceneStats>();
-            var shell = go.AddComponent<GameEntry>();
-            var host = new ClientHost();
-            host.InitializeAsync().GetAwaiter().GetResult();
             var first = new EqualStats("first");
             var second = new EqualStats("second");
-            var entry = new SourceEntry { Source = new IModuleStats[] { first, first, second } };
-            typeof(GameEntry).GetField("_host", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(shell, host);
-            typeof(GameEntry).GetField("_entry", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(shell, entry);
-            var discovery = new global::LiteGame.Dev.Kernel.DebugStatsDiscovery();
+            var discovery = new DebugStatsDiscovery(new IModuleStats[] { first, first, second, sceneStat });
             try
             {
-                discovery.Rebuild();
                 Assert.AreEqual(3, discovery.Stats.Count);
                 Assert.IsTrue(HasReference(discovery.Stats, first));
                 Assert.IsTrue(HasReference(discovery.Stats, second), "不同引用即使Equals相等也不可丢弃");
                 Assert.IsTrue(HasReference(discovery.Stats, sceneStat));
-                host.RootScope.Cancel();
-                discovery.Prune();
-                Assert.AreEqual(1, discovery.Stats.Count);
-                Assert.AreSame(sceneStat, discovery.Stats[0]);
-                host.ForceReleaseRoot();
-                var nextHost = new ClientHost();
-                nextHost.InitializeAsync().GetAwaiter().GetResult();
-                var next = new EqualStats("next-root");
-                entry.Source = new IModuleStats[] { next };
-                typeof(GameEntry).GetField("_host", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(shell, nextHost);
-                host = nextHost;
-                discovery.Prune();
-                Assert.AreEqual(2, discovery.Stats.Count);
-                Assert.IsTrue(HasReference(discovery.Stats, next));
-                Assert.IsTrue(HasReference(discovery.Stats, sceneStat));
-                Assert.IsFalse(HasReference(discovery.Stats, first));
-                Assert.IsFalse(HasReference(discovery.Stats, second));
+
+                var withoutInjection = new DebugStatsDiscovery(Array.Empty<IModuleStats>());
+                Assert.IsEmpty(withoutInjection.Stats);
+
                 UnityEngine.Object.DestroyImmediate(sceneGo);
-                discovery.Prune();
-                Assert.AreEqual(1, discovery.Stats.Count);
-                Assert.AreSame(next, discovery.Stats[0]);
+                Assert.AreEqual(2, discovery.Stats.Count);
+                Assert.AreSame(first, discovery.Stats[0]);
+                Assert.AreSame(second, discovery.Stats[1]);
             }
             finally
             {
-                host.ForceReleaseRoot();
-                UnityEngine.Object.DestroyImmediate(go);
                 if (sceneGo != null) UnityEngine.Object.DestroyImmediate(sceneGo);
             }
         }
@@ -537,13 +514,6 @@ namespace LiteGame.Tests.EditMode
             public void Snapshot(Dictionary<string, string> into) => into.Clear();
             public override bool Equals(object obj) => obj is EqualStats;
             public override int GetHashCode() => 0;
-        }
-        private sealed class SourceEntry : IClientEntry
-        {
-            public IReadOnlyList<IModuleStats> Source = Array.Empty<IModuleStats>();
-            public IReadOnlyList<IModuleStats> Stats => Source;
-            public void Configure(ClientHost host, UnityEngine.GameObject go) { }
-            public Cysharp.Threading.Tasks.UniTask StartAsync(System.Threading.CancellationToken ct) => Cysharp.Threading.Tasks.UniTask.CompletedTask;
         }
     }
     public sealed class B1eSceneStats : UnityEngine.MonoBehaviour, IModuleStats

@@ -7,8 +7,6 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteFramework.Adapters.Unity.Objects;
 using UnityEngine;
-using LiteFramework.Services.UI.Style;
-using LiteFramework.Services.UI.Style.Theme;
 
 using LiteGame.Battle.Feedback;
 using LiteGame.Battle.Feedback.DamageNumbers;
@@ -27,7 +25,7 @@ namespace LiteGame.Battle.View.Assembly
     internal sealed class BattleViewAssets
     {
         /// <summary>玩家实体 prefab（内容包路径；资源缺失时**无角色视图**——不造占位替身）。</summary>
-        internal const string EntityPrefab = SimView.DefaultEntityPrefab;
+        internal const string EntityPrefab = BattleEntityView.DefaultEntityPrefab;
 
         /// <summary>瞄准激光束 prefab（内容包路径：Assets/FX 归置副本 fx_lazer_sight——KriptoFX Lazer 单源）。</summary>
         internal const string LaserSightPrefab = "Assets/LiteGame/Battle/Content/FX/fx_lazer_sight.prefab";
@@ -48,16 +46,13 @@ namespace LiteGame.Battle.View.Assembly
         private readonly IContentService _content;
         private readonly ClientScope _viewScope;
         private readonly Transform _viewRoot;
-        private readonly Func<UIThemeAsset> _themeProvider;
         private readonly List<AssetLease<AudioClip>> _audioLeases = new List<AssetLease<AudioClip>>(4);
 
-        public BattleViewAssets(IContentService content, ClientScope viewScope, Transform viewRoot,
-            Func<UIThemeAsset> themeProvider)
+        public BattleViewAssets(IContentService content, ClientScope viewScope, Transform viewRoot)
         {
             _content = content ?? throw new ArgumentNullException(nameof(content));
             _viewScope = viewScope ?? throw new ArgumentNullException(nameof(viewScope));
             _viewRoot = viewRoot ?? throw new ArgumentNullException(nameof(viewRoot));
-            _themeProvider = themeProvider;
         }
 
         public GameObject Prefab { get; private set; }
@@ -206,7 +201,7 @@ namespace LiteGame.Battle.View.Assembly
                     HudInstance = UnityEngine.Object.Instantiate(acquired.Asset);
                     HudInstance.name = "Hud_Battle";
                     HudView = HudInstance.GetComponent<BattleHudView>();
-                    ApplyHudTheme();
+
                 }, ct, onFail: () =>
                 {
                     if (HudInstance != null) UnityObjects.Destroy(HudInstance);
@@ -215,22 +210,6 @@ namespace LiteGame.Battle.View.Assembly
                 });
             ThrowIfCancellationRequested(ct);
             HudLease = lease;
-        }
-
-        /// <summary>HUD 状态色注入（P2-3 B4）：provider 已装载 → `UIThemeBinder` 注入；null/资产缺失保持烘焙值并 Warning 一次（本局）。</summary>
-        private void ApplyHudTheme()
-        {
-            if (_themeProvider == null || HudInstance == null) return;
-            SafeCall.Invoke(() =>
-            {
-                UIThemeAsset asset = _themeProvider();
-                if (asset == null)
-                {
-                    Log.Warning("[Battle] 主题资产未就绪——HUD 保持 prefab 烘焙值（状态色不注入）", LogTag.UI);
-                    return;
-                }
-                UIThemeBinder.Apply(HudInstance, UIStyleResolver.FromAsset(asset), "HUD");
-            }, "BattleViewAssets.ApplyHudTheme");
         }
 
         /// <summary>取出生保护壳 prefab 租约（FX 域；实例由保护壳驱动按槽位惰性创建）。资源缺失 → **静默降级**。</summary>

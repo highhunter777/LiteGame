@@ -8,11 +8,14 @@ using LiteSim;
 using LiteSim.Combat;
 using LiteSim.Weapons;
 using LiteSim.Map;
-using RoomServer;
-using RoomServer.Diagnostics;
-using RoomServer.Runtime;
+
+using Server.Features.Diagnostics;
+using Server.Features.Diagnostics;
 using LiteSim.Diagnostics;
 using LiteSim.Match;
+using Server.Apps.GameRoom;
+using Server.Features.Room.Kernel;
+using Server.Apps.GameRoom.Boot;
 
 
 namespace ReplayTool

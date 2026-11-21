@@ -28,7 +28,7 @@ namespace LiteGame.Tests.EditMode
             foreach (string file in ConfigService.TableDataFiles)
             {
                 string path = Path.Combine(dir, file + ".bytes");
-                Assert.IsTrue(File.Exists(path), $"缺表数据：{path}（跑 Luban/gen.bat）");
+                Assert.IsTrue(File.Exists(path), $"缺表数据：{path}（跑 python scripts/codegen/toolbox.py luban）");
                 cache[TableLayout.TableName(file)] = File.ReadAllBytes(path);
             }
             return cache;

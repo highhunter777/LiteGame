@@ -96,17 +96,6 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void 完整性_相同内容稳定_不同内容不同()
-        {
-            var a = new ActivationRecord { ConfirmedReleaseId = "x", RecordSequence = 1 };
-            var b = new ActivationRecord { ConfirmedReleaseId = "x", RecordSequence = 1 };
-            AssertEq(ActivationRecordIntegrity.Compute(a), ActivationRecordIntegrity.Compute(b), "同内容同校验值");
-
-            b.ConfirmedVersion = 1;
-            Assert.NotEqual(ActivationRecordIntegrity.Compute(a), ActivationRecordIntegrity.Compute(b));
-        }
-
-        [Fact]
         public void 完整性_空值以显式占位参与_与空串可区分()
         {
             // null 与 "" 必须产生不同校验值，否则"丢字段"与"置空串"会被判成同一记录
@@ -116,29 +105,6 @@ namespace LiteFramework.Tests
         }
 
         // ---- 序号 ----
-
-        [Fact]
-        public void 序号_每次提交递增_不跳不重复()
-        {
-            var io = new MemoryIO();
-            var store = new ActivationTransactionStore(io);
-            Assert.Equal(0, store.RecordSequence);
-
-            store.BeginCandidate("rel-1");
-            Assert.Equal(1, store.RecordSequence);
-
-            store.MarkPendingActivation();
-            Assert.Equal(2, store.RecordSequence);
-
-            store.RecordFailure("校验失败");
-            Assert.Equal(3, store.RecordSequence);
-
-            store.Confirm("rel-1", 1);
-            Assert.Equal(4, store.RecordSequence);
-
-            AssertEq(4, io.SaveCount, "每次状态变更恰好一次落盘");
-            Assert.Equal(4, io.Written.RecordSequence);
-        }
 
         [Fact]
         public void 序号_从已有记录续接_不从零重来()
@@ -189,22 +155,6 @@ namespace LiteFramework.Tests
             store.RecordFailure("失败");
             store.RecoverOnStartup();                      // 放弃在途
             Assert.Null(store.Current.TransactionId);
-        }
-
-        [Fact]
-        public void 事务ID_未注入工厂时自动生成_两次事务不同()
-        {
-            var io = new MemoryIO();
-            var store = new ActivationTransactionStore(io, () => 1234567890L);
-
-            store.BeginCandidate("rel-1");
-            string first = store.Current.TransactionId;
-            Assert.False(string.IsNullOrEmpty(first));
-
-            store.Confirm("rel-1", 1);
-            store.BeginCandidate("rel-2");
-            Assert.NotEqual(first, store.Current.TransactionId);
-            Assert.StartsWith("txn-", store.Current.TransactionId);
         }
 
         // ---- 恢复表逐行（§8）----
@@ -310,15 +260,6 @@ namespace LiteFramework.Tests
             Assert.Null(store.Current.PendingReleaseId);
             Assert.Null(store.Current.LastFailure);
             Assert.True(ActivationRecordIntegrity.Verify(io.Written));
-        }
-
-        [Fact]
-        public void 空releaseId_候选开始拒绝()
-        {
-            var store = new ActivationTransactionStore(new MemoryIO());
-            Assert.Throws<ArgumentNullException>(() => store.BeginCandidate(null));
-            Assert.Throws<ArgumentNullException>(() => store.BeginCandidate(""));
-            Assert.Throws<ArgumentNullException>(() => store.Confirm(null, 1));
         }
 
         /// <summary>

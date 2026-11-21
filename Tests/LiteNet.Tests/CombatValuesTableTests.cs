@@ -1,12 +1,13 @@
-﻿using LiteSim.Combat.Config;
+using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using System;
 using System.IO;
 using LiteSim;
-using RoomServer;
 using Xunit;
 using LiteGame;
 using LiteGame.Modules.Config;
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Boot;
 
 namespace LiteNet.Tests
 {
@@ -22,7 +23,7 @@ namespace LiteNet.Tests
         {
             string path = Path.Combine(RepoRoot(), TableRelativePath.Replace('/', Path.DirectorySeparatorChar));
             Assert.True(File.Exists(path),
-                $"缺玩法数值表产物：{TableRelativePath}（跑 Luban/gen.bat Pass 1——数值缺失等于两端分叉）");
+                $"缺玩法数值表产物：{TableRelativePath}（跑 python scripts/codegen/toolbox.py luban Pass 1——数值缺失等于两端分叉）");
 
             var table = new cfg.Tbcombatnum(new Luban.ByteBuf(File.ReadAllBytes(path)));
             cfg.combatnum row = table.GetOrDefault(1);

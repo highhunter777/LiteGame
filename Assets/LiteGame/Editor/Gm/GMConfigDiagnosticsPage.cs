@@ -121,12 +121,12 @@ namespace LiteGame.Editor.Gm
             {
                 _tableIndex = EditorGUILayout.Popup(_tableIndex, _tableNames, GUILayout.Width(180));
                 _keyText = EditorGUILayout.TextField(_keyText);
-                if (GUILayout.Button("查询", GUILayout.Width(60))) DoQuery();
+                if (GUILayout.Button("查询", GUILayout.Width(60))) QueryConfigRow();
             }
 
             using (new EditorGUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("枚举全部表行数", GUILayout.Width(130))) DoEnumerateAll();
+                if (GUILayout.Button("枚举全部表行数", GUILayout.Width(130))) ListTableRowCounts();
                 _writeLog = EditorGUILayout.ToggleLeft("结果写入日志（tag Smoke）", _writeLog, GUILayout.Width(200));
             }
 
@@ -134,7 +134,7 @@ namespace LiteGame.Editor.Gm
             EditorGUILayout.TextArea(_queryResult, GUILayout.MinHeight(80));
         }
 
-        private void DoQuery()
+        private void QueryConfigRow()
         {
             var tables = GetTables();
             if (tables == null)
@@ -179,7 +179,7 @@ namespace LiteGame.Editor.Gm
             }
         }
 
-        private void DoEnumerateAll()
+        private void ListTableRowCounts()
         {
             var tables = GetTables();
             if (tables == null) { SetQueryResult("配置未加载——无法枚举"); return; }

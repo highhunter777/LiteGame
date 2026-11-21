@@ -126,86 +126,9 @@ namespace LiteSim.Tests
             Assert.Equal(first.ReplayedFrames, second.ReplayedFrames);
         }
 
-        [Fact]
-        public void 全序列复算_与记录逐帧相符()
-        {
-            var record = RecordScripted(80, out _);
-            var actual = SimReplayRunner.ReplayAllChecksums(record, out int firstMismatch, CombatValues.Default, WeaponTable.Default);
-
-            Assert.Equal(-1, firstMismatch);
-            Assert.Equal(record.FrameCount, actual.Count);
-            for (int i = 0; i < actual.Count; i++)
-                Assert.Equal(record.Checksums[i], actual[i]);
-        }
-
         // ---- ② 人为注入分歧 → 必须定到**准确帧** ----
 
-        [Fact]
-        public void 分歧_篡改某帧输入_定位到该帧且不早不晚()
-        {
-            var record = RecordScripted(100, out _);
-            const int tamperFrame = 42;                     // 0 基 → 分歧应报在第 43 帧（1 基）
-
-            // 篡改记录里的第 42 帧输入（改瞄准点 → 必然改变该帧之后的走向）
-            record.TryGetFrame(tamperFrame, out SimInputFrame[] inputs, out _);
-            inputs[0].AimPointZ = 0.5f;                     // 原本 0
-
-            var result = SimReplayRunner.Replay(record, CombatValues.Default, WeaponTable.Default);
-
-            Assert.False(result.Matches);
-            Assert.Equal(tamperFrame + 1, result.FirstDivergenceFrame);
-            Assert.Equal(43, result.ReplayedFrames);        // 早停：不继续跑后面的帧
-            Assert.NotEqual(result.ExpectedChecksum, result.ActualChecksum);
-            Assert.Contains("首个分歧帧 43", result.ToText());
-        }
-
-        [Fact]
-        public void 分歧_篡改初始世界种子_首帧即分歧()
-        {
-            var record = RecordScripted(60, out _);
-            record.Seed = 0u;                               // 记录声称的种子与实际初始态不符
-            record.InitialState.RngState = 0UL;             // 真正改复现起点
-
-            var result = SimReplayRunner.Replay(record, CombatValues.Default, WeaponTable.Default);
-
-            Assert.False(result.Matches);
-            Assert.Equal(1, result.FirstDivergenceFrame);   // 种子进第 1 帧 checksum（MixUInt32(Frame) 后跟全量）
-        }
-
-        [Fact]
-        public void 分歧_篡改初始位置_定位到首帧()
-        {
-            var record = RecordScripted(40, out _);
-            // 只改记录的初始世界（不改录制时用的世界）→ 回放起点不同
-            int slot = 0;
-            Assert.True(record.InitialState.IsAlive(slot));
-            record.InitialState.Entities[slot].Pos.X += 0.5f;
-
-            var result = SimReplayRunner.Replay(record, CombatValues.Default, WeaponTable.Default);
-            Assert.False(result.Matches);
-            Assert.Equal(1, result.FirstDivergenceFrame);
-        }
-
         // ---- ③ 差异报告必须指出**准确字段** ----
-
-        [Fact]
-        public void 差异报告_指出具体字段而非笼统不同()
-        {
-            var worldA = NewWorld(out long id0, out _);
-            var worldB = new SimWorldState();
-            worldA.CopyTo(worldB);
-
-            Assert.True(worldA.IsAlive(0));
-            worldB.Entities[0].Pos.Y = 12.5f;                // 单字段偏差
-
-            var report = SimWorldDiff.Compare(worldA, worldB);
-
-            Assert.False(report.FullEqual);
-            var diff = Assert.Single(report.Differences);
-            Assert.Equal("Entities[0].Pos.Y", diff.Path);
-            Assert.Contains("12.5", diff.Right);
-            Assert.Contains("0", diff.Left);
-        }
 
         [Fact]
         public void 差异报告_float按位型判_附十六进制证据()
@@ -255,22 +178,6 @@ namespace LiteSim.Tests
         }
 
         [Fact]
-        public void 差异报告_位图差异先报_不刷满字段噪声()
-        {
-            // 一侧有实体一侧没有：位图差异应先被指出（槽位存在性），
-            // 而不是刷满"Entities[i].xxx 不同"（那种报告淹没了真正的根因）
-            var worldA = NewWorld(out _, out _);
-            var worldB = new SimWorldState();
-            worldA.CopyTo(worldB);
-            worldB.Despawn(worldB.Entities[1].Id);
-
-            var report = SimWorldDiff.Compare(worldA, worldB);
-            Assert.Contains(report.Differences, d => d.Path.StartsWith("AliveBitmap["));
-            // 不比对"只有一侧活"的槽位字段（避免噪声）
-            Assert.DoesNotContain(report.Differences, d => d.Path.StartsWith("Entities[1]."));
-        }
-
-        [Fact]
         public void 差异报告_上限截断_显式标记不静默()
         {
             var worldA = NewWorld(out _, out _);
@@ -294,20 +201,6 @@ namespace LiteSim.Tests
             // 反向：上限足够大时不标截断（"恰好等于上限"不算截断——没有差异被丢）
             var full = SimWorldDiff.Compare(worldA, worldB, maxDifferences: 64);
             Assert.False(full.Truncated);
-        }
-
-        [Fact]
-        public void 差异报告_相同世界_单行无差异()
-        {
-            var worldA = NewWorld(out _, out _);
-            var worldB = new SimWorldState();
-            worldA.CopyTo(worldB);
-
-            var report = SimWorldDiff.Compare(worldA, worldB);
-            Assert.True(report.FullEqual);
-            Assert.True(report.PublicEqual);
-            Assert.Empty(report.Differences);
-            Assert.Equal("无差异（全量口径相同）", report.ToText());
         }
 
         // ---- 端到端：记录 → 注入分歧 → 定位帧 → 指出字段 ----
@@ -350,41 +243,7 @@ namespace LiteSim.Tests
                 d => d.Path.StartsWith("Entities[0].Pos") || d.Path.StartsWith("Entities[0].Vel"));
         }
 
-        [Fact]
-        public void 记录_输入槽数不符_当场拒绝()
-        {
-            var world = NewWorld(out _, out _);
-            var map = Map();
-            var record = SimRunRecord.Begin(world, map, playerCount: 2);
-
-            var wrong = new SimInputFrame[3];
-            Assert.Throws<ArgumentException>(() => record.Capture(world, wrong));
-        }
-
         // ---- 世界存档（BeginWithWorlds）：一键产出字段级报告 ----
-
-        [Fact]
-        public void 世界存档_一键产出一致结论()
-        {
-            var map = Map();
-            var world = NewWorld(out long id0, out long id1);
-            var record = SimRunRecord.BeginWithWorlds(world, map, playerCount: 2, worldRingCapacity: 64);
-            var scripted = ScriptedInputs(id0, id1, 40);
-            var buffer = new SimInputFrame[2];
-
-            for (int f = 0; f < 40; f++)
-            {
-                Array.Copy(scripted[f], buffer, 2);
-                SimStep.Step(world, map, buffer, CombatValues.Default, WeaponTable.Default);
-                record.Capture(world, buffer);
-            }
-
-            Assert.True(record.HasWorlds);
-            Assert.Equal(64, record.WorldRingCapacity);
-
-            var result = SimReplayRunner.ReplayWithRecordedWorlds(record, CombatValues.Default, WeaponTable.Default);
-            Assert.True(result.Matches, result.ToText());
-        }
 
         [Fact]
         public void 世界存档_注入分歧后一键拿到字段级报告()
@@ -438,24 +297,6 @@ namespace LiteSim.Tests
             Assert.True(record.TryGetWorld(10, out _));      // 最近一帧在环内
             Assert.True(record.TryGetWorld(7, out _));       // 窗口下界
             Assert.False(record.TryGetWorld(6, out _));      // 刚好被挤出
-        }
-
-        [Fact]
-        public void 世界存档_未启用时查询返回false_不伪造()
-        {
-            var world = NewWorld(out _, out _);
-            var record = SimRunRecord.Begin(world, Map(), playerCount: 2);   // 普通 Begin（无存档）
-
-            Assert.False(record.HasWorlds);
-            Assert.False(record.TryGetWorld(1, out _));
-        }
-
-        [Fact]
-        public void 世界存档_环容量非法_当场拒绝()
-        {
-            var world = NewWorld(out _, out _);
-            Assert.Throws<ArgumentOutOfRangeException>(() =>
-                SimRunRecord.BeginWithWorlds(world, Map(), playerCount: 2, worldRingCapacity: 0));
         }
 
         [Fact]

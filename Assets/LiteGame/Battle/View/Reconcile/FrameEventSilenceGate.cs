@@ -12,7 +12,7 @@ namespace LiteGame.Battle.View.Reconcile
 {
     /// <summary>
     /// 帧事件静默门（回滚重放/和解去重）：帧号 ≤ <see cref="SilenceUntilFrame"/> 的事件丢弃，
-    /// 放行的事件交 <see cref="SimView.Events"/>；只做计数与闸门，不触达表现服务。
+    /// 放行的事件交 <see cref="BattleEntityView.Events"/>；只做计数与闸门，不触达表现服务。
     /// </summary>
     internal sealed class FrameEventSilenceGate
     {

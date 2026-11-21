@@ -6,7 +6,6 @@ using System.IO;
 using System.Text;
 using LiteFramework;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using LiteGame.Dev.Assembly;
 using LiteGame.Battle.Dev.Diagnostics;
 using LiteGame.Dev.Kernel;
@@ -122,7 +121,7 @@ namespace LiteGame.Dev.UI.Hud
             return false;
         }
 
-        /// <summary>当前发现的模块名（容器件 + 场景件；GM 页/F3 控制台生成勾选清单用）。</summary>
+        /// <summary>当前装配的统计模块名，供 GM 页和控制台生成勾选清单。</summary>
         public IReadOnlyList<string> StatsSectionNames
         {
             get
@@ -197,9 +196,6 @@ namespace LiteGame.Dev.UI.Hud
             _sectionOptions.ShowStat = ShowSection;
         }
 
-        private void OnEnable() => SceneManager.sceneLoaded += OnSceneLoaded;
-        private void OnDisable() => SceneManager.sceneLoaded -= OnSceneLoaded;
-
         private void Start()
         {
             TryBindKernel();
@@ -224,33 +220,32 @@ namespace LiteGame.Dev.UI.Hud
             _ui = null;
         }
 
-        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-        {
-            _kernel?.RebuildStats();
-            _sectionSet?.InvalidateStats();
-        }
-
-        /// <summary>延迟绑定内核：GameEntry 引导完成前 HUD 先空态，装配完成后自动接管段集。</summary>
         private void TryBindKernel()
         {
-            if (_kernel != null) return;
-            _kernel = DevRuntime.Kernel;   // 开发装配装饰期登记（不再经 GameEntry 的调试口）
-            if (_kernel == null) return;
-            _kernel.RebuildStats();
+            DebugKernel kernel = DevRuntime.Kernel;
+            if (ReferenceEquals(_kernel, kernel)) return;
+            _kernel = kernel;
+            _nextPoll = 0f;
+            if (_kernel == null)
+            {
+                _sectionSet = null;
+                _cache = "";
+                _ui?.Render("", Array.Empty<DevHudSectionData>(), hudWidth, hudFontSize, hudLeft, hudTop, hudScale,
+                    _collapsed, OnSectionToggle, OnHudMoved);
+                return;
+            }
             _sectionSet = new DevHudSectionSet(_kernel, _filter, _sectionOptions);
             if (!_hasSavedLayout) ApplyStartupSectionLayout();
         }
 
         private void Update()
         {
-            if (_sectionSet == null) TryBindKernel();
+            TryBindKernel();
             if (_sectionSet == null) return;               // 内核尚未装配：空态，不阻塞游戏
             _kernel.SampleFrame(Time.unscaledDeltaTime);   // 采样与可见性解耦：隐藏期间性能窗不冻结
             _sectionSet.SampleNet();
             if (!_visible || Time.unscaledTime < _nextPoll) return;
             _nextPoll = Time.unscaledTime + 0.25f;
-            _kernel?.PruneStats();
-
             float started = Time.realtimeSinceStartup;
             BuildSections();
             float sampleMs = (float)((Time.realtimeSinceStartupAsDouble - started) * 1000.0);

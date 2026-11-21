@@ -4,8 +4,9 @@ using LiteSim.Weapons;
 using System;
 using System.IO;
 using LiteSim;
-using RoomServer;
 using Xunit;
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Boot;
 
 namespace LiteNet.Tests
 {
@@ -21,7 +22,7 @@ namespace LiteNet.Tests
         {
             string path = Path.Combine(RepoRoot(), TableRelativePath.Replace('/', Path.DirectorySeparatorChar));
             Assert.True(File.Exists(path),
-                $"缺武器表产物：{TableRelativePath}（跑 Luban/gen.bat Pass 1——武器定义缺失等于两端分叉）");
+                $"缺武器表产物：{TableRelativePath}（跑 python scripts/codegen/toolbox.py luban Pass 1——武器定义缺失等于两端分叉）");
 
             var table = new cfg.Tbweapon(new Luban.ByteBuf(File.ReadAllBytes(path)));
             cfg.weapon row = table.GetOrDefault(WeaponConfig.DefaultRifleId);

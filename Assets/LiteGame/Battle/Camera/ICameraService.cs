@@ -23,12 +23,6 @@ namespace LiteGame.Battle.Camera
         /// </summary>
         void SetAiming(bool aiming);
 
-        /// <summary>瞄准点通知（世界空间；本地解算的屏心射线交点）。每渲染帧幂等调用，仅瞄准期有意义；
-        /// hasPoint=false = 本帧无解算（无射线交点）→ 实现不得猜点。语义态进端口、用法归实现：
-        /// 当前实现用它做瞄准机近距后撤（瞄准点越近，相机离角色越近），不改视线方向。
-        /// </summary>
-        void SetAimPoint(in Vector3 point, bool hasPoint);
-
         /// <summary>左/右肩切换（本地视角构图语义口）：实现按场景肩偏的镜像表达，不改
         /// 距离/俯仰/FOV；无肩偏配置时如实 no-op。左/右的具体宽度归场景配置单源。</summary>
         void ToggleShoulder();

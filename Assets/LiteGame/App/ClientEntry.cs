@@ -1,20 +1,7 @@
-using LiteGame.Lobby.RoomFlow;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using LiteFramework;
-using LiteGame.App.Composition;
-
-using LiteGame.Modules.Config;
-using LiteGame.App.Development;
-using LiteGame.Lobby;
-using LiteGame.Account;
-using UnityEngine;
-using LiteGame.App.Content.Config;
-using LiteGame.App.Lifecycle;
-using LiteGame.App.Probes;
-using LiteGame.Bootstrap;
 using LiteFramework.Core.Command;
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Fsm;
@@ -23,19 +10,23 @@ using LiteFramework.Hosting.Diagnostics;
 using LiteFramework.Hosting.Lifecycle;
 using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Scene;
-
-
+using LiteGame.Account;
+using LiteGame.App.Composition;
+using LiteGame.App.Contracts.BattleLifecycle;
+using LiteGame.App.Content.Config;
+using LiteGame.App.Development;
+using LiteGame.App.Lifecycle;
+using LiteGame.App.Probes;
+using LiteGame.Bootstrap;
+using UnityEngine;
 
 namespace LiteGame.App
 {
-    /// <summary>
-    /// 产品组合根入口（B1.5）：承接原 GameEntry 的**模块装配序**与**启动续体**。
-    /// </summary>
+    /// <summary>将产品组合根装到 Host，并完成首屏启动。</summary>
     public sealed class ClientEntry : IClientEntry
     {
         private ClientHost _host;
         private GameObject _hostObject;
-        private AppComposition _appComposition;
         private CompositionRoot _composition;
 
         internal CompositionRoot Composition => _composition;
@@ -50,7 +41,7 @@ namespace LiteGame.App
         public CommandBus Commands => _composition?.Infrastructure?.Commands;
         public IAccountDomain Accounts => _composition?.Accounts;
         public MetaLoginService MetaLogin => _composition?.MetaLogin;
-        public IRoomFlow Rooms => _composition?.Rooms;
+        public IBattleLauncher BattleLauncher => _composition?.BattleLauncher;
         public StageMachine<ProcedureId, ProcedureArgs> Procedures => _composition?.Procedures;
 
         /// <inheritdoc />
@@ -59,46 +50,35 @@ namespace LiteGame.App
             _host = host ?? throw new ArgumentNullException(nameof(host));
             _hostObject = hostObject ?? throw new ArgumentNullException(nameof(hostObject));
 
-            // 组合根：适配器工厂（new 唯一创建点）。
-            _appComposition = new AppComposition();
-            // 线性组合根（B1b）：从上往下读即启动顺序；装配段已全部迁入组合根。
-            // 包内烙入读取件（内容/联机两链共用同一实例，只读一次）由组合根持有。
-            _composition = new CompositionRoot(
-                new DeployBake(),
-                _appComposition.ContentServiceFactory(),
-                _appComposition.SceneServiceFactory(),
-                _appComposition.ConfigHealthProbeFactory(),
-                _appComposition.CodeHealthProbeFactory(),
-                _appComposition.ConfigServiceFactory(),
-                _appComposition.IntentSourceFactory(),
-                _appComposition.CameraServiceFactory(),
-                _appComposition.RoomBridgeFactory(),
-                _appComposition.SimParams(),
-                () => DevHooks.Diagnostics,
-                () => DevHooks.Current?.CreateBattleOverlay());
-            host.CompositionRoot(_composition);
+            _composition = new CompositionRoot();
+            _host.CompositionRoot(_composition);
         }
 
         /// <inheritdoc />
-        public UniTask StartAsync(CancellationToken ct)
+        public async UniTask StartAsync(CancellationToken ct)
         {
             StageMachine<ProcedureId, ProcedureArgs> procedures = Procedures;
-            if (procedures == null)
-                throw new InvalidOperationException("host bootstrap incomplete: procedure machine missing");
+            if (_host?.State != HostState.Running || procedures == null)
+                throw new InvalidOperationException("host bootstrap incomplete: frame driver not running");
 
-            // 开发运行期调节件注入（Dev 装配钩子；未绑定/未挂载 = no-op）。
+            ConfigureRuntimeTools();
+
+            using var inputPause = _composition.UI.Focus.PauseInput();
+            await _composition.OpenStartupLandingAsync(ct);
+            ct.ThrowIfCancellationRequested();
+            procedures.Start(ProcedureId.Main);
+            LogCompositionSummary();
+        }
+
+        private void ConfigureRuntimeTools()
+        {
             DevHooks.Current?.InjectRuntimeTuners(_hostObject,
                 _composition.WorldClock, _composition.UIClock,
                 _composition.Events, Commands);
-            // 内存循环实测探针：**不进 dev 条件块**——本构建为非 dev Player（dev 块在此被剔除），
-            // 靠 -memloop 命令行门控（未带参数 = 一次数组查找后无操作，同 -content.cdnUrl 风格）
-            MemoryLoopProbe.TryArm(_composition.Entities, _composition.PrefabLeases);
-            // 模态输入恢复探针：同款命令行门控（-inputmodal）——正常启动零影响。
-            InputModalProbe.TryArm(_composition.Input, _composition.UI);
 
-            procedures.Start(ProcedureId.Launch);
-            LogCompositionSummary();
-            return UniTask.CompletedTask;
+            // 发布构建同样支持 -memloop 和 -inputmodal，由探针自行检查命令行。
+            MemoryLoopProbe.TryArm(_composition.Entities, _composition.PrefabLeases);
+            InputModalProbe.TryArm(_composition.Input, _composition.UI);
         }
 
         /// <summary>真实构造顺序与统计数量摘要；完整报告经调试控制台 <c>assembly</c> 查看。</summary>

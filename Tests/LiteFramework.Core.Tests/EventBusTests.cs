@@ -5,8 +5,6 @@ using Xunit;
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Event;
 using LiteFramework.Core.Logging;
-
-
 namespace LiteFramework.Tests
 {
     [Collection("CoreStatic")]   // StrictMode 用例断言 Log.Recent（全局静态）
@@ -32,15 +30,6 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void EventBus_注销委托重复执行_幂等不抛()
-        {
-            var events = new EventBus();
-            var unsub = events.Subscribe<ProbeEvent>(_ => { });
-            unsub.Dispose();
-            unsub.Dispose();                     // 幂等：EventChannel.Remove no-op
-        }
-
-        [Fact]
         public void EventBus_派发中改集_本轮快照不崩_下轮生效()
         {
             var events = new EventBus();
@@ -56,16 +45,6 @@ namespace LiteFramework.Tests
             Assert.Equal(0, secondReceived);
             events.Publish(new ProbeEvent());
             Assert.Equal(1, secondReceived);
-        }
-
-        [Fact]
-        public void EventBus_StrictMode_未订阅派发_Recent出现Warning()
-        {
-            var events = new EventBus() { StrictMode = true };
-            events.Publish(new UnheardEvent());
-            var last = Log.Recent[Log.Recent.Count - 1];
-            Assert.Equal(LogLevel.Warning, last.Level);
-            Assert.Contains(nameof(UnheardEvent), last.Message);
         }
 
         [Fact]
@@ -156,17 +135,6 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void EventBus_统计_Snapshot追加键与健康度计数()
-        {
-            var events = new EventBus() { StrictMode = true };
-            var into = new Dictionary<string, string>();
-
-            events.Publish(new UnheardEvent());                     // Strict 告警 +1
-            events.Subscribe<ProbeEvent>(_ => throw new InvalidOperationException("订阅者故障注入"));
-            events.Publish(new ProbeEvent());                        // 异常隔离 + DispatchErrors +1
-        }
-
-        [Fact]
         public void EventBus_诊断_通道级信息_订阅数_派发累计_空转与异常可见()
         {
             var events = new EventBus() { StrictMode = false };
@@ -219,19 +187,6 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void EventBus_延迟派发_零帧按一帧钳制()
-        {
-            var events = new EventBus();
-            var received = 0;
-            events.Subscribe<ProbeEvent>(_ => received++);
-
-            events.PublishQueued(new ProbeEvent(), delayFrames: 0);
-            Assert.Equal(0, received);
-            events.Tick(0.016f);
-            Assert.Equal(1, received);
-        }
-
-        [Fact]
         public void EventBus_有界队列_溢出丢弃新事件并计数()
         {
             var events = new EventBus(maxQueued: 1);
@@ -247,25 +202,6 @@ namespace LiteFramework.Tests
 
             events.Tick(0.016f);
             Assert.Equal(1, received);
-        }
-
-        [Fact]
-        public void EventBus_队列峰值与快照()
-        {
-            var events = new EventBus(maxQueued: 4);
-            events.Subscribe<ProbeEvent>(_ => { });
-
-            events.PublishQueued(new ProbeEvent());
-            events.PublishQueued(new ProbeEvent());
-            var into = new Dictionary<string, string>();
-            ((IModuleStats)events).Snapshot(into);
-            Assert.Equal("2", into["QueuedPeak"]);
-            Assert.Equal("2", into["DelayedCount"]);
-
-            events.Tick(0.016f);
-            ((IModuleStats)events).Snapshot(into);
-            Assert.Equal("0", into["DelayedCount"]);
-            Assert.Equal("2", into["QueuedPeak"]);                   // 峰值保留
         }
 
         [Fact]

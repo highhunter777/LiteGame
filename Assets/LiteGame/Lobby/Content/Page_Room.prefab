@@ -166,7 +166,6 @@ GameObject:
   - component: {fileID: 2038853844873274568}
   - component: {fileID: 957947601365933256}
   - component: {fileID: 6620340692906260824}
-  - component: {fileID: 7720040555787840139}
   m_Layer: 0
   m_Name: Btn_StartMatch
   m_TagString: Untagged
@@ -277,21 +276,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &7720040555787840139
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1156346703725010634}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Button
-  BindName: Btn_StartMatch
 --- !u!1 &1233489878814569813
 GameObject:
   m_ObjectHideFlags: 0
@@ -304,7 +288,6 @@ GameObject:
   - component: {fileID: 2411584876612964429}
   - component: {fileID: 2497748294244449551}
   - component: {fileID: 1473210682102347188}
-  - component: {fileID: 3929075471653309897}
   - component: {fileID: 2078494689664775442}
   m_Layer: 0
   m_Name: SList_Players
@@ -401,21 +384,6 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &3929075471653309897
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1233489878814569813}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.ScrollRect
-  BindName: SList_Players
 --- !u!114 &2078494689664775442
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -520,7 +488,6 @@ GameObject:
   - component: {fileID: 5833567614086399838}
   - component: {fileID: 8596053555866016309}
   - component: {fileID: 4347627140014150202}
-  - component: {fileID: 5587802879352477611}
   m_Layer: 0
   m_Name: Txt_Leave
   m_TagString: Untagged
@@ -589,21 +556,6 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
---- !u!114 &5587802879352477611
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1319830931258749668}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Text
-  BindName: Txt_Leave
 --- !u!1 &1499942983693363037
 GameObject:
   m_ObjectHideFlags: 0
@@ -691,7 +643,6 @@ GameObject:
   - component: {fileID: 5217016697977204046}
   - component: {fileID: 4685246412754860209}
   - component: {fileID: 684267721448112546}
-  - component: {fileID: 8067896302106769679}
   m_Layer: 0
   m_Name: Txt_RoomId
   m_TagString: Untagged
@@ -760,21 +711,6 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
---- !u!114 &8067896302106769679
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3497582367735524066}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Text
-  BindName: Txt_RoomId
 --- !u!1 &6201879718469789025
 GameObject:
   m_ObjectHideFlags: 0
@@ -788,6 +724,7 @@ GameObject:
   - component: {fileID: 1911991239020908971}
   - component: {fileID: 3678908230927098523}
   - component: {fileID: 428087951640660965}
+  - component: {fileID: 8668089046390680459}
   m_Layer: 0
   m_Name: Clone_Row
   m_TagString: Untagged
@@ -919,6 +856,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &8668089046390680459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6201879718469789025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 136839b972145c947b22e779148a2ef2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _name: {fileID: 3040445502415816641}
+  _state: {fileID: 1367423387147875850}
 --- !u!1 &7553584397697004287
 GameObject:
   m_ObjectHideFlags: 0
@@ -1060,7 +1011,6 @@ GameObject:
   - component: {fileID: 7586355813779767214}
   - component: {fileID: 1215387157536715208}
   - component: {fileID: 423111231638752502}
-  - component: {fileID: 1841233982809903109}
   m_Layer: 0
   m_Name: Txt_PlayerCount
   m_TagString: Untagged
@@ -1129,21 +1079,6 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
---- !u!114 &1841233982809903109
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7920765558297121758}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Text
-  BindName: Txt_PlayerCount
 --- !u!1 &8342271296375484851
 GameObject:
   m_ObjectHideFlags: 0
@@ -1156,7 +1091,6 @@ GameObject:
   - component: {fileID: 1748633989594998667}
   - component: {fileID: 1927145558323650653}
   - component: {fileID: 8723397584344374519}
-  - component: {fileID: 526167475910640308}
   m_Layer: 0
   m_Name: Btn_Leave
   m_TagString: Untagged
@@ -1267,21 +1201,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &526167475910640308
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8342271296375484851}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Button
-  BindName: Btn_Leave
 --- !u!1 &8758116189767271765
 GameObject:
   m_ObjectHideFlags: 0
@@ -1293,7 +1212,6 @@ GameObject:
   - component: {fileID: 6611921369634306357}
   - component: {fileID: 7374051440157971077}
   - component: {fileID: 8035245066622510148}
-  - component: {fileID: 1010935281323474423}
   m_Layer: 0
   m_Name: Txt_StartMatch
   m_TagString: Untagged
@@ -1362,21 +1280,6 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
---- !u!114 &1010935281323474423
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8758116189767271765}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 259bc20b7c304544285b0088fceeaba3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Comment: backport
-  CustomTypeName: UnityEngine.UI.Text
-  BindName: Txt_StartMatch
 --- !u!1 &9201517295813210013
 GameObject:
   m_ObjectHideFlags: 0
@@ -1545,3 +1448,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 83d24374581461046870acfe74a7c905, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _leaveButton: {fileID: 8723397584344374519}
+  _startMatchButton: {fileID: 6620340692906260824}
+  _playersList: {fileID: 2078494689664775442}
+  _leaveText: {fileID: 4347627140014150202}
+  _playerCountText: {fileID: 423111231638752502}
+  _roomIdText: {fileID: 684267721448112546}
+  _startMatchText: {fileID: 8035245066622510148}

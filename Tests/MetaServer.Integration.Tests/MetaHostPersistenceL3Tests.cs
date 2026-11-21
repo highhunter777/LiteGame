@@ -10,8 +10,10 @@ using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using Server.Apps.Meta;
+using Server.Apps.Meta.Storage;
 
-namespace MetaServer.IntegrationTests
+namespace Server.Apps.Meta.IntegrationTests
 {
     /// <summary>
     /// 宿主装配接真存储的端到端 L3（Meta 专项 §14 L3"真实 HTTP + Mongo 测试容器"、 框架先行 §6 末条"生产配置缺真实依赖时拒绝启动或拒绝相应功能，不能悄悄退回 fake"）。
@@ -62,7 +64,7 @@ namespace MetaServer.IntegrationTests
             {
                 [MetaHost.ConfigSection + ":BindAddress"] = bind,
                 [MetaHost.ConfigSection + ":MongoConnectionString"] =
-                    connectionString ?? "mongodb://127.0.0.1:27017",
+                    connectionString ?? _fixture.Uri,
                 [MetaHost.ConfigSection + ":MongoDatabaseName"] = databaseName,
                 // 样例链路缺省关闭（P3"出生产构建"）——本夹具的用例就是样例端点的验证面，显式开启
                 [MetaHost.ConfigSection + ":EnableSampleEndpoints"] = "true",

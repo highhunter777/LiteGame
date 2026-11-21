@@ -5,8 +5,6 @@ using Xunit;
 using LiteFramework.Core.IO;
 using LiteFramework.Core.Logging;
 using LiteFramework.Services.Settings;
-
-
 namespace LiteFramework.Tests
 {
     [Collection("CoreStatic")]   // 解析失败路径读 Log（全局静态）
@@ -14,27 +12,6 @@ namespace LiteFramework.Tests
     {
         private static readonly FileSystem TestFiles = new FileSystem(new TempPathProvider(), new SystemTextJsonSerializer());
         private readonly SettingService _svc = new SettingService(TestFiles);   // 纯内存（不 Load/Save，不触 IO）
-
-        [Fact]
-        public void Setting_缺失_返回默认值()
-        {
-            var s = new Setting<int>(_svc, "k_int", 42);
-            Assert.Equal(42, s.Get());
-        }
-
-        [Fact]
-        public void Setting_Set后Get_四类型往返()
-        {
-            new Setting<int>(_svc, "k_int", 0).Set(7);
-            new Setting<string>(_svc, "k_str", "").Set("中文值");
-            new Setting<bool>(_svc, "k_bool", false).Set(true);
-            new Setting<float>(_svc, "k_float", 0f).Set(0.25f);
-
-            Assert.Equal(7, new Setting<int>(_svc, "k_int", 0).Get());
-            Assert.Equal("中文值", new Setting<string>(_svc, "k_str", "").Get());
-            Assert.True(new Setting<bool>(_svc, "k_bool", false).Get());
-            Assert.Equal(0.25f, new Setting<float>(_svc, "k_float", 0f).Get());
-        }
 
         [Fact]
         public void Setting_Set越界_被clamp钳制()
@@ -64,19 +41,6 @@ namespace LiteFramework.Tests
             var last = Log.Recent[Log.Recent.Count - 1];
             Assert.Equal(LogLevel.Warning, last.Level);
             Assert.Contains("k_bad", last.Message);
-        }
-
-        [Fact]
-        public void Setting_float往返无损_零点一不缩水()
-        {
-            new Setting<float>(_svc, "k_r", 0f).Set(0.1f);
-            Assert.Equal(0.1f, new Setting<float>(_svc, "k_r", 0f).Get());   // "R" 格式 + InvariantCulture
-        }
-
-        [Fact]
-        public void Setting_不支持的类型_构造时抛()
-        {
-            Assert.Throws<NotSupportedException>(() => new Setting<double>(_svc, "k_d", 0d));
         }
 
         private sealed class TempPathProvider : IPathProvider

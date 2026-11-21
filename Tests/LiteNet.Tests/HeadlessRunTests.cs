@@ -11,8 +11,7 @@ using LiteNet;
 using LiteNet.Transport;
 using LiteSim;
 using LiteSim.Tests;
-using RoomServer;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
 
 using LiteSync.Client;
@@ -20,7 +19,10 @@ using LiteGame.Dev.WeakNet.Profile;
 using LiteGame.Dev.WeakNet.Transport;
 using LiteSim.Simulation;
 using LiteSync.Client.Session;
-
+using Server.Features.Room.Hosting;
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Monitor;
+using Server.Apps.GameRoom.Rooms;
 namespace LiteNet.Tests
 {
     /// <summary>

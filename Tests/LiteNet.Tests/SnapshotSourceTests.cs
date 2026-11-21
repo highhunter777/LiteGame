@@ -15,6 +15,7 @@ using Xunit;
 using LiteSim.Match;
 using LiteSim.World;
 using LiteSync.Client.Prediction;
+using Server.Apps.GameRoom.Monitor;
 
 
 namespace LiteNet.Tests

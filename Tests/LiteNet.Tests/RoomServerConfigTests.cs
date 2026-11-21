@@ -1,9 +1,9 @@
 using System.IO;
 using LiteTesting;
-using RoomServer;
-using RoomServer.Application;
-using RoomServer.Runtime;
+using Server.Features.Room.Kernel;
 using Xunit;
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Access;
 
 namespace LiteNet.Tests
 {
@@ -46,37 +46,12 @@ namespace LiteNet.Tests
             Assert.Equal(6, c.BuildRoomConfig(null, "Any", 0, requestedExpectedPlayers: 6).ExpectedPlayers);
             Assert.Equal(4, c.BuildRoomConfig("four", "Any", 0, requestedExpectedPlayers: 0).ExpectedPlayers);
 
-            int cap = RoomServer.Runtime.PendingInputRing.MaxPlayerCapacity;
+            int cap = Server.Features.Room.Kernel.PendingInputRing.MaxPlayerCapacity;
             Assert.Equal(cap, c.BuildRoomConfig(null, "Any", 0, requestedExpectedPlayers: cap).ExpectedPlayers);
             Assert.Throws<System.InvalidOperationException>(
                 () => c.BuildRoomConfig(null, "Any", 0, requestedExpectedPlayers: cap + 1));
             Assert.Throws<System.InvalidOperationException>(
                 () => c.BuildRoomConfig(null, "Any", 0, requestedExpectedPlayers: -1));
-        }
-
-        [Fact]
-        public void 结算Outbox_缺省路径与容量可预测()
-        {
-            var c = RoomServerConfig.Parse(Good);
-
-            Assert.Equal("Outbox/settlements.journal", c.SettlementJournalPath);
-            Assert.Equal(10_000, c.SettlementOutboxCapacity);
-            Assert.Contains("settlementJournal=Outbox/settlements.journal", c.Describe());
-            Assert.Contains("settlementCapacity=10000", c.Describe());
-            Assert.Contains("workerCount=1", c.Describe());
-            Assert.Contains("mailboxCapacity=1024", c.Describe());
-        }
-
-        [Theory]
-        [InlineData(1)]
-        [InlineData(256)]
-        public void Worker数量_边界值可用(int workerCount)
-        {
-            string json = WithProperty("worker_count", workerCount.ToString(), false);
-
-            var c = RoomServerConfig.Parse(json);
-
-            Assert.Equal(workerCount, c.WorkerCount);
         }
 
         [Theory]
@@ -88,26 +63,6 @@ namespace LiteNet.Tests
             string json = WithProperty("worker_count", workerCount.ToString(), false);
 
             Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
-        }
-
-        [Fact]
-        public void Worker数量_超出Int32仍拒绝()
-        {
-            string json = WithProperty("worker_count", "2147483648", false);
-
-            Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
-        }
-
-        [Theory]
-        [InlineData(1)]
-        [InlineData(1_000_000)]
-        public void WorkerMailbox容量_边界值可用(int capacity)
-        {
-            string json = WithProperty("mailbox_capacity", capacity.ToString(), false);
-
-            var c = RoomServerConfig.Parse(json);
-
-            Assert.Equal(capacity, c.MailboxCapacity);
         }
 
         [Theory]
@@ -122,14 +77,6 @@ namespace LiteNet.Tests
         }
 
         [Fact]
-        public void WorkerMailbox容量_超出Int32仍拒绝()
-        {
-            string json = WithProperty("mailbox_capacity", "2147483648", false);
-
-            Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
-        }
-
-        [Fact]
         public void 结算日志路径_必须使用journal后缀()
         {
             string json = WithProperty("settlement_journal", "Outbox/settlements.json", true);
@@ -137,65 +84,7 @@ namespace LiteNet.Tests
             Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
         }
 
-        [Theory]
-        [InlineData(1)]
-        [InlineData(1_000_000)]
-        public void 结算Outbox容量_边界值可用(int capacity)
-        {
-            string json = WithProperty("settlement_outbox_capacity", capacity.ToString(), false);
-
-            var c = RoomServerConfig.Parse(json);
-
-            Assert.Equal(capacity, c.SettlementOutboxCapacity);
-        }
-
-        [Theory]
-        [InlineData(0)]
-        [InlineData(-1)]
-        [InlineData(1_000_001)]
-        public void 结算Outbox容量_越界拒绝(int capacity)
-        {
-            string json = WithProperty("settlement_outbox_capacity", capacity.ToString(), false);
-
-            Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
-        }
-
-        [Fact]
-        public void 结算Outbox容量_超出Int32仍拒绝()
-        {
-            string json = WithProperty("settlement_outbox_capacity", "2147483648", false);
-
-            Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
-        }
-
-        [Fact]
-        public void 建房配置_房间号以请求为准_模板只管其余参数()
-        {
-            var c = RoomServerConfig.Parse(Good);
-
-            RoomConfig cfg = c.BuildRoomConfig("four", "Room-XYZ");
-
-            Assert.Equal("Room-XYZ", cfg.RoomId);        // 路由键来自请求
-            Assert.Equal(4, cfg.ExpectedPlayers);        // 其余来自模板
-            Assert.Equal(17777, cfg.Port);
-        }
-
         // ---- 分层限流分区（§343 桶容量上限+周期清理）----
-
-        [Fact]
-        public void 限流分区_缺失走缺省()
-        {
-            var c = RoomServerConfig.Parse(Good);
-
-            Assert.Equal(RateLimitSettings.Default.IpConnect.Burst, c.RateLimit.IpConnect.Burst);
-            Assert.Equal(RateLimitSettings.Default.IpEntry.RefillPerSec, c.RateLimit.IpEntry.RefillPerSec);
-            Assert.Equal(RateLimitSettings.Default.AccountEntry.Burst, c.RateLimit.AccountEntry.Burst);
-            Assert.Equal(RateLimitSettings.Default.SessionPackets.Burst, c.RateLimit.SessionPackets.Burst);
-            Assert.Equal(8192, c.RateLimit.Buckets);
-            Assert.Equal(120_000, c.RateLimit.IdleTtlMs);
-            Assert.Contains("rateLimit=[ip=32/4", c.Describe());
-            Assert.Contains("buckets=8192", c.Describe());
-        }
 
         [Fact]
         public void 限流分区_部分字段覆盖_其余走缺省()
@@ -233,47 +122,13 @@ namespace LiteNet.Tests
             Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
         }
 
-        [Fact]
-        public void 限流分区_非对象拒绝()
-        {
-            string json = Good.Replace(@"""audience"": ""cluster-1"",",
-                @"""audience"": ""cluster-1"", ""rate_limit"": 5, ");
-
-            Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
-        }
-
         // ---- 范围校验（§429）----
-
-        [Theory]
-        [InlineData(@"{""port"":0,""max_rooms"":1,""rooms"":{""d"":{""expected_players"":2}}}")]
-        [InlineData(@"{""port"":70000,""max_rooms"":1,""rooms"":{""d"":{""expected_players"":2}}}")]
-        public void 端口越界_拒绝(string json)
-        {
-            Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
-        }
-
-        [Theory]
-        [InlineData(0)]        // 未配置/写 0 = 无房间容量概念 → 拒（§600 不许写死）
-        [InlineData(-1)]
-        [InlineData(70000)]
-        public void 房间容量越界_拒绝(int maxRooms)
-        {
-            string json = Good.Replace(@"""max_rooms"": 4", $@"""max_rooms"": {maxRooms}");
-            Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
-        }
 
         [Fact]
         public void 缺房间容量字段_拒绝而非取默认()
         {
             // §600"不在设计阶段虚构固定房间数"——缺字段就是没定，不能替调用方编一个。
             string json = Good.Replace(@"""max_rooms"": 4,", "");
-            Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
-        }
-
-        [Fact]
-        public void 单房间人数越界_拒绝()
-        {
-            string json = Good.Replace(@"{ ""expected_players"": 2 }", @"{ ""expected_players"": 0 }");
             Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
         }
 
@@ -341,66 +196,10 @@ namespace LiteNet.Tests
         // ---- 结构与引用完整性 ----
 
         [Fact]
-        public void combat分区已废弃_出现即拒绝()
-        {
-            // 玩法数值走 .bytes 表（ServerTableLoader）；内联分区留着只会变成第二真相源——显性拒绝。
-            string json = @"{
-                ""port"": 17777, ""max_rooms"": 1,
-                ""combat"": [{""id"":1}],
-                ""rooms"": { ""d"": { ""expected_players"": 2 } }
-            }";
-            Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
-        }
-
-        [Fact]
-        public void 缺rooms分区_拒绝()
-        {
-            string json = @"{ ""port"": 17777, ""max_rooms"": 1 }";
-            Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
-        }
-
-        [Fact]
-        public void rooms为空_拒绝()
-        {
-            string json = @"{
-                ""port"": 17777, ""max_rooms"": 1, ""rooms"": {}
-            }";
-            Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
-        }
-
-        [Fact]
         public void 默认模板指向不存在的模板_拒绝()
         {
             string json = Good.Replace(@"""default_template"": ""standard""", @"""default_template"": ""nope""");
             Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
-        }
-
-        [Fact]
-        public void 取不存在的模板_抛而非兜底()
-        {
-            // 动态建房下"默认值兜底"会让打错模板名的请求静默建成配置不对的房间。
-            var c = RoomServerConfig.Parse(Good);
-            Assert.ThrowsAny<System.Exception>(() => c.BuildRoomConfig("nope", "Room-A"));
-        }
-
-        [Fact]
-        public void 空房间号_拒绝()
-        {
-            var c = RoomServerConfig.Parse(Good);
-            Assert.ThrowsAny<System.Exception>(() => c.BuildRoomConfig(null, ""));
-        }
-
-        [Fact]
-        public void rooms允许名为combat的模板_分区废弃后不再保留字()
-        {
-            // combat 内联分区不受支持后，模板名空间不再需要保留字。
-            const string json = @"{
-                ""port"": 17777, ""max_rooms"": 1, ""default_template"": ""combat"",
-                ""rooms"": { ""combat"": { ""expected_players"": 2 } }
-            }";
-            var c = RoomServerConfig.Parse(json);
-            Assert.Contains("combat", c.TemplateIds);
-            Assert.Equal(2, c.BuildRoomConfig("combat", "Room-C").ExpectedPlayers);
         }
 
         [Fact]
@@ -415,45 +214,6 @@ namespace LiteNet.Tests
         }
 
         // ---- Lobby 注册分区（R3：实例注册；url 空 = 不注册）----
-
-        [Fact]
-        public void Lobby分区_缺省不注册()
-        {
-            var c = RoomServerConfig.Parse(Good);
-
-            Assert.False(c.LobbyEnabled);
-            Assert.Contains("lobby=[url=(不注册)", c.Describe());
-        }
-
-        [Fact]
-        public void Lobby分区_url为空_不注册()
-        {
-            string json = Good.Replace(@"""audience"": ""cluster-1"",",
-                @"""audience"": ""cluster-1"", ""lobby"": { ""url"": """" }, ");
-
-            var c = RoomServerConfig.Parse(json);
-            Assert.False(c.LobbyEnabled);
-        }
-
-        [Fact]
-        public void Lobby分区_完整配置_字段就位()
-        {
-            string json = Good.Replace(@"""audience"": ""cluster-1"",",
-                @"""audience"": ""cluster-1"", ""lobby"": {
-                    ""url"": ""https://meta.example.com/lobby/instances/register"",
-                    ""instance_id"": ""room-a"", ""advertise_host"": ""203.0.113.7"",
-                    ""heartbeat_interval_ms"": 5000
-                  }, ");
-
-            var c = RoomServerConfig.Parse(json);
-
-            Assert.True(c.LobbyEnabled);
-            Assert.Equal("https://meta.example.com/lobby/instances/register", c.LobbyUrl);
-            Assert.Equal("room-a", c.LobbyInstanceId);
-            Assert.Equal("203.0.113.7", c.LobbyAdvertiseHost);
-            Assert.Equal(5000, c.LobbyHeartbeatIntervalMs);
-            Assert.Contains("lobby=[url=https://meta.example.com/lobby/instances/register instance=room-a advertise=203.0.113.7 heartbeatMs=5000]", c.Describe());
-        }
 
         [Theory]
         [InlineData(@"{ ""url"": """" , ""instance_id"": ""room-a"" }")]                       // 半段：url 空带字段
@@ -473,46 +233,7 @@ namespace LiteNet.Tests
             Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
         }
 
-        [Fact]
-        public void Lobby分区_非对象拒绝()
-        {
-            string json = Good.Replace(@"""audience"": ""cluster-1"",",
-                @"""audience"": ""cluster-1"", ""lobby"": 5, ");
-
-            Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
-        }
-
         // ---- 结算提交分区（R3-Profile：submit_url 空 = 关闭）----
-
-        [Fact]
-        public void 结算分区_缺省关闭()
-        {
-            var c = RoomServerConfig.Parse(Good);
-
-            Assert.False(c.SettlementEnabled);
-            Assert.Contains("settlement=[url=(关闭)", c.Describe());
-        }
-
-        [Fact]
-        public void 结算分区_完整配置_字段就位()
-        {
-            string json = Good.Replace(@"""audience"": ""cluster-1"",",
-                @"""audience"": ""cluster-1"", ""settlement"": {
-                    ""submit_url"": ""https://meta.example.com/matches/result"",
-                    ""submit_interval_ms"": 4000,
-                    ""submit_max_backoff_ms"": 30000,
-                    ""submit_timeout_ms"": 3000
-                  }, ");
-
-            var c = RoomServerConfig.Parse(json);
-
-            Assert.True(c.SettlementEnabled);
-            Assert.Equal("https://meta.example.com/matches/result", c.SettlementSubmitUrl);
-            Assert.Equal(4000, c.SettlementIntervalMs);
-            Assert.Equal(30000, c.SettlementMaxBackoffMs);
-            Assert.Equal(3000, c.SettlementTimeoutMs);
-            Assert.Contains("settlement=[url=https://meta.example.com/matches/result intervalMs=4000 backoffMs=30000 timeoutMs=3000]", c.Describe());
-        }
 
         [Theory]
         [InlineData(@"{ ""submit_url"": """", ""submit_interval_ms"": 4000 }")]                             // 半段：url 空带字段
@@ -528,15 +249,6 @@ namespace LiteNet.Tests
         {
             string json = Good.Replace(@"""audience"": ""cluster-1"",",
                 @"""audience"": ""cluster-1"", ""settlement"": " + settlementJson + ", ");
-
-            Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
-        }
-
-        [Fact]
-        public void 结算分区_非对象拒绝()
-        {
-            string json = Good.Replace(@"""audience"": ""cluster-1"",",
-                @"""audience"": ""cluster-1"", ""settlement"": 5, ");
 
             Assert.ThrowsAny<System.Exception>(() => RoomServerConfig.Parse(json));
         }

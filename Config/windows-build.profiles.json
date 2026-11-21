@@ -1,0 +1,51 @@
+{
+  "shared": {
+    "platform": "StandaloneWindows64",
+    "buildTargetGroup": "Standalone",
+    "backend": "IL2CPP",
+    "architecture": "x86_64",
+    "defines": [],
+    "contentMode": "OfflineBundles",
+    "endpoints": {},
+    "signing": {
+      "mode": "none"
+    },
+    "stripping": {
+      "level": "Minimal"
+    },
+    "debugSymbols": true,
+    "artifactGlob": "*.exe"
+  },
+  "profiles": {
+    "development": {
+      "profileName": "windows-x64-il2cpp-dev",
+      "updatedAt": "2026-09-22",
+      "environment": "dev",
+      "channel": "development",
+      "scenes": [
+        "Assets/Scenes/Boot.unity"
+      ],
+      "output": "Builds/StandaloneWindows64"
+    },
+    "next-verify": {
+      "profileName": "windows-x64-next-verify",
+      "updatedAt": "2026-11-12",
+      "environment": "dev",
+      "channel": "development",
+      "scenes": [
+        "Assets/Scenes/BootNext.unity"
+      ],
+      "output": "Builds/StandaloneWindows64Next"
+    },
+    "release": {
+      "profileName": "windows-x64-il2cpp-release",
+      "updatedAt": "2026-10-18",
+      "environment": "test",
+      "channel": "release",
+      "scenes": [
+        "Assets/Scenes/Boot.unity"
+      ],
+      "output": "Builds/StandaloneWindows64-release"
+    }
+  }
+}

@@ -15,7 +15,7 @@ using LiteGame.Account;
 using LiteGame.Lobby;
 using LiteGame.App.Lifecycle;
 using LiteGame.Battle.Session;
-using LiteGame.Lobby.RoomFlow;
+using LiteGame.Battle.Session.RoomFlow;
 using LiteFramework.Core.Fsm;
 using LiteFramework.Core.Scope;
 using LiteFramework.Hosting.Identity;
@@ -147,7 +147,7 @@ namespace LiteGame.Tests.EditMode
             using var rig = new TicketFlowRig();
             rig.Login();
 
-            MetaCall<JoinTicketInfo> call = rig.Flow.EnterRoomAsync("Room-A").GetAwaiter().GetResult();
+            var call = rig.Flow.EnterRoomAsync("Room-A").GetAwaiter().GetResult();
 
             Assert.IsTrue(call.Ok);
             Assert.AreEqual(1, rig.Client.TicketCalls);
@@ -172,7 +172,7 @@ namespace LiteGame.Tests.EditMode
             using var rig = new TicketFlowRig();
             rig.Login();
 
-            MetaCall<JoinTicketInfo> call = rig.Flow.CreateRoomAsync(2, 4, "sandbox", "k-2")
+            var call = rig.Flow.CreateRoomAsync(2, 4)
                 .GetAwaiter().GetResult();
 
             Assert.IsTrue(call.Ok);
@@ -180,9 +180,9 @@ namespace LiteGame.Tests.EditMode
             Assert.AreEqual(LiteSync.Protocol.BuildHash.Value, rig.Client.SeenBuildHash);
             Assert.AreEqual(2, rig.Client.SeenMapId, "请求地图行键原样透传");
             Assert.AreEqual(4, rig.Client.SeenExpectedPlayers, "请求期望人数原样透传");
-            Assert.AreEqual("sandbox", rig.Client.SeenTemplate, "显式入口模板原样透传");
-            Assert.AreEqual("k-2", rig.Client.SeenGmKey, "口令随本次请求携带");
-            Assert.AreEqual("R-NEW001", call.Value.RoomId, "房号 = 服务端出号（响应透传）");
+            Assert.IsTrue(string.IsNullOrEmpty(rig.Client.SeenTemplate));
+            Assert.IsTrue(string.IsNullOrEmpty(rig.Client.SeenGmKey));
+            Assert.AreEqual("R-NEW001", call.RoomId, "房号 = 服务端出号（响应透传）");
 
             Assert.IsTrue(rig.Machine.HasPending, "创建成功 = Match 排队");
             Assert.AreEqual(ProcedureId.Match, rig.Machine.PendingId);
@@ -193,6 +193,18 @@ namespace LiteGame.Tests.EditMode
             Assert.AreEqual(17778, join.Port);
             Assert.AreEqual("R-NEW001", join.RoomId);
             Assert.AreEqual("tkt-2", join.Ticket);
+
+            using var testRoom = new TicketFlowRig();
+            testRoom.Login();
+            var testCall = testRoom.Flow.CreateTestRoomAsync(2, "k-2").GetAwaiter().GetResult();
+            Assert.IsTrue(testCall.Ok);
+            Assert.AreEqual(1, testRoom.Client.CreateRoomCalls);
+            Assert.AreEqual(2, testRoom.Client.SeenMapId);
+            Assert.AreEqual(0, testRoom.Client.SeenExpectedPlayers);
+            Assert.AreEqual(RoomTemplates.TestRoomTemplate, testRoom.Client.SeenTemplate);
+            Assert.AreEqual("k-2", testRoom.Client.SeenGmKey);
+            Assert.AreEqual("R-NEW001", testCall.RoomId);
+            Assert.IsTrue(testRoom.Machine.HasPending);
         }
 
         [Test]
@@ -203,10 +215,10 @@ namespace LiteGame.Tests.EditMode
                 { InstanceId = "ins-1", Address = "no-port", RoomId = "Room-A", Ticket = "tkt-1", ExpiresAtMs = 2 });
             rig.Login();
 
-            MetaCall<JoinTicketInfo> call = rig.Flow.EnterRoomAsync("Room-A").GetAwaiter().GetResult();
+            var call = rig.Flow.EnterRoomAsync("Room-A").GetAwaiter().GetResult();
 
             Assert.IsFalse(call.Ok);
-            Assert.AreEqual(MetaFailureKind.InvalidResponse, call.Failure.Kind, "部署侧配错 = 确定性失败（重试无效）");
+            Assert.AreEqual("InvalidResponse", call.Reason, "部署侧配错 = 确定性失败（重试无效）");
             Assert.IsFalse(rig.Machine.HasPending, "不可解析不得排队 Match——避免连到错误端点");
             Assert.AreEqual(0, rig.Match.Enters);
         }
@@ -219,10 +231,10 @@ namespace LiteGame.Tests.EditMode
                 { InstanceId = "ins-2", Address = "no-port", RoomId = "R-NEW001", Ticket = "tkt-2", ExpiresAtMs = 3 });
             rig.Login();
 
-            MetaCall<JoinTicketInfo> call = rig.Flow.CreateRoomAsync().GetAwaiter().GetResult();
+            var call = rig.Flow.CreateRoomAsync().GetAwaiter().GetResult();
 
             Assert.IsFalse(call.Ok);
-            Assert.AreEqual(MetaFailureKind.InvalidResponse, call.Failure.Kind);
+            Assert.AreEqual("InvalidResponse", call.Reason);
             Assert.IsFalse(rig.Machine.HasPending, "不可解析不得排队 Match——避免连到错误端点");
             Assert.AreEqual(0, rig.Match.Enters);
         }
@@ -232,10 +244,10 @@ namespace LiteGame.Tests.EditMode
         {
             using var rig = new TicketFlowRig(configured: false);
 
-            MetaCall<JoinTicketInfo> call = rig.Flow.EnterRoomAsync("").GetAwaiter().GetResult();
+            var call = rig.Flow.EnterRoomAsync("").GetAwaiter().GetResult();
 
             Assert.IsFalse(call.Ok);
-            Assert.AreEqual("entry.not-configured", call.Failure.Code);
+            Assert.AreEqual("entry.not-configured", call.Reason);
             Assert.IsFalse(rig.Machine.HasPending, "未配置不得排队 Match");
         }
 

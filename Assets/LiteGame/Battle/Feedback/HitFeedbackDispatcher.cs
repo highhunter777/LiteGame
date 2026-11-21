@@ -18,7 +18,7 @@ namespace LiteGame.Battle.Feedback
     /// </summary>
     public sealed class HitFeedbackDispatcher : IDisposable
     {
-        private readonly SimView _view;
+        private readonly BattleEntityView _view;
         private readonly IEventSubscription _subscription;
         private readonly List<IHitFeedbackConsumer> _consumers = new List<IHitFeedbackConsumer>(4);
         private bool _disposed;
@@ -26,7 +26,7 @@ namespace LiteGame.Battle.Feedback
         /// <summary>已注册消费者数（诊断/测试面）。</summary>
         public int ConsumerCount => _consumers.Count;
 
-        public HitFeedbackDispatcher(SimView view)
+        public HitFeedbackDispatcher(BattleEntityView view)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _subscription = _view.Events?.SubscribeSignal<FrameEvent>(OnFrameEvent);   // 静默门之后
@@ -60,7 +60,7 @@ namespace LiteGame.Battle.Feedback
         }
 
         /// <summary>
-        /// 事件解析（一次性、集中在此——消费者不重复解析）： - 槽位：SimView.TryGetSlot（实体 Id → 稳定槽位）。
+        /// 事件解析（一次性、集中在此——消费者不重复解析）： - 槽位：BattleEntityView.TryGetSlot（实体 Id → 稳定槽位）。
         /// </summary>
         private HitFeedbackContext Resolve(in FrameEvent e)
         {

@@ -1,13 +1,13 @@
 using System.Collections;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Services.UI.Widgets.Panel;
-using LiteGame.App.Pages.Generated;
+using LiteGame.App.Pages;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine.TestTools;
 using LiteGame.Account.Http;
 using LiteGame.App.Lifecycle;
-using LiteGame.Lobby.RoomFlow;
+using LiteGame.Battle.Session.RoomFlow;
 
 
 namespace LiteGame.Tests.EditMode
@@ -51,7 +51,7 @@ namespace LiteGame.Tests.EditMode
                 RoomFlowOperation operation = rig.Lifetime.Current;
                 Assert.IsNotNull(operation, "操作句柄仍在（前置）");
 
-                rig.Session.LeaveMatch();                  // owner 退出：操作失效 + 请求回 Main
+                rig.BattleTerminator.LeaveMatch();                  // owner 退出：操作失效 + 请求回 Main
                 rig.Machine.Advance();
                 for (int i = 0; i < 20 && scenes.UnloadCalls == 0; i++)
                 {

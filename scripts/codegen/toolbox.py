@@ -13,13 +13,11 @@ Tools (form/operation details: the generator toolbox design doc, Docs design
 center; per-tool why/notes stay in each script's header):
   build-hash    buildHash generator; --check = build gate (Join handshake red line)
   proto         battle.proto -> Packages/com.litegame.sync/Protocol/Proto/Generated/Battle.cs
-  luban         table chain regen (C#/binary); alias of Luban/gen.bat
+  luban         table chain regen (C#/binary)
   sync-code     [StateLayer] fields -> EntitySlot.Sync.g.cs (checksum plumbing)
-  ui-page       #uiform + page prefabs -> UIPageCatalog.g.cs
-  ui-api        UIApiSpec.json -> UIBindIndex/UIBindBase/shim/dispatch/manifest/参考表
   refresh-hash  refresh orchestration: gen -> RoomServer build -> Unity recompile -> reconcile
 
-`all` runs ALL_ORDER (luban -> ui-page -> ui-api -> sync-code -> proto ->
+`all` runs ALL_ORDER (luban -> sync-code -> proto ->
 build-hash, the single source of the order: build-hash's source set contains the
 earlier artifacts, so it must run last). Generation mode requires --protoc and
 fails fast BEFORE any tool runs without it; --check forwards --check to every
@@ -40,8 +38,7 @@ fixture is missing it prints the unclassified list instead).
 Direct per-script invocation (python scripts/codegen/<script>.py) is deprecated:
 it still runs, prints one [deprecated] hint on stderr and points back here; the
 toolbox (and only the toolbox) is the supported entry, and every generated
-artifact's regen hint names `toolbox.py <tool>`. Luban/gen.bat stays a compat
-alias of `toolbox.py luban`.
+artifact's regen hint names `toolbox.py <tool>`.
 """
 
 import importlib.util
@@ -66,17 +63,15 @@ TOOL = 'toolbox'
 TOOLS = {
     'build-hash':   ('gen-build-hash.py', '[--check | --check-shared]',      'buildHash generator; --check is the build gate (Join handshake red line)'),
     'proto':        ('gen_proto.py',      '--protoc <protoc.exe>',           'battle.proto -> Generated/Battle.cs (protoc must match runtime version)'),
-    'luban':        ('gen_luban.py',      '[--python <python>]',             'table chain regen (C#/binary); alias of Luban/gen.bat'),
+    'luban':        ('gen_luban.py',      '[--python <python>]',             'table chain regen (C#/binary)'),
     'sync-code':    ('gen_sync_code.py',  '',                                '[StateLayer] fields -> EntitySlot.Sync.g.cs (checksum plumbing)'),
-    'ui-page':      ('gen-ui-page.py',    '[--check]',                        '#uiform + page prefabs -> UIPageCatalog.g.cs'),
-    'ui-api':       ('gen-ui-api.py',     '[--check]',                        'UIApiSpec.json -> UIBindIndex/UIBindBase/shim/dispatch/manifest/参考表'),
     'refresh-hash': ('refresh-hash.py',   '[--skip-server-build] [--skip-unity-recompile] [--allow-incomplete]', 'refresh orchestration: gen -> RoomServer build -> Unity recompile -> reconcile'),
 }
 
 # Strict generation order (single source of the `all` sequence). build-hash is
 # last because its source set covers the artifacts the earlier steps produce.
 # trig is NOT part of `all` (it needs a live Unity editor, and it is not a gate).
-ALL_ORDER = ['luban', 'ui-page', 'ui-api', 'sync-code', 'proto', 'build-hash']
+ALL_ORDER = ['luban', 'sync-code', 'proto', 'build-hash']
 
 # path_report providers doctor consumes. Each generator owns its declared paths
 # (constants / DEFAULT_* / OUT_*); doctor must never keep a second hand copy.
@@ -85,8 +80,6 @@ DOCTOR_PROVIDERS = (
     ('proto', 'gen_proto'),
     ('luban', 'gen_luban'),
     ('sync-code', 'gen_sync_code'),
-    ('ui-page', 'gen-ui-page'),
-    ('ui-api', 'gen-ui-api'),
     ('refresh-hash', 'refresh-hash'),
 )
 LOCAL_CHAIN_REL = 'scripts/local/local-chain.py'
@@ -118,7 +111,7 @@ Generation mode requires --protoc (protoc is not vendored in the repository);
 # ---------------------------------------------------------------------------
 # The table stays where its single source lives (the runtime SimTrig constants in
 # the same compile unit), so the toolbox forwards instead of reimplementing:
-# generation goes through LiteGame.Toolchain.SimTrigCli.Run(false) ->
+# generation goes through LiteGame.Editor.Toolchain.Actions.SimTrigCli.Run(false) ->
 # SimTrigToolActions.Run -> ToolWriteScope (the write allowlist is the
 # codegen.sim-trig outputs in scripts/gate/toolchain.json); --check is read-only
 # (SimTrigTableGenerator.IsUpToDate, EOL-normalised so a CRLF working copy does
@@ -126,8 +119,8 @@ Generation mode requires --protoc (protoc is not vendored in the repository);
 # a running Unity editor with the unity-pipeline server.
 UNITY_PORT_REL = 'Library/Pipeline/.unity-pipeline-port'
 TRIG_SOURCE_REL = 'Packages/com.litegame.sim/Determinism/SimTrigTables.cs'
-TRIG_CHECK_CODE = 'return LiteGame.Toolchain.SimTrigCli.IsUpToDate();'
-TRIG_GENERATE_CODE = 'return LiteGame.Toolchain.SimTrigCli.Run(false);'
+TRIG_CHECK_CODE = 'return LiteGame.Editor.Toolchain.Actions.SimTrigCli.IsUpToDate();'
+TRIG_GENERATE_CODE = 'return LiteGame.Editor.Toolchain.Actions.SimTrigCli.Run(false);'
 TRIG_EVAL_TIMEOUT = 300
 
 TRIG_USAGE = """usage:
@@ -135,7 +128,7 @@ TRIG_USAGE = """usage:
   python scripts/codegen/toolbox.py trig --check    # read-only freshness check
 
 trig drives {source} through a live Unity editor
-(LiteGame.Toolchain.SimTrigCli -> SimTrigToolActions.Run -> ToolWriteScope; the
+(LiteGame.Editor.Toolchain.Actions.SimTrigCli -> SimTrigToolActions.Run -> ToolWriteScope; the
 write allowlist is the codegen.sim-trig outputs of scripts/gate/toolchain.json).
 It is not part of `all` and is not a gate.""".format(source=TRIG_SOURCE_REL)
 

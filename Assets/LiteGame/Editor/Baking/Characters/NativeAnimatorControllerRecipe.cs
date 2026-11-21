@@ -79,7 +79,9 @@ namespace LiteGame.Editor.Baking.Characters
             When(cancel, NativeAnimatorContract.IsDead, true);
             controller.layers = new[] {
                 new AnimatorControllerLayer { name = NativeAnimatorContract.BaseLayer, defaultWeight = 1f, stateMachine = body },
-                new AnimatorControllerLayer { name = NativeAnimatorContract.ReloadLayer, defaultWeight = 1f, stateMachine = upper,
+                // 权重 0：层平时不参与混合。空状态无 motion，权重非 0 会把上半身（含手）洗成绑定姿势；
+                // 换弹期由驱动 SetLayerWeight 拉起（Unity 层权重不支持参数绑定）。
+                new AnimatorControllerLayer { name = NativeAnimatorContract.ReloadLayer, defaultWeight = 0f, stateMachine = upper,
                     avatarMask = mask, blendingMode = AnimatorLayerBlendingMode.Override }
             };
             return controller;

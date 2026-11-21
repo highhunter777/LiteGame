@@ -26,7 +26,7 @@ namespace LiteGame.Tests.EditMode
         private static string ReadFixture()
         {
             Assert.IsTrue(File.Exists(FixturePath),
-                $"夹具缺失：{FixturePath}（应由 scripts/gen-candidate.ps1 生成并入库）");
+                $"夹具缺失：{FixturePath}（应检出仓库内的已签名测试夹具）");
             return File.ReadAllText(FixturePath);
         }
 

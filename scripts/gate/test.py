@@ -124,7 +124,7 @@ def _restore_and_build(name, project, dotnet):
         )
 
     solution = project / "Tests" / "Tests.slnx"
-    # 共享包（Server/RoomServer 以 PackageReference 消费）：缺件/过期才重打，产物在 LocalPackages/（不入库）
+    # 共享包（服务端以 PackageReference 消费）：缺件/过期才重打，产物在 LocalPackages/（不入库）
     packer = project / "scripts" / "build" / "pack-shared.py"
     if packer.exists():
         info("quality/test", "-> ensure shared packages (LocalPackages/)")
@@ -281,6 +281,19 @@ def invoke_namespace_path(project, profile, results, run_id):
         raise
 
 
+def invoke_server_arch(project, profile, results, run_id):
+    """服务端分层架构守卫（B1）：G1 依赖方向 / G2 出口单源 / G3 无归属容器 / L1 层目录准入。"""
+    info("quality/server-arch", "=== server-arch (服务端三层) ===")
+    script = project / "scripts" / "gate" / "server-arch.py"
+    if not script.is_file():
+        raise RuntimeError(f"server-arch script missing: {script}")
+    try:
+        run_or_raise([sys.executable, str(script), "--root", str(project)], "server-arch", cwd=project)
+    except RuntimeError as exc:
+        write_summary(results, suite="L1", profile=profile, status="fail", run_id=run_id, error=str(exc))
+        raise
+
+
 def invoke_l2(project, results):
     if os.name != "nt":
         raise RuntimeError("L2 requires Windows, a complete Unity project and a licensed Unity Editor.")
@@ -336,6 +349,7 @@ def main(argv=None):
     try:
         if args.suite in {"L1", "All"}:
             invoke_namespace_path(project, args.profile, results, run_id)
+            invoke_server_arch(project, args.profile, results, run_id)
         if args.suite == "L1":
             invoke_dotnet_suite(
                 "L1",

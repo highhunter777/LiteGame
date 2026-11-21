@@ -24,7 +24,7 @@ namespace LiteGame.Tests.EditMode
         {
             var world = new SimWorldState { RngState = 1UL };
             long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
-            SimView view = BuildLocalView(world, selfId);
+            BattleEntityView view = BuildLocalView(world, selfId);
             var (plane, reticle) = BuildCanvasRects();
             var (hip, ads) = BuildFormObjects(reticle);
 
@@ -39,9 +39,9 @@ namespace LiteGame.Tests.EditMode
 
         // ---- 底座（与 BattleCrosshairEditModeTests 同形态：灰盒视图 + 画布几何）----
 
-        private SimView BuildLocalView(SimWorldState world, long selfId)
+        private BattleEntityView BuildLocalView(SimWorldState world, long selfId)
         {
-            SimView view = new SimView(world, WeaponConfig.Loaded, null,
+            BattleEntityView view = new BattleEntityView(world, WeaponConfig.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),
                 recycler: null);
             view.AlignLocal(selfId);

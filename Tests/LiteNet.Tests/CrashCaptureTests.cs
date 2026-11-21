@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using System.Text.Json;
-using RoomServer.Diagnostics;
+using Server.Features.Diagnostics;
 using Xunit;
 
 namespace LiteNet.Tests

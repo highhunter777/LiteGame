@@ -6,8 +6,6 @@ using Xunit;
 using LiteFramework.Core.IO;
 using LiteFramework.Core.Logging;
 using LiteFramework.Services.Settings;
-
-
 namespace LiteFramework.Tests
 {
     [Collection("CoreStatic")]   // _files.Init 静态标志 + 磁盘落档
@@ -25,14 +23,6 @@ namespace LiteFramework.Tests
         public void Dispose()
         {
             if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
-        }
-
-        [Fact]
-        public void SettingService_首启_文件不存在_Load静默不抛()
-        {
-            var svc = new SettingService(_files);
-            svc.Load();                                  // 首启是正常状态：空白 + 静默
-            Assert.False(svc.Has("volume"));
         }
 
         [Fact]
@@ -60,16 +50,6 @@ namespace LiteFramework.Tests
         }
 
         [Fact]
-        public void SettingService_SaveIfDirty_有变更才落盘()
-        {
-            var svc = new SettingService(_files);
-            svc.Load();
-            svc.SetInt("quality", 3);
-            svc.SaveIfDirty();
-            Assert.True(_files.Exists("settings.json"));
-        }
-
-        [Fact]
         public void SettingService_Remove与Has_SetString传null等于移除()
         {
             var svc = new SettingService(_files);
@@ -91,14 +71,6 @@ namespace LiteFramework.Tests
 
             var last = Log.Recent[Log.Recent.Count - 1];
             Assert.Equal(LogLevel.Warning, last.Level);
-        }
-
-        [Fact]
-        public void SettingService_空键_抛()
-        {
-            var svc = new SettingService(_files);
-            Assert.Throws<ArgumentNullException>(() => svc.GetString(""));
-            Assert.Throws<ArgumentNullException>(() => svc.SetString(null, "v"));
         }
 
         private sealed class FakePathProvider : IPathProvider

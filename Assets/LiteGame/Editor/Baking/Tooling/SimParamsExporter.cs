@@ -15,7 +15,7 @@ namespace LiteGame.Editor.Baking.Tooling
     public static class SimParamsExporter
     {
         private const string NextStep =
-            "下一步：Luban/gen.bat → python scripts/codegen/toolbox.py build-hash → 两端需重建";
+            "下一步：python scripts/codegen/toolbox.py luban → python scripts/codegen/toolbox.py build-hash → 两端需重建";
 
         private const string BackupDir = "Temp/combatgeom-backups";
 

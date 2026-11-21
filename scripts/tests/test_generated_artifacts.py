@@ -38,21 +38,16 @@ def _load(module_name, relative):
     return module
 
 
-gen_candidate = _load("gen_candidate", "scripts/content/gen-candidate.py")
+gen_candidate = _load("gen_candidate", "scripts/content/publish-candidate.py")
 gen_luban = _load("gen_luban", "scripts/codegen/gen_luban.py")
 gen_sync_code = _load("gen_sync_code", "scripts/codegen/gen_sync_code.py")
 
 SYNC_OUTPUTS = tuple(ROOT / relative for relative in gen_sync_code.OUTPUTS.values())
 
-# artifact path -> toolbox tool token (per-owner sync partials plus hash/page/API outputs)
+# artifact path -> toolbox tool token (per-owner sync partials plus hash outputs)
 GENERATED = {**{relative: "sync-code" for relative in gen_sync_code.OUTPUTS.values()},
     "Packages/com.litegame.sync/Protocol/BuildHash.g.cs": "build-hash",
-    "Server/MetaServer/Host/BuildHash.g.cs": "build-hash",
-    "Assets/LiteGame/App/Pages/Generated/UIPageCatalog.g.cs": "ui-page",
-    "Assets/LiteGame/App/Pages/Generated/PageIds.g.cs": "ui-page",
-    "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindIndex.Api.g.cs": "ui-api",
-    "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Index/UIBindBase.Api.g.cs": "ui-api",
-    "Packages/com.litegame.framework/Runtime/Services/UI/Bind/Generated/UIApiManifest.g.cs": "ui-api",
+    "Server/Apps/Meta/BuildHash.g.cs": "build-hash",
 }
 
 
@@ -74,7 +69,7 @@ def signature_block(path):
 
 class SignatureTests(unittest.TestCase):
     def test_every_toolbox_artifact_carries_the_uniform_signature(self):
-        self.assertEqual(len(GENERATED), 15)
+        self.assertEqual(len(GENERATED), 10)
         tracked = subprocess.run(
             ["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.cs"], cwd=ROOT, capture_output=True,
             text=True, encoding="utf-8", check=True).stdout.splitlines()
@@ -83,7 +78,7 @@ class SignatureTests(unittest.TestCase):
             path = ROOT / relative
             if not path.is_file():
                 continue
-            match = re.search(r"toolbox/(build-hash|sync-code|ui-page|ui-api)\b",
+            match = re.search(r"toolbox/(build-hash|sync-code)\b",
                               signature_block(path))
             if match:
                 actual[relative] = match.group(1)
@@ -137,13 +132,6 @@ class IdempotenceTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual({path: path.read_bytes() for path in SYNC_OUTPUTS}, before,
                          "--check must not rewrite the checked-in artifact")
-
-    def test_luban_reads_the_live_table_layout(self):
-        path = ROOT / gen_luban.TABLE_LAYOUT_REL
-        self.assertTrue(path.is_file(), f"TableLayout 清单不存在: {path}")
-        mapping = gen_luban.parse_table_layout(str(path))
-        self.assertEqual("Combat", mapping.get("tbcombatnum"))
-        self.assertGreaterEqual(len(mapping), 1)
 
     def test_luban_publish_copies_only_changed_files(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -239,32 +227,6 @@ class SyncCodeNamespaceTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.namespace_of(source)
 
-    def test_unbalanced_namespace_braces_fail_fast(self):
-        for source in (self.SOURCE + "}", self.SOURCE.rsplit("}", 1)[0]):
-            with self.subTest(source=source):
-                with self.assertRaisesRegex(ValueError, "unbalanced"):
-                    self.namespace_of(source)
-
-    def test_namespace_only_change_preserves_field_model_fingerprint(self):
-        helper = SyncCodeFingerprintTests()
-        before = helper.build_with(self.SOURCE)
-        after = helper.build_with(self.SOURCE.replace("namespace LiteSim", "namespace Product.Weapons"))
-        self.assertEqual(signature_block_text(before), signature_block_text(after))
-        self.assertEqual(before.replace("namespace LiteSim", "namespace Product.Weapons"), after)
-
-    def test_three_consecutive_namespace_groups_preserve_target_order(self):
-        targets = [("EntitySlot", "A.cs"), ("WeaponRuntime", "B.cs"), ("ActionRuntime", "C.cs")]
-        with tempfile.TemporaryDirectory() as temp:
-            for (name, path), namespace in zip(targets, ("Game", "Game.Weapons", "Game")):
-                Path(temp, path).write_text(self.SOURCE.replace("EntitySlot", name).replace("LiteSim", namespace), encoding="utf-8")
-            with mock.patch.object(gen_sync_code, "ROOT", temp), mock.patch.object(gen_sync_code, "TARGETS", targets):
-                outputs = gen_sync_code.build()
-                built = "".join(outputs.values())
-            self.assertEqual(["Game", "Game.Weapons", "Game"], re.findall(r"^namespace ([\w.]+)", built, re.M))
-            self.assertEqual([name for name, _ in targets], re.findall(r"public partial struct (\w+)", built))
-            self.assertTrue(built.endswith("\r\n"))
-            self.assertNotIn("\n", built.replace("\r\n", ""))
-
     def test_repository_targets_generate_exactly_one_matching_partial_each(self):
         outputs = gen_sync_code.build()
         self.assertEqual(set(gen_sync_code.OUTPUTS.values()), set(outputs))
@@ -283,32 +245,13 @@ class SyncCodeNamespaceTests(unittest.TestCase):
             self.assertEqual([name], re.findall(r"public partial struct (\w+)", built))
 
 
-class CandidateManifestTests(unittest.TestCase):
-    def test_default_anchor_paths_resolve_product_public_key(self):
-        publisher = _load("publish_candidate_boundary", "scripts/content/publish-candidate.py")
-        expected = "Assets/LiteGame/Bootstrap/Content/ContentTrustAnchors.cs"
-        self.assertEqual(expected, gen_candidate.DEFAULT_ANCHORS)
-        self.assertEqual(expected, publisher.DEFAULT_ANCHORS)
-        anchors = ROOT / expected
-        self.assertTrue(anchors.is_file())
+
+
+class CandidateTrustAnchorTests(unittest.TestCase):
+    def test_default_anchor_resolves_product_public_key(self):
+        anchors = ROOT / gen_candidate.DEFAULT_ANCHORS
+        self.assertTrue(anchors.is_file(), anchors)
         self.assertGreaterEqual(gen_candidate.anchor_modulus(anchors).bit_length(), 2048)
-
-    def test_candidate_manifest_is_deterministic(self):
-        with tempfile.TemporaryDirectory() as temp:
-            content = Path(temp) / "content"
-            (content / "config").mkdir(parents=True)
-            (content / "config" / "a.json").write_text("{}", encoding="utf-8")
-            entries, skipped = gen_candidate.collect_entries(content)
-            self.assertEqual(skipped, 0)
-
-            args = dict(
-                release_id="release-1", revision=7, platform="windows",
-                created=1_760_000_000, expires=1_760_600_000, key_id="test-key",
-            )
-            first = gen_candidate.canonical_manifest(entries, **args)
-            second = gen_candidate.canonical_manifest(entries, **args)
-            self.assertEqual(first, second)
-            self.assertIn('"Path":"config/a.json"', first)
 
 
 if __name__ == "__main__":

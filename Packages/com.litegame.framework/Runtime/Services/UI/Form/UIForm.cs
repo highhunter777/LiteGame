@@ -1,6 +1,5 @@
 using System;
 using System.Threading;
-using LiteFramework;
 using LiteFramework.Adapters.Unity.Objects;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,13 +7,10 @@ using UnityEngine.UI;
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Logging;
 using LiteFramework.Core.Scope;
-using LiteFramework.Hosting.Lifecycle;
 using LiteFramework.Services.Localization;
 using LiteFramework.Services.UI.Form.Logic;
 using LiteFramework.Services.UI.Layer;
 using LiteFramework.Services.UI.Localization;
-using LiteFramework.Services.UI.Style;
-using LiteFramework.Services.UI.Style.Theme;
 
 
 namespace LiteFramework.Services.UI.Form
@@ -37,32 +33,17 @@ namespace LiteFramework.Services.UI.Form
 
         internal Action<string> ToastHandler { get; set; }
 
-        internal void ShowToast(string text)
+        public void ShowToast(string text)
             => (ToastHandler ?? throw new InvalidOperationException("页面未注入 Toast 反馈入口"))(text);
 
-        /// <summary>位置基线（实例化时刻的 anchoredPosition，含 prefab 作者意图）——复用/重开复位用。</summary>
+        /// <summary>转场结束后复位到 Prefab 的位置。</summary>
         private readonly Vector2 _baselinePos;
 
-        // ---- 展示作用域（§4.4——"每次打开到关闭"的 CTS 与代次）----。
-
-        private int _displayGeneration;
-
-        /// <summary>
-        /// 本次展示的 <see cref="ClientScope"/>（每次打开重建、关闭 Dispose）。
-        /// </summary>
         private ClientScope _displayScope;
 
-        /// <summary>展示代次（每次打开递增）：异步图片/网络结果/动画回调**写入前验证**
-        /// （<see cref="IsDisplayCurrent"/>）——复用后的新页面不被旧回调污染（§4.3）。</summary>
-        public int DisplayGeneration => _displayGeneration;
-
-        /// <summary>本次展示的取消令牌（展示作用域）：打开时创建、关闭时取消——页面内跨帧异步
-        /// （图标加载/网络请求/延时任务）绑定它，界面关闭即级联取消。池化复用安全（每次打开重建）。</summary>
+        public int DisplayGeneration { get; private set; }
         public CancellationToken DisplayToken => _displayScope?.Token ?? CancellationToken.None;
-
-        /// <summary>代次核验：迟到结果凭旧代次写入 = 污染复用后的新页面——必须丢弃（§4.3）。</summary>
-        public bool IsDisplayCurrent(int generation)
-            => generation == _displayGeneration && IsOpen;
+        public bool IsDisplayCurrent(int generation) => generation == DisplayGeneration && IsOpen;
 
         public UIForm(PageDefinition info, GameObject root)
         {
@@ -84,80 +65,35 @@ namespace LiteFramework.Services.UI.Form
 
         // ---- 生命周期迁移（UIService 编排调用；守卫 + 逻辑回调定序）----。
 
-        /// <summary>
-        /// 显示前复位（§4.2，首次与复用共用）：激活对象、复位 alpha 与位置基线（默认离场表现会把 alpha 收成 0，不复位则复用后"页在但看不见"）。
-        /// </summary>
         internal void PrepareForShow()
         {
+            DisplayGeneration++;
+            _displayScope = new ClientScope($"UIForm[{Id}].Display");
+            _staticText = new UIStaticTextBinder(Root.transform);
+            CanvasGroup.interactable = false;
             Root.SetActive(true);
-            _staticText ??= new UIStaticTextBinder(Root.transform);   // 页面级静态文案（无标记时零订阅）
-            ApplyTheme();                                    // 令牌现值应用（P2-3 B2：refs + IThemeBound 注入；无 ThemeProvider 时零动作）
-            BeginDisplay();                                  // 展示代次递增 + 新展示作用域（每次打开一份）
-            if (CanvasGroup != null)
-            {
-                CanvasGroup.alpha = 1f;
-                CanvasGroup.interactable = true;
-                CanvasGroup.blocksRaycasts = true;
-            }
-            if (Root.transform is RectTransform rt) rt.anchoredPosition = _baselinePos;
+            if (State == UIFormState.Loading) ResetShowVisual();
         }
 
-        /// <summary>开启一次展示（PrepareForShow 内调用）：代次递增 + 重建展示作用域（旧的已在上次关闭释放）。</summary>
-        private void BeginDisplay()
+        internal void ResetShowVisual()
         {
-            _displayGeneration++;
-            _displayScope?.Dispose();                          // 防御：上次关闭未走 EnterClosing 时兜底
-            _displayScope = new ClientScope($"UIForm[{Id}].Display#{_displayGeneration}");
+            CanvasGroup.alpha = 1f;
+            if (Root.transform is RectTransform rect) rect.anchoredPosition = _baselinePos;
         }
 
-        /// <summary>首次与缓存打开共用提交；仅首次执行 OnInit，OnShow 失败均由服务回滚。</summary>
         internal bool EnterActive(IUIData data)
         {
-            bool first = State == UIFormState.Loading;
-            if (!first && State != UIFormState.Recycled)
-                throw new InvalidOperationException($"UIForm[{Id}] 状态 {State} 不允许打开");
-            State = UIFormState.Active;
-            if (first && !SafeCall.TryInvoke(() => Logic.OnInit(this, data), $"UIForm[{Id}].OnInit")) return false;
+            Transit(UIFormState.Loading, UIFormState.Active);
+            if (!SafeCall.TryInvoke(() => Logic.OnInit(this, data), $"UIForm[{Id}].OnInit")) return false;
+            if (!IsOpen) return false;
             ApplyLocale();
-            return SafeCall.TryInvoke(() => Logic.OnShow(data), $"UIForm[{Id}].OnShow");
+            return IsOpen && SafeCall.TryInvoke(() => Logic.OnShow(data), $"UIForm[{Id}].OnShow");
         }
 
-        /// <summary>语言服务工厂（<see cref="UIService"/> 装配时转发到本实例；null = 不注入——测试/工具装配）。
-        /// 经 <see cref="ILocaleBound"/> 可选能力注入逻辑；注入时机 = OnInit 之后（绑定索引已建）——
-        /// 池化复用不重跑 OnInit（绑定随索引留存），换表重建索引后再注入一次。</summary>
         internal Func<ILocalizationService> LocaleProvider { get; set; }
-
-        /// <summary>主题资产工厂（P2-3 B2；<see cref="UIService"/> 装配时转发；null = 不注入——测试/工具装配，
-        /// 页面保持 prefab 烘焙值）。经 <see cref="UIStyleRef"/>（声明应用）与 <see cref="IThemeBound"/>
-        /// （能力注入）两条面消费；注入时机 = PrepareForShow（首次与复用同缝——每次打开重应用，主题切换可演进）。</summary>
-        internal Func<UIThemeAsset> ThemeProvider { get; set; }
 
         /// <summary>页面静态文案（<see cref="LTextKeyRef"/>）绑定；与逻辑语言注入同寿命，关闭即退订。</summary>
         private UIStaticTextBinder _staticText;
-
-        /// <summary>主题降级是否已告警（每实例一次——ThemeProvider 装载失败不应每次开页刷 Warning）。</summary>
-        private bool _themeDegradedWarned;
-
-        /// <summary>应用主题令牌现值（PrepareForShow 内调用）：委托 <see cref="UIThemeBinder"/>——IThemeBound 注入
-        /// ＋ UIStyleRef 应用（跳过 IThemeGraphicWriter 真正认领的 Graphic）。降级＝资产缺失保持烘焙值，Warning 一次不阻断开页。</summary>
-        private void ApplyTheme()
-        {
-            Func<UIThemeAsset> provider = ThemeProvider;
-            if (provider == null) return;                    // 未装配（测试/工具）——零动作
-
-            UIThemeAsset asset = SafeCall.Invoke(provider, $"UIForm[{Id}].ThemeProvider");
-            if (asset == null)
-            {
-                if (!_themeDegradedWarned)
-                {
-                    _themeDegradedWarned = true;
-                    Log.Warning($"主题资产未就绪——UIForm[{Id}] 保持 prefab 烘焙值（样式令牌不应用）", LogTag.UI);
-                }
-                return;
-            }
-
-            UIThemeBinder.Apply(Root, UIStyleResolver.FromAsset(asset), $"UIForm[{Id}]");
-        }
 
         /// <summary>每次打开提交前注入语言服务；实现 ILocaleBound 的逻辑才生效。</summary>
         private void ApplyLocale()
@@ -181,8 +117,6 @@ namespace LiteFramework.Services.UI.Form
         /// 遮盖与暂停都不改变关得掉的事实。</summary>
         public bool IsOpen => State is UIFormState.Active or UIFormState.Covered or UIFormState.Paused;
 
-        /// <summary>逻辑落空（§10.2 env 重建 / 开门前置）：解绑并释放旧逻辑引用、逻辑置空，
-        /// 下次显示前按当前注册表重新解析。</summary>
         internal void DropLogic()
         {
             try { Logic?.Release(); }
@@ -190,6 +124,8 @@ namespace LiteFramework.Services.UI.Form
             {
                 Logic = NullUIFormLogic.Instance;
                 ToastHandler = null;
+                PageContext = null;
+                LocaleProvider = null;
             }
         }
 
@@ -219,8 +155,6 @@ namespace LiteFramework.Services.UI.Form
             SafeCall.Invoke(() => Logic.OnReveal(), $"UIForm[{Id}].OnReveal");
         }
 
-        /// <summary>开始关闭（Active/Covered/Paused 三态均可）：OnHide 已调，停在 Closing——
-        /// §2.2 转场策略可在此等待动画后再 Recycle。遮盖/暂停不是"关不掉"的理由（§4.1）。</summary>
         internal void EnterClosing()
         {
             if (!IsOpen)
@@ -228,50 +162,25 @@ namespace LiteFramework.Services.UI.Form
                     $"UIForm[{Id}] 非法状态迁移:{State} → Closing（仅 Active/Covered/Paused 可关闭）");
             State = UIFormState.Closing;
             SafeCall.Invoke(() => Logic.OnHide(), $"UIForm[{Id}].OnHide");
-            _staticText?.Unbind();                     // 关闭即退订：池化复用不得继续被语言事件刷新
-
-            // 展示作用域收尾（§4.4 / §6.2 UI 行）：一次 Dispose 取消本次打开的在途异步 （图标/请求/延时任务级联取消）**并**逆序释放登记项（订阅袋等）—— 顺序由作用域保证，不靠本方法手写。
+            _staticText?.Unbind();
             _displayScope?.Dispose();
-            _displayScope = null;                      // 置空以支持池化复用：下次显示时重建
-
-            // 界面级订阅清零：OnHide 之后、落池之前（与按钮 UnbindAll 同一时点语义——
-            // 池化复用跨环境的安全垫，防"回收期间事件打进已关闭界面"）。
+            _displayScope = null;
             _subs?.Dispose();
-            _subs = null;                              // 置空以支持池化复用：下次显示时按需重建
+            _subs = null;
         }
 
-        /// <summary>
-        /// 界面级订阅袋：订阅的事件随界面关闭自动清零（**登记进展示作用域**，随 <see cref="EnterClosing"/> 的作用域 Dispose 一并释放），池化复用安全。
-        /// </summary>
+        private SubscriptionBag _subs;
+
         public SubscriptionBag Subscriptions
         {
             get
             {
-                if (State == UIFormState.Closing || State == UIFormState.Recycled)
-                {
-                    const string msg = "已关闭/已回收的界面不得再订阅事件（订阅袋不会再被释放 → 必然泄漏）";
-                    if (DevBuildFacts.IsDevelopment) throw new InvalidOperationException($"UIForm[{Id}]: {msg}");
-                    Log.Error($"UIForm[{Id}]: {msg}", LogTag.UI);
-                }
-                // 每次展示一枚新袋、登记进本次展示作用域——关闭时随作用域逆序释放，
-                // 不跨展示复用（复用即"旧订阅打进新页面"的来源）。同一展示内重复取到同一枚（惰性）。
+                if (State == UIFormState.Disposed) throw new ObjectDisposedException(nameof(UIForm));
+                if (State == UIFormState.Closing) throw new InvalidOperationException("界面关闭时不得新增订阅");
                 return _subs ??= new SubscriptionBag();
             }
         }
 
-        /// <summary>本次展示的订阅袋（惰性；随 <see cref="EnterClosing"/> 的作用域释放置空）。</summary>
-        private SubscriptionBag _subs;
-
-        /// <summary>落池：Closing → Recycled（SetActive false）。</summary>
-        internal void Recycle()
-        {
-            Transit(UIFormState.Closing, UIFormState.Recycled);
-            Root.SetActive(false);
-        }
-
-        /// <summary>实例真正销毁（缓存淘汰/显式 Destroy/Shutdown 终态）：
-        /// 释放逻辑、取消展示令牌、标记 Disposed、销毁 GameObject——租约由 UIService 释放。
-        /// 之后本 UIForm 对象不可再复用（再次打开 = 全新实例）。</summary>
         internal void DestroyInstance()
         {
             if (State == UIFormState.Disposed) return;
@@ -284,7 +193,11 @@ namespace LiteFramework.Services.UI.Form
             _displayScope = null;
             Attempt(() => _subs?.Dispose());
             _subs = null;
-            if (Root != null) Attempt(() => UnityObjects.Destroy(Root));
+            if (Root != null)
+            {
+                Attempt(() => Root.SetActive(false));
+                Attempt(() => UnityObjects.Destroy(Root));
+            }
             if (failure != null) Log.Error(failure, $"UIForm[{Id}].Destroy");
 
             void Attempt(Action cleanup)

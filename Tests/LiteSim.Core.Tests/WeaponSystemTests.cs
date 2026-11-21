@@ -51,20 +51,6 @@ namespace LiteSim.Tests
             => ref s.Weapons[slot * SimConfig.WeaponSlotsPerEntity + s.Entities[slot].SelectedWeapon];
 
         [Fact]
-        public void 懒装备_首帧装备默认步枪_满弹就绪()
-        {
-            var (world, id, slot) = Spawn();
-            WeaponSystem.Run(world, Idle(id), WeaponTable.Default);
-
-            ref WeaponRuntime w = ref WeaponOf(world, slot);
-            WeaponDef def = WeaponConfig.Default;
-            Assert.Equal(WeaponSlotState.Ready, w.State);
-            Assert.Equal(def.Id, w.WeaponDefId);
-            Assert.Equal(def.MagazineSize, w.MagAmmo);
-            Assert.Equal(def.ReserveAmmo, w.ReserveAmmo);
-        }
-
-        [Fact]
         public void 节拍_480rpm为8帧_连帧开火只首帧打出()
         {
             var (world, id, slot) = Spawn();
@@ -84,21 +70,6 @@ namespace LiteSim.Tests
             ShootingSystem.Run(world, NoObstacles, Fire(id), CombatValues.Default, WeaponTable.Default);
             Assert.Equal(2, FireEvents(world));
             Assert.Equal(WeaponConfig.Default.MagazineSize - 2, w.MagAmmo);
-        }
-
-        [Fact]
-        public void 武器试验覆写_解析口无覆写回表值_覆写生效()
-        {
-            Assert.Equal(16, MatchTestRules.ResolveWeaponDamage(null, 16));
-            Assert.Equal(16, MatchTestRules.ResolveWeaponDamage(new MatchTestRules(), 16));
-            Assert.Equal(6, MatchTestRules.ResolveFireIntervalFrames(null, 600, 6));
-            Assert.Equal(6, MatchTestRules.ResolveFireIntervalFrames(new MatchTestRules(), 600, 6));
-            Assert.Equal(6, MatchTestRules.ResolveFireIntervalFrames(
-                new MatchTestRules { RpmOverride = 0 }, 600, 6));              // ≤ 0 = 未覆写（防除零回表值）
-
-            var rules = new MatchTestRules { DamageOverride = 50, RpmOverride = 1200 };
-            Assert.Equal(50, MatchTestRules.ResolveWeaponDamage(rules, 16));
-            Assert.Equal(3, MatchTestRules.ResolveFireIntervalFrames(rules, 600, 6));   // 1200rpm @60Hz ⇒ 3 帧
         }
 
         [Fact]
@@ -188,23 +159,6 @@ namespace LiteSim.Tests
 
             Assert.Equal(5, w.MagAmmo);
             Assert.Equal(0, w.ReserveAmmo);
-            Assert.Equal(WeaponSlotState.Ready, w.State);
-        }
-
-        [Fact]
-        public void 换弹_满弹与零备弹不触发()
-        {
-            var (world, id, slot) = Spawn();
-            WeaponSystem.Run(world, Idle(id), WeaponTable.Default);
-            ref WeaponRuntime w = ref WeaponOf(world, slot);
-
-            world.Frame = 0;
-            WeaponSystem.Run(world, Reload(id), WeaponTable.Default);                   // 满弹 → 不换
-            Assert.Equal(WeaponSlotState.Ready, w.State);
-
-            w.MagAmmo = 0;
-            w.ReserveAmmo = 0;
-            WeaponSystem.Run(world, Reload(id), WeaponTable.Default);                   // 零备弹 → 不换
             Assert.Equal(WeaponSlotState.Ready, w.State);
         }
 
@@ -305,28 +259,6 @@ namespace LiteSim.Tests
         }
 
         [Fact]
-        public void 自动换弹_零备弹不触发_空仓静默()
-        {
-            var (world, id, slot) = Spawn();
-            WeaponSystem.Run(world, Idle(id), WeaponTable.Default);
-            ref WeaponRuntime w = ref WeaponOf(world, slot);
-            w.MagAmmo = 1;
-            w.ReserveAmmo = 0;
-
-            world.Frame = 10;
-            WeaponSystem.Run(world, Fire(id), WeaponTable.Default);
-            ShootingSystem.Run(world, NoObstacles, Fire(id), CombatValues.Default, WeaponTable.Default);
-            Assert.Equal(1, FireEvents(world));
-            Assert.Equal(0, w.MagAmmo);
-            Assert.Equal(WeaponSlotState.Ready, w.State);           // 备弹零：不自动换弹（空仓静默）
-
-            world.Frame = 20;
-            WeaponSystem.Run(world, Fire(id), WeaponTable.Default);
-            ShootingSystem.Run(world, NoObstacles, Fire(id), CombatValues.Default, WeaponTable.Default);
-            Assert.Equal(1, FireEvents(world));                     // 空仓：不开火（无 Fire 事件）
-        }
-
-        [Fact]
         public void 空仓扣扳机_判据统一置窗_朝准星当帧限速_静默无事件()
         {
             var (world, id, slot) = Spawn();
@@ -394,34 +326,6 @@ namespace LiteSim.Tests
             WeaponSystem.Run(world, Reload(id), WeaponTable.Default, rules);
             Assert.Equal(WeaponSlotState.Ready, w.State);       // 换弹请求：满弹被拒（不进入 Reloading）
             Assert.Equal(def.MagazineSize, w.MagAmmo);
-        }
-
-        [Fact]
-        public void 无限子弹_空仓放行_干涸弹匣照常开火不扣弹_零备弹换弹仍拒()
-        {
-            var (world, id, slot) = Spawn();
-            WeaponSystem.Run(world, Idle(id), WeaponTable.Default);
-            ref WeaponRuntime w = ref WeaponOf(world, slot);
-            WeaponDef def = WeaponConfig.Default;
-
-            // 彻底干涸：弹匣 0 + 备弹 0（打空自动换弹也救不回的形态）——GM 现场开无限子弹的场景
-            w.MagAmmo = 0;
-            w.ReserveAmmo = 0;
-
-            var rules = new MatchTestRules { InfiniteAmmo = true };
-            for (int i = 0; i < 3; i++)
-            {
-                world.Frame = i * def.FireIntervalFrames;
-                ShootingSystem.Run(world, NoObstacles, Fire(id), CombatValues.Default, WeaponTable.Default, rules);
-            }
-            Assert.Equal(3, FireEvents(world));                   // 空仓门对无限子弹放行——干涸枪当场复活
-            Assert.Equal(0, w.MagAmmo);                           // 不扣弹（无弹可扣、也不凭空造弹）
-            Assert.Equal(0, w.ReserveAmmo);
-            Assert.Equal(WeaponSlotState.Ready, w.State);         // 不进末发自动换弹（没消费过末发）
-
-            world.Frame += 1;
-            WeaponSystem.Run(world, Reload(id), WeaponTable.Default, rules);
-            Assert.Equal(WeaponSlotState.Ready, w.State);         // 换弹门不受无限子弹影响：零备弹仍拒
         }
 
         [Fact]

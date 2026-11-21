@@ -6,7 +6,7 @@ using LiteSync.Snapshot;
 namespace LiteGame.Battle.View
 {
     /// <summary>
-    /// 表现视图端口（路线图 M0 接缝 1）：对局上下文只持本端口，不认识具体视图实现 （战斗表现 SimView 实现它）。
+    /// 表现视图端口（路线图 M0 接缝 1）：对局上下文只持本端口，不认识具体视图实现 （战斗表现 BattleEntityView 实现它）。
     /// </summary>
     public interface IBattleView
     {

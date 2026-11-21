@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using LiteFramework.Services.UI.Form;
+using LiteSync.Protocol.Proto;
 
 namespace LiteGame.Battle.Settlement.Presentation
 {
@@ -36,6 +37,19 @@ namespace LiteGame.Battle.Settlement.Presentation
         /// <summary>结束原因枚举名（页面按值域拼文案键）。</summary>
         public readonly string Reason;
         public readonly IReadOnlyList<Row> Rows;
+
+        public static ResultPageData FromMatchEnd(ISettlementSummary settlement, MatchEnded result, int localPlayerId)
+        {
+            IReadOnlyList<MatchSettlementRow> rows = settlement.Build(result.Players);
+            var rankRows = new List<Row>(rows.Count);
+            for (int i = 0; i < rows.Count; i++)
+            {
+                rankRows.Add(new Row(
+                    rows[i].PlayerId, rows[i].Rank, rows[i].Name, rows[i].Kills, rows[i].Deaths));
+            }
+            return new ResultPageData(rankRows, localPlayerId,
+                ((global::LiteSim.Match.MatchEndReason)result.GameplayEndReason).ToString());
+        }
 
         public ResultPageData(IReadOnlyList<Row> rows, int localPlayerId, string reason)
         {

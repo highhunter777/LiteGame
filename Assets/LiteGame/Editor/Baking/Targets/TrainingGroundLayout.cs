@@ -70,7 +70,7 @@ namespace LiteGame.Editor.Baking.Targets
                 EnsureSpawns(root, sb);
                 EnsureBounds(root, sb);
 
-                sb.Append("下一步：烘焙（烘焙工具箱「地图」页 → 训练场烘焙）→ Luban/gen.bat → gen-build-hash.py");
+                sb.Append("下一步：烘焙（烘焙工具箱「地图」页 → 训练场烘焙）→ python scripts/codegen/toolbox.py luban → gen-build-hash.py");
                 EditorSceneManager.MarkSceneDirty(scene);
                 sb.AppendLine();
                 sb.Append(EditorSceneManager.SaveScene(scene) ? "SCENE saved" : "ABORT SaveScene 失败");

@@ -1,27 +1,91 @@
+using UnityEngine;
+using UnityEngine.UI;
+using LiteFramework.Services.UI.Widgets.List;
 using LiteGame.App.Diagnostics.Logging;
 using LiteGame.Lobby.Queries;
 using LiteGame.Account.Http;
 using LiteGame.App.Pages;
-using LiteGame.App.Pages.Generated;
-using LiteGame.Lobby;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
 using Cysharp.Threading.Tasks;
-using LiteFramework;
 using LiteFramework.Services.UI.Form;
-using LiteGame.Battle.Map;
-using LiteFramework.Core.Logging;
+using LiteFramework.Services.UI.Anim;
+using LiteGame.Battle.Map;
+using LiteFramework.Core.Logging;
 using LiteFramework.Adapters.Unity.Async;
-
-
 
 namespace LiteGame.Lobby.Presentation
 {
-    /// <summary>大厅页：房间列表轮询、快速进入/选房/建房、战绩与设置入口、头像气泡。</summary>
+    /// <summary>大厅页：房间列表轮询、快速进入/选房/建房、战绩与设置入口、看板娘互动。</summary>
     public sealed class Page_LobbyLogic : PageLogicBase
     {
+        [SerializeField] private Animator _characterAnimator;
+        [SerializeField] private Button _cancelCreateButton;
+        [SerializeField] private Button _characterButton;
+        [SerializeField] private Button _confirmCreateButton;
+        [SerializeField] private Button _createRoomButton;
+        [SerializeField] private Button _quickEnterButton;
+        [SerializeField] private Button _recordsButton;
+        [SerializeField] private Button _roomsButton;
+        [SerializeField] private Button _roomsCloseButton;
+        [SerializeField] private Button _settingsButton;
+        [SerializeField] private RectTransform _bubbleContainer;
+        [SerializeField] private RectTransform _createParamsContainer;
+        [SerializeField] private RectTransform _roomsContainer;
+        [SerializeField] private Dropdown _mapDropdown;
+        [SerializeField] private Dropdown _playersDropdown;
+        [SerializeField] private Text _bubbleText;
+        [SerializeField] private Text _cancelCreateText;
+        [SerializeField] private Text _confirmCreateText;
+        [SerializeField] private Text _createRoomText;
+        [SerializeField] private Text _createTitleText;
+        [SerializeField] private Text _mapLabelText;
+        [SerializeField] private Text _playerNameText;
+        [SerializeField] private Text _playersLabelText;
+        [SerializeField] private Text _quickEnterText;
+        [SerializeField] private Text _recordsText;
+        [SerializeField] private Text _roomListStatusText;
+        [SerializeField] private Text _roomsText;
+        [SerializeField] private Text _roomsCloseText;
+        [SerializeField] private Text _roomsTitleText;
+        [SerializeField] private Text _settingsText;
+        [SerializeField] private SimpleListView _roomsList;
+
+        public override void ValidateBindings(Action<string> reportMissing)
+        {
+            Required(_cancelCreateButton, nameof(_cancelCreateButton), reportMissing);
+            Required(_characterButton, nameof(_characterButton), reportMissing);
+            Required(_confirmCreateButton, nameof(_confirmCreateButton), reportMissing);
+            Required(_createRoomButton, nameof(_createRoomButton), reportMissing);
+            Required(_quickEnterButton, nameof(_quickEnterButton), reportMissing);
+            Required(_recordsButton, nameof(_recordsButton), reportMissing);
+            Required(_roomsButton, nameof(_roomsButton), reportMissing);
+            Required(_roomsCloseButton, nameof(_roomsCloseButton), reportMissing);
+            Required(_settingsButton, nameof(_settingsButton), reportMissing);
+            Required(_bubbleContainer, nameof(_bubbleContainer), reportMissing);
+            Required(_createParamsContainer, nameof(_createParamsContainer), reportMissing);
+            Required(_roomsContainer, nameof(_roomsContainer), reportMissing);
+            Required(_mapDropdown, nameof(_mapDropdown), reportMissing);
+            Required(_playersDropdown, nameof(_playersDropdown), reportMissing);
+            Required(_bubbleText, nameof(_bubbleText), reportMissing);
+            Required(_cancelCreateText, nameof(_cancelCreateText), reportMissing);
+            Required(_confirmCreateText, nameof(_confirmCreateText), reportMissing);
+            Required(_createRoomText, nameof(_createRoomText), reportMissing);
+            Required(_createTitleText, nameof(_createTitleText), reportMissing);
+            Required(_mapLabelText, nameof(_mapLabelText), reportMissing);
+            Required(_playerNameText, nameof(_playerNameText), reportMissing);
+            Required(_playersLabelText, nameof(_playersLabelText), reportMissing);
+            Required(_quickEnterText, nameof(_quickEnterText), reportMissing);
+            Required(_recordsText, nameof(_recordsText), reportMissing);
+            Required(_roomListStatusText, nameof(_roomListStatusText), reportMissing);
+            Required(_roomsText, nameof(_roomsText), reportMissing);
+            Required(_roomsCloseText, nameof(_roomsCloseText), reportMissing);
+            Required(_roomsTitleText, nameof(_roomsTitleText), reportMissing);
+            Required(_settingsText, nameof(_settingsText), reportMissing);
+            RequiredList<RoomListRow>(_roomsList, nameof(_roomsList), reportMissing);
+        }
+
         private LobbyPageServices Context => RequireContext<LobbyPageServices>();
         private ILobbySession Meta => Context.Meta;
         private IMapProvider Maps => Context.Maps;
@@ -29,67 +93,70 @@ namespace LiteGame.Lobby.Presentation
         private static readonly int[] PlayerCounts = { 2, 4, 6, 8 };
         private const float RefreshIntervalSeconds = 1f;
         private const float BubbleSeconds = 3f;
+        private static readonly string[] BubbleKeys = { "UI.Lobby.Bubble1", "UI.Lobby.Bubble2", "UI.Lobby.Bubble3" };
+        private static readonly int IdleState = Animator.StringToHash("Base Layer.Idle");
+        private static readonly int GreetState = Animator.StringToHash("Base Layer.Greet");
+        private static readonly int GreetTrigger = Animator.StringToHash("Greet");
 
         private bool _closed = true;
         private bool _entering;
         private bool _refreshPending;
         private float _refreshAccum;
-        private string _rowsSignature;
         private string _statusKey;
         private bool _roomsOpen;
         private bool _createOpen;
         private float _bubble;
         private int _line;
         private IReadOnlyList<MapOption> _maps;
-        private readonly List<string> _lines = new List<string>(3);
+        private bool _hasCharacterAnimation;
+        private bool _greetQueued;
+        private bool _warnedCharacterAnimation;
 
         protected override void OnShow(IUIData data)
         {
             var services = Form?.PageContext as LobbyPageServices;
             if (services == null) return;
-            SetTextKey("Txt_QuickEnter", "UI.Lobby.QuickEnter");
-            SetTextKey("Txt_Rooms", "UI.Lobby.RoomList");
-            SetTextKey("Txt_CreateRoom", "UI.Lobby.CreateRoom");
-            SetTextKey("Txt_Records", "UI.Lobby.Records");
-            SetTextKey("Txt_Settings", "Common.Settings");
-            SetTextKey("Txt_RoomsTitle", "UI.Lobby.RoomList");
-            SetTextKey("Txt_RoomsClose", "Common.Close");
-            SetTextKey("Txt_CreateTitle", "UI.Lobby.CreateRoom");
-            SetTextKey("Txt_MapLabel", "UI.Lobby.Map");
-            SetTextKey("Txt_PlayersLabel", "UI.Lobby.Players");
-            SetTextKey("Txt_ConfirmCreate", "UI.Lobby.Create");
-            SetTextKey("Txt_CancelCreate", "Common.Cancel");
-            SetText("Txt_PlayerName", services.Meta.AccountId);
+            SetTextKey(_quickEnterText, "UI.Lobby.QuickEnter");
+            SetTextKey(_roomsText, "UI.Lobby.RoomList");
+            SetTextKey(_createRoomText, "UI.Lobby.CreateRoom");
+            SetTextKey(_recordsText, "UI.Lobby.Records");
+            SetTextKey(_settingsText, "Common.Settings");
+            SetTextKey(_roomsTitleText, "UI.Lobby.RoomList");
+            SetTextKey(_roomsCloseText, "Common.Close");
+            SetTextKey(_createTitleText, "UI.Lobby.CreateRoom");
+            SetTextKey(_mapLabelText, "UI.Lobby.Map");
+            SetTextKey(_playersLabelText, "UI.Lobby.Players");
+            SetTextKey(_confirmCreateText, "UI.Lobby.Create");
+            SetTextKey(_cancelCreateText, "Common.Cancel");
+            SetText(_playerNameText, services.Meta.AccountId);
 
-            _lines.Clear();
-            if (Locale != null)
+            _hasCharacterAnimation = HasCharacterAnimation();
+            if (!_hasCharacterAnimation && !_warnedCharacterAnimation)
             {
-                _lines.Add(Locale.Get("UI.Lobby.Bubble1"));
-                _lines.Add(Locale.Get("UI.Lobby.Bubble2"));
-                _lines.Add(Locale.Get("UI.Lobby.Bubble3"));
+                _warnedCharacterAnimation = true;
+                Log.Warning("大厅看板娘缺少有效的待机或点头动画，保留气泡互动。", LogTag.Anim);
             }
-            _line = 0;
-            _bubble = 0;
-            SetVisible("Cot_Bubble", false);
-            SetVisible("Cot_Rooms", false);
-            SetVisible("Cot_CreateParams", false);
+            ResetCharacterInteraction();
+            _roomsContainer.gameObject.SetActive(false);
+            _createParamsContainer.gameObject.SetActive(false);
 
-            OnButtonClick("Btn_QuickEnter", () => Enter(string.Empty));
-            OnButtonClick("Btn_Rooms", () => ShowRooms(true));
-            OnButtonClick("Btn_RoomsClose", () => ShowRooms(false));
-            OnButtonClick("Btn_CreateRoom", () => ShowCreate(true));
-            OnButtonClick("Btn_CancelCreate", () => ShowCreate(false));
-            OnButtonClick("Btn_ConfirmCreate", CreateRoom);
-            OnButtonClick("Btn_Records", () => Go(PageIds.Page_Records));
-            OnButtonClick("Btn_Settings", () => Go(PageIds.Page_Settings));
-            OnButtonClick("Btn_Character", Tap);
-            Index.OnListClick("VList_Rooms", (key, action) => Enter(key));
+            OnButtonClick(_quickEnterButton, () => Enter(string.Empty));
+            OnButtonClick(_roomsButton, () => ShowRooms(true));
+            OnButtonClick(_roomsCloseButton, () => ShowRooms(false));
+            OnButtonClick(_createRoomButton, () => ShowCreate(true));
+            OnButtonClick(_cancelCreateButton, () => ShowCreate(false));
+            OnButtonClick(_confirmCreateButton, CreateRoom);
+            OnButtonClick(_recordsButton, () => Go(PageIds.Page_Records));
+            OnButtonClick(_settingsButton, () => Go(PageIds.Page_Settings));
+            OnButtonClick(_characterButton, Tap);
 
             SetupCreateParams(services.Maps);
             _closed = false;
             _entering = false;
             _statusKey = null;
-            _rowsSignature = null;
+            _roomsOpen = false;
+            _createOpen = false;
+            PageListSource.Clear(_roomsList);
             _refreshAccum = 0;
             RefreshRooms();
         }
@@ -98,9 +165,10 @@ namespace LiteGame.Lobby.Presentation
         {
             if (_bubble > 0f)
             {
-                _bubble -= deltaTime;
-                if (_bubble <= 0f) SetVisible("Cot_Bubble", false);
+                _bubble -= UIAnimationClock.Delta;
+                if (_bubble <= 0f) _bubbleContainer.gameObject.SetActive(false);
             }
+            if (_greetQueued && !CharacterIsIdle()) _greetQueued = false;
             if (_closed) return;
             _refreshAccum += deltaTime;
             if (_refreshAccum < RefreshIntervalSeconds) return;
@@ -111,6 +179,7 @@ namespace LiteGame.Lobby.Presentation
         protected override void OnReveal()
         {
             if (_closed) return;
+            ResetCharacterInteraction();
             _refreshAccum = 0f;
             RefreshRooms();
         }
@@ -120,8 +189,8 @@ namespace LiteGame.Lobby.Presentation
             _maps = maps.Options;
             var mapOptions = new List<string>(_maps.Count);
             for (int i = 0; i < _maps.Count; i++) mapOptions.Add(_maps[i].Name);
-            Index.SetDropdownOptions("Ddl_Map", mapOptions);
-            Index.SetDropdownValue("Ddl_Map", 0);
+            SetDropdownOptions(_mapDropdown, mapOptions);
+            _mapDropdown.SetValueWithoutNotify(0);
 
             var countOptions = new List<string>(PlayerCounts.Length);
             for (int i = 0; i < PlayerCounts.Length; i++)
@@ -130,19 +199,19 @@ namespace LiteGame.Lobby.Presentation
                 countOptions.Add(Locale != null ? Locale.Format("UI.Lobby.PlayersOption", count)
                                                 : count.ToString(CultureInfo.InvariantCulture));
             }
-            Index.SetDropdownOptions("Ddl_Players", countOptions);
-            Index.SetDropdownValue("Ddl_Players", 0);
+            SetDropdownOptions(_playersDropdown, countOptions);
+            _playersDropdown.SetValueWithoutNotify(0);
         }
 
         private int SelectedMapId()
         {
-            int index = Index.GetDropdownValue("Ddl_Map");
+            int index = _mapDropdown.value;
             return _maps != null && index >= 0 && index < _maps.Count ? _maps[index].Id : 0;
         }
 
         private int SelectedPlayers()
         {
-            int index = Index.GetDropdownValue("Ddl_Players");
+            int index = _playersDropdown.value;
             return index >= 0 && index < PlayerCounts.Length ? PlayerCounts[index] : 0;
         }
 
@@ -150,7 +219,7 @@ namespace LiteGame.Lobby.Presentation
         {
             if (string.Equals(_statusKey, key, StringComparison.Ordinal)) return;
             _statusKey = key;
-            SetTextKey("Txt_RoomListStatus", key);
+            SetTextKey(_roomListStatusText, key);
         }
 
         private void RefreshRooms()
@@ -191,27 +260,14 @@ namespace LiteGame.Lobby.Presentation
 
         private void PushRooms(IReadOnlyList<MetaRoomRow> rooms)
         {
-            int count = rooms != null ? rooms.Count : 0;
-            var set = UIListRowSet.Create();
-            var signature = new StringBuilder(count * 24);
-            for (int i = 0; i < count; i++)
+            PageListSource.Show<MetaRoomRow, RoomListRow>(_roomsList, rooms, (view, room) =>
             {
-                MetaRoomRow room = rooms[i];
-                string name = room.RoomId;
-                if (!string.IsNullOrEmpty(room.MapName)) name = room.RoomId + " · " + room.MapName;
-                set.Row(room.RoomId)
-                    .Text("Txt_RoomName", name)
-                    .KeyText("Txt_RoomState", "UI.Lobby.RoomState", room.Players, room.ExpectedPlayers);
-                signature.Append(name).Append('/')
-                    .Append(room.Players.ToString(CultureInfo.InvariantCulture)).Append('/')
-                    .Append(room.ExpectedPlayers.ToString(CultureInfo.InvariantCulture)).Append('|');
-            }
-
-            string fingerprint = signature.ToString();       // 轮询同帧去重：内容不变不整表重绑
-            if (string.Equals(fingerprint, _rowsSignature, StringComparison.Ordinal)) return;
-            _rowsSignature = fingerprint;
-            Index.SetList("VList_Rooms", set);
+                string name = string.IsNullOrEmpty(room.MapName) ? room.RoomId : room.RoomId + " · " + room.MapName;
+                view.Render(room.RoomId, name, Translate("UI.Lobby.RoomState", room.Players, room.ExpectedPlayers), Enter);
+            });
         }
+
+        protected override void OnLanguageChanged() => _roomsList.Refresh();
 
         private void Enter(string roomId)
         {
@@ -223,7 +279,7 @@ namespace LiteGame.Lobby.Presentation
                 return;
             }
             _entering = true;
-            SetInteractable("Btn_QuickEnter", false);
+            _quickEnterButton.interactable = false;
             SetStatus("UI.Lobby.Allocating");
             EnterAsync(meta, roomId ?? string.Empty).ForgetLogged("Page_Lobby.enter");
         }
@@ -250,14 +306,14 @@ namespace LiteGame.Lobby.Presentation
             }
             if (!Form.IsDisplayCurrent(generation)) return;
             _entering = false;
-            SetInteractable("Btn_QuickEnter", true);
+            _quickEnterButton.interactable = true;
             if (result.Ok)
             {
                 Replace(PageIds.Page_Room, new RoomPageData(result.Value));
                 return;
             }
             SetStatus("UI.Lobby.EnterFailed");
-            Index.ShowToast(Locale != null ? Locale.Get("UI.Lobby.EnterFailed") : "UI.Lobby.EnterFailed");
+            ShowToast(Locale != null ? Locale.Get("UI.Lobby.EnterFailed") : "UI.Lobby.EnterFailed");
         }
 
         private void CreateRoom()
@@ -270,7 +326,7 @@ namespace LiteGame.Lobby.Presentation
                 return;
             }
             _entering = true;
-            SetInteractable("Btn_ConfirmCreate", false);
+            _confirmCreateButton.interactable = false;
             SetStatus("UI.Lobby.Creating");
             CreateRoomAsync(meta, SelectedMapId(), SelectedPlayers()).ForgetLogged("Page_Lobby.create");
         }
@@ -292,23 +348,23 @@ namespace LiteGame.Lobby.Presentation
             }
             if (!Form.IsDisplayCurrent(generation)) return;
             _entering = false;
-            SetInteractable("Btn_ConfirmCreate", true);
+            _confirmCreateButton.interactable = true;
             if (result.Ok)
             {
                 Replace(PageIds.Page_Room, new RoomPageData(result.Value));
                 return;
             }
             SetStatus("UI.Lobby.CreateFailed");
-            Index.ShowToast(Locale != null ? Locale.Get("UI.Lobby.CreateFailed") : "UI.Lobby.CreateFailed");
+            ShowToast(Locale != null ? Locale.Get("UI.Lobby.CreateFailed") : "UI.Lobby.CreateFailed");
         }
 
         private void ShowRooms(bool open)
         {
             _roomsOpen = open;
-            SetVisible("Cot_Rooms", open);
+            _roomsContainer.gameObject.SetActive(open);
             if (!open) return;
             _createOpen = false;
-            SetVisible("Cot_CreateParams", false);
+            _createParamsContainer.gameObject.SetActive(false);
             _refreshAccum = 0f;
             RefreshRooms();
         }
@@ -316,26 +372,61 @@ namespace LiteGame.Lobby.Presentation
         private void ShowCreate(bool open)
         {
             _createOpen = open;
-            SetVisible("Cot_CreateParams", open);
+            _createParamsContainer.gameObject.SetActive(open);
             if (!open) return;
             _roomsOpen = false;
-            SetVisible("Cot_Rooms", false);
+            _roomsContainer.gameObject.SetActive(false);
+        }
+
+        private bool HasCharacterAnimation()
+        {
+            if (_characterAnimator == null || _characterAnimator.runtimeAnimatorController == null ||
+                _characterAnimator.avatar == null || !_characterAnimator.avatar.isValid ||
+                !_characterAnimator.avatar.isHuman || !_characterAnimator.HasState(0, IdleState) ||
+                !_characterAnimator.HasState(0, GreetState)) return false;
+            foreach (var parameter in _characterAnimator.parameters)
+                if (parameter.nameHash == GreetTrigger && parameter.type == AnimatorControllerParameterType.Trigger)
+                    return true;
+            return false;
         }
 
         private void Tap()
         {
-            if (_lines.Count == 0) return;
-            _line = (_line + 1) % _lines.Count;
+            if (Form.State != UIFormState.Active || _closed || _entering || _roomsOpen || _createOpen || _greetQueued) return;
+            if (_hasCharacterAnimation && _characterAnimator.isActiveAndEnabled)
+            {
+                if (!CharacterIsIdle()) return;
+                _greetQueued = true;
+                _characterAnimator.SetTrigger(GreetTrigger);
+            }
+
             _bubble = BubbleSeconds;
-            SetText("Txt_Bubble", _lines[_line]);
-            SetVisible("Cot_Bubble", true);
+            SetTextKey(_bubbleText, BubbleKeys[_line]);
+            _line = (_line + 1) % BubbleKeys.Length;
+            _bubbleContainer.gameObject.SetActive(true);
+        }
+
+        private bool CharacterIsIdle() => !_characterAnimator.isActiveAndEnabled ||
+            (!_characterAnimator.IsInTransition(0) &&
+             _characterAnimator.GetCurrentAnimatorStateInfo(0).fullPathHash == IdleState);
+
+        private void ResetCharacterInteraction()
+        {
+            _line = 0;
+            _bubble = 0f;
+            _greetQueued = false;
+            _bubbleContainer.gameObject.SetActive(false);
+            if (!_hasCharacterAnimation || !_characterAnimator.isActiveAndEnabled) return;
+            _characterAnimator.ResetTrigger(GreetTrigger);
+            _characterAnimator.Play(IdleState, 0, 0f);
         }
 
         protected override void OnPageHide()
         {
             _entering = false;
             _closed = true;
-            _bubble = 0f;
+            ResetCharacterInteraction();
+            PageListSource.Clear(_roomsList);
         }
     }
 }
