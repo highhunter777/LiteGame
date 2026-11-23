@@ -16,7 +16,7 @@ namespace LiteFramework.Core.Tests
         private static readonly Dictionary<string, int> SafeCallBoundaries = new Dictionary<string, int>(StringComparer.Ordinal)
         {
             // UI 逻辑/控件回调边界（页面生命周期、控件事件、静态文案绑定、红点规则）
-            ["Assets/LiteGame/HotFramework/UI/Form/UIForm.cs"] = 13,
+            ["Assets/LiteGame/HotFramework/UI/Runtime/UIForm.cs"] = 13,
             ["Assets/LiteGame/HotFramework/UI/Localization/UIStaticTextBinder.cs"] = 1,
             // Timeline 用户回调边界（单个回调抛异常不得中断派发）
             ["Assets/LiteFramework/Core/Clock/GameTimelineRunner.cs"] = 1,

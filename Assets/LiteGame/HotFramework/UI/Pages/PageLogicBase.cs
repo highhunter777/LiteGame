@@ -2,11 +2,10 @@ using System;
 using System.Collections.Generic;
 using LiteFramework.Adapters.Unity.Async;
 using LiteGame.HotFramework.Localization;
-using LiteGame.HotFramework.UI.Form;
+using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Localization;
 using LiteGame.HotFramework.UI.Navigation;
-using LiteGame.HotFramework.UI.Widgets.Display;
-using LiteGame.HotFramework.UI.Widgets.List;
+using LiteGame.HotFramework.UI.Widgets;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -165,5 +164,14 @@ namespace LiteGame.HotFramework.UI.Pages
 
         private static T Require<T>(T value, string name) where T : class
             => value ?? throw new InvalidOperationException("页面未注入 PageServices（缺 " + name + "）");
+    }
+
+    /// <summary>页面共同导航能力；业务上下文在所属功能内定义。</summary>
+    public class PageServices
+    {
+        public PageServices(UINavigationController nav, UIService ui)
+        { Nav = nav ?? throw new ArgumentNullException(nameof(nav)); UI = ui ?? throw new ArgumentNullException(nameof(ui)); }
+        public UINavigationController Nav { get; }
+        public UIService UI { get; }
     }
 }

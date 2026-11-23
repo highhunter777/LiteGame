@@ -5,7 +5,6 @@ using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Logging;
 using LiteGame.HotFramework.Localization;
 
-
 namespace LiteGame.HotFramework.UI.Localization
 {
     /// <summary>
@@ -93,5 +92,14 @@ namespace LiteGame.HotFramework.UI.Localization
             _warned[index] = true;
             Log.Warning(message, LogTag.UI);
         }
+    }
+
+    /// <summary>
+    /// 界面逻辑的可选能力：接受语言服务注入（《UI框架总设计》§5.1"可选能力"扩展——不进七回调主契约， 也不把语言服务焊进 IUIFormLogic：不关心文案的逻辑零成本不实现）。
+    /// </summary>
+    public interface ILocaleBound
+    {
+        /// <summary>绑定语言服务，重复绑定时先退订旧服务。</summary>
+        void BindLocale(ILocalizationService localization);
     }
 }

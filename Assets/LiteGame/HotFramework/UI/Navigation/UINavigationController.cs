@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Adapters.Unity.Async;
-using LiteGame.HotFramework.UI.Form;
-using LiteGame.HotFramework.UI.Service;
+using LiteGame.HotFramework.UI.Runtime;
+using LiteFramework.Core.Logging;
 
 namespace LiteGame.HotFramework.UI.Navigation
 {
@@ -229,6 +229,65 @@ namespace LiteGame.HotFramework.UI.Navigation
                 Token = token;
                 EnqueuedAtMs = enqueuedAtMs;
             }
+        }
+    }
+
+    /// <summary>页面确认缝端口（页面经 <c>IPageServices.Confirm</c> 消费；UI 能力层只认这个口）。
+    /// 实现由装配根在后段绑定（<see cref="ConfirmDialogRouter.Bind"/>）——UI 段因此不认识任何具体实现。</summary>
+    public interface IConfirmDialog
+    {
+        /// <summary>是否已绑定实现（false = 按取消返回，见 <see cref="ConfirmDialogRouter"/>）。</summary>
+        bool IsBound { get; }
+
+        /// <summary>弹确认框并等待结果。true = 用户确认；false = 取消/被外部关闭/未绑定。</summary>
+        UniTask<bool> ShowAsync(string title, string message, string okText, string cancelText);
+    }
+
+    /// <summary>出栈拦截：Close 的统一闸口——返回键/程序关闭都经此处，可否决。</summary>
+    public interface IPopInterceptor
+    {
+        bool CanClose(UIForm form);
+    }
+
+    /// <summary>默认出栈拦截：全放行（灰盒；具体界面的"未保存拦截"由业务替换策略实现）。</summary>
+    public sealed class DefaultPopInterceptor : IPopInterceptor
+    {
+        public bool CanClose(UIForm form) => true;
+    }
+
+    /// <summary>
+    /// 确认框路由器：**先建口、后绑定实现**的可变槽（<see cref="IConfirmDialog"/> 的唯一产品实现）。
+    /// </summary>
+    public sealed class ConfirmDialogRouter : IConfirmDialog
+    {
+        private Func<string, string, string, string, UniTask<bool>> _show;
+        private int _warnCount;
+
+        /// <inheritdoc />
+        public bool IsBound => _show != null;
+
+        /// <summary>未绑定时记录的告警条数（诊断读口：验证"只记一条"）。</summary>
+        public int WarningCount => _warnCount;
+
+        /// <summary>绑定实现（装配期一次；重复绑定以最后一次为准——热重载/重建 env 同口径）。</summary>
+        public void Bind(Func<string, string, string, string, UniTask<bool>> show)
+            => _show = show ?? throw new ArgumentNullException(nameof(show));
+
+        /// <summary>解除绑定（模块关闭：不留指向已拆服务的委托）。</summary>
+        public void Unbind() => _show = null;
+
+        /// <inheritdoc />
+        public UniTask<bool> ShowAsync(string title, string message, string okText, string cancelText)
+        {
+            Func<string, string, string, string, UniTask<bool>> show = _show;
+            if (show != null) return show(title, message, okText, cancelText);
+
+            if (_warnCount == 0)
+            {
+                _warnCount = 1;
+                Log.Warning("确认框未绑定实现——按取消返回 false（装配缺口：确认框实现由装配根后段 Bind）", LogTag.UI);
+            }
+            return UniTask.FromResult(false);
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using LiteGame;
 using LiteTesting;
 using LiteTesting.Unity;
@@ -6,8 +6,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using LiteGame.HotFramework.UI.Form;
-using LiteGame.HotFramework.UI.Layer;
+using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Navigation;
 
 namespace LiteGame.Tests.EditMode

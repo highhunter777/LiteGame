@@ -2,7 +2,7 @@ using LiteGame.Battle.Combat.Feedback.Logic;
 using System;
 using LiteFramework;
 using LiteGame.HotFramework.UI.Anim;
-using LiteGame.HotFramework.UI.Hud;
+using LiteGame.HotFramework.UI.Pages;
 using LiteSim;
 using TMPro;
 using UnityEngine;

@@ -1,6 +1,6 @@
 using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteSim.Combat.Events;
-using LiteGame.HotFramework.UI.Hud;
+using LiteGame.HotFramework.UI.Pages;
 using System;
 using LiteFramework;
 using LiteSim;

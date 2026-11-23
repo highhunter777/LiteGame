@@ -30,8 +30,8 @@ namespace LiteFramework.Core.Tests
         {
             string root = RepoRoot();
             const string ui = "Assets/LiteGame/HotFramework/UI/";
-            string service = File.ReadAllText(Path.Combine(root, ui + "Service/UIService.cs"));
-            string runner = File.ReadAllText(Path.Combine(root, ui + "Transition/UITransitionRunner.cs"));
+            string service = File.ReadAllText(Path.Combine(root, ui + "Runtime/UIService.cs"));
+            string runner = File.ReadAllText(Path.Combine(root, ui + "Anim/UITransitionRunner.cs"));
             string nav = File.ReadAllText(Path.Combine(root, ui + "Navigation/UINavigationController.cs"));
 
             Assert.Contains("using var opening = CancellationTokenSource.CreateLinkedTokenSource(ct)", service);

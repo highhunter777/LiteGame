@@ -2,8 +2,7 @@ using LiteGame.App.Contracts.Navigation;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using LiteGame.HotFramework.UI.Form;
-using LiteGame.HotFramework.UI.Layer;
+using LiteGame.HotFramework.UI.Runtime;
 
 namespace LiteGame.App.UI
 {

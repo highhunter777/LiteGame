@@ -1,7 +1,7 @@
 using LiteGame.Battle.Settlement.Logic.Contracts;
 using System;
 using System.Collections.Generic;
-using LiteGame.HotFramework.UI.Form;
+using LiteGame.HotFramework.UI.Runtime;
 using LiteProtocol.Proto;
 
 namespace LiteGame.Battle.Settlement.Presentation

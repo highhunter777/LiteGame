@@ -6,12 +6,13 @@ using DG.Tweening;
 using LiteFramework;
 using LiteGame;
 using LiteGame.HotFramework.UI.Anim;
-using LiteGame.HotFramework.UI.Widgets.Display;
+using LiteGame.HotFramework.UI.Widgets;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UI;
+
 using LiteFramework.Core.Clock;
 using LiteGame.HotFramework.Audio;
 using LiteFramework.Services.Content.Loading;

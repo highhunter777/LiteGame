@@ -318,8 +318,8 @@ namespace LiteGame.Tests.EditMode
                 var closing = duringGraceful ? host.ShutdownAsync() : Cysharp.Threading.Tasks.UniTask.CompletedTask;
                 if (duringGraceful) Assert.IsFalse(closing.GetAwaiter().IsCompleted);
                 host.ForceReleaseRoot();
-                var rejected = Assert.Throws<global::LiteGame.HotFramework.UI.Service.UIOpenException>(() => ui.ShowAsync(1));
-                Assert.AreEqual(global::LiteGame.HotFramework.UI.Service.UIOpenFailure.Rejected, rejected.Reason);
+                var rejected = Assert.Throws<global::LiteGame.HotFramework.UI.Runtime.UIOpenException>(() => ui.ShowAsync(1));
+                Assert.AreEqual(global::LiteGame.HotFramework.UI.Runtime.UIOpenFailure.Rejected, rejected.Reason);
                 Assert.Throws<ObjectDisposedException>(() => prefabs.GetAsync("closed-prefab").GetAwaiter().GetResult());
                 Assert.IsTrue(entities.IsShutdown);
                 Assert.IsTrue(audio.IsShutdown);
@@ -481,7 +481,7 @@ namespace LiteGame.Tests.EditMode
                 (typeof(global::LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsLogic), "LiteGame.Presentation.Business"),
                 (typeof(LiteGame.Battle.World.Map.Logic.MapProvider), "LiteGame.Logic.Battle"),
                 (typeof(LiteGame.Battle.World.Map.Presentation.MapBoundsMarker), "LiteGame.Presentation.Battle"),
-                (typeof(global::LiteGame.HotFramework.UI.Form.IPageCatalog), "LiteGame.HotFramework"),
+                (typeof(global::LiteGame.HotFramework.UI.Runtime.IPageCatalog), "LiteGame.HotFramework"),
             };
             foreach (var owner in owners)
                 Assert.AreEqual(owner.Assembly, owner.Type.Assembly.GetName().Name, owner.Type.FullName);
@@ -650,8 +650,8 @@ namespace LiteGame.Tests.EditMode
         public void ConcretePageDirectoryResolvesEveryDeclaredPageId()
         {
             var directory = global::LiteGame.App.UI.UIPageDirectory.Instance;
-            global::LiteGame.HotFramework.UI.Form.IPageCatalog catalog = directory;
-            Assert.AreNotEqual(typeof(global::LiteGame.App.UI.UIPageDirectory).Assembly, typeof(global::LiteGame.HotFramework.UI.Form.IPageCatalog).Assembly);
+            global::LiteGame.HotFramework.UI.Runtime.IPageCatalog catalog = directory;
+            Assert.AreNotEqual(typeof(global::LiteGame.App.UI.UIPageDirectory).Assembly, typeof(global::LiteGame.HotFramework.UI.Runtime.IPageCatalog).Assembly);
             var ids = typeof(global::LiteGame.App.Contracts.Navigation.PageIds).GetFields(BindingFlags.Public | BindingFlags.Static)
                 .Where(field => field.IsLiteral && field.FieldType == typeof(int))
                 .Select(field => (int)field.GetRawConstantValue());

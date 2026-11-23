@@ -3,7 +3,7 @@ using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.App.GameFlow.Battle;
 using System.Collections;
 using Cysharp.Threading.Tasks;
-using LiteGame.HotFramework.UI.Widgets.Panel;
+using LiteGame.HotFramework.UI.Widgets;
 using LiteGame.App.UI;
 using NUnit.Framework;
 using TMPro;

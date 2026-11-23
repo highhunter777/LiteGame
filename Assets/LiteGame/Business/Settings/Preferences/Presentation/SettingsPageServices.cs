@@ -1,6 +1,6 @@
 using LiteGame.App.Contracts.Navigation;
 using LiteGame.App.Contracts.BattleLifecycle;
-using LiteGame.HotFramework.UI.Service;
+using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Navigation;
 using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.HotFramework.UI.Pages;

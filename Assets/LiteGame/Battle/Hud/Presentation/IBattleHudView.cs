@@ -1,5 +1,5 @@
-using LiteGame.HotFramework.UI.Hud;
-using LiteGame.HotFramework.UI.Widgets.Bar;
+using LiteGame.HotFramework.UI.Pages;
+using LiteGame.HotFramework.UI.Widgets;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
