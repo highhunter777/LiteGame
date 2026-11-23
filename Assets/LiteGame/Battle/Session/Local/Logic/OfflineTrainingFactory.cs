@@ -1,4 +1,4 @@
-using LiteGame.Battle.Map.Logic.Contracts;
+using LiteGame.Battle.World.Map.Logic.Contracts;
 using LiteGame.Battle.Session.Local.Logic.Contracts;
 using LiteGame.Battle.Session.Logic;
 using System;

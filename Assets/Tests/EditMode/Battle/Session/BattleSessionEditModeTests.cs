@@ -1,5 +1,5 @@
-using LiteGame.Battle.Input.Logic;
-using LiteGame.Battle.Map.Logic.Contracts;
+using LiteGame.Battle.Combat.Input.Logic;
+using LiteGame.Battle.World.Map.Logic.Contracts;
 using LiteGame.Battle.Session.Online.Logic;
 using LiteGame.Battle.Session.Online.Logic.Contracts;
 using LiteGame.Battle.Session.Online.Logic.Diagnostics;
@@ -27,8 +27,8 @@ using LiteTesting.Unity;
 using NUnit.Framework;
 using LiteGame;
 using LiteGame.Battle.Session;
-using LiteGame.Battle.Input;
-using LiteGame.Battle.Map;
+using LiteGame.Battle.Combat.Input;
+using LiteGame.Battle.World.Map;
 
 using LiteFramework.Core.Scope;
 using LiteSim.Match;

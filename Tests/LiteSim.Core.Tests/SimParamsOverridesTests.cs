@@ -1,9 +1,9 @@
-using LiteGame.Battle.Config.Logic;
+using LiteGame.Battle.Combat.Config.Logic;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim;
 using Xunit;
-using LiteGame.Battle.Config;
+using LiteGame.Battle.Combat.Config;
 
 
 namespace LiteSim.Tests

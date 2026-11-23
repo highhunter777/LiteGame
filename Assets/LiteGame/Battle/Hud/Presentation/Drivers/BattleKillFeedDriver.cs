@@ -1,4 +1,4 @@
-using LiteGame.Battle.Feedback.Logic;
+using LiteGame.Battle.Combat.Feedback.Logic;
 using System;
 using LiteFramework;
 using LiteGame.HotFramework.UI.Anim;

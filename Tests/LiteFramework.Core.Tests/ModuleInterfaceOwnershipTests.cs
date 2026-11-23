@@ -15,7 +15,7 @@ namespace LiteFramework.Core.Tests
 
         [Theory]
         [InlineData("Assets/LiteGame/Battle/Session/Online/Logic/Contracts/IBattleRun.cs", "LiteGame.Logic.Battle")]
-        [InlineData("Assets/LiteGame/Battle/Input/Logic/IIntentSource.cs", "LiteGame.Logic.Battle")]
+        [InlineData("Assets/LiteGame/Battle/Combat/Input/Logic/IIntentSource.cs", "LiteGame.Logic.Battle")]
         [InlineData("Assets/LiteFramework/Core/Command/ICommand.cs", "LiteFramework.Core")]
         public void ExistingPublicPortsResolveToDeclaredAssembly(string relative, string owner)
         {

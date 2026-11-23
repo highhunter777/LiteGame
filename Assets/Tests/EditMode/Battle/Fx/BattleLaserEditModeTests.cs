@@ -1,7 +1,7 @@
-using LiteGame.Battle.Input.Logic;
+using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.Battle.Simulation.Prediction.Logic;
-using LiteGame.Battle.View.Presentation.Entities;
-using LiteGame.Battle.Weapons.Presentation.Fx;
+using LiteGame.Battle.World.View.Presentation.Entities;
+using LiteGame.Battle.Combat.Weapons.Presentation.Fx;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim.Weapons;
@@ -15,8 +15,8 @@ using NUnit.Framework;
 using UnityEngine;
 using LiteFramework;
 using LiteGame;
-using LiteGame.Battle.Input;
-using LiteGame.Battle.View;
+using LiteGame.Battle.Combat.Input;
+using LiteGame.Battle.World.View;
 using LiteGame.Battle.Dev.Session;
 using LiteSim.World;
 

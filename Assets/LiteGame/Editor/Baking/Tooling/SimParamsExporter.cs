@@ -1,4 +1,4 @@
-using LiteGame.Battle.Config.Logic;
+using LiteGame.Battle.Combat.Config.Logic;
 using System;
 using System.Collections.Generic;
 using System.Globalization;

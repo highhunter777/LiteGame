@@ -1,4 +1,4 @@
-using LiteGame.Battle.View.Presentation.Catalog;
+using LiteGame.Battle.World.View.Presentation.Catalog;
 using System;
 using System.Collections;
 using System.Collections.Generic;

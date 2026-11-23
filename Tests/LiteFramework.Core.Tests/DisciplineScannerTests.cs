@@ -624,8 +624,8 @@ namespace LiteFramework.Tests
         }
 
         [Theory]
-        [InlineData("Assets/LiteGame/Battle/Input/Presentation/NewInputIntentSource.cs", 0)]
-        [InlineData("Assets/LiteGame/Battle/Input/Presentation/Devices/KeyboardSource.cs", 0)]
+        [InlineData("Assets/LiteGame/Battle/Combat/Input/Presentation/NewInputIntentSource.cs", 0)]
+        [InlineData("Assets/LiteGame/Battle/Combat/Input/Presentation/Devices/KeyboardSource.cs", 0)]
         [InlineData("Assets/LiteGame/Battle/InputOther/KeyboardSource.cs", 1)]
         [InlineData("Assets/LiteGame/InputOther/KeyboardSource.cs", 1)]
         [InlineData("Assets/LiteGame/Input/KeyboardSource.cs", 1)]

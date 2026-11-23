@@ -1,6 +1,6 @@
-using LiteGame.Battle.Feedback.Presentation;
-using LiteGame.Battle.Input.Logic;
-using LiteGame.Battle.View.Presentation.Entities;
+using LiteGame.Battle.Combat.Feedback.Presentation;
+using LiteGame.Battle.Combat.Input.Logic;
+using LiteGame.Battle.World.View.Presentation.Entities;
 using LiteSim.Combat.Config;
 using LiteSim.Combat.Events;
 using LiteGame.HotFramework.UI.Hud;

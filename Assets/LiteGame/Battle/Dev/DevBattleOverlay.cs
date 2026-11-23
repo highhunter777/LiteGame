@@ -1,7 +1,7 @@
-using LiteGame.Battle.Feedback.Presentation;
-using LiteGame.Battle.Input.Logic;
+using LiteGame.Battle.Combat.Feedback.Presentation;
+using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.Battle.Simulation.Prediction.Logic;
-using LiteGame.Battle.View.Presentation.Assembly;
+using LiteGame.Battle.World.View.Presentation.Assembly;
 using System;
 using LiteFramework;
 using LiteGame;

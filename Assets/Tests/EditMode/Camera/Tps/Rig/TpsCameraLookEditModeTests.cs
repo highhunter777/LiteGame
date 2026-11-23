@@ -1,9 +1,9 @@
-using LiteGame.Battle.Camera.Presentation;
-using LiteGame.Battle.Camera.Presentation.Adapters.Cinemachine;
+using LiteGame.Battle.World.Camera.Presentation;
+using LiteGame.Battle.World.Camera.Presentation.Adapters.Cinemachine;
 using LiteFramework;
 using NUnit.Framework;
 using UnityEngine;
-using LiteGame.Battle.Camera;
+using LiteGame.Battle.World.Camera;
 
 namespace LiteGame.Tests.EditMode
 {

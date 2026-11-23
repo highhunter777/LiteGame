@@ -1,4 +1,4 @@
-using LiteGame.Battle.Characters.Logic;
+using LiteGame.Battle.Combat.Characters.Logic;
 using System;
 using LiteFramework;
 using LiteSim;

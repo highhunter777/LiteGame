@@ -1,6 +1,6 @@
-using LiteGame.Battle.Feedback.Logic;
-using LiteGame.Battle.View.Presentation.Entities;
-using LiteGame.Battle.Weapons.Presentation.Fx;
+using LiteGame.Battle.Combat.Feedback.Logic;
+using LiteGame.Battle.World.View.Presentation.Entities;
+using LiteGame.Battle.Combat.Weapons.Presentation.Fx;
 using LiteSim.Combat.Events;
 using LiteSim.Determinism;
 using System.Collections.Generic;
@@ -12,8 +12,8 @@ using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
 
-using LiteGame.Battle.Feedback;
-using LiteGame.Battle.View;
+using LiteGame.Battle.Combat.Feedback;
+using LiteGame.Battle.World.View;
 using LiteGame.HotFramework.Vfx;
 using LiteGame.HotFramework.Vfx.Handle;
 using LiteSim.Combat;

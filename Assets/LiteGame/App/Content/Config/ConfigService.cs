@@ -1,5 +1,5 @@
 using LiteGame.App.Content.Projections;
-using LiteGame.Battle.Feedback.Presentation;
+using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteGame.App.Contracts.Diagnostics;
 using LiteSim.Combat.Config;
 using LiteSim.Config;

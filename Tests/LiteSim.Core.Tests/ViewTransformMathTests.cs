@@ -1,8 +1,8 @@
-using LiteGame.Battle.View.Presentation.Reconcile;
+using LiteGame.Battle.World.View.Presentation.Reconcile;
 using LiteSim.Determinism;
 using System;
 using LiteSim;
-using LiteGame.Battle.View;
+using LiteGame.Battle.World.View;
 using Xunit;
 
 namespace LiteSim.Tests

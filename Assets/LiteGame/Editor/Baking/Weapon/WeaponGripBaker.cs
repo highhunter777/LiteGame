@@ -1,4 +1,4 @@
-using LiteGame.Battle.Characters.Presentation;
+using LiteGame.Battle.Combat.Characters.Presentation;
 using System;
 using System.Globalization;
 using LiteGame.Editor.Toolchain.Contracts;

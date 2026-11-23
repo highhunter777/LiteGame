@@ -1,4 +1,4 @@
-using LiteGame.Battle.View.Presentation.Catalog;
+using LiteGame.Battle.World.View.Presentation.Catalog;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -10,7 +10,7 @@ using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
-using LiteGame.Battle.Feedback;
+using LiteGame.Battle.Combat.Feedback;
 using LiteFramework.Adapters.YooAsset.Scene;
 using LiteFramework.Core.Clock;
 using LiteFramework.Core.Logging;

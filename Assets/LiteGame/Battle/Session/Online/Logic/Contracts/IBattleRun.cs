@@ -1,5 +1,5 @@
 ﻿using LiteGame.Battle.Session.Logic.Contracts;
-using LiteGame.Battle.Input.Logic;
+using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.Battle.Session.Online.Logic.Network.Session;
 using LiteGame.Battle.Session.Online.Logic.Room;
 using System;

@@ -1,5 +1,5 @@
-using LiteGame.Battle.Camera.Presentation.Adapters.Cinemachine;
-using LiteGame.Battle.View.Presentation.Entities;
+using LiteGame.Battle.World.Camera.Presentation.Adapters.Cinemachine;
+using LiteGame.Battle.World.View.Presentation.Entities;
 using System.Collections.Generic;
 using Cinemachine;
 using LiteFramework;
@@ -8,7 +8,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using LiteGame.Battle.View;
+using LiteGame.Battle.World.View;
 
 namespace LiteGame.Tests.EditMode
 {
@@ -157,7 +157,7 @@ namespace LiteGame.Tests.EditMode
         [NUnit.Framework.Test]
         public void CameraScriptsKeepIdentityAssemblyOwnershipAndSerializedRigReference()
         {
-            const string root = "Assets/LiteGame/Battle/Camera/";
+            const string root = "Assets/LiteGame/Battle/World/Camera/";
             var scripts = new[]
             {
                 new[] { "Adapters/Cinemachine/CinemachineCameraService", "2c8f5b1e7d3a946b5e8c2f0a4d6b9371" },
@@ -175,7 +175,7 @@ namespace LiteGame.Tests.EditMode
                 Assert.AreEqual(path, AssetDatabase.GUIDToAssetPath(row[1]), row[0]);
                 var script = AssetDatabase.LoadAssetAtPath<MonoScript>(path);
                 Assert.IsNotNull(script, path);
-                string expectedNamespace = "LiteGame.Battle.Camera" + (row[0].Contains("/") ? ".Adapters.Cinemachine" : "");
+                string expectedNamespace = "LiteGame.Battle.World.Camera" + (row[0].Contains("/") ? ".Adapters.Cinemachine" : "");
                 string typeName = row[0].Substring(row[0].LastIndexOf('/') + 1);
                 var type = typeof(TpsCameraRigTuning).Assembly.GetType(expectedNamespace + "." + typeName);
                 Assert.IsNotNull(type, path);

@@ -1,4 +1,4 @@
-using LiteGame.Battle.Config.Logic;
+using LiteGame.Battle.Combat.Config.Logic;
 using LiteSim.Combat.Config;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using System.Collections.Generic;

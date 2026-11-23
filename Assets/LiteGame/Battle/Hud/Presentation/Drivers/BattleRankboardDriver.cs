@@ -1,4 +1,4 @@
-using LiteGame.Battle.Ranking.Logic;
+using LiteGame.Battle.Settlement.Ranking.Logic;
 using LiteGame.HotFramework.UI.Hud;
 using System;
 using LiteFramework;

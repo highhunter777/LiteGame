@@ -81,7 +81,7 @@ namespace LiteFramework.Core.Tests
         [Fact]
         public void UT16_BattleEntityView_SnapshotIntervalIsInstance()
         {
-            string text = ReadRepoText("Assets/LiteGame/Battle/View/Presentation/Entities/BattleEntityView.cs");
+            string text = ReadRepoText("Assets/LiteGame/Battle/World/View/Presentation/Entities/BattleEntityView.cs");
             Match declaration = Regex.Match(text,
                 @"(?m)^[ \t]*(?<decl>(?:public|internal|private|protected)[^\r\n;=]*\bSnapshotInterval\b)",
                 RegexOptions.CultureInvariant);

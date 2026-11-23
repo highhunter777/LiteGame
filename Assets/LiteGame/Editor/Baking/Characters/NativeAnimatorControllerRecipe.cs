@@ -1,5 +1,5 @@
-using LiteGame.Battle.Characters.Presentation.Combat.Blend;
-using LiteGame.Battle.Characters.Presentation.Profiles;
+using LiteGame.Battle.Combat.Characters.Presentation.Combat.Blend;
+using LiteGame.Battle.Combat.Characters.Presentation.Profiles;
 using System;
 using System.Collections.Generic;
 using System.Globalization;

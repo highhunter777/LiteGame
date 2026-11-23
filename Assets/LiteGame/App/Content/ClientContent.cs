@@ -1,4 +1,4 @@
-using LiteGame.Battle.View.Presentation;
+using LiteGame.Battle.World.View.Presentation;
 using LiteGame.App.Contracts.Diagnostics;
 using System;
 using System.Threading;

@@ -1,7 +1,7 @@
-using LiteGame.Battle.Input.Logic;
+using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.Battle.Session.Local.Logic;
 using LiteGame.Battle.Session.Logic;
-using LiteGame.Battle.View.Presentation.Assembly;
+using LiteGame.Battle.World.View.Presentation.Assembly;
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;

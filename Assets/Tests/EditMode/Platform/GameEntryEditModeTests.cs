@@ -375,11 +375,11 @@ namespace LiteGame.Tests.EditMode
             }
         }
 
-        internal sealed class DisposableInput : LiteGame.Battle.Input.Logic.IIntentSource, IDisposable
+        internal sealed class DisposableInput : LiteGame.Battle.Combat.Input.Logic.IIntentSource, IDisposable
         {
             public int Disposes;
             public string Name => "B1e lifecycle input";
-            public LiteGame.Battle.Input.Logic.IntentSample Sample(in LiteSim.Determinism.SimVector3 localPos) => default;
+            public LiteGame.Battle.Combat.Input.Logic.IntentSample Sample(in LiteSim.Determinism.SimVector3 localPos) => default;
             public void Dispose() => Disposes++;
         }
 
@@ -480,8 +480,8 @@ namespace LiteGame.Tests.EditMode
                 (typeof(LiteGame.App.Composition.CompositionRoot), "LiteGame.App"),
                 (typeof(global::LiteGame.Business.Settings.Preferences.Logic.ProductSettings), "LiteGame.Logic.Business"),
                 (typeof(global::LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsLogic), "LiteGame.Presentation.Business"),
-                (typeof(LiteGame.Battle.Map.Logic.MapProvider), "LiteGame.Logic.Battle"),
-                (typeof(LiteGame.Battle.Map.Presentation.MapBoundsMarker), "LiteGame.Presentation.Battle"),
+                (typeof(LiteGame.Battle.World.Map.Logic.MapProvider), "LiteGame.Logic.Battle"),
+                (typeof(LiteGame.Battle.World.Map.Presentation.MapBoundsMarker), "LiteGame.Presentation.Battle"),
                 (typeof(global::LiteGame.HotFramework.UI.Form.IPageCatalog), "LiteGame.HotFramework"),
             };
             foreach (var owner in owners)
@@ -580,7 +580,7 @@ namespace LiteGame.Tests.EditMode
         }
 
         [TestCase("Assets/LiteGame/Bootstrap/GameEntry.cs", typeof(GameEntry))]
-        [TestCase("Assets/LiteGame/Battle/Map/Presentation/MapBoundsMarker.cs", typeof(LiteGame.Battle.Map.Presentation.MapBoundsMarker))]
+        [TestCase("Assets/LiteGame/Battle/World/Map/Presentation/MapBoundsMarker.cs", typeof(LiteGame.Battle.World.Map.Presentation.MapBoundsMarker))]
         public void SerializedMonoScriptsStillResolveToTheirRealTypes(string path, Type expected)
         {
             var script = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.MonoScript>(path);
@@ -597,14 +597,14 @@ namespace LiteGame.Tests.EditMode
                 var ensure = typeof(global::LiteGame.Editor.Baking.Targets.TrainingGroundLayout).GetMethod("EnsureBounds", BindingFlags.NonPublic | BindingFlags.Static);
                 var output = new System.Text.StringBuilder();
                 ensure.Invoke(null, new object[] { root.transform, output });
-                var marker = root.GetComponentInChildren<LiteGame.Battle.Map.Presentation.MapBoundsMarker>();
+                var marker = root.GetComponentInChildren<LiteGame.Battle.World.Map.Presentation.MapBoundsMarker>();
                 Assert.IsNotNull(marker);
                 Assert.AreEqual(0f, marker.GroundY);
                 Assert.AreEqual(global::LiteGame.Editor.Baking.Targets.TrainingGroundLayout.SeedHalfExtent, marker.HalfWidth);
                 Assert.AreEqual(global::LiteGame.Editor.Baking.Targets.TrainingGroundLayout.SeedHalfExtent, marker.HalfDepth);
                 marker.GroundY = 3f; marker.HalfWidth = 17f; marker.HalfDepth = 29f;
                 ensure.Invoke(null, new object[] { root.transform, output });
-                Assert.AreEqual(1, root.GetComponentsInChildren<LiteGame.Battle.Map.Presentation.MapBoundsMarker>().Length);
+                Assert.AreEqual(1, root.GetComponentsInChildren<LiteGame.Battle.World.Map.Presentation.MapBoundsMarker>().Length);
                 Assert.AreEqual(3f, marker.GroundY); Assert.AreEqual(17f, marker.HalfWidth); Assert.AreEqual(29f, marker.HalfDepth);
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }
@@ -755,13 +755,13 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void MapProviderPortKeepsRealControlledTestImplementation()
         {
-            LiteGame.Battle.Map.Logic.Contracts.IMapProvider fake = new ControlledMapProvider();
+            LiteGame.Battle.World.Map.Logic.Contracts.IMapProvider fake = new ControlledMapProvider();
             Assert.AreEqual(ControlledMapProvider.MapLocation, fake.ScenePath(1));
             CollectionAssert.AreEqual(new[] { ControlledMapProvider.MapLocation }, fake.ScenePaths());
             Assert.IsEmpty(fake.Options);
             Assert.Throws<NotSupportedException>(() => fake.GetMap(1));
-            Assert.IsTrue(typeof(LiteGame.Battle.Map.Logic.Contracts.IMapProvider).IsAssignableFrom(typeof(LiteGame.Battle.Map.Logic.MapProvider)));
-            Assert.AreEqual(typeof(LiteGame.Battle.Map.Logic.MapProvider).Assembly, typeof(LiteGame.Battle.Map.Logic.Contracts.IMapProvider).Assembly);
+            Assert.IsTrue(typeof(LiteGame.Battle.World.Map.Logic.Contracts.IMapProvider).IsAssignableFrom(typeof(LiteGame.Battle.World.Map.Logic.MapProvider)));
+            Assert.AreEqual(typeof(LiteGame.Battle.World.Map.Logic.MapProvider).Assembly, typeof(LiteGame.Battle.World.Map.Logic.Contracts.IMapProvider).Assembly);
         }
 
         [TestCase("Assets/Scenes/Arena01.unity")]
@@ -773,17 +773,17 @@ namespace LiteGame.Tests.EditMode
             if (opened) scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Additive);
             try
             {
-                var markers = new System.Collections.Generic.List<LiteGame.Battle.Map.Presentation.MapBoundsMarker>();
+                var markers = new System.Collections.Generic.List<LiteGame.Battle.World.Map.Presentation.MapBoundsMarker>();
                 foreach (var root in scene.GetRootGameObjects())
                 {
-                    markers.AddRange(root.GetComponentsInChildren<LiteGame.Battle.Map.Presentation.MapBoundsMarker>(true));
+                    markers.AddRange(root.GetComponentsInChildren<LiteGame.Battle.World.Map.Presentation.MapBoundsMarker>(true));
                     foreach (var component in root.GetComponentsInChildren<Transform>(true))
                         Assert.AreEqual(0, UnityEditor.GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(component.gameObject), path + ":" + component.name);
                 }
                 Assert.AreEqual(1, markers.Count, path);
                 Assert.Greater(markers[0].HalfWidth, 0f, path);
                 Assert.Greater(markers[0].HalfDepth, 0f, path);
-                Assert.AreEqual("Assets/LiteGame/Battle/Map/Presentation/MapBoundsMarker.cs", UnityEditor.AssetDatabase.GetAssetPath(UnityEditor.MonoScript.FromMonoBehaviour(markers[0])));
+                Assert.AreEqual("Assets/LiteGame/Battle/World/Map/Presentation/MapBoundsMarker.cs", UnityEditor.AssetDatabase.GetAssetPath(UnityEditor.MonoScript.FromMonoBehaviour(markers[0])));
                 Assert.IsFalse(scene.isDirty, path);
             }
             finally { if (opened) UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true); }
@@ -799,19 +799,19 @@ namespace LiteGame.Tests.EditMode
         [NUnit.Framework.Test]
         public void ConcreteInputConsumerKeepsExistingIntentSourceReplacementSeam()
         {
-            var service = typeof(LiteGame.Battle.Input.Logic.InputService);
+            var service = typeof(LiteGame.Battle.Combat.Input.Logic.InputService);
             NUnit.Framework.Assert.IsTrue(service.IsSealed);
             var tick = typeof(global::LiteGame.Battle.Session.Online.Logic.Contracts.IBattleRun).GetMethod("Tick");
             NUnit.Framework.CollectionAssert.AreEqual(new[] { typeof(float), service },
                 System.Linq.Enumerable.Select(tick.GetParameters(), parameter => parameter.ParameterType));
-            var port = typeof(LiteGame.Battle.Input.Logic.IIntentSource);
+            var port = typeof(LiteGame.Battle.Combat.Input.Logic.IIntentSource);
             NUnit.Framework.Assert.AreSame(service.Assembly, port.Assembly);
             NUnit.Framework.Assert.AreEqual(port, service.GetProperty("Source").PropertyType);
             NUnit.Framework.Assert.IsNotNull(service.GetMethod("SetSource", new[] { port }));
-            NUnit.Framework.Assert.IsTrue(port.IsAssignableFrom(typeof(LiteGame.Battle.Input.Presentation.NewInputIntentSource)));
+            NUnit.Framework.Assert.IsTrue(port.IsAssignableFrom(typeof(LiteGame.Battle.Combat.Input.Presentation.NewInputIntentSource)));
 
             using var replacement = new CompositionRootEditModeTests.DisposableInput();
-            var input = new LiteGame.Battle.Input.Logic.InputService();
+            var input = new LiteGame.Battle.Combat.Input.Logic.InputService();
             input.SetSource(replacement);
             NUnit.Framework.Assert.AreSame(replacement, input.Source);
             input.SampleOnRenderFrame(default);
@@ -849,7 +849,7 @@ namespace LiteGame.Tests.EditMode
             var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
             foreach (var asset in Assets)
             {
-                string path = "Assets/LiteGame/Battle/Input/Presentation/" + asset[0];
+                string path = "Assets/LiteGame/Battle/Combat/Input/Presentation/" + asset[0];
                 NUnit.Framework.Assert.AreEqual(asset[1], UnityEditor.AssetDatabase.AssetPathToGUID(path,
                     UnityEditor.AssetPathToGUIDOptions.OnlyExistingAssets));
                 NUnit.Framework.Assert.AreEqual(path, UnityEditor.AssetDatabase.GUIDToAssetPath(asset[1]));
@@ -862,8 +862,8 @@ namespace LiteGame.Tests.EditMode
                     System.Linq.Enumerable.Where(assemblies, a => System.Linq.Enumerable.Any(a.sourceFiles,
                         source => source.Replace('\\', '/') == path)), a => a.name));
             }
-            NUnit.Framework.Assert.AreEqual("LiteGame.Battle.Input.Presentation", typeof(LiteGame.Battle.Input.Presentation.NewInputIntentSource).Namespace);
-            NUnit.Framework.Assert.AreEqual("LiteGame.Battle.Input.Presentation", typeof(LiteGame.Battle.Input.Presentation.PlayerInputActions).Namespace);
+            NUnit.Framework.Assert.AreEqual("LiteGame.Battle.Combat.Input.Presentation", typeof(LiteGame.Battle.Combat.Input.Presentation.NewInputIntentSource).Namespace);
+            NUnit.Framework.Assert.AreEqual("LiteGame.Battle.Combat.Input.Presentation", typeof(LiteGame.Battle.Combat.Input.Presentation.PlayerInputActions).Namespace);
             foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
             foreach (string name in new[] { "LiteGame.NewInputIntentSource", "LiteGame.PlayerInputActions", "LiteGame.Input.NewInputIntentSource", "LiteGame.Input.PlayerInputActions" })
                 NUnit.Framework.Assert.IsNull(assembly.GetType(name, false), name);
@@ -872,7 +872,7 @@ namespace LiteGame.Tests.EditMode
         [NUnit.Framework.Test]
         public void RealImporterAndGeneratedWrapperRetainActionAndBindingIds()
         {
-            const string path = "Assets/LiteGame/Battle/Input/Presentation/Player.inputactions";
+            const string path = "Assets/LiteGame/Battle/Combat/Input/Presentation/Player.inputactions";
             var utf8 = System.Text.Encoding.UTF8;
             // 用仓库的 LF 形式校验输入动作资产，允许 Windows 检出的 CRLF。
             string actionJson = utf8.GetString(System.IO.File.ReadAllBytes(path)).Replace("\r\n", "\n");
@@ -881,14 +881,14 @@ namespace LiteGame.Tests.EditMode
                     System.BitConverter.ToString(sha.ComputeHash(utf8.GetBytes(actionJson))).Replace("-", "").ToLowerInvariant());
             var importer = new UnityEditor.SerializedObject(UnityEditor.AssetImporter.GetAtPath(path));
             NUnit.Framework.Assert.IsTrue(importer.FindProperty("m_GenerateWrapperCode").boolValue);
-            NUnit.Framework.Assert.AreEqual("LiteGame.Battle.Input.Presentation", importer.FindProperty("m_WrapperCodeNamespace").stringValue);
+            NUnit.Framework.Assert.AreEqual("LiteGame.Battle.Combat.Input.Presentation", importer.FindProperty("m_WrapperCodeNamespace").stringValue);
             NUnit.Framework.Assert.AreEqual("PlayerInputActions", importer.FindProperty("m_WrapperClassName").stringValue);
             NUnit.Framework.Assert.IsEmpty(importer.FindProperty("m_WrapperCodePath").stringValue);
-            string generated = System.IO.File.ReadAllText("Assets/LiteGame/Battle/Input/Presentation/Player.cs");
+            string generated = System.IO.File.ReadAllText("Assets/LiteGame/Battle/Combat/Input/Presentation/Player.cs");
             NUnit.Framework.StringAssert.Contains("from " + path, generated);
             var imported = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>(path);
             NUnit.Framework.Assert.IsNotNull(imported);
-            var wrapper = new LiteGame.Battle.Input.Presentation.PlayerInputActions();
+            var wrapper = new LiteGame.Battle.Combat.Input.Presentation.PlayerInputActions();
             try
             {
                 NUnit.Framework.Assert.AreEqual(imported.actionMaps.Count, wrapper.asset.actionMaps.Count);
@@ -908,18 +908,18 @@ namespace LiteGame.Tests.EditMode
         [NUnit.Framework.Test]
         public void BorrowedActionsEnableSampleDisableAndCanBeReusedAfterSourceDispose()
         {
-            var actions = new LiteGame.Battle.Input.Presentation.PlayerInputActions();
+            var actions = new LiteGame.Battle.Combat.Input.Presentation.PlayerInputActions();
             try
             {
                 NUnit.Framework.Assert.IsFalse(actions.GamePlay.enabled);
-                var source = new LiteGame.Battle.Input.Presentation.NewInputIntentSource(actions);
+                var source = new LiteGame.Battle.Combat.Input.Presentation.NewInputIntentSource(actions);
                 NUnit.Framework.Assert.IsTrue(actions.GamePlay.enabled);
                 NUnit.Framework.Assert.IsTrue(source.Sample(default).Handled);
                 source.Dispose(); source.Dispose();
                 NUnit.Framework.Assert.IsFalse(actions.GamePlay.enabled);
                 NUnit.Framework.Assert.IsFalse(source.Sample(default).Handled);
                 NUnit.Framework.Assert.IsNotNull(actions.asset);
-                using var next = new LiteGame.Battle.Input.Presentation.NewInputIntentSource(actions);
+                using var next = new LiteGame.Battle.Combat.Input.Presentation.NewInputIntentSource(actions);
                 NUnit.Framework.Assert.IsTrue(actions.GamePlay.enabled);
                 NUnit.Framework.Assert.IsTrue(next.Sample(default).Handled);
             }

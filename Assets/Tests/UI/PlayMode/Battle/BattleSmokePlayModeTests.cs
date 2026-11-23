@@ -1,4 +1,4 @@
-using LiteGame.Battle.View.Presentation.Assembly;
+using LiteGame.Battle.World.View.Presentation.Assembly;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using System;
@@ -11,7 +11,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
-using LiteGame.Battle.View;
+using LiteGame.Battle.World.View;
 using LiteGame.Battle.Dev.Session;
 using LiteGame.App;
 using LiteGame.App.Flow.Stages;
@@ -268,15 +268,15 @@ namespace LiteGame.Tests.UI.PlayMode
                 {
                     adsObserver.Bind(root);
                     if (root != null && root.Procedures.Current == ProcedureId.Battle
-                        && root.BattleViews.LastCreated is global::LiteGame.Battle.View.Presentation.Assembly.BattleViewRig built
+                        && root.BattleViews.LastCreated is global::LiteGame.Battle.World.View.Presentation.Assembly.BattleViewRig built
                         && built.IsBuilt && built.EntityView.LocalEntityId != 0) break;
                     yield return null;
                 }
                 Assert.IsNotNull(root);
                 Assert.AreEqual(ProcedureId.Battle, root.Procedures.Current);
-                var rig = root.BattleViews.LastCreated as global::LiteGame.Battle.View.Presentation.Assembly.BattleViewRig;
+                var rig = root.BattleViews.LastCreated as global::LiteGame.Battle.World.View.Presentation.Assembly.BattleViewRig;
                 Assert.IsNotNull(rig); Assert.IsTrue(rig.IsBuilt);
-                Assert.IsInstanceOf<LiteGame.Battle.Input.Presentation.NewInputIntentSource>(root.Input.Source);
+                Assert.IsInstanceOf<LiteGame.Battle.Combat.Input.Presentation.NewInputIntentSource>(root.Input.Source);
                 var playerCamera = System.Array.Find(UnityEngine.Object.FindObjectsByType<Cinemachine.CinemachineVirtualCamera>(
                     UnityEngine.FindObjectsInactive.Exclude, UnityEngine.FindObjectsSortMode.None), item => item.name == "Player Camera");
                 var aimCamera = System.Array.Find(UnityEngine.Object.FindObjectsByType<Cinemachine.CinemachineVirtualCamera>(
@@ -433,7 +433,7 @@ namespace LiteGame.Tests.UI.PlayMode
             private readonly Sample[] _samples = new Sample[Capacity];
             private readonly System.Collections.Generic.List<string> _stages = new System.Collections.Generic.List<string>();
             private static readonly System.Reflection.BindingFlags PrivateInstance = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
-            private static readonly System.Reflection.FieldInfo ActionsField = typeof(LiteGame.Battle.Input.Presentation.NewInputIntentSource).GetField("_actions", PrivateInstance);
+            private static readonly System.Reflection.FieldInfo ActionsField = typeof(LiteGame.Battle.Combat.Input.Presentation.NewInputIntentSource).GetField("_actions", PrivateInstance);
             private CompositionRoot _root;
             private UnityEngine.InputSystem.Mouse _mouse;
             private UnityEngine.InputSystem.InputAction _aim;
@@ -480,9 +480,9 @@ namespace LiteGame.Tests.UI.PlayMode
             {
                 if (!_active) return;
                 _root = root;
-                if (_aim == null && root?.Input?.Source is LiteGame.Battle.Input.Presentation.NewInputIntentSource source)
+                if (_aim == null && root?.Input?.Source is LiteGame.Battle.Combat.Input.Presentation.NewInputIntentSource source)
                 {
-                    var wrapper = ActionsField.GetValue(source) as LiteGame.Battle.Input.Presentation.PlayerInputActions;
+                    var wrapper = ActionsField.GetValue(source) as LiteGame.Battle.Combat.Input.Presentation.PlayerInputActions;
                     _aim = wrapper?.GamePlay.Aim;
                     _actionId = _aim?.id.ToString(); _assetId = wrapper?.asset.GetInstanceID() ?? 0;
                     _sourceType = source.GetType().FullName;
@@ -634,10 +634,10 @@ namespace LiteGame.Tests.UI.PlayMode
         {
             var keyboard = _inputLease.AddDevice<UnityEngine.InputSystem.Keyboard>();
             var mouse = _inputLease.AddDevice<UnityEngine.InputSystem.Mouse>();
-            var actions = new LiteGame.Battle.Input.Presentation.PlayerInputActions();
+            var actions = new LiteGame.Battle.Combat.Input.Presentation.PlayerInputActions();
             var asset = actions.asset;
-            var source = new LiteGame.Battle.Input.Presentation.NewInputIntentSource(actions);
-            var input = new LiteGame.Battle.Input.Logic.InputService();
+            var source = new LiteGame.Battle.Combat.Input.Presentation.NewInputIntentSource(actions);
+            var input = new LiteGame.Battle.Combat.Input.Logic.InputService();
             input.SetSource(source);
             try
             {

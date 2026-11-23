@@ -1,7 +1,7 @@
 using LiteGame.App.Contracts.Navigation;
 using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.Business.Lobby.Rooms.Logic.Contracts;
-using LiteGame.Battle.Map.Logic.Contracts;
+using LiteGame.Battle.World.Map.Logic.Contracts;
 using LiteGame.App.Contracts.BattleLifecycle;
 using System;
 using System.Collections;
@@ -14,7 +14,7 @@ using LiteGame.HotFramework.UI.Form;
 using LiteGame.HotFramework.UI.Navigation;
 using LiteGame.HotFramework.UI.Service;
 using LiteGame.App.Pages;
-using LiteGame.Battle.Map;
+using LiteGame.Battle.World.Map;
 using LiteGame.Business.Lobby.Rooms.Presentation;
 using LiteSim.Map;
 using LiteTesting;

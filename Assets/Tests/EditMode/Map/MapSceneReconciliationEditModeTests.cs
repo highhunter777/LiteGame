@@ -14,7 +14,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using LiteSim.Config;
-using LiteGame.Battle.Map;
+using LiteGame.Battle.World.Map;
 using LiteSim.Combat;
 
 

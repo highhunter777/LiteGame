@@ -1,7 +1,7 @@
-using LiteGame.Battle.Feedback.Presentation;
+using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteGame.Battle.Hud.Presentation.Crosshair;
-using LiteGame.Battle.Input.Logic;
-using LiteGame.Battle.View.Presentation.Entities;
+using LiteGame.Battle.Combat.Input.Logic;
+using LiteGame.Battle.World.View.Presentation.Entities;
 using LiteSim.Combat.Config;
 using LiteSim.Combat.Events;
 using LiteSim.Combat;
@@ -19,9 +19,9 @@ using UnityEngine;
 using LiteFramework;
 using LiteGame;
 using LiteSim.Config;
-using LiteGame.Battle.Input;
-using LiteGame.Battle.Feedback;
-using LiteGame.Battle.View;
+using LiteGame.Battle.Combat.Input;
+using LiteGame.Battle.Combat.Feedback;
+using LiteGame.Battle.World.View;
 using LiteGame.App.Content.Config;
 using LiteSim.World;
 

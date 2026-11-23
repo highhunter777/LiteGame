@@ -1,6 +1,6 @@
-using LiteGame.Battle.Feedback.Presentation;
-using LiteGame.Battle.Feedback.Presentation.DamageNumbers;
-using LiteGame.Battle.Ranking.Logic;
+using LiteGame.Battle.Combat.Feedback.Presentation;
+using LiteGame.Battle.Combat.Feedback.Presentation.DamageNumbers;
+using LiteGame.Battle.Settlement.Ranking.Logic;
 using LiteSim.Match;
 using LiteSim.Config;
 using System;

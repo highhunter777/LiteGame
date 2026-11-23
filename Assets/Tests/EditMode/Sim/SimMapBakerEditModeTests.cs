@@ -1,11 +1,11 @@
-using LiteGame.Battle.Map.Presentation;
+using LiteGame.Battle.World.Map.Presentation;
 using LiteGame.Editor.Baking.Map;
 using LiteGame.Editor.Baking.Targets;
 using LiteSim.Map;
 using LiteSim;
 using NUnit.Framework;
 using UnityEngine;
-using LiteGame.Battle.Map;
+using LiteGame.Battle.World.Map;
 
 namespace LiteGame.Tests.EditMode
 {

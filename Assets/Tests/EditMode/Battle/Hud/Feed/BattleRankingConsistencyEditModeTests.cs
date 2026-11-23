@@ -1,4 +1,4 @@
-using LiteGame.Battle.Characters.Logic;
+using LiteGame.Battle.Combat.Characters.Logic;
 using LiteGame.Battle.Hud.Presentation.Drivers;
 using LiteGame.Battle.Hud.Presentation.Model;
 using LiteGame.Battle.Settlement.Logic;
@@ -13,7 +13,7 @@ using NUnit.Framework;
 using TMPro;
 using UnityEngine;
 using LiteGame.Battle.Settlement;
-using LiteGame.Battle.Characters;
+using LiteGame.Battle.Combat.Characters;
 using LiteSim.World;
 
 

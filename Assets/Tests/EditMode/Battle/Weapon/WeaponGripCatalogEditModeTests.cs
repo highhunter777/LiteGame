@@ -1,4 +1,4 @@
-using LiteGame.Battle.Characters.Presentation;
+using LiteGame.Battle.Combat.Characters.Presentation;
 using System;
 using System.Buffers.Binary;
 using System.IO;
@@ -6,7 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using NUnit.Framework;
 using UnityEngine;
-using LiteGame.Battle.Characters;
+using LiteGame.Battle.Combat.Characters;
 
 namespace LiteGame.Tests.EditMode
 {

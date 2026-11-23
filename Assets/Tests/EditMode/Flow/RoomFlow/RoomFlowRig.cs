@@ -12,7 +12,7 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteGame.HotFramework.UI.Feedback;
 using LiteSim.Config;
-using LiteGame.Battle.Map;
+using LiteGame.Battle.World.Map;
 
 using NUnit.Framework;
 

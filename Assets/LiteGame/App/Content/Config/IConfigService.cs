@@ -1,4 +1,4 @@
-using LiteGame.Battle.Feedback.Presentation;
+using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteSim.Weapons;
 using LiteSim.Combat.Config;
 using System.Threading;

@@ -1,4 +1,4 @@
-using LiteGame.Battle.Input.Logic;
+using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.Battle.Session.Online.Logic.Network;
 using LiteGame.Battle.Simulation.Prediction.Logic;
 using LiteSim;

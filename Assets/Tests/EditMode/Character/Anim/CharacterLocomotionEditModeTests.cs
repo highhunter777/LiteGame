@@ -1,7 +1,7 @@
-using LiteGame.Battle.Characters.Presentation.Combat.Blend;
-using LiteGame.Battle.Characters.Presentation.Drivers.Aim;
-using LiteGame.Battle.Characters.Presentation.Profiles;
-using LiteGame.Battle.View.Presentation.Entities;
+using LiteGame.Battle.Combat.Characters.Presentation.Combat.Blend;
+using LiteGame.Battle.Combat.Characters.Presentation.Drivers.Aim;
+using LiteGame.Battle.Combat.Characters.Presentation.Profiles;
+using LiteGame.Battle.World.View.Presentation.Entities;
 using System;
 using System.Linq;
 using LiteSim.Combat.Config;

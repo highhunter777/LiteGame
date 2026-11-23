@@ -10,7 +10,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using LiteGame.Battle.Map.Presentation;
+using LiteGame.Battle.World.Map.Presentation;
 using LiteGame.Editor.Baking.Targets;
 
 

@@ -1,10 +1,10 @@
 using LiteGame.App.Flow.Battle;
-using LiteGame.Battle.Camera.Presentation;
-using LiteGame.Battle.Config.Logic;
-using LiteGame.Battle.Input.Logic;
-using LiteGame.Battle.Input.Presentation;
-using LiteGame.Battle.Map.Logic;
-using LiteGame.Battle.Map.Logic.Contracts;
+using LiteGame.Battle.World.Camera.Presentation;
+using LiteGame.Battle.Combat.Config.Logic;
+using LiteGame.Battle.Combat.Input.Logic;
+using LiteGame.Battle.Combat.Input.Presentation;
+using LiteGame.Battle.World.Map.Logic;
+using LiteGame.Battle.World.Map.Logic.Contracts;
 using LiteGame.Battle.Session.Entry.Logic;
 using LiteGame.Battle.Session.Local.Logic;
 using LiteGame.Battle.Session.Local.Logic.Contracts;

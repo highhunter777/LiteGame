@@ -1,4 +1,4 @@
-using LiteGame.Battle.Characters.Presentation.RootMotion;
+using LiteGame.Battle.Combat.Characters.Presentation.RootMotion;
 using System;
 using System.Buffers.Binary;
 using System.IO;

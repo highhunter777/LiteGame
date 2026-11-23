@@ -1,9 +1,9 @@
 using LiteGame.App.Contracts.Diagnostics;
-using LiteGame.Battle.Feedback.Presentation;
+using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteGame.Battle.Hud.Presentation.Crosshair;
 using LiteGame.Battle.Hud.Presentation.Drivers;
-using LiteGame.Battle.Input.Logic;
-using LiteGame.Battle.View.Presentation.Entities;
+using LiteGame.Battle.Combat.Input.Logic;
+using LiteGame.Battle.World.View.Presentation.Entities;
 using System;
 using LiteFramework;
 using LiteFramework.Adapters.Unity.Objects;

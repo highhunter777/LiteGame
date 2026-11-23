@@ -1,8 +1,8 @@
-using LiteGame.Battle.Input.Logic;
+using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.Battle.Session.Local.Logic.Contracts;
 using LiteGame.Battle.Session.Online.Logic.Contracts;
 using LiteGame.Battle.Session.Online.Logic.Diagnostics;
-using LiteGame.Battle.View.Presentation.Assembly;
+using LiteGame.Battle.World.View.Presentation.Assembly;
 using System;
 using System.Collections.Generic;
 using System.Runtime.ExceptionServices;
@@ -104,7 +104,7 @@ namespace LiteGame.Dev.Assembly
         }
 
         public IDisposable Decorate(CommandBus commands, IDevSession session, ISceneService scenes,
-            InputService input, global::LiteGame.Battle.Config.Logic.SimParamsOverrides simParams,
+            InputService input, global::LiteGame.Battle.Combat.Config.Logic.SimParamsOverrides simParams,
             BattleLogContext battleLogContext, IReadOnlyList<IModuleStats> stats)
         {
             if (commands == null) throw new ArgumentNullException(nameof(commands));
@@ -134,7 +134,7 @@ namespace LiteGame.Dev.Assembly
             public bool IsDisposed { get; private set; }
 
             public Decoration(ClientDevAssembly owner, CommandBus commands, IDevSession session,
-                ISceneService scenes, InputService input, global::LiteGame.Battle.Config.Logic.SimParamsOverrides simParams,
+                ISceneService scenes, InputService input, global::LiteGame.Battle.Combat.Config.Logic.SimParamsOverrides simParams,
                 BattleLogContext battleLogContext, IReadOnlyList<IModuleStats> stats)
             {
                 _owner = owner;

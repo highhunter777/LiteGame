@@ -1,4 +1,4 @@
-using LiteGame.Battle.Ranking.Logic;
+using LiteGame.Battle.Settlement.Ranking.Logic;
 using LiteGame.Battle.Settlement.Logic.Contracts;
 using System;
 using System.Collections.Generic;

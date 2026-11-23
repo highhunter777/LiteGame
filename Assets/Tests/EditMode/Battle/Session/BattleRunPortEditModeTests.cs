@@ -21,7 +21,7 @@ using LiteNet.Transport;
 using LiteSim;
 using LiteTesting;
 using NUnit.Framework;
-using LiteGame.Battle.View;
+using LiteGame.Battle.World.View;
 using LiteGame.Battle.Session;
 using LiteFramework.Core.Event;
 using LiteFramework.Core.Scope;

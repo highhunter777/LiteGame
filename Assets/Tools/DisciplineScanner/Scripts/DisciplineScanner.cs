@@ -183,7 +183,7 @@ namespace Tools.DisciplineScan
         public static readonly string[] PlatformForkAllowedFiles =
         {
             "Assets/LiteGame/App/Content/Config/DeployBake.cs",
-            "Assets/LiteGame/Battle/View/Presentation/Assembly/BattleViewRig.cs",
+            "Assets/LiteGame/Battle/World/View/Presentation/Assembly/BattleViewRig.cs",
         };
 
         /// <summary>
@@ -197,9 +197,9 @@ namespace Tools.DisciplineScan
                 "Assets/LiteFramework/Adapters/YooAsset/",
             }),
             // Unity.InputSystem：输入设备适配——框架侧设备源只认 Platform.Unity。
-            ("UnityEngine.InputSystem", new[] { "Assets/LiteFramework/Adapters/InputSystem/", "Assets/LiteGame/HotFramework/UI/Input/", "Assets/LiteGame/Battle/Input/Presentation/" }),
+            ("UnityEngine.InputSystem", new[] { "Assets/LiteFramework/Adapters/InputSystem/", "Assets/LiteGame/HotFramework/UI/Input/", "Assets/LiteGame/Battle/Combat/Input/Presentation/" }),
             // Cinemachine：相机适配（同上）——消费者只认 ICameraService 端口，不认识这个包
-            ("Cinemachine", new[] { "Assets/LiteGame/Battle/Camera/Presentation/Adapters/Cinemachine/" }),
+            ("Cinemachine", new[] { "Assets/LiteGame/Battle/World/Camera/Presentation/Adapters/Cinemachine/" }),
             // DG.Tweening：UI 动效适配。**不在 Adapters 层**——它是 UI 框架（LiteFramework.UI）的
             // 专属适配，住其 Anim 子目录（同 InputSystem 的 UI/Input 判例）
             ("DG.Tweening", new[] { "Assets/LiteGame/HotFramework/UI/Anim/" }),

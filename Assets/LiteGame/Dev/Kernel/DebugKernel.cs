@@ -1,4 +1,4 @@
-using LiteGame.Battle.Input.Logic;
+using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.Battle.Session.Online.Logic.Diagnostics;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using System;
@@ -45,7 +45,7 @@ namespace LiteGame.Dev.Kernel
         public DebugKernel(CommandBus commands, InputService input, BattleLogContext battleLogContext,
             IEnumerable<IDebugTunableProvider> tunableProviders = null, WeakNetRuntime weakNet = null,
             NetworkDebug network = null, global::LiteGame.Battle.Session.Local.Logic.Contracts.IDevSession devSession = null,
-            global::LiteGame.Battle.Config.Logic.SimParamsOverrides simParams = null,
+            global::LiteGame.Battle.Combat.Config.Logic.SimParamsOverrides simParams = null,
             IReadOnlyList<IModuleStats> stats = null)
         {
             _battleLogContext = battleLogContext ?? throw new ArgumentNullException(nameof(battleLogContext));
@@ -60,7 +60,7 @@ namespace LiteGame.Dev.Kernel
         }
 
         /// <summary>本次装配的判定参数覆写，供编辑器导出已修改列。</summary>
-        public global::LiteGame.Battle.Config.Logic.SimParamsOverrides SimParams { get; }
+        public global::LiteGame.Battle.Combat.Config.Logic.SimParamsOverrides SimParams { get; }
 
         public WeakNetSnapshot WeakNet => _weakNet != null ? _weakNet.TakeSnapshot() : default;
 

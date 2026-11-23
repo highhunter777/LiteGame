@@ -1,5 +1,5 @@
-using LiteGame.Battle.Map.Logic;
-using LiteGame.Battle.Map.Logic.Contracts;
+using LiteGame.Battle.World.Map.Logic;
+using LiteGame.Battle.World.Map.Logic.Contracts;
 using LiteGame.Battle.Session.Entry.Logic;
 using LiteGame.Battle.Session.Online.Logic;
 using LiteGame.Battle.Session.Online.Logic.Diagnostics;
@@ -16,7 +16,7 @@ using LiteNet.Transport;
 using LiteSim;
 using NUnit.Framework;
 using LiteGame.Battle.Session;
-using LiteGame.Battle.Map;
+using LiteGame.Battle.World.Map;
 using LiteGame.Battle.Dev;
 using LiteGame.Battle.Dev.Diagnostics;
 using LiteGame.Battle.Session.Online.Logic.Transport;

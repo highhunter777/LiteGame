@@ -1,14 +1,14 @@
-using LiteGame.Battle.Characters.Presentation;
-using LiteGame.Battle.Characters.Presentation.Drivers.Aim;
-using LiteGame.Battle.Characters.Presentation.Drivers.Grip;
-using LiteGame.Battle.Characters.Presentation.Profiles;
+using LiteGame.Battle.Combat.Characters.Presentation;
+using LiteGame.Battle.Combat.Characters.Presentation.Drivers.Aim;
+using LiteGame.Battle.Combat.Characters.Presentation.Drivers.Grip;
+using LiteGame.Battle.Combat.Characters.Presentation.Profiles;
 using System.IO;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using LiteGame.Battle.Characters;
+using LiteGame.Battle.Combat.Characters;
 
 namespace LiteGame.Tests.EditMode
 {

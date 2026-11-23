@@ -1,6 +1,6 @@
-using LiteGame.Battle.Camera.Presentation;
-using LiteGame.Battle.View.Presentation.Catalog;
-using LiteGame.Battle.View.Presentation.Entities;
+using LiteGame.Battle.World.Camera.Presentation;
+using LiteGame.Battle.World.View.Presentation.Catalog;
+using LiteGame.Battle.World.View.Presentation.Entities;
 using LiteSim.Combat.Events;
 using LiteSim.Determinism;
 using System.Collections.Generic;
@@ -12,9 +12,9 @@ using NUnit.Framework;
 using UnityEngine;
 
 using LiteFramework;
-using LiteGame.Battle.Camera;
+using LiteGame.Battle.World.Camera;
 
-using LiteGame.Battle.View;
+using LiteGame.Battle.World.View;
 using LiteFramework.Core.Event;
 using LiteSim.Combat;
 using LiteSim.World;

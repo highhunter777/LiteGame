@@ -159,7 +159,7 @@ namespace LiteGame.Tests.EditMode
             var saved = global::LiteGame.Dev.Assembly.DevRuntime.Kernel;
             var bus = new CommandBus(true);
             var assembly = new global::LiteGame.Dev.Assembly.ClientDevAssembly();
-            var overrides = new global::LiteGame.Battle.Config.Logic.SimParamsOverrides();
+            var overrides = new global::LiteGame.Battle.Combat.Config.Logic.SimParamsOverrides();
             try
             {
                 using IDisposable decoration = assembly.Decorate(bus, assembly.CreateSession(host: null), new SceneStub(), null,
@@ -167,9 +167,9 @@ namespace LiteGame.Tests.EditMode
                 var kernel = global::LiteGame.Dev.Assembly.DevRuntime.Kernel;
                 Assert.AreSame(overrides, kernel.SimParams, "烘焙导出与调参使用同一对象");
                 kernel.RebuildTunables();
-                string id = "simparam." + global::LiteGame.Battle.Config.Logic.SimParamsOverrides.BodyRadiusColumn;
+                string id = "simparam." + global::LiteGame.Battle.Combat.Config.Logic.SimParamsOverrides.BodyRadiusColumn;
                 Assert.IsTrue(kernel.TrySetTunable(id, 0.75f, out string error), error);
-                Assert.IsTrue(overrides.TryGet(global::LiteGame.Battle.Config.Logic.SimParamsOverrides.BodyRadiusColumn, out float value));
+                Assert.IsTrue(overrides.TryGet(global::LiteGame.Battle.Combat.Config.Logic.SimParamsOverrides.BodyRadiusColumn, out float value));
                 Assert.AreEqual(0.75f, value);
                 Assert.IsTrue(kernel.ResetTunable(id, out error), error);
                 Assert.IsFalse(overrides.HasAny);

@@ -1,4 +1,4 @@
-using LiteGame.Battle.Input.Logic;
+using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.App.Contracts.Navigation;
 using System;
 using System.Threading;

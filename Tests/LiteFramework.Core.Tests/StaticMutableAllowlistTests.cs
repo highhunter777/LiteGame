@@ -14,15 +14,15 @@ namespace LiteFramework.Core.Tests
         /// <summary>存量基线（路径 :: 字段名）。</summary>
         private static readonly HashSet<string> Allowed = new HashSet<string>(StringComparer.Ordinal)
         {
-            "Assets/LiteGame/Battle/Camera/Presentation/LookTuning.cs :: AdsScaleDevOverride",
-            "Assets/LiteGame/Battle/Camera/Presentation/LookTuning.cs :: SensitivityDevOverride",
+            "Assets/LiteGame/Battle/World/Camera/Presentation/LookTuning.cs :: AdsScaleDevOverride",
+            "Assets/LiteGame/Battle/World/Camera/Presentation/LookTuning.cs :: SensitivityDevOverride",
             "Assets/LiteGame/Battle/Hud/Presentation/Crosshair/CrosshairFeel.cs :: BurstCapDevOverride",
             "Assets/LiteGame/Battle/Hud/Presentation/Crosshair/CrosshairFeel.cs :: BurstGrowthDevOverride",
             "Assets/LiteGame/Battle/Hud/Presentation/Crosshair/CrosshairFeel.cs :: BurstRecoverDevOverride",
             "Assets/LiteGame/Battle/Hud/Presentation/Crosshair/CrosshairFeel.cs :: KickDevOverride",
             "Assets/LiteGame/Battle/Hud/Presentation/Crosshair/CrosshairFeel.cs :: KickRecoverDevOverride",
             "Assets/LiteGame/Battle/Hud/Presentation/Crosshair/CrosshairFeel.cs :: StaticMaxDevOverride",
-            "Assets/LiteGame/Battle/Characters/Presentation/Drivers/Grip/GripTuning.cs :: TorsoWeightDevOverride",
+            "Assets/LiteGame/Battle/Combat/Characters/Presentation/Drivers/Grip/GripTuning.cs :: TorsoWeightDevOverride",
         };
 
         [Fact]

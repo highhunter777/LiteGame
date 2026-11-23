@@ -1,4 +1,4 @@
-using LiteGame.Battle.Map.Presentation;
+using LiteGame.Battle.World.Map.Presentation;
 using System.Text;
 using UnityEditor;
 using UnityEditor.SceneManagement;

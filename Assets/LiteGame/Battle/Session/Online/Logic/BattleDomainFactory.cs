@@ -1,5 +1,5 @@
 using LiteGame.Battle.Session.Online.Logic.Network;
-using LiteGame.Battle.Input.Logic;
+using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.Battle.Session.Online.Logic.Contracts;
 using LiteGame.Battle.Session.Online.Logic.Diagnostics;
 using LiteGame.Battle.Session.Online.Logic.Identity;

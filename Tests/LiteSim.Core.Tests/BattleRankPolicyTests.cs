@@ -1,7 +1,7 @@
-using LiteGame.Battle.Ranking.Logic;
+using LiteGame.Battle.Settlement.Ranking.Logic;
 using LiteGame;
 using Xunit;
-using LiteGame.Battle.Ranking;
+using LiteGame.Battle.Settlement.Ranking;
 
 
 namespace LiteSim.Tests

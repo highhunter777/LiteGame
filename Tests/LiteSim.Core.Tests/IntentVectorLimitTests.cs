@@ -1,7 +1,7 @@
-using LiteGame.Battle.Input.Logic;
+using LiteGame.Battle.Combat.Input.Logic;
 using System;
 using Xunit;
-using LiteGame.Battle.Input;
+using LiteGame.Battle.Combat.Input;
 
 namespace LiteSim.Tests
 {

@@ -1,9 +1,9 @@
-using LiteGame.Battle.Input.Presentation;
+using LiteGame.Battle.Combat.Input.Presentation;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim.Determinism;
 using LiteFramework;
-using LiteGame.Battle.Input;
+using LiteGame.Battle.Combat.Input;
 using LiteSim;
 using LiteTesting;
 using LiteTesting.Unity;

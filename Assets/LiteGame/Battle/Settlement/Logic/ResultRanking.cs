@@ -1,5 +1,5 @@
-using LiteGame.Battle.Characters.Logic;
-using LiteGame.Battle.Ranking.Logic;
+using LiteGame.Battle.Combat.Characters.Logic;
+using LiteGame.Battle.Settlement.Ranking.Logic;
 using LiteGame.Battle.Settlement.Logic.Contracts;
 using System.Collections.Generic;
 using LiteProtocol.Proto;

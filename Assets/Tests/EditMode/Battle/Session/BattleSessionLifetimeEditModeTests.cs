@@ -15,7 +15,7 @@ using Cysharp.Threading.Tasks;
 using Google.Protobuf;
 using LiteFramework;
 using LiteGame.Battle.Session;
-using LiteGame.Battle.View;
+using LiteGame.Battle.World.View;
 using LiteGame.Battle.Dev.Session;
 using LiteGame.Battle.Dev;
 using LiteGame.Battle.Dev.Diagnostics;

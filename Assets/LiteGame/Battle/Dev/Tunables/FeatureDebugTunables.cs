@@ -1,6 +1,6 @@
-using LiteGame.Battle.Camera.Presentation;
-using LiteGame.Battle.Characters.Presentation;
-using LiteGame.Battle.Characters.Presentation.Drivers.Grip;
+using LiteGame.Battle.World.Camera.Presentation;
+using LiteGame.Battle.Combat.Characters.Presentation;
+using LiteGame.Battle.Combat.Characters.Presentation.Drivers.Grip;
 using LiteGame.Battle.Hud.Presentation.Crosshair;
 using LiteGame.Battle.Session.Local.Logic.Contracts;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG

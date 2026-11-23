@@ -1,4 +1,4 @@
-using LiteGame.Battle.Characters.Presentation.Profiles;
+using LiteGame.Battle.Combat.Characters.Presentation.Profiles;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEditor;

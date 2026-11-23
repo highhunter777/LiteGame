@@ -1,8 +1,8 @@
-using LiteGame.Battle.View.Presentation.Entities;
-using LiteGame.Battle.View.Presentation.Reconcile;
+using LiteGame.Battle.World.View.Presentation.Entities;
+using LiteGame.Battle.World.View.Presentation.Reconcile;
 using LiteSim;
 using LiteSim.Weapons;
-using LiteGame.Battle.View;
+using LiteGame.Battle.World.View;
 using NUnit.Framework;
 using LiteSim.Actions;
 using LiteSim.Simulation;

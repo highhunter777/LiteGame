@@ -1,4 +1,4 @@
-using LiteGame.Battle.Input.Logic;
+using LiteGame.Battle.Combat.Input.Logic;
 using LiteSim.Input;
 using LiteSim.Determinism;
 using LiteFramework;
@@ -6,7 +6,7 @@ using LiteTesting;
 using LiteSim;
 using NUnit.Framework;
 using LiteGame;
-using LiteGame.Battle.Input;
+using LiteGame.Battle.Combat.Input;
 
 namespace LiteGame.Tests.EditMode
 {
