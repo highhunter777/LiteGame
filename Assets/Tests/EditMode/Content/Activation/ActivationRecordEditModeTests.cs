@@ -5,7 +5,7 @@ using NUnit.Framework;
 using LiteFramework.Adapters.Newtonsoft;
 using LiteFramework.Adapters.Unity.IO;
 using LiteFramework.Core.IO;
-using LiteFramework.Services.Content.Activation;
+using LiteFramework.Services.Content.Patch;
 
 
 namespace LiteGame.Tests.EditMode

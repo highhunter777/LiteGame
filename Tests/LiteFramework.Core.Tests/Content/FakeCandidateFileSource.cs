@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
-using LiteFramework.Services.Content.Candidate;
-using LiteFramework.Services.Content.Health.Space;
+using LiteFramework.Services.Content.Patch;
 using LiteFramework.Services.Content.Release;
-using LiteFramework.Services.Content.Version;
+using LiteFramework.Services.Content.Loading;
 
 
 namespace LiteFramework.Tests

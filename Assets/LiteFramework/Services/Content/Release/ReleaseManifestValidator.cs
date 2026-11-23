@@ -1,8 +1,7 @@
+using System.Collections.Generic;
 using System;
-using System.Collections.Generic;
 using LiteFramework.Core.IO;
-using LiteFramework.Services.Content.Config;
-
+using LiteFramework.Services.Content.Patch;
 
 namespace LiteFramework.Services.Content.Release
 {

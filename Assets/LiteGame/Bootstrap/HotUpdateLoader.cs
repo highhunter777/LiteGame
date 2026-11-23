@@ -4,7 +4,7 @@ using System.IO;
 using System.Reflection;
 using HybridCLR;
 using LiteFramework.Core.Logging;
-using LiteFramework.Services.Content.Version;
+using LiteFramework.Services.Content.Loading;
 using UnityEngine;
 
 namespace LiteGame.Bootstrap

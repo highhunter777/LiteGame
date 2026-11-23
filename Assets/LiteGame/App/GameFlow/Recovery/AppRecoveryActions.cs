@@ -7,7 +7,7 @@ using LiteFramework;
 using UnityEngine;
 using LiteFramework.Core.Logging;
 using LiteFramework.Hosting.Recovery;
-using LiteFramework.Services.Content.Activation;
+using LiteFramework.Services.Content.Patch;
 
 
 namespace LiteGame.App.GameFlow.Recovery

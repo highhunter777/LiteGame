@@ -1,7 +1,8 @@
-using System;
 using System.Collections.Generic;
 using System.Threading;
-using Cysharp.Threading.Tasks;using LiteFramework.Adapters.Unity.Async;
+using System;
+using Cysharp.Threading.Tasks;
+using LiteFramework.Adapters.Unity.Async;
 
 namespace LiteFramework.Services.Content.Loading
 {

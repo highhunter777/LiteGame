@@ -4,7 +4,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using Xunit;
-using LiteFramework.Services.Content.Version;
+using LiteFramework.Services.Content.Loading;
 
 
 namespace LiteFramework.Tests

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using dnlib.DotNet;
-using LiteFramework.Services.Content.Version;
+using LiteFramework.Services.Content.Loading;
 using LiteGame.Bootstrap;
 using UnityEditorInternal;
 using HybridCLR.Commands;

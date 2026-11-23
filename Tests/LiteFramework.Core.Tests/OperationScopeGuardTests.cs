@@ -11,8 +11,8 @@ namespace LiteFramework.Core.Tests
     public sealed class OperationScopeGuardTests
     {
         [Theory]
-        [InlineData("Assets/LiteFramework/Services/Content/Activation/PatchRunner.cs")]
-        [InlineData("Assets/LiteFramework/Services/Content/Candidate/Http/HttpCandidateFetcher.cs")]
+        [InlineData("Assets/LiteFramework/Services/Content/Patch/PatchRunner.cs")]
+        [InlineData("Assets/LiteFramework/Services/Content/Patch/HttpCandidateClient.cs")]
         public void 已迁移文件_只经OperationScope持有取消(string relativePath)
         {
             string root = RepoRoot();

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Xunit;
-using LiteFramework.Services.Content.Activation;
+using LiteFramework.Services.Content.Patch;
 using LiteFramework.Services.Content.Release;
 
 

@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using LiteFramework;
 using Xunit;
-using LiteFramework.Services.Content.Activation;
-using LiteFramework.Services.Content.Version;
+using LiteFramework.Services.Content.Patch;
+using LiteFramework.Services.Content.Loading;
 
 
 namespace LiteFramework.Tests

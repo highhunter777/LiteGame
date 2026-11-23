@@ -1,5 +1,5 @@
 using System;
-using LiteFramework.Services.Content.Version;
+using LiteFramework.Services.Content.Loading;
 
 
 namespace LiteFramework.Hosting.Identity

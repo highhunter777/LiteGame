@@ -7,11 +7,10 @@ using UnityEngine.SceneManagement;
 using YooAsset;using LiteFramework.Core.IO;
 using LiteFramework.Core.Logging;
 using LiteFramework.Adapters.Unity.Async;
-using LiteFramework.Services.Content.Activation;
-using LiteFramework.Services.Content.Candidate;
+using LiteFramework.Services.Content.Patch;
 using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Content.Release;
-using LiteFramework.Services.Content.Version;using LiteFramework.Adapters.YooAsset;
+using LiteFramework.Adapters.YooAsset;
 
 
 

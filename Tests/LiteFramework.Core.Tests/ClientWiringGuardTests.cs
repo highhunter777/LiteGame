@@ -14,7 +14,7 @@ namespace LiteFramework.Core.Tests
         public void 内容缓存清理_先关运行时_仅删在途产物_保留Confirmed()
         {
             string text = File.ReadAllText(Path.Combine(RepoRoot(),
-                "Assets/LiteFramework/Services/Content/Activation/ContentCacheMaintenance.cs"));
+                "Assets/LiteFramework/Services/Content/Patch/ContentCacheMaintenance.cs"));
 
             int shutdown = text.IndexOf("ShutdownAsync(", StringComparison.Ordinal);
             int delete = text.IndexOf("DeleteDirectory(root)", StringComparison.Ordinal);

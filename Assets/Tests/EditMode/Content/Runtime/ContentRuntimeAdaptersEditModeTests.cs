@@ -8,14 +8,9 @@ using NUnit.Framework;
 using LiteFramework.Adapters.Newtonsoft;
 using LiteFramework.Adapters.Unity.IO;
 using LiteFramework.Core.IO;
-using LiteFramework.Services.Content.Activation;
-using LiteFramework.Services.Content.Candidate;
-using LiteFramework.Services.Content.Config;
-using LiteFramework.Services.Content.Health;
-using LiteFramework.Services.Content.Health.Space;
+using LiteFramework.Services.Content.Patch;
 using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Content.Release;
-using LiteFramework.Services.Content.Version;
 
 
 namespace LiteGame.Tests.EditMode

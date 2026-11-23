@@ -10,7 +10,6 @@ using UnityEngine;
 using LiteGame.Battle.World.View;
 using LiteFramework.Core.Scope;
 using LiteFramework.Services.Content.Loading;
-using LiteFramework.Services.Content.Version;
 
 
 namespace LiteGame.Tests.EditMode

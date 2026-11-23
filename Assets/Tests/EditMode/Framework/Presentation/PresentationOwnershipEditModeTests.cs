@@ -15,7 +15,6 @@ using UnityEngine.UI;
 using LiteFramework.Core.Clock;
 using LiteGame.HotFramework.Audio;
 using LiteFramework.Services.Content.Loading;
-using LiteFramework.Services.Content.Version;
 
 
 namespace LiteGame.Tests.EditMode

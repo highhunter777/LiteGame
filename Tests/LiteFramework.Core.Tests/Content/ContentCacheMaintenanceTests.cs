@@ -7,10 +7,9 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using Xunit;
 using LiteFramework.Core.IO;
-using LiteFramework.Services.Content.Activation;
+using LiteFramework.Services.Content.Patch;
 using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Content.Release;
-using LiteFramework.Services.Content.Version;
 
 
 namespace LiteFramework.Core.Tests

@@ -22,7 +22,6 @@ using LiteFramework.Core.Scope;
 using LiteFramework.Hosting.Lifecycle;
 using LiteGame.HotFramework.Audio;
 using LiteFramework.Services.Content.Loading;
-using LiteFramework.Services.Content.Version;
 using LiteFramework.Services.Settings;
 using LiteGame.HotFramework.Vfx.Handle;
 
@@ -390,7 +389,7 @@ namespace LiteGame.Tests.EditMode
                 () => content.Input);
         }
 
-        internal sealed class GatedContent : IContentService, IGenerationSink, global::LiteFramework.Services.Content.Activation.IContentCandidateRuntime
+        internal sealed class GatedContent : IContentService, IGenerationSink, global::LiteFramework.Services.Content.Patch.IContentCandidateRuntime
         {
             public readonly Cysharp.Threading.Tasks.UniTaskCompletionSource<AssetLease<UnityEngine.TextAsset>> Ready = new Cysharp.Threading.Tasks.UniTaskCompletionSource<AssetLease<UnityEngine.TextAsset>>();
             public readonly YooAssetContentService Inner = new YooAssetContentService(new FileSystem(new UnityPathProvider(), new NewtonsoftJsonSerializer()));

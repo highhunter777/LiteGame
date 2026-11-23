@@ -26,10 +26,8 @@ using LiteFramework;
 using LiteGame.Battle.World.Camera;
 using LiteGame.Battle.Combat.Input;
 
-using LiteGame.Battle.World.Camera;
 using LiteGame.Battle.World.View;
 
-using LiteGame.Battle.World.View;
 using LiteSim.Config;
 using LiteNet.Transport;
 using LiteSim;
@@ -44,7 +42,6 @@ using NUnit.Framework;
 using UnityEngine;
 using LiteFramework.Core.Scope;
 using LiteFramework.Services.Content.Loading;
-using LiteFramework.Services.Content.Version;
 using LiteSim.World;
 
 

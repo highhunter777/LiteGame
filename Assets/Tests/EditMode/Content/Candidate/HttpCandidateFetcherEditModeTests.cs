@@ -12,11 +12,9 @@ using UnityEngine.TestTools;
 using LiteFramework.Adapters.Newtonsoft;
 using LiteFramework.Adapters.Unity.IO;
 using LiteFramework.Core.IO;
-using LiteFramework.Services.Content.Activation;
-using LiteFramework.Services.Content.Candidate;
-using LiteFramework.Services.Content.Candidate.Http;
+using LiteFramework.Services.Content.Patch;
 using LiteFramework.Services.Content.Release;
-using LiteFramework.Services.Content.Version;
+using LiteFramework.Services.Content.Loading;
 
 
 namespace LiteGame.Tests.EditMode

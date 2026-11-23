@@ -5,7 +5,7 @@ using LiteGame;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using LiteFramework.Adapters.Newtonsoft;
-using LiteFramework.Services.Content.Candidate;
+using LiteFramework.Services.Content.Patch;
 using LiteFramework.Services.Content.Release;
 
 

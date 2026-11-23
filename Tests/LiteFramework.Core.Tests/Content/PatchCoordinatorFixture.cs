@@ -2,12 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using LiteFramework.Services.Content.Activation;
-using LiteFramework.Services.Content.Candidate;
-using LiteFramework.Services.Content.Health;
+using LiteFramework.Services.Content.Patch;
 using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Content.Release;
-using LiteFramework.Services.Content.Version;
 
 
 namespace LiteFramework.Tests

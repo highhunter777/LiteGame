@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Services.Content.Loading;
-using LiteFramework.Services.Content.Version;
 using LiteFramework.Services.Entity;
 using LiteTesting.Unity;
 using NUnit.Framework;

@@ -5,11 +5,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Core.IO;
-using LiteFramework.Services.Content.Activation;
-using LiteFramework.Services.Content.Candidate;
-using LiteFramework.Services.Content.Health.Space;
+using LiteFramework.Services.Content.Patch;
 using LiteFramework.Services.Content.Release;
-using LiteFramework.Services.Content.Version;
+using LiteFramework.Services.Content.Loading;
 using Xunit;
 
 namespace LiteFramework.Tests

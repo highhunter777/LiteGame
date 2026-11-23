@@ -25,11 +25,10 @@ using LiteProtocol.MetaWire.Match;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 
-using LiteGame.App.Startup;
 using LiteFramework.Core.Logging;
 using LiteFramework.Core.Scope;
 using LiteFramework.Hosting.Identity;
-using LiteFramework.Services.Content.Activation;
+using LiteFramework.Services.Content.Patch;
 
 
 

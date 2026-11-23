@@ -3,9 +3,9 @@ using System.Security.Cryptography;
 using System.Text;
 using LiteFramework;
 using Xunit;
-using LiteFramework.Services.Content.Config;
+using LiteFramework.Services.Content.Patch;
 using LiteFramework.Services.Content.Release;
-using LiteFramework.Services.Content.Version;
+using LiteFramework.Services.Content.Loading;
 namespace LiteFramework.Tests.Content
 {
     /// <summary>

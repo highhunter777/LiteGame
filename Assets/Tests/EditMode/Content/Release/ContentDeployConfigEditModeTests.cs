@@ -1,7 +1,7 @@
 using LiteGame;
 using NUnit.Framework;
 using LiteFramework;
-using LiteFramework.Services.Content.Config;
+using LiteFramework.Services.Content.Patch;
 
 
 namespace LiteGame.Tests.EditMode
