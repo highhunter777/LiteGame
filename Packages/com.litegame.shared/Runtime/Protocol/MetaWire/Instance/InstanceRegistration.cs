@@ -19,4 +19,10 @@ namespace LiteProtocol.MetaWire.Instance
         /// <summary>房间明细（可空/空 = 未上报明细，旧实例兼容；终态房间不上报）。</summary>
         public List<LobbyRoomEntry> Rooms { get; set; }
     }
+
+    /// <summary>实例注册响应：<c>{ heartbeatTtlMs }</c>（超过时限未收到心跳即从可分配集合移除）。</summary>
+    public sealed class InstanceRegisterResponse
+    {
+        public long HeartbeatTtlMs { get; set; }
+    }
 }
