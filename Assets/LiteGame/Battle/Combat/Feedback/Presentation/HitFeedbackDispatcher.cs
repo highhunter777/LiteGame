@@ -1,17 +1,98 @@
-using LiteGame.Battle.World.View.Presentation.Entities;
 using LiteSim.Combat.Events;
+using LiteSim;
+using UnityEngine;
+using LiteSim.Combat;
+using LiteGame.Battle.Settlement.Ranking.Logic;
+using LiteGame.Battle.Combat.Feedback.Presentation.DamageNumbers;
+using LiteSim.Match;
+using LiteGame.Battle.World.View.Presentation.Entities;
 using System;
 using System.Collections.Generic;
 using LiteFramework;
-using LiteSim;
-using UnityEngine;
-
 using LiteFramework.Core.Event;
-using LiteSim.Combat;
-
 
 namespace LiteGame.Battle.Combat.Feedback.Presentation
 {
+    /// <summary>
+    /// 命中反馈上下文（分发器在静默门之后解析交付——消费者不自行解事件、不重复解析槽位）。
+    /// </summary>
+    public readonly struct HitFeedbackContext
+    {
+        /// <summary>事件类型（Fire/Hit/Death/Crit/Explosion）。</summary>
+        public readonly FrameEventKind Kind;
+
+        /// <summary>事件主体 Id（见类注释义）。</summary>
+        public readonly long EntityId;
+
+        /// <summary>事件对象 Id（见类注释义；Fire 无对象为 0）。</summary>
+        public readonly long OtherId;
+
+        /// <summary>主体槽位（BattleEntityView 槽位解析；实体不存在/未对齐 = -1）。</summary>
+        public readonly int Slot;
+
+        /// <summary>对象槽位（无对象或解析失败 = -1）。</summary>
+        public readonly int OtherSlot;
+
+        /// <summary>数值（Hit/Crit = 伤害量；其余按 Kind 释义）。</summary>
+        public readonly int Value;
+
+        /// <summary>事件位置（Sim 空间直映世界——与 BattleEntityView.LocalDisplayPosition 同式）。</summary>
+        public readonly Vector3 WorldPos;
+
+        /// <summary>本地角色（造成/承受/旁观）。</summary>
+        public readonly HitLocalRole LocalRole;
+
+        public HitFeedbackContext(FrameEventKind kind, long entityId, long otherId,
+            int slot, int otherSlot, int value, Vector3 worldPos, HitLocalRole localRole)
+        {
+            Kind = kind;
+            EntityId = entityId;
+            OtherId = otherId;
+            Slot = slot;
+            OtherSlot = otherSlot;
+            Value = value;
+            WorldPos = worldPos;
+            LocalRole = localRole;
+        }
+    }
+
+    /// <summary>
+    /// 命中反馈消费者（分发器注册面）：伤害数字为首个消费者。
+    /// </summary>
+    public interface IHitFeedbackConsumer
+    {
+        /// <summary>单个命中反馈事件（按注册序调用；未覆盖的事件类型不处理即可）。</summary>
+        void OnHitFeedback(in HitFeedbackContext ctx);
+    }
+
+    /// <summary>
+    /// B3 战斗策略的**不可变投影**（纯件、零引擎）：规则四值 + 排行策略 + 伤害数字样式/轨道 + 结算名前缀。
+    /// </summary>
+    public readonly struct BattleStrategyProfile
+    {
+        public readonly MatchRules Rules;
+        public readonly BattleRankPolicy Rank;
+        public readonly DamageNumberStyleProfile DamageStyle;
+        public readonly DamageNumberMotionProfile DamageMotion;
+        public readonly string ResultNamePrefix;
+
+        public BattleStrategyProfile(MatchRules rules, BattleRankPolicy rank,
+            DamageNumberStyleProfile damageStyle, DamageNumberMotionProfile damageMotion,
+            string resultNamePrefix)
+        {
+            Rules = rules;
+            Rank = rank;
+            DamageStyle = damageStyle;
+            DamageMotion = damageMotion;
+            ResultNamePrefix = string.IsNullOrEmpty(resultNamePrefix) ? "玩家" : resultNamePrefix;
+        }
+
+        /// <summary>缺表/缺行默认（与表驱动前的 C# 常量同值）。</summary>
+        public static BattleStrategyProfile Default => new BattleStrategyProfile(
+            MatchRules.Default, BattleRankPolicy.Default,
+            DamageNumberStyleProfile.Default, DamageNumberMotion.DefaultProfile, "玩家");
+    }
+
     /// <summary>
     /// 命中分发器（《命中反馈与伤害数字专项设计》§4.1）：帧事件 → 命中反馈消费者的**编排方接线件**。
     /// </summary>

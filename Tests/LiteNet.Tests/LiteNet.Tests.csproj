@@ -45,17 +45,13 @@
     <Compile Include="../../Assets/LiteGame/Battle/Simulation/Prediction/Logic/RollbackSim.cs" Link="Prediction/%(Filename)%(Extension)" />
     <Compile Include="../../Assets/LiteGame/Battle/Simulation/InputHistory/Logic/InputHistory.cs" Link="Prediction/%(Filename)%(Extension)" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Diagnostics\BattleDiagnosticsBundleWriter.cs" Link="Session\Diagnostics\BattleDiagnosticsBundleWriter.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\Logic\Contracts\IMatchJoin.cs" Link="Session\IMatchJoin.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\Logic\Contracts\IMatchSessionFactory.cs" Link="Session\IMatchSessionFactory.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\Logic\Contracts\IMatchSession.cs" Link="Session\IMatchSession.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\Logic\Contracts\MatchEntryContracts.cs" Link="Session\MatchEntryContracts.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\Logic\MatchSessionFactory.cs" Link="Session\MatchSessionFactory.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Transport\MatchTransport.cs" Link="Session\MatchTransport.cs" />
     <!-- 端口与客户端工厂（A1 解耦）：Account 会话工厂只经端口建客户端，工厂本体在 Battle 域——
          同一份源码按惯例源链接进本工程（测真实现非复制品；AC1「唯一 new BattleClient 处」在此件）。 -->
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Network\IBattleClient.cs" Link="Session\IBattleClient.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Network\IBattleClientFactory.cs" Link="Session\IBattleClientFactory.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Contracts\IMatchRuntime.cs" Link="Session\IMatchRuntime.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Network\BattleClientFactory.cs" Link="Session\BattleClientFactory.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Network\BattleClient.cs" Link="Session\BattleClient.cs" />
     <!-- 测试地图夹具源链接：与 LiteSim.Core.Tests 共编同一份 TestMaps（单源）——StandardBattleMap 退役后测试侧地图单源 -->
     <Compile Include="..\LiteSim.Core.Tests\TestMaps.cs" Link="Test\TestMaps.cs" />

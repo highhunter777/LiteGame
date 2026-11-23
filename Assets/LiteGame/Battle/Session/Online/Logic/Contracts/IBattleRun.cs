@@ -1,18 +1,38 @@
-﻿using LiteGame.Battle.Session.Logic.Contracts;
+using LiteFramework;
+using LiteGame.Battle.Session.Logic.Contracts;
+using System;
+using LiteGame;
 using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.Battle.Session.Online.Logic.Network.Session;
 using LiteGame.Battle.Session.Online.Logic.Room;
-using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteProtocol.Proto;
 using LiteSim;
-
 using LiteSim.Match;
-
 
 namespace LiteGame.Battle.Session.Online.Logic.Contracts
 {
+    /// <summary>
+    /// 对局诊断登记端口（M3-6b 3b）：开发装配实现把本局上下文登记到诊断读口（DevHud/GM 页只读），
+    /// 离场注销。发布形态无实现（开发诊断读口为 null）→ 产品会话不产生任何诊断面。
+    /// </summary>
+    public interface IBattleDevDiagnostics
+    {
+        void Attach(BattleContext context);
+        void Detach(BattleContext context);
+    }
+
+    /// <summary>
+    /// Match 域会话工厂（《客户端依赖注入专项设计》§6）：从账号运行时端口（IMatchRuntime） 建立局内服务域（Match 子域）与 BattleContext（**类型化工厂**—— 进房参数/输入服务经。）。
+    /// </summary>
+    public interface IBattleDomainFactory
+    {
+        /// <summary>建 Match 会话：服务子域 + BattleContext（工厂产物，容器承担其释放）。
+        /// 失败就地回滚（服务域 Dispose 后重抛）。<paramref name="rules"/>＝本局规则持有件（与权威侧同实例；null = 常规房）。</summary>
+        BattleDomain Create(IMatchRuntime account, global::LiteSim.Match.MatchTestRules rules = null);
+    }
+
     /// <summary>对局结束原因（运行时与流程共用的单一终局事实）。</summary>
     public enum BattleRunOutcome
     {
@@ -83,5 +103,15 @@ namespace LiteGame.Battle.Session.Online.Logic.Contracts
 
         /// <summary>主动离场（幂等；经 <see cref="Ended"/> 收尾）。</summary>
         void Leave();
+    }
+
+    /// <summary>
+    /// 对局运行工厂（Battle 域产物）：把账号运行时端口（<see cref="IMatchRuntime"/>）装配成流程可消费的
+    /// <see cref="IBattleRun"/>。流程只认端口——不构造 <c>BattleSession</c>/<c>BattleDomain</c>。
+    /// </summary>
+    public interface IBattleRunFactory
+    {
+        /// <summary>建对局运行端口（失败就地回滚；Account 会话所有权仍归调用方）。</summary>
+        IBattleRun Create(IMatchRuntime account);
     }
 }

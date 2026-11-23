@@ -1,4 +1,4 @@
-using LiteGame.Battle.Combat.Characters.Presentation.Combat.Blend;
+using LiteGame.Battle.Combat.Characters.Presentation;
 using LiteGame.Battle.Combat.Characters.Presentation.Drivers.Grip;
 using LiteGame.Battle.Combat.Characters.Presentation.Profiles;
 using System;

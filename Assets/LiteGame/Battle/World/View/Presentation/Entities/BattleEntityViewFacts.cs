@@ -3,12 +3,11 @@ using System;
 using LiteSim;
 using LiteSim.Weapons;
 using LiteSim.Determinism;
-
 using LiteSim.Actions;
 using LiteSim.Simulation;
 using LiteSim.World;
 using LiteCodec.Snapshot;
-
+using UnityEngine;
 
 namespace LiteGame.Battle.World.View.Presentation.Entities
 {
@@ -150,5 +149,18 @@ namespace LiteGame.Battle.World.View.Presentation.Entities
 
         private static bool AliveIn(SimWorldStateSnapshot snapshot, int slotIndex)
             => (snapshot.AliveBitmap[slotIndex >> 5] & (1u << (slotIndex & 31))) != 0u;
+    }
+
+    /// <summary>Sim 位姿 → 视图 Transform 的落位数学（位置 1:1，Yaw 恒差 90°）。</summary>
+    internal static class BattleEntityViewMath
+    {
+        public static void Place(Transform t, in SimVector3 pos, float yaw)
+        {
+            t.position = new Vector3(pos.X, pos.Y, pos.Z);
+            t.rotation = FacingRotation(yaw);
+        }
+
+        public static Quaternion FacingRotation(float yaw)
+            => Quaternion.Euler(0f, 90f - yaw * Mathf.Rad2Deg, 0f);
     }
 }

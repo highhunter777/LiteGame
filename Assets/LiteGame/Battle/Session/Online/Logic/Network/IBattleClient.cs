@@ -1,11 +1,9 @@
 using LiteGame.Battle.Session.Online.Logic.Network.Session;
 using System;
 using LiteNet.Quality;
-
 using LiteSim.Input;
 using LiteProtocol.Proto;
-
-
+using LiteNet.Transport;
 
 namespace LiteGame.Battle.Session.Online.Logic.Network
 {
@@ -71,5 +69,30 @@ namespace LiteGame.Battle.Session.Online.Logic.Network
 
         /// <summary>主动断开（离场路径）。</summary>
         void Disconnect();
+    }
+
+    /// <summary>
+    /// 对局客户端工厂端口：会话域把"进房参数 + 已裁决的传输"交给它换回 IBattleClient。
+    /// </summary>
+    public interface IBattleClientFactory
+    {
+        /// <param name="host">房服地址。</param>
+        /// <param name="port">房服端口。</param>
+        /// <param name="roomId">房号（Join 载荷）。</param>
+        /// <param name="token">进房票据（Join 载荷）。</param>
+        /// <param name="buildHash">两端构建身份（Join 载荷；握手准入判据）。</param>
+        /// <param name="transport">已装配的传输；成功返回后由客户端持有并释放，构造失败仍由调用方释放。</param>
+        IBattleClient Create(string host, int port, string roomId, string token, string buildHash,
+            IClientTransport transport);
+    }
+
+    /// <summary>
+    /// 对局客户端工厂（Battle 域实现）：**生产代码唯一 `new BattleClient` 处**——会话域只持 IBattleClientFactory 端口，Account 会话装配经它建客户端（A1 解耦）。
+    /// </summary>
+    public sealed class BattleClientFactory : IBattleClientFactory
+    {
+        public IBattleClient Create(string host, int port, string roomId, string token, string buildHash,
+            IClientTransport transport)
+            => new BattleClient(host, port, roomId, token, buildHash, transport);
     }
 }
