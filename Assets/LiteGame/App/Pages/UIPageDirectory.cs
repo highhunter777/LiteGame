@@ -21,7 +21,7 @@ namespace LiteGame.App.Pages
             Page(PageIds.Page_Result, "Assets/LiteGame/Battle/Settlement/Content/Page_Result.prefab", 0, true),
             Page(PageIds.Page_Settings, "Assets/LiteGame/Business/Settings/Preferences/Content/Page_Settings.prefab", 1, true),
             Page(PageIds.Page_Records, "Assets/LiteGame/Business/Lobby/Records/Content/Page_Records.prefab", 1, true),
-            Page(PageIds.Page_Offline, "Assets/LiteGame/Battle/Offline/Content/Page_Offline.prefab", 1, true),
+            Page(PageIds.Page_Offline, "Assets/LiteGame/Battle/ShootingRange/Content/Page_Offline.prefab", 1, true),
             Page(PageIds.Tmp_Dialog_201, SharedDialogPrefab, 3, false),
             Page(PageIds.Tmp_Loading, "Assets/ShareResource/UI/Screens/Tmp_Loading.prefab", 3, false),
             Page(PageIds.Tmp_Toast, "Assets/ShareResource/UI/Screens/Tmp_Toast.prefab", 3, false),

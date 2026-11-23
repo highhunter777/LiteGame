@@ -49,7 +49,7 @@ using LiteGame.App.Diagnostics;
 using LiteGame.App.Lifecycle;
 using LiteGame.App.Pages;
 using LiteGame.Battle;
-using LiteGame.Battle.Offline.Presentation;
+using LiteGame.Battle.ShootingRange.Presentation;
 using LiteGame.Battle.Settlement.Presentation;
 using LiteGame.Bootstrap.Content;
 using LiteGame.Business.Lobby.Rooms.Logic;

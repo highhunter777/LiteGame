@@ -6,7 +6,7 @@ using LiteGame.HotFramework.UI.Form;
 using LiteGame.App.Contracts.Navigation;
 using LiteGame.HotFramework.UI.Pages;
 
-namespace LiteGame.Battle.Offline.Presentation
+namespace LiteGame.Battle.ShootingRange.Presentation
 {
     public sealed class Page_OfflineLogic : PageLogicBase
     {

@@ -40,7 +40,7 @@ namespace LiteGame.Tests.EditMode
                 "Assets/ShareResource/UI", "Assets/LiteGame/Business/Account/Login/Content",
                 "Assets/LiteGame/Business/Lobby/Rooms/Content", "Assets/LiteGame/Business/Lobby/Records/Content",
                 "Assets/LiteGame/Business/Settings/Preferences/Content", "Assets/LiteGame/Battle/Hud/Content",
-                "Assets/LiteGame/Battle/Offline/Content", "Assets/LiteGame/Battle/Settlement/Content",
+                "Assets/LiteGame/Battle/ShootingRange/Content", "Assets/LiteGame/Battle/Settlement/Content",
             })
                 foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { root }))
                     guidSet.Add(guid);

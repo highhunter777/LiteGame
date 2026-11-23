@@ -4,7 +4,7 @@ using LiteGame.HotFramework.UI.Service;
 using LiteGame.App.Contracts.Navigation;
 using LiteGame.HotFramework.UI.Pages;
 
-namespace LiteGame.Battle.Offline.Presentation
+namespace LiteGame.Battle.ShootingRange.Presentation
 {
     public sealed class OfflinePageServices : PageServices
     {

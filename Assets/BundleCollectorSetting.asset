@@ -98,7 +98,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: ui
         UserData: 
-      - CollectPath: Assets/LiteGame/Battle/Offline/Content
+      - CollectPath: Assets/LiteGame/Battle/ShootingRange/Content
         CollectorGUID: 999cc0fd1c861d14aa5e6250bf879b6b
         CollectorType: 0
         AddressRuleName: AddressByFileName
