@@ -2,11 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using LiteFramework.Hosting.Lifecycle;
 using LiteFramework.Core.Scope;
 
-
-namespace LiteFramework.Hosting.Lifecycle.Shutdown
+namespace LiteFramework.Hosting.Lifecycle
 {
     /// <summary>关闭协调器：根取消 → 刷新钩子 → 线性组合根 → 根释放；并持有并发关闭信号/失败聚合。</summary>
     internal sealed class ShutdownCoordinator

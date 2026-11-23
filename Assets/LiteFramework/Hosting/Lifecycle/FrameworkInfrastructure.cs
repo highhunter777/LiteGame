@@ -1,4 +1,4 @@
-using System;
+using System;
 using LiteFramework.Adapters.Newtonsoft;
 using LiteFramework.Adapters.Unity.IO;
 using LiteFramework.Adapters.Unity.Logging;
@@ -9,10 +9,19 @@ using LiteFramework.Core.Logging;
 using LiteFramework.Core.Serialization;
 using LiteFramework.Core.Threading;
 using LiteFramework.Hosting.Diagnostics;
-
+using UnityEngine;
 
 namespace LiteFramework.Hosting.Lifecycle
 {
+    /// <summary>
+    /// 构建形态的**运行时事实**（替代产品文件里的开发宏分支，M3-6b）： 编辑器或 Development Player = 开发形态——与 `UNITY_EDITOR || DEVELOPMENT_BUILD` 同义 。
+    /// </summary>
+    public static class DevBuildFacts
+    {
+        /// <summary>是否开发形态（编辑器 / Development Player）。</summary>
+        public static bool IsDevelopment => Application.isEditor || Debug.isDebugBuild;
+    }
+
     /// <summary>框架基础设施的构造选项（装配段只决定"开不开/多吵"，不手拼构造参数）。</summary>
     public readonly struct FrameworkInfrastructureOptions
     {

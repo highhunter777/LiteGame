@@ -28,7 +28,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="Hosting/**/*.cs" Exclude="Hosting/Lifecycle/DevBuildFacts.cs;Hosting/Lifecycle/AppLifetime.cs;Hosting/Lifecycle/FrameworkInfrastructure.cs;Hosting/Diagnostics/StructuredLogInstaller.cs" />
+    <Compile Include="Hosting/**/*.cs" Exclude="Hosting/Lifecycle/AppLifetime.cs;Hosting/Lifecycle/FrameworkInfrastructure.cs;Hosting/Diagnostics/StructuredLogInstaller.cs" />
     <Compile Include="Services/Config/**/*.cs" />
     <Compile Include="../LiteGame/HotFramework/Localization/**/*.cs" />
     <Compile Include="Services/Settings/**/*.cs" />
