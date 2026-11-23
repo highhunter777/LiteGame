@@ -11,8 +11,8 @@ using LiteGame.HotFramework.UI.Form;
 
 namespace LiteGame.Business.Lobby.Rooms.Presentation
 {
-    /// <summary>房间页：房号展示、席位名单与等待人数、房主提前开局、离房回大厅。</summary>
-    public sealed class Page_RoomLogic : PageLogicBase
+    /// <summary>房间页 View：绑定控件与渲染，状态与操作委托给 <see cref="RoomPresenter"/>。</summary>
+    public sealed class Page_RoomLogic : PageLogicBase, IRoomPageView
     {
         [SerializeField] private Button _leaveButton;
         [SerializeField] private Button _startMatchButton;
@@ -38,34 +38,39 @@ namespace LiteGame.Business.Lobby.Rooms.Presentation
         private const string KeyOnline = "UI.Room.PlayerState.Online";
         private const string KeyConnecting = "UI.Room.PlayerState.Connecting";
 
-        private bool _starting;
-        private bool _leaving;
+        private RoomPresenter _presenter;
 
         protected override void OnShow(IUIData data)
         {
             if (Services == null) return;
-            _starting = false;
-            _leaving = false;
-            _startMatchButton.interactable = true;
             string roomId = (data as RoomPageData)?.RoomId;
             bool hasRoom = !string.IsNullOrEmpty(roomId);
             _roomIdText.gameObject.SetActive(hasRoom);
             if (hasRoom) SetTextKey(_roomIdText, "UI.Room.Info", roomId);
             SetTextKey(_leaveText, "Common.Leave");
-            OnButtonClick(_leaveButton, Leave);
             SetTextKey(_startMatchText, "UI.Room.StartMatch");
-            IRoomWaitingSession waitingSession = Context.WaitingSession;
-            OnButtonClick(_startMatchButton, () => StartMatchAsync(waitingSession).ForgetLogged("Page_Room.startMatch"));
 
-            void OnWaitingChanged(RoomWaitingChangedEvent _) => RefreshWaitingRoom(waitingSession.Snapshot);
-            waitingSession.Changed += OnWaitingChanged;
-            TrackListener(() => waitingSession.Changed -= OnWaitingChanged);
-            RefreshWaitingRoom(waitingSession.Snapshot);
+            _presenter?.Dispose();
+            _presenter = new RoomPresenter(this, Context.WaitingSession, Context.BattleTerminator, Form.IsDisplayCurrent);
+            TrackListener(() =>
+            {
+                _presenter?.Dispose();
+                _presenter = null;
+            });
+
+            OnButtonClick(_leaveButton, () => _presenter?.RequestLeave());
+            OnButtonClick(_startMatchButton, () =>
+            {
+                if (_presenter != null)
+                    _presenter.RequestStartMatchAsync(Form.DisplayGeneration, Form.DisplayToken).ForgetLogged("Page_Room.startMatch");
+            });
         }
 
         protected override void OnLanguageChanged() => _playersList.Refresh();
 
-        private void RefreshWaitingRoom(RoomWaitingSnapshot snapshot)
+        void IRoomPageView.SetStartInteractable(bool interactable) => _startMatchButton.interactable = interactable;
+
+        void IRoomPageView.RenderWaitingRoom(RoomWaitingSnapshot snapshot)
         {
             _startMatchButton.gameObject.SetActive(snapshot?.IsOwner == true);
             PageListSource.Show<RoomWaitingSeat, RoomSeatRow>(_playersList, snapshot?.Seats, (view, seat) =>
@@ -77,58 +82,14 @@ namespace LiteGame.Business.Lobby.Rooms.Presentation
             if (show) SetTextKey(_playerCountText, "UI.Room.Waiting", seated, expected);
         }
 
-        private void Leave()
-        {
-            if (_leaving) return;
-            _leaving = true;
-            _startMatchButton.interactable = false;
-            if (Context.BattleTerminator.LeaveMatch()) return;
-            _leaving = false;
-            _startMatchButton.interactable = !_starting;
-        }
+        void IRoomPageView.ShowStartDenied(string reason) => ShowToast(Translate("UI.Room.StartDenied", reason));
 
-        private async UniTask StartMatchAsync(IRoomWaitingSession waitingSession)
-        {
-            if (_starting || _leaving || waitingSession.Snapshot?.IsOwner != true) return;
-            int generation = Form.DisplayGeneration;
-            CancellationToken displayToken = Form.DisplayToken;
-            _starting = true;
-            _startMatchButton.interactable = false;
-
-            bool waitForPageClose = false;
-            try
-            {
-                StartMatchResult result = await waitingSession.StartMatchAsync(displayToken);
-                await UniTask.SwitchToMainThread();
-                if (!Form.IsDisplayCurrent(generation) || displayToken.IsCancellationRequested || _leaving) return;
-
-                waitForPageClose = result.Status == StartMatchStatus.Started;
-                if (waitingSession.Snapshot == null) return;
-                switch (result.Status)
-                {
-                    case StartMatchStatus.Rejected:
-                        ShowToast(Translate("UI.Room.StartDenied", result.Reason));
-                        break;
-                    case StartMatchStatus.Busy:
-                    case StartMatchStatus.Unconfirmed:
-                        ShowToast(Translate("UI.Room.StartUnconfirmed"));
-                        break;
-                }
-            }
-            catch (OperationCanceledException) when (displayToken.IsCancellationRequested) { }
-            finally
-            {
-                await UniTask.SwitchToMainThread();
-                if (Form.IsDisplayCurrent(generation) && !displayToken.IsCancellationRequested && !_leaving)
-                {
-                    _starting = waitForPageClose;
-                    _startMatchButton.interactable = !_starting;
-                }
-            }
-        }
+        void IRoomPageView.ShowStartUnconfirmed() => ShowToast(Translate("UI.Room.StartUnconfirmed"));
 
         protected override void OnPageHide()
         {
+            _presenter?.Dispose();
+            _presenter = null;
             PageListSource.Clear(_playersList);
         }
     }

@@ -13,8 +13,8 @@ using LiteFramework.Adapters.Unity.Async;
 
 namespace LiteGame.Business.Lobby.Records.Presentation
 {
-    /// <summary>最近战绩页：进入即查最近 N 局（空表/未配置 = 空态），行点击无动作，返回大厅。</summary>
-    public sealed class Page_RecordsLogic : PageLogicBase
+    /// <summary>最近战绩页 View：绑定控件与渲染，查询与空态决策委托给 <see cref="RecordsPresenter"/>。</summary>
+    public sealed class Page_RecordsLogic : PageLogicBase, IRecordsPageView
     {
         [SerializeField] private Button _backButton;
         [SerializeField] private Text _backText;
@@ -50,37 +50,13 @@ namespace LiteGame.Business.Lobby.Records.Presentation
             OnButtonClick(_backButton, CloseSelf);
             _emptyText.gameObject.SetActive(false);
             PageListSource.Clear(_recordsList);
-            LoadAsync().ForgetLogged("Page_Records");
+            var presenter = new RecordsPresenter(this, Context.Records, Form.IsDisplayCurrent);
+            presenter.LoadAsync(Form.DisplayGeneration, Form.DisplayToken).ForgetLogged("Page_Records");
         }
 
-        private async UniTask LoadAsync()
+        void IRecordsPageView.ShowRecords(IReadOnlyList<MetaRecordRow> rows)
         {
-            int generation = Form.DisplayGeneration;
-            IReadOnlyList<MetaRecordRow> rows;
-            try
-            {
-                var result = await Context.Records.ListRecordsAsync(Form.DisplayToken);
-                rows = result.Ok ? result.Value : null;
-            }
-            catch (OperationCanceledException) { return; }
-            catch (Exception ex)
-            {
-                Log.Error("战绩查询失败:" + ex.Message, GameLogTags.Meta);
-                rows = null;
-            }
-            if (!Form.IsDisplayCurrent(generation)) return;
-
-            if (rows == null || rows.Count == 0)
-            {
-                Empty();
-                return;
-            }
             _emptyText.gameObject.SetActive(false);
-            Push(rows);
-        }
-
-        private void Push(IReadOnlyList<MetaRecordRow> rows)
-        {
             PageListSource.Show<MetaRecordRow, MatchRecordRow>(_recordsList, rows, (view, row) =>
                 view.Render(row.TimeText, Translate("UI.Result.Kills", row.Kills), Translate("UI.Result.Reason." + row.Reason)));
         }
@@ -89,7 +65,7 @@ namespace LiteGame.Business.Lobby.Records.Presentation
 
         protected override void OnPageHide() => PageListSource.Clear(_recordsList);
 
-        private void Empty()
+        void IRecordsPageView.ShowEmpty()
         {
             _emptyText.gameObject.SetActive(true);
             SetTextKey(_emptyText, "UI.Records.Empty");
