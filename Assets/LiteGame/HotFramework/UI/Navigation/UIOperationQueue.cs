@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace LiteFramework.Services.UI.Navigation
+namespace LiteGame.HotFramework.UI.Navigation
 {
 
     /// <summary>

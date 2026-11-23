@@ -1,6 +1,6 @@
 using System;
 using Cysharp.Threading.Tasks;
-using LiteFramework.Services.UI.Dialog;
+using LiteGame.HotFramework.UI.Dialog;
 using LiteTesting;
 using NUnit.Framework;
 

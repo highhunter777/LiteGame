@@ -24,25 +24,25 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // }} 
 
     // {{ AOT generic types
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteFramework.Services.Audio.AudioService.<FadeAsync>d__44>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteFramework.Services.UI.Anim.FadeSlideTransition.<WaitAsync>d__3>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteFramework.Services.UI.Dialog.DialogService.<CloseOwnForm>d__23>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteFramework.Services.UI.Dialog.DialogService.<ShowCoreAsync>d__22>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteFramework.Services.UI.Feedback.FeedbackService.<CloseFormAsync>d__36>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteFramework.Services.UI.Feedback.FeedbackService.<CloseLoadingAsync>d__35>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteFramework.Services.UI.Feedback.FeedbackService.<CloseThroughNavigationAsync>d__34>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteFramework.Services.UI.Feedback.FeedbackService.<OpenLoadingAsync>d__27>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteFramework.Services.UI.Feedback.FeedbackService.<PushToastAsync>d__48>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteFramework.Services.UI.Feedback.UIBubble.<HideAfterAsync>d__3>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteFramework.Services.UI.Navigation.UINavigationController.<ExecuteAsync>d__48,LiteFramework.Services.UI.Navigation.UINavigationController.Result>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteFramework.Services.UI.Navigation.UINavigationController.<PumpAsync>d__47>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteFramework.Services.UI.Service.UIService.<CloseAllOpen>d__28>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteFramework.Services.UI.Service.UIService.<CloseAsync>d__27>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteFramework.Services.UI.Service.UIService.<LoadPrefabAsync>d__25,object>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteFramework.Services.UI.Service.UIService.<ShowAsync>d__24,object>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteFramework.Services.UI.Transition.UITransitionRunner.<PlayAsync>d__4>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteFramework.Services.UI.Widgets.Panel.FlyTextPool.<FlyAsync>d__13>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteFramework.Services.Vfx.Handle.VfxService.<LoadAndMaterializeAsync>d__43>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.HotFramework.Audio.AudioService.<FadeAsync>d__44>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.HotFramework.UI.Anim.FadeSlideTransition.<WaitAsync>d__3>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.HotFramework.UI.Dialog.DialogService.<CloseOwnForm>d__23>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.HotFramework.UI.Dialog.DialogService.<ShowCoreAsync>d__22>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.HotFramework.UI.Feedback.FeedbackService.<CloseFormAsync>d__36>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.HotFramework.UI.Feedback.FeedbackService.<CloseLoadingAsync>d__35>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.HotFramework.UI.Feedback.FeedbackService.<CloseThroughNavigationAsync>d__34>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.HotFramework.UI.Feedback.FeedbackService.<OpenLoadingAsync>d__27>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.HotFramework.UI.Feedback.FeedbackService.<PushToastAsync>d__48>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.HotFramework.UI.Feedback.UIBubble.<HideAfterAsync>d__3>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.HotFramework.UI.Navigation.UINavigationController.<ExecuteAsync>d__48,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.HotFramework.UI.Navigation.UINavigationController.<PumpAsync>d__47>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.HotFramework.UI.Service.UIService.<CloseAllOpen>d__28>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.HotFramework.UI.Service.UIService.<CloseAsync>d__27>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.HotFramework.UI.Service.UIService.<LoadPrefabAsync>d__25,object>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.HotFramework.UI.Service.UIService.<ShowAsync>d__24,object>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.HotFramework.UI.Transition.UITransitionRunner.<PlayAsync>d__4>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.HotFramework.UI.Widgets.Panel.FlyTextPool.<FlyAsync>d__13>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.HotFramework.Vfx.Handle.VfxService.<LoadAndMaterializeAsync>d__43>
     // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.App.ClientEntry.<StartAsync>d__24>
     // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.App.Composition.CompositionLifetime.<ShutdownAsync>d__12>
     // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.App.Composition.CompositionRoot.<BuildGuardedAsync>d__117>
@@ -107,25 +107,25 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.Business.Lobby.Rooms.Presentation.Page_RoomLogic.<StartMatchAsync>d__18>
     // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsLogic.<ConfirmExitAsync>d__84>
     // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask.<>c<LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsLogic.<ConfirmResetAsync>d__82>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteFramework.Services.Audio.AudioService.<FadeAsync>d__44>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteFramework.Services.UI.Anim.FadeSlideTransition.<WaitAsync>d__3>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteFramework.Services.UI.Dialog.DialogService.<CloseOwnForm>d__23>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteFramework.Services.UI.Dialog.DialogService.<ShowCoreAsync>d__22>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteFramework.Services.UI.Feedback.FeedbackService.<CloseFormAsync>d__36>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteFramework.Services.UI.Feedback.FeedbackService.<CloseLoadingAsync>d__35>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteFramework.Services.UI.Feedback.FeedbackService.<CloseThroughNavigationAsync>d__34>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteFramework.Services.UI.Feedback.FeedbackService.<OpenLoadingAsync>d__27>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteFramework.Services.UI.Feedback.FeedbackService.<PushToastAsync>d__48>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteFramework.Services.UI.Feedback.UIBubble.<HideAfterAsync>d__3>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteFramework.Services.UI.Navigation.UINavigationController.<ExecuteAsync>d__48,LiteFramework.Services.UI.Navigation.UINavigationController.Result>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteFramework.Services.UI.Navigation.UINavigationController.<PumpAsync>d__47>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteFramework.Services.UI.Service.UIService.<CloseAllOpen>d__28>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteFramework.Services.UI.Service.UIService.<CloseAsync>d__27>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteFramework.Services.UI.Service.UIService.<LoadPrefabAsync>d__25,object>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteFramework.Services.UI.Service.UIService.<ShowAsync>d__24,object>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteFramework.Services.UI.Transition.UITransitionRunner.<PlayAsync>d__4>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteFramework.Services.UI.Widgets.Panel.FlyTextPool.<FlyAsync>d__13>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteFramework.Services.Vfx.Handle.VfxService.<LoadAndMaterializeAsync>d__43>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.HotFramework.Audio.AudioService.<FadeAsync>d__44>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.HotFramework.UI.Anim.FadeSlideTransition.<WaitAsync>d__3>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.HotFramework.UI.Dialog.DialogService.<CloseOwnForm>d__23>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.HotFramework.UI.Dialog.DialogService.<ShowCoreAsync>d__22>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.HotFramework.UI.Feedback.FeedbackService.<CloseFormAsync>d__36>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.HotFramework.UI.Feedback.FeedbackService.<CloseLoadingAsync>d__35>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.HotFramework.UI.Feedback.FeedbackService.<CloseThroughNavigationAsync>d__34>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.HotFramework.UI.Feedback.FeedbackService.<OpenLoadingAsync>d__27>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.HotFramework.UI.Feedback.FeedbackService.<PushToastAsync>d__48>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.HotFramework.UI.Feedback.UIBubble.<HideAfterAsync>d__3>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.HotFramework.UI.Navigation.UINavigationController.<ExecuteAsync>d__48,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.HotFramework.UI.Navigation.UINavigationController.<PumpAsync>d__47>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.HotFramework.UI.Service.UIService.<CloseAllOpen>d__28>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.HotFramework.UI.Service.UIService.<CloseAsync>d__27>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.HotFramework.UI.Service.UIService.<LoadPrefabAsync>d__25,object>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.HotFramework.UI.Service.UIService.<ShowAsync>d__24,object>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.HotFramework.UI.Transition.UITransitionRunner.<PlayAsync>d__4>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.HotFramework.UI.Widgets.Panel.FlyTextPool.<FlyAsync>d__13>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.HotFramework.Vfx.Handle.VfxService.<LoadAndMaterializeAsync>d__43>
     // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.App.ClientEntry.<StartAsync>d__24>
     // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.App.Composition.CompositionLifetime.<ShutdownAsync>d__12>
     // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.App.Composition.CompositionRoot.<BuildGuardedAsync>d__117>
@@ -190,7 +190,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.Business.Lobby.Rooms.Presentation.Page_RoomLogic.<StartMatchAsync>d__18>
     // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsLogic.<ConfirmExitAsync>d__84>
     // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTask<LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsLogic.<ConfirmResetAsync>d__82>
-    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -199,7 +199,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<byte>
     // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<int>
     // Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>
-    // Cysharp.Threading.Tasks.CompilerServices.IStateMachineRunnerPromise<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // Cysharp.Threading.Tasks.CompilerServices.IStateMachineRunnerPromise<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // Cysharp.Threading.Tasks.CompilerServices.IStateMachineRunnerPromise<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // Cysharp.Threading.Tasks.CompilerServices.IStateMachineRunnerPromise<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // Cysharp.Threading.Tasks.CompilerServices.IStateMachineRunnerPromise<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -211,7 +211,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.ITaskPoolNode<object>
     // Cysharp.Threading.Tasks.IUniTaskSource<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // Cysharp.Threading.Tasks.IUniTaskSource<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // Cysharp.Threading.Tasks.IUniTaskSource<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // Cysharp.Threading.Tasks.IUniTaskSource<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // Cysharp.Threading.Tasks.IUniTaskSource<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // Cysharp.Threading.Tasks.IUniTaskSource<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // Cysharp.Threading.Tasks.IUniTaskSource<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -219,7 +219,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.IUniTaskSource<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -227,7 +227,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -235,7 +235,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -243,7 +243,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -251,7 +251,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -259,7 +259,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -267,7 +267,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -275,7 +275,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>
-    // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>
+    // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>
@@ -283,7 +283,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>>
-    // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>>
+    // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>>
     // Cysharp.Threading.Tasks.IUniTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>>
@@ -329,7 +329,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.Internal.StateTuple<Cysharp.Threading.Tasks.UniTask.Awaiter<object>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // Cysharp.Threading.Tasks.UniTask.Awaiter<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -337,7 +337,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -345,7 +345,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -353,7 +353,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -361,7 +361,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -369,7 +369,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -377,7 +377,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -385,7 +385,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -393,7 +393,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>
-    // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>
+    // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>
@@ -401,7 +401,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>>
-    // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>>
+    // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.Awaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>>
@@ -443,7 +443,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.CanceledResultSource<object>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -451,7 +451,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -459,7 +459,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -467,7 +467,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -475,7 +475,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -483,7 +483,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -491,7 +491,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -499,7 +499,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -507,7 +507,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>
-    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>
+    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>
@@ -515,7 +515,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>>
-    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>>
+    // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>>
@@ -553,7 +553,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.IsCanceledSource<object>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -561,7 +561,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -569,7 +569,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -577,7 +577,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -585,7 +585,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -593,7 +593,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -601,7 +601,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -609,7 +609,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -617,7 +617,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>
-    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>
+    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>
@@ -625,7 +625,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>>
-    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>>
+    // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>>
@@ -663,7 +663,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask.MemoizeSource<object>
     // Cysharp.Threading.Tasks.UniTask<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // Cysharp.Threading.Tasks.UniTask<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // Cysharp.Threading.Tasks.UniTask<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // Cysharp.Threading.Tasks.UniTask<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // Cysharp.Threading.Tasks.UniTask<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // Cysharp.Threading.Tasks.UniTask<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // Cysharp.Threading.Tasks.UniTask<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -671,7 +671,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -679,7 +679,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -687,7 +687,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -695,7 +695,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -703,7 +703,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -711,7 +711,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -719,7 +719,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -727,7 +727,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>
-    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>
+    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>
@@ -735,7 +735,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>>
-    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>>
+    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>>
@@ -743,7 +743,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>>>
-    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>>>
+    // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>>>
     // Cysharp.Threading.Tasks.UniTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>>>
@@ -782,13 +782,13 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // Cysharp.Threading.Tasks.UniTask<byte>
     // Cysharp.Threading.Tasks.UniTask<int>
     // Cysharp.Threading.Tasks.UniTask<object>
-    // Cysharp.Threading.Tasks.UniTaskCompletionSource<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // Cysharp.Threading.Tasks.UniTaskCompletionSource<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // Cysharp.Threading.Tasks.UniTaskCompletionSource<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // Cysharp.Threading.Tasks.UniTaskCompletionSource<byte>
     // Cysharp.Threading.Tasks.UniTaskCompletionSource<int>
     // Cysharp.Threading.Tasks.UniTaskCompletionSource<object>
     // Cysharp.Threading.Tasks.UniTaskCompletionSourceCore<Cysharp.Threading.Tasks.AsyncUnit>
-    // Cysharp.Threading.Tasks.UniTaskCompletionSourceCore<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // Cysharp.Threading.Tasks.UniTaskCompletionSourceCore<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // Cysharp.Threading.Tasks.UniTaskCompletionSourceCore<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // Cysharp.Threading.Tasks.UniTaskCompletionSourceCore<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // Cysharp.Threading.Tasks.UniTaskCompletionSourceCore<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -856,7 +856,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // LiteFramework.Services.Settings.Setting<int>
     // LiteFramework.Services.Settings.Setting<object>
     // System.Action<LiteFramework.Core.Diagnostics.DiagnosticsTextFile>
-    // System.Action<LiteFramework.Services.UI.Navigation.UIOperationQueue.Slot<object>>
+    // System.Action<LiteGame.HotFramework.UI.Navigation.UIOperationQueue.Slot<object>>
     // System.Action<LiteGame.App.Contracts.BattleLifecycle.RoomWaitingChangedEvent>
     // System.Action<LiteGame.App.Contracts.BattleLifecycle.RoomWaitingSeat>
     // System.Action<LiteGame.Battle.Settlement.Presentation.ResultPageData.Row>
@@ -898,7 +898,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Concurrent.ConcurrentQueue.Segment<object>
     // System.Collections.Concurrent.ConcurrentQueue<object>
     // System.Collections.Generic.ArraySortHelper<LiteFramework.Core.Diagnostics.DiagnosticsTextFile>
-    // System.Collections.Generic.ArraySortHelper<LiteFramework.Services.UI.Navigation.UIOperationQueue.Slot<object>>
+    // System.Collections.Generic.ArraySortHelper<LiteGame.HotFramework.UI.Navigation.UIOperationQueue.Slot<object>>
     // System.Collections.Generic.ArraySortHelper<LiteGame.App.Contracts.BattleLifecycle.RoomWaitingSeat>
     // System.Collections.Generic.ArraySortHelper<LiteGame.Battle.Settlement.Presentation.ResultPageData.Row>
     // System.Collections.Generic.ArraySortHelper<LiteGame.Business.Settings.Preferences.Logic.DisplayResolution>
@@ -913,8 +913,8 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.Comparer<LiteFramework.Core.Diagnostics.DiagnosticsTextFile>
     // System.Collections.Generic.Comparer<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Collections.Generic.Comparer<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Collections.Generic.Comparer<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
-    // System.Collections.Generic.Comparer<LiteFramework.Services.UI.Navigation.UIOperationQueue.Slot<object>>
+    // System.Collections.Generic.Comparer<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
+    // System.Collections.Generic.Comparer<LiteGame.HotFramework.UI.Navigation.UIOperationQueue.Slot<object>>
     // System.Collections.Generic.Comparer<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Collections.Generic.Comparer<LiteGame.App.Contracts.BattleLifecycle.RoomWaitingSeat>
     // System.Collections.Generic.Comparer<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
@@ -927,7 +927,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.Comparer<System.Collections.Generic.KeyValuePair<object,object>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Collections.Generic.Comparer<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Collections.Generic.Comparer<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -935,7 +935,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -943,7 +943,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -951,7 +951,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -959,7 +959,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -967,7 +967,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -975,7 +975,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -983,7 +983,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>
-    // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>
+    // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>
     // System.Collections.Generic.Comparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>
@@ -1029,7 +1029,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.Dictionary.Enumerator<int,LiteGame.Battle.Hud.Presentation.Crosshair.CrosshairFeel>
     // System.Collections.Generic.Dictionary.Enumerator<int,int>
     // System.Collections.Generic.Dictionary.Enumerator<int,object>
-    // System.Collections.Generic.Dictionary.Enumerator<object,LiteFramework.Services.Vfx.Model.VfxDef>
+    // System.Collections.Generic.Dictionary.Enumerator<object,LiteGame.HotFramework.Vfx.Model.VfxDef>
     // System.Collections.Generic.Dictionary.Enumerator<object,int>
     // System.Collections.Generic.Dictionary.Enumerator<object,object>
     // System.Collections.Generic.Dictionary.KeyCollection.Enumerator<System.ValueTuple<int,int>,double>
@@ -1039,7 +1039,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.Dictionary.KeyCollection.Enumerator<int,LiteGame.Battle.Hud.Presentation.Crosshair.CrosshairFeel>
     // System.Collections.Generic.Dictionary.KeyCollection.Enumerator<int,int>
     // System.Collections.Generic.Dictionary.KeyCollection.Enumerator<int,object>
-    // System.Collections.Generic.Dictionary.KeyCollection.Enumerator<object,LiteFramework.Services.Vfx.Model.VfxDef>
+    // System.Collections.Generic.Dictionary.KeyCollection.Enumerator<object,LiteGame.HotFramework.Vfx.Model.VfxDef>
     // System.Collections.Generic.Dictionary.KeyCollection.Enumerator<object,int>
     // System.Collections.Generic.Dictionary.KeyCollection.Enumerator<object,object>
     // System.Collections.Generic.Dictionary.KeyCollection<System.ValueTuple<int,int>,double>
@@ -1049,7 +1049,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.Dictionary.KeyCollection<int,LiteGame.Battle.Hud.Presentation.Crosshair.CrosshairFeel>
     // System.Collections.Generic.Dictionary.KeyCollection<int,int>
     // System.Collections.Generic.Dictionary.KeyCollection<int,object>
-    // System.Collections.Generic.Dictionary.KeyCollection<object,LiteFramework.Services.Vfx.Model.VfxDef>
+    // System.Collections.Generic.Dictionary.KeyCollection<object,LiteGame.HotFramework.Vfx.Model.VfxDef>
     // System.Collections.Generic.Dictionary.KeyCollection<object,int>
     // System.Collections.Generic.Dictionary.KeyCollection<object,object>
     // System.Collections.Generic.Dictionary.ValueCollection.Enumerator<System.ValueTuple<int,int>,double>
@@ -1059,7 +1059,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.Dictionary.ValueCollection.Enumerator<int,LiteGame.Battle.Hud.Presentation.Crosshair.CrosshairFeel>
     // System.Collections.Generic.Dictionary.ValueCollection.Enumerator<int,int>
     // System.Collections.Generic.Dictionary.ValueCollection.Enumerator<int,object>
-    // System.Collections.Generic.Dictionary.ValueCollection.Enumerator<object,LiteFramework.Services.Vfx.Model.VfxDef>
+    // System.Collections.Generic.Dictionary.ValueCollection.Enumerator<object,LiteGame.HotFramework.Vfx.Model.VfxDef>
     // System.Collections.Generic.Dictionary.ValueCollection.Enumerator<object,int>
     // System.Collections.Generic.Dictionary.ValueCollection.Enumerator<object,object>
     // System.Collections.Generic.Dictionary.ValueCollection<System.ValueTuple<int,int>,double>
@@ -1069,7 +1069,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.Dictionary.ValueCollection<int,LiteGame.Battle.Hud.Presentation.Crosshair.CrosshairFeel>
     // System.Collections.Generic.Dictionary.ValueCollection<int,int>
     // System.Collections.Generic.Dictionary.ValueCollection<int,object>
-    // System.Collections.Generic.Dictionary.ValueCollection<object,LiteFramework.Services.Vfx.Model.VfxDef>
+    // System.Collections.Generic.Dictionary.ValueCollection<object,LiteGame.HotFramework.Vfx.Model.VfxDef>
     // System.Collections.Generic.Dictionary.ValueCollection<object,int>
     // System.Collections.Generic.Dictionary.ValueCollection<object,object>
     // System.Collections.Generic.Dictionary<System.ValueTuple<int,int>,double>
@@ -1079,13 +1079,13 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.Dictionary<int,LiteGame.Battle.Hud.Presentation.Crosshair.CrosshairFeel>
     // System.Collections.Generic.Dictionary<int,int>
     // System.Collections.Generic.Dictionary<int,object>
-    // System.Collections.Generic.Dictionary<object,LiteFramework.Services.Vfx.Model.VfxDef>
+    // System.Collections.Generic.Dictionary<object,LiteGame.HotFramework.Vfx.Model.VfxDef>
     // System.Collections.Generic.Dictionary<object,int>
     // System.Collections.Generic.Dictionary<object,object>
     // System.Collections.Generic.EqualityComparer<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Collections.Generic.EqualityComparer<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Collections.Generic.EqualityComparer<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
-    // System.Collections.Generic.EqualityComparer<LiteFramework.Services.Vfx.Model.VfxDef>
+    // System.Collections.Generic.EqualityComparer<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
+    // System.Collections.Generic.EqualityComparer<LiteGame.HotFramework.Vfx.Model.VfxDef>
     // System.Collections.Generic.EqualityComparer<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Collections.Generic.EqualityComparer<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // System.Collections.Generic.EqualityComparer<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -1096,7 +1096,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.EqualityComparer<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -1104,7 +1104,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -1112,7 +1112,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -1120,7 +1120,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -1128,7 +1128,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -1136,7 +1136,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -1144,7 +1144,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -1152,7 +1152,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>
-    // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>
+    // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>
     // System.Collections.Generic.EqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>
@@ -1198,7 +1198,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.HashSetEqualityComparer<int>
     // System.Collections.Generic.HashSetEqualityComparer<object>
     // System.Collections.Generic.ICollection<LiteFramework.Core.Diagnostics.DiagnosticsTextFile>
-    // System.Collections.Generic.ICollection<LiteFramework.Services.UI.Navigation.UIOperationQueue.Slot<object>>
+    // System.Collections.Generic.ICollection<LiteGame.HotFramework.UI.Navigation.UIOperationQueue.Slot<object>>
     // System.Collections.Generic.ICollection<LiteGame.App.Contracts.BattleLifecycle.RoomWaitingSeat>
     // System.Collections.Generic.ICollection<LiteGame.Battle.Settlement.Presentation.ResultPageData.Row>
     // System.Collections.Generic.ICollection<LiteGame.Business.Settings.Preferences.Logic.DisplayResolution>
@@ -1210,7 +1210,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.ICollection<System.Collections.Generic.KeyValuePair<int,LiteGame.Battle.Hud.Presentation.Crosshair.CrosshairFeel>>
     // System.Collections.Generic.ICollection<System.Collections.Generic.KeyValuePair<int,int>>
     // System.Collections.Generic.ICollection<System.Collections.Generic.KeyValuePair<int,object>>
-    // System.Collections.Generic.ICollection<System.Collections.Generic.KeyValuePair<object,LiteFramework.Services.Vfx.Model.VfxDef>>
+    // System.Collections.Generic.ICollection<System.Collections.Generic.KeyValuePair<object,LiteGame.HotFramework.Vfx.Model.VfxDef>>
     // System.Collections.Generic.ICollection<System.Collections.Generic.KeyValuePair<object,int>>
     // System.Collections.Generic.ICollection<System.Collections.Generic.KeyValuePair<object,object>>
     // System.Collections.Generic.ICollection<System.ValueTuple<int,object>>
@@ -1220,7 +1220,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.ICollection<object>
     // System.Collections.Generic.ICollection<uint>
     // System.Collections.Generic.IComparer<LiteFramework.Core.Diagnostics.DiagnosticsTextFile>
-    // System.Collections.Generic.IComparer<LiteFramework.Services.UI.Navigation.UIOperationQueue.Slot<object>>
+    // System.Collections.Generic.IComparer<LiteGame.HotFramework.UI.Navigation.UIOperationQueue.Slot<object>>
     // System.Collections.Generic.IComparer<LiteGame.App.Contracts.BattleLifecycle.RoomWaitingSeat>
     // System.Collections.Generic.IComparer<LiteGame.Battle.Settlement.Presentation.ResultPageData.Row>
     // System.Collections.Generic.IComparer<LiteGame.Business.Settings.Preferences.Logic.DisplayResolution>
@@ -1234,7 +1234,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.IComparer<uint>
     // System.Collections.Generic.IEnumerable<LiteFramework.Core.Diagnostics.DiagnosticsTextFile>
     // System.Collections.Generic.IEnumerable<LiteFramework.Core.Logging.LogEntry>
-    // System.Collections.Generic.IEnumerable<LiteFramework.Services.UI.Navigation.UIOperationQueue.Slot<object>>
+    // System.Collections.Generic.IEnumerable<LiteGame.HotFramework.UI.Navigation.UIOperationQueue.Slot<object>>
     // System.Collections.Generic.IEnumerable<LiteGame.App.Contracts.BattleLifecycle.RoomWaitingSeat>
     // System.Collections.Generic.IEnumerable<LiteGame.Battle.Settlement.Presentation.ResultPageData.Row>
     // System.Collections.Generic.IEnumerable<LiteGame.Business.Settings.Preferences.Logic.DisplayResolution>
@@ -1247,7 +1247,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<int,LiteGame.Battle.Hud.Presentation.Crosshair.CrosshairFeel>>
     // System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<int,int>>
     // System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<int,object>>
-    // System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<object,LiteFramework.Services.Vfx.Model.VfxDef>>
+    // System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<object,LiteGame.HotFramework.Vfx.Model.VfxDef>>
     // System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<object,int>>
     // System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<object,object>>
     // System.Collections.Generic.IEnumerable<System.ValueTuple<int,object>>
@@ -1258,7 +1258,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.IEnumerable<uint>
     // System.Collections.Generic.IEnumerator<LiteFramework.Core.Diagnostics.DiagnosticsTextFile>
     // System.Collections.Generic.IEnumerator<LiteFramework.Core.Logging.LogEntry>
-    // System.Collections.Generic.IEnumerator<LiteFramework.Services.UI.Navigation.UIOperationQueue.Slot<object>>
+    // System.Collections.Generic.IEnumerator<LiteGame.HotFramework.UI.Navigation.UIOperationQueue.Slot<object>>
     // System.Collections.Generic.IEnumerator<LiteGame.App.Contracts.BattleLifecycle.RoomWaitingSeat>
     // System.Collections.Generic.IEnumerator<LiteGame.Battle.Settlement.Presentation.ResultPageData.Row>
     // System.Collections.Generic.IEnumerator<LiteGame.Business.Settings.Preferences.Logic.DisplayResolution>
@@ -1271,7 +1271,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<int,LiteGame.Battle.Hud.Presentation.Crosshair.CrosshairFeel>>
     // System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<int,int>>
     // System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<int,object>>
-    // System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<object,LiteFramework.Services.Vfx.Model.VfxDef>>
+    // System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<object,LiteGame.HotFramework.Vfx.Model.VfxDef>>
     // System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<object,int>>
     // System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<object,object>>
     // System.Collections.Generic.IEnumerator<System.ValueTuple<int,object>>
@@ -1286,7 +1286,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.IEqualityComparer<int>
     // System.Collections.Generic.IEqualityComparer<object>
     // System.Collections.Generic.IList<LiteFramework.Core.Diagnostics.DiagnosticsTextFile>
-    // System.Collections.Generic.IList<LiteFramework.Services.UI.Navigation.UIOperationQueue.Slot<object>>
+    // System.Collections.Generic.IList<LiteGame.HotFramework.UI.Navigation.UIOperationQueue.Slot<object>>
     // System.Collections.Generic.IList<LiteGame.App.Contracts.BattleLifecycle.RoomWaitingSeat>
     // System.Collections.Generic.IList<LiteGame.Battle.Settlement.Presentation.ResultPageData.Row>
     // System.Collections.Generic.IList<LiteGame.Business.Settings.Preferences.Logic.DisplayResolution>
@@ -1325,14 +1325,14 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.KeyValuePair<int,LiteGame.Battle.Hud.Presentation.Crosshair.CrosshairFeel>
     // System.Collections.Generic.KeyValuePair<int,int>
     // System.Collections.Generic.KeyValuePair<int,object>
-    // System.Collections.Generic.KeyValuePair<object,LiteFramework.Services.Vfx.Model.VfxDef>
+    // System.Collections.Generic.KeyValuePair<object,LiteGame.HotFramework.Vfx.Model.VfxDef>
     // System.Collections.Generic.KeyValuePair<object,int>
     // System.Collections.Generic.KeyValuePair<object,object>
     // System.Collections.Generic.LinkedList.Enumerator<object>
     // System.Collections.Generic.LinkedList<object>
     // System.Collections.Generic.LinkedListNode<object>
     // System.Collections.Generic.List.Enumerator<LiteFramework.Core.Diagnostics.DiagnosticsTextFile>
-    // System.Collections.Generic.List.Enumerator<LiteFramework.Services.UI.Navigation.UIOperationQueue.Slot<object>>
+    // System.Collections.Generic.List.Enumerator<LiteGame.HotFramework.UI.Navigation.UIOperationQueue.Slot<object>>
     // System.Collections.Generic.List.Enumerator<LiteGame.App.Contracts.BattleLifecycle.RoomWaitingSeat>
     // System.Collections.Generic.List.Enumerator<LiteGame.Battle.Settlement.Presentation.ResultPageData.Row>
     // System.Collections.Generic.List.Enumerator<LiteGame.Business.Settings.Preferences.Logic.DisplayResolution>
@@ -1345,7 +1345,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.List.Enumerator<object>
     // System.Collections.Generic.List.Enumerator<uint>
     // System.Collections.Generic.List<LiteFramework.Core.Diagnostics.DiagnosticsTextFile>
-    // System.Collections.Generic.List<LiteFramework.Services.UI.Navigation.UIOperationQueue.Slot<object>>
+    // System.Collections.Generic.List<LiteGame.HotFramework.UI.Navigation.UIOperationQueue.Slot<object>>
     // System.Collections.Generic.List<LiteGame.App.Contracts.BattleLifecycle.RoomWaitingSeat>
     // System.Collections.Generic.List<LiteGame.Battle.Settlement.Presentation.ResultPageData.Row>
     // System.Collections.Generic.List<LiteGame.Business.Settings.Preferences.Logic.DisplayResolution>
@@ -1360,8 +1360,8 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.ObjectComparer<LiteFramework.Core.Diagnostics.DiagnosticsTextFile>
     // System.Collections.Generic.ObjectComparer<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Collections.Generic.ObjectComparer<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Collections.Generic.ObjectComparer<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
-    // System.Collections.Generic.ObjectComparer<LiteFramework.Services.UI.Navigation.UIOperationQueue.Slot<object>>
+    // System.Collections.Generic.ObjectComparer<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
+    // System.Collections.Generic.ObjectComparer<LiteGame.HotFramework.UI.Navigation.UIOperationQueue.Slot<object>>
     // System.Collections.Generic.ObjectComparer<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Collections.Generic.ObjectComparer<LiteGame.App.Contracts.BattleLifecycle.RoomWaitingSeat>
     // System.Collections.Generic.ObjectComparer<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
@@ -1374,7 +1374,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.ObjectComparer<System.Collections.Generic.KeyValuePair<object,object>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -1382,7 +1382,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -1390,7 +1390,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -1398,7 +1398,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -1406,7 +1406,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -1414,7 +1414,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -1422,7 +1422,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.Collections.Generic.ObjectComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -1460,8 +1460,8 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.ObjectComparer<uint>
     // System.Collections.Generic.ObjectEqualityComparer<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Collections.Generic.ObjectEqualityComparer<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Collections.Generic.ObjectEqualityComparer<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
-    // System.Collections.Generic.ObjectEqualityComparer<LiteFramework.Services.Vfx.Model.VfxDef>
+    // System.Collections.Generic.ObjectEqualityComparer<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
+    // System.Collections.Generic.ObjectEqualityComparer<LiteGame.HotFramework.Vfx.Model.VfxDef>
     // System.Collections.Generic.ObjectEqualityComparer<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Collections.Generic.ObjectEqualityComparer<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // System.Collections.Generic.ObjectEqualityComparer<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -1472,7 +1472,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.ObjectEqualityComparer<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -1480,7 +1480,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -1488,7 +1488,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -1496,7 +1496,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -1504,7 +1504,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -1512,7 +1512,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -1520,7 +1520,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.Collections.Generic.ObjectEqualityComparer<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -1565,7 +1565,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.Generic.Queue<LiteGame.Battle.Feedback.Logic.PublicCombatFeed.KillEntry>
     // System.Collections.Generic.Queue<object>
     // System.Collections.ObjectModel.ReadOnlyCollection<LiteFramework.Core.Diagnostics.DiagnosticsTextFile>
-    // System.Collections.ObjectModel.ReadOnlyCollection<LiteFramework.Services.UI.Navigation.UIOperationQueue.Slot<object>>
+    // System.Collections.ObjectModel.ReadOnlyCollection<LiteGame.HotFramework.UI.Navigation.UIOperationQueue.Slot<object>>
     // System.Collections.ObjectModel.ReadOnlyCollection<LiteGame.App.Contracts.BattleLifecycle.RoomWaitingSeat>
     // System.Collections.ObjectModel.ReadOnlyCollection<LiteGame.Battle.Settlement.Presentation.ResultPageData.Row>
     // System.Collections.ObjectModel.ReadOnlyCollection<LiteGame.Business.Settings.Preferences.Logic.DisplayResolution>
@@ -1578,7 +1578,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Collections.ObjectModel.ReadOnlyCollection<object>
     // System.Collections.ObjectModel.ReadOnlyCollection<uint>
     // System.Comparison<LiteFramework.Core.Diagnostics.DiagnosticsTextFile>
-    // System.Comparison<LiteFramework.Services.UI.Navigation.UIOperationQueue.Slot<object>>
+    // System.Comparison<LiteGame.HotFramework.UI.Navigation.UIOperationQueue.Slot<object>>
     // System.Comparison<LiteGame.App.Contracts.BattleLifecycle.RoomWaitingSeat>
     // System.Comparison<LiteGame.Battle.Settlement.Presentation.ResultPageData.Row>
     // System.Comparison<LiteGame.Business.Settings.Preferences.Logic.DisplayResolution>
@@ -1595,9 +1595,9 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Func<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Func<LiteFramework.Services.Content.Activation.PatchRunResult>
     // System.Func<LiteFramework.Services.Content.Version.ContentGeneration>
-    // System.Func<LiteFramework.Services.UI.Navigation.UINavigationController.Result,byte>
-    // System.Func<LiteFramework.Services.UI.Navigation.UINavigationController.Result,object>
-    // System.Func<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // System.Func<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result,byte>
+    // System.Func<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result,object>
+    // System.Func<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // System.Func<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Func<LiteGame.App.Contracts.BattleLifecycle.LocalBattleRequest,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Func<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
@@ -1618,7 +1618,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Func<System.Threading.CancellationToken,Cysharp.Threading.Tasks.UniTask>
     // System.Func<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Func<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Func<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Func<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Func<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Func<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Func<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -1626,7 +1626,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Func<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -1634,7 +1634,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -1642,7 +1642,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -1650,7 +1650,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -1658,7 +1658,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -1666,7 +1666,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.Func<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -1714,7 +1714,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Func<object,LiteFramework.Core.Command.CommandResult>
     // System.Func<object,LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Func<object,LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Func<object,LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // System.Func<object,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // System.Func<object,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Func<object,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // System.Func<object,LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -1723,7 +1723,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Func<object,System.Threading.CancellationToken,Cysharp.Threading.Tasks.UniTask<object>>
     // System.Func<object,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Func<object,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Func<object,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Func<object,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Func<object,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Func<object,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Func<object,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -1731,7 +1731,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Func<object,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -1739,7 +1739,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -1747,7 +1747,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -1755,7 +1755,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -1763,7 +1763,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -1771,7 +1771,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.Func<object,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -1808,7 +1808,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Func<uint>
     // System.IEquatable<object>
     // System.Nullable<LiteFramework.Hosting.Identity.DiagnosticIdentity>
-    // System.Nullable<LiteFramework.Services.UI.Feedback.FeedbackService.LoadingScope>
+    // System.Nullable<LiteGame.HotFramework.UI.Feedback.FeedbackService.LoadingScope>
     // System.Nullable<LiteGame.App.Contracts.BattleLifecycle.LocalBattleRequest>
     // System.Nullable<LiteGame.Battle.Feedback.Presentation.BattleStrategyProfile>
     // System.Nullable<LiteGame.Battle.Feedback.Presentation.DamageNumbers.DamageNumberMotionProfile>
@@ -1822,7 +1822,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Nullable<int>
     // System.Nullable<object>
     // System.Predicate<LiteFramework.Core.Diagnostics.DiagnosticsTextFile>
-    // System.Predicate<LiteFramework.Services.UI.Navigation.UIOperationQueue.Slot<object>>
+    // System.Predicate<LiteGame.HotFramework.UI.Navigation.UIOperationQueue.Slot<object>>
     // System.Predicate<LiteGame.App.Contracts.BattleLifecycle.RoomWaitingSeat>
     // System.Predicate<LiteGame.Battle.Settlement.Presentation.ResultPageData.Row>
     // System.Predicate<LiteGame.Business.Settings.Preferences.Logic.DisplayResolution>
@@ -1845,7 +1845,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.ReadOnlySpan<object>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -1853,7 +1853,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -1861,7 +1861,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -1869,7 +1869,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -1877,7 +1877,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -1885,7 +1885,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -1893,7 +1893,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -1901,7 +1901,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -1909,7 +1909,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>
-    // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>
+    // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>
@@ -1944,7 +1944,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.AsyncTaskMethodBuilder<object>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -1952,7 +1952,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -1960,7 +1960,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -1968,7 +1968,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -1976,7 +1976,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -1984,7 +1984,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -1992,7 +1992,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -2021,7 +2021,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter<object>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -2029,7 +2029,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -2037,7 +2037,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -2045,7 +2045,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -2053,7 +2053,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -2061,7 +2061,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -2069,7 +2069,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -2077,7 +2077,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -2109,7 +2109,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredTaskAwaitable<object>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -2117,7 +2117,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -2125,7 +2125,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -2133,7 +2133,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -2141,7 +2141,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -2149,7 +2149,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -2157,7 +2157,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -2165,7 +2165,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -2197,7 +2197,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter<object>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -2205,7 +2205,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -2213,7 +2213,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -2221,7 +2221,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -2229,7 +2229,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -2237,7 +2237,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -2245,7 +2245,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -2253,7 +2253,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -2261,7 +2261,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>
-    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>
+    // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>
@@ -2296,7 +2296,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable<object>
     // System.Runtime.CompilerServices.TaskAwaiter<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Runtime.CompilerServices.TaskAwaiter<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Runtime.CompilerServices.TaskAwaiter<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // System.Runtime.CompilerServices.TaskAwaiter<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // System.Runtime.CompilerServices.TaskAwaiter<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Runtime.CompilerServices.TaskAwaiter<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // System.Runtime.CompilerServices.TaskAwaiter<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -2304,7 +2304,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.TaskAwaiter<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -2312,7 +2312,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -2320,7 +2320,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -2328,7 +2328,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -2336,7 +2336,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -2344,7 +2344,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -2352,7 +2352,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.Runtime.CompilerServices.TaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -2384,7 +2384,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.TaskAwaiter<object>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Runtime.CompilerServices.ValueTaskAwaiter<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // System.Runtime.CompilerServices.ValueTaskAwaiter<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -2392,7 +2392,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ValueTaskAwaiter<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -2400,7 +2400,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -2408,7 +2408,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -2416,7 +2416,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -2424,7 +2424,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -2432,7 +2432,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -2440,7 +2440,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -2448,7 +2448,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>
-    // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>
+    // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>
     // System.Runtime.CompilerServices.ValueTaskAwaiter<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>
@@ -2491,7 +2491,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Span<object>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Threading.Tasks.ContinuationTaskFromResultTask<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // System.Threading.Tasks.ContinuationTaskFromResultTask<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -2499,7 +2499,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ContinuationTaskFromResultTask<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -2507,7 +2507,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -2515,7 +2515,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -2523,7 +2523,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -2531,7 +2531,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -2539,7 +2539,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -2547,7 +2547,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.Threading.Tasks.ContinuationTaskFromResultTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -2579,7 +2579,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ContinuationTaskFromResultTask<object>
     // System.Threading.Tasks.Sources.IValueTaskSource<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Threading.Tasks.Sources.IValueTaskSource<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Threading.Tasks.Sources.IValueTaskSource<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // System.Threading.Tasks.Sources.IValueTaskSource<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // System.Threading.Tasks.Sources.IValueTaskSource<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Threading.Tasks.Sources.IValueTaskSource<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // System.Threading.Tasks.Sources.IValueTaskSource<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -2587,7 +2587,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.Sources.IValueTaskSource<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -2595,7 +2595,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -2603,7 +2603,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -2611,7 +2611,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -2619,7 +2619,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -2627,7 +2627,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -2635,7 +2635,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -2643,7 +2643,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>
-    // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>
+    // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>
     // System.Threading.Tasks.Sources.IValueTaskSource<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>
@@ -2678,7 +2678,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.Sources.IValueTaskSource<object>
     // System.Threading.Tasks.Task<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Threading.Tasks.Task<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Threading.Tasks.Task<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // System.Threading.Tasks.Task<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // System.Threading.Tasks.Task<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Threading.Tasks.Task<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // System.Threading.Tasks.Task<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -2686,7 +2686,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.Task<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Threading.Tasks.Task<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Threading.Tasks.Task<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -2694,7 +2694,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.Task<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -2702,7 +2702,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -2710,7 +2710,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -2718,7 +2718,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -2726,7 +2726,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -2734,7 +2734,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -2742,7 +2742,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>
-    // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>
+    // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>
     // System.Threading.Tasks.Task<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>
@@ -2777,7 +2777,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.Task<object>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -2785,7 +2785,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -2793,7 +2793,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -2801,7 +2801,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -2809,7 +2809,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -2817,7 +2817,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -2825,7 +2825,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -2854,7 +2854,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.TaskFactory.<>c__DisplayClass35_0<object>
     // System.Threading.Tasks.TaskFactory<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Threading.Tasks.TaskFactory<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Threading.Tasks.TaskFactory<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // System.Threading.Tasks.TaskFactory<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // System.Threading.Tasks.TaskFactory<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Threading.Tasks.TaskFactory<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // System.Threading.Tasks.TaskFactory<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -2862,7 +2862,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.TaskFactory<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -2870,7 +2870,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -2878,7 +2878,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -2886,7 +2886,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -2894,7 +2894,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -2902,7 +2902,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -2910,7 +2910,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.Threading.Tasks.TaskFactory<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -2942,7 +2942,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.TaskFactory<object>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -2950,7 +2950,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -2958,7 +2958,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -2966,7 +2966,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -2974,7 +2974,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -2982,7 +2982,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -2990,7 +2990,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -2998,7 +2998,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -3030,7 +3030,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask.<>c<object>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -3038,7 +3038,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -3046,7 +3046,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -3054,7 +3054,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -3062,7 +3062,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -3070,7 +3070,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -3078,7 +3078,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -3086,7 +3086,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -3094,7 +3094,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>
-    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>
+    // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>
@@ -3129,7 +3129,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask.ValueTaskSourceAsTask<object>
     // System.Threading.Tasks.ValueTask<LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.Threading.Tasks.ValueTask<LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.Threading.Tasks.ValueTask<LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // System.Threading.Tasks.ValueTask<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // System.Threading.Tasks.ValueTask<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.Threading.Tasks.ValueTask<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // System.Threading.Tasks.ValueTask<LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -3137,7 +3137,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -3145,7 +3145,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -3153,7 +3153,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -3161,7 +3161,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -3169,7 +3169,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -3177,7 +3177,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -3185,7 +3185,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -3193,7 +3193,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>
-    // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>
+    // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>
@@ -3201,7 +3201,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>>
-    // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>>
+    // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>>
     // System.Threading.Tasks.ValueTask<System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>>
@@ -3239,7 +3239,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.Threading.Tasks.ValueTask<object>
     // System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>
     // System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>
-    // System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>
+    // System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>
     // System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>
     // System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>
     // System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>
@@ -3247,7 +3247,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>
     // System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>
     // System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>
-    // System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>
+    // System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>
     // System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>
     // System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>
     // System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>
@@ -3255,7 +3255,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>
-    // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>
+    // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>
@@ -3263,7 +3263,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>
-    // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>
+    // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>
@@ -3271,7 +3271,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>
-    // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>
+    // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>
@@ -3279,7 +3279,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>
-    // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>
+    // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>
@@ -3287,7 +3287,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>
-    // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>
+    // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>
@@ -3295,7 +3295,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>
-    // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>
+    // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>
@@ -3303,7 +3303,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>
-    // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>
+    // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>
@@ -3311,7 +3311,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>>>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.ContentCacheClearResult>>>>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.Content.Activation.PatchRunResult>>>>>>>>>>
-    // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteFramework.Services.UI.Navigation.UINavigationController.Result>>>>>>>>>>
+    // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>>>>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>>>>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>>>>>>>>>>
     // System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,System.ValueTuple<byte,LiteGame.App.Probes.InputModalProbe.PhaseResult>>>>>>>>>>
@@ -3380,15 +3380,15 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
     {
         // object Cinemachine.CinemachineVirtualCamera.GetCinemachineComponent<object>()
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.SwitchToMainThreadAwaitable.Awaiter,LiteGame.Business.Lobby.Rooms.Presentation.Page_RoomLogic.<StartMatchAsync>d__18>(Cysharp.Threading.Tasks.SwitchToMainThreadAwaitable.Awaiter&,LiteGame.Business.Lobby.Rooms.Presentation.Page_RoomLogic.<StartMatchAsync>d__18&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteFramework.Services.UI.Anim.FadeSlideTransition.<WaitAsync>d__3>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteFramework.Services.UI.Anim.FadeSlideTransition.<WaitAsync>d__3&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteFramework.Services.UI.Dialog.DialogService.<CloseOwnForm>d__23>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteFramework.Services.UI.Dialog.DialogService.<CloseOwnForm>d__23&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteFramework.Services.UI.Dialog.DialogService.<ShowCoreAsync>d__22>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteFramework.Services.UI.Dialog.DialogService.<ShowCoreAsync>d__22&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteFramework.Services.UI.Feedback.FeedbackService.<CloseFormAsync>d__36>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteFramework.Services.UI.Feedback.FeedbackService.<CloseFormAsync>d__36&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteFramework.Services.UI.Feedback.FeedbackService.<CloseLoadingAsync>d__35>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteFramework.Services.UI.Feedback.FeedbackService.<CloseLoadingAsync>d__35&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteFramework.Services.UI.Feedback.FeedbackService.<OpenLoadingAsync>d__27>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteFramework.Services.UI.Feedback.FeedbackService.<OpenLoadingAsync>d__27&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteFramework.Services.UI.Service.UIService.<CloseAllOpen>d__28>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteFramework.Services.UI.Service.UIService.<CloseAllOpen>d__28&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteFramework.Services.UI.Service.UIService.<CloseAsync>d__27>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteFramework.Services.UI.Service.UIService.<CloseAsync>d__27&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteFramework.Services.UI.Transition.UITransitionRunner.<PlayAsync>d__4>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteFramework.Services.UI.Transition.UITransitionRunner.<PlayAsync>d__4&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteGame.HotFramework.UI.Anim.FadeSlideTransition.<WaitAsync>d__3>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteGame.HotFramework.UI.Anim.FadeSlideTransition.<WaitAsync>d__3&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteGame.HotFramework.UI.Dialog.DialogService.<CloseOwnForm>d__23>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteGame.HotFramework.UI.Dialog.DialogService.<CloseOwnForm>d__23&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteGame.HotFramework.UI.Dialog.DialogService.<ShowCoreAsync>d__22>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteGame.HotFramework.UI.Dialog.DialogService.<ShowCoreAsync>d__22&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteGame.HotFramework.UI.Feedback.FeedbackService.<CloseFormAsync>d__36>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteGame.HotFramework.UI.Feedback.FeedbackService.<CloseFormAsync>d__36&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteGame.HotFramework.UI.Feedback.FeedbackService.<CloseLoadingAsync>d__35>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteGame.HotFramework.UI.Feedback.FeedbackService.<CloseLoadingAsync>d__35&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteGame.HotFramework.UI.Feedback.FeedbackService.<OpenLoadingAsync>d__27>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteGame.HotFramework.UI.Feedback.FeedbackService.<OpenLoadingAsync>d__27&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteGame.HotFramework.UI.Service.UIService.<CloseAllOpen>d__28>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteGame.HotFramework.UI.Service.UIService.<CloseAllOpen>d__28&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteGame.HotFramework.UI.Service.UIService.<CloseAsync>d__27>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteGame.HotFramework.UI.Service.UIService.<CloseAsync>d__27&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteGame.HotFramework.UI.Transition.UITransitionRunner.<PlayAsync>d__4>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteGame.HotFramework.UI.Transition.UITransitionRunner.<PlayAsync>d__4&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteGame.App.ClientEntry.<StartAsync>d__24>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteGame.App.ClientEntry.<StartAsync>d__24&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteGame.App.Composition.CompositionLifetime.<ShutdownAsync>d__12>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteGame.App.Composition.CompositionLifetime.<ShutdownAsync>d__12&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteGame.App.Composition.CompositionRoot.<BuildGuardedAsync>d__117>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteGame.App.Composition.CompositionRoot.<BuildGuardedAsync>d__117&)
@@ -3409,7 +3409,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteGame.Battle.View.Presentation.Assembly.BattleViewAssets.<LoadAsync>d__55>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteGame.Battle.View.Presentation.Assembly.BattleViewAssets.<LoadAsync>d__55&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteGame.Battle.View.Presentation.Assembly.BattleViewRig.<LoadAsync>d__33>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteGame.Battle.View.Presentation.Assembly.BattleViewRig.<LoadAsync>d__33&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<LiteFramework.Services.Content.Activation.PatchRunResult>,LiteGame.App.Content.ClientContent.<PrepareAsync>d__17>(Cysharp.Threading.Tasks.UniTask.Awaiter<LiteFramework.Services.Content.Activation.PatchRunResult>&,LiteGame.App.Content.ClientContent.<PrepareAsync>d__17&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<LiteFramework.Services.UI.Navigation.UINavigationController.Result>,LiteFramework.Services.UI.Navigation.UINavigationController.<PumpAsync>d__47>(Cysharp.Threading.Tasks.UniTask.Awaiter<LiteFramework.Services.UI.Navigation.UINavigationController.Result>&,LiteFramework.Services.UI.Navigation.UINavigationController.<PumpAsync>d__47&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>,LiteGame.HotFramework.UI.Navigation.UINavigationController.<PumpAsync>d__47>(Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>&,LiteGame.HotFramework.UI.Navigation.UINavigationController.<PumpAsync>d__47&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>,LiteGame.Business.Lobby.Rooms.Presentation.Page_RoomLogic.<StartMatchAsync>d__18>(Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>&,LiteGame.Business.Lobby.Rooms.Presentation.Page_RoomLogic.<StartMatchAsync>d__18&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.App.Probes.InputModalProbe.PhaseResult>,LiteGame.App.Probes.InputModalProbe.<RunAsync>d__7>(Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.App.Probes.InputModalProbe.PhaseResult>&,LiteGame.App.Probes.InputModalProbe.<RunAsync>d__7&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<byte>>,LiteGame.Business.Account.Login.Presentation.Page_LoginLogic.<LoginAsync>d__17>(Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<byte>>&,LiteGame.Business.Account.Login.Presentation.Page_LoginLogic.<LoginAsync>d__17&)
@@ -3417,21 +3417,21 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>,LiteGame.Business.Lobby.Rooms.Presentation.Page_LobbyLogic.<CreateRoomAsync>d__70>(Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>&,LiteGame.Business.Lobby.Rooms.Presentation.Page_LobbyLogic.<CreateRoomAsync>d__70&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>,LiteGame.Business.Lobby.Rooms.Presentation.Page_LobbyLogic.<EnterAsync>d__68>(Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>&,LiteGame.Business.Lobby.Rooms.Presentation.Page_LobbyLogic.<EnterAsync>d__68&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>,LiteGame.Business.Lobby.Rooms.Presentation.Page_LobbyLogic.<RefreshRoomsAsync>d__64>(Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>&,LiteGame.Business.Lobby.Rooms.Presentation.Page_LobbyLogic.<RefreshRoomsAsync>d__64&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<byte>,LiteFramework.Services.UI.Dialog.DialogService.<CloseOwnForm>d__23>(Cysharp.Threading.Tasks.UniTask.Awaiter<byte>&,LiteFramework.Services.UI.Dialog.DialogService.<CloseOwnForm>d__23&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<byte>,LiteFramework.Services.UI.Dialog.DialogService.<ShowCoreAsync>d__22>(Cysharp.Threading.Tasks.UniTask.Awaiter<byte>&,LiteFramework.Services.UI.Dialog.DialogService.<ShowCoreAsync>d__22&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<byte>,LiteFramework.Services.UI.Feedback.FeedbackService.<CloseThroughNavigationAsync>d__34>(Cysharp.Threading.Tasks.UniTask.Awaiter<byte>&,LiteFramework.Services.UI.Feedback.FeedbackService.<CloseThroughNavigationAsync>d__34&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<byte>,LiteFramework.Services.UI.Feedback.UIBubble.<HideAfterAsync>d__3>(Cysharp.Threading.Tasks.UniTask.Awaiter<byte>&,LiteFramework.Services.UI.Feedback.UIBubble.<HideAfterAsync>d__3&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<byte>,LiteFramework.Services.UI.Widgets.Panel.FlyTextPool.<FlyAsync>d__13>(Cysharp.Threading.Tasks.UniTask.Awaiter<byte>&,LiteFramework.Services.UI.Widgets.Panel.FlyTextPool.<FlyAsync>d__13&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<byte>,LiteGame.HotFramework.UI.Dialog.DialogService.<CloseOwnForm>d__23>(Cysharp.Threading.Tasks.UniTask.Awaiter<byte>&,LiteGame.HotFramework.UI.Dialog.DialogService.<CloseOwnForm>d__23&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<byte>,LiteGame.HotFramework.UI.Dialog.DialogService.<ShowCoreAsync>d__22>(Cysharp.Threading.Tasks.UniTask.Awaiter<byte>&,LiteGame.HotFramework.UI.Dialog.DialogService.<ShowCoreAsync>d__22&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<byte>,LiteGame.HotFramework.UI.Feedback.FeedbackService.<CloseThroughNavigationAsync>d__34>(Cysharp.Threading.Tasks.UniTask.Awaiter<byte>&,LiteGame.HotFramework.UI.Feedback.FeedbackService.<CloseThroughNavigationAsync>d__34&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<byte>,LiteGame.HotFramework.UI.Feedback.UIBubble.<HideAfterAsync>d__3>(Cysharp.Threading.Tasks.UniTask.Awaiter<byte>&,LiteGame.HotFramework.UI.Feedback.UIBubble.<HideAfterAsync>d__3&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<byte>,LiteGame.HotFramework.UI.Widgets.Panel.FlyTextPool.<FlyAsync>d__13>(Cysharp.Threading.Tasks.UniTask.Awaiter<byte>&,LiteGame.HotFramework.UI.Widgets.Panel.FlyTextPool.<FlyAsync>d__13&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<byte>,LiteGame.App.Flow.Battle.ProcedureBattle.<RunAsyncCore>d__23>(Cysharp.Threading.Tasks.UniTask.Awaiter<byte>&,LiteGame.App.Flow.Battle.ProcedureBattle.<RunAsyncCore>d__23&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<byte>,LiteGame.App.Lifecycle.RoomRecoveryFlow.<RecoverAsync>d__4>(Cysharp.Threading.Tasks.UniTask.Awaiter<byte>&,LiteGame.App.Lifecycle.RoomRecoveryFlow.<RecoverAsync>d__4&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<byte>,LiteGame.Business.Account.Login.Logic.AccountSession.<ReenterAsync>d__11>(Cysharp.Threading.Tasks.UniTask.Awaiter<byte>&,LiteGame.Business.Account.Login.Logic.AccountSession.<ReenterAsync>d__11&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<byte>,LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsLogic.<ConfirmExitAsync>d__84>(Cysharp.Threading.Tasks.UniTask.Awaiter<byte>&,LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsLogic.<ConfirmExitAsync>d__84&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<byte>,LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsLogic.<ConfirmResetAsync>d__82>(Cysharp.Threading.Tasks.UniTask.Awaiter<byte>&,LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsLogic.<ConfirmResetAsync>d__82&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<int>,LiteGame.App.Flow.Battle.ProcedureBattle.<RunAsyncCore>d__23>(Cysharp.Threading.Tasks.UniTask.Awaiter<int>&,LiteGame.App.Flow.Battle.ProcedureBattle.<RunAsyncCore>d__23&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteFramework.Services.UI.Dialog.DialogService.<ShowCoreAsync>d__22>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteFramework.Services.UI.Dialog.DialogService.<ShowCoreAsync>d__22&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteFramework.Services.UI.Feedback.FeedbackService.<OpenLoadingAsync>d__27>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteFramework.Services.UI.Feedback.FeedbackService.<OpenLoadingAsync>d__27&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteFramework.Services.UI.Feedback.FeedbackService.<PushToastAsync>d__48>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteFramework.Services.UI.Feedback.FeedbackService.<PushToastAsync>d__48&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteFramework.Services.Vfx.Handle.VfxService.<LoadAndMaterializeAsync>d__43>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteFramework.Services.Vfx.Handle.VfxService.<LoadAndMaterializeAsync>d__43&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.HotFramework.UI.Dialog.DialogService.<ShowCoreAsync>d__22>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.HotFramework.UI.Dialog.DialogService.<ShowCoreAsync>d__22&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.HotFramework.UI.Feedback.FeedbackService.<OpenLoadingAsync>d__27>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.HotFramework.UI.Feedback.FeedbackService.<OpenLoadingAsync>d__27&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.HotFramework.UI.Feedback.FeedbackService.<PushToastAsync>d__48>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.HotFramework.UI.Feedback.FeedbackService.<PushToastAsync>d__48&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.HotFramework.Vfx.Handle.VfxService.<LoadAndMaterializeAsync>d__43>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.HotFramework.Vfx.Handle.VfxService.<LoadAndMaterializeAsync>d__43&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.App.Content.ClientContent.<PrepareAsync>d__17>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.App.Content.ClientContent.<PrepareAsync>d__17&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.App.Content.Config.ConfigService.<LoadAsync>d__26>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.App.Content.Config.ConfigService.<LoadAsync>d__26&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.App.Flow.Battle.ProcedureBattle.<RunAsyncCore>d__23>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.App.Flow.Battle.ProcedureBattle.<RunAsyncCore>d__23&)
@@ -3449,10 +3449,10 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.Battle.View.Presentation.Assembly.BattleViewAssets.<AcquireProtectionShellAsync>d__64>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.Battle.View.Presentation.Assembly.BattleViewAssets.<AcquireProtectionShellAsync>d__64&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.Battle.View.Presentation.Assembly.BattleViewRig.<LoadAsync>d__33>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.Battle.View.Presentation.Assembly.BattleViewRig.<LoadAsync>d__33&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.Business.Account.Login.Presentation.Page_LoginLogic.<LoginAsync>d__17>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.Business.Account.Login.Presentation.Page_LoginLogic.<LoginAsync>d__17&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.YieldAwaitable.Awaiter,LiteFramework.Services.Audio.AudioService.<FadeAsync>d__44>(Cysharp.Threading.Tasks.YieldAwaitable.Awaiter&,LiteFramework.Services.Audio.AudioService.<FadeAsync>d__44&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.YieldAwaitable.Awaiter,LiteGame.HotFramework.Audio.AudioService.<FadeAsync>d__44>(Cysharp.Threading.Tasks.YieldAwaitable.Awaiter&,LiteGame.HotFramework.Audio.AudioService.<FadeAsync>d__44&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.YieldAwaitable.Awaiter,LiteGame.Business.Account.Login.Logic.AccountSession.<ReenterAsync>d__11>(Cysharp.Threading.Tasks.YieldAwaitable.Awaiter&,LiteGame.Business.Account.Login.Logic.AccountSession.<ReenterAsync>d__11&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteFramework.Services.UI.Navigation.UINavigationController.Result>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteFramework.Services.UI.Navigation.UINavigationController.<ExecuteAsync>d__48>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteFramework.Services.UI.Navigation.UINavigationController.<ExecuteAsync>d__48&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteFramework.Services.UI.Navigation.UINavigationController.Result>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteFramework.Services.UI.Navigation.UINavigationController.<ExecuteAsync>d__48>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteFramework.Services.UI.Navigation.UINavigationController.<ExecuteAsync>d__48&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteGame.HotFramework.UI.Navigation.UINavigationController.<ExecuteAsync>d__48>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteGame.HotFramework.UI.Navigation.UINavigationController.<ExecuteAsync>d__48&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.HotFramework.UI.Navigation.UINavigationController.<ExecuteAsync>d__48>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.HotFramework.UI.Navigation.UINavigationController.<ExecuteAsync>d__48&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.App.Lifecycle.ProcedureFlow.<EnterCoreAsync>d__25>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.App.Lifecycle.ProcedureFlow.<EnterCoreAsync>d__25&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>,LiteGame.Battle.Session.Online.Logic.Room.RoomBridge.<StartMatchAsync>d__13>(Cysharp.Threading.Tasks.UniTask.Awaiter<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>&,LiteGame.Battle.Session.Online.Logic.Room.RoomBridge.<StartMatchAsync>d__13&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteGame.App.Probes.InputModalProbe.PhaseResult>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteGame.App.Probes.InputModalProbe.<PhaseAsync>d__8>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteGame.App.Probes.InputModalProbe.<PhaseAsync>d__8&)
@@ -3468,10 +3468,10 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<byte>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<byte>,LiteGame.App.Lifecycle.ProcedureFlow.<WaitLeaveTerminalAsync>d__22>(Cysharp.Threading.Tasks.UniTask.Awaiter<byte>&,LiteGame.App.Lifecycle.ProcedureFlow.<WaitLeaveTerminalAsync>d__22&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<byte>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<byte>,LiteGame.App.Pages.PageFlow.<BattleBack>d__27>(Cysharp.Threading.Tasks.UniTask.Awaiter<byte>&,LiteGame.App.Pages.PageFlow.<BattleBack>d__27&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<byte>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<byte>,LiteGame.Battle.Session.Online.Logic.BattleSession.<WaitStartedOrEndedAsync>d__42>(Cysharp.Threading.Tasks.UniTask.Awaiter<byte>&,LiteGame.Battle.Session.Online.Logic.BattleSession.<WaitStartedOrEndedAsync>d__42&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteFramework.Services.UI.Service.UIService.<ShowAsync>d__24>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteFramework.Services.UI.Service.UIService.<ShowAsync>d__24&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter,LiteGame.HotFramework.UI.Service.UIService.<ShowAsync>d__24>(Cysharp.Threading.Tasks.UniTask.Awaiter&,LiteGame.HotFramework.UI.Service.UIService.<ShowAsync>d__24&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<byte>,LiteGame.App.Flow.Battle.ProcedureBattle.<ShowCleanupFailureAsync>d__28>(Cysharp.Threading.Tasks.UniTask.Awaiter<byte>&,LiteGame.App.Flow.Battle.ProcedureBattle.<ShowCleanupFailureAsync>d__28&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteFramework.Services.UI.Service.UIService.<LoadPrefabAsync>d__25>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteFramework.Services.UI.Service.UIService.<LoadPrefabAsync>d__25&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteFramework.Services.UI.Service.UIService.<ShowAsync>d__24>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteFramework.Services.UI.Service.UIService.<ShowAsync>d__24&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.HotFramework.UI.Service.UIService.<LoadPrefabAsync>d__25>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.HotFramework.UI.Service.UIService.<LoadPrefabAsync>d__25&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.HotFramework.UI.Service.UIService.<ShowAsync>d__24>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.HotFramework.UI.Service.UIService.<ShowAsync>d__24&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.App.Composition.CompositionRoot.<LoadConfigBytesAsync>d__125>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.App.Composition.CompositionRoot.<LoadConfigBytesAsync>d__125&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.App.Lifecycle.StageSignal.<WaitValue>d__1<object>>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.App.Lifecycle.StageSignal.<WaitValue>d__1<object>&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.App.Pages.ClientUi.<LoadPrefabLeaseAsync>d__47>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.App.Pages.ClientUi.<LoadPrefabLeaseAsync>d__47&)
@@ -3482,22 +3482,22 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.Business.Account.Login.Logic.Http.MetaHttpClient.<SendAsync>d__4<object>>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.Business.Account.Login.Logic.Http.MetaHttpClient.<SendAsync>d__4<object>&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.Business.Account.Login.Logic.MetaLoginService.<GuestLoginAsync>d__11>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.Business.Account.Login.Logic.MetaLoginService.<GuestLoginAsync>d__11&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.AwaitUnsafeOnCompleted<Cysharp.Threading.Tasks.UniTask.Awaiter<object>,LiteGame.Business.Lobby.Rooms.Logic.Http.LobbyMetaClient.<RequestJoinTicketAsync>d__4>(Cysharp.Threading.Tasks.UniTask.Awaiter<object>&,LiteGame.Business.Lobby.Rooms.Logic.Http.LobbyMetaClient.<RequestJoinTicketAsync>d__4&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteFramework.Services.Audio.AudioService.<FadeAsync>d__44>(LiteFramework.Services.Audio.AudioService.<FadeAsync>d__44&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteFramework.Services.UI.Anim.FadeSlideTransition.<WaitAsync>d__3>(LiteFramework.Services.UI.Anim.FadeSlideTransition.<WaitAsync>d__3&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteFramework.Services.UI.Dialog.DialogService.<CloseOwnForm>d__23>(LiteFramework.Services.UI.Dialog.DialogService.<CloseOwnForm>d__23&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteFramework.Services.UI.Dialog.DialogService.<ShowCoreAsync>d__22>(LiteFramework.Services.UI.Dialog.DialogService.<ShowCoreAsync>d__22&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteFramework.Services.UI.Feedback.FeedbackService.<CloseFormAsync>d__36>(LiteFramework.Services.UI.Feedback.FeedbackService.<CloseFormAsync>d__36&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteFramework.Services.UI.Feedback.FeedbackService.<CloseLoadingAsync>d__35>(LiteFramework.Services.UI.Feedback.FeedbackService.<CloseLoadingAsync>d__35&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteFramework.Services.UI.Feedback.FeedbackService.<CloseThroughNavigationAsync>d__34>(LiteFramework.Services.UI.Feedback.FeedbackService.<CloseThroughNavigationAsync>d__34&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteFramework.Services.UI.Feedback.FeedbackService.<OpenLoadingAsync>d__27>(LiteFramework.Services.UI.Feedback.FeedbackService.<OpenLoadingAsync>d__27&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteFramework.Services.UI.Feedback.FeedbackService.<PushToastAsync>d__48>(LiteFramework.Services.UI.Feedback.FeedbackService.<PushToastAsync>d__48&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteFramework.Services.UI.Feedback.UIBubble.<HideAfterAsync>d__3>(LiteFramework.Services.UI.Feedback.UIBubble.<HideAfterAsync>d__3&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteFramework.Services.UI.Navigation.UINavigationController.<PumpAsync>d__47>(LiteFramework.Services.UI.Navigation.UINavigationController.<PumpAsync>d__47&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteFramework.Services.UI.Service.UIService.<CloseAllOpen>d__28>(LiteFramework.Services.UI.Service.UIService.<CloseAllOpen>d__28&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteFramework.Services.UI.Service.UIService.<CloseAsync>d__27>(LiteFramework.Services.UI.Service.UIService.<CloseAsync>d__27&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteFramework.Services.UI.Transition.UITransitionRunner.<PlayAsync>d__4>(LiteFramework.Services.UI.Transition.UITransitionRunner.<PlayAsync>d__4&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteFramework.Services.UI.Widgets.Panel.FlyTextPool.<FlyAsync>d__13>(LiteFramework.Services.UI.Widgets.Panel.FlyTextPool.<FlyAsync>d__13&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteFramework.Services.Vfx.Handle.VfxService.<LoadAndMaterializeAsync>d__43>(LiteFramework.Services.Vfx.Handle.VfxService.<LoadAndMaterializeAsync>d__43&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.HotFramework.Audio.AudioService.<FadeAsync>d__44>(LiteGame.HotFramework.Audio.AudioService.<FadeAsync>d__44&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.HotFramework.UI.Anim.FadeSlideTransition.<WaitAsync>d__3>(LiteGame.HotFramework.UI.Anim.FadeSlideTransition.<WaitAsync>d__3&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.HotFramework.UI.Dialog.DialogService.<CloseOwnForm>d__23>(LiteGame.HotFramework.UI.Dialog.DialogService.<CloseOwnForm>d__23&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.HotFramework.UI.Dialog.DialogService.<ShowCoreAsync>d__22>(LiteGame.HotFramework.UI.Dialog.DialogService.<ShowCoreAsync>d__22&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.HotFramework.UI.Feedback.FeedbackService.<CloseFormAsync>d__36>(LiteGame.HotFramework.UI.Feedback.FeedbackService.<CloseFormAsync>d__36&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.HotFramework.UI.Feedback.FeedbackService.<CloseLoadingAsync>d__35>(LiteGame.HotFramework.UI.Feedback.FeedbackService.<CloseLoadingAsync>d__35&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.HotFramework.UI.Feedback.FeedbackService.<CloseThroughNavigationAsync>d__34>(LiteGame.HotFramework.UI.Feedback.FeedbackService.<CloseThroughNavigationAsync>d__34&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.HotFramework.UI.Feedback.FeedbackService.<OpenLoadingAsync>d__27>(LiteGame.HotFramework.UI.Feedback.FeedbackService.<OpenLoadingAsync>d__27&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.HotFramework.UI.Feedback.FeedbackService.<PushToastAsync>d__48>(LiteGame.HotFramework.UI.Feedback.FeedbackService.<PushToastAsync>d__48&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.HotFramework.UI.Feedback.UIBubble.<HideAfterAsync>d__3>(LiteGame.HotFramework.UI.Feedback.UIBubble.<HideAfterAsync>d__3&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.HotFramework.UI.Navigation.UINavigationController.<PumpAsync>d__47>(LiteGame.HotFramework.UI.Navigation.UINavigationController.<PumpAsync>d__47&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.HotFramework.UI.Service.UIService.<CloseAllOpen>d__28>(LiteGame.HotFramework.UI.Service.UIService.<CloseAllOpen>d__28&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.HotFramework.UI.Service.UIService.<CloseAsync>d__27>(LiteGame.HotFramework.UI.Service.UIService.<CloseAsync>d__27&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.HotFramework.UI.Transition.UITransitionRunner.<PlayAsync>d__4>(LiteGame.HotFramework.UI.Transition.UITransitionRunner.<PlayAsync>d__4&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.HotFramework.UI.Widgets.Panel.FlyTextPool.<FlyAsync>d__13>(LiteGame.HotFramework.UI.Widgets.Panel.FlyTextPool.<FlyAsync>d__13&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.HotFramework.Vfx.Handle.VfxService.<LoadAndMaterializeAsync>d__43>(LiteGame.HotFramework.Vfx.Handle.VfxService.<LoadAndMaterializeAsync>d__43&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.App.ClientEntry.<StartAsync>d__24>(LiteGame.App.ClientEntry.<StartAsync>d__24&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.App.Composition.CompositionLifetime.<ShutdownAsync>d__12>(LiteGame.App.Composition.CompositionLifetime.<ShutdownAsync>d__12&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.App.Composition.CompositionRoot.<BuildGuardedAsync>d__117>(LiteGame.App.Composition.CompositionRoot.<BuildGuardedAsync>d__117&)
@@ -3537,7 +3537,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.Business.Lobby.Rooms.Presentation.Page_RoomLogic.<StartMatchAsync>d__18>(LiteGame.Business.Lobby.Rooms.Presentation.Page_RoomLogic.<StartMatchAsync>d__18&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsLogic.<ConfirmExitAsync>d__84>(LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsLogic.<ConfirmExitAsync>d__84&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder.Start<LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsLogic.<ConfirmResetAsync>d__82>(LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsLogic.<ConfirmResetAsync>d__82&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteFramework.Services.UI.Navigation.UINavigationController.Result>.Start<LiteFramework.Services.UI.Navigation.UINavigationController.<ExecuteAsync>d__48>(LiteFramework.Services.UI.Navigation.UINavigationController.<ExecuteAsync>d__48&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>.Start<LiteGame.HotFramework.UI.Navigation.UINavigationController.<ExecuteAsync>d__48>(LiteGame.HotFramework.UI.Navigation.UINavigationController.<ExecuteAsync>d__48&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteGame.App.Contracts.BattleLifecycle.BattleLaunchResult>.Start<LiteGame.App.Lifecycle.ProcedureFlow.<EnterCoreAsync>d__25>(LiteGame.App.Lifecycle.ProcedureFlow.<EnterCoreAsync>d__25&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>.Start<LiteGame.Battle.Session.Online.Logic.Room.RoomBridge.<StartMatchAsync>d__13>(LiteGame.Battle.Session.Online.Logic.Room.RoomBridge.<StartMatchAsync>d__13&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteGame.App.Probes.InputModalProbe.PhaseResult>.Start<LiteGame.App.Probes.InputModalProbe.<PhaseAsync>d__8>(LiteGame.App.Probes.InputModalProbe.<PhaseAsync>d__8&)
@@ -3546,7 +3546,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>.Start<LiteGame.Business.Lobby.Rooms.Logic.LobbySession.<CreateRoomAsync>d__13>(LiteGame.Business.Lobby.Rooms.Logic.LobbySession.<CreateRoomAsync>d__13&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>.Start<LiteGame.Business.Lobby.Rooms.Logic.LobbySession.<EnterRoomAsync>d__14>(LiteGame.Business.Lobby.Rooms.Logic.LobbySession.<EnterRoomAsync>d__14&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<LiteGame.Business.Account.Login.Logic.Contracts.MetaResult<object>>.Start<LiteGame.Business.Lobby.Rooms.Logic.LobbySession.<ListRoomsAsync>d__11>(LiteGame.Business.Lobby.Rooms.Logic.LobbySession.<ListRoomsAsync>d__11&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<byte>.Start<Cysharp.Threading.Tasks.UniTaskExtensions.<ContinueWith>d__24<LiteFramework.Services.UI.Navigation.UINavigationController.Result,byte>>(Cysharp.Threading.Tasks.UniTaskExtensions.<ContinueWith>d__24<LiteFramework.Services.UI.Navigation.UINavigationController.Result,byte>&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<byte>.Start<Cysharp.Threading.Tasks.UniTaskExtensions.<ContinueWith>d__24<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result,byte>>(Cysharp.Threading.Tasks.UniTaskExtensions.<ContinueWith>d__24<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result,byte>&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<byte>.Start<Cysharp.Threading.Tasks.UniTaskExtensions.<ContinueWith>d__24<int,byte>>(Cysharp.Threading.Tasks.UniTaskExtensions.<ContinueWith>d__24<int,byte>&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<byte>.Start<LiteGame.App.Flow.Battle.RoomFlowOperation.<WaitLeaveAsync>d__100>(LiteGame.App.Flow.Battle.RoomFlowOperation.<WaitLeaveAsync>d__100&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<byte>.Start<LiteGame.App.Lifecycle.AccountReentry.<ReturnToLoginAsync>d__7>(LiteGame.App.Lifecycle.AccountReentry.<ReturnToLoginAsync>d__7&)
@@ -3555,9 +3555,9 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<byte>.Start<LiteGame.App.Pages.PageFlow.<BattleBack>d__27>(LiteGame.App.Pages.PageFlow.<BattleBack>d__27&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<byte>.Start<LiteGame.Battle.Session.Online.Logic.BattleSession.<WaitStartedOrEndedAsync>d__42>(LiteGame.Battle.Session.Online.Logic.BattleSession.<WaitStartedOrEndedAsync>d__42&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<int>.Start<LiteGame.App.Lifecycle.StageSignal.<WaitValue>d__1<int>>(LiteGame.App.Lifecycle.StageSignal.<WaitValue>d__1<int>&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.Start<Cysharp.Threading.Tasks.UniTaskExtensions.<ContinueWith>d__24<LiteFramework.Services.UI.Navigation.UINavigationController.Result,object>>(Cysharp.Threading.Tasks.UniTaskExtensions.<ContinueWith>d__24<LiteFramework.Services.UI.Navigation.UINavigationController.Result,object>&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.Start<LiteFramework.Services.UI.Service.UIService.<LoadPrefabAsync>d__25>(LiteFramework.Services.UI.Service.UIService.<LoadPrefabAsync>d__25&)
-        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.Start<LiteFramework.Services.UI.Service.UIService.<ShowAsync>d__24>(LiteFramework.Services.UI.Service.UIService.<ShowAsync>d__24&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.Start<Cysharp.Threading.Tasks.UniTaskExtensions.<ContinueWith>d__24<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result,object>>(Cysharp.Threading.Tasks.UniTaskExtensions.<ContinueWith>d__24<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result,object>&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.Start<LiteGame.HotFramework.UI.Service.UIService.<LoadPrefabAsync>d__25>(LiteGame.HotFramework.UI.Service.UIService.<LoadPrefabAsync>d__25&)
+        // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.Start<LiteGame.HotFramework.UI.Service.UIService.<ShowAsync>d__24>(LiteGame.HotFramework.UI.Service.UIService.<ShowAsync>d__24&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.Start<LiteGame.App.Composition.CompositionRoot.<LoadConfigBytesAsync>d__125>(LiteGame.App.Composition.CompositionRoot.<LoadConfigBytesAsync>d__125&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.Start<LiteGame.App.Flow.Battle.ProcedureBattle.<ShowCleanupFailureAsync>d__28>(LiteGame.App.Flow.Battle.ProcedureBattle.<ShowCleanupFailureAsync>d__28&)
         // System.Void Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder<object>.Start<LiteGame.App.Lifecycle.StageSignal.<WaitValue>d__1<object>>(LiteGame.App.Lifecycle.StageSignal.<WaitValue>d__1<object>&)
@@ -3585,9 +3585,9 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
         // Cysharp.Threading.Tasks.UniTask<byte> Cysharp.Threading.Tasks.UniTaskExtensions.AttachExternalCancellation<byte>(Cysharp.Threading.Tasks.UniTask<byte>,System.Threading.CancellationToken)
         // Cysharp.Threading.Tasks.UniTask<int> Cysharp.Threading.Tasks.UniTaskExtensions.AttachExternalCancellation<int>(Cysharp.Threading.Tasks.UniTask<int>,System.Threading.CancellationToken)
         // Cysharp.Threading.Tasks.UniTask<object> Cysharp.Threading.Tasks.UniTaskExtensions.AttachExternalCancellation<object>(Cysharp.Threading.Tasks.UniTask<object>,System.Threading.CancellationToken)
-        // Cysharp.Threading.Tasks.UniTask<byte> Cysharp.Threading.Tasks.UniTaskExtensions.ContinueWith<LiteFramework.Services.UI.Navigation.UINavigationController.Result,byte>(Cysharp.Threading.Tasks.UniTask<LiteFramework.Services.UI.Navigation.UINavigationController.Result>,System.Func<LiteFramework.Services.UI.Navigation.UINavigationController.Result,byte>)
+        // Cysharp.Threading.Tasks.UniTask<byte> Cysharp.Threading.Tasks.UniTaskExtensions.ContinueWith<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result,byte>(Cysharp.Threading.Tasks.UniTask<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>,System.Func<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result,byte>)
         // Cysharp.Threading.Tasks.UniTask<byte> Cysharp.Threading.Tasks.UniTaskExtensions.ContinueWith<int,byte>(Cysharp.Threading.Tasks.UniTask<int>,System.Func<int,byte>)
-        // Cysharp.Threading.Tasks.UniTask<object> Cysharp.Threading.Tasks.UniTaskExtensions.ContinueWith<LiteFramework.Services.UI.Navigation.UINavigationController.Result,object>(Cysharp.Threading.Tasks.UniTask<LiteFramework.Services.UI.Navigation.UINavigationController.Result>,System.Func<LiteFramework.Services.UI.Navigation.UINavigationController.Result,object>)
+        // Cysharp.Threading.Tasks.UniTask<object> Cysharp.Threading.Tasks.UniTaskExtensions.ContinueWith<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result,object>(Cysharp.Threading.Tasks.UniTask<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result>,System.Func<LiteGame.HotFramework.UI.Navigation.UINavigationController.Result,object>)
         // System.Void Cysharp.Threading.Tasks.UniTaskExtensions.Forget<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>(Cysharp.Threading.Tasks.UniTask<LiteGame.App.Contracts.BattleLifecycle.StartMatchResult>)
         // System.Void Cysharp.Threading.Tasks.UniTaskExtensions.Forget<byte>(Cysharp.Threading.Tasks.UniTask<byte>)
         // System.Void Cysharp.Threading.Tasks.UniTaskExtensions.Forget<byte>(Cysharp.Threading.Tasks.UniTask<byte>,System.Action<System.Exception>,bool)

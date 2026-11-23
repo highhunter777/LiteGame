@@ -1,6 +1,6 @@
 using LiteGame.App.Contracts.BattleLifecycle;
-using LiteFramework.Services.UI.Service;
-using LiteFramework.Services.UI.Navigation;
+using LiteGame.HotFramework.UI.Service;
+using LiteGame.HotFramework.UI.Navigation;
 using LiteGame.HotFramework.UI.Pages;
 using System;
 namespace LiteGame.Business.Lobby.Rooms.Presentation

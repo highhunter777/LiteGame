@@ -2,7 +2,7 @@ using LiteGame.Battle.Hud.Presentation.Drivers;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using LiteFramework.Services.UI.Widgets.Bar;
+using LiteGame.HotFramework.UI.Widgets.Bar;
 
 
 namespace LiteGame.Battle.Hud.Presentation.Model

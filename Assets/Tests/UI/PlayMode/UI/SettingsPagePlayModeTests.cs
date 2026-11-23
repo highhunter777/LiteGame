@@ -14,10 +14,10 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.Services.UI.Form;
-using LiteFramework.Services.UI.Navigation;
-using LiteFramework.Services.UI.Service;
-using LiteFramework.Services.UI.Widgets.Nav;
+using LiteGame.HotFramework.UI.Form;
+using LiteGame.HotFramework.UI.Navigation;
+using LiteGame.HotFramework.UI.Service;
+using LiteGame.HotFramework.UI.Widgets.Nav;
 using LiteGame.Battle.Map;
 using LiteGame.App.Pages;
 using LiteGame.Business.Settings.Preferences.Presentation;
@@ -29,7 +29,7 @@ using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
-using LiteFramework.Services.Localization;
+using LiteGame.HotFramework.Localization;
 
 
 

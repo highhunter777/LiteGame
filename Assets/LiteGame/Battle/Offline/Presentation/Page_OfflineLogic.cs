@@ -1,8 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
-using LiteFramework.Services.UI.Anim;
+using LiteGame.HotFramework.UI.Anim;
 using System;
-using LiteFramework.Services.UI.Form;
+using LiteGame.HotFramework.UI.Form;
 using LiteGame.App.Contracts.Navigation;
 using LiteGame.HotFramework.UI.Pages;
 

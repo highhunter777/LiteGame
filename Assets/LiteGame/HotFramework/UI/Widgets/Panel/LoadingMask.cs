@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace LiteFramework.Services.UI.Widgets.Panel
+namespace LiteGame.HotFramework.UI.Widgets.Panel
 {
     /// <summary>
     /// 加载遮罩控件（反馈面）：全屏阻断面 + 文案。

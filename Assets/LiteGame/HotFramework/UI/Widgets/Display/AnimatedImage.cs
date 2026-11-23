@@ -2,10 +2,10 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
-using LiteFramework.Services.UI.Anim;
+using LiteGame.HotFramework.UI.Anim;
 
 
-namespace LiteFramework.Services.UI.Widgets.Display
+namespace LiteGame.HotFramework.UI.Widgets.Display
 {
     /// <summary>帧序列动画：Sprite 数组按 fps 循环/单次播放（灰盒动图——序列帧 UI 元素）。</summary>
     public class AnimatedImage : MonoBehaviour

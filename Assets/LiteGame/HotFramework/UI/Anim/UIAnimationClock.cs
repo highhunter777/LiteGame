@@ -5,7 +5,7 @@ using UnityEngine;
 using LiteFramework.Core.Clock;
 
 
-namespace LiteFramework.Services.UI.Anim
+namespace LiteGame.HotFramework.UI.Anim
 {
     /// <summary>
     /// UI 动效时钟适配（《动画模块专项设计》§1——"SetUpdate(true) 不等价 UIClock：必须由 UI 动效适配层明确接入项目 UIClock"）。

@@ -1,4 +1,4 @@
-using LiteFramework.Services.UI.Widgets.Core;
+using LiteGame.HotFramework.UI.Widgets.Core;
 // 一类一文件：非首个 MonoBehaviour 无法序列化进 prefab。
 using TMPro;
 using System;
@@ -8,7 +8,7 @@ using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace LiteFramework.Services.UI.Widgets.Bar
+namespace LiteGame.HotFramework.UI.Widgets.Bar
 {
     /// <summary>步进器：-/值/+，min/max/step 钳制；onChanged 出整数值。</summary>
     public class Stepper : MonoBehaviour

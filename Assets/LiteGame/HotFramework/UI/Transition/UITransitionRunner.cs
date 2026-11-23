@@ -2,9 +2,9 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Core.Logging;
-using LiteFramework.Services.UI.Form;
+using LiteGame.HotFramework.UI.Form;
 
-namespace LiteFramework.Services.UI.Transition
+namespace LiteGame.HotFramework.UI.Transition
 {
     /// <summary>Plays one page animation for its caller. Navigation owns operation ordering.</summary>
     internal sealed class UITransitionRunner

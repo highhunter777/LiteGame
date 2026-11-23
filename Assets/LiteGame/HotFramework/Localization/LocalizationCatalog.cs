@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace LiteFramework.Services.Localization
+namespace LiteGame.HotFramework.Localization
 {
     /// <summary>
     /// 按键和语言登记文本，并按实例配置回退查询。

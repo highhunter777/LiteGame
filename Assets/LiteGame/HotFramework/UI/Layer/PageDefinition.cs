@@ -1,4 +1,4 @@
-namespace LiteFramework.Services.UI.Layer
+namespace LiteGame.HotFramework.UI.Layer
 {
     public sealed class PageDefinition
     {

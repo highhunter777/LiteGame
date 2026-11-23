@@ -8,13 +8,13 @@ using UnityEngine;
 using LiteFramework.Core.Clock;
 using LiteFramework.Core.Logging;
 using LiteFramework.Services.Entity;
-using LiteFramework.Services.Vfx;
-using LiteFramework.Services.Vfx.Model;
+using LiteGame.HotFramework.Vfx;
+using LiteGame.HotFramework.Vfx.Model;
 using LiteFramework.Adapters.Unity.Async;
 
 
 
-namespace LiteFramework.Services.Vfx.Handle
+namespace LiteGame.HotFramework.Vfx.Handle
 {
     /// <summary>
     /// VFX 服务实现（《VFX服务实施指导》§2）：加载 / 池化 / 挂点跟随 / 预算降级 / 到期回收 / 关闭释放面。

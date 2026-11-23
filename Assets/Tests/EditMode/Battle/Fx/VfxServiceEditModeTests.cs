@@ -8,9 +8,9 @@ using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
 using LiteFramework.Core.Clock;
-using LiteFramework.Services.Vfx;
-using LiteFramework.Services.Vfx.Handle;
-using LiteFramework.Services.Vfx.Model;
+using LiteGame.HotFramework.Vfx;
+using LiteGame.HotFramework.Vfx.Handle;
+using LiteGame.HotFramework.Vfx.Model;
 
 
 namespace LiteGame.Tests.EditMode

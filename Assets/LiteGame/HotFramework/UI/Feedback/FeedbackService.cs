@@ -4,16 +4,16 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using UnityEngine;
 using LiteFramework.Core.Logging;
-using LiteFramework.Services.UI.Dialog;
-using LiteFramework.Services.UI.Form;
-using LiteFramework.Services.UI.Navigation;
-using LiteFramework.Services.UI.Service;
-using LiteFramework.Services.UI.Widgets.Panel;
+using LiteGame.HotFramework.UI.Dialog;
+using LiteGame.HotFramework.UI.Form;
+using LiteGame.HotFramework.UI.Navigation;
+using LiteGame.HotFramework.UI.Service;
+using LiteGame.HotFramework.UI.Widgets.Panel;
 using LiteFramework.Adapters.Unity.Async;
 
 
 
-namespace LiteFramework.Services.UI.Feedback
+namespace LiteGame.HotFramework.UI.Feedback
 {
     /// <summary>反馈页面身份与缺省文案；由应用装配显式提供。</summary>
     public sealed class FeedbackOptions

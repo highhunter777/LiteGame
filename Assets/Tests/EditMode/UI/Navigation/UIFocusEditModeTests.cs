@@ -6,9 +6,9 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using LiteFramework.Services.UI.Form;
-using LiteFramework.Services.UI.Layer;
-using LiteFramework.Services.UI.Navigation;
+using LiteGame.HotFramework.UI.Form;
+using LiteGame.HotFramework.UI.Layer;
+using LiteGame.HotFramework.UI.Navigation;
 
 namespace LiteGame.Tests.EditMode
 {

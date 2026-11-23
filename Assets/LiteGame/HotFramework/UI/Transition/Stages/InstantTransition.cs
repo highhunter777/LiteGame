@@ -1,8 +1,8 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using LiteFramework.Services.UI.Form;
+using LiteGame.HotFramework.UI.Form;
 
-namespace LiteFramework.Services.UI.Transition.Stages
+namespace LiteGame.HotFramework.UI.Transition.Stages
 {
     public sealed class InstantTransition : ITransitionStrategy
     {

@@ -2,9 +2,9 @@ using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using LiteFramework.Services.UI.Widgets.Core;
+using LiteGame.HotFramework.UI.Widgets.Core;
 
-namespace LiteFramework.Services.UI.Widgets.Input
+namespace LiteGame.HotFramework.UI.Widgets.Input
 {
     /// <summary>
     /// 多态按钮：normal / pressed / disabled / selected 四态色彩 + 长按 + 连点保护。

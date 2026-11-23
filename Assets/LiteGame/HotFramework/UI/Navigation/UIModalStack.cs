@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using LiteFramework.Services.UI.Form;
-using LiteFramework.Services.UI.Service;
+using LiteGame.HotFramework.UI.Form;
+using LiteGame.HotFramework.UI.Service;
 
-namespace LiteFramework.Services.UI.Navigation
+namespace LiteGame.HotFramework.UI.Navigation
 {
     internal sealed class UIModalStack
     {

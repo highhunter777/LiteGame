@@ -5,10 +5,10 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using LiteFramework.Services.UI.Widgets.Core;
+using LiteGame.HotFramework.UI.Widgets.Core;
 
 
-namespace LiteFramework.Services.UI.Widgets.Input
+namespace LiteGame.HotFramework.UI.Widgets.Input
 {
     /// <summary>开关封装。</summary>
     public class UIToggleWrap : MonoBehaviour, IUIInteractable

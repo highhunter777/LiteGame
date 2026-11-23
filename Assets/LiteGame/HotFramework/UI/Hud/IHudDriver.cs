@@ -1,4 +1,4 @@
-namespace LiteFramework.Services.UI.Hud
+namespace LiteGame.HotFramework.UI.Hud
 {
     /// <summary>
     /// HUD 驱动统一拍点：只描述“每渲染帧推进”，不含任何 HUD 数据；

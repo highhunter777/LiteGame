@@ -5,13 +5,13 @@ using LiteFramework;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using LiteFramework.Services.UI.Form;
-using LiteFramework.Services.UI.Input;
+using LiteGame.HotFramework.UI.Form;
+using LiteGame.HotFramework.UI.Input;
 using LiteFramework.Adapters.Unity.Async;
 
 
 
-namespace LiteFramework.Services.UI.Navigation
+namespace LiteGame.HotFramework.UI.Navigation
 {
     /// <summary>
     /// 焦点协调者（《UI框架总设计》§6.2"焦点保存/恢复、键盘/手柄 Submit/Cancel 和平台返回统一处理"； U2-⑦）。

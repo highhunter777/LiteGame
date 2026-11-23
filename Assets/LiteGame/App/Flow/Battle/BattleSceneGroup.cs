@@ -8,7 +8,7 @@ using Cysharp.Threading.Tasks;
 using LiteFramework.Core.Errors;
 using LiteFramework.Core.Logging;
 using LiteFramework.Services.Scene;
-using LiteFramework.Services.UI.Feedback;
+using LiteGame.HotFramework.UI.Feedback;
 using UnityEngine.SceneManagement;
 
 namespace LiteGame.App.Flow.Battle

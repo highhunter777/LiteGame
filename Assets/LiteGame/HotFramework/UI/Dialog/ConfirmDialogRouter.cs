@@ -1,10 +1,10 @@
 using System;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Core.Logging;
-using LiteFramework.Services.UI.Navigation;
+using LiteGame.HotFramework.UI.Navigation;
 
 
-namespace LiteFramework.Services.UI.Dialog
+namespace LiteGame.HotFramework.UI.Dialog
 {
 
     /// <summary>

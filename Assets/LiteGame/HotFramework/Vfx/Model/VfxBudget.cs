@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace LiteFramework.Services.Vfx.Model
+namespace LiteGame.HotFramework.Vfx.Model
 {
     /// <summary>超预算策略（《VFX服务实施指导》§1 决策 7）。</summary>
     public enum VfxOverflowPolicy

@@ -7,13 +7,13 @@ using UnityEngine.UI;
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Logging;
 using LiteFramework.Core.Scope;
-using LiteFramework.Services.Localization;
-using LiteFramework.Services.UI.Form.Logic;
-using LiteFramework.Services.UI.Layer;
-using LiteFramework.Services.UI.Localization;
+using LiteGame.HotFramework.Localization;
+using LiteGame.HotFramework.UI.Form.Logic;
+using LiteGame.HotFramework.UI.Layer;
+using LiteGame.HotFramework.UI.Localization;
 
 
-namespace LiteFramework.Services.UI.Form
+namespace LiteGame.HotFramework.UI.Form
 {
     /// <summary>
     /// 界面运行时实例：状态机 + 逻辑持有 + 画布就位。

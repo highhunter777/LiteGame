@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace LiteFramework.Services.UI.Widgets.Bar
+namespace LiteGame.HotFramework.UI.Widgets.Bar
 {
     /// <summary>星级评分：N 颗星（Image 子节点，顺序即星级），整星粒度；onChange 回调。
     /// </summary>

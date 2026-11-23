@@ -1,11 +1,11 @@
 // 一类一文件：非首个 MonoBehaviour 无法序列化进 prefab。
 using TMPro;
 using System;
-using LiteFramework.Services.UI.Anim;
+using LiteGame.HotFramework.UI.Anim;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace LiteFramework.Services.UI.Widgets.Display
+namespace LiteGame.HotFramework.UI.Widgets.Display
 {
     /// <summary>倒计时随 UI 时钟推进，OnDone 一次性回调。格式默认 mm:ss。
     /// Awake 惰性初始化 OnDone——运行时 AddComponent 不走反序列化，UnityEvent 字段为 null。</summary>

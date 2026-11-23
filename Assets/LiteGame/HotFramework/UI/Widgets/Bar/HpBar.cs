@@ -1,12 +1,12 @@
-using LiteFramework.Services.UI.Widgets.Core;
+using LiteGame.HotFramework.UI.Widgets.Core;
 // 一类一文件：非首个 MonoBehaviour 无法序列化进 prefab。
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using LiteFramework.Services.UI.Anim;
+using LiteGame.HotFramework.UI.Anim;
 
 
-namespace LiteFramework.Services.UI.Widgets.Bar
+namespace LiteGame.HotFramework.UI.Widgets.Bar
 {
     /// <summary>
     /// 血条控件（模板 `Assets/LiteGame/Modules/UI/Content/Widgets/Tmp_HpBar.prefab`）：双条血格—— **前条**（UGUI <see cref="Slider"/>。

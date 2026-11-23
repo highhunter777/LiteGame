@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace LiteFramework.Services.Localization
+namespace LiteGame.HotFramework.Localization
 {
     /// <summary>
     /// 本地化查询端口（`Get/Format/Raw` 为目标接口——本类即其实现）。

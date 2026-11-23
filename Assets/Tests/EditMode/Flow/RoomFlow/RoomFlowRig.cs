@@ -10,7 +10,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.Services.UI.Feedback;
+using LiteGame.HotFramework.UI.Feedback;
 using LiteSim.Config;
 using LiteGame.Battle.Map;
 

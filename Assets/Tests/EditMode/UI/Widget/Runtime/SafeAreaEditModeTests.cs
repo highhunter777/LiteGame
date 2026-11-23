@@ -1,5 +1,5 @@
-using LiteFramework.Services.UI.Style.Theme;
-using LiteFramework.Services.UI.Widgets.Core;
+using LiteGame.HotFramework.UI.Style.Theme;
+using LiteGame.HotFramework.UI.Widgets.Core;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;

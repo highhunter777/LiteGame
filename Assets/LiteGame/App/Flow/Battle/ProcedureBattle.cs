@@ -17,7 +17,7 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.Services.UI.Feedback;
+using LiteGame.HotFramework.UI.Feedback;
 using LiteSim;
 using LiteSim.Determinism;
 using UnityEngine;

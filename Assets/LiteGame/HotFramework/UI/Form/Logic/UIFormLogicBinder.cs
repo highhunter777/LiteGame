@@ -1,12 +1,12 @@
 using System;
 using LiteFramework;
 using LiteFramework.Core.Logging;
-using LiteFramework.Services.Localization;
-using LiteFramework.Services.UI.Form;
-using LiteFramework.Services.UI.Layer;
+using LiteGame.HotFramework.Localization;
+using LiteGame.HotFramework.UI.Form;
+using LiteGame.HotFramework.UI.Layer;
 
 
-namespace LiteFramework.Services.UI.Form.Logic
+namespace LiteGame.HotFramework.UI.Form.Logic
 {
     /// <summary>
     /// 页面逻辑解析与绑定（原"换表"域随页面 C# 化退出）：prefab 自带 C# 逻辑优先 → 可选 resolver（仅测试）

@@ -1,9 +1,9 @@
 using LiteFramework;
 
-using LiteFramework.Services.Localization;
+using LiteGame.HotFramework.Localization;
 
 
-namespace LiteFramework.Services.UI.Localization
+namespace LiteGame.HotFramework.UI.Localization
 {
     /// <summary>
     /// 界面逻辑的可选能力：接受语言服务注入（《UI框架总设计》§5.1"可选能力"扩展——不进七回调主契约， 也不把语言服务焊进 IUIFormLogic：不关心文案的逻辑零成本不实现）。

@@ -1,4 +1,4 @@
-using LiteFramework.Services.UI.Hud;
+using LiteGame.HotFramework.UI.Hud;
 using System;
 using System.Globalization;
 using LiteNet.Quality;

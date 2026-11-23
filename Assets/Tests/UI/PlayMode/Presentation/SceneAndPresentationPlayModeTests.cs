@@ -14,10 +14,10 @@ using LiteGame.Battle.Feedback;
 using LiteFramework.Adapters.YooAsset.Scene;
 using LiteFramework.Core.Clock;
 using LiteFramework.Core.Logging;
-using LiteFramework.Services.Audio;
+using LiteGame.HotFramework.Audio;
 using LiteFramework.Services.Content.Loading;
-using LiteFramework.Services.Vfx.Handle;
-using LiteFramework.Services.Vfx.Model;
+using LiteGame.HotFramework.Vfx.Handle;
+using LiteGame.HotFramework.Vfx.Model;
 
 
 namespace LiteGame.Tests.UI.PlayMode

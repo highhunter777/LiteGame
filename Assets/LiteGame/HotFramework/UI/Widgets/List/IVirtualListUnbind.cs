@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace LiteFramework.Services.UI.Widgets.List
+namespace LiteGame.HotFramework.UI.Widgets.List
 {
     /// <summary>
     /// 可选：节点重绑/回收前的解绑口（§8.2"节点重绑先解除旧回调/租约，绑定代次失效，再写新数据"）。

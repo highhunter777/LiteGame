@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Adapters.Unity.Async;
-using LiteFramework.Services.UI.Form;
-using LiteFramework.Services.UI.Service;
+using LiteGame.HotFramework.UI.Form;
+using LiteGame.HotFramework.UI.Service;
 
-namespace LiteFramework.Services.UI.Navigation
+namespace LiteGame.HotFramework.UI.Navigation
 {
     /// <summary>Product navigation runs in order on Unity's main thread. Cancel requests on that thread.</summary>
     public sealed class UINavigationController

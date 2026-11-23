@@ -1,6 +1,6 @@
 
-using LiteFramework.Services.Vfx.Model;
-namespace LiteFramework.Services.Vfx
+using LiteGame.HotFramework.Vfx.Model;
+namespace LiteGame.HotFramework.Vfx
 {
     /// <summary>特效名→定义读口（产品目录实现；框架服务只认本接口）。</summary>
     public interface IVfxCatalog

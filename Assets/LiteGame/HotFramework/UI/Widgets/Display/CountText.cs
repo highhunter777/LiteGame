@@ -1,13 +1,13 @@
-using LiteFramework.Services.UI.Widgets.Core;
+using LiteGame.HotFramework.UI.Widgets.Core;
 // 一类一文件：非首个 MonoBehaviour 无法序列化进 prefab。
 using TMPro;
 using System;
 using UnityEngine;
 using UnityEngine.UI;
-using LiteFramework.Services.UI.Anim;
+using LiteGame.HotFramework.UI.Anim;
 
 
-namespace LiteFramework.Services.UI.Widgets.Display
+namespace LiteGame.HotFramework.UI.Widgets.Display
 {
     /// <summary>数值滚动文本：CountUp 原语驱动，format 自定义（金币/伤害数字）。</summary>
     public class CountText : MonoBehaviour

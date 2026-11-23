@@ -1,5 +1,5 @@
 using LiteGame.Battle.Ranking.Logic;
-using LiteFramework.Services.UI.Hud;
+using LiteGame.HotFramework.UI.Hud;
 using System;
 using LiteFramework;
 using LiteSim;

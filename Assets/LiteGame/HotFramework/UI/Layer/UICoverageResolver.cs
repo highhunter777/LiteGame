@@ -1,9 +1,9 @@
 using System;
-using LiteFramework.Services.UI.Form;
-using LiteFramework.Services.UI.Navigation;
+using LiteGame.HotFramework.UI.Form;
+using LiteGame.HotFramework.UI.Navigation;
 
 
-namespace LiteFramework.Services.UI.Layer
+namespace LiteGame.HotFramework.UI.Layer
 {
     /// <summary>
     /// 遮盖推导（从 <see cref="UIService"/> 外提的纯推演）：以"**仍逻辑打开**的最高全屏界面"所在组为界 （含 Covered/Paused——§6.2：遮盖从仍打开且有遮盖能力的全部页面推导。

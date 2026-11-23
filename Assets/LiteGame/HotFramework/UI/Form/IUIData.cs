@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteFramework.Services.UI.Form
+namespace LiteGame.HotFramework.UI.Form
 {
     /// <summary>
     /// 界面数据契约：ShowAsync / OnInit / OnShow 的传参统一收口到此接口——

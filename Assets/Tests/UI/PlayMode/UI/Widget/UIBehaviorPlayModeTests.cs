@@ -5,10 +5,10 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteGame;
-using LiteFramework.Services.UI.Anim;
-using LiteFramework.Services.UI.Form;
-using LiteFramework.Services.UI.Layer;
-using LiteFramework.Services.UI.Service;
+using LiteGame.HotFramework.UI.Anim;
+using LiteGame.HotFramework.UI.Form;
+using LiteGame.HotFramework.UI.Layer;
+using LiteGame.HotFramework.UI.Service;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
@@ -16,7 +16,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
-using LiteFramework.Services.Localization;
+using LiteGame.HotFramework.Localization;
 
 
 namespace LiteGame.Tests.UI.PlayMode

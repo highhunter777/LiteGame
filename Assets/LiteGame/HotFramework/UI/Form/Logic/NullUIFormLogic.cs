@@ -1,8 +1,8 @@
 using System;
-using LiteFramework.Services.UI.Form;
+using LiteGame.HotFramework.UI.Form;
 
 
-namespace LiteFramework.Services.UI.Form.Logic
+namespace LiteGame.HotFramework.UI.Form.Logic
 {
 
     /// <summary>空逻辑（无 C# 逻辑时的占位——前壳可独立运行）。</summary>

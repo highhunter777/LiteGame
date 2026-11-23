@@ -6,16 +6,16 @@ using LiteFramework.Adapters.Unity.Objects;
 using LiteFramework.Core.Clock;
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Logging;
-using LiteFramework.Services.Localization;
-using LiteFramework.Services.UI.Dialog;
-using LiteFramework.Services.UI.Form;
-using LiteFramework.Services.UI.Form.Logic;
-using LiteFramework.Services.UI.Layer;
-using LiteFramework.Services.UI.Navigation;
-using LiteFramework.Services.UI.Transition;
+using LiteGame.HotFramework.Localization;
+using LiteGame.HotFramework.UI.Dialog;
+using LiteGame.HotFramework.UI.Form;
+using LiteGame.HotFramework.UI.Form.Logic;
+using LiteGame.HotFramework.UI.Layer;
+using LiteGame.HotFramework.UI.Navigation;
+using LiteGame.HotFramework.UI.Transition;
 using UnityEngine;
 
-namespace LiteFramework.Services.UI.Service
+namespace LiteGame.HotFramework.UI.Service
 {
     /// <summary>Owns each displayed page and its prefab lease until the page closes.</summary>
     public sealed class UIService : IDisposable, ITickable, IModuleStats

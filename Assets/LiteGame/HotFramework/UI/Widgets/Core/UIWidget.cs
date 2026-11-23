@@ -1,10 +1,10 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using LiteFramework.Services.UI.Anim;
+using LiteGame.HotFramework.UI.Anim;
 
 
-namespace LiteFramework.Services.UI.Widgets.Core
+namespace LiteGame.HotFramework.UI.Widgets.Core
 {
     /// <summary>控件基类：可交互性 + 按压微动效 hook（走 UIFx 原语——全项目唯一 tween 出口）。
     /// 派生类覆写 Awake 时必须调 base.Awake()；OnClick/OnInteractableChanged 为多态挂点。</summary>

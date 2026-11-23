@@ -11,7 +11,7 @@ using LiteFramework.Adapters.Unity.Async;
 
 
 
-namespace LiteFramework.Services.Audio
+namespace LiteGame.HotFramework.Audio
 {
     /// <summary>
     /// 音频服务：**组 + 代理模型**。

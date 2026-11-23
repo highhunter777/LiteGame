@@ -5,10 +5,10 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using LiteFramework.Services.UI.Widgets.Core;
+using LiteGame.HotFramework.UI.Widgets.Core;
 
 
-namespace LiteFramework.Services.UI.Widgets.Input
+namespace LiteGame.HotFramework.UI.Widgets.Input
 {
     /// <summary>滑条封装：Set（免回调）与 onChanged 分离。</summary>
     public class UISliderWrap : MonoBehaviour, IUIInteractable

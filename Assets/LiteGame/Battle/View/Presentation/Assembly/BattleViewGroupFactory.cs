@@ -19,9 +19,9 @@ using LiteGame.Battle;
 using LiteFramework.Core.Clock;
 using LiteFramework.Core.Command;
 using LiteFramework.Core.Scope;
-using LiteFramework.Services.Audio;
+using LiteGame.HotFramework.Audio;
 using LiteFramework.Services.Content.Loading;
-using LiteFramework.Services.Vfx;
+using LiteGame.HotFramework.Vfx;
 
 
 

@@ -1,6 +1,6 @@
 using System;
-using LiteFramework.Services.UI.Navigation;
-using LiteFramework.Services.UI.Service;
+using LiteGame.HotFramework.UI.Navigation;
+using LiteGame.HotFramework.UI.Service;
 namespace LiteGame.HotFramework.UI.Pages
 {
     /// <summary>页面共同导航能力；业务上下文在所属功能内定义。</summary>

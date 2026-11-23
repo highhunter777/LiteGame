@@ -1,8 +1,8 @@
 using LiteGame.Battle.Feedback.Logic;
 using System;
 using LiteFramework;
-using LiteFramework.Services.UI.Anim;
-using LiteFramework.Services.UI.Hud;
+using LiteGame.HotFramework.UI.Anim;
+using LiteGame.HotFramework.UI.Hud;
 using LiteSim;
 using TMPro;
 using UnityEngine;

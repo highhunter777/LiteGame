@@ -4,7 +4,7 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.Services.UI.Service;
+using LiteGame.HotFramework.UI.Service;
 using LiteSim;
 using LiteSim.Input;
 using LiteSim.Determinism;

@@ -1,4 +1,4 @@
-namespace LiteFramework.Services.UI.Anim
+namespace LiteGame.HotFramework.UI.Anim
 {
     /// <summary>
     /// UI 动效和按压反馈的默认参数。

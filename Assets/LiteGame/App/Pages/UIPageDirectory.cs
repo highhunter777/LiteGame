@@ -2,8 +2,8 @@ using LiteGame.App.Contracts.Navigation;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using LiteFramework.Services.UI.Form;
-using LiteFramework.Services.UI.Layer;
+using LiteGame.HotFramework.UI.Form;
+using LiteGame.HotFramework.UI.Layer;
 
 namespace LiteGame.App.Pages
 {

@@ -5,10 +5,10 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using LiteFramework.Services.UI.Widgets.Core;
+using LiteGame.HotFramework.UI.Widgets.Core;
 
 
-namespace LiteFramework.Services.UI.Widgets.Input
+namespace LiteGame.HotFramework.UI.Widgets.Input
 {
     /// <summary>输入框封装（控件库）：UGUI InputField + 校验 hook（返回 false = 拒绝本次提交）。</summary>
     public class UIInputFieldWrap : MonoBehaviour, IUIInteractable

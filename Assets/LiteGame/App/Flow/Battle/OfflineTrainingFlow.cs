@@ -6,7 +6,7 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Core.Errors;
-using LiteFramework.Services.UI.Feedback;
+using LiteGame.HotFramework.UI.Feedback;
 using LiteGame.App.Contracts.BattleLifecycle;
 
 namespace LiteGame.App.Flow.Battle

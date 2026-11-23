@@ -14,8 +14,8 @@ using UnityEngine;
 
 using LiteGame.Battle.Feedback;
 using LiteGame.Battle.View;
-using LiteFramework.Services.Vfx;
-using LiteFramework.Services.Vfx.Handle;
+using LiteGame.HotFramework.Vfx;
+using LiteGame.HotFramework.Vfx.Handle;
 using LiteSim.Combat;
 using LiteSim.World;
 

@@ -3,10 +3,10 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using UnityEngine;
 using LiteFramework.Core.Diagnostics;
-using LiteFramework.Services.Vfx.Handle;
+using LiteGame.HotFramework.Vfx.Handle;
 
 
-namespace LiteFramework.Services.Vfx
+namespace LiteGame.HotFramework.Vfx
 {
     /// <summary>
     /// 特效资源加载口（可注入）。

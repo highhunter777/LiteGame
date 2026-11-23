@@ -1,4 +1,4 @@
-namespace LiteFramework.Services.UI.Widgets.Core
+namespace LiteGame.HotFramework.UI.Widgets.Core
 {
     /// <summary>
     /// 自持可交互语义的控件（非 <c>Selectable</c> 的封装件）——受控 API <c>SetInteractable</c> 的第三解析面。

@@ -1,6 +1,6 @@
 using System;
 
-namespace LiteFramework.Services.UI.Form
+namespace LiteGame.HotFramework.UI.Form
 {
     /// <summary>
     /// 界面逻辑契约：C# 页面逻辑（prefab 根组件）实现。

@@ -1,11 +1,11 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
-using LiteFramework.Services.UI.Form;
-using LiteFramework.Services.UI.Transition;
+using LiteGame.HotFramework.UI.Form;
+using LiteGame.HotFramework.UI.Transition;
 using UnityEngine;
 
-namespace LiteFramework.Services.UI.Anim
+namespace LiteGame.HotFramework.UI.Anim
 {
     public sealed class FadeSlideTransition : ITransitionStrategy
     {

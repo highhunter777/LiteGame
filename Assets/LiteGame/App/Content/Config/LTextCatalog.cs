@@ -2,7 +2,7 @@ using System;
 using LiteGame.Business.Settings.Preferences.Logic;
 using LiteGame.Business.Settings.Preferences.Logic.Contracts;
 using LiteFramework;
-using LiteFramework.Services.Localization;
+using LiteGame.HotFramework.Localization;
 
 
 namespace LiteGame.App.Content.Config

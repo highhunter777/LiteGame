@@ -7,10 +7,10 @@ using UnityEngine;
 using LiteFramework.Core.Logging;
 using LiteFramework.Core.Pool;
 using LiteFramework.Hosting.Lifecycle;
-using LiteFramework.Services.UI.Anim;
+using LiteGame.HotFramework.UI.Anim;
 
 
-namespace LiteFramework.Services.UI.Feedback
+namespace LiteGame.HotFramework.UI.Feedback
 {
     /// <summary>
     /// 轻提示承载控件（§6.1：**多条并存**）。

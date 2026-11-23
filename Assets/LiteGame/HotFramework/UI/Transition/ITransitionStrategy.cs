@@ -1,8 +1,8 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using LiteFramework.Services.UI.Form;
+using LiteGame.HotFramework.UI.Form;
 
-namespace LiteFramework.Services.UI.Transition
+namespace LiteGame.HotFramework.UI.Transition
 {
     /// <summary>Page animations must stop touching the page when the token is cancelled.</summary>
     public interface ITransitionStrategy

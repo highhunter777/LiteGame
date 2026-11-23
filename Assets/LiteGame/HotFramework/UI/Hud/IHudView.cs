@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace LiteFramework.Services.UI.Hud
+namespace LiteGame.HotFramework.UI.Hud
 {
     /// <summary>
     /// HUD 视图最小契约：只约定装配器需要的根件；各 HUD 族的强类型视图接口继承本接口。

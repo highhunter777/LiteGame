@@ -1,5 +1,5 @@
 using LiteGame.App.Contracts.Navigation;
-using LiteFramework.Services.UI.Feedback;
+using LiteGame.HotFramework.UI.Feedback;
 
 namespace LiteGame.App.Pages
 {

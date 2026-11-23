@@ -54,11 +54,6 @@ BASELINE_REL = Path("arch") / "namespace-path-baseline.json"
 # path：仓库相对路径（代码根）；ns：该根对应的命名空间前缀；
 # containers：该根之下第一层不参与命名空间的目录名（Unity 打包容器）。
 CODE_ROOTS = (
-    {"path": "Assets/LiteGame/HotFramework/UI/Pages", "ns": "LiteGame.HotFramework.UI.Pages", "containers": ()},
-    {"path": "Assets/LiteGame/HotFramework/UI", "ns": "LiteFramework.Services.UI", "containers": ()},
-    {"path": "Assets/LiteGame/HotFramework/Audio", "ns": "LiteFramework.Services.Audio", "containers": ()},
-    {"path": "Assets/LiteGame/HotFramework/Vfx", "ns": "LiteFramework.Services.Vfx", "containers": ()},
-    {"path": "Assets/LiteGame/HotFramework/Localization", "ns": "LiteFramework.Services.Localization", "containers": ()},
     {"path": "Assets/LiteGame", "ns": "LiteGame", "containers": ()},
     {"path": "Assets/LiteTesting", "ns": "LiteTesting", "containers": ("Runtime", "Editor")},
     {"path": "Assets/Tests", "ns": "LiteGame.Tests", "containers": ()},

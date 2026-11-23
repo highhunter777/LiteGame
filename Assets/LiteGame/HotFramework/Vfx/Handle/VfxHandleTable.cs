@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using LiteFramework.Services.Vfx.Model;
+using LiteGame.HotFramework.Vfx.Model;
 
 
-namespace LiteFramework.Services.Vfx.Handle
+namespace LiteGame.HotFramework.Vfx.Handle
 {
     /// <summary>
     /// 句柄 → 实例表（《VFX服务实施指导》§2.2 第 3 件）：活跃登记 + 到期扫描。

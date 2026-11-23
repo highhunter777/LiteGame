@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace LiteFramework.Services.UI.Widgets.Nav
+namespace LiteGame.HotFramework.UI.Widgets.Nav
 {
     /// <summary>页签组：N 个按钮互斥选中；选中态 = 可交互反转 + 高亮色。onTabChanged(index)。
     /// </summary>

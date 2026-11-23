@@ -3,7 +3,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace LiteFramework.Services.UI.Anim
+namespace LiteGame.HotFramework.UI.Anim
 {
     /// <summary>
     /// 动效原语句柄（《动画模块专项设计》§14 原语复位清单 + 《UI框架总设计》§6.3 复位契约）： 原语被中断时**属性必须复位**——本仓 DOTween 的 <c>OnKill</c> 不触发。

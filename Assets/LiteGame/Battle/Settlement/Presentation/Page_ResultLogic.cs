@@ -1,12 +1,12 @@
 using UnityEngine;
 using UnityEngine.UI;
-using LiteFramework.Services.UI.Widgets.List;
+using LiteGame.HotFramework.UI.Widgets.List;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using LiteFramework.Services.UI.Form;
-using LiteFramework.Services.UI.Navigation;
-using LiteFramework.Services.UI.Service;
+using LiteGame.HotFramework.UI.Form;
+using LiteGame.HotFramework.UI.Navigation;
+using LiteGame.HotFramework.UI.Service;
 using LiteGame.App.Contracts.Navigation;
 using LiteGame.HotFramework.UI.Pages;
 

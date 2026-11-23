@@ -6,7 +6,7 @@ using LiteSim;
 using UnityEngine;
 
 
-using LiteFramework.Services.Vfx;
+using LiteGame.HotFramework.Vfx;
 using LiteSim.Simulation;
 
 

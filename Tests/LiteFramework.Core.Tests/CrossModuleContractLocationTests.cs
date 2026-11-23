@@ -27,23 +27,9 @@ namespace LiteFramework.Core.Tests
                     continue;
                 }
                 string relative = Relative(root, Path.GetDirectoryName(file));
-                string expected = ExpectedNamespace(relative);
+                string expected = "LiteGame" + relative.Substring("Assets/LiteGame".Length).Replace('/', '.');
                 Assert.Equal(expected, declaration.Groups[1].Value);
             }
-        }
-
-        private static string ExpectedNamespace(string relative)
-        {
-            const string hotUiPages = "Assets/LiteGame/HotFramework/UI/Pages";
-            if (relative == hotUiPages || relative.StartsWith(hotUiPages + "/", StringComparison.Ordinal))
-                return "LiteGame" + relative.Substring("Assets/LiteGame".Length).Replace('/', '.');
-            foreach (string area in new[] { "UI", "Audio", "Vfx", "Localization" })
-            {
-                string prefix = "Assets/LiteGame/HotFramework/" + area;
-                if (relative == prefix || relative.StartsWith(prefix + "/", StringComparison.Ordinal))
-                    return "LiteFramework.Services." + area + relative.Substring(prefix.Length).Replace('/', '.');
-            }
-            return "LiteGame" + relative.Substring("Assets/LiteGame".Length).Replace('/', '.');
         }
 
         /// <summary>

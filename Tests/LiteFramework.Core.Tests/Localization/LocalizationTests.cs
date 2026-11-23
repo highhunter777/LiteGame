@@ -2,7 +2,7 @@ using LiteGame.App.Content.Config;
 using System;
 using System.Collections.Generic;
 using Xunit;
-using LiteFramework.Services.Localization;
+using LiteGame.HotFramework.Localization;
 
 
 namespace LiteFramework.Tests

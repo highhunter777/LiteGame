@@ -20,9 +20,9 @@ using LiteFramework.Core.Clock;
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Fsm;
 using LiteFramework.Hosting.Lifecycle;
-using LiteFramework.Services.Audio;
+using LiteGame.HotFramework.Audio;
 using LiteFramework.Services.Content.Loading;
-using LiteFramework.Services.Vfx.Handle;
+using LiteGame.HotFramework.Vfx.Handle;
 
 
 

@@ -7,7 +7,7 @@ using LiteGame.Battle.View.Presentation.Entities;
 using System;
 using LiteFramework;
 using LiteFramework.Adapters.Unity.Objects;
-using LiteFramework.Services.UI.Hud;
+using LiteGame.HotFramework.UI.Hud;
 using LiteSim;
 using UnityEngine;
 using LiteGame;

@@ -1,4 +1,4 @@
-namespace LiteFramework.Services.UI.Form
+namespace LiteGame.HotFramework.UI.Form
 {
     public enum UIFormState
     {

@@ -3,7 +3,7 @@ using LiteGame.Battle.Input.Logic;
 using LiteGame.Battle.View.Presentation.Entities;
 using LiteSim.Combat.Config;
 using LiteSim.Combat.Events;
-using LiteFramework.Services.UI.Hud;
+using LiteGame.HotFramework.UI.Hud;
 using System;
 using LiteSim;
 using LiteSim.Combat;
