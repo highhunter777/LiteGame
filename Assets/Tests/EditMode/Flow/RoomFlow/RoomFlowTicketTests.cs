@@ -2,7 +2,7 @@ using LiteGame.Business.Account.Login.Logic;
 using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.Business.Lobby.Rooms.Logic.Contracts;
 using LiteGame.Business.Lobby.Rooms.Logic.Http;
-using LiteGame.App.Flow.Battle;
+using LiteGame.App.GameFlow.Battle;
 using LiteGame.Battle.Session.Entry.Logic.Contracts;
 using LiteGame.Battle.Session.Entry;
 using System;
@@ -18,8 +18,8 @@ using LiteProtocol.MetaWire.Match;
 using NUnit.Framework;
 
 
-using LiteGame.App.Flow.Stages;
-using LiteGame.App.Flow.Recovery;
+using LiteGame.App.GameFlow.Stages;
+using LiteGame.App.GameFlow.Recovery;
 using LiteGame.Battle.Session;
 using LiteFramework.Core.Fsm;
 using LiteFramework.Core.Scope;

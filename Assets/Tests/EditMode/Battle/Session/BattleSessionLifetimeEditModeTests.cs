@@ -27,7 +27,7 @@ using LiteSim.Map;
 using LiteProtocol;
 using LiteProtocol.Proto;
 using NUnit.Framework;
-using LiteGame.App.Composition.Development;
+using LiteGame.App.Startup.Development;
 using LiteGame.App.Contracts.BattleLifecycle;
 using LiteFramework.Core.Event;
 using LiteFramework.Core.Scope;

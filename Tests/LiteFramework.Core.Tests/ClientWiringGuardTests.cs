@@ -35,11 +35,11 @@ namespace LiteFramework.Core.Tests
             string service = File.ReadAllText(Path.Combine(root,
                 "Assets/LiteFramework/Hosting/Recovery/ErrorRecoveryService.cs"));
             string actions = File.ReadAllText(Path.Combine(root,
-                "Assets/LiteGame/App/Flow/Recovery/AppRecoveryActions.cs"));
+                "Assets/LiteGame/App/GameFlow/Recovery/AppRecoveryActions.cs"));
             string content = File.ReadAllText(Path.Combine(root,
-                "Assets/LiteGame/App/Composition/CompositionRoot.cs"));
+                "Assets/LiteGame/App/Startup/CompositionRoot.cs"));
             string procedure = File.ReadAllText(Path.Combine(root,
-                "Assets/LiteGame/App/Composition/CompositionRoot.cs"));
+                "Assets/LiteGame/App/Startup/CompositionRoot.cs"));
 
             Assert.Contains("ClearContentCacheAsync", service);          // 执行器 Recoverable 升级路径
             Assert.Contains("ClearContentCacheAsync", actions);          // 生产动作实现
@@ -50,7 +50,7 @@ namespace LiteFramework.Core.Tests
         [Fact]
         public void 账号重入与房间流程共用流程实例和房间生命周期()
         {
-            string procedure = File.ReadAllText(Path.Combine(RepoRoot(), "Assets/LiteGame/App/Composition/CompositionRoot.cs"));
+            string procedure = File.ReadAllText(Path.Combine(RepoRoot(), "Assets/LiteGame/App/Startup/CompositionRoot.cs"));
 
             // 同一 ProcedureFlow 实例注册到两个端口，并交给 AccountReentry（变量名不写死）。
             Match flowDecl = Regex.Match(procedure,

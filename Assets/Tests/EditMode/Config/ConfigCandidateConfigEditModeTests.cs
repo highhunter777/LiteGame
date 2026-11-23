@@ -6,7 +6,7 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteSim.Config;
 using NUnit.Framework;
-using LiteGame.App.Content.Config;
+using LiteGame.Content.Config;
 using LiteFramework.Core.IO;
 using LiteFramework.Services.Content.Release;
 using LiteFramework.Services.Content.Version;

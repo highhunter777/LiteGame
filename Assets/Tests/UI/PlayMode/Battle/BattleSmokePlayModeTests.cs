@@ -4,7 +4,7 @@ using LiteSim.Combat;
 using System;
 using System.Collections;
 using LiteFramework;
-using LiteGame.App.Composition;
+using LiteGame.App.Startup;
 using LiteSim;
 using LiteTesting;
 using NUnit.Framework;
@@ -14,8 +14,8 @@ using UnityEngine.TestTools;
 using LiteGame.Battle.World.View;
 using LiteGame.Battle.Dev.Session;
 using LiteGame.App;
-using LiteGame.App.Flow.Stages;
-using LiteGame.App.Flow.Recovery;
+using LiteGame.App.GameFlow.Stages;
+using LiteGame.App.GameFlow.Recovery;
 using LiteGame.Bootstrap;
 using LiteFramework.Core.Clock;
 using LiteFramework.Core.Diagnostics;
@@ -237,7 +237,7 @@ namespace LiteGame.Tests.UI.PlayMode
                 _ownsBoot = true;
                 yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Boot", UnityEngine.SceneManagement.LoadSceneMode.Additive);
                 float deadline = UnityEngine.Time.realtimeSinceStartup + 100f;
-                LiteGame.App.Composition.CompositionRoot root = null;
+                LiteGame.App.Startup.CompositionRoot root = null;
                 UnityEngine.UI.Button train = null;
                 UnityEngine.UI.Button offline = null;
                 while (UnityEngine.Time.realtimeSinceStartup < deadline)

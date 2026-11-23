@@ -1,0 +1,67 @@
+using LiteGame.Content.Projections;
+using LiteSim.Config;
+using System;
+using LiteSim;
+using LiteSim.Weapons;
+using cfg;
+using LiteSim.Simulation;
+
+
+namespace LiteGame.Content.Config
+{
+    /// <summary>
+    /// 配置表校验（发布闸门）：与 ConfigService 的装载/探针共用同一套语义规则。
+    /// </summary>
+    public static class ConfigTableValidator
+    {
+        public static string Validate(Tables candidate)
+        {
+            if (candidate == null) return "候选表为 null";
+            string valuesError = SimConfigMapper.Validate(candidate.Tbcombatnum,
+                candidate.Tbmovementconfig, candidate.Tbentityconfig, candidate.Tbcombatgeom);
+            if (valuesError != null) return valuesError;
+            if (candidate.Tbitemconfig == null || candidate.Tbitemconfig.DataList.Count == 0)
+                return "tbitemconfig 空表——表源被改坏或生成物过期";
+            if (candidate.Tbweapon == null || candidate.Tbweapon.GetOrDefault(WeaponConfig.DefaultRifleId) == null)
+                return "tbweapon 缺默认步枪行（id=0）——武器系统懒装备依赖它";
+            foreach (cfg.weapon row in candidate.Tbweapon.DataList)
+            {
+                if (row.FireMode != WeaponConfig.FireModeAuto && row.FireMode != WeaponConfig.FireModeSemi)
+                    return $"tbweapon id={row.Id} 非法 fire_mode：'{row.FireMode}'（合法集 auto/semi——两端同链映射 bool）";
+                if (row.Slot < 0 || row.Slot >= SimConfig.WeaponSlotsPerEntity)
+                    return $"tbweapon id={row.Id} slot 越界：{row.Slot}（槽数 {SimConfig.WeaponSlotsPerEntity}——切枪装备依赖槽位映射）";
+                if (row.Pellets < 1)
+                    return $"tbweapon id={row.Id} pellets 非法：{row.Pellets}（≥1——零弹丸＝哑枪，错表必两端分叉）";
+            }
+
+            // 准心调参表（表现域——不进判定面摘要，行完整性仍是配置错误）：每把武器一行 + 值域 （缺行/错值炸 Preload，不在对局内静默丢手感）。
+            if (candidate.Tbcrosshair == null || candidate.Tbcrosshair.DataList.Count == 0)
+                return "tbcrosshair 空表——表源被改坏或生成物过期";
+            foreach (cfg.weapon weapon in candidate.Tbweapon.DataList)
+            {
+                if (candidate.Tbcrosshair.GetOrDefault(weapon.Id) == null)
+                    return $"tbcrosshair 缺武器 id={weapon.Id} 行——每把武器一行（准心手感完整性闸）";
+            }
+            foreach (cfg.crosshair row in candidate.Tbcrosshair.DataList)
+            {
+                if (row.StaticMaxScale < 1f)
+                    return $"tbcrosshair id={row.Id} static_max_scale 非法：{row.StaticMaxScale}（≥1——1=基线倍率）";
+                if (row.BurstCap < row.StaticMaxScale)
+                    return $"tbcrosshair id={row.Id} burst_cap={row.BurstCap} 低于 static_max_scale={row.StaticMaxScale}（连发上限须不低于静态上限）";
+                if (row.BurstGrowth < 0f || row.Kick < 0f)
+                    return $"tbcrosshair id={row.Id} 负值非法：burst_growth={row.BurstGrowth} kick={row.Kick}";
+            }
+
+            // 战斗策略表（B3）：规则越界/颜色格式/分带次序/轨道参数——错表炸 Preload，不静默带进对局。
+            try
+            {
+                BattleStrategyProfileFactory.Create(candidate.Tbbattlestrategy);
+            }
+            catch (Exception ex)
+            {
+                return $"tbbattlestrategy: {ex.Message}";
+            }
+            return null;
+        }
+    }
+}

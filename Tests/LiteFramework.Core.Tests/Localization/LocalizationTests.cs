@@ -1,4 +1,4 @@
-using LiteGame.App.Content.Config;
+using LiteGame.Content.Config;
 using System;
 using System.Collections.Generic;
 using Xunit;

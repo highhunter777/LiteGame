@@ -9,7 +9,7 @@ using LiteFramework;
 using LiteSim;
 using LiteGame;
 using LiteGame.Battle.Dev.Session;
-using LiteGame.App.Composition.Development;
+using LiteGame.App.Startup.Development;
 using LiteGame.Dev.Tunables;
 
 

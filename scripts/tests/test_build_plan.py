@@ -128,7 +128,7 @@ class BuildPlanTests(unittest.TestCase):
     def test_mixed_changes_are_deduped_in_semantic_order(self):
         plan = self.plan([
             "Packages/com.litegame.shared/Runtime/Protocol/Wire.cs",
-            "Assets/LiteGame/App/Flow/Battle/ProcedureMatch.cs",
+            "Assets/LiteGame/App/GameFlow/Battle/ProcedureMatch.cs",
             "Assets/LiteGame/Business/Lobby/Rooms/Content/Page_Lobby.prefab",
             "Docs/项目说明/11-联机测试流程.md",
         ])

@@ -1,8 +1,8 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using NUnit.Framework;
-using LiteGame.App.Flow.Stages;
-using LiteGame.App.Flow.Recovery;
+using LiteGame.App.GameFlow.Stages;
+using LiteGame.App.GameFlow.Recovery;
 
 
 namespace LiteGame.Tests.EditMode

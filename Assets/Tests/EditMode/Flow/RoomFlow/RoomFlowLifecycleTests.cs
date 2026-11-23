@@ -8,12 +8,12 @@ using LiteGame.HotFramework.UI.Layer;
 using LiteGame.HotFramework.UI.Navigation;
 using LiteGame.HotFramework.UI.Service;
 
-using LiteGame.App.Pages;
+using LiteGame.App.UI;
 using NUnit.Framework;
 using UnityEngine;
 using LiteGame.Battle.Settlement;
-using LiteGame.App.Flow.Stages;
-using LiteGame.App.Flow.Recovery;
+using LiteGame.App.GameFlow.Stages;
+using LiteGame.App.GameFlow.Recovery;
 
 
 namespace LiteGame.Tests.EditMode

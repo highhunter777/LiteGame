@@ -1,6 +1,6 @@
 using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.Business.Lobby.Rooms.Logic.Contracts;
-using LiteGame.App.Flow.Battle;
+using LiteGame.App.GameFlow.Battle;
 using System;
 using System.Collections;
 using System.Linq;
@@ -9,8 +9,8 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using NUnit.Framework;
 using UnityEngine.TestTools;
-using LiteGame.App.Flow.Stages;
-using LiteGame.App.Flow.Recovery;
+using LiteGame.App.GameFlow.Stages;
+using LiteGame.App.GameFlow.Recovery;
 
 using LiteFramework.Core.Fsm;
 

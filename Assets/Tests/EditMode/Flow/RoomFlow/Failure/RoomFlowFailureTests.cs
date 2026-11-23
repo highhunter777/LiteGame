@@ -5,8 +5,8 @@ using System.Collections;
 using LiteProtocol.MetaWire;
 using NUnit.Framework;
 using UnityEngine.TestTools;
-using LiteGame.App.Flow.Stages;
-using LiteGame.App.Flow.Recovery;
+using LiteGame.App.GameFlow.Stages;
+using LiteGame.App.GameFlow.Recovery;
 
 
 namespace LiteGame.Tests.EditMode

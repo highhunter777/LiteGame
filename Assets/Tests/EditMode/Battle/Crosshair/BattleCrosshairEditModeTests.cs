@@ -22,7 +22,7 @@ using LiteSim.Config;
 using LiteGame.Battle.Combat.Input;
 using LiteGame.Battle.Combat.Feedback;
 using LiteGame.Battle.World.View;
-using LiteGame.App.Content.Config;
+using LiteGame.Content.Config;
 using LiteSim.World;
 
 

@@ -10,7 +10,7 @@ using NUnit.Framework;
 using UnityEngine;
 using LiteFramework;
 using LiteSim.Config;
-using LiteGame.App.Content.Config;
+using LiteGame.Content.Config;
 
 
 namespace LiteGame.Tests.EditMode

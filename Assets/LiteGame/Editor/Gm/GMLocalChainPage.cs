@@ -1,4 +1,4 @@
-using LiteGame.App.Flow.Battle;
+using LiteGame.App.GameFlow.Battle;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;

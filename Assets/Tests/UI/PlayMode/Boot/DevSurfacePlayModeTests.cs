@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using LiteGame;
-using LiteGame.App.Composition.Development;
+using LiteGame.App.Startup.Development;
 using LiteGame.Dev.UI.Hud;
 
 namespace LiteGame.Tests.UI.PlayMode

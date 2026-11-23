@@ -1,4 +1,4 @@
-﻿using LiteGame.App.Pages;
+﻿using LiteGame.App.UI;
 using LiteGame.HotFramework.UI.Pages;
 using System;
 using System.Collections;

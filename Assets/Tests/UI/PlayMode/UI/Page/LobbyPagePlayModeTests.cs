@@ -13,7 +13,7 @@ using LiteGame.HotFramework.Localization;
 using LiteGame.HotFramework.UI.Form;
 using LiteGame.HotFramework.UI.Navigation;
 using LiteGame.HotFramework.UI.Service;
-using LiteGame.App.Pages;
+using LiteGame.App.UI;
 using LiteGame.Battle.World.Map;
 using LiteGame.Business.Lobby.Rooms.Presentation;
 using LiteSim.Map;

@@ -3,7 +3,7 @@ using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.Business.Lobby.Rooms.Logic;
 using LiteGame.Business.Lobby.Rooms.Logic.Contracts;
 using LiteGame.Business.Lobby.Rooms.Logic.Http;
-using LiteGame.App.Composition;
+using LiteGame.App.Startup;
 using LiteGame.Business.Lobby.Records.Logic;
 using LiteGame.Business.Lobby.Records.Logic.Contracts;
 using LiteGame.App.Contracts.BattleLifecycle;
@@ -25,7 +25,7 @@ using LiteProtocol.MetaWire.Match;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 
-using LiteGame.App.Composition;
+using LiteGame.App.Startup;
 using LiteFramework.Core.Logging;
 using LiteFramework.Core.Scope;
 using LiteFramework.Hosting.Identity;

@@ -1,6 +1,6 @@
 using LiteGame;
 using NUnit.Framework;
-using LiteGame.App.Composition;
+using LiteGame.App.Startup;
 
 namespace LiteGame.Tests.EditMode
 {

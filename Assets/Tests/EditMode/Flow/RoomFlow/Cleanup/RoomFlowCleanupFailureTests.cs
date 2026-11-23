@@ -1,15 +1,15 @@
 using LiteGame.App.Contracts.Navigation;
 using LiteGame.Business.Account.Login.Logic.Contracts;
-using LiteGame.App.Flow.Battle;
+using LiteGame.App.GameFlow.Battle;
 using System.Collections;
 using Cysharp.Threading.Tasks;
 using LiteGame.HotFramework.UI.Widgets.Panel;
-using LiteGame.App.Pages;
+using LiteGame.App.UI;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine.TestTools;
-using LiteGame.App.Flow.Stages;
-using LiteGame.App.Flow.Recovery;
+using LiteGame.App.GameFlow.Stages;
+using LiteGame.App.GameFlow.Recovery;
 
 
 namespace LiteGame.Tests.EditMode

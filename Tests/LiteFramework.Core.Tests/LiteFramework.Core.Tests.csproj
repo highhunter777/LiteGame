@@ -44,7 +44,7 @@
     按源链接纳入——真件行为在 L1 直测，Unity 面只提供 ILoginSurface/IContentService 实现。
   -->
   <ItemGroup>
-    <Compile Include="..\..\Assets\LiteGame\App\Flow\Recovery\AccountReentry.cs" Link="Procedure\AccountReentry.cs" />
+    <Compile Include="..\..\Assets\LiteGame\App\GameFlow\Recovery\AccountReentry.cs" Link="Procedure\AccountReentry.cs" />
     <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\IAccountLoginControl.cs" Link="Meta\Abstractions\IAccountLoginControl.cs" />
     <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\AccountSession.cs" Link="Meta\AccountSession.cs" />
     <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\AccountDomain.cs" Link="Meta\AccountDomain.cs" />
@@ -77,6 +77,6 @@
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Diagnostics\BattleLogContext.cs" Link="Product\App\Diagnostics\Logging\BattleLogContext.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\..\Assets\LiteGame\App\Content\Config\LTextKey.cs" Link="Product\LTextKey.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Content\Config\LTextKey.cs" Link="Product\LTextKey.cs" />
   </ItemGroup>
 </Project>

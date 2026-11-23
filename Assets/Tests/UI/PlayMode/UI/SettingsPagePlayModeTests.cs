@@ -19,7 +19,7 @@ using LiteGame.HotFramework.UI.Navigation;
 using LiteGame.HotFramework.UI.Service;
 using LiteGame.HotFramework.UI.Widgets.Nav;
 using LiteGame.Battle.World.Map;
-using LiteGame.App.Pages;
+using LiteGame.App.UI;
 using LiteGame.Business.Settings.Preferences.Presentation;
 using LiteSim;
 using LiteTesting;

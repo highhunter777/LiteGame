@@ -1,7 +1,7 @@
 using LiteGame.HotFramework.UI.Pages;
 using System;
 using System.Collections.Generic;
-using LiteGame.App.Pages;
+using LiteGame.App.UI;
 using LiteGame.Editor.Toolchain.Contracts;
 using UnityEditor;
 using UnityEngine;

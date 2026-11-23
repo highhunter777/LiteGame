@@ -14,12 +14,12 @@ using LiteGame.Business.Account.Login.Logic;
 using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.Business.Account.Login.Logic.Http;
 using LiteGame.Business.Account.Login.Logic.Contracts;
-using LiteGame.App.Composition;
+using LiteGame.App.Startup;
 using LiteGame.Dev.Assembly;
 using LiteGame.Dev.Kernel;
 using LiteGame.Battle.Dev.Session;
 using LiteGame.Dev.Tunables;
-using LiteGame.App.Content.Config;
+using LiteGame.Content.Config;
 
 using LiteFramework.Adapters.Unity.Async;
 

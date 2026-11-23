@@ -1,7 +1,7 @@
 using LiteGame.Business.Account.Login.Logic;
 using LiteGame.Business.Lobby.Rooms.Logic;
 using LiteGame.Business.Lobby.Rooms.Logic.Http;
-using LiteGame.App.Flow.Battle;
+using LiteGame.App.GameFlow.Battle;
 using LiteGame.Battle.Session.Online.Logic.Room;
 using LiteGame.App.Contracts.BattleLifecycle;
 using LiteGame.Battle.Session.Entry;
@@ -18,10 +18,10 @@ using NUnit.Framework;
 
 
 
-using LiteGame.App.Flow.Stages;
-using LiteGame.App.Flow.Recovery;
+using LiteGame.App.GameFlow.Stages;
+using LiteGame.App.GameFlow.Recovery;
 using LiteGame.Battle.Session;
-using LiteGame.App.Pages;
+using LiteGame.App.UI;
 using LiteFramework.Core.Fsm;
 using LiteFramework.Core.Scope;
 using LiteFramework.Hosting.Identity;

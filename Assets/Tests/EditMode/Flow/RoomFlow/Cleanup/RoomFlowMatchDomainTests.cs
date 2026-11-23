@@ -1,5 +1,5 @@
 using LiteGame.Business.Account.Login.Logic.Contracts;
-using LiteGame.App.Flow.Battle;
+using LiteGame.App.GameFlow.Battle;
 using LiteGame.Battle.Session.Entry;
 using System.Collections;
 using Cysharp.Threading.Tasks;
@@ -8,8 +8,8 @@ using LiteFramework;
 using LiteProtocol.MetaWire;
 using NUnit.Framework;
 using UnityEngine.TestTools;
-using LiteGame.App.Flow.Stages;
-using LiteGame.App.Flow.Recovery;
+using LiteGame.App.GameFlow.Stages;
+using LiteGame.App.GameFlow.Recovery;
 using LiteGame.Battle.Session;
 
 

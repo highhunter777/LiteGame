@@ -9,7 +9,7 @@ using NUnit.Framework;
 using UnityEngine;
 using LiteGame.App;
 using LiteGame.App.Contracts.BattleLifecycle;
-using LiteGame.App.Probes;
+using LiteGame.App.Startup.Probes;
 using LiteGame.Bootstrap;
 using LiteFramework.Adapters.Newtonsoft;
 using LiteFramework.Adapters.Unity.IO;
@@ -383,9 +383,9 @@ namespace LiteGame.Tests.EditMode
             public void Dispose() => Disposes++;
         }
 
-        internal static LiteGame.App.Composition.CompositionRoot CreateRoot(GatedContent content)
+        internal static LiteGame.App.Startup.CompositionRoot CreateRoot(GatedContent content)
         {
-            return new LiteGame.App.Composition.CompositionRoot(
+            return new LiteGame.App.Startup.CompositionRoot(
                 _ => (content, new LiteFramework.Adapters.YooAsset.Scene.SceneService(content.Inner)),
                 () => content.Input);
         }
@@ -477,7 +477,7 @@ namespace LiteGame.Tests.EditMode
             (Type Type, string Assembly)[] owners =
             {
                 (typeof(ClientEntry), "LiteGame.App"),
-                (typeof(LiteGame.App.Composition.CompositionRoot), "LiteGame.App"),
+                (typeof(LiteGame.App.Startup.CompositionRoot), "LiteGame.App"),
                 (typeof(global::LiteGame.Business.Settings.Preferences.Logic.ProductSettings), "LiteGame.Logic.Business"),
                 (typeof(global::LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsLogic), "LiteGame.Presentation.Business"),
                 (typeof(LiteGame.Battle.World.Map.Logic.MapProvider), "LiteGame.Logic.Battle"),
@@ -535,7 +535,7 @@ namespace LiteGame.Tests.EditMode
             CollectionAssert.Contains(dev.references, "LiteGame.App");
             var friends = System.Linq.Enumerable.Select(typeof(ClientEntry).Assembly.GetCustomAttributes<System.Runtime.CompilerServices.InternalsVisibleToAttribute>(), a => a.AssemblyName);
             CollectionAssert.AreEquivalent(new[] { "LiteGame.Adapters.Dev", "LiteGame.EditModeTests", "LiteGame.Editor", "LiteGame.Editor.Core", "LiteGame.Editor.UITools", "LiteGame.UI.PlayModeTests" }, friends);
-            Assert.IsFalse(typeof(LiteGame.App.Composition.CompositionRoot).IsPublic);
+            Assert.IsFalse(typeof(LiteGame.App.Startup.CompositionRoot).IsPublic);
         }
 
         [Test]
@@ -650,17 +650,17 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void ConcretePageDirectoryResolvesEveryDeclaredPageId()
         {
-            var directory = global::LiteGame.App.Pages.UIPageDirectory.Instance;
+            var directory = global::LiteGame.App.UI.UIPageDirectory.Instance;
             global::LiteGame.HotFramework.UI.Form.IPageCatalog catalog = directory;
-            Assert.AreNotEqual(typeof(global::LiteGame.App.Pages.UIPageDirectory).Assembly, typeof(global::LiteGame.HotFramework.UI.Form.IPageCatalog).Assembly);
+            Assert.AreNotEqual(typeof(global::LiteGame.App.UI.UIPageDirectory).Assembly, typeof(global::LiteGame.HotFramework.UI.Form.IPageCatalog).Assembly);
             var ids = typeof(global::LiteGame.App.Contracts.Navigation.PageIds).GetFields(BindingFlags.Public | BindingFlags.Static)
                 .Where(field => field.IsLiteral && field.FieldType == typeof(int))
                 .Select(field => (int)field.GetRawConstantValue());
             CollectionAssert.AreEquivalent(ids, directory.All.Select(page => page.Id));
             foreach (var page in directory.All)
                 Assert.AreSame(page, catalog.Get(page.Id));
-            Assert.AreEqual(typeof(global::LiteGame.App.Pages.UIPageDirectory),
-                typeof(LiteGame.App.Composition.CompositionRoot).GetProperty("PageDirectory", BindingFlags.Instance | BindingFlags.NonPublic).PropertyType);
+            Assert.AreEqual(typeof(global::LiteGame.App.UI.UIPageDirectory),
+                typeof(LiteGame.App.Startup.CompositionRoot).GetProperty("PageDirectory", BindingFlags.Instance | BindingFlags.NonPublic).PropertyType);
         }
 
         [Test]
