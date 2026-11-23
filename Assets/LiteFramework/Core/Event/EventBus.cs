@@ -8,7 +8,7 @@ using LiteFramework.Core.Logging;
 
 namespace LiteFramework.Core.Event
 {
-    public sealed class EventBus : IEventBus, IMatchEventBus, IModuleStats
+    public sealed class EventBus : IEventBus, IModuleStats
     {
         private readonly Dictionary<Type, IEventChannel> _channels = new Dictionary<Type, IEventChannel>(32);
         private readonly Dictionary<Type, IEventChannel> _signals = new Dictionary<Type, IEventChannel>(8);

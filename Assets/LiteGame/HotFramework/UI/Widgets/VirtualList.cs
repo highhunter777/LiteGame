@@ -120,14 +120,13 @@ namespace LiteGame.HotFramework.UI.Widgets
             int first = Mathf.Clamp(Mathf.FloorToInt(Offset() / step) - Mathf.Max(0, Overscan), 0, count - 1);
             int realized = Mathf.Min(capacity, count - first);
 
-            // 1) 保留仍在窗口内的节点，其余释放回空闲池（先解绑再置空闲：§8.2 重绑前解除旧回调）。
+            // 1) 保留仍在窗口内的节点，其余释放回空闲池。
             _free.Clear();
             for (int i = 0; i < _nodes.Count; i++)
             {
                 int bound = _boundIndex[i];
                 if (bound < first || bound >= first + realized)
                 {
-                    if (bound >= 0) Unbind(_nodes[i]);
                     _boundIndex[i] = -1;
                     _nodes[i].gameObject.SetActive(false);
                     _free.Add(i);
@@ -176,15 +175,9 @@ namespace LiteGame.HotFramework.UI.Widgets
         {
             for (int i = 0; i < _nodes.Count; i++)
             {
-                if (_boundIndex[i] >= 0) Unbind(_nodes[i]);
                 _boundIndex[i] = -1;
                 _nodes[i].gameObject.SetActive(false);
             }
-        }
-
-        private void Unbind(RectTransform node)
-        {
-            if (_source is IVirtualListUnbind unbinder) unbinder.Unbind(node);   // 可选解绑口
         }
 
         // ---- 内部：几何 ----。
@@ -268,14 +261,5 @@ namespace LiteGame.HotFramework.UI.Widgets
 
         /// <summary>把第 index 条数据刷进渲染项（item 为池化复用件——实现方按位回填内容）。</summary>
         void Bind(int index, Component item);
-    }
-
-    /// <summary>
-    /// 可选：节点重绑/回收前的解绑口（§8.2"节点重绑先解除旧回调/租约，绑定代次失效，再写新数据"）。
-    /// 数据源不需要在节点上挂监听时可实现空实现，或干脆不实现本接口（内核不强制）。
-    /// </summary>
-    public interface IVirtualListUnbind
-    {
-        void Unbind(Component item);
     }
 }

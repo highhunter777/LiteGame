@@ -11,8 +11,9 @@ namespace LiteGame.Battle.Hud.Presentation
     /// 战斗 HUD 视图引用契约（序列化引用即契约）：装配器只依赖本接口，`BattleHudView` 实现。
     /// 件缺失约定：可空件返回 null 由驱动内静默降级；整族判据用 `Has*`。
     /// </summary>
-    public interface IBattleHudView : IHudView
+    public interface IBattleHudView
     {
+        Transform RootTransform { get; }
         RectTransform CrosshairRoot { get; }
         GameObject HipForm { get; }
         GameObject AdsForm { get; }

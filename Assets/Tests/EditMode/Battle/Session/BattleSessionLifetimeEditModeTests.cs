@@ -91,7 +91,7 @@ namespace LiteGame.Tests.EditMode.Battle.Session
                 => OnData?.Invoke(new ArraySegment<byte>(PacketCodec.Encode(type, message)), true);
         }
 
-        private sealed class Events : IMatchEventBus
+        private sealed class Events : IEventBus
         {
             private readonly EventBus _inner = new EventBus();
             public int DisposeCalls;

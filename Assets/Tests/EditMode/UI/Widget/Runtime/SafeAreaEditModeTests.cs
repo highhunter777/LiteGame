@@ -11,14 +11,6 @@ namespace LiteGame.Tests.EditMode
     /// </summary>
     public sealed class SafeAreaEditModeTests : UnityTestBase
     {
-        /// <summary>定值策略（测试注入避让矩形——像素口径，与 Screen.safeArea 一致）。</summary>
-        private sealed class FixedStrategy : ISafeAreaStrategy
-        {
-            private readonly Rect _rect;
-            public FixedStrategy(Rect rect) => _rect = rect;
-            public Rect Resolve() => _rect;
-        }
-
         private (SafeAreaReceiver receiver, RectTransform rt) Build()
         {
             var go = Scope.CreateGameObject("safe", typeof(RectTransform));
@@ -27,7 +19,7 @@ namespace LiteGame.Tests.EditMode
         }
 
         private static void ApplyStrategy(SafeAreaReceiver receiver, Rect rect)
-            => receiver.SetStrategy(new FixedStrategy(rect));
+            => receiver.SetStrategy(() => rect);
 
         // ---- 形态①：常规横屏（安全区=全屏 → 容器铺满）----
 

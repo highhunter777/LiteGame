@@ -24,7 +24,7 @@ namespace LiteGame.Battle.Session.Online.Logic
         public IEventBus Events { get; }
         private bool _disposed;
 
-        public BattleDomain(BattleContext context, IMatchEventBus events)
+        public BattleDomain(BattleContext context, IEventBus events)
         {
             Context = context ?? throw new ArgumentNullException(nameof(context));
             Events = events ?? throw new ArgumentNullException(nameof(events));

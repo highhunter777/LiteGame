@@ -15,19 +15,10 @@ namespace LiteGame.HotFramework.UI.Pages
     }
 
     /// <summary>
-    /// HUD 视图最小契约：只约定装配器需要的根件；各 HUD 族的强类型视图接口继承本接口。
-    /// </summary>
-    public interface IHudView
-    {
-        /// <summary>HUD 根件（Canvas 实例根；准心/布局坐标系基准）。</summary>
-        Transform RootTransform { get; }
-    }
-
-    /// <summary>
     /// HUD 装配器基类：只收“视图根绑定 + 驱动列表 + 同帧派发”三件事；
     /// 各 HUD 族的组装/接线/具体 Dispose 顺序留在派生装配器，基类不认任何具体驱动。
     /// </summary>
-    public abstract class HudAssemblerBase<TView> where TView : class, IHudView
+    public abstract class HudAssemblerBase<TView> where TView : class
     {
         private readonly List<IHudDriver> _drivers = new List<IHudDriver>(8);
 
