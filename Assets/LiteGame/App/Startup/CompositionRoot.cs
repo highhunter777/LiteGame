@@ -19,7 +19,6 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteFramework.Adapters.YooAsset;
-using LiteFramework.Adapters.YooAsset.Scene;
 using LiteFramework.Core.Clock;
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Event;

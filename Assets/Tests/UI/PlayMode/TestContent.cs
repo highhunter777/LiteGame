@@ -3,7 +3,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteFramework.Adapters.Newtonsoft;
-using LiteFramework.Adapters.Unity.IO;
+using LiteFramework.Adapters.Unity;
 using LiteFramework.Adapters.YooAsset;
 using LiteFramework.Core.IO;
 

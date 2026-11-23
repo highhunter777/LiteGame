@@ -4,7 +4,7 @@ using LiteGame.App.Contracts.Navigation;
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using LiteFramework.Adapters.Unity.Async;
+using LiteFramework.Adapters.Unity;
 using LiteFramework.Core.Logging;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Navigation;

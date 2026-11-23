@@ -31,8 +31,9 @@ using LiteFramework.Core.Fsm;
 using LiteFramework.Core.Logging;
 using LiteFramework.Core.Scope;
 using LiteFramework.Hosting.Recovery;
-using LiteFramework.Services.Scene;
-using LiteFramework.Adapters.Unity.Async;
+using LiteFramework.Services.Scene;
+
+using LiteFramework.Adapters.Unity;
 
 
 namespace LiteGame.App.GameFlow.Battle

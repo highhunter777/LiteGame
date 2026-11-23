@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using LiteFramework.Adapters.Unity.Async;
+using LiteFramework.Adapters.Unity;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteFramework.Core.Logging;
 

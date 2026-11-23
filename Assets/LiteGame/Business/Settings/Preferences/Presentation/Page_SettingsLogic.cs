@@ -9,7 +9,7 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Navigation;
-using LiteFramework.Adapters.Unity.Async;
+using LiteFramework.Adapters.Unity;
 
 
 namespace LiteGame.Business.Settings.Preferences.Presentation

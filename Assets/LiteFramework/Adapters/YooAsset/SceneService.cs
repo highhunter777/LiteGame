@@ -6,13 +6,11 @@ using LiteFramework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using YooAsset;
-using LiteFramework.Adapters.YooAsset;
 using LiteFramework.Core.Logging;
 using LiteFramework.Core.Scope;
 using LiteFramework.Services.Scene;
 
-
-namespace LiteFramework.Adapters.YooAsset.Scene
+namespace LiteFramework.Adapters.YooAsset
 {
     /// <summary>
     /// 场景句柄的租约包装（《客户端总设计》§8.2 四件之一的 `SceneLease`）。

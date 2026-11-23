@@ -9,7 +9,7 @@ using LiteFramework;
 
 using LiteGame.Bootstrap;
 
-using LiteFramework.Adapters.Unity.Async;
+using LiteFramework.Adapters.Unity;
 
 
 

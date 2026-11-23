@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using LiteFramework.Adapters.Unity.Objects;
+using LiteFramework.Adapters.Unity;
 using LiteFramework.Core.Pool;
 using LiteFramework.Hosting.Lifecycle;
 using UnityEngine;

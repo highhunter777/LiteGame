@@ -7,7 +7,7 @@ using UnityEngine;
 using LiteFramework.Core.Clock;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Widgets;
-using LiteFramework.Adapters.Unity.Async;
+using LiteFramework.Adapters.Unity;
 
 namespace LiteGame.HotFramework.UI.Navigation
 {

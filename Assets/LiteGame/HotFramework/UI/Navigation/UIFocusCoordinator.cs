@@ -9,7 +9,7 @@ using UnityEngine.UI;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Input;
 
-using LiteFramework.Adapters.Unity.Async;
+using LiteFramework.Adapters.Unity;
 
 
 

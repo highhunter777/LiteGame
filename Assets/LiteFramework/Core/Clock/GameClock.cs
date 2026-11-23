@@ -1,9 +1,42 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
-
+using LiteFramework.Core.Diagnostics;
 
 namespace LiteFramework.Core.Clock
 {
+    public interface IGameClock : ITickable, IModuleStats
+    {
+        float TimeScale { get; set; }        // 变速（0.2 慢动作 / 2 加速）
+        bool Paused { get; set; }            // 暂停：全停（连 UI 时钟也停？否——分层见下）
+        float Now { get; }                   // 游戏时间累计（受变速/暂停影响）
+        float ScaledDelta { get; }           // 本帧游戏时间增量：供后两件消费，避免各自反算变速
+
+        
+    }
+    // ---- 标记子接口:身份由接口表达——注入点拿混即编译错误 ----。
+    public interface IWorldClock : IGameClock { }   // 游戏时间:受暂停/时停/变速
+    public interface IUIClock : IGameClock { }     // UI 时间:受暂停、不受时停
+
+    public interface ITickable 
+    {
+        void Tick(float realDelta);   // 真实帧间隔(不缩放)；受变速的时间一律找时钟要(ScaledDelta)
+    }
+
+    public interface IWallClock
+    {
+        DateTime UtcNow { get; }     // 真实时间（UTC）
+        long NowMs { get; }          // Unix 毫秒（跨端比对 / 持久化用）
+    }
+
+    public sealed class SystemWallClock : IWallClock
+    {   // Core 默认实现，DateTime.UtcNow 直通
+        public DateTime UtcNow => DateTime.UtcNow;
+
+        /// <summary>Unix 毫秒（1970-01-01T00:00:00Z 起；与 <see cref="IWallClock"/> 契约一致）。</summary>
+        public long NowMs => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    }
+
     /// <summary>
     /// 时钟唯一实现(表现层,变步长——确定性归 Sim 的 FrameDriver,见回写 5)。
     /// </summary>

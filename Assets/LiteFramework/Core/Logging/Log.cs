@@ -1,8 +1,105 @@
 using System;
 using System.Collections.Generic;
+using System.Collections;
 
 namespace LiteFramework.Core.Logging
 {
+    /// <summary>
+    /// 日志端口（B0）：等级门、写记录、作用域上下文。
+    /// </summary>
+    public interface ILog
+    {
+        bool IsEnabled(LogLevel level);
+        void Write(LogLevel level, LogTag tag, string message, Exception exception = null);
+        IDisposable BeginScope(in LogScope scope);
+
+        IReadOnlyList<LogEntry> Recent { get; }
+        int ErrorCount { get; }
+        string CurrentSessionId { get; }
+
+        IDisposable BindContextProvider(Func<LogFields> provider);
+
+        void SetHelper(ILogHelper helper);
+        void SetSink(ILogSink sink);
+        void SetOutputLevel(LogLevel min);
+    }
+
+    public enum LogLevel 
+    {
+        Info, Warning, Error, Fatal
+    }
+
+    public interface ILogHelper 
+    {
+        void Log(LogLevel level, string message); 
+    }
+
+    /// <summary>
+    /// 结构化日志出口（可选）。
+    /// </summary>
+    public interface ILogSink
+    {
+        /// <summary>接收一条已入环形缓冲的日志（含会话/对局/帧/席位关联字段）。</summary>
+        void Write(in LogEntry entry);
+    }
+
+    /// <summary>异步流日志上下文；null 会话沿用外层，字段按名称覆盖外层。</summary>
+    public readonly struct LogScope
+    {
+        public readonly string SessionId;
+        public readonly LogFields Fields;
+
+        public LogScope(string sessionId = null, LogFields fields = null)
+        {
+            SessionId = sessionId;
+            Fields = fields;
+        }
+    }
+
+    /// <summary>稳定日志类别；产品可定义自己的只读词表。</summary>
+    public readonly struct LogTag : IEquatable<LogTag>
+    {
+        private readonly string _name;
+        public string Name => _name ?? string.Empty;
+        public static readonly LogTag None = default;
+        public static readonly LogTag Anim = new LogTag("Anim");
+        public static readonly LogTag Audio = new LogTag("Audio");
+        public static readonly LogTag Bootstrap = new LogTag("Bootstrap");
+        public static readonly LogTag Command = new LogTag("Command");
+        public static readonly LogTag Content = new LogTag("Content");
+        public static readonly LogTag Entity = new LogTag("Entity");
+        public static readonly LogTag Event = new LogTag("Event");
+        public static readonly LogTag FileSystem = new LogTag("FileSystem");
+        public static readonly LogTag GameEntry = new LogTag("GameEntry");
+        public static readonly LogTag MainThreadDispatcher = new LogTag("MainThreadDispatcher");
+        public static readonly LogTag Procedure = new LogTag("Procedure");
+        public static readonly LogTag SafeCall = new LogTag("SafeCall");
+        public static readonly LogTag Scene = new LogTag("Scene");
+        public static readonly LogTag Setting = new LogTag("Setting");
+        public static readonly LogTag SubscriptionBag = new LogTag("SubscriptionBag");
+        public static readonly LogTag Task = new LogTag("Task");
+        public static readonly LogTag UI = new LogTag("UI");
+        public static readonly LogTag Vfx = new LogTag("Vfx");
+
+        public LogTag(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("类别名称不能为空", nameof(name));
+            _name = name;
+        }
+
+        public bool Equals(LogTag other) => string.Equals(Name, other.Name, StringComparison.Ordinal);
+        public override bool Equals(object obj) => obj is LogTag other && Equals(other);
+        public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Name);
+        public override string ToString() => Name;
+        public static bool operator ==(LogTag left, LogTag right) => left.Equals(right);
+        public static bool operator !=(LogTag left, LogTag right) => !left.Equals(right);
+    }
+
+    public static partial class Log
+    {
+        public static string TagName(LogTag tag) => tag.Name;
+    }
+
     public readonly struct LogEntry
     {
         public readonly LogLevel Level;

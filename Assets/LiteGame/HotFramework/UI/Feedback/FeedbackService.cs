@@ -9,7 +9,7 @@ using LiteGame.HotFramework.UI.Navigation;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Widgets;
 
-using LiteFramework.Adapters.Unity.Async;
+using LiteFramework.Adapters.Unity;
 
 
 

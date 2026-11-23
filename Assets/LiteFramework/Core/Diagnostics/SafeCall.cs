@@ -1,9 +1,18 @@
-using System;
+using System.Collections.Generic;
+using System;
 using LiteFramework.Core.Logging;
-
 
 namespace LiteFramework.Core.Diagnostics
 {
+    /// <summary>
+    /// 模块统计快照(HUD 数据源)。
+    /// </summary>
+    public interface IModuleStats
+    {
+        string StatsName { get; }
+        void Snapshot(Dictionary<string, string> into);
+    }
+
     /// <summary>
     /// 调用即防护（引擎无关）：包住"外部回调"—— 单个回调抛异常不得中断派发链。
     /// </summary>

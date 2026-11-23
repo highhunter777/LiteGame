@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using LiteFramework;
+using LiteFramework;
+
 using LiteGame.HotFramework.Vfx;
-using LiteGame.HotFramework.Vfx.Model;
 
 
 namespace LiteGame.Battle.World.View.Presentation.Catalog

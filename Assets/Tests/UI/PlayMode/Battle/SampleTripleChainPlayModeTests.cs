@@ -11,13 +11,12 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-using LiteFramework.Adapters.YooAsset.Scene;
+using LiteFramework.Adapters.YooAsset;
 using LiteFramework.Core.Clock;
 using LiteFramework.Core.Scope;
 using LiteGame.HotFramework.Audio;
 using LiteFramework.Services.Entity;
-using LiteGame.HotFramework.Vfx.Handle;
-using LiteGame.HotFramework.Vfx.Model;
+using LiteGame.HotFramework.Vfx;
 
 
 namespace LiteGame.Tests.UI.PlayMode

@@ -1,5 +1,5 @@
 using LiteGame.App.Contracts.Diagnostics;
-using LiteFramework.Adapters.Unity.Async;
+using LiteFramework.Adapters.Unity;
 using LiteFramework.Core.Logging;
 using LiteGame.Business.Account.Login.Logic.Contracts;
 using System;

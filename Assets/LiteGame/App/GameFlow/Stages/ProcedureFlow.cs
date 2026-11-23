@@ -5,7 +5,6 @@ using LiteGame.Battle.Session.Entry.Logic.Contracts;
 using LiteGame.Business.Account.Login.Logic;
 using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.Business.Account.Login.Logic.Http;
-using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.App.Contracts.BattleLifecycle;
 using LiteGame.Business.Lobby.Rooms.Logic.Http;
 using System;
@@ -13,7 +12,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteProtocol.MetaWire;
-using LiteFramework.Adapters.Unity.Async;
+using LiteFramework.Adapters.Unity;
 using LiteFramework.Core.Fsm;
 
 namespace LiteGame.App.GameFlow.Stages

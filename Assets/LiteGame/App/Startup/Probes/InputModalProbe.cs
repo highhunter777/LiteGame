@@ -10,7 +10,7 @@ using LiteSim.Input;
 using LiteSim.Determinism;
 using UnityEngine;
 using LiteGame.App.UI;
-using LiteFramework.Adapters.Unity.Async;
+using LiteFramework.Adapters.Unity;
 
 
 namespace LiteGame.App.Startup.Probes

@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.Adapters.Unity.Objects;
+using LiteFramework.Adapters.Unity;
 using UnityEngine;
 
 using LiteFramework.Core.Diagnostics;

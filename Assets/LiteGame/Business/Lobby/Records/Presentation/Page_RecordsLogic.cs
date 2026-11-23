@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteFramework.Core.Logging;
-using LiteFramework.Adapters.Unity.Async;
+using LiteFramework.Adapters.Unity;
 
 namespace LiteGame.Business.Lobby.Records.Presentation
 {

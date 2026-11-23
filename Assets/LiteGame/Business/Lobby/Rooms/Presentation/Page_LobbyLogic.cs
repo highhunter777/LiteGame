@@ -13,7 +13,7 @@ using Cysharp.Threading.Tasks;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Anim;
 using LiteFramework.Core.Logging;
-using LiteFramework.Adapters.Unity.Async;
+using LiteFramework.Adapters.Unity;
 
 namespace LiteGame.Business.Lobby.Rooms.Presentation
 {

@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.Profiling;
 using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Entity;
-using LiteFramework.Adapters.Unity.Async;
+using LiteFramework.Adapters.Unity;
 
 
 

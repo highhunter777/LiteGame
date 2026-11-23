@@ -2,8 +2,7 @@ using System;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Core.Logging;
 
-
-namespace LiteFramework.Adapters.Unity.Async
+namespace LiteFramework.Adapters.Unity
 {
     /// <summary>
     /// 根任务观测（《客户端架构重构演进路线图》§4.10：".Forget() 只允许带观测回调"）。

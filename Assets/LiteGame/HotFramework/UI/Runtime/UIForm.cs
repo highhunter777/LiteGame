@@ -1,6 +1,6 @@
 using System;
 using System.Threading;
-using LiteFramework.Adapters.Unity.Objects;
+using LiteFramework.Adapters.Unity;
 using UnityEngine;
 using UnityEngine.UI;
 using LiteFramework.Core.Diagnostics;

@@ -12,7 +12,7 @@ using LiteGame.App.Contracts.BattleLifecycle;
 using LiteGame.App.Startup.Probes;
 using LiteGame.Bootstrap;
 using LiteFramework.Adapters.Newtonsoft;
-using LiteFramework.Adapters.Unity.IO;
+using LiteFramework.Adapters.Unity;
 using LiteFramework.Adapters.YooAsset;
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Errors;
@@ -23,7 +23,7 @@ using LiteFramework.Hosting.Lifecycle;
 using LiteGame.HotFramework.Audio;
 using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Settings;
-using LiteGame.HotFramework.Vfx.Handle;
+using LiteGame.HotFramework.Vfx;
 
 
 
@@ -385,7 +385,7 @@ namespace LiteGame.Tests.EditMode
         internal static LiteGame.App.Startup.CompositionRoot CreateRoot(GatedContent content)
         {
             return new LiteGame.App.Startup.CompositionRoot(
-                _ => (content, new LiteFramework.Adapters.YooAsset.Scene.SceneService(content.Inner)),
+                _ => (content, new LiteFramework.Adapters.YooAsset.SceneService(content.Inner)),
                 () => content.Input);
         }
 

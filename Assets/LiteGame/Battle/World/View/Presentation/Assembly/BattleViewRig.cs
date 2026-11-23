@@ -19,7 +19,7 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.Adapters.Unity.Objects;
+using LiteFramework.Adapters.Unity;
 using LiteSim;
 using LiteSim.Determinism;
 using UnityEngine;

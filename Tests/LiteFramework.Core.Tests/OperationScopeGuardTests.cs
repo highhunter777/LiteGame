@@ -43,7 +43,7 @@ namespace LiteFramework.Core.Tests
         [Fact]
         public void 场景服务_操作经作用域_生命周期CTS仅一处()
         {
-            string path = Path.Combine(RepoRoot(), "Assets/LiteFramework/Adapters/YooAsset/Scene/SceneService.cs");
+            string path = Path.Combine(RepoRoot(), "Assets/LiteFramework/Adapters/YooAsset/SceneService.cs");
             string text = File.ReadAllText(path);
 
             Assert.Contains("OperationScope.StartLinked(", text);

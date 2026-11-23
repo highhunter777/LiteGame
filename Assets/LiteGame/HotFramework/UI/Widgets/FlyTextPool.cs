@@ -10,7 +10,7 @@ using UnityEngine.UI;
 using LiteFramework.Core.Pool;
 using LiteFramework.Hosting.Lifecycle;
 
-using LiteFramework.Adapters.Unity.Async;
+using LiteFramework.Adapters.Unity;
 
 
 

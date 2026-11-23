@@ -1,12 +1,18 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
+using LiteFramework.Core.Clock;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Logging;
 
-
 namespace LiteFramework.Core.Threading
 {
+    public interface IMainThreadDispatcher : ITickable
+    {
+        void Post(Action action);   // 任意线程可调；主线程帧首执行
+    }
+
     public sealed class MainThreadDispatcher : IMainThreadDispatcher, IModuleStats
     {
         private readonly ConcurrentQueue<Action> _queue = new();

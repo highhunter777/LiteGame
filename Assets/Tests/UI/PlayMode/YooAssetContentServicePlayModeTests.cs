@@ -4,7 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Adapters.Newtonsoft;
-using LiteFramework.Adapters.Unity.IO;
+using LiteFramework.Adapters.Unity;
 using LiteFramework.Adapters.YooAsset;
 using LiteFramework.Core.IO;
 using NUnit.Framework;

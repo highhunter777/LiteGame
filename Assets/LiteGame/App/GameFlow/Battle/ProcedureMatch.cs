@@ -12,7 +12,7 @@ using LiteProtocol.Proto;
 using LiteFramework.Core.Fsm;
 using LiteFramework.Core.Logging;
 using LiteFramework.Hosting.Lifecycle;
-using LiteFramework.Adapters.Unity.Async;
+using LiteFramework.Adapters.Unity;
 
 
 namespace LiteGame.App.GameFlow.Battle

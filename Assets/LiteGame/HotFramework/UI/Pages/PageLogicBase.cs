@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using LiteFramework.Adapters.Unity.Async;
+using LiteFramework.Adapters.Unity;
 using LiteGame.HotFramework.Localization;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Localization;

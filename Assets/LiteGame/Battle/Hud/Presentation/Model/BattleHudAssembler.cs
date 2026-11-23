@@ -6,7 +6,7 @@ using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.Battle.World.View.Presentation.Entities;
 using System;
 using LiteFramework;
-using LiteFramework.Adapters.Unity.Objects;
+using LiteFramework.Adapters.Unity;
 using LiteGame.HotFramework.UI.Pages;
 using LiteSim;
 using UnityEngine;

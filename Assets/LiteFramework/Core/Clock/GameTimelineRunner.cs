@@ -1,10 +1,26 @@
 using System;
-using System.Collections.Generic;
+using System.Collections;
+using System.Collections.Generic;
 using LiteFramework.Core.Diagnostics;
-
 
 namespace LiteFramework.Core.Clock
 {
+    public interface ITimelineRunner : ITickable, IModuleStats
+    {
+        int MaxStepsPerTick { get; set; }
+        ITimeline CreateTimeline();
+    }
+
+    public interface ITimeline
+    {
+        ITimeline At(float seconds, Action action);   // 链式注册动作点
+        ITimeline Loop(int loopCount);                // 1=单轮，-1=无限循环
+        ITimeline Seek(float seconds);               // 跳转到播放位置，跳过已越过的动作点
+        void Start();
+        void Stop();                                  // 可中断
+        bool Finished { get; }
+    }
+
     /// <summary>
     /// 时间轴执行器。时间轴由注入时钟的 ScaledDelta 推进；运行列表用 HashSet 做去重判断，
     /// 列表只负责稳定迭代，停止/完成的时间轴在 Tick 末尾惰性清理。

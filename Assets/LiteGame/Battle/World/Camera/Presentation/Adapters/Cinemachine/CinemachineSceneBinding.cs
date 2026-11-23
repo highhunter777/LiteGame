@@ -1,5 +1,5 @@
 using LiteGame.App.Contracts.Diagnostics;
-using LiteFramework.Adapters.Unity.Objects;
+using LiteFramework.Adapters.Unity;
 using LiteFramework.Core.Logging;
 using UnityEngine;
 using Cinemachine;

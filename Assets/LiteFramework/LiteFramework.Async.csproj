@@ -33,7 +33,7 @@
     <Compile Include="../LiteGame/HotFramework/Localization/**/*.cs" />
     <Compile Include="Services/Settings/**/*.cs" />
     <Compile Include="Services/Content/**/*.cs" Exclude="Services/Content/Loading/PrefabLeaseCache.cs;Services/Content/Patch/HttpCandidateClient.cs;Services/Content/Patch/UnityHealthProbes.cs" />
-    <Compile Include="Adapters/Unity/Async/TaskObservation.cs" />
+    <Compile Include="Adapters/Unity/TaskObservation.cs" />
   </ItemGroup>
 
   <ItemGroup>

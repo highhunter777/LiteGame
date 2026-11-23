@@ -3,7 +3,7 @@ using LiteGame.Battle.World.View.Presentation.Entities;
 using System;
 using System.Collections.Generic;
 using LiteFramework;
-using LiteFramework.Adapters.Unity.Objects;
+using LiteFramework.Adapters.Unity;
 using LiteSim;
 using UnityEngine;
 

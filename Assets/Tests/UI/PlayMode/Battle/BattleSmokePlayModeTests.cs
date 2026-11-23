@@ -23,7 +23,7 @@ using LiteFramework.Core.Fsm;
 using LiteFramework.Hosting.Lifecycle;
 using LiteGame.HotFramework.Audio;
 using LiteFramework.Services.Content.Loading;
-using LiteGame.HotFramework.Vfx.Handle;
+using LiteGame.HotFramework.Vfx;
 
 
 

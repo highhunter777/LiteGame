@@ -7,11 +7,11 @@ using LiteGame;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
-using UnityEngine;
+using UnityEngine;
+
 using LiteFramework.Adapters.Newtonsoft;
-using LiteFramework.Adapters.Unity.IO;
+using LiteFramework.Adapters.Unity;
 using LiteFramework.Adapters.YooAsset;
-using LiteFramework.Adapters.YooAsset.Scene;
 using LiteFramework.Core.Clock;
 using LiteFramework.Core.IO;
 using LiteFramework.Core.Scope;

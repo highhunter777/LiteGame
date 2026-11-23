@@ -2,7 +2,7 @@ using LiteGame.App.Contracts.Diagnostics;
 using LiteGame.Battle.World.Camera.Presentation.Adapters.Cinemachine;
 using System;
 using LiteFramework.Core.Logging;
-using LiteFramework.Adapters.Unity.Objects;
+using LiteFramework.Adapters.Unity;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
