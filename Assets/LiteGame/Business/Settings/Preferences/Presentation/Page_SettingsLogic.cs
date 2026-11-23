@@ -10,7 +10,8 @@ using LiteFramework;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Navigation;
 using LiteFramework.Adapters.Unity;
-
+using LiteGame.App.Contracts;
+using LiteGame.App.Contracts.BattleLifecycle;
 
 namespace LiteGame.Business.Settings.Preferences.Presentation
 {
@@ -427,5 +428,47 @@ namespace LiteGame.Business.Settings.Preferences.Presentation
             if (Services != null) Settings.Save();         // Back/ESC 关闭同径落盘
             _leaving = false;
         }
+    }
+
+    /// <summary>设置页导航数据：对局中打开（battleExit）= 显示类置灰并给退场钮；exitKey 覆盖退场文案。</summary>
+    public sealed class SettingsPageData : IUIData
+    {
+        public readonly bool BattleExit;
+        public readonly string ExitKey;
+
+        public SettingsPageData(bool battleExit, string exitKey = null)
+        {
+            BattleExit = battleExit;
+            ExitKey = exitKey;
+        }
+    }
+
+    public sealed class SettingsPageServices : PageServices
+    {
+        private readonly IBattleTerminator _battleTerminator;
+
+        public SettingsPageServices(UINavigationController nav, UIService ui, ISettingsPagePort settings,
+            IAccountLogin account, IConfirmDialog confirm, IBattleTerminator battleTerminator) : base(nav, ui)
+        {
+            Settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            Account = account ?? throw new ArgumentNullException(nameof(account));
+            Confirm = confirm ?? throw new ArgumentNullException(nameof(confirm));
+            _battleTerminator = battleTerminator ?? throw new ArgumentNullException(nameof(battleTerminator));
+        }
+
+        public static void RegisterPage(Action<int, PageServices> bind, UINavigationController nav, UIService ui,
+            ISettingsPagePort settings, IAccountLogin account, IConfirmDialog confirm, IBattleTerminator battleTerminator)
+        {
+            if (bind == null) throw new ArgumentNullException(nameof(bind));
+            bind(PageIds.Page_Settings,
+                new SettingsPageServices(nav, ui, settings, account, confirm, battleTerminator));
+            ui.RegisterModal(PageIds.Page_Settings);
+        }
+
+        public ISettingsPagePort Settings { get; }
+        public IAccountLogin Account { get; }
+        public IConfirmDialog Confirm { get; }
+
+        public void LeaveMatch() => _battleTerminator.LeaveMatch();
     }
 }

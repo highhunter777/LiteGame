@@ -13,6 +13,8 @@ using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Anim;
 using LiteFramework.Core.Logging;
 using LiteFramework.Adapters.Unity;
+using LiteGame.HotFramework.UI.Navigation;
+using LiteGame.App.Contracts.BattleLifecycle;
 
 namespace LiteGame.Business.Lobby.Rooms.Presentation
 {
@@ -425,6 +427,27 @@ namespace LiteGame.Business.Lobby.Rooms.Presentation
             _closed = true;
             ResetCharacterInteraction();
             PageListSource.Clear(_roomsList);
+        }
+    }
+
+    public sealed class LobbyPageServices : PageServices
+    {
+        public LobbyPageServices(UINavigationController nav, UIService ui, ILobbySession meta,
+            Func<IReadOnlyList<LobbyMapOption>> maps) : base(nav, ui)
+        {
+            Meta = meta ?? throw new ArgumentNullException(nameof(meta));
+            Maps = maps ?? throw new ArgumentNullException(nameof(maps));
+        }
+        public ILobbySession Meta { get; }
+        public Func<IReadOnlyList<LobbyMapOption>> Maps { get; }
+
+        public static void RegisterPages(Action<int, PageServices> bind, UINavigationController nav,
+            UIService ui, ILobbySession lobby, Func<IReadOnlyList<LobbyMapOption>> maps, IBattleTerminator battleTerminator,
+            IRoomWaitingSession waitingSession)
+        {
+            if (bind == null) throw new ArgumentNullException(nameof(bind));
+            bind(PageIds.Page_Lobby, new LobbyPageServices(nav, ui, lobby, maps));
+            bind(PageIds.Page_Room, new RoomPageServices(nav, ui, battleTerminator, waitingSession));
         }
     }
 }

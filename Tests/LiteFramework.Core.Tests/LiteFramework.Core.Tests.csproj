@@ -45,12 +45,9 @@
   -->
   <ItemGroup>
     <Compile Include="..\..\Assets\LiteGame\App\GameFlow\Recovery\AccountReentry.cs" Link="Procedure\AccountReentry.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\IAccountLoginControl.cs" Link="Meta\Abstractions\IAccountLoginControl.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\AccountContracts.cs" Link="Meta\Abstractions\AccountContracts.cs" />
     <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\AccountSession.cs" Link="Meta\AccountSession.cs" />
     <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\AccountDomain.cs" Link="Meta\AccountDomain.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\IMetaConfigFacts.cs" Link="Meta\Abstractions\IMetaConfigFacts.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\IAccountDomain.cs" Link="Meta\Abstractions\IAccountDomain.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\AccountCloseReason.cs" Link="Meta\Abstractions\AccountCloseReason.cs" />
     <Compile Include="..\..\Assets\LiteGame\App\Contracts\BattleLifecycle\BattleLifecycleContracts.cs" Link="App\Contracts\BattleLifecycle\BattleLifecycleContracts.cs" />
   </ItemGroup>
 
@@ -62,13 +59,9 @@
   -->
   <ItemGroup>
     <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Http\AccountJson.cs" Link="Meta\AccountJson.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\MetaFailureKind.cs" Link="Meta\MetaFailureKind.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\MetaFailure.cs" Link="Meta\MetaFailure.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\MetaCall.cs" Link="Meta\MetaCall.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\MetaErrorCodes.cs" Link="Meta\MetaErrorCodes.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\MetaCallContracts.cs" Link="Meta\MetaCallContracts.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\Logic\RoomEndpoint.cs" Link="Meta\RoomEndpoint.cs" />
     <Compile Include="..\..\Assets\LiteGame\Business\Lobby\Rooms\Logic\Http\MetaJson.cs" Link="Meta\MetaJson.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Business\Lobby\Rooms\Logic\Http\MetaWireValidator.cs" Link="Meta\MetaWireValidator.cs" />
   </ItemGroup>
 
 

@@ -9,6 +9,7 @@ using LiteFramework.Core.Logging;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.HotFramework.UI.Pages;
+using LiteGame.HotFramework.UI.Navigation;
 
 namespace LiteGame.Business.Account.Login.Presentation
 {
@@ -112,5 +113,21 @@ namespace LiteGame.Business.Account.Login.Presentation
         }
 
         protected override void OnPageHide() => _busy = false;
+    }
+
+    public sealed class LoginPageServices : PageServices
+    {
+        public LoginPageServices(UINavigationController nav, UIService ui, IAccountLogin account) : base(nav, ui)
+        {
+            Account = account ?? throw new ArgumentNullException(nameof(account));
+        }
+        public IAccountLogin Account { get; }
+
+        public static void RegisterPage(Action<int, PageServices> bind, UINavigationController nav,
+            UIService ui, IAccountLogin account)
+        {
+            if (bind == null) throw new ArgumentNullException(nameof(bind));
+            bind(PageIds.Page_Login, new LoginPageServices(nav, ui, account));
+        }
     }
 }

@@ -2,6 +2,9 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteGame.App.Contracts.BattleLifecycle;
+using LiteGame.HotFramework.UI.Runtime;
+using LiteGame.HotFramework.UI.Navigation;
+using LiteGame.HotFramework.UI.Pages;
 
 namespace LiteGame.Business.Lobby.Rooms.Presentation
 {
@@ -97,5 +100,25 @@ namespace LiteGame.Business.Lobby.Rooms.Presentation
         {
             if (!_disposed) _view.RenderWaitingRoom(_waitingSession.Snapshot);
         }
+    }
+
+    /// <summary>房间页导航数据：房号（换票结果；空 = 不显房号）。</summary>
+    public sealed class RoomPageData : IUIData
+    {
+        public readonly string RoomId;
+
+        public RoomPageData(string roomId) => RoomId = roomId ?? string.Empty;
+    }
+
+    public sealed class RoomPageServices : PageServices
+    {
+        public RoomPageServices(UINavigationController nav, UIService ui, IBattleTerminator battleTerminator,
+            IRoomWaitingSession waitingSession) : base(nav, ui)
+        {
+            BattleTerminator = battleTerminator ?? throw new ArgumentNullException(nameof(battleTerminator));
+            WaitingSession = waitingSession ?? throw new ArgumentNullException(nameof(waitingSession));
+        }
+        public IBattleTerminator BattleTerminator { get; }
+        public IRoomWaitingSession WaitingSession { get; }
     }
 }

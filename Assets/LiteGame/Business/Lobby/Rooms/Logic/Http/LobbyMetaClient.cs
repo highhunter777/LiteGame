@@ -8,14 +8,11 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using UnityEngine.Networking;
-
 using LiteProtocol.MetaWire;
 using LiteProtocol.MetaWire.Core;
 using LiteProtocol.MetaWire.Lobby;
 using LiteProtocol.MetaWire.Match;
-
 using LiteFramework.Core.Serialization;
-
 
 namespace LiteGame.Business.Lobby.Rooms.Logic.Http
 {
@@ -68,5 +65,11 @@ namespace LiteGame.Business.Lobby.Rooms.Logic.Http
         private static string DefaultRequestId()
             => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString("x")
                + "-" + UnityEngine.Random.Range(0, 1_000_000);
+    }
+
+    /// <summary>产品云端测试房模板标识；普通玩家建房不指定模板。</summary>
+    public static class RoomTemplates
+    {
+        public const string TestRoomTemplate = "sandbox";
     }
 }

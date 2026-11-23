@@ -5,6 +5,9 @@ using Cysharp.Threading.Tasks;
 using LiteFramework.Core.Logging;
 using LiteGame.App.Contracts;
 using LiteGame.Business.Lobby.Records.Logic.Contracts;
+using LiteGame.HotFramework.UI.Runtime;
+using LiteGame.HotFramework.UI.Navigation;
+using LiteGame.HotFramework.UI.Pages;
 
 namespace LiteGame.Business.Lobby.Records.Presentation
 {
@@ -51,5 +54,15 @@ namespace LiteGame.Business.Lobby.Records.Presentation
             }
             _view.ShowRecords(rows);
         }
+    }
+
+    public sealed class RecordsPageServices : PageServices
+    {
+        public RecordsPageServices(UINavigationController nav, UIService ui, IRecordsQuery records) : base(nav, ui)
+        {
+            Records = records ?? throw new ArgumentNullException(nameof(records));
+        }
+
+        public IRecordsQuery Records { get; }
     }
 }
