@@ -158,7 +158,7 @@ namespace LiteGame.Dev.Assembly
                     {
                         new FeatureDebugTunables(session),
                         new WeaponDebugTunables(session),
-                        WeakNet,
+                        new WeakNetDebugTunables(WeakNet),
                     };
                     if (simParams != null) tunableProviders.Add(new SimParamsDebugTunables(simParams));
                     Kernel = new DebugKernel(commands, input, battleLogContext, tunableProviders, WeakNet,

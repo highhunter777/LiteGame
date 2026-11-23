@@ -14,6 +14,7 @@
         "LiteGame.Bootstrap",
         "LiteGame.App.Contracts",
         "LiteGame.Adapters.Dev",
+        "LiteGame.Dev.WeakNet",
         "LiteSim",
         "LiteProtocol",
         "LiteCodec",

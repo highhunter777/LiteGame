@@ -7,6 +7,7 @@
     "LiteFramework",
     "LiteGame.Bootstrap",
     "LiteGame.Adapters.Dev",
+    "LiteGame.Dev.WeakNet",
     "LiteGame.Editor.Core",
     "HybridCLR.Editor",
     "LiteNet",

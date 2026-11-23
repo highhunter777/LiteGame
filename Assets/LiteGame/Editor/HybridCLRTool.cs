@@ -29,6 +29,7 @@ namespace LiteGame.Editor
         private static readonly string[] DevelopmentHotAssemblies =
         {
             "LiteGame.Adapters.Dev",
+            "LiteGame.Dev.WeakNet",
         };
 
         [Serializable]

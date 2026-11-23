@@ -15,6 +15,7 @@
     "Cinemachine",
     "LiteGame.Bootstrap",
     "LiteGame.Adapters.Dev",
+    "LiteGame.Dev.WeakNet",
     "LiteGame.Editor",
     "LiteGame.Editor.Core",
     "LiteNet",

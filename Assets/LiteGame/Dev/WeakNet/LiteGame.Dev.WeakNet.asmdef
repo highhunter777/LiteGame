@@ -1,0 +1,19 @@
+{
+  "name": "LiteGame.Dev.WeakNet",
+  "rootNamespace": "LiteGame.Dev.WeakNet",
+  "references": [
+    "LiteNet",
+    "LiteFramework.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

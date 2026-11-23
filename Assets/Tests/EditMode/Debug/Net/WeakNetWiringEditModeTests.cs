@@ -203,7 +203,7 @@ namespace LiteGame.Tests.EditMode
             var commands = new CommandBus(true);
             using (commands.Register(new SetWeakNetPresetHandler(runtime), new CommandOptions(true, "弱网预设")))
             {
-                var kernel = new DebugKernel(commands, null, new BattleLogContext(), new IDebugTunableProvider[] { runtime }, runtime);
+                var kernel = new DebugKernel(commands, null, new BattleLogContext(), new IDebugTunableProvider[] { new WeakNetDebugTunables(runtime) }, runtime);
                 runtime.Wrap(new FakeTransport());
                 Assert.IsTrue(kernel.TrySetWeakNetPreset("mobile", out string error), error);
                 Assert.IsTrue(kernel.WeakNet.Enabled);

@@ -4,16 +4,15 @@ using System.Collections.Generic;
 using LiteNet.Transport;
 
 
-using LiteGame.Dev.Tunables;
 using LiteGame.Dev.WeakNet.Stats;
 using LiteGame.Dev.WeakNet.Transport;
 namespace LiteGame.Dev.WeakNet.Profile
 {
     /// <summary>
-    /// 弱网注入运行实例：持有当前 profile、包装真传输、提供只读快照与数值调参描述。
-    /// 不新增 public static 可变状态；装配点只在 ContainerModule 的开发宏内。
+    /// 弱网注入运行实例：持有当前 profile、包装真传输、提供只读快照。
+    /// 独立于 Dev 面板存在；调参投影由 Dev/Tunables 的适配器挂载。
     /// </summary>
-    public sealed class WeakNetRuntime : IDebugTunableProvider
+    public sealed class WeakNetRuntime
     {
         private readonly Func<long> _nowMs;
         private WeakNetProfile _profile = WeakNetProfile.None;
@@ -83,36 +82,6 @@ namespace LiteGame.Dev.WeakNet.Profile
         {
             WeakNetStats stats = _active != null ? _active.Stats : WeakNetStats.Empty;
             return new WeakNetSnapshot(_profile.Enabled && _active != null, _preset, _profile, stats);
-        }
-
-        public void CollectDebugTunables(ICollection<DebugTunable> into)
-        {
-            Add(into, "net.latency", "网络延迟", "ms", 0, 1000, () => _profile.LatencyMs, v => TrySetNumeric("latency", v, out _));
-            Add(into, "net.jitter", "网络抖动", "ms", 0, 500, () => _profile.JitterMs, v => TrySetNumeric("jitter", v, out _));
-            Add(into, "net.loss", "丢包率", "‰", 0, 1000, () => _profile.LossPermille, v => TrySetNumeric("loss", v, out _));
-            Add(into, "net.dup", "重复率", "‰", 0, 1000, () => _profile.DuplicatePermille, v => TrySetNumeric("dup", v, out _));
-            Add(into, "net.reorder", "乱序率", "‰", 0, 1000, () => _profile.ReorderPermille, v => TrySetNumeric("reorder", v, out _));
-        }
-
-        private static void Add(ICollection<DebugTunable> into, string id, string label, string unit,
-            float min, float max, Func<float> get, Action<float> set)
-        {
-            into.Add(new DebugTunable
-            {
-                Id = id,
-                Group = "弱网",
-                Label = $"{label}（{unit}）",
-                Tags = "net weak",
-                Kind = DebugTunableKind.Float,
-                Scope = DebugTunableScope.Sandbox,
-                Default = get(),
-                Min = min,
-                Max = max,
-                Decimals = 0,
-                RuntimeVisible = true,
-                Get = get,
-                Set = set,
-            });
         }
 
         private static int Clamp(int value, int min, int max) => value < min ? min : value > max ? max : value;
