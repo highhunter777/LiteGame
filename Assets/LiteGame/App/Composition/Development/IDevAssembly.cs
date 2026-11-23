@@ -17,7 +17,7 @@ using LiteFramework.Core.Event;
 using LiteFramework.Services.Scene;
 
 
-namespace LiteGame.App.Development
+namespace LiteGame.App.Composition.Development
 {
     /// <summary>
     /// 开发装配端口（由 `LiteGame.Dev` 实现；产品程序集只认本接口，不引用开发程序集）。

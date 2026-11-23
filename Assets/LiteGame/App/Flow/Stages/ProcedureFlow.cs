@@ -16,7 +16,7 @@ using LiteProtocol.MetaWire;
 using LiteFramework.Adapters.Unity.Async;
 using LiteFramework.Core.Fsm;
 
-namespace LiteGame.App.Lifecycle
+namespace LiteGame.App.Flow.Stages
 {
     /// <summary>
     /// 流程域的房间动作实现：单操作占用、取票/建房、票据校验与 Match 排队；不持 Meta 具体服务。

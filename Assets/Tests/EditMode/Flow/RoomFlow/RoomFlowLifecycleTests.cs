@@ -12,7 +12,8 @@ using LiteGame.App.Pages;
 using NUnit.Framework;
 using UnityEngine;
 using LiteGame.Battle.Settlement;
-using LiteGame.App.Lifecycle;
+using LiteGame.App.Flow.Stages;
+using LiteGame.App.Flow.Recovery;
 
 
 namespace LiteGame.Tests.EditMode

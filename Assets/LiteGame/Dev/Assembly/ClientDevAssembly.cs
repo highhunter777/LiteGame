@@ -9,7 +9,7 @@ using System.Runtime.ExceptionServices;
 using LiteFramework;
 using UnityEngine;
 using LiteGame;
-using LiteGame.App.Development;
+using LiteGame.App.Composition.Development;
 using LiteGame.App.Contracts.BattleLifecycle;
 using LiteNet.Transport;
 

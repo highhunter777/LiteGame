@@ -1,5 +1,5 @@
 
-namespace LiteGame.App.Lifecycle
+namespace LiteGame.App.Flow.Stages
 {
     public enum ProcedureId
     {

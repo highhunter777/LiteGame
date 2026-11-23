@@ -13,7 +13,7 @@ using LiteFramework.Adapters.Unity.Async;
 
 
 
-namespace LiteGame.App.Lifecycle
+namespace LiteGame.App.Flow.Stages
 {
     /// <summary>
     /// 错误流程：任何流程 Fail 后的落点。

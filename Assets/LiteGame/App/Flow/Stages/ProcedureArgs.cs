@@ -7,7 +7,7 @@ using System;
 using LiteFramework;
 
 
-namespace LiteGame.App.Lifecycle
+namespace LiteGame.App.Flow.Stages
 {
     /// <summary>
     /// 流程迁移 payload（通用状态机 `StageMachine&lt;ProcedureId, ProcedureArgs&gt;` 的 `TReq`）：

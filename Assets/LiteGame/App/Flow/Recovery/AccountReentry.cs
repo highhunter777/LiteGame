@@ -10,7 +10,7 @@ using LiteFramework;
 using LiteFramework.Core.Logging;
 
 
-namespace LiteGame.App.Lifecycle
+namespace LiteGame.App.Flow.Recovery
 {
     /// <summary>
     /// 账号重入单点（《客户端依赖注入专项设计》§6.2「重新登录」）。

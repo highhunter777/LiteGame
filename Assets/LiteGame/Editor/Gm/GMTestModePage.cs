@@ -14,7 +14,7 @@ using LiteGame.Business.Account.Login.Logic;
 using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.Business.Account.Login.Logic.Http;
 using LiteGame.Business.Account.Login.Logic.Contracts;
-using LiteGame.App.Deployment;
+using LiteGame.App.Composition;
 using LiteGame.Dev.Assembly;
 using LiteGame.Dev.Kernel;
 using LiteGame.Battle.Dev.Session;

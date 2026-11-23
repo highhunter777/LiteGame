@@ -1,7 +1,7 @@
 ﻿using LiteGame.Battle.Session.Online.Logic.Contracts;
-using LiteGame.App.Development;
+using LiteGame.App.Composition.Development;
 
-namespace LiteGame.App.Development
+namespace LiteGame.App.Composition.Development
 {
 
     /// <summary>

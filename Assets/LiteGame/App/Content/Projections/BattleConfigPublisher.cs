@@ -12,7 +12,7 @@ using LiteSim.Movement;
 using cfg;
 using LiteGame.Battle;
 
-namespace LiteGame.App.Content.Config
+namespace LiteGame.App.Content.Projections
 {
     /// <summary>战斗配置投影与读口发布；调用前必须完成配置候选校验。</summary>
     public sealed class BattleConfigPublisher

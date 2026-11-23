@@ -35,7 +35,7 @@ namespace LiteFramework.Core.Tests
             string service = File.ReadAllText(Path.Combine(root,
                 "Assets/LiteFramework/Hosting/Recovery/ErrorRecoveryService.cs"));
             string actions = File.ReadAllText(Path.Combine(root,
-                "Assets/LiteGame/App/Lifecycle/AppRecoveryActions.cs"));
+                "Assets/LiteGame/App/Flow/Recovery/AppRecoveryActions.cs"));
             string content = File.ReadAllText(Path.Combine(root,
                 "Assets/LiteGame/App/Composition/CompositionRoot.cs"));
             string procedure = File.ReadAllText(Path.Combine(root,

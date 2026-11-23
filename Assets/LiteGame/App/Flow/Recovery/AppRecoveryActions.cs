@@ -10,7 +10,7 @@ using LiteFramework.Hosting.Recovery;
 using LiteFramework.Services.Content.Activation;
 
 
-namespace LiteGame.App.Lifecycle
+namespace LiteGame.App.Flow.Recovery
 {
     /// <summary>
     /// 生产恢复动作：导出诊断到 persistentDataPath/recovery/。

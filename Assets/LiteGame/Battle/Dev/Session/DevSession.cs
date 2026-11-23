@@ -2,7 +2,7 @@ using LiteGame.Battle.Session.Local.Logic.Contracts;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using LiteFramework.Core.Logging;
 using LiteGame.App.Contracts.BattleLifecycle;
-using LiteGame.App.Development;
+using LiteGame.App.Composition.Development;
 using LiteSim.Match;
 
 namespace LiteGame.Battle.Dev.Session

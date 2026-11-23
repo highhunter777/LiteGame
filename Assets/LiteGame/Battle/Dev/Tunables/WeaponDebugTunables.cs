@@ -7,7 +7,7 @@ using LiteSim.Weapons;
 using UnityEngine;
 using LiteGame;
 using LiteGame.Battle.Dev.Session;
-using LiteGame.App.Development;
+using LiteGame.App.Composition.Development;
 using LiteGame.Dev.Tunables;
 using LiteSim.Match;
 

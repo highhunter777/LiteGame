@@ -1,6 +1,6 @@
 using LiteGame.Business.Account.Login.Logic;
 using LiteGame.Business.Account.Login.Logic.Contracts;
-using LiteGame.App.Lifecycle;
+using LiteGame.App.Flow.Recovery;
 using LiteGame.App.Contracts.BattleLifecycle;
 using System;
 using System.Collections.Generic;

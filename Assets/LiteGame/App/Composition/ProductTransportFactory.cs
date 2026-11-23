@@ -2,9 +2,9 @@ using LiteGame.Battle.Session.Local.Logic.Contracts;
 using LiteGame.Battle.Session.Online.Logic;
 using LiteGame.Battle.Session.Online.Logic.Transport;
 using LiteGame.App.Content.Config;
-using LiteGame.App.Deployment;
+using LiteGame.App.Composition;
 using System;
-using LiteGame.App.Development;
+using LiteGame.App.Composition.Development;
 using LiteNet.Transport;
 
 using LiteFramework.Hosting.Lifecycle;

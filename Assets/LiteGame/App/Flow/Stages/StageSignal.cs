@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 
-namespace LiteGame.App.Lifecycle
+namespace LiteGame.App.Flow.Stages
 {
     /// <summary>
     /// 一次性事件等待（"订阅 → 完成源 → await → finally 必退订"的**单一实现**）：流程层等 Reliable 信令（JoinAck / StartGame）与对局结束共用。

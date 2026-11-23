@@ -8,7 +8,8 @@ using LiteGame.App.Pages;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine.TestTools;
-using LiteGame.App.Lifecycle;
+using LiteGame.App.Flow.Stages;
+using LiteGame.App.Flow.Recovery;
 
 
 namespace LiteGame.Tests.EditMode

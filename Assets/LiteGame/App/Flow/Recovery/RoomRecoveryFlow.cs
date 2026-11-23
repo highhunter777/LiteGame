@@ -6,7 +6,7 @@ using LiteFramework.Core.Logging;
 using LiteGame.HotFramework.UI.Feedback;
 using LiteGame.App.Pages;
 
-namespace LiteGame.App.Lifecycle
+namespace LiteGame.App.Flow.Recovery
 {
     /// <summary>房间清理后的应用恢复流程：按操作代次反馈失败并恢复页面。</summary>
     internal sealed class RoomRecoveryFlow

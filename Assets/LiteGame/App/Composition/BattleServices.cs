@@ -26,7 +26,7 @@ using LiteFramework.Services.Entity;
 using LiteGame.HotFramework.Vfx.Handle;
 using LiteGame.HotFramework.Vfx.Model;
 using LiteGame.App.Content.Config;
-using LiteGame.App.Development;
+using LiteGame.App.Composition.Development;
 using LiteGame.App.Contracts.BattleLifecycle;
 
 namespace LiteGame.App.Composition

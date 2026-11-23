@@ -12,7 +12,8 @@ using LiteGame.Battle.Session.Online.Logic.Contracts;
 using LiteGame.Battle.Session.Online.Logic.Room;
 using LiteGame.Battle.View.Presentation.Assembly;
 using LiteGame.App.Contracts.BattleLifecycle;
-using LiteGame.App.Lifecycle;
+using LiteGame.App.Flow.Stages;
+using LiteGame.App.Flow.Recovery;
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -24,7 +25,7 @@ using UnityEngine;
 using LiteGame;
 
 
-using LiteGame.App.Development;
+using LiteGame.App.Composition.Development;
 using LiteFramework.Core.Errors;
 using LiteFramework.Core.Fsm;
 using LiteFramework.Core.Logging;

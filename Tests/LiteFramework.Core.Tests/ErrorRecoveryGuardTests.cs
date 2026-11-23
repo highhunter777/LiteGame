@@ -43,7 +43,7 @@ namespace LiteFramework.Core.Tests
             string content = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/App/Content/ClientContent.cs"));
             string composition = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/App/Composition/CompositionRoot.cs"));
             string bootstrap = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/Bootstrap/GameEntry.cs"));
-            string error = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/App/Lifecycle/ProcedureError.cs"));
+            string error = File.ReadAllText(Path.Combine(root, "Assets/LiteGame/App/Flow/Stages/ProcedureError.cs"));
 
             Assert.Contains("_content.PrepareAsync(ct)", composition);
             Assert.Contains("RecoveryPolicy.Default", content);

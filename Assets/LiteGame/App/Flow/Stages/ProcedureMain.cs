@@ -4,10 +4,10 @@ using System;
 using System.Threading;
 using LiteFramework.Core.Fsm;
 using LiteFramework.Core.Logging;
-using LiteGame.App.Development;
+using LiteGame.App.Composition.Development;
 using LiteGame.App.Contracts.BattleLifecycle;
 
-namespace LiteGame.App.Lifecycle
+namespace LiteGame.App.Flow.Stages
 {
     /// <summary>主菜单运行期。开发进房请求在此交给 Match。</summary>
     public sealed class ProcedureMain : ProcedureStageBase<ProcedureId, ProcedureArgs>

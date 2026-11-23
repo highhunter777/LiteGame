@@ -10,7 +10,7 @@ using LiteSim;
 using LiteGame.Battle;
 
 
-namespace LiteGame.App.Content.Config
+namespace LiteGame.App.Content.Projections
 {
     /// <summary>
     /// battlestrategy 表 → BattleStrategyProfile 的唯一投影点（客户端装载链）。

@@ -9,7 +9,8 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using NUnit.Framework;
 using UnityEngine.TestTools;
-using LiteGame.App.Lifecycle;
+using LiteGame.App.Flow.Stages;
+using LiteGame.App.Flow.Recovery;
 
 using LiteFramework.Core.Fsm;
 

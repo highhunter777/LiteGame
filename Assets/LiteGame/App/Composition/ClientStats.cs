@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using LiteFramework.Core.Diagnostics;
 
-namespace LiteGame.App.Diagnostics
+namespace LiteGame.App.Composition
 {
     /// <summary>Keeps the published statistics view stable and clears it when the client scope closes.</summary>
     internal sealed class ClientStats : IDisposable

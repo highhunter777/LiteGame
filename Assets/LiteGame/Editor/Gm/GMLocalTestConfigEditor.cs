@@ -1,6 +1,6 @@
 using System;
 using LiteGame.App.Contracts.BattleLifecycle;
-using LiteGame.App.Development;
+using LiteGame.App.Composition.Development;
 using LiteGame.Battle.Dev.Session;
 using LiteGame.Dev.Assembly;
 using LiteSim.Config;

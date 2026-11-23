@@ -25,7 +25,7 @@ using LiteProtocol.MetaWire.Match;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 
-using LiteGame.App.Deployment;
+using LiteGame.App.Composition;
 using LiteFramework.Core.Logging;
 using LiteFramework.Core.Scope;
 using LiteFramework.Hosting.Identity;
