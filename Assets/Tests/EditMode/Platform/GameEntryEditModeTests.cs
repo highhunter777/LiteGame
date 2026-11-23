@@ -9,7 +9,7 @@ using NUnit.Framework;
 using UnityEngine;
 using LiteGame.App;
 using LiteGame.App.Contracts.BattleLifecycle;
-using LiteGame.App.Startup.Probes;
+using LiteGame.Dev.Probes;
 using LiteGame.Bootstrap;
 using LiteFramework.Adapters.Newtonsoft;
 using LiteFramework.Adapters.Unity;
@@ -652,7 +652,7 @@ namespace LiteGame.Tests.EditMode
             var directory = global::LiteGame.App.UI.UIPageDirectory.Instance;
             global::LiteGame.HotFramework.UI.Runtime.IPageCatalog catalog = directory;
             Assert.AreNotEqual(typeof(global::LiteGame.App.UI.UIPageDirectory).Assembly, typeof(global::LiteGame.HotFramework.UI.Runtime.IPageCatalog).Assembly);
-            var ids = typeof(global::LiteGame.App.Contracts.Navigation.PageIds).GetFields(BindingFlags.Public | BindingFlags.Static)
+            var ids = typeof(global::LiteGame.App.Contracts.PageIds).GetFields(BindingFlags.Public | BindingFlags.Static)
                 .Where(field => field.IsLiteral && field.FieldType == typeof(int))
                 .Select(field => (int)field.GetRawConstantValue());
             CollectionAssert.AreEquivalent(ids, directory.All.Select(page => page.Id));

@@ -1,5 +1,5 @@
 using LiteGame.Battle.Hud.Presentation.Model;
-using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.App.Contracts;
 using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteGame.Battle.Combat.Feedback.Presentation.DamageNumbers;
 using LiteGame.Battle.World.View.Presentation.Entities;

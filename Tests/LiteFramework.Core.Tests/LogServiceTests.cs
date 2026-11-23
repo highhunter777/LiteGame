@@ -1,4 +1,4 @@
-using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.App.Contracts;
 using LiteGame.Battle.Session.Online.Logic.Diagnostics;
 using System;
 using System.Linq;

@@ -1,6 +1,6 @@
 using LiteFramework.Core.Logging;
 
-namespace LiteGame.App.Contracts.Diagnostics
+namespace LiteGame.App.Contracts
 {
     public static class GameLogTags
     {

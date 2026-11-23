@@ -1,4 +1,4 @@
-using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.App.Contracts;
 using LiteGame.Battle.World.Camera.Presentation.Adapters.Cinemachine;
 using System;
 using LiteFramework.Core.Logging;

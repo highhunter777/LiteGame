@@ -31,7 +31,11 @@ using LiteFramework.Core.Command;
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Event;
 using LiteFramework.Core.Logging;
+using LiteFramework.Services.Content.Loading;
+using LiteFramework.Services.Entity;
 using LiteFramework.Services.Scene;
+using LiteGame.Dev.Probes;
+using LiteGame.HotFramework.UI.Runtime;
 using LiteSim.Combat.Config;
 using LiteSim.Map;
 using LiteSim.Weapons;
@@ -101,6 +105,12 @@ namespace LiteGame.Dev.Assembly
                 return (testRoom, transport) => WeakNetWiring.Wrap(testRoom, transport,
                     decoration != null && !decoration.IsDisposed ? weakNet : null);
             }
+        }
+
+        public void ArmProbes(EntityService entities, PrefabLeaseCache leases, InputService input, UIService ui)
+        {
+            MemoryLoopProbe.TryArm(entities, leases);
+            InputModalProbe.TryArm(input, ui);
         }
 
         public IDisposable Decorate(CommandBus commands, IDevSession session, ISceneService scenes,

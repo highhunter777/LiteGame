@@ -1,4 +1,4 @@
-using LiteGame.App.Contracts.Navigation;
+using LiteGame.App.Contracts;
 using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.App.GameFlow.Battle;
 using System.Collections;

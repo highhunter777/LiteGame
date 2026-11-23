@@ -8,9 +8,7 @@ using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Entity;
 using LiteFramework.Adapters.Unity;
 
-
-
-namespace LiteGame.App.Startup.Probes
+namespace LiteGame.Dev.Probes
 {
     /// <summary>
     /// Player 循环内存与驻留上限实测探针（准入项「资源与缓存稳定」的"内存趋势/Player 循环记录"）。

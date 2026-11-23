@@ -1,4 +1,4 @@
-using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.App.Contracts;
 using LiteFramework;
 using UnityEngine;
 using UnityEngine.SceneManagement;

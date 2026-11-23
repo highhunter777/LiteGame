@@ -1,5 +1,5 @@
 using LiteGame.Battle.World.View.Presentation;
-using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.App.Contracts;
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;

@@ -19,7 +19,6 @@ using LiteGame.Content.Config;
 using LiteGame.App.Startup.Development;
 using LiteGame.App.GameFlow.Stages;
 using LiteGame.App.GameFlow.Recovery;
-using LiteGame.App.Startup.Probes;
 using LiteGame.Bootstrap;
 using UnityEngine;
 
@@ -78,10 +77,7 @@ namespace LiteGame.App
             DevHooks.Current?.InjectRuntimeTuners(_hostObject,
                 _composition.WorldClock, _composition.UIClock,
                 _composition.Events, Commands);
-
-            // 发布构建同样支持 -memloop 和 -inputmodal，由探针自行检查命令行。
-            MemoryLoopProbe.TryArm(_composition.Entities, _composition.PrefabLeases);
-            InputModalProbe.TryArm(_composition.Input, _composition.UI);
+            DevHooks.Current?.ArmProbes(_composition.Entities, _composition.PrefabLeases, _composition.Input, _composition.UI);
         }
 
         /// <summary>真实构造顺序与统计数量摘要；完整报告经调试控制台 <c>assembly</c> 查看。</summary>

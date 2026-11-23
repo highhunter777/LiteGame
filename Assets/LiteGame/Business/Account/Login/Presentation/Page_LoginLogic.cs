@@ -1,4 +1,4 @@
-using LiteGame.App.Contracts.Navigation;
+using LiteGame.App.Contracts;
 using UnityEngine;
 using UnityEngine.UI;
 using LiteGame.HotFramework.UI.Anim;
@@ -7,7 +7,6 @@ using Cysharp.Threading.Tasks;
 using LiteFramework.Adapters.Unity;
 using LiteFramework.Core.Logging;
 using LiteGame.HotFramework.UI.Runtime;
-using LiteGame.App.Contracts.Diagnostics;
 using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.HotFramework.UI.Pages;
 

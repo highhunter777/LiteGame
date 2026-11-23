@@ -1,4 +1,4 @@
-using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.App.Contracts;
 using LiteGame.Battle.Session.Entry.Logic.Contracts;
 using LiteGame.App.GameFlow.Stages;
 using LiteGame.App.GameFlow.Recovery;

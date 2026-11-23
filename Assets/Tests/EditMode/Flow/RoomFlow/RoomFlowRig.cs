@@ -32,7 +32,7 @@ using LiteFramework.Services.Scene;
 
 namespace LiteGame.Tests.EditMode
 {
-    /// <summary>当前生产接线：真实 StageMachine/ProcedureMatch/Battle/ProcedureFlow + 账户域/门面/票据源。</summary>
+    /// <summary>当前生产接线：真实 StageMachine/ProcedureMatch/Battle/BattleFlowController + 账户域/门面/票据源。</summary>
     internal sealed class RoomFlowRig
     {
         public readonly ClientScope RootScope = new ClientScope("Root");
@@ -53,7 +53,7 @@ namespace LiteGame.Tests.EditMode
         public readonly MetaLoginService LoginService;
         public readonly AccountTicketSource Tickets;
         public readonly global::LiteGame.Business.Lobby.Rooms.Logic.LobbySession Session;
-        public readonly ProcedureFlow Flow;
+        public readonly BattleFlowController Flow;
         public IBattleTerminator BattleTerminator => Flow;
         public readonly RecordingLoginSurface Surface = new();
         public readonly AccountReentry Reentry;
@@ -71,8 +71,18 @@ namespace LiteGame.Tests.EditMode
 
             Accounts = accounts ?? new ControlledMatchSessionFactory(RootScope);
             Match = new ProcedureMatch(Accounts, Lifetime, feedback);
-            Battle = new ProcedureBattle(null, null, new ControlledBattleCommands(), Views, RoomBridge,
-                Lifetime, default, false, Runs, pages, scenes ?? Scenes, new ControlledMapProvider(), feedback, null);
+            Battle = new ProcedureBattle(new ProcedureBattleDeps
+            {
+                Commands = new ControlledBattleCommands(),
+                Views = Views,
+                RoomSession = RoomBridge,
+                Lifetime = Lifetime,
+                Runs = Runs,
+                Pages = pages,
+                Scenes = scenes ?? Scenes,
+                Maps = new ControlledMapProvider(),
+                Feedback = feedback,
+            });
             Machine = new StageMachine<ProcedureId, ProcedureArgs>("RoomFlowTest",
                 (ProcedureId.Main, Main),
                 (ProcedureId.Error, Error),
@@ -80,7 +90,7 @@ namespace LiteGame.Tests.EditMode
                 (ProcedureId.Battle, Battle));
             Machine.Start(ProcedureId.Main);
 
-            Flow = new ProcedureFlow(Machine, Tickets, Lifetime, rootToken);
+            Flow = new BattleFlowController(Machine, Tickets, Lifetime, rootToken);
             Session = new global::LiteGame.Business.Lobby.Rooms.Logic.LobbySession(Domain, LoginService, lobbyAccount, Flow);
             Reentry = new AccountReentry(Flow, Flow, Domain, Surface);
         }

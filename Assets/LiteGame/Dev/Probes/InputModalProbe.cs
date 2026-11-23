@@ -1,5 +1,5 @@
 using LiteGame.Battle.Combat.Input.Logic;
-using LiteGame.App.Contracts.Navigation;
+using LiteGame.App.Contracts;
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -12,8 +12,7 @@ using UnityEngine;
 using LiteGame.App.UI;
 using LiteFramework.Adapters.Unity;
 
-
-namespace LiteGame.App.Startup.Probes
+namespace LiteGame.Dev.Probes
 {
     /// <summary>
     /// 模态输入恢复 Player 探针（准入项「UI 与表现可组合」的"模态输入恢复 Player 段"证据）。

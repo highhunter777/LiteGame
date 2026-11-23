@@ -1,4 +1,4 @@
-using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.App.Contracts;
 using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteSim.Combat.Config;
 using LiteSim.Config;
@@ -9,7 +9,8 @@ using LiteSim;
 using LiteSim.Combat;
 using LiteSim.Weapons;
 using LiteSim.Movement;
-using cfg;
+using cfg;
+
 using LiteGame.Battle;
 
 namespace LiteGame.Content.Projections

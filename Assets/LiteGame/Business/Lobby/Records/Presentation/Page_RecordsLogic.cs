@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using LiteGame.HotFramework.UI.Widgets;
-using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.App.Contracts;
 using LiteGame.Business.Lobby.Records.Logic.Contracts;
 using LiteGame.HotFramework.UI.Pages;
 using System;

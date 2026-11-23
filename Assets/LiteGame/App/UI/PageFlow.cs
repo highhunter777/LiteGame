@@ -1,6 +1,6 @@
 using LiteGame.App.GameFlow.Battle;
 using LiteGame.Battle.Settlement.Logic.Contracts;
-using LiteGame.App.Contracts.Navigation;
+using LiteGame.App.Contracts;
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;

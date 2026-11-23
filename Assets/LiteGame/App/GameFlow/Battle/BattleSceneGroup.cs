@@ -1,4 +1,4 @@
-using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.App.Contracts;
 using LiteGame.Battle.World.Map.Logic;
 using LiteGame.Battle.World.Map.Logic.Contracts;
 using System;

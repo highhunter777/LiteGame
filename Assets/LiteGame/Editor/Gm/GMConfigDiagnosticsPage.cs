@@ -1,4 +1,4 @@
-using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.App.Contracts;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,7 +10,8 @@ using LiteSim.Config;
 using LiteGame.Dev.Kernel;
 using LiteGame.Content.Config;
 using LiteGame.App.GameFlow.Stages;
-using LiteGame.App.GameFlow.Recovery;
+using LiteGame.App.GameFlow.Recovery;
+
 using LiteFramework.Core.Fsm;
 using LiteFramework.Core.Logging;
 using LiteFramework.Services.Content.Loading;

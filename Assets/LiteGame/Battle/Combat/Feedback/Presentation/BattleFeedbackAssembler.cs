@@ -1,6 +1,6 @@
 using LiteGame.Battle.Session.Local.Logic.Contracts;
 using LiteGame.Battle.Combat.Weapons.Presentation.Fx;
-using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.App.Contracts;
 using LiteGame.Battle.World.Camera.Presentation;
 using LiteGame.Battle.Combat.Feedback.Logic;
 using LiteGame.Battle.Combat.Feedback.Presentation.DamageNumbers;

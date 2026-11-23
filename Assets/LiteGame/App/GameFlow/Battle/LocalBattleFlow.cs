@@ -11,7 +11,7 @@ using LiteGame.App.Contracts.BattleLifecycle;
 
 namespace LiteGame.App.GameFlow.Battle
 {
-    internal sealed class OfflineTrainingFlow
+    internal sealed class LocalBattleFlow
     {
         private readonly OfflineTrainingFactory _sessions;
         private readonly IOfflineBattleViewGroupFactory _views;
@@ -29,7 +29,7 @@ namespace LiteGame.App.GameFlow.Battle
 
         public bool IsActive => _activeWork != null;
 
-        public OfflineTrainingFlow(OfflineTrainingFactory sessions, IOfflineBattleViewGroupFactory views,
+        public LocalBattleFlow(OfflineTrainingFactory sessions, IOfflineBattleViewGroupFactory views,
             BattleSceneGroup scenes, InputService input, IBattlePresentationFlow pages,
             FeedbackService feedback, Func<bool> cameraReady, RoomFlowLifetime lifetime)
         {

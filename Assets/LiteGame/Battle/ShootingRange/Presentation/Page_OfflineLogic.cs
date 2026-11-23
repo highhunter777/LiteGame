@@ -3,7 +3,7 @@ using UnityEngine.UI;
 using LiteGame.HotFramework.UI.Anim;
 using System;
 using LiteGame.HotFramework.UI.Runtime;
-using LiteGame.App.Contracts.Navigation;
+using LiteGame.App.Contracts;
 using LiteGame.HotFramework.UI.Pages;
 
 namespace LiteGame.Battle.ShootingRange.Presentation

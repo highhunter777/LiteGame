@@ -1,4 +1,4 @@
-using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.App.Contracts;
 using System;
 using System.Collections.Generic;
 using System.Runtime.ExceptionServices;

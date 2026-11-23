@@ -1,23 +1,8 @@
-using LiteGame.App.GameFlow.Battle;
-using LiteGame.Battle.World.Camera.Presentation;
-using LiteGame.Battle.Combat.Config.Logic;
-using LiteGame.Battle.Combat.Input.Logic;
-using LiteGame.Battle.Combat.Input.Presentation;
-using LiteGame.Battle.World.Map.Logic;
-using LiteGame.Battle.World.Map.Logic.Contracts;
-using LiteGame.Battle.Session.Entry.Logic;
-using LiteGame.Battle.Session.Local.Logic;
-using LiteGame.Battle.Session.Local.Logic.Contracts;
-using LiteGame.Battle.Session.Logic.Contracts;
-using LiteGame.Battle.Session.Online.Logic.Diagnostics;
-using LiteGame.Battle.Session.Online.Logic.Room;
-using LiteGame.App.Contracts.Navigation;
-using LiteGame.HotFramework.UI.Pages;
-using System;
+using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
 using System.Threading;
-using Cysharp.Threading.Tasks;
-using LiteFramework;
+using System;
+using UnityEngine;
 using LiteFramework.Adapters.YooAsset;
 using LiteFramework.Core.Clock;
 using LiteFramework.Core.Diagnostics;
@@ -29,40 +14,55 @@ using LiteFramework.Core.Scope;
 using LiteFramework.Hosting.Identity;
 using LiteFramework.Hosting.Lifecycle;
 using LiteFramework.Hosting.Recovery;
-using LiteFramework.Services.Content.Patch;
 using LiteFramework.Services.Content.Loading;
+using LiteFramework.Services.Content.Patch;
 using LiteFramework.Services.Entity;
 using LiteFramework.Services.Scene;
 using LiteFramework.Services.Settings;
-using LiteGame.HotFramework.UI.Anim;
-using LiteGame.HotFramework.UI.Runtime;
-using LiteGame.Business.Account.Login.Logic;
+using LiteFramework;
+using LiteSim.Config;
+using LiteSim.Map;
+using LiteGame.App.Contracts.BattleLifecycle;
+using LiteGame.App.Contracts;
+using LiteGame.App.GameFlow.Battle;
+using LiteGame.App.GameFlow.Recovery;
+using LiteGame.App.GameFlow.Stages;
+using LiteGame.App.Startup.Development;
+using LiteGame.App.UI;
+using LiteGame.Battle.Combat.Config.Logic;
+using LiteGame.Battle.Combat.Input.Logic;
+using LiteGame.Battle.Combat.Input.Presentation;
+using LiteGame.Battle.Session.Entry.Logic;
+using LiteGame.Battle.Session.Local.Logic.Contracts;
+using LiteGame.Battle.Session.Local.Logic;
+using LiteGame.Battle.Session.Logic.Contracts;
+using LiteGame.Battle.Session.Online.Logic.Diagnostics;
+using LiteGame.Battle.Session.Online.Logic.Room;
+using LiteGame.Battle.Settlement.Presentation;
+using LiteGame.Battle.ShootingRange.Presentation;
+using LiteGame.Battle.World.Camera.Presentation;
+using LiteGame.Battle.World.Map.Logic.Contracts;
+using LiteGame.Battle.World.Map.Logic;
+using LiteGame.Battle;
+using LiteGame.Bootstrap.Content;
 using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.Business.Account.Login.Logic.Http;
+using LiteGame.Business.Account.Login.Logic;
 using LiteGame.Business.Account.Login.Presentation;
-using LiteGame.Content;
-using LiteGame.Content.Config;
-using LiteGame.App.Startup.Development;
-using LiteGame.App.GameFlow.Stages;
-using LiteGame.App.GameFlow.Recovery;
-using LiteGame.App.UI;
-using LiteGame.Battle;
-using LiteGame.Battle.ShootingRange.Presentation;
-using LiteGame.Battle.Settlement.Presentation;
-using LiteGame.Bootstrap.Content;
-using LiteGame.Business.Lobby.Rooms.Logic;
-using LiteGame.Business.Lobby.Rooms.Logic.Contracts;
-using LiteGame.Business.Lobby.Rooms.Presentation;
-using LiteGame.Business.Lobby.Rooms.Logic.Http;
-using LiteGame.App.Contracts.BattleLifecycle;
 using LiteGame.Business.Lobby.Records.Logic;
 using LiteGame.Business.Lobby.Records.Presentation;
-using LiteSim.Config;
-using LiteGame.Business.Settings.Preferences.Logic;
+using LiteGame.Business.Lobby.Rooms.Logic.Contracts;
+using LiteGame.Business.Lobby.Rooms.Logic.Http;
+using LiteGame.Business.Lobby.Rooms.Logic;
+using LiteGame.Business.Lobby.Rooms.Presentation;
 using LiteGame.Business.Settings.Preferences.Logic.Contracts;
+using LiteGame.Business.Settings.Preferences.Logic;
 using LiteGame.Business.Settings.Preferences.Presentation;
-using LiteSim.Map;
-using UnityEngine;
+using LiteGame.Content.Config;
+using LiteGame.Content;
+using LiteGame.HotFramework.UI.Anim;
+using LiteGame.HotFramework.UI.Pages;
+using LiteGame.HotFramework.UI.Runtime;
 
 namespace LiteGame.App.Startup
 {
@@ -95,7 +95,7 @@ namespace LiteGame.App.Startup
         private RoomBridge _roomBridge;
         private IAccountReentry _accountReentry;
         private PageFlow _pageFlow;
-        private ProcedureFlow _procedureFlow;
+        private BattleFlowController _procedureFlow;
         private ProcedureBattle _procedureBattle;
 
         private ITimelineRunner _timelineRunner;
@@ -394,11 +394,11 @@ namespace LiteGame.App.Startup
             var lifetime = new RoomFlowLifetime(rootToken);
             var roomRecovery = new RoomRecoveryFlow(_pageFlow, _ui.Feedback, rootToken);
             lifetime.RecoveryStep = roomRecovery.RecoverAsync;
-            ProcedureFlow flow = null;
+            BattleFlowController flow = null;
             try
             {
                 _machine = CreateMachine(rootToken, recovery, lifetime);
-                flow = new ProcedureFlow(_machine, _roomTickets, lifetime, rootToken);
+                flow = new BattleFlowController(_machine, _roomTickets, lifetime, rootToken);
                 Own(flow);
             }
             catch
@@ -418,11 +418,25 @@ namespace LiteGame.App.Startup
         private StageMachine<ProcedureId, ProcedureArgs> CreateMachine(
             CancellationToken rootToken, ErrorRecoveryService recovery, RoomFlowLifetime lifetime)
         {
-            _procedureBattle = new ProcedureBattle(Input, Camera, _battle.Commands, BattleViews, _roomBridge,
-                lifetime, rootToken, requireCamera: true, runs: _battle.Runs, pages: _pageFlow, scenes: Scenes,
-                maps: Map, feedback: _ui.Feedback, devSession: DevSession,
-                offlineTraining: new OfflineTrainingFactory(_rootScope, Map, Config.TableCombatValues,
-                    Config.Weapons, Config.Strategy.Rules, DevHooks.Current?.CreateLocalBattleSimulation));
+            _procedureBattle = new ProcedureBattle(new ProcedureBattleDeps
+            {
+                Input = Input,
+                Camera = Camera,
+                Commands = _battle.Commands,
+                Views = BattleViews,
+                RoomSession = _roomBridge,
+                Lifetime = lifetime,
+                RootToken = rootToken,
+                RequireCamera = true,
+                Runs = _battle.Runs,
+                Pages = _pageFlow,
+                Scenes = Scenes,
+                Maps = Map,
+                Feedback = _ui.Feedback,
+                DevSession = DevSession,
+                OfflineTraining = new OfflineTrainingFactory(_rootScope, Map, Config.TableCombatValues,
+                    Config.Weapons, Config.Strategy.Rules, DevHooks.Current?.CreateLocalBattleSimulation),
+            });
             return new StageMachine<ProcedureId, ProcedureArgs>("Procedure",
                 (ProcedureId.Main, new ProcedureMain(rootToken, DevSession, request => _procedureFlow.StartLocal(request))),
                 (ProcedureId.Match, new ProcedureMatch(MatchSessions,

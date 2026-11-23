@@ -1,4 +1,4 @@
-using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.App.Contracts;
 using LiteGame.Battle.Session.Logic.Contracts;
 using LiteGame.Battle.Session.Online.Logic.Identity;
 using LiteGame.Battle.Simulation.Prediction.Logic;

@@ -1,5 +1,4 @@
 using LiteGame.Business.Lobby.Rooms.Logic.Contracts;
-using LiteGame.App.GameFlow.Battle;
 using LiteGame.Battle.Session.Entry.Logic;
 using LiteGame.Battle.Session.Entry.Logic.Contracts;
 using LiteGame.Business.Account.Login.Logic;
@@ -14,13 +13,14 @@ using LiteFramework;
 using LiteProtocol.MetaWire;
 using LiteFramework.Adapters.Unity;
 using LiteFramework.Core.Fsm;
+using LiteGame.App.GameFlow.Stages;
 
-namespace LiteGame.App.GameFlow.Stages
+namespace LiteGame.App.GameFlow.Battle
 {
     /// <summary>
     /// 流程域的房间动作实现：单操作占用、取票/建房、票据校验与 Match 排队；不持 Meta 具体服务。
     /// </summary>
-    internal sealed class ProcedureFlow : IBattleLauncher, IBattleTerminator, IAccountLoginControl, IDisposable
+    internal sealed class BattleFlowController : IBattleLauncher, IBattleTerminator, IAccountLoginControl, IDisposable
     {
         private const string BusyCode = "room.flow-busy";
         private const string InvalidCode = "room.flow-invalid";
@@ -32,7 +32,7 @@ namespace LiteGame.App.GameFlow.Stages
         private readonly int _leaveTimeoutMs;
         private bool _disposed;
 
-        public ProcedureFlow(StageMachine<ProcedureId, ProcedureArgs> machine, IRoomTicketSource tickets,
+        public BattleFlowController(StageMachine<ProcedureId, ProcedureArgs> machine, IRoomTicketSource tickets,
             RoomFlowLifetime lifetime, CancellationToken rootToken = default, int leaveTimeoutMs = 10000)
         {
             _machine = machine ?? throw new ArgumentNullException(nameof(machine));
@@ -219,13 +219,13 @@ namespace LiteGame.App.GameFlow.Stages
         {
             RoomFlowOperation operation = _lifetime.Current;
             if (ObserveLeaveTerminal(operation))
-                RecoverAndReleaseAsync(operation, afterTransition: true).ForgetLogged(nameof(ProcedureFlow));
+                RecoverAndReleaseAsync(operation, afterTransition: true).ForgetLogged(nameof(BattleFlowController));
         }
 
         private void OnCleanupChanged(RoomFlowOperation operation)
         {
             if (ObserveLeaveTerminal(operation))
-                RecoverAndReleaseAsync(operation, afterTransition: false).ForgetLogged(nameof(ProcedureFlow));
+                RecoverAndReleaseAsync(operation, afterTransition: false).ForgetLogged(nameof(BattleFlowController));
         }
 
         private bool ObserveLeaveTerminal(RoomFlowOperation operation)
@@ -287,7 +287,7 @@ namespace LiteGame.App.GameFlow.Stages
 
         private void ThrowIfDisposed()
         {
-            if (_disposed) throw new ObjectDisposedException(nameof(ProcedureFlow));
+            if (_disposed) throw new ObjectDisposedException(nameof(BattleFlowController));
         }
     }
 }

@@ -1,4 +1,4 @@
-using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.App.Contracts;
 using LiteGame.Battle.World.Camera.Presentation;
 using LiteGame.Battle.Combat.Commands.Logic;
 using LiteGame.Battle.Combat.Input.Logic;
@@ -51,6 +51,26 @@ namespace LiteGame.App.GameFlow.Battle
         void CloseRoomIfOpen();
     }
 
+    /// <summary>对局流程构造依赖包（收口原 15 参数构造函数）。</summary>
+    internal struct ProcedureBattleDeps
+    {
+        public InputService Input;
+        public ICameraService Camera;
+        public IBattleCommands Commands;
+        public IBattleViewGroupFactory Views;
+        public IRoomSessionBridge RoomSession;
+        public RoomFlowLifetime Lifetime;
+        public CancellationToken RootToken;
+        public bool RequireCamera;
+        public IBattleRunFactory Runs;
+        public IBattlePresentationFlow Pages;
+        public ISceneService Scenes;
+        public IMapProvider Maps;
+        public FeedbackService Feedback;
+        public IDevSession DevSession;
+        public OfflineTrainingFactory OfflineTraining;
+    }
+
     /// <summary>
     /// 对局流程（**只做编排**）： OnEnter 经 IBattleRunFactory 建对局运行端口（Match Scope 全套）→ 会话建立后由 IBattleViewGroup 取件并挂视图/输入接线 → 每帧驱。
     /// </summary>
@@ -70,9 +90,9 @@ namespace LiteGame.App.GameFlow.Battle
         private readonly IBattleRunFactory _runs;    // 对局运行工厂（Battle 域产物；流程不构造 Match/Battle 会话）
         private readonly IBattlePresentationFlow _pages; // 可空：不接入页面流。
         private readonly BattleSceneGroup _battleScenes;
-        private readonly OfflineTrainingFlow _offlineTraining;
+        private readonly LocalBattleFlow _offlineTraining;
         private readonly FeedbackService _feedback;  // 开局入场加载遮罩（可空 = 测试装配不接 UI）
-        private readonly global::LiteGame.Battle.Session.Local.Logic.Contracts.IDevSession _devSession;     // 开发会话端口（dev 投影读本局规则；可空 = 测试装配）
+        private readonly IDevSession _devSession;    // 开发会话端口（dev 投影读本局规则；可空 = 测试装配）
 
         private IBattleRun _run;                     // 对局运行端口（Battle 域实现；流程唯一状态入口）
 
@@ -80,40 +100,27 @@ namespace LiteGame.App.GameFlow.Battle
         private IBattleViewGroup _rig => _run?.View;
         private ClientScope _account;
 
-        /// <summary>
-        /// 上下文门是登记进服务的具名拦截源（`ui.modal` 由装配根登记），流程只负责本局的设备源与 清派发状态（《角色状态与动作专项设计》§3"输入三件"）。
-        /// </summary>
-        /// <param name="input">输入服务（装配根注册的跨对局实例）。**流程不持"UI 是否拦截"这类判断**：
-        /// <param name="camera">相机服务（Cinemachine 适配器，装配根建，**跨场景常驻**）。**相机构图归
-        /// <param name="requireCamera">缺相机时是否拒绝对局。**装配根按场景是否配了虚拟相机决定**：
-        /// <param name="views">视图组工厂（表现层实现；本流程只认端口——不持有视图装配件类型）。</param>
-        /// <param name="roomSession">房间会话门面装订口（房间会话适配器实现；房主开局批）。</param>
-        internal ProcedureBattle(InputService input, ICameraService camera, IBattleCommands commands,
-            IBattleViewGroupFactory views, IRoomSessionBridge roomSession, RoomFlowLifetime lifetime,
-            CancellationToken rootToken = default, bool requireCamera = false,
-            IBattleRunFactory runs = null, IBattlePresentationFlow pages = null,
-            ISceneService scenes = null, IMapProvider maps = null, FeedbackService feedback = null,
-            global::LiteGame.Battle.Session.Local.Logic.Contracts.IDevSession devSession = null, OfflineTrainingFactory offlineTraining = null)
-            : base(rootToken)
+        internal ProcedureBattle(in ProcedureBattleDeps deps)
+            : base(deps.RootToken)
         {
-            _input = input;
-            _camera = camera;
-            if (commands == null) throw new ArgumentNullException(nameof(commands));
-            _views = views ?? throw new ArgumentNullException(nameof(views));
-            _roomSession = roomSession ?? throw new ArgumentNullException(nameof(roomSession));
-            _lifetime = lifetime ?? throw new ArgumentNullException(nameof(lifetime));
-            _requireCamera = requireCamera;
-            _runs = runs ?? throw new ArgumentNullException(nameof(runs));
-            _pages = pages;
-            _battleScenes = new BattleSceneGroup(scenes, maps, feedback);
-            _feedback = feedback;
-            _devSession = devSession ?? NullDevSession.Instance;   // 发布/测试装配 = 全关端口
-            if (offlineTraining != null)
+            _input = deps.Input;
+            _camera = deps.Camera;
+            if (deps.Commands == null) throw new ArgumentNullException(nameof(deps.Commands));
+            _views = deps.Views ?? throw new ArgumentNullException(nameof(deps.Views));
+            _roomSession = deps.RoomSession ?? throw new ArgumentNullException(nameof(deps.RoomSession));
+            _lifetime = deps.Lifetime ?? throw new ArgumentNullException(nameof(deps.Lifetime));
+            _requireCamera = deps.RequireCamera;
+            _runs = deps.Runs ?? throw new ArgumentNullException(nameof(deps.Runs));
+            _pages = deps.Pages;
+            _battleScenes = new BattleSceneGroup(deps.Scenes, deps.Maps, deps.Feedback);
+            _feedback = deps.Feedback;
+            _devSession = deps.DevSession ?? NullDevSession.Instance;   // 发布/测试装配 = 全关端口
+            if (deps.OfflineTraining != null)
             {
-                if (views is not IOfflineBattleViewGroupFactory viewFactory)
-                    throw new ArgumentException("本地对局需要支持离线视图的战斗视图工厂", nameof(views));
-                _offlineTraining = new OfflineTrainingFlow(offlineTraining, viewFactory, _battleScenes,
-                    input, pages, feedback, requireCamera ? (Func<bool>)CameraReady : null, _lifetime);
+                if (deps.Views is not IOfflineBattleViewGroupFactory viewFactory)
+                    throw new ArgumentException("本地对局需要支持离线视图的战斗视图工厂", nameof(deps.Views));
+                _offlineTraining = new LocalBattleFlow(deps.OfflineTraining, viewFactory, _battleScenes,
+                    deps.Input, deps.Pages, deps.Feedback, deps.RequireCamera ? (Func<bool>)CameraReady : null, _lifetime);
             }
         }
 

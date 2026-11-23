@@ -52,15 +52,15 @@ namespace LiteFramework.Core.Tests
         {
             string procedure = File.ReadAllText(Path.Combine(RepoRoot(), "Assets/LiteGame/App/Startup/CompositionRoot.cs"));
 
-            // 同一 ProcedureFlow 实例注册到两个端口，并交给 AccountReentry（变量名不写死）。
+            // 同一 BattleFlowController 实例注册到两个端口，并交给 AccountReentry（变量名不写死）。
             Match flowDecl = Regex.Match(procedure,
-                @"(?:using\s+)?(?:var|ProcedureFlow)\s+(?<flow>\w+)\s*=\s*new\s+ProcedureFlow\s*\(");
+                @"(?:using\s+)?(?:var|BattleFlowController)\s+(?<flow>\w+)\s*=\s*new\s+BattleFlowController\s*\(");
             if (!flowDecl.Success)
             {
-                // 合法形态：先声明（可空）后赋值，例如 ProcedureFlow flow = null; ... flow = new ProcedureFlow(...)。
-                flowDecl = Regex.Match(procedure, @"(?<flow>\w+)\s*=\s*new\s+ProcedureFlow\s*\(");
+                // 合法形态：先声明（可空）后赋值，例如 BattleFlowController flow = null; ... flow = new BattleFlowController(...)。
+                flowDecl = Regex.Match(procedure, @"(?<flow>\w+)\s*=\s*new\s+BattleFlowController\s*\(");
             }
-            Assert.True(flowDecl.Success, "ProcedureSegment 必须构造 ProcedureFlow");
+            Assert.True(flowDecl.Success, "ProcedureSegment 必须构造 BattleFlowController");
             string flowVar = Regex.Escape(flowDecl.Groups["flow"].Value);
             Assert.Matches($@"_procedureFlow\s*=\s*{flowVar}\s*;", procedure);
             Assert.Matches($@"new\s+AccountReentry\s*\(\s*{flowVar}\s*,\s*{flowVar}\s*,\s*Accounts\s*,", procedure);
@@ -76,7 +76,7 @@ namespace LiteFramework.Core.Tests
             string lifetimeVar = Regex.Escape(lifetimeDecl.Groups["life"].Value);
             Assert.Matches(@"new\s+ProcedureMatch\s*\([^;]*?\b" + lifetimeVar + @"\b", procedure);
             Assert.Matches(@"new\s+ProcedureBattle\s*\([^;]*?\b" + lifetimeVar + @"\b", procedure);
-            Assert.Matches(@"new\s+ProcedureFlow\s*\([^;]*?\b" + lifetimeVar + @"\b", procedure);
+            Assert.Matches(@"new\s+BattleFlowController\s*\([^;]*?\b" + lifetimeVar + @"\b", procedure);
         }
 
         private static string RepoRoot()

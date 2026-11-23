@@ -1,6 +1,6 @@
 using LiteGame.Content.Projections;
 using LiteGame.Battle.Combat.Feedback.Presentation;
-using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.App.Contracts;
 using LiteSim.Combat.Config;
 using LiteSim.Config;
 using LiteGame.App.GameFlow.Stages;
@@ -16,8 +16,10 @@ using LiteSim.Combat;
 using LiteSim.Weapons;
 using LiteSim.Movement;
 using Luban;
-using cfg;
-using LiteGame.Battle;
+using cfg;
+
+using LiteGame.Battle;
+
 using LiteFramework.Core.Logging;
 using LiteFramework.Services.Config;
 

@@ -1,4 +1,4 @@
-namespace LiteGame.App.Contracts.Navigation
+namespace LiteGame.App.Contracts
 {
     public static class PageIds
     {

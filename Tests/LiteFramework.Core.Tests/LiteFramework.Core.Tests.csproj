@@ -51,7 +51,7 @@
     <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\IMetaConfigFacts.cs" Link="Meta\Abstractions\IMetaConfigFacts.cs" />
     <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\IAccountDomain.cs" Link="Meta\Abstractions\IAccountDomain.cs" />
     <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\AccountCloseReason.cs" Link="Meta\Abstractions\AccountCloseReason.cs" />
-    <Compile Include="..\..\Assets\LiteGame\App\Contracts\BattleLifecycle\IBattleTerminator.cs" Link="App\Contracts\BattleLifecycle\IBattleTerminator.cs" />
+    <Compile Include="..\..\Assets\LiteGame\App\Contracts\BattleLifecycle\BattleLifecycleContracts.cs" Link="App\Contracts\BattleLifecycle\BattleLifecycleContracts.cs" />
   </ItemGroup>
 
   <!--
@@ -73,7 +73,7 @@
 
 
   <ItemGroup>
-    <Compile Include="..\..\Assets\LiteGame\App\Contracts\Diagnostics\GameLogTags.cs" Link="Product\App\Diagnostics\Logging\GameLogTags.cs" />
+    <Compile Include="..\..\Assets\LiteGame\App\Contracts\GameLogTags.cs" Link="Product\App\Diagnostics\Logging\GameLogTags.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Diagnostics\BattleLogContext.cs" Link="Product\App\Diagnostics\Logging\BattleLogContext.cs" />
   </ItemGroup>
   <ItemGroup>

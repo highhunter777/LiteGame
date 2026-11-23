@@ -30,7 +30,7 @@ using LiteFramework.Services.Content.Patch;
 
 namespace LiteGame.Tests.EditMode
 {
-    /// <summary>流程取票边界：真实 ProcedureFlow + StageMachine 观察 Match 排队与精确入场参数。</summary>
+    /// <summary>流程取票边界：真实 BattleFlowController + StageMachine 观察 Match 排队与精确入场参数。</summary>
     public sealed class RoomFlowTicketTests
     {
         private sealed class TicketMetaClient : global::LiteGame.Business.Lobby.Rooms.Logic.Contracts.ILobbyMetaClient, IAccountMetaClient
@@ -111,7 +111,7 @@ namespace LiteGame.Tests.EditMode
             public readonly AccountDomain Domain;
             public readonly AccountTicketSource Tickets;
             public readonly StageMachine<ProcedureId, ProcedureArgs> Machine;
-            public readonly ProcedureFlow Flow;
+            public readonly BattleFlowController Flow;
 
             public TicketFlowRig(bool configured = true)
             {
@@ -125,7 +125,7 @@ namespace LiteGame.Tests.EditMode
                     (ProcedureId.Main, Main),
                     (ProcedureId.Match, Match));
                 Machine.Start(ProcedureId.Main);
-                Flow = new ProcedureFlow(Machine, Tickets, new RoomFlowLifetime());
+                Flow = new BattleFlowController(Machine, Tickets, new RoomFlowLifetime());
             }
 
             public void Login()
@@ -266,13 +266,13 @@ namespace LiteGame.Tests.EditMode
                 (ProcedureId.Main, new ProbeStage()),
                 (ProcedureId.Match, new ProbeStage()));
 
-            Assert.Throws<ArgumentNullException>(() => new ProcedureFlow(null, tickets, new RoomFlowLifetime()),
+            Assert.Throws<ArgumentNullException>(() => new BattleFlowController(null, tickets, new RoomFlowLifetime()),
                 "缺阶段机 = 装配缺口，构造即失败");
-            Assert.Throws<ArgumentNullException>(() => new ProcedureFlow(machine, null, new RoomFlowLifetime()),
+            Assert.Throws<ArgumentNullException>(() => new BattleFlowController(machine, null, new RoomFlowLifetime()),
                 "缺票据源 = 装配缺口，构造即失败");
-            Assert.Throws<ArgumentNullException>(() => new ProcedureFlow(machine, tickets, null),
+            Assert.Throws<ArgumentNullException>(() => new BattleFlowController(machine, tickets, null),
                 "缺生命周期 = 装配缺口，构造即失败");
-            Assert.DoesNotThrow(() => new ProcedureFlow(machine, tickets, new RoomFlowLifetime()).Dispose(),
+            Assert.DoesNotThrow(() => new BattleFlowController(machine, tickets, new RoomFlowLifetime()).Dispose(),
                 "三端口齐备可构造");
 
             root.Dispose();

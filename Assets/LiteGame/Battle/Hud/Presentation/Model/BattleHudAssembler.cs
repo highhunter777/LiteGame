@@ -1,4 +1,4 @@
-using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.App.Contracts;
 using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteGame.Battle.Hud.Presentation.Crosshair;
 using LiteGame.Battle.Hud.Presentation.Drivers;

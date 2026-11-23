@@ -1,4 +1,4 @@
-using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.App.Contracts;
 using LiteGame.Battle.World.Camera.Presentation;
 using LiteGame.Battle.Combat.Characters.Presentation;
 using LiteGame.Battle.Combat.Characters.Presentation.RootMotion;

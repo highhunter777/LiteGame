@@ -168,11 +168,11 @@ namespace LiteGame.Tests.EditMode
         [UnityTest]
         public IEnumerator 超时_可注入阈值_返回false()
         {
-            ConstructorInfo ctor = typeof(ProcedureFlow).GetConstructors()
+            ConstructorInfo ctor = typeof(BattleFlowController).GetConstructors()
                 .FirstOrDefault(c => c.GetParameters().Any(p => p.ParameterType == typeof(TimeSpan)
                     || p.ParameterType == typeof(int) || p.ParameterType == typeof(float)));
             Assert.IsNotNull(ctor,
-                "T5 需给 ProcedureFlow 可注入的离场等待阈值（构造参数 int 毫秒 / TimeSpan）——否则超时分支不可测");
+                "T5 需给 BattleFlowController 可注入的离场等待阈值（构造参数 int 毫秒 / TimeSpan）——否则超时分支不可测");
 
             var rig = new RoomFlowRig();
             ControlledMatchSession session = null;
@@ -193,9 +193,9 @@ namespace LiteGame.Tests.EditMode
                     else if (ps[i].ParameterType == typeof(IRoomTicketSource)) args[i] = rig.Tickets;
                     else if (ps[i].ParameterType == typeof(System.Threading.CancellationToken))
                         args[i] = System.Threading.CancellationToken.None;
-                    else Assert.Fail("ProcedureFlow 超时构造形参未识别：" + ps[i].Name);
+                    else Assert.Fail("BattleFlowController 超时构造形参未识别：" + ps[i].Name);
                 }
-                var flow = (ProcedureFlow)ctor.Invoke(args);
+                var flow = (BattleFlowController)ctor.Invoke(args);
 
                 UniTask<bool> leave = flow.LeaveMatchAsync();
                 rig.Machine.Advance();

@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Navigation;
-using LiteGame.App.Contracts.Navigation;
+using LiteGame.App.Contracts;
 using LiteGame.HotFramework.UI.Pages;
 
 namespace LiteGame.Battle.Settlement.Presentation

@@ -1,4 +1,4 @@
-using LiteGame.App.Contracts.Navigation;
+using LiteGame.App.Contracts;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Navigation;
 using LiteGame.Business.Account.Login.Logic.Contracts;

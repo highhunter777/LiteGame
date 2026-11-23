@@ -1,5 +1,5 @@
 using LiteGame.Battle.World.View.Presentation.Catalog;
-using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.App.Contracts;
 using LiteGame.Battle.World.View.Presentation.Entities;
 using LiteFramework;
 using LiteSim;

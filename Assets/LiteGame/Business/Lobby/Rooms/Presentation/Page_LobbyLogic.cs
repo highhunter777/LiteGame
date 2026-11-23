@@ -1,8 +1,7 @@
-using LiteGame.App.Contracts.Navigation;
+using LiteGame.App.Contracts;
 using UnityEngine;
 using UnityEngine.UI;
 using LiteGame.HotFramework.UI.Widgets;
-using LiteGame.App.Contracts.Diagnostics;
 using LiteGame.Business.Lobby.Rooms.Logic.Contracts;
 using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.HotFramework.UI.Pages;

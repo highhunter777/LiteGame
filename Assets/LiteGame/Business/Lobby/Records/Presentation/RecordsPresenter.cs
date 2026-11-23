@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Core.Logging;
-using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.App.Contracts;
 using LiteGame.Business.Lobby.Records.Logic.Contracts;
 
 namespace LiteGame.Business.Lobby.Records.Presentation
