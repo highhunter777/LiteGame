@@ -13,7 +13,7 @@ using LiteGame.Battle.World.View.Presentation.Entities;
 using LiteCodec;
 using LiteSim.Combat.Config;
 using LiteGame.Battle.Session;
-using LiteGame.Content.Config;
+using LiteGame.App.Content.Config;
 using LiteGame.Battle.Combat.Feedback;
 using System;
 using System.Collections.Generic;

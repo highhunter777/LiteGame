@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace LiteGame.Content.Config
+namespace LiteGame.App.Content.Config
 {
     /// <summary>
     /// key 命名校验（key 命名 `UI.&lt;页面&gt;.&lt;语义&gt;` / `Common.&lt;语义&gt;`）。

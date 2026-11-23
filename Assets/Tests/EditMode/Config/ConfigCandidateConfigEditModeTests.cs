@@ -5,8 +5,10 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteSim.Config;
-using NUnit.Framework;
-using LiteGame.Content.Config;
+using NUnit.Framework;
+
+using LiteGame.App.Content.Config;
+
 using LiteFramework.Core.IO;
 using LiteFramework.Services.Content.Release;
 using LiteFramework.Services.Content.Loading;
@@ -56,14 +58,14 @@ namespace LiteGame.Tests.EditMode
         public void 候选缺表_ConfigService_fail_closed且不发布()
         {
             var cache = ReadTableBytes();
-            cache.Remove("tbuiform");
+            cache.Remove("tbcombatnum");
             var source = new FakeCandidateSource(cache);
 
             var svc = new ConfigService(FailProvider, candidateConfig: source);
             var ex = Assert.Throws<InvalidOperationException>(
                 () => svc.LoadAsync(CancellationToken.None).GetAwaiter().GetResult());
 
-            StringAssert.Contains("tbuiform", ex.Message);
+            StringAssert.Contains("tbcombatnum", ex.Message);
             Assert.IsFalse(svc.Loaded);
             Assert.AreEqual(0UL, svc.Version);
         }
@@ -141,7 +143,7 @@ namespace LiteGame.Tests.EditMode
             Assert.IsTrue(source.HasConfigSegment);
             Assert.IsTrue(source.TryReadAll(out var tables, out string problem), problem);
             Assert.AreEqual(ConfigService.TableDataFiles.Length, tables.Count);
-            Assert.IsTrue(tables.ContainsKey("tbuiform"));
+            Assert.IsTrue(tables.ContainsKey("tbcombatnum"));
         }
 
         [Test]

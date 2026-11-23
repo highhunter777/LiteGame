@@ -1,7 +1,8 @@
-using LiteGame.Content.Config;
+using LiteGame.App.Content.Config;
 using System;
 using System.Collections.Generic;
-using Xunit;
+using Xunit;
+
 using LiteGame.HotFramework.Localization;
 
 

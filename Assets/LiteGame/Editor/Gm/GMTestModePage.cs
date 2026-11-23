@@ -18,7 +18,7 @@ using LiteGame.Dev.Assembly;
 using LiteGame.Dev.Kernel;
 using LiteGame.Battle.Dev.Session;
 using LiteGame.Dev.Tunables;
-using LiteGame.Content.Config;
+using LiteGame.App.Content.Config;
 
 using LiteFramework.Adapters.Unity;
 

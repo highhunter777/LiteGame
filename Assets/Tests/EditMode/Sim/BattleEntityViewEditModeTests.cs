@@ -140,10 +140,9 @@ namespace LiteGame.Tests.EditMode.Sim
                 }
                 Assert.AreEqual(1, owners, source);
             }
-            Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder(previousRoot));
-            Assert.IsTrue(System.IO.File.Exists(previousRoot + ".meta"));
-            Assert.IsTrue(System.IO.File.Exists(previousRoot + "/RollbackSim.cs"));
-            Assert.IsTrue(System.IO.File.Exists(previousRoot + "/RollbackSim.cs.meta"));
+            Assert.IsFalse(UnityEditor.AssetDatabase.IsValidFolder(previousRoot));
+            Assert.IsTrue(System.IO.File.Exists("Assets/LiteGame/Battle/Simulation/Prediction/Logic/RollbackSim.cs"));
+            Assert.IsTrue(System.IO.File.Exists("Assets/LiteGame/Battle/Simulation/Prediction/Logic/RollbackSim.cs.meta"));
         }
 
         [Test]

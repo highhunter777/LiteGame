@@ -13,10 +13,10 @@ using LiteFramework.Services.Content.Patch;
 using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Content.Release;
 using LiteFramework.Services.Scene;
-using LiteGame.Content.Config;
+using LiteGame.App.Content.Config;
 using UnityEngine.Networking;
 
-namespace LiteGame.Content
+namespace LiteGame.App.Content
 {
     /// <summary>Owns content and its scene handles. Scenes must release before content in both shutdown paths.</summary>
     internal sealed class ClientContent : IDisposable

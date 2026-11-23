@@ -70,6 +70,6 @@
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Diagnostics\BattleLogContext.cs" Link="Product\App\Diagnostics\Logging\BattleLogContext.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\..\Assets\LiteGame\Content\Config\LTextKey.cs" Link="Product\LTextKey.cs" />
+    <Compile Include="..\..\Assets\LiteGame\App\Content\Config\LTextKey.cs" Link="Product\LTextKey.cs" />
   </ItemGroup>
 </Project>

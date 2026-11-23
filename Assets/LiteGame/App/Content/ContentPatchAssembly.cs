@@ -6,10 +6,10 @@ using LiteFramework.Hosting.Identity;
 using LiteFramework.Services.Content.Patch;
 using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Content.Release;
-using LiteGame.Content.Config;
+using LiteGame.App.Content.Config;
 using LiteGame.Bootstrap.Content;
 
-namespace LiteGame.Content
+namespace LiteGame.App.Content
 {
     internal static class ContentPatchAssembly
     {

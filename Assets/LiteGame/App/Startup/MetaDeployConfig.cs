@@ -1,4 +1,4 @@
-﻿using LiteGame.Content.Config;
+using LiteGame.App.Content.Config;
 using System;
 using System.Globalization;
 

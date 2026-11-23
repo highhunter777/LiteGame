@@ -3,13 +3,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Luban;
-using LiteGame.Content.Projections;
+using LiteGame.App.Content.Projections;
 using LiteSim;
 using LiteSim.Weapons;
 using cfg;
 using LiteSim.Simulation;
 
-namespace LiteGame.Content.Config
+namespace LiteGame.App.Content.Config
 {
     /// <summary>
     /// 配置表的文件直载源（编辑器工具与测试共用——不经 DI/内容服务全链）： 从 TableLayout.DataDir 风格目录读全部表字节 → Luban cfg.Tables。

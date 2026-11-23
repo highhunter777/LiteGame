@@ -406,15 +406,35 @@ namespace LiteGame.Tests.EditMode
             }
             public void Complete() => Ready.TrySetResult(Lease);
             public Cysharp.Threading.Tasks.UniTask InitializeCandidateAsync(global::LiteFramework.Services.Content.Release.ReleaseManifest candidate, string candidateRoot, System.Threading.CancellationToken ct = default) => Inner.InitializeCandidateAsync(candidate, candidateRoot, ct);
-            public bool IsInitialized => Inner.IsInitialized;
-            public Cysharp.Threading.Tasks.UniTask InitializeAsync(System.Threading.CancellationToken ct = default) => Inner.InitializeAsync(ct);
+            private bool _editModeInitialized;
+            public bool IsInitialized => _editModeInitialized || Inner.IsInitialized;
+            public Cysharp.Threading.Tasks.UniTask InitializeAsync(System.Threading.CancellationToken ct = default)
+            {
+                if (!UnityEngine.Application.isPlaying)
+                {
+                    _editModeInitialized = true;
+                    return Cysharp.Threading.Tasks.UniTask.CompletedTask;
+                }
+                return Inner.InitializeAsync(ct);
+            }
             public async Cysharp.Threading.Tasks.UniTask<AssetLease<T>> AcquireAsync<T>(string path, ContentGeneration generation = default, System.Threading.CancellationToken ct = default) where T : class
             {
                 AcquireStarted = true;
-                if (Lease == null || typeof(T) != typeof(UnityEngine.TextAsset))
-                    return await Inner.AcquireAsync<T>(path, generation, ct);
-                ConfigStarted = true;
-                return (AssetLease<T>)(object)await Ready.Task;
+                if (typeof(T) == typeof(UnityEngine.TextAsset))
+                {
+                    if (Lease != null)
+                    {
+                        ConfigStarted = true;
+                        return (AssetLease<T>)(object)await Ready.Task;
+                    }
+                    if (!UnityEngine.Application.isPlaying)
+                    {
+                        var asset = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.TextAsset>(path);
+                        if (asset != null)
+                            return new AssetLease<T>(path, (T)(object)asset, _ => Releases++);
+                    }
+                }
+                return await Inner.AcquireAsync<T>(path, generation, ct);
             }
             public System.Collections.Generic.IReadOnlyList<string> ListAssetPathsByTag(string tag) => Inner.ListAssetPathsByTag(tag);
             public void Dispose() { Disposed = true; Inner.Dispose(); }
@@ -509,6 +529,7 @@ namespace LiteGame.Tests.EditMode
                     || !assembly.name.StartsWith("LiteGame", StringComparison.Ordinal)) continue;
                 if (assembly.name.StartsWith("LiteGame.Editor", StringComparison.Ordinal)
                     || assembly.name == "LiteGame.Bootstrap" || assembly.name == "LiteGame.Adapters.Dev"
+                    || assembly.name == "LiteGame.Dev.WeakNet"
                     || assembly.name.Contains("Tests")) continue;
                 Assert.Fail("Unexpected product assembly owner: " + assembly.name);
             }
@@ -533,7 +554,7 @@ namespace LiteGame.Tests.EditMode
             CollectionAssert.AreEqual(new[] { "UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG" }, dev.defineConstraints);
             CollectionAssert.Contains(dev.references, "LiteGame.App");
             var friends = System.Linq.Enumerable.Select(typeof(ClientEntry).Assembly.GetCustomAttributes<System.Runtime.CompilerServices.InternalsVisibleToAttribute>(), a => a.AssemblyName);
-            CollectionAssert.AreEquivalent(new[] { "LiteGame.Adapters.Dev", "LiteGame.EditModeTests", "LiteGame.Editor", "LiteGame.Editor.Core", "LiteGame.Editor.UITools", "LiteGame.UI.PlayModeTests" }, friends);
+            CollectionAssert.AreEquivalent(new[] { "LiteGame.Adapters.Dev", "LiteGame.EditModeTests", "LiteGame.Editor", "LiteGame.Editor.Core", "LiteGame.UI.PlayModeTests" }, friends);
             Assert.IsFalse(typeof(LiteGame.App.Startup.CompositionRoot).IsPublic);
         }
 
@@ -562,7 +583,7 @@ namespace LiteGame.Tests.EditMode
             var source = (string[])tool.GetField("RequiredHotAssemblies", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
             CollectionAssert.AreEqual(expected, source);
             var development = (string[])tool.GetField("DevelopmentHotAssemblies", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
-            CollectionAssert.AreEqual(new[] { "LiteGame.Adapters.Dev" }, development);
+            CollectionAssert.AreEqual(new[] { "LiteGame.Adapters.Dev", "LiteGame.Dev.WeakNet" }, development);
             var settingsType = System.Linq.Enumerable.First(System.Linq.Enumerable.Select(AppDomain.CurrentDomain.GetAssemblies(), a => a.GetType("HybridCLR.Settings.HybridCLRSettings")), t => t != null);
             var settings = settingsType.GetProperty("instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy).GetValue(null);
             Assert.IsFalse((bool)settingsType.GetField("enable").GetValue(settings));

@@ -8,7 +8,7 @@ using UnityEditor;
 using UnityEngine;
 using LiteSim.Config;
 using LiteGame.Dev.Kernel;
-using LiteGame.Content.Config;
+using LiteGame.App.Content.Config;
 using LiteGame.App.GameFlow.Stages;
 using LiteGame.App.GameFlow.Recovery;
 

@@ -2,8 +2,9 @@ using System;
 using LiteFramework;
 using LiteGame;
 using NUnit.Framework;
-using LiteGame.Battle.World.Map.Logic;
-using LiteGame.Content.Config;
+using LiteGame.Battle.World.Map.Logic;
+
+using LiteGame.App.Content.Config;
 
 
 namespace LiteGame.Tests.EditMode

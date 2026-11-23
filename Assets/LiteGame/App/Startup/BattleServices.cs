@@ -24,7 +24,7 @@ using LiteGame.HotFramework.Audio;
 using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Entity;
 using LiteGame.HotFramework.Vfx;
-using LiteGame.Content.Config;
+using LiteGame.App.Content.Config;
 using LiteGame.App.Startup.Development;
 using LiteGame.App.Contracts.BattleLifecycle;
 

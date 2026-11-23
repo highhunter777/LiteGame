@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
 
-namespace LiteGame.Content.Config
+namespace LiteGame.App.Content.Config
 {
     /// <summary>
     /// 部署烙入读取件（构建流水线的客户端半边）：StreamingAssets/deploy.args → 参数全文。

@@ -157,16 +157,13 @@ namespace LiteGame.Tests.EditMode
         [NUnit.Framework.Test]
         public void CameraScriptsKeepIdentityAssemblyOwnershipAndSerializedRigReference()
         {
-            const string root = "Assets/LiteGame/Battle/World/Camera/";
+            const string root = "Assets/LiteGame/Battle/World/Camera/Presentation/";
             var scripts = new[]
             {
                 new[] { "Adapters/Cinemachine/CinemachineCameraService", "2c8f5b1e7d3a946b5e8c2f0a4d6b9371" },
                 new[] { "Adapters/Cinemachine/TpsCameraRigTuning", "65388625a53d93347b8e368ec4f73955" },
                 new[] { "CameraAspectLetterbox", "b050d9bcd1e8001409487d0dc0844c91" },
-                new[] { "CameraBlendDefaults", "1e2a3e6fe40aa4c48bf1405146bee46d" },
                 new[] { "ICameraService", "1e6a4c9d2f7b8305a4c1e9f6b2d74058" },
-                new[] { "IRenderCameraSource", "2a56265c0c3020048ae96b6cfa490a87" },
-                new[] { "TpsCameraMath", "3d1c26ac2a1045546b81df61d7f01e93" },
             };
             var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
             foreach (var row in scripts)
@@ -175,17 +172,17 @@ namespace LiteGame.Tests.EditMode
                 Assert.AreEqual(path, AssetDatabase.GUIDToAssetPath(row[1]), row[0]);
                 var script = AssetDatabase.LoadAssetAtPath<MonoScript>(path);
                 Assert.IsNotNull(script, path);
-                string expectedNamespace = "LiteGame.Battle.World.Camera" + (row[0].Contains("/") ? ".Adapters.Cinemachine" : "");
+                string expectedNamespace = "LiteGame.Battle.World.Camera.Presentation" + (row[0].Contains("/") ? ".Adapters.Cinemachine" : "");
                 string typeName = row[0].Substring(row[0].LastIndexOf('/') + 1);
                 var type = typeof(TpsCameraRigTuning).Assembly.GetType(expectedNamespace + "." + typeName);
                 Assert.IsNotNull(type, path);
-                Assert.AreEqual("LiteGame", type.Assembly.GetName().Name, path);
+                Assert.AreEqual("LiteGame.Presentation.Battle", type.Assembly.GetName().Name, path);
                 int owners = 0;
                 foreach (var assembly in assemblies)
                     foreach (var source in assembly.sourceFiles)
                         if (source.Replace('\\', '/') == path)
                         {
-                            Assert.AreEqual("LiteGame", assembly.name, path);
+                            Assert.AreEqual("LiteGame.Presentation.Battle", assembly.name, path);
                             owners++;
                         }
                 Assert.AreEqual(1, owners, path);

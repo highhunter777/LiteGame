@@ -11,7 +11,7 @@ using Luban;
 using cfg;
 using LiteFramework.Services.Content.Patch;
 
-namespace LiteGame.Content.Config
+namespace LiteGame.App.Content.Config
 {
     /// <summary>
     /// 候选 config/ 段只读来源（《热更与内容发布专项设计》§8/§10）。

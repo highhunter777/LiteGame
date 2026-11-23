@@ -182,10 +182,10 @@ namespace LiteGame.Tests.EditMode
         private static string AppLifetimeSourcePath()
         {
             string root = Directory.GetCurrentDirectory();
-            while (!Directory.Exists(Path.Combine(root, "Packages", "com.litegame.framework")))
+            while (!Directory.Exists(Path.Combine(root, "Assets", "LiteFramework")))
                 root = Directory.GetParent(root).FullName;
-            return Path.Combine(root, "Packages", "com.litegame.framework",
-                "Runtime", "Hosting", "Lifecycle", "AppLifetime.cs");
+            return Path.Combine(root, "Assets", "LiteFramework",
+                "Hosting", "Lifecycle", "AppLifetime.cs");
         }
 
         private static void Pump(UniTask task)

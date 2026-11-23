@@ -13,7 +13,7 @@ using LiteGame.HotFramework.UI.Anim;
 using LiteGame.HotFramework.UI.Navigation;
 using LiteGame.HotFramework.UI.Feedback;
 using LiteGame.HotFramework.UI.Runtime;
-using LiteGame.Content.Config;
+using LiteGame.App.Content.Config;
 using LiteGame.Business.Settings.Preferences.Logic;
 using LiteGame.Business.Settings.Preferences.Logic.Contracts;
 using UnityEngine;

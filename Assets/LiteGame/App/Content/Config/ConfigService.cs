@@ -1,4 +1,4 @@
-using LiteGame.Content.Projections;
+using LiteGame.App.Content.Projections;
 using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteGame.App.Contracts;
 using LiteSim.Combat.Config;
@@ -25,7 +25,7 @@ using LiteFramework.Services.Config;
 
 
 
-namespace LiteGame.Content.Config
+namespace LiteGame.App.Content.Config
 {
     /// <summary>
     /// 配置装载服务：候选构建 → 校验 → 原子发布，失败保留旧版；只认 Luban 的消费方取本类。

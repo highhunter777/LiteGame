@@ -15,7 +15,7 @@ using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.Business.Account.Login.Logic.Http;
 using LiteGame.App.Startup;
 using LiteGame.App.Contracts.BattleLifecycle;
-using LiteGame.Content.Config;
+using LiteGame.App.Content.Config;
 using LiteGame.App.Startup.Development;
 using LiteGame.App.GameFlow.Stages;
 using LiteGame.App.GameFlow.Recovery;

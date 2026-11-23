@@ -10,7 +10,7 @@ using cfg;
 using LiteGame.Battle;
 
 
-namespace LiteGame.Content.Config
+namespace LiteGame.App.Content.Config
 {
     /// <summary>Luban 专用的配置服务视图（Tables 是 Luban 生成类型）；消费者必须本来就认识 Luban。</summary>
     public interface IConfigService

@@ -1,8 +1,7 @@
 using LiteGame.Battle.Session.Local.Logic.Contracts;
 using LiteGame.Battle.Session.Online.Logic;
 using LiteGame.Battle.Session.Online.Logic.Transport;
-using LiteGame.Content.Config;
-using LiteGame.App.Startup;
+using LiteGame.App.Content.Config;
 using System;
 using LiteGame.App.Startup.Development;
 using LiteNet.Transport;

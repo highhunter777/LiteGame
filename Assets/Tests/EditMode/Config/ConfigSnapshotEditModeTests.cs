@@ -10,7 +10,7 @@ using NUnit.Framework;
 using UnityEngine;
 using LiteFramework;
 using LiteSim.Config;
-using LiteGame.Content.Config;
+using LiteGame.App.Content.Config;
 
 
 namespace LiteGame.Tests.EditMode
@@ -81,13 +81,13 @@ namespace LiteGame.Tests.EditMode
         public void 缺表_fail_fast_报错含location_保留空态()
         {
             var cache = ReadTableBytes();
-            cache.Remove("tbuiform");                                // 删一张表——缺表路径
+            cache.Remove("tbcombatnum");                             // 删一张表——缺表路径
 
             var svc = new ConfigService((loc, ct) => FromCache(cache, loc, ct));
             var ex = Assert.Throws<InvalidOperationException>(
                 () => svc.LoadAsync(CancellationToken.None).GetAwaiter().GetResult());
 
-            StringAssert.Contains("tbuiform", ex.Message, "报错必须带完整 location（缺哪张表可定位）");
+            StringAssert.Contains("tbcombatnum", ex.Message, "报错必须带完整 location（缺哪张表可定位）");
             Assert.IsFalse(svc.Loaded);
             Assert.AreEqual(0UL, svc.Version);
         }
