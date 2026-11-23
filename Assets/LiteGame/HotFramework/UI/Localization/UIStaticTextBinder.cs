@@ -2,6 +2,7 @@ using LiteFramework;
 using UnityEngine;
 using UnityEngine.UI;
 using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Event;
 using LiteFramework.Core.Logging;
 using LiteGame.HotFramework.Localization;
 
@@ -15,6 +16,8 @@ namespace LiteGame.HotFramework.UI.Localization
         private readonly LTextKeyRef[] _refs;
         private readonly bool[] _warned;
         private ILocalizationService _locale;
+        private IEventBus _events;
+        private IEventSubscription _localeSub;
 
         public UIStaticTextBinder(Transform root)
         {
@@ -30,13 +33,15 @@ namespace LiteGame.HotFramework.UI.Localization
         /// 绑定语言服务并立即应用一次。同一实例重复调用会重新应用（页面复用后作者文本可能被外部改写），
         /// 但不会重复订阅。
         /// </summary>
-        public void Bind(ILocalizationService localization)
+        public void Bind(ILocalizationService localization, IEventBus events = null)
         {
-            if (!ReferenceEquals(_locale, localization))
+            if (!ReferenceEquals(_locale, localization) || !ReferenceEquals(_events, events))
             {
                 Unbind();
                 _locale = localization;
-                if (_locale != null && _refs.Length > 0) _locale.OnLocaleChanged += OnLocaleChanged;
+                _events = events;
+                if (_locale != null && _events != null && !_events.IsDisposed && _refs.Length > 0)
+                    _localeSub = _events.Subscribe<LocaleChangedEvent>(OnLocaleChanged);
             }
             Apply();
         }
@@ -44,7 +49,9 @@ namespace LiteGame.HotFramework.UI.Localization
         /// <summary>解除语言订阅（页面关闭时由 UIForm 调用）。</summary>
         public void Unbind()
         {
-            if (_locale != null) _locale.OnLocaleChanged -= OnLocaleChanged;
+            _localeSub?.Dispose();
+            _localeSub = null;
+            _events = null;
             _locale = null;
         }
 
@@ -59,7 +66,7 @@ namespace LiteGame.HotFramework.UI.Localization
             }
         }
 
-        private void OnLocaleChanged(string _) => Apply();
+        private void OnLocaleChanged(LocaleChangedEvent _) => Apply();
 
         private void ApplyOne(int index)
         {

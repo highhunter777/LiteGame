@@ -241,9 +241,8 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
         private sealed class EchoLocale : ILocalizationService
         {
             public string Locale => "zh-CN";
-            public event Action<string> OnLocaleChanged;
             public int MissingKeyCount => 0;
-            public void SetLocale(string locale) => OnLocaleChanged?.Invoke(locale);
+            public void SetLocale(string locale) { }
             public string Raw(string key) => key;
             public string Get(string key) => key;
             public string Format(string key, params object[] args) => key;

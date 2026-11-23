@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using LiteFramework.Adapters.Unity;
+using LiteFramework.Core.Event;
 using LiteGame.HotFramework.Localization;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Localization;
@@ -16,10 +17,12 @@ namespace LiteGame.HotFramework.UI.Pages
     {
         private readonly List<Action> _unsubscribe = new List<Action>();
         private readonly Dictionary<Text, Action> _localizedText = new Dictionary<Text, Action>();
+        private IEventSubscription _localeSub;
         private bool _showing;
 
         protected UIForm Form { get; private set; }
         protected ILocalizationService Locale { get; private set; }
+        protected IEventBus Events => Form?.Events;
         protected PageServices Services => Form?.PageContext as PageServices;
         protected UINavigationController Nav => Require(Services?.Nav, "导航");
 
@@ -53,7 +56,7 @@ namespace LiteGame.HotFramework.UI.Pages
         {
             ClearDisplayBindings();
             _showing = true;
-            if (Locale != null) Locale.OnLocaleChanged += RefreshLocale;
+            SubscribeLocale();
             OnShow(data);
         }
 
@@ -77,14 +80,22 @@ namespace LiteGame.HotFramework.UI.Pages
         public void BindLocale(ILocalizationService localization)
         {
             if (ReferenceEquals(Locale, localization)) return;
-            if (_showing && Locale != null) Locale.OnLocaleChanged -= RefreshLocale;
             Locale = localization;
-            if (_showing && Locale != null) Locale.OnLocaleChanged += RefreshLocale;
+            if (_showing) SubscribeLocale();
+        }
+
+        private void SubscribeLocale()
+        {
+            _localeSub?.Dispose();
+            _localeSub = null;
+            if (Locale != null && Events != null && !Events.IsDisposed)
+                _localeSub = Events.Subscribe<LocaleChangedEvent>(RefreshLocale);
         }
 
         private void ClearDisplayBindings()
         {
-            if (_showing && Locale != null) Locale.OnLocaleChanged -= RefreshLocale;
+            _localeSub?.Dispose();
+            _localeSub = null;
             _showing = false;
             foreach (Action unsubscribe in _unsubscribe) unsubscribe();
             _unsubscribe.Clear();
@@ -98,6 +109,13 @@ namespace LiteGame.HotFramework.UI.Pages
         protected virtual void OnLanguageChanged() { }
 
         protected void TrackListener(Action unsubscribe) => _unsubscribe.Add(unsubscribe);
+
+        protected void Subscribe<T>(Action<T> handler, int priority = 0) where T : class
+        {
+            if (Events == null || Events.IsDisposed) return;
+            IEventSubscription sub = Events.Subscribe(handler, priority);
+            TrackListener(sub.Dispose);
+        }
 
         protected void Listen(UnityEvent source, UnityAction handler)
         {
@@ -120,7 +138,7 @@ namespace LiteGame.HotFramework.UI.Pages
             Refresh();
         }
 
-        private void RefreshLocale(string locale)
+        private void RefreshLocale(LocaleChangedEvent _)
         {
             foreach (Action refresh in _localizedText.Values) refresh();
             OnLanguageChanged();

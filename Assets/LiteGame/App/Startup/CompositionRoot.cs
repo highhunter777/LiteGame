@@ -351,7 +351,7 @@ namespace LiteGame.App.Startup
         private void BuildUI(CancellationToken ct)
         {
             _steps.Add("UI");
-            _ui = new ClientUi(Content, Config, GameSettings, UIClock);
+            _ui = new ClientUi(Content, Config, GameSettings, UIClock, Events);
             Own(_ui);
             _lifetime.OnShutdown(_ui.Dispose);
             _ui.Build(ct, ThrowIfUnavailable);

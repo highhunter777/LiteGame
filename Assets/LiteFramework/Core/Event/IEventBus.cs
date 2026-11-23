@@ -1,7 +1,6 @@
 using System;
 using LiteFramework.Core.Clock;
-using System.Collections;
-using System.Collections.Generic;
+using LiteFramework.Core.Scope;
 
 namespace LiteFramework.Core.Event
 {
@@ -42,6 +41,46 @@ namespace LiteFramework.Core.Event
     public interface IEventSubscription : IDisposable
     {
         bool IsDisposed { get; }
+    }
+
+    /// <summary>作用域/订阅袋托管扩展：订阅句柄随作用域或页面关闭自动注销。</summary>
+    public static class EventBusExtensions
+    {
+        public static IEventSubscription Subscribe<T>(this IEventBus bus, ClientScope scope, Action<T> handler, int priority = 0)
+            where T : class
+        {
+            if (bus == null) throw new ArgumentNullException(nameof(bus));
+            if (scope == null) throw new ArgumentNullException(nameof(scope));
+            return scope.Register(bus.Subscribe(handler, priority));
+        }
+
+        public static IEventSubscription SubscribeSignal<T>(this IEventBus bus, ClientScope scope, SignalHandler<T> handler, int priority = 0)
+            where T : struct
+        {
+            if (bus == null) throw new ArgumentNullException(nameof(bus));
+            if (scope == null) throw new ArgumentNullException(nameof(scope));
+            return scope.Register(bus.SubscribeSignal(handler, priority));
+        }
+
+        public static IEventSubscription Subscribe<T>(this IEventBus bus, SubscriptionBag bag, Action<T> handler, int priority = 0)
+            where T : class
+        {
+            if (bus == null) throw new ArgumentNullException(nameof(bus));
+            if (bag == null) throw new ArgumentNullException(nameof(bag));
+            IEventSubscription sub = bus.Subscribe(handler, priority);
+            bag.Add(sub);
+            return sub;
+        }
+
+        public static IEventSubscription SubscribeSignal<T>(this IEventBus bus, SubscriptionBag bag, SignalHandler<T> handler, int priority = 0)
+            where T : struct
+        {
+            if (bus == null) throw new ArgumentNullException(nameof(bus));
+            if (bag == null) throw new ArgumentNullException(nameof(bag));
+            IEventSubscription sub = bus.SubscribeSignal(handler, priority);
+            bag.Add(sub);
+            return sub;
+        }
     }
 
     /// <summary>通道非泛型标记（存储与统计用）——批2 追加诊断面成员。</summary>

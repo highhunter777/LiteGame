@@ -4,6 +4,7 @@ using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.Business.Settings.Preferences.Logic.Contracts;
 using LiteGame.Battle.World.Map.Logic.Contracts;
 using LiteGame.App.Contracts.BattleLifecycle;
+using LiteFramework.Core.Event;
 using LiteFramework.Core.Scope;
 using LiteFramework.Hosting.Identity;
 using LiteProtocol.MetaWire.Login;
@@ -71,10 +72,11 @@ namespace LiteGame.Tests.UI.PlayMode
         /// <summary>语言服务替身：Get 回显 key（用例只验"绑定生效"，不验译文）。</summary>
         private sealed class FakeLocale : ILocalizationService
         {
+            private readonly IEventBus _events;
+            public FakeLocale(IEventBus events) => _events = events;
             public string Locale { get; private set; } = "zh-CN";
-            public event Action<string> OnLocaleChanged;
             public int MissingKeyCount => 0;
-            public void SetLocale(string locale) { Locale = locale; OnLocaleChanged?.Invoke(locale); }
+            public void SetLocale(string locale) { Locale = locale; _events?.Publish(new LocaleChangedEvent(locale)); }
             public string Raw(string key) => key;
             public string Get(string key) => Raw(key);
             public string Format(string key, params object[] args) => Raw(key);
@@ -157,6 +159,7 @@ namespace LiteGame.Tests.UI.PlayMode
 
         private PlayModeTestScope _scope;
         private PlayModeInputLease _inputLease;
+        private EventBus _events;
         private FakeLocale _locale;
         private FakeSettingsPort _settings;
         private UIService _ui;
@@ -167,7 +170,8 @@ namespace LiteGame.Tests.UI.PlayMode
         {
             _scope = new PlayModeTestScope(nameof(SettingsPagePlayModeTests));
             _inputLease = _scope.Core.Track(new PlayModeInputLease());
-            _locale = new FakeLocale();
+            _events = _scope.Core.Track(new EventBus());
+            _locale = new FakeLocale(_events);
             _settings = new FakeSettingsPort();
 
             if (TestContent.Content?.IsInitialized != true)
@@ -189,7 +193,8 @@ namespace LiteGame.Tests.UI.PlayMode
                 UIPageDirectory.Instance,
                 loadPrefab: LoadRealPrefabAsync,
                 localeProvider: () => _locale,
-                pageContextProvider: _ => new SettingsPageServices(_nav, _ui, _settings, accountLogin, new FakeConfirm(), new FakeRoom()));
+                pageContextProvider: _ => new SettingsPageServices(_nav, _ui, _settings, accountLogin, new FakeConfirm(), new FakeRoom()),
+                events: _events);
             _nav = new UINavigationController(_ui);
 
             GameObject host = _scope.CreateGameObject("SettingsPlayModeHost");

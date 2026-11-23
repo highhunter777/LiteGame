@@ -3,6 +3,14 @@ using System.Collections.Generic;
 
 namespace LiteGame.HotFramework.Localization
 {
+    /// <summary>语言已切换事实事件（由领域 EventBus 广播，订阅方按需刷新而不重跑 OnShow）。</summary>
+    public sealed class LocaleChangedEvent
+    {
+        public string Locale { get; }
+
+        public LocaleChangedEvent(string locale) => Locale = locale;
+    }
+
     /// <summary>
     /// 本地化查询端口（`Get/Format/Raw` 为目标接口——本类即其实现）。
     /// </summary>
@@ -11,10 +19,7 @@ namespace LiteGame.HotFramework.Localization
         /// <summary>当前语言（BCP-47，如 "zh-CN"/"en"）。</summary>
         string Locale { get; }
 
-        /// <summary>语言变更事件（携带新 locale）。LTextLabel 等订阅它刷新，**不重跑 OnShow**。</summary>
-        event Action<string> OnLocaleChanged;
-
-        /// <summary>切换语言；同值 = 无操作（不触发事件）。</summary>
+        /// <summary>切换语言；同值 = 无操作（不广播 <see cref="LocaleChangedEvent"/>）。</summary>
         void SetLocale(string locale);
 
         /// <summary>取文本（**未转义**原文；缺 key 走缺 key 策略）。</summary>

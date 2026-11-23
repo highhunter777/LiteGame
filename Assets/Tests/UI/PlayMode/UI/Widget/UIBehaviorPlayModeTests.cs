@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
+using LiteFramework.Core.Event;
 using LiteGame;
 using LiteGame.HotFramework.UI.Anim;
 using LiteGame.HotFramework.UI.Runtime;
@@ -67,27 +68,28 @@ namespace LiteGame.Tests.UI.PlayMode
             public void OnHide() { }
         }
 
-        /// <summary>可切语言的本地化服务（Raw/Get 同值；SetLocale 触发 OnLocaleChanged）。</summary>
+        /// <summary>可切语言的本地化服务（Raw/Get 同值；SetLocale 广播 LocaleChangedEvent）。</summary>
         private sealed class SwitchableLocale : ILocalizationService
         {
             private readonly Dictionary<string, string> _zh;
             private readonly Dictionary<string, string> _en;
+            private readonly IEventBus _events;
 
-            public SwitchableLocale(Dictionary<string, string> zh, Dictionary<string, string> en)
+            public SwitchableLocale(Dictionary<string, string> zh, Dictionary<string, string> en, IEventBus events)
             {
                 _zh = zh;
                 _en = en;
+                _events = events;
             }
 
             public string Locale { get; private set; } = "zh-CN";
-            public event Action<string> OnLocaleChanged;
             public int MissingKeyCount => 0;
 
             public void SetLocale(string locale)
             {
                 if (string.Equals(Locale, locale, StringComparison.Ordinal)) return;
                 Locale = locale;
-                OnLocaleChanged?.Invoke(locale);
+                _events?.Publish(new LocaleChangedEvent(locale));
             }
 
             public string Raw(string key) => Table().TryGetValue(key, out var v) ? v : key;
@@ -100,6 +102,7 @@ namespace LiteGame.Tests.UI.PlayMode
         }
 
         private PlayModeTestScope _scope;
+        private EventBus _events;
         private UIService _ui;
         private SwitchableLocale _locale;
         private CountingLogic _loginLogic;
@@ -115,9 +118,11 @@ namespace LiteGame.Tests.UI.PlayMode
                 Assert.AreNotEqual(UniTaskStatus.Pending, init.Status, "资源包初始化超时（60s）");
             }
 
+            _events = _scope.Core.Track(new EventBus());
             _locale = new SwitchableLocale(
                 new Dictionary<string, string> { ["UI.Login.Title"] = "中文标题样例" },
-                new Dictionary<string, string> { ["UI.Login.Title"] = "English Title" });
+                new Dictionary<string, string> { ["UI.Login.Title"] = "English Title" },
+                _events);
 
             var catalog = new StaticCatalog();
             catalog.Add(PageLogin, layer: 0, fullScreen: true, "Assets/LiteGame/Business/Account/Login/Content/Page_Login.prefab");
@@ -128,7 +133,8 @@ namespace LiteGame.Tests.UI.PlayMode
                 logicResolver: info => info.Id == PageLogin ? _loginLogic : new CountingLogic(),
                 loadPrefab: LoadLeaseAsync,
                 transitionStrategy: new FadeSlideTransition(),
-                localeProvider: () => _locale);
+                localeProvider: () => _locale,
+                events: _events);
 
             var host = _scope.CreateGameObject("Host");
             PlayModeTicker.Attach(host, _ui.Tick);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using LiteFramework.Core.Event;
 
 namespace LiteGame.HotFramework.Localization
 {
@@ -11,33 +12,34 @@ namespace LiteGame.HotFramework.Localization
     {
         private readonly LocalizationCatalog _catalog;
         private readonly bool _developmentMode;
+        private readonly IEventBus _events;
         private string _locale;
 
         /// <summary>缺 key 日志（诊断；null = 不记）。装配点可接 Log 面。</summary>
         public Action<string> OnMissingKey;
 
         public LocalizationService(LocalizationCatalog catalog, string locale,
-            bool developmentMode = false)
+            bool developmentMode = false, IEventBus events = null)
         {
             _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
             _locale = string.IsNullOrEmpty(locale) ? _catalog.SourceLocale : locale;
             _developmentMode = developmentMode;
+            _events = events;
         }
 
         public string Locale => _locale;
 
-        public event Action<string> OnLocaleChanged;
-
         public int MissingKeyCount { get; private set; }
 
-        /// <summary>切换语言。同值 = 无操作（不触发事件——避免无谓的全页刷新）。</summary>
+        /// <summary>切换语言。同值 = 无操作（不广播——避免无谓的全页刷新）。</summary>
         public void SetLocale(string locale)
         {
             if (string.IsNullOrEmpty(locale)) return;
             if (string.Equals(locale, _locale, StringComparison.Ordinal)) return;
 
             _locale = locale;
-            OnLocaleChanged?.Invoke(locale);
+            if (_events != null && !_events.IsDisposed)
+                _events.Publish(new LocaleChangedEvent(locale));
         }
 
         /// <summary>原文（作者文本；允许富文本标签，不做转义）。</summary>

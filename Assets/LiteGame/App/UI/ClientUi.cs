@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Core.Clock;
+using LiteFramework.Core.Event;
 using LiteFramework.Core.Logging;
 using LiteFramework.Hosting.Lifecycle;
 using LiteFramework.Services.Content.Loading;
@@ -27,17 +28,19 @@ namespace LiteGame.App.UI
         private readonly IConfigService _config;
         private readonly GameSettings _settings;
         private readonly IUIClock _clock;
+        private readonly IEventBus _events;
         private ILocalizationService _locale;
         private Func<int, PageServices> _pageContextFor;
         private bool _buildStarted;
         private bool _disposed;
 
-        internal ClientUi(IContentService content, IConfigService config, GameSettings settings, IUIClock clock)
+        internal ClientUi(IContentService content, IConfigService config, GameSettings settings, IUIClock clock, IEventBus events)
         {
             _content = content ?? throw new ArgumentNullException(nameof(content));
             _config = config ?? throw new ArgumentNullException(nameof(config));
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+            _events = events ?? throw new ArgumentNullException(nameof(events));
         }
 
         internal UIService UI { get; private set; }
@@ -65,7 +68,8 @@ namespace LiteGame.App.UI
                 transitionStrategy: new FadeSlideTransition(),
                 localeProvider: GetLocale,
                 pageContextProvider: info => _pageContextFor?.Invoke(info.Id),
-                showToast: text => (Feedback ?? throw new InvalidOperationException("反馈服务尚未装配")).ShowToast(text));
+                showToast: text => (Feedback ?? throw new InvalidOperationException("反馈服务尚未装配")).ShowToast(text),
+                events: _events);
             // 构造日志可能重入关服。尚未发布的服务由当前构造步骤回收。
             try { EnsureAvailable(ct, ensureAvailable); }
             catch { ui.Dispose(); throw; }
@@ -147,7 +151,7 @@ namespace LiteGame.App.UI
             if (_locale == null)
             {
                 var locale = new LocalizationService(LTextCatalog.Build(_config.Tables),
-                    _settings.Language.Get(), DevBuildFacts.IsDevelopment);
+                    _settings.Language.Get(), DevBuildFacts.IsDevelopment, _events);
                 locale.OnMissingKey = key => Log.Warning($"LText 缺 key:{key}", GameLogTags.LText);
                 _locale = locale;
             }

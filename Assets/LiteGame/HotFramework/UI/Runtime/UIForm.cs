@@ -4,6 +4,7 @@ using LiteFramework.Adapters.Unity;
 using UnityEngine;
 using UnityEngine.UI;
 using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Event;
 using LiteFramework.Core.Logging;
 using LiteFramework.Core.Scope;
 using LiteGame.HotFramework.Localization;
@@ -88,6 +89,7 @@ namespace LiteGame.HotFramework.UI.Runtime
         }
 
         internal Func<ILocalizationService> LocaleProvider { get; set; }
+        internal IEventBus Events { get; set; }
 
         /// <summary>页面静态文案（<see cref="LTextKeyRef"/>）绑定；与逻辑语言注入同寿命，关闭即退订。</summary>
         private UIStaticTextBinder _staticText;
@@ -107,7 +109,7 @@ namespace LiteGame.HotFramework.UI.Runtime
 
             if (Logic is ILocaleBound bound)
                 SafeCall.Invoke(() => bound.BindLocale(locale), $"UIForm[{Id}].BindLocale");
-            _staticText?.Bind(locale);
+            _staticText?.Bind(locale, Events);
         }
 
         /// <summary>是否仍逻辑打开（Active/Covered/Paused）：§4.1 展示状态独立于"可否关闭"——
@@ -123,6 +125,7 @@ namespace LiteGame.HotFramework.UI.Runtime
                 ToastHandler = null;
                 PageContext = null;
                 LocaleProvider = null;
+                Events = null;
             }
         }
 
@@ -259,15 +262,18 @@ namespace LiteGame.HotFramework.UI.Runtime
         private readonly Action<string> _showToast;
         private readonly Func<ILocalizationService> _localeProvider;   // LText 装配缝（null = 不注入）
         private readonly Func<PageDefinition, object> _pageContextProvider;   // 页面上下文装配缝（null = 不注入）
+        private readonly IEventBus _events;
 
         public UIFormLogicBinder(Func<PageDefinition, IUIFormLogic> resolver = null,
             Func<ILocalizationService> localeProvider = null,
-            Func<PageDefinition, object> pageContextProvider = null, Action<string> showToast = null)
+            Func<PageDefinition, object> pageContextProvider = null, Action<string> showToast = null,
+            IEventBus events = null)
         {
             _resolver = resolver;
             _showToast = showToast;
             _localeProvider = localeProvider;
             _pageContextProvider = pageContextProvider;
+            _events = events;
         }
 
         /// <summary>新实例绑定：解析逻辑并注入语言、页面上下文与反馈入口。</summary>
@@ -275,6 +281,7 @@ namespace LiteGame.HotFramework.UI.Runtime
         {
             form.Logic = Resolve(form.Info, form.Root);
             form.LocaleProvider = _localeProvider;
+            form.Events = _events;
             form.PageContext = _pageContextProvider?.Invoke(form.Info);
             form.ToastHandler = _showToast;
         }

@@ -5,6 +5,7 @@ using Cysharp.Threading.Tasks;
 using LiteFramework.Adapters.Unity;
 using LiteFramework.Core.Clock;
 using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Event;
 using LiteFramework.Core.Logging;
 using LiteGame.HotFramework.Localization;
 using LiteGame.HotFramework.UI.Navigation;
@@ -47,12 +48,13 @@ namespace LiteGame.HotFramework.UI.Runtime
             Func<string, CancellationToken, UniTask<IUIPrefabLease>> loadPrefab = null,
             Func<ILocalizationService> localeProvider = null,
             Func<PageDefinition, object> pageContextProvider = null,
-            Action<string> showToast = null)
+            Action<string> showToast = null,
+            IEventBus events = null)
         {
             _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
             _loadPrefab = loadPrefab ?? throw new ArgumentNullException(nameof(loadPrefab));
             _pop = popInterceptor ?? new DefaultPopInterceptor();
-            _logic = new UIFormLogicBinder(logicResolver, localeProvider, pageContextProvider, showToast);
+            _logic = new UIFormLogicBinder(logicResolver, localeProvider, pageContextProvider, showToast, events);
             _transitions = new UITransitionRunner(transitionStrategy, transitionMaxDuration);
             _groups = UILayerGroupFactory.Create(GroupNames, layerStrategy, out _root);
             _modals = new UIModalStack(this);
