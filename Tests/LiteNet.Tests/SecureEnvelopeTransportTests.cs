@@ -1,3 +1,4 @@
+using LiteCodec;
 using LiteNet.Security.Crypto;
 using LiteNet.Security.Envelope;
 using LiteNet.Transport.Kcp;
@@ -6,8 +7,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using LiteTesting;
-using LiteSync.Protocol;
-using LiteSync.Protocol.Proto;
+using LiteProtocol;
+using LiteProtocol.Proto;
 using LiteNet.Transport;
 using Server.Features.Room.Kernel;
 using Xunit;

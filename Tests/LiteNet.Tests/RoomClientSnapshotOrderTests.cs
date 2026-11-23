@@ -1,11 +1,12 @@
-using Proto = LiteSync.Protocol.Proto;
+using LiteGame.Battle.Session.Online.Logic.Network.Session;
+using LiteCodec;
+using Proto = LiteProtocol.Proto;
 using System;
 using System.Collections.Generic;
-using LiteSync.Protocol;
+using LiteProtocol;
 using LiteNet.Transport;
 using Xunit;
 
-using LiteSync.Client;
 using Server.Features.Room.Hosting;
 using Server.Apps.GameRoom.Monitor;
 namespace LiteNet.Tests
@@ -38,7 +39,7 @@ namespace LiteNet.Tests
         public void 旧快照与同帧重复包_不覆盖已应用帧()
         {
             var transport = new FakeTransport();
-            using var client = new global::LiteSync.Client.Session.RoomClient(transport);
+            using var client = new global::LiteGame.Battle.Session.Online.Logic.Network.Session.RoomClient(transport);
             int delivered = 0;
             client.OnSnapshot += _ => delivered++;
 

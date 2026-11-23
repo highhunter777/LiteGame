@@ -5,8 +5,8 @@ using Server.Features.Contracts.Lobby;
 using Server.Features.Contracts.Validation;
 using Server.Features.Room.Kernel;
 
-using LobbyRoomView = MetaWire.LobbyInstanceView;
-using RoomView = MetaWire.LobbyRoomEntry;
+using LobbyRoomView = LiteProtocol.MetaWire.Lobby.LobbyInstanceView;
+using RoomView = LiteProtocol.MetaWire.Lobby.LobbyRoomEntry;
 
 namespace Server.Apps.Meta.Lobby
 {

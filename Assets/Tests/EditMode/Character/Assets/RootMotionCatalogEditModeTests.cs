@@ -1,9 +1,9 @@
+using LiteGame.Battle.Characters.Presentation.RootMotion;
 using System;
 using System.Buffers.Binary;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
-using LiteGame.Battle.Characters.RootMotion;
 using NUnit.Framework;
 
 namespace LiteGame.Tests.EditMode

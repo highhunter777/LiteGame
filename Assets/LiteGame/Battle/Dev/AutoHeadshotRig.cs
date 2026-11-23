@@ -1,3 +1,5 @@
+using LiteGame.Battle.Feedback.Presentation;
+using LiteGame.Battle.Input.Logic;
 using LiteSim.Combat.Config;
 using LiteSim.Combat.Events;
 using LiteFramework;
@@ -7,8 +9,6 @@ using LiteSim.Input;
 using LiteSim.Determinism;
 using UnityEngine;
 using LiteGame;
-using LiteGame.Battle.Input;
-using LiteGame.Battle.Feedback;
 
 namespace LiteGame.Battle.Dev
 {

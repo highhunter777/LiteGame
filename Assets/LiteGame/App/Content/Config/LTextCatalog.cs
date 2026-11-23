@@ -1,5 +1,6 @@
-﻿using System;
-using LiteGame.Settings;
+using System;
+using LiteGame.Business.Settings.Preferences.Logic;
+using LiteGame.Business.Settings.Preferences.Logic.Contracts;
 using LiteFramework;
 using LiteFramework.Services.Localization;
 

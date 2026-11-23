@@ -14,6 +14,8 @@
 import argparse
 import hashlib
 import os
+import posixpath
+import re
 import shutil
 import subprocess
 import sys
@@ -25,15 +27,23 @@ from _codegen import info, normalize_eol, repo_root, run_tool
 
 TOOL = 'luban'
 
+SIM_CONFIG = 'Packages/com.litegame.shared/Runtime/Sim/Config'
+SIM_READERS = frozenset({
+    'Tbbattlestrategy.cs', 'battlestrategy.cs', 'Tbcombatgeom.cs', 'combatgeom.cs',
+    'Tbcombatnum.cs', 'combatnum.cs', 'Tbentityconfig.cs', 'entityconfig.cs',
+    'Tbmap.cs', 'map.cs', 'mapobstacle.cs', 'mapspawn.cs',
+    'Tbmovementconfig.cs', 'movementconfig.cs',
+})
+
 # Staged -> published destinations (extension-scoped; only these file types publish).
 PUBLISH_TARGETS = [
     ('code',      os.path.join('Assets', 'GameData', 'Generated'),          '.cs'),
+    ('sim',       posixpath.join(SIM_CONFIG, 'Generated'),                 '.cs'),
     ('bin',       os.path.join('Assets', 'GameData', 'Config'),             '.bytes'),
 ]
 
 # TableLayout 是表清单/域归属的单源；生成器只读它，不维护第二份清单。
-TABLE_LAYOUT_REL = os.path.join(
-    'Packages', 'com.litegame.shared', 'Runtime', 'Config', 'TableLayout.cs')
+TABLE_LAYOUT_REL = posixpath.join(SIM_CONFIG, 'TableLayout.cs')
 LUBAN_EXE_REL = os.path.join('Luban', 'LubanGenerater', 'Luban', 'Luban.exe')
 LUBAN_CONF_REL = os.path.join('Luban', 'luban.conf')
 TABLE_SOURCE_REL = os.path.join('Luban', 'Data')
@@ -65,7 +75,6 @@ def run_checked(cmd):
 def parse_table_layout(cs_path):
     # Single source: TableLayout.Files entries are "Domain/table" (domain-relative, no extension).
     # The generator parses the runtime constant instead of keeping its own copy (修改指南 §1.2).
-    import re
     with open(cs_path, encoding='utf-8') as f:
         text = f.read()
     match = re.search(r'public static readonly string\[\] Files\s*=\s*\{(.*?)\};', text, re.S)
@@ -94,6 +103,40 @@ def reorganize_bin_stage(stage_dir, domain_by_table):
         target_dir = os.path.join(stage_dir, domain)
         os.makedirs(target_dir, exist_ok=True)
         shutil.move(os.path.join(stage_dir, name), os.path.join(target_dir, name))
+
+
+def partition_sim_readers(code_dir, sim_dir):
+    # Shared readers have no table references. Luban still emits ResolveRef(Tables),
+    # whose only work in this set is traversing other shared readers.
+    resolver = re.compile(r'^    public\s+void ResolveRef\(Tables tables\)\n    \{\n(.*?)^    \}\n\n', re.M | re.S)
+    traversal = re.compile(r'\s*(?:foreach\s*\(var _v in _dataList\)\s*\{\s*_v\.ResolveRef\(tables\);\s*\}|'
+                           r'foreach\s*\(var _e in \w+\)\s*\{\s*_e\?\.ResolveRef\(tables\);\s*\})')
+    tables_path = os.path.join(code_dir, 'Tables.cs')
+    with open(tables_path, encoding='utf-8-sig') as f:
+        tables = f.read()
+    for reader in sorted(SIM_READERS):
+        path = os.path.join(code_dir, reader)
+        if not os.path.isfile(path):
+            raise ValueError(f'Shared Sim reader missing from Luban output: {reader}')
+        with open(path, encoding='utf-8-sig') as f:
+            source = f.read()
+        match = resolver.search(source)
+        if match is None or traversal.sub('', match[1]).strip():
+            raise ValueError(f'Shared Sim reader requires table reference resolution: {reader}')
+        source = source[:match.start()] + source[match.end():]
+        if re.search(r'\bTables\b', source):
+            raise ValueError(f'Shared Sim reader references the client table aggregate: {reader}')
+        table = reader[:-3]
+        if table.startswith('Tb'):
+            line = f'        {table}.ResolveRef(this);\n'
+            if tables.count(line) != 1:
+                raise ValueError(f'Unexpected table aggregate resolver call: {table}')
+            tables = tables.replace(line, '')
+        with open(os.path.join(sim_dir, reader), 'w', encoding='utf-8', newline='\n') as f:
+            f.write(source)
+        os.remove(path)
+    with open(tables_path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(tables)
 
 
 def staged_relatives(source_dir, extension):
@@ -196,6 +239,8 @@ def generate_stage(root, stage_root, python_exe):
     run_checked([luban_exe, '-t', 'client', '-c', 'cs-bin', '-d', 'bin', '--conf', config_path,
                  '-x', f'outputCodeDir={os.path.join(stage_root, "code")}',
                  '-x', f'outputDataDir={os.path.join(stage_root, "bin")}'])
+
+    partition_sim_readers(os.path.join(stage_root, 'code'), os.path.join(stage_root, 'sim'))
 
     domain_by_table = parse_table_layout(os.path.join(root, TABLE_LAYOUT_REL))
     reorganize_bin_stage(os.path.join(stage_root, 'bin'), domain_by_table)

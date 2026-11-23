@@ -10,9 +10,9 @@ using LiteSim;
 using LiteSim.Tests;
 using Server.Features.Room.Kernel;
 using Xunit;
-using LiteGame.Modules.Config;
+using LiteSim.Config;
 using Server.Apps.GameRoom;
-using Server.Apps.GameRoom.Boot;
+using Server.Features.Room.Tables;
 
 namespace LiteNet.Tests
 {

@@ -6,7 +6,7 @@ using System.IO;
 using LiteSim;
 using Xunit;
 using Server.Apps.GameRoom;
-using Server.Apps.GameRoom.Boot;
+using Server.Features.Room.Tables;
 
 namespace LiteNet.Tests
 {

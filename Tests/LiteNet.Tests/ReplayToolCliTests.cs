@@ -14,7 +14,7 @@ using Server.Features.Room.Kernel.Diagnostics;
 using Xunit;
 using LiteSim.Match;
 using Server.Apps.GameRoom;
-using Server.Apps.GameRoom.Boot;
+using Server.Features.Room.Tables;
 namespace LiteNet.Tests
 {
     /// <summary>CLI 端到端：真实记录文件 → 重放退出码 0；篡改 → 2；身份不符 → 3。</summary>
@@ -54,7 +54,7 @@ namespace LiteNet.Tests
                 room.Execute(RoomCommand.Tick(frame * 16L), outputs);
             }
             RoomRunRecord record = room.TakeRunRecord();
-            return RoomRunEnvelope.Create(record, LiteSync.Protocol.BuildHash.Value, room.FixedConfig.Digest,
+            return RoomRunEnvelope.Create(record, LiteProtocol.BuildHash.Value, room.FixedConfig.Digest,
                 gameplayDigestBase: 0, mapId: 0, mapDigest: SimMapDigest.Compute(map),
                 config: RoomRunConfigDto.From(Config(map)),
                 startedAtUtc: DateTime.UtcNow, endedAtUtc: DateTime.UtcNow, endReason: "test",
@@ -177,7 +177,7 @@ namespace LiteNet.Tests
             }
 
             RoomRunRecord record = room.TakeRunRecord();
-            return RoomRunEnvelope.Create(record, LiteSync.Protocol.BuildHash.Value,
+            return RoomRunEnvelope.Create(record, LiteProtocol.BuildHash.Value,
                 room.FixedConfig.Digest, load.Digest, mapId: 0, mapDigest: SimMapDigest.Compute(map),
                 config: RoomRunConfigDto.From(Config(map)),
                 startedAtUtc: DateTime.UtcNow, endedAtUtc: DateTime.UtcNow, endReason: "test",

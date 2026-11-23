@@ -7,7 +7,7 @@
         · AOT＝LiteFramework（单程序集；内部 Core/Services/Adapters/Hosting 四层目录）
           + LiteNet + Bootstrap；
         · hot＝LiteGame（产品单程序集，含经 asmref 同编的 21 份共享契约源）
-          + LiteSim + LiteSync（Luban 生成读码经 asmref 同编进 LiteGame）；
+          + LiteSim + LiteProtocol + LiteCodec；
         · 不参与分区（非玩家侧）＝服务端工程、LiteTesting*、LiteCodeGen.Editor、
           DisciplineScanner*、ReplayTool、测试工程、Unity.Pipeline*、MCPForUnity*。
           非玩家侧不在玩家包的热更面上，把它算成 hot 只会产出「分区定义产物」而非实锤。
@@ -56,6 +56,7 @@ PARTITION = {
         # 编辑器件 LiteFramework.Editor 另计。
         "assemblies": (
             "LiteFramework",
+            "LiteFramework.Core",
             "LiteFramework.Editor",
             "LiteNet",
             "LiteGame.Bootstrap",
@@ -64,8 +65,8 @@ PARTITION = {
         "assemblySuffixes": (),
         # AOT 路径必须先于 hot 的 `Assets/LiteGame/` 命中（partition_of 按 aot→outside→hot 求值）。
         "paths": (
-            "Packages/com.litegame.framework/",
-            "Packages/com.litegame.net/",
+            "Assets/LiteFramework/",
+            "Packages/com.litegame.shared/Runtime/Net/",
             "Assets/LiteGame/Bootstrap/",
         ),
     },
@@ -74,15 +75,14 @@ PARTITION = {
         "assemblies": (
             "LiteGame",
         ),
-        "assemblyPrefixes": ("LiteGame.", "LiteSim", "LiteSync"),
+        "assemblyPrefixes": ("LiteGame.", "LiteSim", "LiteProtocol", "LiteCodec"),
         "assemblySuffixes": (),
         "paths": (
             "Assets/LiteGame/",
             "Assets/GameData/Generated/",
-            "Packages/com.litegame.sim/",
-            "Packages/com.litegame.sync/",
-            # 21 份共享契约源在客户端经 asmref 同编进 LiteGame；两端源链接不变：
-            "Packages/com.litegame.shared/",
+            "Packages/com.litegame.shared/Runtime/Sim/",
+            "Packages/com.litegame.shared/Runtime/Protocol/",
+            "Packages/com.litegame.shared/Runtime/Codec/",
         ),
     },
     # 非玩家侧：服务端 / 工具 / 测试 / 代码生成。不参与 AOT|hot 判定（裁决：不报边）。

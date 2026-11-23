@@ -6,7 +6,6 @@ using UnityEngine;
 using UnityEngine.TextCore.Text;
 using UnityEngine.UIElements;
 using LiteGame.Battle.Dev.Session;
-using LiteGame.Battle.Session.Entry;
 using LiteGame.Dev.Tunables;
 using LiteGame.Dev.UI;
 using LiteFramework.Core.Logging;
@@ -107,7 +106,7 @@ namespace LiteGame.Dev.UI.Panel
             _status.style.marginTop = 2f;
             _status.style.marginBottom = 6f;
 
-            AddLabel(_panel, $"外部测试房（{ProcedureMatch.TestRoomId}）", MutedColor, HintFontSize, true);
+            AddLabel(_panel, "本地测试", MutedColor, HintFontSize, true);
             var actions = new VisualElement { pickingMode = PickingMode.Ignore };
             actions.style.flexDirection = FlexDirection.Row;
             actions.style.marginBottom = 6f;

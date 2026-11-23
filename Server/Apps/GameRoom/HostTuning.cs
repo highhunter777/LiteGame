@@ -3,7 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Text.Json;
 using Server.Features.Room.Hosting;
-using Server.Apps.GameRoom.Access;
+using Server.Apps.GameRoom.Rooms.Admission;
 using Server.Apps.GameRoom.Storage;
 
 namespace Server.Apps.GameRoom

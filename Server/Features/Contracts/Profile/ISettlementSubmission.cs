@@ -7,7 +7,7 @@ namespace Server.Features.Contracts.Profile
     public interface ISettlementSubmission
     {
         /// <summary>Submit a freshly constructed or deserialized payload. Submission transfers ownership of the entire object graph to the receiver.</summary>
-        Task<SettlementSubmissionReply> SubmitAsync(MetaWire.MatchResultSubmission submission, CancellationToken cancellationToken);
+        Task<SettlementSubmissionReply> SubmitAsync(LiteProtocol.MetaWire.Match.MatchResultSubmission submission, CancellationToken cancellationToken);
     }
 
     public enum SettlementSubmissionStatus

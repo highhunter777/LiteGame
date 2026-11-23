@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>LiteGame.Sim</PackageId>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../../com.code-philosophy.luban/Runtime/*.cs" Link="LubanRuntime/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

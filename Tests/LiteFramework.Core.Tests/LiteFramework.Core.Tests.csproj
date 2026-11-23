@@ -20,10 +20,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Packages\com.litegame.framework\LiteFramework.Core.csproj" />
-    <ProjectReference Include="..\..\Packages\com.litegame.framework\Runtime\LiteFramework.Async.csproj" />
+    <ProjectReference Include="..\..\Assets\LiteFramework\LiteFramework.Core.csproj" />
+    <ProjectReference Include="..\..\Assets\LiteFramework\LiteFramework.Async.csproj" />
     <ProjectReference Include="..\..\Assets\Tools\DisciplineScanner\DisciplineScanner.csproj" />
     <ProjectReference Include="..\..\Assets\LiteTesting\LiteTesting.Core.csproj" />
+    <ProjectReference Include="../../Packages/com.litegame.shared/Runtime/Protocol/LiteProtocol.csproj" />
   </ItemGroup>
 
   <!--
@@ -34,7 +35,7 @@
     归 L2——机制不在本测试工程。
   -->
   <ItemGroup>
-    <Compile Include="..\..\Packages\com.litegame.framework\Runtime\Services\Scene\ISceneService.cs" Link="GM\ISceneService.cs" />
+    <Compile Include="..\..\Assets\LiteFramework\Services\Scene\ISceneService.cs" Link="GM\ISceneService.cs" />
     <Compile Include="..\..\Assets\LiteGame\Dev\Commands\GMSceneCommands.cs" Link="GM\GMSceneCommands.cs" />
   </ItemGroup>
 
@@ -44,13 +45,12 @@
   -->
   <ItemGroup>
     <Compile Include="..\..\Assets\LiteGame\App\Lifecycle\AccountReentry.cs" Link="Procedure\AccountReentry.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Account\IAccountLoginControl.cs" Link="Meta\Abstractions\IAccountLoginControl.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Account\AccountSession.cs" Link="Meta\AccountSession.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Account\AccountDomain.cs" Link="Meta\AccountDomain.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Account\IMetaConfigFacts.cs" Link="Meta\Abstractions\IMetaConfigFacts.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Account\IAccountDomain.cs" Link="Meta\Abstractions\IAccountDomain.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Lobby\Http\ILobbyAccountSession.cs" Link="Meta\Abstractions\IMetaAccountSession.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Account\AccountCloseReason.cs" Link="Meta\Abstractions\AccountCloseReason.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\IAccountLoginControl.cs" Link="Meta\Abstractions\IAccountLoginControl.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\AccountSession.cs" Link="Meta\AccountSession.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\AccountDomain.cs" Link="Meta\AccountDomain.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\IMetaConfigFacts.cs" Link="Meta\Abstractions\IMetaConfigFacts.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\IAccountDomain.cs" Link="Meta\Abstractions\IAccountDomain.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\AccountCloseReason.cs" Link="Meta\Abstractions\AccountCloseReason.cs" />
     <Compile Include="..\..\Assets\LiteGame\App\Contracts\BattleLifecycle\IBattleTerminator.cs" Link="App\Contracts\BattleLifecycle\IBattleTerminator.cs" />
   </ItemGroup>
 
@@ -61,37 +61,20 @@
     Assets/Tests/EditMode/MetaClientEditModeTests 经真实 HTTP 覆盖。
   -->
   <ItemGroup>
-    <Compile Include="..\..\Assets\LiteGame\Account\Http\AccountJson.cs" Link="Meta\AccountJson.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Account\Http\MetaFailureKind.cs" Link="Meta\MetaFailureKind.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Account\Http\MetaFailure.cs" Link="Meta\MetaFailure.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Account\Http\MetaCall.cs" Link="Meta\MetaCall.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Account\Http\MetaErrorCodes.cs" Link="Meta\MetaErrorCodes.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\RoomFlow\RoomEndpoint.cs" Link="Meta\RoomEndpoint.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Lobby\Http\MetaJson.cs" Link="Meta\MetaJson.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Lobby\Http\MetaWireValidator.cs" Link="Meta\MetaWireValidator.cs" />
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\Core\MetaError.cs" Link="Meta\Wire\MetaError.cs" />
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\Login\GuestLoginRequest.cs" Link="Meta\Wire\GuestLoginRequest.cs" />
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\Login\GuestLoginInfo.cs" Link="Meta\Wire\GuestLoginInfo.cs" />
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\Join\JoinTicketRequest.cs" Link="Meta\Wire\JoinTicketRequest.cs" />
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\Lobby\CreateRoomRequest.cs" Link="Meta\Wire\CreateRoomRequest.cs" />
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\JoinTicketInfo.cs" Link="Meta\Wire\JoinTicketInfo.cs" />
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\Lobby\RoomsResponse.cs" Link="Meta\Wire\RoomsResponse.cs" />
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\Lobby\LobbyInstanceView.cs" Link="Meta\Wire\LobbyInstanceView.cs" />
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\Lobby\LobbyRoomEntry.cs" Link="Meta\Wire\LobbyRoomEntry.cs" />
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\Match\MatchesResponse.cs" Link="Meta\Wire\MatchesResponse.cs" />
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\Match\MatchRecordInfo.cs" Link="Meta\Wire\MatchRecordInfo.cs" />
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\Instance\InstanceRegisterRequest.cs" Link="Meta\Wire\InstanceRegisterRequest.cs" />
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\Instance\InstanceRegisterResponse.cs" Link="Meta\Wire\InstanceRegisterResponse.cs" />
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\Match\MatchResultSubmission.cs" Link="Meta\Wire\MatchResultSubmission.cs" />
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\Match\PlayerResultEntry.cs" Link="Meta\Wire\PlayerResultEntry.cs" />
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\Core\MetaWireEndpoints.cs" Link="Meta\Wire\MetaWireEndpoints.cs" />
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\Core\MetaWireLimits.cs" Link="Meta\Wire\MetaWireLimits.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Http\AccountJson.cs" Link="Meta\AccountJson.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\MetaFailureKind.cs" Link="Meta\MetaFailureKind.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\MetaFailure.cs" Link="Meta\MetaFailure.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\MetaCall.cs" Link="Meta\MetaCall.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Business\Account\Login\Logic\Contracts\MetaErrorCodes.cs" Link="Meta\MetaErrorCodes.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\Logic\RoomEndpoint.cs" Link="Meta\RoomEndpoint.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Business\Lobby\Rooms\Logic\Http\MetaJson.cs" Link="Meta\MetaJson.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Business\Lobby\Rooms\Logic\Http\MetaWireValidator.cs" Link="Meta\MetaWireValidator.cs" />
   </ItemGroup>
 
 
   <ItemGroup>
-    <Compile Include="..\..\Assets\LiteGame\App\Diagnostics\Logging\GameLogTags.cs" Link="Product\App\Diagnostics\Logging\GameLogTags.cs" />
-    <Compile Include="..\..\Assets\LiteGame\App\Diagnostics\Logging\BattleLogContext.cs" Link="Product\App\Diagnostics\Logging\BattleLogContext.cs" />
+    <Compile Include="..\..\Assets\LiteGame\App\Contracts\Diagnostics\GameLogTags.cs" Link="Product\App\Diagnostics\Logging\GameLogTags.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Diagnostics\BattleLogContext.cs" Link="Product\App\Diagnostics\Logging\BattleLogContext.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\..\Assets\LiteGame\App\Content\Config\LTextKey.cs" Link="Product\LTextKey.cs" />

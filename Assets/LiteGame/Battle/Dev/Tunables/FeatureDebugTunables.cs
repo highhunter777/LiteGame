@@ -1,12 +1,13 @@
+using LiteGame.Battle.Camera.Presentation;
+using LiteGame.Battle.Characters.Presentation;
+using LiteGame.Battle.Characters.Presentation.Drivers.Grip;
+using LiteGame.Battle.Hud.Presentation.Crosshair;
+using LiteGame.Battle.Session.Local.Logic.Contracts;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using System.Collections.Generic;
 using LiteFramework;
 using LiteSim;
 using LiteGame;
-using LiteGame.Battle.Camera;
-using LiteGame.Battle.Characters;
-using LiteGame.Battle.Characters.Drivers.Grip;
-using LiteGame.Battle.Hud.Crosshair;
 using LiteGame.Battle.Dev.Session;
 using LiteGame.App.Development;
 using LiteGame.Dev.Tunables;
@@ -186,11 +187,11 @@ namespace LiteGame.Battle.Dev.Tunables
                 Label = "视角灵敏度（rad/px）",
                 Kind = DebugTunableKind.Float,
                 Scope = DebugTunableScope.Product,
-                Default = BattleLookController.LookSensitivityRadPerPixel,
+                Default = LookTuning.LookSensitivityRadPerPixel,
                 Min = 0.0005f,
                 Max = 0.008f,
                 Decimals = 4,
-                Get = () => LookTuning.SensitivityOf(BattleLookController.LookSensitivityRadPerPixel),
+                Get = () => LookTuning.SensitivityOf(LookTuning.LookSensitivityRadPerPixel),
                 Set = value => LookTuning.SensitivityDevOverride = value,
                 Reset = () => LookTuning.SensitivityDevOverride = -1f,
             });
@@ -201,10 +202,10 @@ namespace LiteGame.Battle.Dev.Tunables
                 Label = "ADS 灵敏度收敛比",
                 Kind = DebugTunableKind.Float,
                 Scope = DebugTunableScope.Product,
-                Default = BattleLookController.AdsLookSensitivityScale,
+                Default = LookTuning.AdsLookSensitivityScale,
                 Min = 0.1f,
                 Max = 1f,
-                Get = () => LookTuning.AdsScaleOf(BattleLookController.AdsLookSensitivityScale),
+                Get = () => LookTuning.AdsScaleOf(LookTuning.AdsLookSensitivityScale),
                 Set = value => LookTuning.AdsScaleDevOverride = value,
                 Reset = () => LookTuning.AdsScaleDevOverride = -1f,
             });

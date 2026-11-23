@@ -1,3 +1,7 @@
+using LiteGame.Battle.Characters.Presentation;
+using LiteGame.Battle.Characters.Presentation.Drivers.Aim;
+using LiteGame.Battle.Characters.Presentation.Drivers.Grip;
+using LiteGame.Battle.Characters.Presentation.Profiles;
 using System.IO;
 using LiteTesting;
 using LiteTesting.Unity;
@@ -5,9 +9,6 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using LiteGame.Battle.Characters;
-using LiteGame.Battle.Characters.Drivers.Aim;
-using LiteGame.Battle.Characters.Drivers.Grip;
-using LiteGame.Battle.Characters.Profiles;
 
 namespace LiteGame.Tests.EditMode
 {

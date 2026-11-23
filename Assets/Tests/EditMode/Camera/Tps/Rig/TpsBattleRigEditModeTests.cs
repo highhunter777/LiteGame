@@ -1,8 +1,8 @@
-using LiteGame.Battle.View.Entities;
+using LiteGame.Battle.Camera.Presentation.Adapters.Cinemachine;
+using LiteGame.Battle.View.Presentation.Entities;
 using System.Collections.Generic;
 using Cinemachine;
 using LiteFramework;
-using LiteGame.Battle.Camera.Adapters.Cinemachine;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;

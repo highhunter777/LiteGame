@@ -1,3 +1,18 @@
+using LiteGame.App.Flow.Battle;
+using LiteGame.Battle.Camera.Presentation;
+using LiteGame.Battle.Config.Logic;
+using LiteGame.Battle.Input.Logic;
+using LiteGame.Battle.Input.Presentation;
+using LiteGame.Battle.Map.Logic;
+using LiteGame.Battle.Map.Logic.Contracts;
+using LiteGame.Battle.Session.Entry.Logic;
+using LiteGame.Battle.Session.Local.Logic;
+using LiteGame.Battle.Session.Local.Logic.Contracts;
+using LiteGame.Battle.Session.Logic.Contracts;
+using LiteGame.Battle.Session.Online.Logic.Diagnostics;
+using LiteGame.Battle.Session.Online.Logic.Room;
+using LiteGame.App.Contracts.Navigation;
+using LiteGame.HotFramework.UI.Pages;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -22,40 +37,32 @@ using LiteFramework.Services.Scene;
 using LiteFramework.Services.Settings;
 using LiteFramework.Services.UI.Anim;
 using LiteFramework.Services.UI.Service;
-using LiteGame.Account;
-using LiteGame.Account.Presentation;
+using LiteGame.Business.Account.Login.Logic;
+using LiteGame.Business.Account.Login.Logic.Contracts;
+using LiteGame.Business.Account.Login.Logic.Http;
+using LiteGame.Business.Account.Login.Presentation;
 using LiteGame.App.Content;
 using LiteGame.App.Content.Config;
 using LiteGame.App.Deployment;
 using LiteGame.App.Development;
 using LiteGame.App.Diagnostics;
-using LiteGame.App.Diagnostics.Logging;
 using LiteGame.App.Lifecycle;
 using LiteGame.App.Pages;
 using LiteGame.Battle;
-using LiteGame.Battle.Camera;
-using LiteGame.Battle.Config;
-using LiteGame.Battle.Input;
-using LiteGame.Battle.Map;
 using LiteGame.Battle.Offline.Presentation;
-using LiteGame.Battle.Session;
-using LiteGame.Battle.Session.Entry;
-using LiteGame.Battle.Session.Network;
-using LiteGame.Battle.Session.Room;
-using LiteGame.Battle.Session.Runtime;
-using LiteGame.Battle.Session.Transport;
 using LiteGame.Battle.Settlement.Presentation;
-using LiteGame.Battle.View.Assembly;
-using LiteGame.Battle.View;
 using LiteGame.Bootstrap.Content;
-using LiteGame.Lobby;
-using LiteGame.Lobby.Presentation;
-using LiteGame.Battle.Session.RoomFlow;
-using LiteGame.Lobby.Http;
+using LiteGame.Business.Lobby.Rooms.Logic;
+using LiteGame.Business.Lobby.Rooms.Logic.Contracts;
+using LiteGame.Business.Lobby.Rooms.Presentation;
+using LiteGame.Business.Lobby.Rooms.Logic.Http;
 using LiteGame.App.Contracts.BattleLifecycle;
-using LiteGame.Modules.Config;
-using LiteGame.Settings;
-using LiteGame.Settings.Presentation;
+using LiteGame.Business.Lobby.Records.Logic;
+using LiteGame.Business.Lobby.Records.Presentation;
+using LiteSim.Config;
+using LiteGame.Business.Settings.Preferences.Logic;
+using LiteGame.Business.Settings.Preferences.Logic.Contracts;
+using LiteGame.Business.Settings.Preferences.Presentation;
 using LiteSim.Map;
 using UnityEngine;
 
@@ -84,10 +91,10 @@ namespace LiteGame.App.Composition
         private IContentCacheMaintenance _cacheMaintenance;
         private MetaLoginService _metaLogin;
         private AccountDomain _accountDomain;
-        private LiteGame.Account.AccountLogin _accountLogin;
-        private LiteGame.Lobby.Http.LobbyAccountSession _lobbyAccount;
+        private AccountLogin _accountLogin;
+        private LobbyAccountSession _lobbyAccount;
         private IRoomTicketSource _roomTickets;
-        private IRoomSessionBridge _roomBridge;
+        private RoomBridge _roomBridge;
         private IAccountReentry _accountReentry;
         private PageFlow _pageFlow;
         private ProcedureFlow _procedureFlow;
@@ -99,10 +106,12 @@ namespace LiteGame.App.Composition
 
         internal CompositionRoot(
             Func<IFileStore, (IContentService Content, ISceneService Scenes)> createContent = null,
-            Func<IIntentSource> createInput = null)
+            Func<IIntentSource> createInput = null,
+            IDevSession devSession = null)
         {
             _createContent = createContent ?? CreateContent;
             _createInput = createInput ?? (() => new NewInputIntentSource());
+            DevSession = devSession ?? NullDevSession.Instance;
         }
 
         private static (IContentService, ISceneService) CreateContent(IFileStore files)
@@ -138,7 +147,7 @@ namespace LiteGame.App.Composition
 
         private DeployBake DeployBake { get; } = new DeployBake();
         private ActivationTransactionStore Activation => _content.Activation;
-        private IDevSession DevSession { get; set; }
+        private IDevSession DevSession { get; }
         private IdentityContext Identity { get; set; }
         private GameSettings GameSettings { get; set; }
         private IMapProvider Map { get; set; }
@@ -173,7 +182,6 @@ namespace LiteGame.App.Composition
                 Own(_camera);
 
                 _steps.Add("DevSession");
-                DevSession = DevHooks.Current?.CreateSession() ?? NullDevSession.Instance;
 
                 await BuildContentAsync(ct);
                 ThrowIfUnavailable(ct);
@@ -188,7 +196,7 @@ namespace LiteGame.App.Composition
                 ThrowIfUnavailable(ct);
 
                 _steps.Add("Map");
-                Map = new MapProvider(Config);
+                Map = new MapProvider(() => Config.Tables?.Tbmap);
 
                 BuildMeta();
                 BuildInput();
@@ -256,7 +264,10 @@ namespace LiteGame.App.Composition
         private void BuildPlatformInfrastructure()
         {
             _steps.Add("PlatformInfrastructure");
-            Infrastructure = FrameworkInfrastructure.Create(FrameworkInfrastructureOptions.FromDevBuild());
+            var options = FrameworkInfrastructureOptions.FromDevBuild();
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-startup-smoke") >= 0)
+                options = new FrameworkInfrastructureOptions(options.IsDevelopment, LogLevel.Info, options.InstallStructuredLog);
+            Infrastructure = FrameworkInfrastructure.Create(options);
             Own(Infrastructure);
             Own(Infrastructure.Logger.BindContextProvider(_battleLogContext.CaptureFields));
         }
@@ -268,6 +279,7 @@ namespace LiteGame.App.Composition
             WorldClock = clocks.World;
             UIClock = clocks.UI;
             UIAnimationClock.Bind(UIClock);
+            _lifetime.OnShutdown(UIAnimationClock.ResetForEditorReload);
         }
 
         private void BuildSettings()
@@ -290,7 +302,7 @@ namespace LiteGame.App.Composition
         {
             _steps.Add("Identity");
             var build = new BuildIdentity(
-                LiteSync.Protocol.BuildHash.Value,
+                LiteProtocol.BuildHash.Value,
                 Application.version,
                 Application.platform.ToString(),
                 channel: string.Empty,
@@ -411,9 +423,10 @@ namespace LiteGame.App.Composition
             _procedureBattle = new ProcedureBattle(Input, Camera, _battle.Commands, BattleViews, _roomBridge,
                 lifetime, rootToken, requireCamera: true, runs: _battle.Runs, pages: _pageFlow, scenes: Scenes,
                 maps: Map, feedback: _ui.Feedback, devSession: DevSession,
-                offlineTraining: new OfflineTrainingFactory(_rootScope, Map, Config.TableCombatValues, Config.Weapons));
+                offlineTraining: new OfflineTrainingFactory(_rootScope, Map, Config.TableCombatValues,
+                    Config.Weapons, Config.Strategy.Rules, DevHooks.Current?.CreateLocalBattleSimulation));
             return new StageMachine<ProcedureId, ProcedureArgs>("Procedure",
-                (ProcedureId.Main, new ProcedureMain(rootToken, _pageFlow, dev: DevSession)),
+                (ProcedureId.Main, new ProcedureMain(rootToken, DevSession, request => _procedureFlow.StartLocal(request))),
                 (ProcedureId.Match, new ProcedureMatch(MatchSessions,
                     lifetime, _ui.Feedback, rootToken)),
                 (ProcedureId.Battle, _procedureBattle),
@@ -428,21 +441,21 @@ namespace LiteGame.App.Composition
             Func<string> accountDeviceId = string.IsNullOrEmpty(deploy.DeviceId)
                 ? (Func<string>)(() => SystemInfo.deviceUniqueIdentifier)
                 : () => deploy.DeviceId;
-            LiteGame.Account.Http.MetaHttpClient http = deploy.HasMeta
-                ? new LiteGame.Account.Http.MetaHttpClient(deploy.MetaUrl, deploy.TimeoutSeconds, Infrastructure.Json)
+            MetaHttpClient http = deploy.HasMeta
+                ? new MetaHttpClient(deploy.MetaUrl, deploy.TimeoutSeconds, Infrastructure.Json)
                 : null;
-            LiteGame.Account.Http.IAccountMetaClient accountClient = http != null
-                ? new LiteGame.Account.Http.AccountMetaClient(http, Infrastructure.Json)
+            IAccountMetaClient accountClient = http != null
+                ? new AccountMetaClient(http, Infrastructure.Json)
                 : null;
-            LiteGame.Lobby.Http.ILobbyMetaClient lobbyClient = http != null
-                ? new LiteGame.Lobby.Http.LobbyMetaClient(http, Infrastructure.Json)
+            ILobbyMetaClient lobbyClient = http != null
+                ? new LobbyMetaClient(http, Infrastructure.Json)
                 : null;
             _metaLogin = new MetaLoginService(accountClient, accountDeviceId, deploy.MetaUrl, Identity);
             _accountDomain = new AccountDomain(_rootScope, _metaLogin,
                 reentryProvider: () => _accountReentry);
             _rootScope.Register(_accountDomain);
-            _accountLogin = new LiteGame.Account.AccountLogin(_accountDomain, _metaLogin);
-            _lobbyAccount = new LiteGame.Lobby.Http.LobbyAccountSession(lobbyClient, Identity, _accountDomain,
+            _accountLogin = new AccountLogin(_accountDomain, _metaLogin);
+            _lobbyAccount = new LobbyAccountSession(lobbyClient, Identity, _accountDomain,
                 template: deploy.RoomTemplate, gmKey: deploy.RoomGmKey);
             _roomTickets = new AccountTicketSource(_accountDomain, _lobbyAccount, _metaLogin);
             _lifetime.OnShutdown(() => _accountDomain.Close(AccountCloseReason.Shutdown));
@@ -464,31 +477,41 @@ namespace LiteGame.App.Composition
             var ui = UI;
             var settings = new ProductSettings(GameSettings, Settings, _battle.Audio, Look);
             var lobby = new LobbySession(Accounts, MetaLogin, _lobbyAccount,
-                _procedureFlow, () => Config.Tables);
+                _procedureFlow, id => Config.Tables.Tbmap?.GetOrDefault(id)?.Name);
             var pageContexts = new Dictionary<int, PageServices>();
             Action<int, PageServices> bind = pageContexts.Add;
 
             LoginPageServices.RegisterPage(bind, nav, ui, _accountLogin);
             OfflinePageServices.RegisterPage(bind, nav, ui, _accountLogin.IsConfigured, TryStartOfflineTraining);
-            LobbyPageServices.RegisterPages(bind, nav, ui, lobby, Map, _procedureFlow, (IRoomView)_roomBridge);
+            LobbyPageServices.RegisterPages(bind, nav, ui, lobby, GetLobbyMaps, _procedureFlow, _roomBridge);
+            bind(PageIds.Page_Records, new RecordsPageServices(nav, ui, RecordsModule.CreateQuery(MetaLogin, _lobbyAccount)));
             SettingsPageServices.RegisterPage(bind, nav, ui, settings, _accountLogin, _ui.ConfirmRouter,
-                _procedureFlow, _procedureBattle.TryLeaveOfflineTraining);
+                _procedureFlow);
             ResultPageServices.RegisterPage(bind, nav, ui, _pageFlow.ReturnToLobbyFromSettlement);
 
             _ui.BindPageContexts(pageContexts);
         }
 
-        private bool TryStartOfflineTraining()
+        private IReadOnlyList<LobbyMapOption> GetLobbyMaps()
         {
-            if (!_machine.Started || _machine.Current != ProcedureId.Main || _machine.HasPending) return false;
-            return _machine.Request(ProcedureId.Battle,
-                ProcedureArgs.ForOfflineTraining(_pageFlow.CloseOfflineMenuAsync, _pageFlow.ShowOfflineMenuAsync));
+            var options = Map.Options;
+            var maps = new LobbyMapOption[options.Count];
+            for (int i = 0; i < maps.Length; i++)
+                maps[i] = new LobbyMapOption(options[i].Id, options[i].Name);
+            return maps;
         }
+
+        private bool TryStartOfflineTraining()
+            => _procedureFlow.StartLocal(new LocalBattleRequest(MapTableProjection.TrainingMapId,
+                LocalBattleRule.ShootingRange, seed: 1)).Ok;
 
         /// <summary>按声明顺序传递同一真实帧间隔；关闭开始后停止后续调用。</summary>
         public void Tick(float realDelta)
         {
-            if (_frameSteps == null) return;
+            if (!CanTick) return;
+            if (_procedureFlow.HasLocalBattle && DevSession.TakeExitRequest()) _procedureFlow.LeaveMatch();
+            if (DevSession.Active && !_procedureFlow.HasLocalBattle && _machine.Current == ProcedureId.Main)
+                DevSession.SetActive(false);
             foreach (var tick in _frameSteps)
             {
                 if (!CanTick) return;

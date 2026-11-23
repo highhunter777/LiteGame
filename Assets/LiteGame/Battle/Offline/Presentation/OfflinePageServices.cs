@@ -1,7 +1,8 @@
 using System;
 using LiteFramework.Services.UI.Navigation;
 using LiteFramework.Services.UI.Service;
-using LiteGame.App.Pages;
+using LiteGame.App.Contracts.Navigation;
+using LiteGame.HotFramework.UI.Pages;
 
 namespace LiteGame.Battle.Offline.Presentation
 {
@@ -21,7 +22,7 @@ namespace LiteGame.Battle.Offline.Presentation
         /// <summary>请求受理后，训练流程负责去重和切换期间的输入阻断。</summary>
         public bool TryStartTraining() => _tryStartTraining();
 
-        internal static void RegisterPage(Action<int, PageServices> bind, UINavigationController nav,
+        public static void RegisterPage(Action<int, PageServices> bind, UINavigationController nav,
             UIService ui, bool hasOnline, Func<bool> tryStartTraining)
         {
             if (bind == null) throw new ArgumentNullException(nameof(bind));

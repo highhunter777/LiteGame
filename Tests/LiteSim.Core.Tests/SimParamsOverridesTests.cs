@@ -1,3 +1,4 @@
+using LiteGame.Battle.Config.Logic;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim;

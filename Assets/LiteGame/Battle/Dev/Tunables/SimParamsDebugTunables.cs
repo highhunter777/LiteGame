@@ -1,10 +1,10 @@
+using LiteGame.Battle.Config.Logic;
 using LiteSim.Combat.Config;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using System.Collections.Generic;
-using LiteGame.Modules.Config;
+using LiteSim.Config;
 using LiteSim;
 using LiteSim.Combat;
-using LiteGame.Battle.Config;
 using LiteGame.Dev.Tunables;
 
 

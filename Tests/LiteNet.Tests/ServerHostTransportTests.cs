@@ -1,8 +1,9 @@
+using LiteCodec;
 using System;
 using System.Collections.Generic;
 using LiteTesting;
-using LiteSync.Protocol;
-using LiteSync.Protocol.Proto;
+using LiteProtocol;
+using LiteProtocol.Proto;
 using LiteNet.Transport;
 using Server.Features.Room.Kernel;
 using Xunit;

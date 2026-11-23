@@ -1,23 +1,22 @@
+using LiteGame.Battle.Session.Online.Logic.Network.Session;
+using LiteGame.Battle.Simulation.Prediction.Logic;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim.Weapons;
 using LiteSim.Input;
 using LiteSim.Determinism;
 using LiteSim.Map;
-using Proto = LiteSync.Protocol.Proto;
+using Proto = LiteProtocol.Proto;
 using System;
 using System.Collections.Generic;
 using LiteNet;
-using LiteSync.Snapshot;
+using LiteCodec.Snapshot;
 using LiteNet.Transport;
 using LiteSim;
 using Server.Features.Room.Kernel;
 
-using LiteSync.Client;
 using LiteSim.Simulation;
 using LiteSim.World;
-using LiteSync.Client.Prediction;
-using LiteSync.Client.Session;
 using Server.Features.Room.Hosting;
 using Server.Apps.GameRoom;
 using Server.Apps.GameRoom.Monitor;

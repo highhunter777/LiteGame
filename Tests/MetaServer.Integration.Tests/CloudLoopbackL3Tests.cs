@@ -1,3 +1,4 @@
+using LiteGame.Battle.Session.Online.Logic.Network.Session;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim.Input;
@@ -7,7 +8,6 @@ using LiteNet.Security.Crypto;
 using LiteNet.Security.Envelope;
 using LiteNet.Transport.Kcp;
 using System;
-using LiteSync.Client;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -17,7 +17,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using LiteNet;
-using LiteSync.Snapshot;
+using LiteCodec.Snapshot;
 using LiteNet.Transport;
 using LiteSim;
 using LiteSim.Tests;
@@ -30,10 +30,9 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Server.Features.Room.Kernel;
 using Xunit;
-using LiteGame.Modules.Config;
+using LiteSim.Config;
 using LiteSim.Match;
 using LiteSim.World;
-using LiteSync.Client.Session;
 using Server.Features.Room.Hosting;
 using Server.Apps.Meta;
 using Server.Apps.GameRoom.Rooms;
@@ -41,8 +40,8 @@ using Server.Features.Hosting;
 using Server.Apps.GameRoom.Monitor;
 using Server.Apps.GameRoom.Storage;
 using Server.Apps.GameRoom;
-using Server.Apps.GameRoom.Access;
 using Server.Apps.GameRoom.Boot;
+using Server.Features.Room.Tables;
 namespace Server.Apps.Meta.IntegrationTests
 {
     /// <summary>
@@ -429,7 +428,7 @@ namespace Server.Apps.Meta.IntegrationTests
             SimMapData defaultMap = SimMapBuilder.Build(0f, 24f, 24f,
                 Array.Empty<SimObstacle>(), 0, spawns, spawns.Length);
             var mapCatalog = new ServerMapCatalog(ServerMapLoader.LoadFromRepo, defaultMap,
-                LiteGame.Modules.Config.MapTableProjection.DefaultMapId);
+                LiteSim.Config.MapTableProjection.DefaultMapId);
 
             var inputs = new HostAssembly.Inputs
             {
@@ -746,11 +745,11 @@ namespace Server.Apps.Meta.IntegrationTests
                 }
             }
 
-            private void OnSnapshot(LiteSync.Protocol.Proto.StateSnapshot snapshot)
+            private void OnSnapshot(LiteProtocol.Proto.StateSnapshot snapshot)
             {
                 lock (_slotEntityIds)
                 {
-                    foreach (LiteSync.Protocol.Proto.SlotDelta slot in snapshot.Slots)
+                    foreach (LiteProtocol.Proto.SlotDelta slot in snapshot.Slots)
                     {
                         if (slot.Id != 0L) _slotEntityIds[slot.Slot] = slot.Id;
                     }

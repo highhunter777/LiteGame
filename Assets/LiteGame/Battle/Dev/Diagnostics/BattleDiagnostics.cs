@@ -1,13 +1,11 @@
-using LiteGame.Battle.Session.Runtime;
+using LiteGame.Battle.Session.Online.Logic;
+using LiteGame.Battle.Session.Online.Logic.Network.Session;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using System.Text;
 using LiteFramework;
 using LiteFramework.Hosting.Identity;
 using LiteNet.Quality;
 
-using LiteSync.Client;
-using LiteGame.Battle.Session;
-using LiteSync.Client.Session;
 
 
 namespace LiteGame.Battle.Dev.Diagnostics

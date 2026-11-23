@@ -1,5 +1,6 @@
+using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.Battle.Session.Online.Logic.Diagnostics;
 using System;
-using LiteGame.App.Diagnostics.Logging;
 using LiteFramework;
 using NUnit.Framework;
 using LiteFramework.Core.Logging;

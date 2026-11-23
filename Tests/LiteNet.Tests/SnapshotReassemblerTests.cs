@@ -1,9 +1,9 @@
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim.Determinism;
-using Proto = LiteSync.Protocol.Proto;
+using Proto = LiteProtocol.Proto;
 using System;
-using LiteSync.Snapshot;
+using LiteCodec.Snapshot;
 using LiteSim;
 using Xunit;
 using LiteSim.Actions;

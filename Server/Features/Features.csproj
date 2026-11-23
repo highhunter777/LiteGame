@@ -23,18 +23,13 @@
   <ItemGroup>
     <PackageReference Include="LiteGame.Sim" Version="0.1.0" />
     <PackageReference Include="LiteGame.Net" Version="0.1.0" />
-    <PackageReference Include="LiteGame.Sync" Version="0.1.0" />
+    <PackageReference Include="LiteGame.Protocol" Version="0.1.0" />
+    <PackageReference Include="LiteGame.Codec" Version="0.1.0" />
   </ItemGroup>
 
+  <!-- GameRoom and ReplayTool compile against the same room table readers. -->
   <ItemGroup>
-    <!--
-      Contracts 里的线形状契约直接派生共享 MetaWire（ProfileContracts 的命名壳 / FieldLimits 的上限别名），
-      故把被引用的这三个共享文件源链接共编——仍是**单源**：字段或上限改一处即两端同时编译失败。
-      三者均为属性 POCO / 常量表，纯 BCL，不引入引擎或第三方。
-    -->
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\Core\MetaWireLimits.cs" Link="Shared\MetaWire\MetaWireLimits.cs" />
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\Match\MatchResultSubmission.cs" Link="Shared\MetaWire\MatchResultSubmission.cs" />
-    <Compile Include="..\..\Packages\com.litegame.shared\Runtime\MetaWire\Match\PlayerResultEntry.cs" Link="Shared\MetaWire\PlayerResultEntry.cs" />
+    <Compile Include="..\..\Assets\GameData\Generated\**\*.cs" Link="LubanGenerated\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

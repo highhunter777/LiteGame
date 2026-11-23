@@ -1,13 +1,13 @@
+using LiteGame.Battle.Session.Online.Logic.Diagnostics;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using System;
-using LiteGame.App.Diagnostics.Logging;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
 using LiteFramework;
 using LiteFramework.Core.Diagnostics;
-using LiteSync.Diagnostics;
+using LiteProtocol.Diagnostics;
 using UnityEngine;
 using LiteGame.Battle.Dev.Diagnostics;
 using LiteGame.Dev.Kernel;

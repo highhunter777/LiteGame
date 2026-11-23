@@ -2,7 +2,6 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using NUnit.Framework;
 using LiteGame.App.Lifecycle;
-using LiteGame.Lobby;
 
 
 namespace LiteGame.Tests.EditMode

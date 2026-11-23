@@ -14,6 +14,9 @@ namespace LiteGame.Editor.CollectRules
 
         public bool IsIgnoreAsset(EditorAssetInfo assetInfo)
         {
+            if (assetInfo.AssetPath == "Assets/Scenes/Boot.unity")
+                return true;
+
             if (assetInfo.AssetPath.StartsWith("Assets/") == false && assetInfo.AssetPath.StartsWith("Packages/") == false)
             {
                 UnityEngine.Debug.LogError($"Asset path is invalid: '{assetInfo.AssetPath}'.");

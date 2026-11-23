@@ -287,17 +287,17 @@ class ServerArchGuardTests(unittest.TestCase):
     # ---- 6) Features 非 Logging/Metrics 域出现 Console.：G2 ----
 
     def test_features_non_logging_console_reports_g2(self):
-        """Realtime 是登记域（不报 L1c），但不是出口域 ⇒ 只报 G2。"""
+        """Room 是登记域（不报 L1c），但不是出口域 ⇒ 只报 G2。"""
         self.require_script()
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             make_layered_tree(root)
-            src(root, f"{LAYERED}/Features/Realtime/RealtimePump.cs",
-                'namespace RoomServer.Features.Realtime\n{\n    internal static class RealtimePump\n    {\n'
-                '        internal static void Shout() => Console.WriteLine("Realtime 域不该自己出口");\n'
+            src(root, f"{LAYERED}/Features/Room/Hosting/RoomPump.cs",
+                'namespace Server.Features.Room.Hosting\n{\n    internal static class RoomPump\n    {\n'
+                '        internal static void Shout() => Console.WriteLine("Room 域不该自己出口");\n'
                 '    }\n}\n')
             result = self.run_guard(root)
-        self.assert_violation(result, "G2", f"{LAYERED}/Features/Realtime/RealtimePump.cs:5")
+        self.assert_violation(result, "G2", f"{LAYERED}/Features/Room/Hosting/RoomPump.cs:5")
 
     # ---- 7) Features/<域>/Utils：G3 无归属容器 ----
 

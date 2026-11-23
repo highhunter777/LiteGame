@@ -1,13 +1,13 @@
+using LiteGame.Battle.Session.Local.Logic.Contracts;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using LiteSim;
 using LiteGame;
-using LiteGame.App.Development;
 
 
 namespace LiteGame.Battle.Dev.Session
 {
     /// <summary>
-    /// 本地测试模式（Room-Test）的运行时快照与控制桥（开发/编辑器/开发包专用）。
+    /// 开发测试的运行时快照与控制桥。
     /// </summary>
     public sealed class TestModeRuntime : ILocalTestHooks
     {
@@ -54,7 +54,7 @@ namespace LiteGame.Battle.Dev.Session
         public bool DrawHeadshotDebug;
 
         // ---- 请求桥（编辑器面板/热键 → 运行时；一次性语义经类型化读写对编译期强制——根治审计中债）----。
-        private bool _enterRequested;        // 进入本地测试模式（主菜单消费 → 进 Room-Test）
+        private bool _enterRequested;        // 主菜单消费并读取本地测试配置。
         private bool _exitRequested;          // 退出本地测试模式（对局内 = 请求离场并关模式；主菜单 = 只关模式）
         private bool _teleportRequested;
 

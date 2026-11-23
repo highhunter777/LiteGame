@@ -2,7 +2,7 @@
   "name": "LiteGame.App.Contracts",
   "rootNamespace": "LiteGame.App.Contracts",
   "references": [
-    "UniTask"
+    "UniTask", "LiteFramework.Core"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

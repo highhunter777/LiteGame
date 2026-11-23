@@ -1,21 +1,25 @@
+using LiteGame.Business.Account.Login.Logic;
+using LiteGame.Business.Account.Login.Logic.Contracts;
+using LiteGame.Business.Lobby.Rooms.Logic.Contracts;
+using LiteGame.Business.Lobby.Rooms.Logic.Http;
+using LiteGame.App.Flow.Battle;
+using LiteGame.Battle.Session.Entry.Logic.Contracts;
 using LiteGame.Battle.Session.Entry;
-using LiteGame.Lobby.Http;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteGame;
-using MetaWire;
+using LiteProtocol.MetaWire;
+using LiteProtocol.MetaWire.Lobby;
+using LiteProtocol.MetaWire.Login;
+using LiteProtocol.MetaWire.Match;
 using NUnit.Framework;
 
 
-using LiteGame.Account.Http;
-using LiteGame.Account;
-using LiteGame.Lobby;
 using LiteGame.App.Lifecycle;
 using LiteGame.Battle.Session;
-using LiteGame.Battle.Session.RoomFlow;
 using LiteFramework.Core.Fsm;
 using LiteFramework.Core.Scope;
 using LiteFramework.Hosting.Identity;
@@ -28,7 +32,7 @@ namespace LiteGame.Tests.EditMode
     /// <summary>流程取票边界：真实 ProcedureFlow + StageMachine 观察 Match 排队与精确入场参数。</summary>
     public sealed class RoomFlowTicketTests
     {
-        private sealed class TicketMetaClient : global::LiteGame.Lobby.Http.ILobbyMetaClient, IAccountMetaClient
+        private sealed class TicketMetaClient : global::LiteGame.Business.Lobby.Rooms.Logic.Contracts.ILobbyMetaClient, IAccountMetaClient
         {
             public MetaCall<GuestLoginInfo> GuestLogin = MetaCall<GuestLoginInfo>.OkResult(
                 new GuestLoginInfo { AccountId = "acc-1", AccessToken = "tok-1", ExpiresAtMs = 1 });
@@ -138,7 +142,7 @@ namespace LiteGame.Tests.EditMode
         }
 
         private static IdentityContext Identity() => new IdentityContext(
-            new BuildIdentity(LiteSync.Protocol.BuildHash.Value, "0.1.0", "WindowsPlayer", string.Empty, 5),
+            new BuildIdentity(LiteProtocol.BuildHash.Value, "0.1.0", "WindowsPlayer", string.Empty, 5),
             new SchemaIdentity(0, 0, 0, ActivationRecord.CurrentSchemaVersion));
 
         [Test]
@@ -151,7 +155,7 @@ namespace LiteGame.Tests.EditMode
 
             Assert.IsTrue(call.Ok);
             Assert.AreEqual(1, rig.Client.TicketCalls);
-            Assert.AreEqual(LiteSync.Protocol.BuildHash.Value, rig.Client.SeenBuildHash, "版本准入随票——两端同源常量");
+            Assert.AreEqual(LiteProtocol.BuildHash.Value, rig.Client.SeenBuildHash, "版本准入随票——两端同源常量");
             Assert.AreEqual("Room-A", rig.Client.SeenRoomId);
 
             Assert.IsTrue(rig.Machine.HasPending, "进房 = Match 排队");
@@ -177,7 +181,7 @@ namespace LiteGame.Tests.EditMode
 
             Assert.IsTrue(call.Ok);
             Assert.AreEqual(1, rig.Client.CreateRoomCalls, "创建房间走客户端 create-room（客户端不发明房号）");
-            Assert.AreEqual(LiteSync.Protocol.BuildHash.Value, rig.Client.SeenBuildHash);
+            Assert.AreEqual(LiteProtocol.BuildHash.Value, rig.Client.SeenBuildHash);
             Assert.AreEqual(2, rig.Client.SeenMapId, "请求地图行键原样透传");
             Assert.AreEqual(4, rig.Client.SeenExpectedPlayers, "请求期望人数原样透传");
             Assert.IsTrue(string.IsNullOrEmpty(rig.Client.SeenTemplate));

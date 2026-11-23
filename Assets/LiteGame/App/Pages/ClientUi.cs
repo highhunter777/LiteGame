@@ -1,3 +1,5 @@
+using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.HotFramework.UI.Pages;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -14,8 +16,8 @@ using LiteFramework.Services.UI.Form;
 using LiteFramework.Services.UI.Navigation;
 using LiteFramework.Services.UI.Service;
 using LiteGame.App.Content.Config;
-using LiteGame.App.Diagnostics.Logging;
-using LiteGame.Settings;
+using LiteGame.Business.Settings.Preferences.Logic;
+using LiteGame.Business.Settings.Preferences.Logic.Contracts;
 using UnityEngine;
 
 namespace LiteGame.App.Pages

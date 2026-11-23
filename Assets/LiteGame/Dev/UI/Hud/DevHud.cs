@@ -1,3 +1,4 @@
+using LiteGame.Battle.Session.Online.Logic.Diagnostics;
 using LiteFramework.Core.Diagnostics;
 using System;
 using System.Collections.Generic;
@@ -13,7 +14,6 @@ using LiteGame.Battle.Dev.Session;
 using LiteGame.Dev.Input;
 using LiteGame.Dev.UI.Hud;
 using LiteFramework.Core.Logging;
-using LiteGame.Battle.Session.Diagnostics;
 
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG

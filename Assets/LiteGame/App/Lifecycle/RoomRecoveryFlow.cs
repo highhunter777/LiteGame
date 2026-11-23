@@ -1,10 +1,10 @@
+using LiteGame.App.Flow.Battle;
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Core.Logging;
 using LiteFramework.Services.UI.Feedback;
 using LiteGame.App.Pages;
-using LiteGame.Battle.Session.RoomFlow;
 
 namespace LiteGame.App.Lifecycle
 {
@@ -54,6 +54,11 @@ namespace LiteGame.App.Lifecycle
 
             if (_rootToken.IsCancellationRequested || operation.RecoverySuppressed || _pages.IsLoginOpen) return;
             if (!_pages.IsRecoveryGenerationCurrent(operation.RecoveryGeneration)) return;
+            if (operation.IsLocal)
+            {
+                await _pages.RestoreLocalBattlePagesAsync(_rootToken);
+                return;
+            }
             _pages.OnMatchEnded(operation.RecoveryCompleted, operation.RecoveryResult,
                 operation.RecoveryPlayerId, operation.RecoveryGeneration);
         }

@@ -5,9 +5,9 @@ using System.Diagnostics;
 using System.Threading;
 using Google.Protobuf;
 using LiteNet;
-using LiteSync.Diagnostics;
-using LiteSync.Protocol;
-using LiteSync.Protocol.Proto;
+using LiteProtocol.Diagnostics;
+using LiteProtocol;
+using LiteProtocol.Proto;
 using LiteNet.Transport;
 using LiteSim;
 using LiteSim.Combat;
@@ -15,33 +15,30 @@ using LiteSim.Weapons;
 using LiteSim.Map;
 using Server.Features.Room.Hosting;
 using Server.Features.Room.Kernel;
-using Proto = LiteSync.Protocol.Proto;
+using Proto = LiteProtocol.Proto;
 
-using LiteSync.Client;
+
 using LiteSim.Match;
 using Server.Core.Clock;
 using Server.Features.Hosting;
 using Server.Features.Logging;
 using Server.Apps.GameRoom;
-using Server.Apps.GameRoom.Access;
+using Server.Apps.GameRoom.Rooms.Admission;
 using Server.Features.Diagnostics;
 using Server.Apps.GameRoom.Monitor;
 using Server.Apps.GameRoom.Storage;
-using Server.Apps.GameRoom.Realtime;
 using Server.Apps.GameRoom.Boot;
-using Server.Apps.GameRoom.Inbound;
 using Server.Features.Contracts.Persistence;
-using Server.Features.Realtime;
 
 namespace Server.Apps.GameRoom.Rooms
 {
     /// <summary>
     /// 服务器宿主（《状态同步实施方案》§4.5 RoomServer 结构图顶层组装 + 《商业级通用服务端框架总设计》§7/§8）。
     /// </summary>
-    public sealed partial class ServerHost : IDisposable, IRoomWorkerHost
+    public sealed partial class ServerHost : IDisposable, IRoomWorkerHost, RoomOperatorService.IExecution
     {
         /// <summary>服务器版本锚点 = 源码内容哈希（Sim 或协议一改，握手即拒）。</summary>
-        public const string ServerBuildHash = LiteSync.Protocol.BuildHash.Value;
+        public const string ServerBuildHash = LiteProtocol.BuildHash.Value;
 
         /// <summary>Ops 周期行间隔**缺省值**（毫秒）——可配，见 <see cref="HostTuning.OpsIntervalMs"/>（P2 批二）。</summary>
         public const long OpsIntervalMs = HostTuning.DefaultOpsIntervalMs;
@@ -59,7 +56,7 @@ namespace Server.Apps.GameRoom.Rooms
         public const int MaxBuildHashBytes = JoinAdmissionGate.MaxBuildHashBytes;
 
         private readonly IRoomTransport _transport;   // 窄端口（可替换性）
-        private readonly SessionManager _sessions;
+        private readonly SessionRegistry _sessions;
         private readonly ReconnectService _reconnects;
 
         /// <summary>宿主运行期调参（P2 批二）：Ops 间隔 / 入包上限 / 会话清理节拍与静默 / 重连票据 /
@@ -100,14 +97,10 @@ namespace Server.Apps.GameRoom.Rooms
         /// <summary>
         /// 运维（GM）动作队列（《云端GM通道专项设计》§2）：生产端是 GM HTTP 线程（只入队）。
         /// </summary>
-        private readonly RoomOperatorQueue _gmActions;
+        private readonly RoomOperatorService _operators;
+        private readonly RoomLifecycle _rooms;
 
-        /// <summary>建房时把选定的 roomId 交给 ApplySignal 用（提交到输出应用之间无重入）。</summary>
-        private RoomInstance _currentRoom;
-
-        /// <summary>输出应用的定位序：优先当前提交房间（ExecuteCommandTo/ApplyOutboundEnvelope 流转），
-        /// 退回插入序首房（历史直驱用例兼容）。</summary>
-        private RoomInstance CurrentOrFirstRoom => _currentRoom ?? _registry.First;
+        private readonly RoomOutputApplier _roomOutput;
 
         /// <summary>是否已进入排空（§12 第 1–2 步：不再接受新 Join／新房间）。</summary>
         /// <summary>排空截止时刻（单调毫秒；-1 = 未排空）。</summary>
@@ -206,13 +199,13 @@ namespace Server.Apps.GameRoom.Rooms
         private long _nowMs;
         private bool _disposed;
 
-        public SessionManager Sessions => _sessions;
+        public SessionRegistry Sessions => _sessions;
 
         /// <summary>首房间配置（兼容只读投影；多房间下"哪个房间"见 <see cref="Rooms"/> / <see cref="TryGetRoom"/>）。</summary>
         public RoomConfig Config { get; }
 
         /// <summary>首房间运行时（兼容投影；按房号取用 <see cref="TryGetRoom"/>）。
-        /// 终态房间会被销毁（<see cref="TryDestroyTerminalRoom"/>），此后本投影为 null——
+        /// 终态房间摘路由后，本投影为 null——
         /// 需要跨越终态的引用请提前持有或改用 <see cref="TryGetRoom"/>。</summary>
         internal RoomRuntime Room => _registry.First?.Runtime;
 
@@ -252,7 +245,9 @@ namespace Server.Apps.GameRoom.Rooms
 
         void IRoomWorkerHost.NoteWorkerPump() => Interlocked.Increment(ref _workerPumps);
 
-        void IRoomWorkerHost.NoteMailboxStale() => Interlocked.Increment(ref _mailboxStale);
+        void IRoomWorkerHost.NoteMailboxStale() => NoteMailboxStale();
+
+        private void NoteMailboxStale() => Interlocked.Increment(ref _mailboxStale);
 
         /// <summary>是否启用了每房间 Mailbox 入站路由。</summary>
         public bool MailboxRoutingEnabled => _mailboxRouting;
@@ -364,7 +359,7 @@ namespace Server.Apps.GameRoom.Rooms
             bool drainMailboxesImmediately = true, RateLimiter rateLimiter = null,
             bool workerExecution = false, CombatValues? combatValues = null, WeaponTable weapons = null,
             uint gameplayDigestBase = 0,
-            Ops ops = null, JoinAdmissionGate admission = null, SessionManager sessions = null,
+            Ops ops = null, JoinAdmissionGate admission = null, SessionRegistry sessions = null,
             ReconnectService reconnects = null, SimMapData map = null,
             Func<int, SimMapData> mapCatalog = null)
         {
@@ -391,8 +386,8 @@ namespace Server.Apps.GameRoom.Rooms
             // 运行期调参（P2 批二）：缺省 = HostTuning.Default = 迁移前的字面量常量。
             // 批3 上移到协作件构造之前（会话/重连的缺省构造读它）——此前位于首房间建立后，此前无读者。
             _tuning = ResolveTuning(roomServerConfig);
-            _gmActions = new RoomOperatorQueue(_tuning.GmQueueCapacity);
             _ops = ops ?? new Ops();
+            _operators = new RoomOperatorService(_registry, _controlRouter, _ops, _tuning.GmQueueCapacity, this);
             _rateLimit = rateLimiter ?? CreateRateLimiter(roomServerConfig);
             // 准入门在限流器就位**之后**构造（它持限流器引用）——顺序不能颠倒；
             // 装配口（批3）：注入时直接采用容器单例，缺省通道经单源构造公式自建。
@@ -420,17 +415,21 @@ namespace Server.Apps.GameRoom.Rooms
                 throw new ArgumentException("Worker 执行形态下立即排空语义不成立（执行 owner 是 Worker）——请传 drainMailboxesImmediately: false",
                     nameof(drainMailboxesImmediately));
             _workerExecution = workerExecution;
+            _rooms = new RoomLifecycle(_registry, _serverConfig, _ops, _diagnostics, CreateRoom,
+                PrepareTerminalOutput, roomId => _reconnects.RevokeRoom(roomId));
 
             // 预置房间： - 显式给了 config 且未给 roomServerConfig → 单房间兼容形态，预置该房间； - 两者都没给 → 完全默认的单房间。
             RoomInstance first = null;
-            if (config != null) first = AddRoom(config);
-            else if (_serverConfig == null) first = AddRoom(RoomConfig.Default());
+            if (config != null) first = _rooms.AddRoom(config);
+            else if (_serverConfig == null) first = _rooms.AddRoom(RoomConfig.Default());
 
             // 会话/重连缺省构造：公式单源（ComputeSessionCapacity/Create* 族，批3 前置）——
             // 容器工厂与宿主缺省通道两处调用同一方法，防双源漂移。
-            _sessions = sessions ?? CreateSessionManager(roomServerConfig, first);
+            _sessions = sessions ?? CreateSessionRegistry(roomServerConfig, first);
             // 重连票据：TTL 与会话的"断线保留"同源（重连窗口内不清，窗口外必清）
             _reconnects = reconnects ?? CreateReconnectService(roomServerConfig);
+            _roomOutput = new RoomOutputApplier(_transport, _sessions, _reconnects, _rooms, _ops,
+                _settlementOutbox, ApplyStaleWorkerJoin, NoteMailboxStale);
 
             // 入站处理面：私有适配器把宿主的房间/诊断/时钟面收窄为端口；处理器在 Start 前就位。
             var inboundHost = new InboundHostAdapter(this);
@@ -479,10 +478,10 @@ namespace Server.Apps.GameRoom.Rooms
             new RateLimiter(serverConfig?.RateLimit ?? RateLimitSettings.Default);
 
         /// <summary>缺省会话表：容量 = <see cref="ComputeSessionCapacity"/>；断线保留/静默 TTL 走调参。</summary>
-        internal static SessionManager CreateSessionManager(RoomServerConfig serverConfig, RoomInstance firstRoom)
+        internal static SessionRegistry CreateSessionRegistry(RoomServerConfig serverConfig, RoomInstance firstRoom)
         {
             HostTuning tuning = ResolveTuning(serverConfig);
-            return new SessionManager(ComputeSessionCapacity(serverConfig, firstRoom),
+            return new SessionRegistry(ComputeSessionCapacity(serverConfig, firstRoom),
                 disconnectedTtlMs: tuning.ReconnectTicketTtlMs,
                 unseatedIdleTtlMs: tuning.SessionUnseatedIdleTtlMs);
         }
@@ -508,8 +507,7 @@ namespace Server.Apps.GameRoom.Rooms
         public void Dispose()
         {
             if (_disposed) return;
-            int abandoned = _gmActions.Complete(discardPending: true);
-            if (abandoned != 0) _ops.NoteGmActionsNotForwarded(abandoned);
+            _operators.DiscardPending();
             _disposed = true;
 
             if (_workerExecution)
@@ -596,7 +594,7 @@ namespace Server.Apps.GameRoom.Rooms
                         WaitForRoomDrain(room, timer, budget);
                     }
                     DrainRoomOutbound(room);
-                    if (!TryDestroyTerminalRoom(room) && _registry.IsRegistered(room))
+                    if (!_rooms.TryDestroyTerminalRoom(room) && _registry.IsRegistered(room))
                     {
                         if (!_workerPool.IsStopped)
                             throw new InvalidOperationException($"房间归属 Worker 未完成终态交接：room={room.RoomId}");
@@ -694,11 +692,6 @@ namespace Server.Apps.GameRoom.Rooms
         /// <summary>某拒绝分类的累计次数（Ops 观测；计数在 Join 入站族）。</summary>
         public int TicketRejections(JoinTicketRejection reason) => _inboundJoin.TicketRejections(reason);
 
-        private void SendToSession(Session session, PacketType type, IMessage message, bool reliable)
-        {
-            _transport.SendTo(session.ConnectionId, new ArraySegment<byte>(PacketCodec.Encode(type, message)), reliable);
-        }
-
         /// <summary>
         /// 进房拒绝的**诊断单一落点**（《框架先行》§8「可诊断」）：结构化记录（stage/code/关联键）→ 计数与日志。
         /// </summary>
@@ -712,19 +705,6 @@ namespace Server.Apps.GameRoom.Rooms
         {
             _ops.NoteReject();
             HostLog.Warn("Reject", $"conn {session.ConnectionId}: {reason}");   // 只打原因，不回显 token/payload（P0-3）
-        }
-
-        /// <summary>
-        /// 当前 Host owner 对已消费命令执行 Runtime 并应用输出；入站命令的 Mailbox admission 与消费由上层路由负责。
-        /// </summary>
-        private void SubmitCommand(in RoomCommand cmd, Session joinContext = null)
-        {
-            RoomInstance room = CurrentOrFirstRoom;
-            if (room == null) return;
-            _outputs.Clear();
-            room.Runtime.Execute(cmd, _outputs);
-            for (int i = 0; i < _outputs.Count; i++) ApplyOutput(_outputs[i], joinContext);
-            _outputs.Clear();
         }
 
         /// <summary>
@@ -810,18 +790,13 @@ namespace Server.Apps.GameRoom.Rooms
         private void ExecuteCommandTo(RoomInstance room, in RoomCommand cmd, Session joinContext = null)
         {
             if (room == null) return;
-            RoomInstance saved = _currentRoom;
-            _currentRoom = room;
-            try
-            {
-                SubmitCommand(cmd, joinContext);
-                if (cmd.Kind != RoomCommandKind.Tick && cmd.Kind != RoomCommandKind.ClientInput)
-                    room.PublishObservation();
-            }
-            finally
-            {
-                _currentRoom = saved;
-            }
+            _outputs.Clear();
+            room.Runtime.Execute(cmd, _outputs);
+            for (int i = 0; i < _outputs.Count; i++)
+                _roomOutput.ApplyOutput(room, _outputs[i], joinContext);
+            _outputs.Clear();
+            if (cmd.Kind != RoomCommandKind.Tick && cmd.Kind != RoomCommandKind.ClientInput)
+                room.PublishObservation();
         }
 
         /// <summary>
@@ -842,7 +817,7 @@ namespace Server.Apps.GameRoom.Rooms
                         DrainInputEnvelope(room, message.Input);
                         break;
                     case ActorMailboxLane.Outbound:
-                        ApplyOutboundEnvelope(room, message.Outbound);
+                        _roomOutput.ApplyOutbound(room, message.Outbound);
                         break;
                 }
             }
@@ -863,11 +838,11 @@ namespace Server.Apps.GameRoom.Rooms
             // Observe the batch before draining: once published, no newer output can enter the lane.
             RoomControlOutputBatch batch = room.PendingControlOutputs;
             while (room.Mailbox.TryDequeueOutbound(out RoomOutboundEnvelope envelope))
-                ApplyOutboundEnvelope(room, envelope);
+                _roomOutput.ApplyOutbound(room, envelope);
             if (batch == null) return;
 
             while (batch.TryTakeNext(out RoomOutboundEnvelope controlOutput))
-                ApplyOutboundEnvelope(room, controlOutput);
+                _roomOutput.ApplyOutbound(room, controlOutput);
             room.CompleteControlOutputs(batch);
 
             if (room.Mailbox.ControlCount != 0 || room.Mailbox.InputCount != 0)
@@ -887,7 +862,7 @@ namespace Server.Apps.GameRoom.Rooms
                     staleJoin.Principal = null;
                     staleJoin.BuildHash = null;
                 }
-                RemoveEmptyRoom(room);
+                _rooms.RemoveEmptyRoom(room);
                 Interlocked.Increment(ref _mailboxStale);
                 return;
             }
@@ -997,116 +972,6 @@ namespace Server.Apps.GameRoom.Rooms
             return true;
         }
 
-        // **Worker 驱动体外提（P4）**：驱动核心、命令执行（含重连换绑/输入）、席位侧效应与回传出盒 已整体搬到 `RoomWorkerDriver.cs`（按线程归属切分：宿主只留**生产侧** ScheduleRoomPump/ SubmitWorkerTick 与**回传。）。
-
-        /// <summary>应用一条回传事实（宿主主线程；<c>_currentRoom</c> 指向该房间供既有应用路径定位）。</summary>
-        private void ApplyOutboundEnvelope(RoomInstance room, in RoomOutboundEnvelope envelope)
-        {
-            RoomInstance saved = _currentRoom;
-            _currentRoom = room;
-            try
-            {
-                switch (envelope.Item)
-                {
-                    case RoomOutputItem outputItem:
-                        ApplyWorkerOutput(envelope, outputItem.Output);
-                        break;
-                    case RoomSendItem sendItem:
-                        ApplyWorkerSend(sendItem);
-                        break;
-                    case RoomSeatReboundItem reboundItem:
-                        ApplyWorkerSeatRebound(room, envelope, reboundItem);
-                        break;
-                    case RoomDisconnectItem:
-                        if (ResolveOriginSession(envelope) is Session kicked && !kicked.Disconnected)
-                            _transport.Disconnect(kicked.ConnectionId);
-                        break;
-                }
-            }
-            finally
-            {
-                _currentRoom = saved;
-            }
-        }
-
-        /// <summary>
-        /// 应用回传纯输出。
-        /// </summary>
-        private void ApplyWorkerOutput(in RoomOutboundEnvelope envelope, RoomOutput output)
-        {
-            if (output is SignalOutput signal && signal.Signal is PlayerAdmitted)
-            {
-                Session joinSession = ResolveOriginSession(envelope);
-                if (joinSession == null || !joinSession.JoinPending || joinSession.Disconnected)
-                {
-                    if (joinSession != null && joinSession.Disconnected)
-                    {
-                        // 与 Control lane 迟到 Join 的清场同款（DrainControlEnvelope）：断线会话的
-                        // JoinPending 若不清，会拖住 AnyJoinPending 扫描进而延迟其他房间的动态预留回滚。
-                        joinSession.JoinPending = false;
-                        joinSession.Principal = null;
-                        joinSession.BuildHash = null;
-                    }
-                    ApplyStaleWorkerJoin(_currentRoom, envelope.OriginConnectionId, joinSession);
-                    return;
-                }
-                ApplySignal(signal, joinSession);
-                return;
-            }
-            ApplyOutput(output, ResolveOriginSession(envelope));
-        }
-
-        /// <summary>回传信封的来源会话解析（代次不符/已消失 → null）。</summary>
-        private Session ResolveOriginSession(in RoomOutboundEnvelope envelope)
-        {
-            if (envelope.OriginConnectionId == RoomOutboundEnvelope.NoOrigin) return null;
-            if (!_sessions.TryGet(envelope.OriginConnectionId, out Session session)) return null;
-            if (envelope.OriginSessionEpoch != 0 && session.Epoch != envelope.OriginSessionEpoch) return null;
-            return session;
-        }
-
-        /// <summary>应用回传发送：按连接（+代次）解析会话，编码并经 Transport 发送。</summary>
-        private void ApplyWorkerSend(RoomSendItem send)
-        {
-            if (!_sessions.TryGet(send.ConnectionId, out Session session)) return;
-            if (send.SessionEpoch != 0 && session.Epoch != send.SessionEpoch) return;   // 连接复用后的迟到帧
-            if (session.Disconnected) return;                                           // 宿主已知断线：不发送
-            _transport.SendTo(send.ConnectionId,
-                new ArraySegment<byte>(PacketCodec.Encode(send.Type, send.Message)), send.Reliable);
-        }
-
-        /// <summary>
-        /// 应用重连落定：新连接接管席位（会话映射更新），旧连接失效；计 Ops。
-        /// 来源会话解析失败（新连接已消失）时仍让旧连接失效——后续 Disconnect 命令会收尾。
-        /// </summary>
-        private void ApplyWorkerSeatRebound(RoomInstance room, in RoomOutboundEnvelope envelope, RoomSeatReboundItem rebound)
-        {
-            if (rebound.OldConnectionId != RoomOutboundEnvelope.NoConnectionId
-                && rebound.OldConnectionId != rebound.NewConnectionId
-                && _sessions.TryGet(rebound.OldConnectionId, out Session old))
-                old.Disconnected = true;
-
-            Session session = ResolveOriginSession(envelope);
-            if (session == null)
-            {
-                Interlocked.Increment(ref _mailboxStale);
-                return;
-            }
-            BindReconnectedSeat(room, rebound.PlayerId, session);
-            _ops.NoteReconnectServed();
-        }
-
-        private static void BindReconnectedSeat(RoomInstance room, int playerId, Session session)
-        {
-            // The new connection inherits the seat identity used by settlement, even after the old connection leaves the session table.
-            Session previous = room.Seats[playerId];
-            session.Principal = previous?.Principal;
-            session.BuildHash = previous?.BuildHash;
-            session.PlayerId = playerId;
-            session.RoomId = room.RoomId;
-            room.Seats[playerId] = session;
-        }
-
         /// <summary>
         /// 迟到 Join 的回传落定：座位在 Runtime 已占，但发起连接已不在（断线/被替换）。
         /// </summary>
@@ -1142,244 +1007,9 @@ namespace Server.Apps.GameRoom.Rooms
                 if (room.Seats[i] != null) return false;
             if (!_registry.IsRegistered(room)) return false;
 
-            if (!RemoveEmptyRoom(room)) return false;
+            if (!_rooms.RemoveEmptyRoom(room)) return false;
             room.ClearStaleJoinRollback();
             return true;
-        }
-
-        private void ApplyOutput(RoomOutput output, Session joinContext)
-        {
-            switch (output)
-            {
-                case SignalOutput so:
-                    ApplySignal(so, joinContext);
-                    break;
-                case StartRejectedOutput sr:                         // 开房裁决：提前开局被拒 → 回发起者信令
-                {
-                    RoomInstance room = CurrentOrFirstRoom;
-                    Session starter = room != null && sr.PlayerId >= 0 && sr.PlayerId < room.Seats.Length
-                        ? room.Seats[sr.PlayerId]
-                        : null;
-                    if (starter != null && !starter.Disconnected)
-                        SendToSession(starter, PacketType.StartMatchResponse,
-                            new Proto.StartMatchResponse { Ok = false, Reason = sr.Reason }, reliable: true);
-                    break;
-                }
-                case JoinRejectedOutput jr:
-                    RoomInstance rejectedRoom = _currentRoom;
-                    if (_sessions.TryGet(jr.ConnectionId, out Session rejectedSession))
-                    {
-                        // 房间侧拒绝（房间运行时的判定）——与宿主侧同键记录对齐（§8「可诊断」）
-                        DiagTrace.Emit(DiagStage.Room, DiagCode.JoinRejectedRoom,
-                            DiagTrace.JoinKey(rejectedRoom?.RoomId ?? rejectedSession.RoomId,
-                                rejectedSession.PlayerId, rejectedSession.BuildHash),
-                            jr.Reason);
-                        rejectedSession.JoinPending = false;
-                        if (rejectedSession.PlayerId < 0)
-                        {
-                            rejectedSession.Principal = null;
-                            rejectedSession.BuildHash = null;
-                        }
-                    }
-                    _ops.NoteReject();
-                    HostLog.Warn("Reject", $"conn {jr.ConnectionId}: {jr.Reason}");   // 只打原因（P0-3）
-                    // 动态房间是在 Join admission 时预留的；若 Runtime 在消费 命令时拒绝（例如房间已在排空/终态），释放仍为空的预留， 避免无效 roomId 占满 MaxRooms。
-                    if (!RemoveEmptyRoom(rejectedRoom) && rejectedRoom?.WorkerExecution == true && rejectedRoom.IsDynamic)
-                        rejectedRoom.MarkStaleJoinRollback();
-                    break;
-                case MatchStateChangedOutput mcs:
-                    // §9.1/§13.1 结构化事件：低频迁移只在日志记录，不进指标高基数标签
-                    _ops.NoteMatchStateChanged();
-                    HostLog.Info("Match", $"room={mcs.MatchId} {mcs.From}->{mcs.To} reason={mcs.Reason} frame={mcs.Frame} nowMs={mcs.NowMs}");
-                    break;
-                case RoomAbortedOutput ra:
-                {
-                    // 终态中止的客户端信令（复用 MatchEnded——客户端既有终局链路；无结果可结算，Players 空）。
-                    RoomInstance room = CurrentOrFirstRoom;
-                    if (room == null) break;
-                    var aborted = HandshakePacker.BuildAbortedMatchEnded(ra);
-                    for (int p = 0; p < room.Seats.Length; p++)
-                    {
-                        Session member = room.Seats[p];
-                        if (member == null || member.Disconnected) continue;
-                        SendToSession(member, PacketType.MatchEnded, aborted, reliable: true);
-                    }
-                    HostLog.Info("Match", $"房间中止信令已发：room={ra.MatchId} reason={ra.Reason} frame={ra.Frame}");
-                    break;
-                }
-                case SettlementReadyOutput sr:
-                    _ops.NoteSettlementReady();
-                    SendMatchResult(sr.Summary);
-                    // 联机测试房批：测试房（带模板建、不进大厅）**不产出结算/战绩**——客户端仍收 MatchEnded
-                    // （结算页按"无结果"展示），与 abort 路径同口径。判据 = 隐藏房集合（与大厅过滤同源）。
-                    if (_currentRoom?.IsHidden == true)
-                    {
-                        HostLog.Info("Settle", $"测试房跳过结算入盒：room={sr.Summary.MatchId} end={sr.Summary.EndReason}");
-                        break;
-                    }
-                    HostLog.Info("Settle", $"room={sr.Summary.MatchId} seed={sr.Summary.Seed} finalFrame={sr.Summary.FinalFrame} end={sr.Summary.EndReason} seats={sr.Summary.SeatPlayerIds.Length}");
-                    // §11.3"本地持久 Outbox"：冻结事实入盒（幂等/有界/失败显式计数——不抛进权威循环，
-                    // §6"持久化写入不得阻塞/炸掉 Room Worker"）。null = 未装配。
-                    if (_settlementOutbox != null)
-                    {
-                        // 席位账号映射（《上云测试》裁决点①）：从当前房间席位会话取得、随行持久化——
-                        // 提交管道重启续投不丢账号归属；取不到（旧会话/未认证）→ 空串（Meta 如实拒绝）。
-                        string[] seatAccountIds = BuildSeatAccountIds(_currentRoom, sr.Summary);
-                        switch (_settlementOutbox.Enqueue(sr.Summary, seatAccountIds))
-                        {
-                            case SettlementOutboxResult.Appended:
-                                _ops.NoteSettlementJournaled();
-                                break;
-                            case SettlementOutboxResult.Duplicate:
-                                _ops.NoteSettlementOutboxDuplicate();
-                                break;
-                            case SettlementOutboxResult.RejectedFull:
-                                _ops.NoteSettlementOutboxRejected();
-                                HostLog.Warn("Settle", $"Outbox 容量满拒（计数不丢）：{sr.Summary.MatchId}");
-                                break;
-                            default:
-                                _ops.NoteSettlementOutboxFailed();
-                                HostLog.Error("Settle", $"Outbox 写入失败（介质故障，计数不丢）：{sr.Summary.MatchId}");
-                                break;
-                        }
-                    }
-                    break;
-            }
-        }
-
-        private void SendMatchResult(MatchResultSummary summary)
-        {
-            RoomInstance room = CurrentOrFirstRoom;
-            if (room == null) return;
-            // 打包单源（HandshakePacker——与本地服共一份）：字段面漂移结构性消除，席位遍历/落盒归宿主。
-            var message = HandshakePacker.BuildMatchEnded(summary);
-            foreach (Session member in room.Seats)
-                if (member != null && !member.Disconnected)
-                    SendToSession(member, PacketType.MatchEnded, message, reliable: true);
-        }
-
-        /// <summary>
-        /// 席位账号映射（《上云测试》裁决点① "结算载荷补 SeatAccountIds"）：与 <see cref="MatchResultSummary.Players"/> **同序等长**（按席位 playerId 查会话。）。
-        /// </summary>
-        private static string[] BuildSeatAccountIds(RoomInstance room, MatchResultSummary summary)
-        {
-            Server.Features.Room.Kernel.PlayerMatchResult[] players = summary.Players;
-            var ids = new string[players.Length];
-            for (int i = 0; i < players.Length; i++)
-            {
-                int playerId = players[i].PlayerId;
-                Session seat = null;
-                if (room != null && playerId >= 0 && playerId < room.Seats.Length)
-                    seat = room.Seats[playerId];
-                ids[i] = seat?.Principal?.AccountId ?? string.Empty;
-            }
-            return ids;
-        }
-
-        /// <summary>席位显示名占位前缀（房间页玩家列表"玩家{k}"；与客户端局内 PlayerIdentity 同口径，
-        /// G3 Profile 接真昵称时两处来源一并更替）。</summary>
-        private const string SeatDisplayNamePrefix = "玩家";
-
-        private void ApplySignal(SignalOutput so, Session joinContext)
-        {
-            switch (so.Signal)
-            {
-                case PlayerAdmitted pa:
-                {
-                    RoomInstance room = CurrentOrFirstRoom;
-                    if (room == null) break;
-                    Session session = joinContext ?? (pa.PlayerId < room.Seats.Length ? room.Seats[pa.PlayerId] : null);
-                    if (session == null) break;
-                    session.JoinPending = false;
-                    session.PlayerId = pa.PlayerId;
-                    session.RoomId = room.RoomId;          // 多房间路由键（输入/重连/断线按它找房间）
-                    room.Seats[pa.PlayerId] = session;
-
-                    // E3 重连票据（一次性）：进房成功才发——重连时凭它换权威快照（§5.6 首选路径的服务器侧能力）
-                    string ticket = _reconnects.Issue(pa.PlayerId, room.RoomId);
-                    // 回执 proto 单源（HandshakePacker，与本地服共一份——凭据/房事实经参数注入，字段面不可能再两端漂移）
-                    SendToSession(session, PacketType.JoinAck, HandshakePacker.BuildJoinAck(pa, ticket,
-                        (int)(_reconnects.TtlMs / 1000), room.Runtime?.MapId ?? 0,
-                        room.Runtime?.ExpectedPlayers ?? 0,
-                        room.Runtime?.Config.SnapshotHz ?? global::LiteSync.Protocol.ProtocolConstants.DefaultSnapshotHz), reliable: true);
-                    break;
-                }
-                case MatchStarted ms:
-                {
-                    RoomInstance room = CurrentOrFirstRoom;
-                    if (room == null) break;
-                    for (int p = 0; p < room.Seats.Length; p++)
-                    {
-                        Session member = room.Seats[p];
-                        if (member == null || member.Disconnected) continue;
-                        SendToSession(member, PacketType.StartGame, HandshakePacker.BuildStartGame(ms), reliable: true);
-                    }
-                    break;
-                }
-                case SeatRestored:
-                {
-                    _ops.NoteRestoreCompleted();              // §9.3 步骤 6：席位回 Active——增量广播恢复
-                    if (!_workerExecution) CurrentOrFirstRoom?.Pipeline.RequestFullSnapshot();
-                    break;
-                }
-                case Server.Features.Room.Kernel.OwnerChanged oc:                  // 房主迁移：可靠广播——UI 换"开始对局"按钮归属
-                {                                                        // （限定信号类型——与 Proto.OwnerChanged 同名二义）
-                    RoomInstance room = CurrentOrFirstRoom;
-                    if (room == null) break;
-                    for (int p = 0; p < room.Seats.Length; p++)
-                    {
-                        Session member = room.Seats[p];
-                        if (member == null || member.Disconnected) continue;
-                        SendToSession(member, PacketType.OwnerChanged,
-                            new Proto.OwnerChanged { PlayerId = oc.PlayerId }, reliable: true);
-                    }
-                    break;
-                }
-                case SeatsChanged sc:                                     // 席位实时面：可靠广播——房间页玩家列表全量快照
-                {
-                    RoomInstance room = CurrentOrFirstRoom;
-                    if (room == null) break;
-
-                    // 同步释放会话槽与路由字段，防止命令投给已释放的席位。
-                    for (int p = 0; p < room.Seats.Length; p++)
-                    {
-                        Session released = room.Seats[p];
-                        if (released == null) continue;
-                        bool present = false;
-                        for (int i = 0; i < sc.Seats.Length; i++)
-                            if (sc.Seats[i].PlayerId == p) { present = true; break; }
-                        if (present) continue;
-                        room.Seats[p] = null;
-                        if (string.Equals(released.RoomId, room.RoomId, StringComparison.Ordinal)) released.RoomId = null;
-                        if (released.PlayerId == p)
-                        {
-                            released.PlayerId = -1;
-                            released.Principal = null;
-                            released.BuildHash = null;
-                        }
-                    }
-
-                    var seats = new Proto.RoomSeats();
-                    for (int i = 0; i < sc.Seats.Length; i++)
-                    {
-                        seats.Seats.Add(new Proto.SeatInfo
-                        {
-                            PlayerId = sc.Seats[i].PlayerId,
-                            // 占位名（与客户端局内 PlayerIdentity.PlaceholderNamePrefix 同口径：玩家{k}，k=席序+1
-                            //——完整房间下席序=实体序；G3 Profile 接真昵称时两处来源一并更替）
-                            DisplayName = SeatDisplayNamePrefix + (sc.Seats[i].PlayerId + 1),
-                            Connected = sc.Seats[i].Connected,
-                        });
-                    }
-                    for (int p = 0; p < room.Seats.Length; p++)
-                    {
-                        Session member = room.Seats[p];
-                        if (member == null || member.Disconnected) continue;
-                        SendToSession(member, PacketType.RoomSeats, seats, reliable: true);
-                    }
-                    break;
-                }
-            }
         }
 
         /// <summary>
@@ -1393,7 +1023,7 @@ namespace Server.Apps.GameRoom.Rooms
             _transport.TickIncoming();
             if (_mailboxRouting)
                 _pendingDisconnects.Flush();
-            FlushGmActions();                     // 运维动作：权威循环内执行（HTTP 线程只入队）
+            _operators.Flush();
 
             // 逐房间推进（§8.2"一个 Worker 顺序驱动多个 RoomActor"）。
             for (int i = 0; i < _registry.Count; i++)
@@ -1418,7 +1048,7 @@ namespace Server.Apps.GameRoom.Rooms
                     if (!room.HasPendingWork && (room.Mailbox.ControlCount != 0 || room.Mailbox.InputCount != 0))
                         ScheduleRoomPump(room);
 
-                    if (TryDestroyTerminalRoom(room)) i--;
+                    if (_rooms.TryDestroyTerminalRoom(room)) i--;
                     continue;
                 }
 
@@ -1462,7 +1092,7 @@ namespace Server.Apps.GameRoom.Rooms
                 // 终态房间销毁（§42："drain 与房间销毁后清理归 R2"）：本房间当轮输出已在上方应用
                 // （结算入盒等），此处先移除再调整下标，下一轮不再遍历本房间。
                 room.PublishObservation();
-                if (TryDestroyTerminalRoom(room)) i--;
+                if (_rooms.TryDestroyTerminalRoom(room)) i--;
             }
             if (++_ticksSinceCleanup >= _tuning.SessionCleanupIntervalTicks)
             {
@@ -1476,23 +1106,12 @@ namespace Server.Apps.GameRoom.Rooms
         }
 
         /// <summary>
-        /// 席位可播判定（§9.3 步骤 6）：只有 Active 席位接收增量广播；Restoring（重连恢复中）抑制。
-        /// 快照管线按房间构造，故这里只需按 <paramref name="playerId"/> 查该房间自己的席位表。
-        /// </summary>
-        private bool SeatBroadcastable(int playerId)
-        {
-            RoomInstance room = CurrentOrFirstRoom;
-            return room != null && room.Runtime.TryGetSeat(playerId, out PlayerSession seat)
-                && seat.Phase == SeatPhase.Active;
-        }
-
-        /// <summary>
         /// 开始排空／优雅关闭（《商业级通用服务端框架总设计》§12"优雅关闭"第 2–5 步的宿主侧）。
         /// </summary>
         public void BeginDrain(long deadlineMs)
         {
             if (deadlineMs < 0) throw new ArgumentOutOfRangeException(nameof(deadlineMs));
-            _gmActions.Complete();
+            _operators.StopAccepting();
             long previous;
             do
             {
@@ -1522,174 +1141,21 @@ namespace Server.Apps.GameRoom.Rooms
             _settlementOutbox?.Flush();
         }
 
-        // ---- 运维（GM）通道（《云端GM通道专项设计》§2/§3）---- 设计硬约束三条： ① **不新增 RoomCommandKind**——RoomCommand 在双编共享源集内，改它 BuildHash 即变 ⇒ 客户端要重打包， 与"客户端零改动"冲突。
+        public GmReject? GmSubmit(in GmAction action) => _operators.Submit(action);
 
-        /// <summary>
-        /// 运维动作入队（GM HTTP 线程调用）：只做**不碰权威状态**的前置校验（房间/席位是否存在），
-        /// 随后入队由 <see cref="Pump"/> 执行。返回 null = 已入队；非 null = 拒绝（不执行）。
-        /// </summary>
-        public GmReject? GmSubmit(in GmAction action)
+        public int GmPendingActions => _operators.Pending;
+
+        bool RoomOperatorService.IExecution.IsDisposed => _disposed;
+        long RoomOperatorService.IExecution.NowMs => _nowMs;
+        bool RoomOperatorService.IExecution.TryPost(RoomAddress address, in RoomControlEnvelope envelope)
+            => TryPostRoomControl(address, envelope);
+        void RoomOperatorService.IExecution.Submit(RoomInstance room, in RoomCommand command)
+            => SubmitCommandTo(room, command);
+        void RoomOperatorService.IExecution.Disconnect(int connectionId) => _transport.Disconnect(connectionId);
+        int RoomOperatorService.IExecution.FlushSettlement()
         {
-            if (_gmActions.IsClosed) return RejectGmAdmission(RoomOperatorQueue.Admission.Closed);
-
-            if (action.Kind == GmActionKind.FlushSettlement)
-                return TryEnqueueGm(action, null);
-
-            // 联机测试房批：客户端不知道房号（大厅看不到测试房）——rules 允许省略 room，
-            // 服务端在**唯一**在册测试房上生效；0 个或多个一律拒绝（不猜）。
-            GmAction resolved = action;
-            RoomInstance room;
-            if (action.Kind == GmActionKind.SetRules && string.IsNullOrEmpty(action.RoomId))
-            {
-                room = null;
-                foreach (RoomInstance candidate in _registry.SnapshotArray())
-                {
-                    if (!candidate.IsHidden || candidate.Observation.Closed) continue;
-                    if (room != null)
-                        return GmReject.Conflict("存在多个测试房——请在请求里用 room 指定");
-                    room = candidate;
-                }
-                if (room == null) return GmReject.Conflict("当前没有在册测试房（带模板建的房）");
-                resolved = GmAction.SetRules(room.RoomId, action.Flags);
-            }
-            else
-            {
-                if (string.IsNullOrEmpty(action.RoomId)) return GmReject.BadRequest("缺 room 字段");
-                room = GetRoomInstance(action.RoomId);
-            }
-
-            RoomObservation observation = room == null ? default : room.Observation;
-            if (room == null || observation.Closed)
-                return GmReject.NotFound("房间不存在（roomId 无效或已销毁）");
-
-            if (resolved.Kind == GmActionKind.StartEarly && !observation.HasOwner)
-                return GmReject.Conflict("房间无 owner——先有人入座才能开局（owner = 首个入座者）");
-            if (resolved.Kind == GmActionKind.Kick && !observation.HasKickableSeat(resolved.PlayerId))
-                return GmReject.NotFound("席位不存在（player 无效、不在本房或已离场）");
-            // 联机测试房批：GM 规则只对测试房（带模板建、不进大厅）开放——普通房一律拒，防"给正式局开挂"
-            if (resolved.Kind == GmActionKind.SetRules && !room.IsHidden)
-                return GmReject.Conflict("只允许对测试房（带模板建的房）设置 GM 规则");
-            if (resolved.Kind == GmActionKind.SetRules && (resolved.Flags & ~(MatchTestRules.FlagNoDeath | MatchTestRules.FlagInfiniteAmmo)) != 0)
-                return GmReject.BadRequest("未知规则位（允许 1 = 免死 / 2 = 无限弹药）");
-
-            return TryEnqueueGm(resolved, room.Address);
-        }
-
-        private GmReject? TryEnqueueGm(in GmAction action, RoomAddress address)
-        {
-            RoomOperatorQueue.Admission admission = _gmActions.TryEnqueue(action, address);
-            return admission == RoomOperatorQueue.Admission.Accepted ? null : RejectGmAdmission(admission);
-        }
-
-        private GmReject RejectGmAdmission(RoomOperatorQueue.Admission admission)
-        {
-            switch (admission)
-            {
-                case RoomOperatorQueue.Admission.Full:
-                    _ops.NoteGmQueueFull();
-                    return GmReject.Unavailable("运维队列已满");
-                case RoomOperatorQueue.Admission.Closed:
-                    _ops.NoteGmQueueClosed();
-                    return GmReject.Unavailable("运维队列已关闭");
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(admission));
-            }
-        }
-
-        /// <summary>待执行的运维动作数（观测/测试用）。</summary>
-        public int GmPendingActions => _gmActions.Pending;
-
-        /// <summary>权威循环内冲刷运维队列（每帧一次；无动作时零分配）。</summary>
-        private void FlushGmActions()
-        {
-            var actions = _gmActions.TakeAll();
-            if (actions.Length == 0) return;
-            try
-            {
-                for (int i = 0; i < actions.Length; i++)
-                    ExecuteGmAction(actions[i].Action, actions[i].Address);
-            }
-            finally
-            {
-                _gmActions.FinishBatch(actions.Length);
-            }
-        }
-
-        private void ExecuteGmAction(in GmAction action, RoomAddress address)
-        {
-            if (_disposed)
-            {
-                _ops.NoteGmActionsNotForwarded();
-                return;
-            }
-
-            if (action.Kind == GmActionKind.FlushSettlement)
-            {
-                FlushSettlementOutbox();
-                HostLog.Raw($"[GM] 执行：settle-flush 待提交={SettlementOutboxPending}");
-                return;
-            }
-
-            if (!_controlRouter.TryResolve(address, out RoomInstance room) || room.Observation.Closed)
-            {
-                _ops.NoteGmActionsNotForwarded();
-                HostLog.Raw($"[GM] 跳过：房间已不存在 room={action.RoomId}");
-                return;
-            }
-
-            if (_workerExecution)
-            {
-                bool accepted = TryPostRoomControl(address, RoomControlEnvelope.ForOperator(action, _nowMs));
-                if (!accepted) _ops.NoteGmActionsNotForwarded();
-                HostLog.Raw($"[GM] {(accepted ? "投递" : "投递失败")}：{action.Kind} room={action.RoomId}");
-                return;
-            }
-
-            switch (action.Kind)
-            {
-                case GmActionKind.StartEarly:
-                    // 内核校验"发起席位必须是 owner"——GM 不做旁路，取真实 owner 席位代发
-                    int owner = room.FindOwner();
-                    if (owner < 0)
-                    {
-                        _ops.NoteGmActionsNotForwarded();
-                        HostLog.Raw($"[GM] 跳过：无 owner room={action.RoomId}");
-                        return;
-                    }
-                    SubmitCommandTo(room, RoomCommand.StartEarly(owner));
-                    HostLog.Raw($"[GM] 执行：start room={action.RoomId} owner={owner}");
-                    return;
-
-                case GmActionKind.Abort:
-                    // 与进程排空同口径（Operator）——不是"无痕清房"：要走完既有 Finishing/Settling。
-                    // 不留战绩地清场应改踢全部席位（AllPlayersLeft 路径），见专项设计 §5。
-                    SubmitCommandTo(room, RoomCommand.Shutdown(ShutdownReason.Operator));
-                    HostLog.Raw($"[GM] 执行：abort room={action.RoomId}");
-                    return;
-
-                case GmActionKind.Kick:
-                {
-                    int playerId = action.PlayerId;
-                    Session session = (uint)playerId < (uint)room.Seats.Length ? room.Seats[playerId] : null;
-                    if (session == null || session.Disconnected)
-                    {
-                        _ops.NoteGmActionsNotForwarded();
-                        HostLog.Raw($"[GM] 跳过：席位不存在 room={action.RoomId} player={action.PlayerId}");
-                        return;
-                    }
-                    SubmitCommandTo(room, RoomCommand.Disconnect(session.ConnectionId));
-                    _transport.Disconnect(session.ConnectionId);
-                    HostLog.Raw($"[GM] 执行：kick room={action.RoomId} player={action.PlayerId} conn={session.ConnectionId}");
-                    return;
-                }
-
-                case GmActionKind.SetRules:
-                    // 规则位随下一份快照全量下发，客户端据此同值预测（免死不再"掉血回弹"）。
-                    // 宿主 owner 形态：宿主就是执行者，权威循环内直接替换规则引用。
-                    room.Runtime.SetTestRules(action.Flags == 0 ? null : MatchTestRules.FromFlags(action.Flags));
-                    HostLog.Raw($"[GM] 执行：rules room={action.RoomId} flags={action.Flags}");
-                    return;
-            }
+            FlushSettlementOutbox();
+            return SettlementOutboxPending;
         }
 
         /// <summary>
@@ -1715,7 +1181,7 @@ namespace Server.Apps.GameRoom.Rooms
         {
             get
             {
-                return Draining && _gmActions.Outstanding == 0 && _registry.Count == 0;
+                return Draining && _operators.Outstanding == 0 && _registry.Count == 0;
             }
         }
 
@@ -1748,44 +1214,7 @@ namespace Server.Apps.GameRoom.Rooms
         /// 打开房间（幂等：已存在则返回既有实例，**不重建**）。
         /// </summary>
         internal RoomRuntime OpenRoom(string roomId, int requestedMapId = 0, int requestedExpectedPlayers = 0,
-            string templateId = null) => OpenRoomInstance(roomId, requestedMapId, requestedExpectedPlayers, templateId)?.Runtime;
-
-        private RoomInstance OpenRoomInstance(string roomId, int requestedMapId, int requestedExpectedPlayers,
-            string templateId = null)
-        {
-            if (string.IsNullOrEmpty(roomId)) return null;
-            if (_registry.TryGetInstance(roomId, out RoomInstance existing)) return existing;
-
-            // 单房间兼容形态：只认预置房间，不动态建房（容量 1 由构造路径保证）
-            if (_serverConfig == null) return null;
-            if (_registry.AtCapacity)
-            {
-                _ops.NoteRoomRejectedAtCapacity();
-                return null;
-            }
-
-            // 联机测试房批：票据指定的模板必须存在——否则拒绝建房（不静默回落 default）
-            if (!string.IsNullOrEmpty(templateId) && !_serverConfig.HasTemplate(templateId))
-            {
-                HostLog.Warn("Room", $"建房被拒 room={roomId}: 模板不存在 {templateId}");
-                return null;
-            }
-
-            try
-            {
-                // 空模板参数 → 配置的 default_template；非空（测试房）→ 按票据盖章的模板
-                RoomConfig cfg = _serverConfig.BuildRoomConfig(templateId, roomId, requestedMapId, requestedExpectedPlayers);
-                // **内核构造也在 try 内**（P0-2）：此前 try 只包配置解析，AddRoom → RoomRuntime 构造抛出的异常会一路窜上权威循环线程（现成触发源：expected_players 超过内核容量， 现两侧已同源校验；此处是不依赖上游校验的兜底）。
-                return AddRoom(cfg, dynamic: true, isHidden: !string.IsNullOrEmpty(templateId));
-            }
-            catch (Exception ex)
-            {
-                // 配置/构造错误不炸宿主：拒绝该房号并计数（§429 范围校验在装载期已挡掉大部分，此处兜底）
-                _ops.NoteRoomRejectedBadConfig();
-                HostLog.Warn("Room", $"建房被拒 room={roomId}: {ex.Message}");
-                return null;
-            }
-        }
+            string templateId = null) => _rooms.OpenRoom(roomId, requestedMapId, requestedExpectedPlayers, templateId)?.Runtime;
 
         /// <summary>
         /// 行键 → 判定图解析（多图批）：0/负 = 宿主默认图（<see cref="_map"/>）；&gt;0 经 <see cref="_mapCatalog"/>。
@@ -1799,14 +1228,14 @@ namespace Server.Apps.GameRoom.Rooms
             return _mapCatalog(mapId);
         }
 
-        /// <summary>登记一个房间（构造预置与 <see cref="OpenRoom"/> 共用）。</summary>
-        private RoomInstance AddRoom(RoomConfig cfg, bool dynamic = false, bool isHidden = false)
+        // Bind transport and worker outputs before the lifecycle publishes the room.
+        private RoomInstance CreateRoom(RoomConfig cfg, bool isDynamic, bool isHidden)
         {
             // 宿主地图落进房间配置（配置自带者优先）——RoomRuntime 据此必填读取（D22）；
             // 多图批：按房间行键解析（0 = 宿主默认图，见 ResolveMap）。
             cfg.Map ??= ResolveMap(cfg.MapId);
             int mailboxCapacity = _serverConfig?.MailboxCapacity ?? RoomInstance.DefaultMailboxCapacity;
-            var inst = new RoomInstance(cfg, mailboxCapacity, mailboxCapacity, mailboxCapacity, dynamic,
+            var inst = new RoomInstance(cfg, mailboxCapacity, mailboxCapacity, mailboxCapacity, isDynamic,
                 _workerExecution, _combat, _weapons, _gameplayDigestBase, _diagnostics?.Options, _diagnostics, isHidden);
             if (_workerExecution)
             {
@@ -1821,74 +1250,19 @@ namespace Server.Apps.GameRoom.Rooms
             else
             {
                 inst.Pipeline.SendTo = (seat, type, message, reliable) =>
-                    SendToSession((Session)seat, type, message, reliable);
+                    _roomOutput.SendToSession((Session)seat, type, message, reliable);
                 inst.Events.SendTo = inst.Pipeline.SendTo;
             }
-            _registry.Add(inst);
             return inst;
         }
 
-        /// <summary>
-        /// 只移除刚刚预留且尚未形成席位的空房间。
-        /// </summary>
-        private bool RemoveEmptyRoom(RoomInstance room)
+        private bool PrepareTerminalOutput(RoomInstance room)
         {
-            if (room == null || !room.IsDynamic || room.HasPendingWork || room.PendingControlOutputs != null || room.Observation.Started
-                || room.Observation.AllocatedSeats != 0 || room.Mailbox.Count != 0)
-                return false;
-            for (int i = 0; i < room.Seats.Length; i++)
-                if (room.Seats[i] != null) return false;
-            if (!_registry.IsRegistered(room)) return false;
-            room.Mailbox.Complete();
-            _reconnects.RevokeRoom(room.RoomId);
-            _registry.Remove(room);
-            return true;
-        }
-
-        /// <summary>
-        /// 终态房间销毁（《商业级通用服务端框架总设计》§42"drain 与房间销毁后清理归 R2"）。
-        /// </summary>
-        private bool TryDestroyTerminalRoom(RoomInstance room)
-        {
-            if (room == null || !room.Observation.Closed) return false;
-
-            // Worker 执行形态的销毁前提是房间**静默**：Worker 无在途驱动、无待驱动工作项、 三条 lane 全空。
-            if (_workerExecution)
-            {
-                if (room.HasPendingWork) return false;   // 登记位或在途计数任一非零 = 未静默
-                DrainRoomOutbound(room);   // 静默后收口最后一次回传（结算入盒等）
-                if (room.Mailbox.Count != 0) return false;
-                RoomOutboundEnvelope[] terminal = room.TakeTerminalOutputs();
-                if (terminal != null)
-                    foreach (RoomOutboundEnvelope output in terminal) ApplyOutboundEnvelope(room, output);
-            }
-
-            if (!_registry.IsRegistered(room))
-                return false;   // 已被移除或已重建：不是本实例
-
-            // In worker mode the owner has already sealed and queued the record.
-            if (!_workerExecution) room.EnqueueTerminalRecord(_diagnostics);
-
-            for (int p = 0; p < room.Seats.Length; p++)
-            {
-                Session seat = room.Seats[p];
-                room.Seats[p] = null;
-                if (seat == null) continue;
-                if (string.Equals(seat.RoomId, room.RoomId, StringComparison.Ordinal)) seat.RoomId = null;
-                if (seat.PlayerId == p)
-                {
-                    seat.PlayerId = -1;
-                    seat.Principal = null;
-                    seat.BuildHash = null;
-                }
-            }
-
-            _reconnects.RevokeRoom(room.RoomId);
-            _registry.Remove(room);
-            room.Mailbox.Complete();
-            while (room.Mailbox.TryDequeue(out _)) { }   // 残余控制/输入/出站消息随房间终态丢弃
-            _ops.NoteRoomDestroyed();
-            HostLog.Info("Room", $"终态房间已销毁：{room.RoomId}（在册 {_registry.Count}/{MaxRooms}）");
+            DrainRoomOutbound(room);
+            if (room.Mailbox.Count != 0) return false;
+            RoomOutboundEnvelope[] terminal = room.TakeTerminalOutputs();
+            if (terminal != null)
+                foreach (RoomOutboundEnvelope output in terminal) _roomOutput.ApplyOutbound(room, output);
             return true;
         }
 
@@ -1933,7 +1307,7 @@ namespace Server.Apps.GameRoom.Rooms
 
             long IInboundCoreHost.BeginInbound() => _host.BeginInbound();
             int IInboundCoreHost.MaxInboundPacketBytes => _host._tuning.MaxInboundPacketBytes;
-            SessionManager IInboundCoreHost.Sessions => _host._sessions;
+            SessionRegistry IInboundCoreHost.Sessions => _host._sessions;
             RateLimiter IInboundCoreHost.RateLimit => _host._rateLimit;
             Ops IInboundCoreHost.Ops => _host._ops;
             IRoomGateway IInboundCoreHost.Rooms => _host;
@@ -1951,7 +1325,7 @@ namespace Server.Apps.GameRoom.Rooms
             IInboundDiagnostics IInboundReconnectHost.Diagnostics => this;
 
             void IInboundDiagnostics.SendToSession(Session session, PacketType type, IMessage message, bool reliable)
-                => _host.SendToSession(session, type, message, reliable);
+                => _host._roomOutput.SendToSession(session, type, message, reliable);
 
             void IInboundDiagnostics.RejectJoin(Session session, in Proto.JoinRequest join, string stage, string code, string reason)
                 => _host.RejectJoin(session, in join, stage, code, reason);

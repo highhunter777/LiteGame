@@ -1,4 +1,5 @@
-using LiteGame.Battle.Session.Runtime;
+using LiteGame.Battle.Session.Online.Logic;
+using LiteGame.Battle.Session.Online.Logic.Network.Session;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using System;
 using System.Text;
@@ -6,11 +7,9 @@ using LiteFramework;
 using LiteNet.Quality;
 
 
-using LiteGame.Battle.Session;
 using LiteGame.Battle.Dev.Diagnostics;
 using LiteGame.Dev.WeakNet.Profile;
 using LiteGame.Dev.WeakNet.Stats;
-using LiteSync.Client.Session;
 
 namespace LiteGame.Dev.NetDebug
 {

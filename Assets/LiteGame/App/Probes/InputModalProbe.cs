@@ -1,3 +1,5 @@
+using LiteGame.Battle.Input.Logic;
+using LiteGame.App.Contracts.Navigation;
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -7,7 +9,6 @@ using LiteSim;
 using LiteSim.Input;
 using LiteSim.Determinism;
 using UnityEngine;
-using LiteGame.Battle.Input;
 using LiteGame.App.Pages;
 using LiteFramework.Adapters.Unity.Async;
 

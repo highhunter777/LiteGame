@@ -53,7 +53,7 @@ namespace LiteGame.Tests.EditMode
         [Category(TestCategory.Contract)]
         public void Determinism资产_原GUID双向解析与真实编译归属一致()
         {
-            const string root = "Packages/com.litegame.sim/Determinism";
+            const string root = "Packages/com.litegame.shared/Runtime/Sim/Determinism";
             var identities = new[]
             {
                 ("SimMath", "3f47db08b4ff4ac9994075c244591f56"),
@@ -79,12 +79,12 @@ namespace LiteGame.Tests.EditMode
             Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder(root));
             Assert.AreEqual(directoryGuid, UnityEditor.AssetDatabase.AssetPathToGUID(root));
             Assert.AreEqual(root, UnityEditor.AssetDatabase.GUIDToAssetPath(directoryGuid));
-            Assert.IsFalse(UnityEditor.AssetDatabase.IsValidFolder("Packages/com.litegame.sim/Scripts/Kernel"));
-            Assert.IsFalse(System.IO.Directory.Exists("Packages/com.litegame.sim/Scripts/Kernel"));
-            Assert.IsFalse(System.IO.File.Exists("Packages/com.litegame.sim/Scripts/Kernel.meta"));
-            Assert.IsFalse(UnityEditor.AssetDatabase.IsValidFolder("Packages/com.litegame.sim/Scripts/Map/Trig"));
-            Assert.IsFalse(System.IO.Directory.Exists("Packages/com.litegame.sim/Scripts/Map/Trig"));
-            Assert.IsFalse(System.IO.File.Exists("Packages/com.litegame.sim/Scripts/Map/Trig.meta"));
+            Assert.IsFalse(UnityEditor.AssetDatabase.IsValidFolder("Packages/com.litegame.shared/Runtime/Sim/Scripts/Kernel"));
+            Assert.IsFalse(System.IO.Directory.Exists("Packages/com.litegame.shared/Runtime/Sim/Scripts/Kernel"));
+            Assert.IsFalse(System.IO.File.Exists("Packages/com.litegame.shared/Runtime/Sim/Scripts/Kernel.meta"));
+            Assert.IsFalse(UnityEditor.AssetDatabase.IsValidFolder("Packages/com.litegame.shared/Runtime/Sim/Scripts/Map/Trig"));
+            Assert.IsFalse(System.IO.Directory.Exists("Packages/com.litegame.shared/Runtime/Sim/Scripts/Map/Trig"));
+            Assert.IsFalse(System.IO.File.Exists("Packages/com.litegame.shared/Runtime/Sim/Scripts/Map/Trig.meta"));
         }
 
     }

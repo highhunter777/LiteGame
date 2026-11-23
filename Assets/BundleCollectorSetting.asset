@@ -58,7 +58,7 @@ MonoBehaviour:
       AssetTags: 
       ActiveRuleName: EnableGroup
       Collectors:
-      - CollectPath: Assets/LiteGame/Account/Content
+      - CollectPath: Assets/LiteGame/Business/Account/Login/Content
         CollectorGUID: f4038ffda9ab68f40a8e6f60eb6e7308
         CollectorType: 0
         AddressRuleName: AddressByFileName
@@ -66,7 +66,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: ui
         UserData: 
-      - CollectPath: Assets/LiteGame/Lobby/Content
+      - CollectPath: Assets/LiteGame/Business/Lobby/Rooms/Content
         CollectorGUID: 0be8a51def257d74a844f739bbc257bf
         CollectorType: 0
         AddressRuleName: AddressByFileName
@@ -82,7 +82,7 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: ui
         UserData: 
-      - CollectPath: Assets/LiteGame/Settings/Content
+      - CollectPath: Assets/LiteGame/Business/Settings/Preferences/Content
         CollectorGUID: 486280f0b7dc8a143a6a35a6b1d1955d
         CollectorType: 0
         AddressRuleName: AddressByFileName
@@ -100,6 +100,14 @@ MonoBehaviour:
         UserData: 
       - CollectPath: Assets/LiteGame/Battle/Offline/Content
         CollectorGUID: 999cc0fd1c861d14aa5e6250bf879b6b
+        CollectorType: 0
+        AddressRuleName: AddressByFileName
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: ui
+        UserData: 
+      - CollectPath: Assets/LiteGame/Business/Lobby/Records/Content
+        CollectorGUID: 5d8f17d9480850444b32f77d77dc6183
         CollectorType: 0
         AddressRuleName: AddressByFileName
         PackRuleName: PackSeparately

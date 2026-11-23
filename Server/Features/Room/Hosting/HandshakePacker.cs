@@ -1,9 +1,9 @@
-using LiteSync.Input;
-using LiteSync.Protocol;
-using LiteSync.Snapshot;
+using LiteCodec.Input;
+using LiteProtocol;
+using LiteCodec.Snapshot;
 using LiteSim;
 using Server.Features.Room.Kernel;
-using Proto = LiteSync.Protocol.Proto;
+using Proto = LiteProtocol.Proto;
 using LiteSim.Match;
 using LiteSim.Simulation;
 

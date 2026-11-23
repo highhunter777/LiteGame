@@ -1,3 +1,4 @@
+using LiteGame.Battle.Input.Logic;
 using System;
 using Xunit;
 using LiteGame.Battle.Input;

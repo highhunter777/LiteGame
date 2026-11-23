@@ -3,13 +3,12 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using LiteFramework;
-using LiteSync.Diagnostics;
+using LiteProtocol.Diagnostics;
 using UnityEngine;
 using LiteGame.Dev.Assembly;
 using LiteGame.Dev.Console;
 using LiteGame.Dev.Kernel;
 using LiteGame.Battle.Dev.Session;
-using LiteGame.Battle.Session.Entry;
 using LiteGame.Dev.Tunables;
 using LiteGame.Dev.Input;
 using Object = UnityEngine.Object;
@@ -339,7 +338,7 @@ namespace LiteGame.Dev.UI.Console
             Append("hud stats                  模块 Stats 段白名单（开/关）");
             Append("hud stats on|off <模块名>   按需显隐单个模块段");
             Append("hud stats all|none         全部显示/全部隐藏");
-            Append(RequestUsage.PadRight(27) + $"进入或退出外部 {ProcedureMatch.TestRoomId}");
+            Append(RequestUsage.PadRight(27) + "进入或退出本地测试");
             Append("undo / redo                命令撤销/重做");
             Append("clear                      清空输出");
             Append("F3 / Esc                   关闭控制台");
@@ -442,8 +441,8 @@ namespace LiteGame.Dev.UI.Console
         {
             switch (action)
             {
-                case "enter": _kernel.RequestEnterTestMode(); Append($"已请求进入 {ProcedureMatch.TestRoomId}"); break;
-                case "exit": _kernel.RequestExitTestMode(); Append($"已请求退出 {ProcedureMatch.TestRoomId}"); break;
+                case "enter": _kernel.RequestEnterTestMode(); Append("已请求进入本地测试"); break;
+                case "exit": _kernel.RequestExitTestMode(); Append("已请求退出本地测试"); break;
                 default: AppendError("用法：" + RequestUsage); break;
             }
         }

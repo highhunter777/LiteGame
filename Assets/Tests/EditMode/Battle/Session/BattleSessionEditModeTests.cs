@@ -1,5 +1,12 @@
-using LiteGame.App.Diagnostics.Logging;
-using LiteGame.Battle.Session.Runtime;
+using LiteGame.Battle.Input.Logic;
+using LiteGame.Battle.Map.Logic.Contracts;
+using LiteGame.Battle.Session.Online.Logic;
+using LiteGame.Battle.Session.Online.Logic.Contracts;
+using LiteGame.Battle.Session.Online.Logic.Diagnostics;
+using LiteGame.Battle.Session.Online.Logic.Network;
+using LiteGame.Battle.Session.Online.Logic.Network.Session;
+using LiteGame.Battle.Simulation.Prediction.Logic;
+using LiteCodec;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim.Weapons;
@@ -10,27 +17,23 @@ using System.Collections.Generic;
 using Google.Protobuf;
 using LiteFramework;
 using LiteNet;
-using LiteSync.Protocol;
-using LiteSync.Snapshot;
-using LiteSync.Protocol.Proto;
+using LiteProtocol;
+using LiteCodec.Snapshot;
+using LiteProtocol.Proto;
 using LiteNet.Transport;
 using LiteSim;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using LiteGame;
-using LiteGame.Battle.Session.Network;
 using LiteGame.Battle.Session;
 using LiteGame.Battle.Input;
 using LiteGame.Battle.Map;
 
-using LiteSync.Client;
 using LiteFramework.Core.Scope;
 using LiteSim.Match;
 using LiteSim.Simulation;
 using LiteSim.World;
-using LiteSync.Client.Prediction;
-using LiteSync.Client.Session;
 
 namespace LiteGame.Tests.EditMode
 {
@@ -130,13 +133,13 @@ namespace LiteGame.Tests.EditMode
         private BattleClient NewClient(string buildHash = null)
         {
             _transport = new FakeClientTransport();
-            var battle = new BattleClient(Host, Port, RoomId, Token, buildHash ?? LiteSync.Protocol.BuildHash.Value, _transport);
+            var battle = new BattleClient(Host, Port, RoomId, Token, buildHash ?? LiteProtocol.BuildHash.Value, _transport);
             Assert.That(battle.Phase, Is.EqualTo(ClientSessionPhase.Idle));
             Assert.That(_transport.CountOf(PacketType.Join), Is.EqualTo(1), "连接建立即发 Join（Idle 相位）");
             JoinRequest join = (JoinRequest)_transport.Sent[0].msg;
             Assert.That(join.RoomId, Is.EqualTo(RoomId));
             Assert.That(join.Token, Is.EqualTo(Token));
-            Assert.That(join.BuildHash, Is.EqualTo(buildHash ?? LiteSync.Protocol.BuildHash.Value));
+            Assert.That(join.BuildHash, Is.EqualTo(buildHash ?? LiteProtocol.BuildHash.Value));
             return battle;
         }
 
@@ -170,7 +173,7 @@ namespace LiteGame.Tests.EditMode
             ReconnectRequest request = (ReconnectRequest)_transport.Sent.Find(s => s.type == PacketType.ReconnectRequest).msg;
             Assert.That(request.OneTimeToken, Is.EqualTo("ticket-1"));
 
-            _transport.Deliver(new ReconnectResponse { Ok = true, BuildHash = LiteSync.Protocol.BuildHash.Value }, PacketType.ReconnectResponse);
+            _transport.Deliver(new ReconnectResponse { Ok = true, BuildHash = LiteProtocol.BuildHash.Value }, PacketType.ReconnectResponse);
             Assert.That(battle.Phase, Is.EqualTo(ClientSessionPhase.Restoring));
 
             Assert.That(battle.CompleteRestore(), Is.True);   // 恢复完成 ACK（Reliable）

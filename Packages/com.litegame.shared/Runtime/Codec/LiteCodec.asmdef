@@ -1,0 +1,19 @@
+{
+  "name": "LiteCodec",
+  "rootNamespace": "LiteCodec",
+  "references": [
+    "LiteProtocol",
+    "LiteSim"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "Google.Protobuf.dll"
+  ],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

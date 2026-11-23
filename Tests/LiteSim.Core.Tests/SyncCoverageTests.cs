@@ -7,7 +7,7 @@ using System.Reflection;
 using LiteSim;
 using Xunit;
 
-using LiteSync.Snapshot;
+using LiteCodec.Snapshot;
 using LiteSim.Actions;
 using LiteSim.Combat;
 using LiteSim.Inventory;

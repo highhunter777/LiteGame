@@ -1,3 +1,4 @@
+using LiteGame.Battle.Session.Local.Logic.Contracts;
 using System.Collections;
 using LiteFramework;
 using NUnit.Framework;
@@ -23,10 +24,15 @@ namespace LiteGame.Tests.UI.PlayMode
             yield return null;   // 等 BeforeSceneLoad 绑定与 AfterSceneLoad 自创建落地
 
             Assert.IsNotNull(DevHooks.Current, "DevHooks 未绑定——Dev 程序集引导钩子没跑");
-            IDevSession session = DevHooks.Current.CreateSession();
-            Assert.IsNotNull(session, "开发会话工厂返回 null");
-            Assert.IsTrue(session.IsDevelopmentBuild, "Play 会话里应拿到开发版会话");
-            Assert.IsNotNull(DevHooks.Diagnostics, "对局诊断端口未提供（Dev 装配未就位）");
+            var host = new GameObject(nameof(DevSurfacePlayModeTests));
+            try
+            {
+                IDevSession session = DevHooks.Current.CreateSession(host);
+                Assert.IsNotNull(session, "开发会话工厂返回 null");
+                Assert.IsTrue(session.IsDevelopmentBuild, "Play 会话里应拿到开发版会话");
+                Assert.IsNotNull(DevHooks.Diagnostics, "对局诊断端口未提供（Dev 装配未就位）");
+            }
+            finally { Object.Destroy(host); }
         }
 
         [UnityTest]

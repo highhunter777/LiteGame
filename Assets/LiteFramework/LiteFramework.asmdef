@@ -1,0 +1,19 @@
+{
+    "name": "LiteFramework",
+    "rootNamespace": "LiteFramework",
+    "references": [
+        "LiteFramework.Core",
+        "UniTask",
+        "Unity.InputSystem",
+        "YooAsset"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

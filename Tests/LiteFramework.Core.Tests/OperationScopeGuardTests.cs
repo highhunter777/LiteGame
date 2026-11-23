@@ -11,8 +11,8 @@ namespace LiteFramework.Core.Tests
     public sealed class OperationScopeGuardTests
     {
         [Theory]
-        [InlineData("Packages/com.litegame.framework/Runtime/Services/Content/Activation/PatchRunner.cs")]
-        [InlineData("Packages/com.litegame.framework/Runtime/Services/Content/Candidate/Http/HttpCandidateFetcher.cs")]
+        [InlineData("Assets/LiteFramework/Services/Content/Activation/PatchRunner.cs")]
+        [InlineData("Assets/LiteFramework/Services/Content/Candidate/Http/HttpCandidateFetcher.cs")]
         public void 已迁移文件_只经OperationScope持有取消(string relativePath)
         {
             string root = RepoRoot();
@@ -29,7 +29,7 @@ namespace LiteFramework.Core.Tests
         public void UI打开和转场_取消源随调用释放_导航只传令牌()
         {
             string root = RepoRoot();
-            const string ui = "Packages/com.litegame.framework/Runtime/Services/UI/";
+            const string ui = "Assets/LiteGame/HotFramework/UI/";
             string service = File.ReadAllText(Path.Combine(root, ui + "Service/UIService.cs"));
             string runner = File.ReadAllText(Path.Combine(root, ui + "Transition/UITransitionRunner.cs"));
             string nav = File.ReadAllText(Path.Combine(root, ui + "Navigation/UINavigationController.cs"));
@@ -43,7 +43,7 @@ namespace LiteFramework.Core.Tests
         [Fact]
         public void 场景服务_操作经作用域_生命周期CTS仅一处()
         {
-            string path = Path.Combine(RepoRoot(), "Packages/com.litegame.framework/Runtime/Adapters/YooAsset/Scene/SceneService.cs");
+            string path = Path.Combine(RepoRoot(), "Assets/LiteFramework/Adapters/YooAsset/Scene/SceneService.cs");
             string text = File.ReadAllText(path);
 
             Assert.Contains("OperationScope.StartLinked(", text);

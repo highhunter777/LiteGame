@@ -8,6 +8,8 @@ using Server.Apps.Meta.Ops;
 using Server.Apps.Meta.Profile;
 using Server.Apps.Meta.Storage;
 using Server.Apps.Meta.Storage.Mongo;
+using Server.Apps.Meta.Auth.Mongo;
+using Server.Apps.Meta.Profile.Mongo;
 using Server.Features.Actor;
 using Server.Features.Contracts.Lobby;
 using Server.Features.Contracts.Persistence;

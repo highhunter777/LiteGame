@@ -1,9 +1,8 @@
+using LiteGame.Battle.Session.Online.Logic.Network.Session;
 using LiteNet;
 using NUnit.Framework;
 
-using LiteSync.Client;
 using LiteGame.Dev.NetDebug;
-using LiteSync.Client.Session;
 
 namespace LiteGame.Tests.EditMode
 {

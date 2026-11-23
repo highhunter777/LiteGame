@@ -1,3 +1,5 @@
+using LiteCodec;
+using Server.Features.Room.Hosting;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -6,8 +8,8 @@ using System.Linq;
 using System.Text.Json;
 using Google.Protobuf;
 using Google.Protobuf.Reflection;
-using LiteSync.Protocol;
-using Proto = LiteSync.Protocol.Proto;
+using LiteProtocol;
+using Proto = LiteProtocol.Proto;
 using Xunit;
 using Server.Features.Contracts.Auth;
 using Server.Features.Contracts.Persistence;

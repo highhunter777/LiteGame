@@ -3,12 +3,13 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Adapters.Unity.Async;
+using LiteFramework.Adapters.Unity.Logging;
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Logging;
 using LiteFramework.Hosting.Diagnostics;
 using LiteFramework.Hosting.Lifecycle;
 using LiteFramework.Hosting.Recovery;
-using LiteFramework.Services.UI.Anim;
+
 using UnityEngine;
 
 namespace LiteGame.Bootstrap
@@ -28,7 +29,7 @@ namespace LiteGame.Bootstrap
         public static void ResetForEditorReload()
         {
             _booted = false;
-            UIAnimationClock.ResetForEditorReload();
+
         }
 
         public IReadOnlyList<IModuleStats> Stats => Entry?.Stats ?? Array.Empty<IModuleStats>();
@@ -49,6 +50,7 @@ namespace LiteGame.Bootstrap
             }
 
             _booted = true;
+            Log.SetHelper(new UnityLogHelper());
             _host = new ClientHost();
             gameObject.AddComponent<AppLifetime>().Bind(_host);
             DontDestroyOnLoad(gameObject);
@@ -79,6 +81,7 @@ namespace LiteGame.Bootstrap
                 await entry.StartAsync(ct);
                 ct.ThrowIfCancellationRequested();
                 _entry = entry;
+                Log.Info("[BootstrapReady] client startup complete", LogTag.Bootstrap);
             }
             catch (Exception error)
             {

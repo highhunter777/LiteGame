@@ -1,9 +1,10 @@
+using LiteGame.Battle.Config.Logic;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using LiteGame.Modules.Config;
-using LiteGame.Battle.Config;
+using LiteSim.Config;
+
 using LiteGame.Editor.Baking.Map;
 
 

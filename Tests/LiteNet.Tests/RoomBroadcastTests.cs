@@ -3,9 +3,9 @@ using LiteSim.Input;
 using System;
 using System.Collections.Generic;
 using Google.Protobuf;
-using LiteSync.Protocol;
-using LiteSync.Snapshot;
-using LiteSync.Protocol.Proto;
+using LiteProtocol;
+using LiteCodec.Snapshot;
+using LiteProtocol.Proto;
 using LiteSim;
 using LiteSim.Tests;
 using Server.Features.Room.Kernel;
@@ -13,7 +13,7 @@ using Xunit;
 using LiteSim.Match;
 using LiteSim.Simulation;
 using LiteSim.World;
-using Server.Apps.GameRoom.Access;
+using Server.Apps.GameRoom.Rooms.Admission;
 using Server.Features.Room.Hosting;
 using Server.Apps.GameRoom.Monitor;
 
@@ -111,7 +111,7 @@ namespace LiteNet.Tests
             Step(room, pipeline, 10);
 
             // 10 逻辑帧 → 30Hz 抽帧 → 5 次广播 × 2 客户端 = 10 个快照包
-            int stride = SimConfig.TickRate / global::LiteSync.Protocol.ProtocolConstants.DefaultSnapshotHz;
+            int stride = SimConfig.TickRate / global::LiteProtocol.ProtocolConstants.DefaultSnapshotHz;
             Assert.Equal(10, room.AuthSim.Frame);
             Assert.Equal(10 / stride * 2, capture.CountOf(PacketType.StateSnapshot));
             Assert.True(capture.SnapshotsFor(s1).Count > 0 && capture.SnapshotsFor(s2).Count > 0);
@@ -132,7 +132,7 @@ namespace LiteNet.Tests
             // 杀一个实体 → 含该帧的广播必须转全量（缺席无法表达"死了"）。
             // 先推进到下一广播边界的前一帧，再杀——保证"活体变化"这一帧本身就是广播帧
             capture.Sent.Clear();
-            while ((room.AuthSim.Frame + 1) % (SimConfig.TickRate / global::LiteSync.Protocol.ProtocolConstants.DefaultSnapshotHz) != 0) Step(room, pipeline, 1);
+            while ((room.AuthSim.Frame + 1) % (SimConfig.TickRate / global::LiteProtocol.ProtocolConstants.DefaultSnapshotHz) != 0) Step(room, pipeline, 1);
             room.AuthSim.Despawn(room.EntityIdOf(1));
             Step(room, pipeline, 4);
             List<StateSnapshot> after = capture.SnapshotsFor(s1);
@@ -352,7 +352,7 @@ namespace LiteNet.Tests
 
             // 客户端凭票取"权威快照 + 输入历史"（服务器侧能力，§5.6 首选路径）
             var recovered = pipeline.Differ.Build(room.AuthSim.Frame, room.AuthSim, 0,
-                room.AuthSim.Entities[0].Pos, global::LiteSync.Snapshot.AoiSettings.Default.Radius, forceFull: true);
+                room.AuthSim.Entities[0].Pos, global::LiteSim.World.Aoi.AoiSettings.Default.Radius, forceFull: true);
             var mirror = new SimWorldState();
             SnapshotReassembler.Apply(recovered, mirror, out _);
 

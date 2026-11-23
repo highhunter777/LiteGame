@@ -64,7 +64,7 @@ APP_PROCESSES = frozenset({
 
 # Features/ 下的一级能力域（严格准入：≥2 进程在用，或承载跨进程抽象件）
 FEATURE_DOMAINS = frozenset({
-    "Hosting", "Logging", "Metrics", "Realtime", "Actor",
+    "Hosting", "Logging", "Metrics", "Actor",
     "Storage", "Access", "Diagnostics", "Contracts", "Room",
 })
 
@@ -347,7 +347,9 @@ def check_project_references(root: Path, items) -> None:
             items.append(violation("L1", rel, 0, "旧部署工程不得复活"))
 
     layers = {(root / rel).resolve(): layer for rel, layer in PROJECT_LAYERS.items()}
-    projects = (*PROJECT_LAYERS, "Server/ReplayTool/ReplayTool.csproj")
+    replay_project = "Server/ReplayTool/ReplayTool.csproj"
+    apps_root = (root / LAYER_ROOT / "Apps").resolve()
+    projects = (*PROJECT_LAYERS, replay_project)
     for rel in projects:
         path = root / rel
         if not path.is_file():
@@ -361,14 +363,14 @@ def check_project_references(root: Path, items) -> None:
             package = ref.get("Include", ref.get("Update", ""))
             if package.strip().lower() in RETIRED_ROOM_PACKAGES:
                 items.append(violation("G1", rel, 0, f"不得引用退役房间包：{package}"))
-        if rel not in PROJECT_LAYERS:
-            continue
-        layer = PROJECT_LAYERS[rel]
+        layer = PROJECT_LAYERS.get(rel)
         for ref in project.iter("ProjectReference"):
             include = ref.get("Include", "")
             for target in include.split(";"):
                 dest = (path.parent / target.strip().replace("\\", "/")).resolve()
-                if dest in layers and layers[dest] >= layer:
+                if rel == replay_project and apps_root in dest.parents:
+                    items.append(violation("G1", rel, 0, f"回放工具不得引用部署入口：{target}"))
+                elif layer is not None and dest in layers and layers[dest] >= layer:
                     items.append(violation("G1", rel, 0,
                                            f"{RULE_TEXT['G1']}：ProjectReference {target}"))
 

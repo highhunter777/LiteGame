@@ -1,6 +1,8 @@
-using LiteGame.App.Diagnostics.Logging;
+using LiteGame.App.Contracts.Diagnostics;
 using LiteGame.App.Contracts.BattleLifecycle;
-using LiteGame.Account;
+using LiteGame.Business.Account.Login.Logic;
+using LiteGame.Business.Account.Login.Logic.Contracts;
+using LiteGame.Business.Account.Login.Logic.Http;
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;

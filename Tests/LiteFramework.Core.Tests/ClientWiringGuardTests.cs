@@ -14,7 +14,7 @@ namespace LiteFramework.Core.Tests
         public void 内容缓存清理_先关运行时_仅删在途产物_保留Confirmed()
         {
             string text = File.ReadAllText(Path.Combine(RepoRoot(),
-                "Packages/com.litegame.framework/Runtime/Services/Content/Activation/ContentCacheMaintenance.cs"));
+                "Assets/LiteFramework/Services/Content/Activation/ContentCacheMaintenance.cs"));
 
             int shutdown = text.IndexOf("ShutdownAsync(", StringComparison.Ordinal);
             int delete = text.IndexOf("DeleteDirectory(root)", StringComparison.Ordinal);
@@ -33,7 +33,7 @@ namespace LiteFramework.Core.Tests
         {
             string root = RepoRoot();
             string service = File.ReadAllText(Path.Combine(root,
-                "Packages/com.litegame.framework/Runtime/Hosting/Recovery/ErrorRecoveryService.cs"));
+                "Assets/LiteFramework/Hosting/Recovery/ErrorRecoveryService.cs"));
             string actions = File.ReadAllText(Path.Combine(root,
                 "Assets/LiteGame/App/Lifecycle/AppRecoveryActions.cs"));
             string content = File.ReadAllText(Path.Combine(root,

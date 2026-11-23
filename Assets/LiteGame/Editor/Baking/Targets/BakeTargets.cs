@@ -1,11 +1,11 @@
+using LiteGame.Battle.Characters.Presentation.Profiles;
+using LiteGame.Battle.Map.Presentation;
 using System;
 using System.IO;
 using LiteGame.Editor.Toolchain.Contracts;
 using UnityEditor;
 using UnityEngine;
-using LiteGame.Modules.Config;
-using LiteGame.Battle.Map;
-using LiteGame.Battle.Characters.Profiles;
+using LiteSim.Config;
 
 namespace LiteGame.Editor.Baking.Targets
 {
@@ -70,7 +70,7 @@ namespace LiteGame.Editor.Baking.Targets
 
         /// <summary>训练场目标（第二张地图；场景灰盒训练场，与首图共用拓扑约定）。</summary>
         public static readonly MapTarget TrainingMap = new MapTarget(
-            "Assets/Scenes/TrainingGround.unity", LiteGame.Modules.Config.MapTableProjection.TrainingMapId,
+            "Assets/Scenes/TrainingGround.unity", LiteSim.Config.MapTableProjection.TrainingMapId,
             "training_ground", "Luban/Data/Map/map_training_ground.json");
 
         /// <summary>地图烘焙目标**注册表**（加图＝加一条）：工具箱「地图」页按本表逐图出按钮，
@@ -89,7 +89,7 @@ namespace LiteGame.Editor.Baking.Targets
         /// <summary>采集根对象名（地图场景根下唯一）——单源在运行时侧 <see cref="MapTopology.MapCollisionRoot"/>（Editor 程序集别名引用，禁两侧各写字面量）。</summary>
         public const string MapCollisionRoot = MapTopology.MapCollisionRoot;
 
-        /// <summary>边界标注对象名（挂 <see cref="LiteGame.Battle.Map.MapBoundsMarker"/>）。</summary>
+        /// <summary>边界标注对象名（挂 <see cref="LiteGame.Battle.Map.Presentation.MapBoundsMarker"/>）。</summary>
         public const string MapBoundsObject = "map_bounds";
 
         /// <summary>出生标记名前缀（按名 Ordinal 排序定 index）。</summary>

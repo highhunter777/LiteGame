@@ -1,3 +1,5 @@
+using LiteGame.Battle.Hud.Presentation.Drivers;
+using LiteGame.Battle.Hud.Presentation.Model;
 using LiteGame;
 using LiteTesting.Unity;
 using NUnit.Framework;
@@ -6,8 +8,6 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
-using LiteGame.Battle.Hud.Drivers;
-using LiteGame.Battle.Hud.Model;
 
 namespace LiteGame.Tests.EditMode
 {
@@ -17,9 +17,9 @@ namespace LiteGame.Tests.EditMode
     public sealed class BattleHudMenuEditModeTests : UnityTestBase
     {
         private const string HudPath = "Assets/LiteGame/Battle/Content/Hud/Hud_Battle.prefab";
-        private const string SettingsPath = "Assets/LiteGame/Settings/Content/Page_Settings.prefab";
-        private const string RoomPath = "Assets/LiteGame/Lobby/Content/Page_Room.prefab";
-        private const string LobbyPath = "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab";
+        private const string SettingsPath = "Assets/LiteGame/Business/Settings/Preferences/Content/Page_Settings.prefab";
+        private const string RoomPath = "Assets/LiteGame/Business/Lobby/Rooms/Content/Page_Room.prefab";
+        private const string LobbyPath = "Assets/LiteGame/Business/Lobby/Rooms/Content/Page_Lobby.prefab";
 
         [Test]
         public void HUD_菜单角组_单独开射线_其余零射线()

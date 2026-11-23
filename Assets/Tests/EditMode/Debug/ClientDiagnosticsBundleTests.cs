@@ -1,9 +1,9 @@
+using LiteGame.Battle.Session.Online.Logic.Diagnostics;
 using System;
 using System.IO;
 using LiteFramework;
 using LiteFramework.Core.Diagnostics;
 using NUnit.Framework;
-using LiteGame.Battle.Session.Diagnostics;
 
 
 namespace LiteGame.Tests.EditMode

@@ -1,3 +1,5 @@
+using LiteGame.Business.Account.Login.Logic;
+using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.App.Lifecycle;
 using LiteGame.App.Contracts.BattleLifecycle;
 using System;
@@ -7,10 +9,7 @@ using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using LiteGame;
 using Xunit;
-using LiteGame.Account;
 using LiteFramework.Core.Scope;
-using LiteGame.Lobby;
-using LiteGame.Account.Http;
 
 namespace LiteFramework.Core.Tests
 {

@@ -1,4 +1,5 @@
-using LiteGame.Battle.View.Entities;
+using LiteGame.Battle.Hud.Presentation.Crosshair;
+using LiteGame.Battle.View.Presentation.Entities;
 using LiteSim.Determinism;
 using LiteSim;
 using LiteSim.Weapons;
@@ -7,7 +8,6 @@ using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
 using LiteGame.Battle.View;
-using LiteGame.Battle.Hud.Crosshair;
 using LiteSim.World;
 
 

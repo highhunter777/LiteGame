@@ -1,10 +1,10 @@
 using System;
-using LiteSync.Diagnostics;
-using LiteSync.Protocol.Proto;
+using LiteProtocol.Diagnostics;
+using LiteProtocol.Proto;
 using Xunit;
 using Server.Features.Room.Hosting;
 using Server.Apps.GameRoom;
-using Server.Apps.GameRoom.Access;
+using Server.Apps.GameRoom.Rooms.Admission;
 using Server.Apps.GameRoom.Rooms;
 namespace LiteNet.Tests
 {

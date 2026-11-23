@@ -1,11 +1,12 @@
 using Server.Core.Clock;
 using Xunit;
-using Server.Apps.GameRoom.Access;
+using Server.Apps.GameRoom.Rooms;
+using Server.Apps.GameRoom.Rooms.Admission;
 using Server.Features.Room.Hosting;
 namespace LiteNet.Tests
 {
     /// <summary>
-    /// 会话生命周期用例（《商业级通用服务端框架总设计》§9.2）： SessionManager 容量上限与周期清理、ReconnectService 时钟注入/容量、重绑后新会话水位归零 （旧连接 ACK 状态不复活）。
+    /// 会话生命周期用例（《商业级通用服务端框架总设计》§9.2）： SessionRegistry 容量上限与周期清理、ReconnectService 时钟注入/容量、重绑后新会话水位归零 （旧连接 ACK 状态不复活）。
     /// </summary>
     public sealed class SessionLifecycleTests
     {
@@ -17,12 +18,12 @@ namespace LiteNet.Tests
             public long Frequency => 1000;   // 1 刻 = 1ms（测试可读）
         }
 
-        // ---- SessionManager 容量与清理 ----
+        // ---- SessionRegistry 容量与清理 ----
 
         [Fact]
         public void 会话容量上限_超限拒绝登记()
         {
-            var table = new SessionManager(2);
+            var table = new SessionRegistry(2);
             Assert.True(table.TryAdd(new Session(1, 0)));
             Assert.True(table.TryAdd(new Session(2, 0)));
             Assert.False(table.TryAdd(new Session(3, 0)));            // 超限
@@ -36,7 +37,7 @@ namespace LiteNet.Tests
         [Fact]
         public void 断线会话收到迟到首包_不在没有新连接事件时复活()
         {
-            var table = new SessionManager(2);
+            var table = new SessionRegistry(2);
             var disconnected = new Session(7, 0, 11) { Disconnected = true };
             Assert.True(table.TryAdd(disconnected));
             long lastSeenBefore = disconnected.LastSeenMs;
@@ -60,7 +61,7 @@ namespace LiteNet.Tests
         [Fact]
         public void 周期清理_断线超窗与未进房静默被移除()
         {
-            var table = new SessionManager(8);
+            var table = new SessionRegistry(8);
             var seated = new Session(1, 0) { PlayerId = 0 };            // 已进房（活跃）
             var disconnected = new Session(2, 0) { PlayerId = 1 };
             disconnected.Disconnected = true;
@@ -72,11 +73,11 @@ namespace LiteNet.Tests
             table.TryAdd(unseatedFresh);
 
             // 断线但仍在重连窗口内、未进房静默尚未到点：全部保留
-            Assert.Equal(0, table.Cleanup(SessionManager.UnseatedIdleTtlMs));
+            Assert.Equal(0, table.Cleanup(SessionRegistry.UnseatedIdleTtlMs));
             Assert.True(table.TryGet(2, out _));
 
             // 超出重连窗口：断线会话移除；未进房静默（idle > 60s）移除；未进房但刚来过保留
-            long now = SessionManager.DisconnectedTtlMs + 1000;
+            long now = SessionRegistry.DisconnectedTtlMs + 1000;
             int cleaned = table.Cleanup(now);
             Assert.Equal(2, cleaned);
             Assert.True(table.TryGet(1, out _));

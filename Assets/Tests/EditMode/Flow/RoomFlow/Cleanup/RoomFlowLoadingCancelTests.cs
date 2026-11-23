@@ -1,9 +1,9 @@
+using LiteGame.Business.Account.Login.Logic.Contracts;
 using System.Collections;
 using System.Threading;
 
 using NUnit.Framework;
 using UnityEngine.TestTools;
-using LiteGame.Account.Http;
 using LiteGame.App.Lifecycle;
 
 

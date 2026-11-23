@@ -10,12 +10,10 @@ using LiteSim.Weapons;
 using LiteSim.Map;
 
 using Server.Features.Diagnostics;
-using Server.Features.Diagnostics;
 using LiteSim.Diagnostics;
 using LiteSim.Match;
-using Server.Apps.GameRoom;
 using Server.Features.Room.Kernel;
-using Server.Apps.GameRoom.Boot;
+using Server.Features.Room.Tables;
 
 
 namespace ReplayTool
@@ -101,7 +99,7 @@ namespace ReplayTool
 
                 RoomReplayResult result = RoomReplayRunner.ReplayEnvelope(
                     envelope, config, map, values, weapons,
-                    LiteSync.Protocol.BuildHash.Value, SimMapDigest.Compute(map), baseDigest);
+                    LiteProtocol.BuildHash.Value, SimMapDigest.Compute(map), baseDigest);
 
                 if (json) Console.WriteLine(ToJson(result));
                 else Console.WriteLine(result.Message);

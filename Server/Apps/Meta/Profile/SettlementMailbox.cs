@@ -40,14 +40,14 @@ namespace Server.Apps.Meta.Profile
         public Task StoppedAsync(CancellationToken cancellationToken) => Task.CompletedTask;
         public void Dispose() => _mailbox.Dispose();
 
-        public Task<SettlementSubmissionReply> SubmitAsync(MetaWire.MatchResultSubmission submission,
+        public Task<SettlementSubmissionReply> SubmitAsync(LiteProtocol.MetaWire.Match.MatchResultSubmission submission,
             CancellationToken cancellationToken) => _mailbox.AskAsync(
                 SubmissionLane, submission, HandleAsync, RejectSubmission, cancellationToken);
 
         private static SettlementSubmissionReply RejectSubmission(ActorRejection rejection) =>
             Unavailable(rejection == ActorRejection.Full ? "settlement-mailbox-full" : "settlement-mailbox-not-running");
 
-        private async ValueTask<SettlementSubmissionReply> HandleAsync(MetaWire.MatchResultSubmission submission,
+        private async ValueTask<SettlementSubmissionReply> HandleAsync(LiteProtocol.MetaWire.Match.MatchResultSubmission submission,
             CancellationToken cancellationToken)
         {
             try

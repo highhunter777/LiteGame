@@ -4,7 +4,7 @@
 # Why this exists: buildHash is the Join handshake version red line
 # (ServerHost.cs: `join.BuildHash != ServerBuildHash` -> reject). It covers the
 # three things that must be byte-identical on both ends: Sim decision source
-# (LiteSim/Scripts|Systems), protocol (LiteSync/Protocol, including Proto) and the
+# (Shared Runtime/Sim), protocol (Shared Runtime/Protocol, including Proto) and the
 # generated table readers on both ends.
 #
 # So after touching Sim/protocol/tables you must run all three:

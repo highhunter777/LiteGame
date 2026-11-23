@@ -1,10 +1,10 @@
+using LiteGame.Business.Account.Login.Logic.Contracts;
 using System;
 using System.Collections;
 
-using MetaWire;
+using LiteProtocol.MetaWire;
 using NUnit.Framework;
 using UnityEngine.TestTools;
-using LiteGame.Account.Http;
 using LiteGame.App.Lifecycle;
 
 

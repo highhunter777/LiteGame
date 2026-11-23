@@ -1,3 +1,4 @@
+using LiteGame.App.Contracts.Navigation;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -14,12 +15,12 @@ namespace LiteGame.App.Pages
 
         public IReadOnlyList<PageDefinition> All { get; } = Array.AsReadOnly(new[]
         {
-            Page(PageIds.Page_Login, "Assets/LiteGame/Account/Content/Page_Login.prefab", 0, true),
-            Page(PageIds.Page_Lobby, "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab", 0, true),
-            Page(PageIds.Page_Room, "Assets/LiteGame/Lobby/Content/Page_Room.prefab", 0, true),
+            Page(PageIds.Page_Login, "Assets/LiteGame/Business/Account/Login/Content/Page_Login.prefab", 0, true),
+            Page(PageIds.Page_Lobby, "Assets/LiteGame/Business/Lobby/Rooms/Content/Page_Lobby.prefab", 0, true),
+            Page(PageIds.Page_Room, "Assets/LiteGame/Business/Lobby/Rooms/Content/Page_Room.prefab", 0, true),
             Page(PageIds.Page_Result, "Assets/LiteGame/Battle/Settlement/Content/Page_Result.prefab", 0, true),
-            Page(PageIds.Page_Settings, "Assets/LiteGame/Settings/Content/Page_Settings.prefab", 1, true),
-            Page(PageIds.Page_Records, "Assets/LiteGame/Lobby/Content/Page_Records.prefab", 1, true),
+            Page(PageIds.Page_Settings, "Assets/LiteGame/Business/Settings/Preferences/Content/Page_Settings.prefab", 1, true),
+            Page(PageIds.Page_Records, "Assets/LiteGame/Business/Lobby/Records/Content/Page_Records.prefab", 1, true),
             Page(PageIds.Page_Offline, "Assets/LiteGame/Battle/Offline/Content/Page_Offline.prefab", 1, true),
             Page(PageIds.Tmp_Dialog_201, SharedDialogPrefab, 3, false),
             Page(PageIds.Tmp_Loading, "Assets/ShareResource/UI/Screens/Tmp_Loading.prefab", 3, false),

@@ -1,6 +1,10 @@
-using LiteGame.App.Diagnostics.Logging;
+using LiteGame.Battle.Map.Logic;
+using LiteGame.Battle.Map.Logic.Contracts;
+using LiteGame.Battle.Session.Entry.Logic;
+using LiteGame.Battle.Session.Online.Logic;
+using LiteGame.Battle.Session.Online.Logic.Diagnostics;
+using LiteGame.Battle.Session.Online.Logic.Network;
 using LiteGame.Battle.Session.Entry;
-using LiteGame.Battle.Session.Runtime;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using System;
@@ -11,12 +15,11 @@ using LiteNet;
 using LiteNet.Transport;
 using LiteSim;
 using NUnit.Framework;
-using LiteGame.Battle.Session.Network;
 using LiteGame.Battle.Session;
 using LiteGame.Battle.Map;
 using LiteGame.Battle.Dev;
 using LiteGame.Battle.Dev.Diagnostics;
-using LiteGame.Battle.Session.Transport;
+using LiteGame.Battle.Session.Online.Logic.Transport;
 using LiteFramework.Core.Scope;
 using LiteFramework.Hosting.Identity;
 using LiteSim.Match;
@@ -94,12 +97,12 @@ namespace LiteGame.Tests.EditMode
                 var transport = new FakeClientTransport();
                 transports.Add(transport);
                 return new MatchTransport(transport, null);
-            }, new HandshakeIdentity(LiteSync.Protocol.BuildHash.Value),
+            }, new HandshakeIdentity(LiteProtocol.BuildHash.Value),
                 new BattleClientFactory(),                       // 客户端只经端口工厂建（A1：会话域不 new）
                 maps.GetMap, BattleScenes.ResolveMapId);         // 地图委托：装配根从 Map 域投影进会话端口
             var matches = new BattleDomainFactory(input: null, gameplayDigestBase: () => 0u,
                 battleLogContext: new BattleLogContext(), diagnostics: new global::LiteFramework.Hosting.Identity.DiagnosticIdentity(
-                    LiteSync.Protocol.BuildHash.Value, "test", "Editor"));
+                    LiteProtocol.BuildHash.Value, "test", "Editor"));
 
             var diagnostics = new DevBattleDiagnostics();
 

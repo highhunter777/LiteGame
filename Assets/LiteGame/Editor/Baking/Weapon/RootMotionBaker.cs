@@ -1,6 +1,6 @@
+using LiteGame.Battle.Characters.Presentation.RootMotion;
 using System;
 using System.Collections.Generic;
-using LiteGame.Battle.Characters.RootMotion;
 using LiteGame.Editor.Toolchain.Contracts;
 using LiteSim;
 using UnityEditor;

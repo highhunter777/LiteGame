@@ -54,21 +54,27 @@ BASELINE_REL = Path("arch") / "namespace-path-baseline.json"
 # path：仓库相对路径（代码根）；ns：该根对应的命名空间前缀；
 # containers：该根之下第一层不参与命名空间的目录名（Unity 打包容器）。
 CODE_ROOTS = (
+    {"path": "Assets/LiteGame/HotFramework/UI/Pages", "ns": "LiteGame.HotFramework.UI.Pages", "containers": ()},
+    {"path": "Assets/LiteGame/HotFramework/UI", "ns": "LiteFramework.Services.UI", "containers": ()},
+    {"path": "Assets/LiteGame/HotFramework/Audio", "ns": "LiteFramework.Services.Audio", "containers": ()},
+    {"path": "Assets/LiteGame/HotFramework/Vfx", "ns": "LiteFramework.Services.Vfx", "containers": ()},
+    {"path": "Assets/LiteGame/HotFramework/Localization", "ns": "LiteFramework.Services.Localization", "containers": ()},
     {"path": "Assets/LiteGame", "ns": "LiteGame", "containers": ()},
     {"path": "Assets/LiteTesting", "ns": "LiteTesting", "containers": ("Runtime", "Editor")},
     {"path": "Assets/Tests", "ns": "LiteGame.Tests", "containers": ()},
-    {"path": "Packages/com.litegame.framework", "ns": "LiteFramework",
-     "containers": ("Runtime", "Editor")},
-    {"path": "Packages/com.litegame.sim", "ns": "LiteSim", "containers": ("Scripts",)},
-    {"path": "Packages/com.litegame.net", "ns": "LiteNet", "containers": ()},
-    {"path": "Packages/com.litegame.sync", "ns": "LiteSync", "containers": ()},
+    {"path": "Assets/LiteFramework", "ns": "LiteFramework", "containers": ("Editor",)},
+    {"path": "Packages/com.litegame.shared/Runtime/Net", "ns": "LiteNet", "containers": ()},
+    {"path": "Packages/com.litegame.shared/Runtime/Sim", "ns": "LiteSim", "containers": ()},
+    {"path": "Packages/com.litegame.shared/Runtime/Protocol", "ns": "LiteProtocol", "containers": ()},
+    {"path": "Packages/com.litegame.shared/Runtime/Codec", "ns": "LiteCodec", "containers": ()},
+    {"path": "Packages/com.litegame.shared/Editor", "ns": "LiteSim.Editor", "containers": ()},
     {"path": "Server/Core", "ns": "Server.Core", "containers": ()},
     {"path": "Server/Features", "ns": "Server.Features", "containers": ()},
     {"path": "Server/Apps", "ns": "Server.Apps", "containers": ()},
     {"path": "Server/ReplayTool", "ns": "ReplayTool", "containers": ()},
 )
 SKIP_DIRS = {"obj", "bin", "__pycache__", "node_modules", "Library", "Temp", "Logs"}
-VENDORED_PREFIXES = ("Packages/com.litegame.net/Transport/Kcp/Vendor",)
+VENDORED_PREFIXES = ("Packages/com.litegame.shared/Runtime/Net/Transport/Kcp/Vendor",)
 # 目录名仅作路径分布统计，不判定功能归属，不计入违规或基线。
 DIR_NAME_REPORT_ONLY = ("Services",)
 # 保留报告字段与统计名称，供现有报告消费方读取。

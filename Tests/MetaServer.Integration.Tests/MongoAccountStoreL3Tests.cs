@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using LiteTesting;
 using Server.Features.Contracts.Persistence;
-using Server.Apps.Meta.Storage.Mongo;
+using Server.Apps.Meta.Auth.Mongo;
 using MongoDB.Driver;
 using Xunit;
 

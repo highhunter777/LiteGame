@@ -1,4 +1,5 @@
-using LiteGame.App.Diagnostics.Logging;
+using LiteGame.App.Flow.Battle;
+using LiteGame.Battle.Session.Online.Logic.Diagnostics;
 using LiteGame.Battle.Session.Entry;
 using System;
 using System.Collections.Generic;

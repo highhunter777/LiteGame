@@ -1,5 +1,5 @@
-using LiteSync.Protocol;
-using LiteSync.Snapshot;
+using LiteProtocol;
+using LiteSim.World.Aoi;
 
 namespace Server.Features.Room.Kernel
 {

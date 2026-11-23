@@ -123,7 +123,7 @@ namespace LiteGame.Tests.UI.PlayMode
                 new StaticCatalog(new[]
                 {
                     new PageDefinition { Id = PageMain, Layer = 0, FullScreen = true,
-                         Location = "Assets/LiteGame/Account/Content/Page_Login.prefab" },
+                         Location = "Assets/LiteGame/Business/Account/Login/Content/Page_Login.prefab" },
                     new PageDefinition { Id = PageA, Layer = 1, FullScreen = true,
                          Location = "Assets/ShareResource/UI/Screens/Tmp_Dialog.prefab" },
                 }),

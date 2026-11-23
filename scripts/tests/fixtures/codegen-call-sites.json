@@ -56,28 +56,28 @@
     },
     {
       "file": "scripts/codegen/gen-build-hash.py",
-      "line": 160,
+      "line": 105,
       "literal": "scripts/codegen/gen-build-hash.py",
       "kind": "text",
       "note": "missing manifest input diagnostic names the authority; not executed"
     },
     {
       "file": "scripts/codegen/gen-build-hash.py",
-      "line": 255,
+      "line": 201,
       "literal": "scripts/codegen/toolbox.py",
       "kind": "text",
       "note": "generated C# comment documenting the BuildHash command; not executed"
     },
     {
       "file": "scripts/codegen/gen-build-hash.py",
-      "line": 272,
+      "line": 218,
       "literal": "scripts/codegen/toolbox.py",
       "kind": "text",
       "note": "generated C# comment documenting the BuildHash command; not executed"
     },
     {
       "file": "scripts/codegen/gen-build-hash.py",
-      "line": 371,
+      "line": 317,
       "literal": "scripts/codegen/toolbox.py",
       "kind": "text",
       "note": "stale-check rerun hint"
@@ -154,14 +154,14 @@
     },
     {
       "file": "scripts/gate/toolchain.json",
-      "line": 592,
+      "line": 596,
       "literal": "scripts/codegen/toolbox.py",
       "kind": "invocation",
       "note": "manifest command routes through the toolbox (sync-code)"
     },
     {
       "file": "scripts/gate/toolchain.json",
-      "line": 618,
+      "line": 622,
       "literal": "scripts/codegen/toolbox.py",
       "kind": "invocation",
       "note": "manifest command routes through the toolbox (refresh-hash)"

@@ -1,5 +1,4 @@
-using LiteGame.Battle.View.Assembly;
-using LiteGame.Battle.View.Entities;
+using LiteGame.Battle.View.Presentation.Assembly;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using System;
@@ -12,7 +11,6 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
-using LiteGame.Settings;
 using LiteGame.Battle.View;
 using LiteGame.Battle.Dev.Session;
 using LiteGame.App;
@@ -51,19 +49,10 @@ namespace LiteGame.Tests.UI.PlayMode
                 yield return load;
             }
 
-            // 直入训练场关掉：本用例要走 RequestEnter 的**同一请求桥**（场景组件每帧把字段发布到
-            // 静态读口，故先禁用组件、再落静态值——否则 ProcedureMain 会抢先自进对局，Main 阶段一闪而过）。
-            var configs = UnityEngine.Object.FindObjectsByType<DevStartupConfig>(
-                FindObjectsInactive.Include, FindObjectsSortMode.None);
-            for (int i = 0; i < configs.Length; i++)
-            {
-                configs[i].DirectToTraining = false;
-                configs[i].enabled = false;
-            }
-            DevStartupConfig.DirectToTrainingEnabled = false;
-
             _entry = UnityEngine.Object.FindFirstObjectByType<GameEntry>();
             Assert.IsNotNull(_entry, "Boot 场景应挂引导件 GameEntry");
+            Assert.IsFalse(_entry.GetComponent<DevStartupConfig>()?.DirectToTraining ?? false,
+                "帧序测试需要从常规首屏启动");
             yield return WaitUntil(BootDone, BootTimeout, "引导未在限时内完成装配（ClientHost 失败/流水线卡住）");
         }
 
@@ -229,8 +218,7 @@ namespace LiteGame.Tests.UI.PlayMode
         }
 
         [UnityEngine.TestTools.UnityTest]
-        [Category("SeparateRoom")]
-        [Explicit("Requires a separately running local Room process. Run this test by its full name.")]
+        [Explicit("Run against built client content by full name.")]
         public System.Collections.IEnumerator ActualBootKeyboardPointerAndModalGateReachProductionSideEffects()
         {
             var adsObserver = new AdsReadOnlyObserver();
@@ -247,28 +235,47 @@ namespace LiteGame.Tests.UI.PlayMode
                 Assert.IsNull(UnityEngine.Object.FindFirstObjectByType<GameEntry>(), "Existing application is preserved");
                 _ownsBoot = true;
                 yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Boot", UnityEngine.SceneManagement.LoadSceneMode.Additive);
-                var config = UnityEngine.Object.FindAnyObjectByType<global::LiteGame.Battle.Dev.Session.DevStartupConfig>();
-                Assert.IsNotNull(config);
-                config.DirectToTraining = true;
-                config.AutoHeadshot = false;
-                config.BotFrozen = true;
                 float deadline = UnityEngine.Time.realtimeSinceStartup + 100f;
                 LiteGame.App.Composition.CompositionRoot root = null;
+                UnityEngine.UI.Button train = null;
+                UnityEngine.UI.Button offline = null;
                 while (UnityEngine.Time.realtimeSinceStartup < deadline)
                 {
                     game = UnityEngine.Object.FindFirstObjectByType<GameEntry>();
-                    if (game != null && game.Entry is ClientEntry entry) root = entry.Composition;
+                    if (game?.Entry is ClientEntry entry && entry.Procedures.Current == ProcedureId.Main)
+                    {
+                        root = entry.Composition;
+                        train = FindLiveButton("Btn_Train", false);
+                        offline = FindLiveButton("Btn_Offline", false);
+                        if (train != null || offline != null) break;
+                    }
+                    yield return null;
+                }
+                Assert.IsNotNull(root, "Boot must reach Main before selecting the shooting range");
+                if (train == null)
+                {
+                    Assert.IsNotNull(offline, "Login must offer the offline entry");
+                    yield return ClickAfterRaycast(offline, mouse);
+                    while ((train = FindLiveButton("Btn_Train", false)) == null && UnityEngine.Time.realtimeSinceStartup < deadline)
+                        yield return null;
+                }
+                Assert.IsNotNull(train, "Offline menu must offer the shooting range");
+                yield return ClickAfterRaycast(train, mouse);
+
+                deadline = UnityEngine.Time.realtimeSinceStartup + 100f;
+                while (UnityEngine.Time.realtimeSinceStartup < deadline)
+                {
                     adsObserver.Bind(root);
                     if (root != null && root.Procedures.Current == ProcedureId.Battle
-                        && root.BattleViews.LastCreated is global::LiteGame.Battle.View.Assembly.BattleViewRig built
+                        && root.BattleViews.LastCreated is global::LiteGame.Battle.View.Presentation.Assembly.BattleViewRig built
                         && built.IsBuilt && built.EntityView.LocalEntityId != 0) break;
                     yield return null;
                 }
                 Assert.IsNotNull(root);
                 Assert.AreEqual(ProcedureId.Battle, root.Procedures.Current);
-                var rig = root.BattleViews.LastCreated as global::LiteGame.Battle.View.Assembly.BattleViewRig;
+                var rig = root.BattleViews.LastCreated as global::LiteGame.Battle.View.Presentation.Assembly.BattleViewRig;
                 Assert.IsNotNull(rig); Assert.IsTrue(rig.IsBuilt);
-                Assert.IsInstanceOf<LiteGame.Battle.Input.NewInputIntentSource>(root.Input.Source);
+                Assert.IsInstanceOf<LiteGame.Battle.Input.Presentation.NewInputIntentSource>(root.Input.Source);
                 var playerCamera = System.Array.Find(UnityEngine.Object.FindObjectsByType<Cinemachine.CinemachineVirtualCamera>(
                     UnityEngine.FindObjectsInactive.Exclude, UnityEngine.FindObjectsSortMode.None), item => item.name == "Player Camera");
                 var aimCamera = System.Array.Find(UnityEngine.Object.FindObjectsByType<Cinemachine.CinemachineVirtualCamera>(
@@ -349,7 +356,7 @@ namespace LiteGame.Tests.UI.PlayMode
                 while ((!root.Input.IsBlocked || FindLiveButton("Btn_Close", false) == null) && UnityEngine.Time.realtimeSinceStartup < deadline) yield return null;
                 Assert.IsTrue(root.Input.IsBlocked, "Real ESC must open the production menu and modal input gate");
                 Assert.AreEqual(UnityEngine.CursorLockMode.None, UnityEngine.Cursor.lockState, "Modal must unlock the production pointer");
-                var settingsPage = FindLiveButton("Btn_Close").GetComponentInParent<global::LiteGame.Settings.Presentation.Page_SettingsLogic>();
+                var settingsPage = FindLiveButton("Btn_Close").GetComponentInParent<global::LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsLogic>();
                 Assert.IsNotNull(settingsPage);
                 var buttons = settingsPage.GetComponentsInChildren<UnityEngine.UI.Button>(false);
                 int checkedButtons = 0;
@@ -381,6 +388,28 @@ namespace LiteGame.Tests.UI.PlayMode
                 UnityEngine.ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(EvidenceDirectory, "actual-input-battle.png"));
                 yield return null;
                 adsObserver.Complete();
+
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,
+                    new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Escape));
+                yield return null;
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+                yield return null;
+                deadline = UnityEngine.Time.realtimeSinceStartup + 15f;
+                while (FindLiveButton("Btn_ExitMatch", false) == null && UnityEngine.Time.realtimeSinceStartup < deadline)
+                    yield return null;
+                yield return ClickAfterRaycast(FindLiveButton("Btn_ExitMatch"), mouse);
+
+                deadline = UnityEngine.Time.realtimeSinceStartup + 15f;
+                while (FindLiveButton("Button_Ok", false) == null && UnityEngine.Time.realtimeSinceStartup < deadline)
+                    yield return null;
+                yield return ClickAfterRaycast(FindLiveButton("Button_Ok"), mouse);
+
+                deadline = UnityEngine.Time.realtimeSinceStartup + 30f;
+                while ((root.Procedures.Current != ProcedureId.Main || FindLiveButton("Btn_Train", false) == null)
+                    && UnityEngine.Time.realtimeSinceStartup < deadline)
+                    yield return null;
+                Assert.AreEqual(ProcedureId.Main, root.Procedures.Current, "Confirmed exit must return to Main");
+                Assert.IsNotNull(FindLiveButton("Btn_Train", false), "Confirmed exit must restore the offline menu");
             }
             finally
             {
@@ -403,7 +432,7 @@ namespace LiteGame.Tests.UI.PlayMode
             private readonly Sample[] _samples = new Sample[Capacity];
             private readonly System.Collections.Generic.List<string> _stages = new System.Collections.Generic.List<string>();
             private static readonly System.Reflection.BindingFlags PrivateInstance = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
-            private static readonly System.Reflection.FieldInfo ActionsField = typeof(LiteGame.Battle.Input.NewInputIntentSource).GetField("_actions", PrivateInstance);
+            private static readonly System.Reflection.FieldInfo ActionsField = typeof(LiteGame.Battle.Input.Presentation.NewInputIntentSource).GetField("_actions", PrivateInstance);
             private CompositionRoot _root;
             private UnityEngine.InputSystem.Mouse _mouse;
             private UnityEngine.InputSystem.InputAction _aim;
@@ -450,9 +479,9 @@ namespace LiteGame.Tests.UI.PlayMode
             {
                 if (!_active) return;
                 _root = root;
-                if (_aim == null && root?.Input?.Source is LiteGame.Battle.Input.NewInputIntentSource source)
+                if (_aim == null && root?.Input?.Source is LiteGame.Battle.Input.Presentation.NewInputIntentSource source)
                 {
-                    var wrapper = ActionsField.GetValue(source) as LiteGame.Battle.Input.PlayerInputActions;
+                    var wrapper = ActionsField.GetValue(source) as LiteGame.Battle.Input.Presentation.PlayerInputActions;
                     _aim = wrapper?.GamePlay.Aim;
                     _actionId = _aim?.id.ToString(); _assetId = wrapper?.asset.GetInstanceID() ?? 0;
                     _sourceType = source.GetType().FullName;
@@ -574,6 +603,11 @@ namespace LiteGame.Tests.UI.PlayMode
         private System.Collections.IEnumerator ClickAfterRaycast(UnityEngine.UI.Button button,
             UnityEngine.InputSystem.Mouse mouse)
         {
+            float inputDeadline = UnityEngine.Time.realtimeSinceStartup + 2f;
+            while (UnityEngine.EventSystems.EventSystem.current?.currentInputModule == null
+                && UnityEngine.Time.realtimeSinceStartup < inputDeadline)
+                yield return null;
+
             var pointer = AssertRaycast(button);
             Assert.IsInstanceOf<UnityEngine.InputSystem.UI.InputSystemUIInputModule>(
                 UnityEngine.EventSystems.EventSystem.current.currentInputModule);
@@ -599,10 +633,10 @@ namespace LiteGame.Tests.UI.PlayMode
         {
             var keyboard = _inputLease.AddDevice<UnityEngine.InputSystem.Keyboard>();
             var mouse = _inputLease.AddDevice<UnityEngine.InputSystem.Mouse>();
-            var actions = new LiteGame.Battle.Input.PlayerInputActions();
+            var actions = new LiteGame.Battle.Input.Presentation.PlayerInputActions();
             var asset = actions.asset;
-            var source = new LiteGame.Battle.Input.NewInputIntentSource(actions);
-            var input = new LiteGame.Battle.Input.InputService();
+            var source = new LiteGame.Battle.Input.Presentation.NewInputIntentSource(actions);
+            var input = new LiteGame.Battle.Input.Logic.InputService();
             input.SetSource(source);
             try
             {

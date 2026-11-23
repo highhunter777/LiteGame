@@ -1,3 +1,6 @@
+using LiteGame.Business.Account.Login.Logic.Contracts;
+using LiteGame.Business.Lobby.Rooms.Logic.Contracts;
+using LiteGame.App.Flow.Battle;
 using System;
 using System.Collections;
 using System.Linq;
@@ -6,11 +9,7 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using NUnit.Framework;
 using UnityEngine.TestTools;
-using LiteGame.Account;
-using LiteGame.Lobby;
 using LiteGame.App.Lifecycle;
-using LiteGame.Battle.Session.RoomFlow;
-using LiteGame.Lobby.Http;
 
 using LiteFramework.Core.Fsm;
 

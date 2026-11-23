@@ -35,7 +35,7 @@ from _codegen import digest_text, info, normalize_eol, repo_root, run_tool, sign
 
 TOOL = 'sync-code'
 ROOT = repo_root()
-OUTPUTS = {'EntitySlot': 'Packages/com.litegame.sim/World/EntitySlot.Sync.g.cs', 'WeaponRuntime': 'Packages/com.litegame.sim/Weapons/WeaponRuntime.Sync.g.cs', 'ActionRuntime': 'Packages/com.litegame.sim/Actions/ActionRuntime.Sync.g.cs', 'StatusSlotData': 'Packages/com.litegame.sim/Status/StatusSlotData.Sync.g.cs', 'MatchBagSlot': 'Packages/com.litegame.sim/Inventory/MatchBagSlot.Sync.g.cs', 'ItemState': 'Packages/com.litegame.sim/Inventory/ItemState.Sync.g.cs', 'ProjectileState': 'Packages/com.litegame.sim/Combat/State/ProjectileState.Sync.g.cs', 'ZoneState': 'Packages/com.litegame.sim/Combat/State/ZoneState.Sync.g.cs'}
+OUTPUTS = {'EntitySlot': 'Packages/com.litegame.shared/Runtime/Sim/World/EntitySlot.Sync.g.cs', 'WeaponRuntime': 'Packages/com.litegame.shared/Runtime/Sim/Weapons/WeaponRuntime.Sync.g.cs', 'ActionRuntime': 'Packages/com.litegame.shared/Runtime/Sim/Actions/ActionRuntime.Sync.g.cs', 'StatusSlotData': 'Packages/com.litegame.shared/Runtime/Sim/Status/StatusSlotData.Sync.g.cs', 'MatchBagSlot': 'Packages/com.litegame.shared/Runtime/Sim/Inventory/MatchBagSlot.Sync.g.cs', 'ItemState': 'Packages/com.litegame.shared/Runtime/Sim/Inventory/ItemState.Sync.g.cs', 'ProjectileState': 'Packages/com.litegame.shared/Runtime/Sim/Combat/State/ProjectileState.Sync.g.cs', 'ZoneState': 'Packages/com.litegame.shared/Runtime/Sim/Combat/State/ZoneState.Sync.g.cs'}
 
 
 # Structs covered by generation. Slot-index layering (see below) applies to
@@ -44,14 +44,14 @@ OUTPUTS = {'EntitySlot': 'Packages/com.litegame.sim/World/EntitySlot.Sync.g.cs',
 # The three kind tables (ItemState/ProjectileState/ZoneState) are world-visible
 # faces folded identically into BOTH profiles, like EntitySlot.
 TARGETS = [
-    ('EntitySlot',      'Packages/com.litegame.sim/World/EntitySlot.cs'),
-    ('WeaponRuntime',   'Packages/com.litegame.sim/Weapons/WeaponRuntime.cs'),
-    ('ActionRuntime',   'Packages/com.litegame.sim/Actions/ActionRuntime.cs'),
-    ('StatusSlotData',  'Packages/com.litegame.sim/Status/StatusSlotData.cs'),
-    ('MatchBagSlot',    'Packages/com.litegame.sim/Inventory/MatchBagSlot.cs'),
-    ('ItemState',       'Packages/com.litegame.sim/Inventory/ItemState.cs'),
-    ('ProjectileState', 'Packages/com.litegame.sim/Combat/State/ProjectileState.cs'),
-    ('ZoneState',       'Packages/com.litegame.sim/Combat/State/ZoneState.cs'),
+    ('EntitySlot',      'Packages/com.litegame.shared/Runtime/Sim/World/EntitySlot.cs'),
+    ('WeaponRuntime',   'Packages/com.litegame.shared/Runtime/Sim/Weapons/WeaponRuntime.cs'),
+    ('ActionRuntime',   'Packages/com.litegame.shared/Runtime/Sim/Actions/ActionRuntime.cs'),
+    ('StatusSlotData',  'Packages/com.litegame.shared/Runtime/Sim/Status/StatusSlotData.cs'),
+    ('MatchBagSlot',    'Packages/com.litegame.shared/Runtime/Sim/Inventory/MatchBagSlot.cs'),
+    ('ItemState',       'Packages/com.litegame.shared/Runtime/Sim/Inventory/ItemState.cs'),
+    ('ProjectileState', 'Packages/com.litegame.shared/Runtime/Sim/Combat/State/ProjectileState.cs'),
+    ('ZoneState',       'Packages/com.litegame.shared/Runtime/Sim/Combat/State/ZoneState.cs'),
 ]
 
 

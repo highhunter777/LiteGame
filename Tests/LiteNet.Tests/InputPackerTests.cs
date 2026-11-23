@@ -1,7 +1,7 @@
 using LiteSim.Input;
-using Proto = LiteSync.Protocol.Proto;
+using Proto = LiteProtocol.Proto;
 using System;
-using LiteSync.Input;
+using LiteCodec.Input;
 using LiteSim;
 using Xunit;
 

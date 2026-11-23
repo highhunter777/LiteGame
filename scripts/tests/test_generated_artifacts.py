@@ -46,7 +46,7 @@ SYNC_OUTPUTS = tuple(ROOT / relative for relative in gen_sync_code.OUTPUTS.value
 
 # artifact path -> toolbox tool token (per-owner sync partials plus hash outputs)
 GENERATED = {**{relative: "sync-code" for relative in gen_sync_code.OUTPUTS.values()},
-    "Packages/com.litegame.sync/Protocol/BuildHash.g.cs": "build-hash",
+    "Packages/com.litegame.shared/Runtime/Protocol/BuildHash.g.cs": "build-hash",
     "Server/Apps/Meta/BuildHash.g.cs": "build-hash",
 }
 

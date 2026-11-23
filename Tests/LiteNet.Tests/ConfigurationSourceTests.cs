@@ -12,11 +12,11 @@ using LiteSim.Tests;
 using Luban;
 using Server.Features.Room.Kernel;
 using Xunit;
-using LiteGame.Modules.Config;
+using LiteSim.Config;
 using LiteSim.Simulation;
 using LiteSim.World;
 using Server.Apps.GameRoom;
-using Server.Apps.GameRoom.Boot;
+using Server.Features.Room.Tables;
 using Server.Apps.GameRoom.Rooms;
 namespace LiteNet.Tests
 {

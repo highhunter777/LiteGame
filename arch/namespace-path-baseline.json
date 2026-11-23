@@ -5151,7 +5151,7 @@
   },
   {
    "kind": "no-namespace",
-   "file": "Packages/com.litegame.framework/Runtime/Core/AssemblyInfo.cs",
+   "file": "Assets/LiteFramework/Core/AssemblyInfo.cs",
    "expected": "LiteFramework.Core",
    "actual": ""
   },

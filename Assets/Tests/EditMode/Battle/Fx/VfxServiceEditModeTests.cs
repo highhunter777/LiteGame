@@ -1,3 +1,4 @@
+using LiteGame.Battle.View.Presentation.Catalog;
 using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
@@ -6,7 +7,6 @@ using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
-using LiteGame.Battle.View.Catalog;
 using LiteFramework.Core.Clock;
 using LiteFramework.Services.Vfx;
 using LiteFramework.Services.Vfx.Handle;

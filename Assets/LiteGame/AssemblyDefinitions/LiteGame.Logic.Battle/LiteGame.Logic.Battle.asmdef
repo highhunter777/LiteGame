@@ -1,0 +1,16 @@
+{
+    "name": "LiteGame.Logic.Battle",
+    "rootNamespace": "LiteGame.Battle",
+    "references": [
+        "LiteFramework.Core",
+        "LiteFramework",
+        "LiteGame.App.Contracts",
+        "LiteNet",
+        "LiteSim",
+        "LiteProtocol",
+        "LiteCodec",
+        "Luban.Runtime",
+        "UniTask"
+    ],
+    "autoReferenced": false
+}

@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
-using LiteSync.Protocol;
-using LiteSync.Snapshot;
-using LiteSync.Protocol.Proto;
+using LiteProtocol;
+using LiteCodec.Snapshot;
+using LiteSim.World.Aoi;
+using LiteProtocol.Proto;
 using LiteSim;
 using LiteSim.Determinism;
 using Server.Features.Room.Kernel;
-using Proto = LiteSync.Protocol.Proto;
+using Proto = LiteProtocol.Proto;
 using LiteSim.Simulation;
 using LiteSim.World;
 

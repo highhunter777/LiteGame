@@ -1,3 +1,4 @@
+using LiteGame.Battle.Ranking.Logic;
 using LiteGame;
 using Xunit;
 using LiteGame.Battle.Ranking;

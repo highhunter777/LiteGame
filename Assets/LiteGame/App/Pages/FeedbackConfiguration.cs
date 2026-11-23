@@ -1,3 +1,4 @@
+using LiteGame.App.Contracts.Navigation;
 using LiteFramework.Services.UI.Feedback;
 
 namespace LiteGame.App.Pages

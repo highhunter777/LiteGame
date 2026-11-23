@@ -1,4 +1,7 @@
-using LiteGame.Lobby.Queries;
+using LiteGame.App.Contracts.Navigation;
+using LiteGame.Business.Account.Login.Logic.Contracts;
+using LiteGame.Business.Lobby.Rooms.Logic.Contracts;
+using LiteGame.Battle.Map.Logic.Contracts;
 using LiteGame.App.Contracts.BattleLifecycle;
 using System;
 using System.Collections;
@@ -10,12 +13,9 @@ using LiteFramework.Services.Localization;
 using LiteFramework.Services.UI.Form;
 using LiteFramework.Services.UI.Navigation;
 using LiteFramework.Services.UI.Service;
-using LiteGame.Account.Http;
 using LiteGame.App.Pages;
 using LiteGame.Battle.Map;
-using LiteGame.Battle.Session.Room;
-using LiteGame.Lobby;
-using LiteGame.Lobby.Presentation;
+using LiteGame.Business.Lobby.Rooms.Presentation;
 using LiteSim.Map;
 using LiteTesting;
 using LiteTesting.Unity;
@@ -56,7 +56,8 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
                 localeProvider: () => new EchoLocale(),
                 showToast: text => _toasts.Add(text),
                 pageContextProvider: page => page.Id == PageIds.Page_Lobby
-                    ? (object)new LobbyPageServices(_nav, _ui, _lobby, new FakeMaps())
+                    ? (object)new LobbyPageServices(_nav, _ui, _lobby,
+                        () => new[] { new LobbyMapOption(11, "Test map A"), new LobbyMapOption(42, "Test map B") })
                     : new RoomPageServices(_nav, _ui, _room, _room));
             _nav = new UINavigationController(_ui);
             PlayModeTicker.Attach(_scope.CreateGameObject("LobbyPageHost"), _ui.Tick);
@@ -102,7 +103,7 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
             Assert.AreEqual(42, _lobby.MapId);
             Assert.AreEqual(6, _lobby.Players);
             Assert.IsFalse(_ui.IsOpen(PageIds.Page_Lobby));
-            Assert.IsFalse(_room.IsOwner);
+            Assert.IsFalse(_room.Snapshot.IsOwner);
         }
 
         [UnityTest]
@@ -130,7 +131,8 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
             yield return Click(Node(form, "Btn_Leave").GetComponent<Button>());
             Assert.AreEqual(1, _room.LeaveCalls, "真实指针应到达离房能力端口");
             yield return Wait(_nav.CloseIfOpenAsync(PageIds.Page_Room), 20f);
-            Assert.AreEqual(0, _room.OwnerListeners, "关闭必须退订房间事件");
+            Assert.AreEqual(0, _room.WaitingListeners, "关闭必须退订房间事件");
+            Assert.IsTrue(_room.StartToken.IsCancellationRequested, "关闭页面结束旧请求的等待");
             _room.SetOwner(true);
             var reopen = _nav.GoAsync(PageIds.Page_Room, new RoomPageData("room-reopened"));
             yield return Wait(reopen, 20f);
@@ -139,8 +141,15 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
             start = Node(reopened, "Btn_StartMatch").GetComponent<Button>();
             Assert.IsTrue(start.gameObject.activeInHierarchy, "重开读取当前房主事实");
             Assert.IsTrue(start.interactable, "重开清除开局在途状态");
+            _room.DenyStart();
+            yield return null;
+            CollectionAssert.AreEqual(new[] { "UI.Room.StartDenied" }, _toasts, "旧请求的迟到拒绝不得在重开的页面弹出");
+            Assert.IsTrue(start.interactable);
             yield return Click(start);
             Assert.AreEqual(3, _room.StartCalls);
+            _room.CompleteStart(StartMatchStatus.Unconfirmed);
+            CollectionAssert.AreEqual(new[] { "UI.Room.StartDenied", "UI.Room.StartUnconfirmed" }, _toasts);
+            Assert.IsTrue(start.interactable, "未确认时恢复页面操作");
         }
 
         private IEnumerator SelectDropdown(Dropdown dropdown, int value)
@@ -264,23 +273,42 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
             }
             public UniTask<MetaResult<string>> QuickEnterAsync(CancellationToken ct = default) => throw new NotSupportedException();
             public UniTask<MetaResult<string>> EnterRoomAsync(string roomId, CancellationToken ct = default) => throw new NotSupportedException();
-            public UniTask<MetaResult<IReadOnlyList<MetaRecordRow>>> ListRecordsAsync(CancellationToken ct = default) => throw new NotSupportedException();
         }
 
-        private sealed class FakeRoom : IRoomView, IBattleTerminator
+        private sealed class FakeRoom : IRoomWaitingSession, IBattleTerminator
         {
-            private Action<bool> _ownerChanged;
-            public bool IsOwner { get; private set; }
-            public int ExpectedPlayers => 6;
-            public IReadOnlyList<RoomSeat> Seats { get; } = new[] { new RoomSeat(1, "Pointer player", true) };
+            private Action<RoomWaitingChangedEvent> _changed;
+            private UniTaskCompletionSource<StartMatchResult> _pending;
+
+            public RoomWaitingSnapshot Snapshot { get; private set; } =
+                new RoomWaitingSnapshot(false, 6, new[] { new RoomWaitingSeat(1, "Pointer player", true) });
             public int StartCalls, LeaveCalls;
-            public int OwnerListeners => _ownerChanged?.GetInvocationList().Length ?? 0;
-            public event Action<bool> OwnerChanged { add => _ownerChanged += value; remove => _ownerChanged -= value; }
-            public event Action<IReadOnlyList<RoomSeat>> SeatsChanged { add { } remove { } }
-            public event Action<string> StartMatchDenied;
-            public void SetOwner(bool owner) { IsOwner = owner; _ownerChanged?.Invoke(owner); }
-            public void RequestStartMatch() => StartCalls++;
-            public void DenyStart() => StartMatchDenied?.Invoke("test-denied");
+            public CancellationToken StartToken { get; private set; }
+            public int WaitingListeners => _changed?.GetInvocationList().Length ?? 0;
+            public event Action<RoomWaitingChangedEvent> Changed { add => _changed += value; remove => _changed -= value; }
+
+            public void SetOwner(bool owner)
+            {
+                Snapshot = new RoomWaitingSnapshot(owner, Snapshot.ExpectedPlayers, Snapshot.Seats);
+                _changed?.Invoke(default);
+            }
+
+            public UniTask<StartMatchResult> StartMatchAsync(CancellationToken ct = default)
+            {
+                StartCalls++;
+                StartToken = ct;
+                _pending = new UniTaskCompletionSource<StartMatchResult>();
+                return _pending.Task;
+            }
+
+            public void CompleteStart(StartMatchStatus status, string reason = null)
+            {
+                var pending = _pending;
+                _pending = null;
+                Assert.IsTrue(pending.TrySetResult(new StartMatchResult(status, reason)));
+            }
+
+            public void DenyStart() => CompleteStart(StartMatchStatus.Rejected, "test-denied");
             public bool LeaveMatch() { LeaveCalls++; return true; }
             public UniTask<bool> LeaveMatchAsync(CancellationToken ct = default) => UniTask.FromResult(LeaveMatch());
         }

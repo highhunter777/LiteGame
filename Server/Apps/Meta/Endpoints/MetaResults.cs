@@ -8,7 +8,7 @@ using Server.Features.Contracts.Auth;
 using Microsoft.AspNetCore.Http;
 using Newtonsoft.Json;
 
-using MetaError = MetaWire.MetaError;
+using MetaError = LiteProtocol.MetaWire.Core.MetaError;
 using LiteFramework.Adapters.Newtonsoft;
 
 

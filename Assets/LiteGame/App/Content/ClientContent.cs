@@ -1,3 +1,5 @@
+using LiteGame.Battle.View.Presentation;
+using LiteGame.App.Contracts.Diagnostics;
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -14,8 +16,6 @@ using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Content.Release;
 using LiteFramework.Services.Scene;
 using LiteGame.App.Content.Config;
-using LiteGame.App.Diagnostics.Logging;
-using LiteGame.Battle.View;
 using UnityEngine.Networking;
 
 namespace LiteGame.App.Content

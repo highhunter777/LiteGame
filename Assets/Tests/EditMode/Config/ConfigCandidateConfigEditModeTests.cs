@@ -4,7 +4,7 @@ using System.IO;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteGame.Modules.Config;
+using LiteSim.Config;
 using NUnit.Framework;
 using LiteGame.App.Content.Config;
 using LiteFramework.Core.IO;

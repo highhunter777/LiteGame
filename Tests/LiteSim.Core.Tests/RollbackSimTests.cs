@@ -1,3 +1,4 @@
+using LiteGame.Battle.Simulation.Prediction.Logic;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim.Weapons;
@@ -10,7 +11,6 @@ using LiteSim;
 using Xunit;
 using LiteSim.Actions;
 using LiteSim.World;
-using LiteSync.Client.Prediction;
 
 
 namespace LiteSim.Tests

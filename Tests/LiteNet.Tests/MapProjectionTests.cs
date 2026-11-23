@@ -9,9 +9,9 @@ using LiteSim.Tests;
 using Luban;
 using Server.Features.Room.Kernel;
 using Xunit;
-using LiteGame.Modules.Config;
+using LiteSim.Config;
 using Server.Apps.GameRoom;
-using Server.Apps.GameRoom.Boot;
+using Server.Features.Room.Tables;
 
 namespace LiteNet.Tests
 {
@@ -26,7 +26,7 @@ namespace LiteNet.Tests
             string dir = Path.Combine(RepoRoot(), "Assets", "GameData", "Config");
 
             SimMapData serverPath = ServerMapLoader.LoadTableBytes(dir);              // 服务端：直读盘
-            SimMapData clientPath = MapTableProjection.Project(LoadTables(dir)); // 客户端：装载面投影
+            SimMapData clientPath = MapTableProjection.Project(LoadTables(dir).Tbmap); // 客户端：装载面投影
 
             string serverDigest = SimMapDigest.Compute(serverPath);
             Assert.Equal(serverDigest, SimMapDigest.Compute(clientPath));
@@ -53,7 +53,7 @@ namespace LiteNet.Tests
             int mapId = MapTableProjection.TrainingMapId;
 
             SimMapData serverPath = ServerMapLoader.LoadTableBytes(dir, mapId);
-            SimMapData clientPath = MapTableProjection.Project(LoadTables(dir), mapId);
+            SimMapData clientPath = MapTableProjection.Project(LoadTables(dir).Tbmap, mapId);
 
             Assert.Equal("c78441a74f6bc5f9", SimMapDigest.Compute(serverPath));
             Assert.Equal(SimMapDigest.Compute(serverPath), SimMapDigest.Compute(clientPath));
@@ -113,7 +113,7 @@ namespace LiteNet.Tests
         public void 缺行_拒载()
         {
             var tables = LoadTables(Path.Combine(RepoRoot(), "Assets", "GameData", "Config"));
-            Assert.Throws<InvalidDataException>(() => MapTableProjection.Project(tables, mapId: 999));
+            Assert.Throws<InvalidDataException>(() => MapTableProjection.Project(tables.Tbmap, mapId: 999));
         }
 
         [Fact]

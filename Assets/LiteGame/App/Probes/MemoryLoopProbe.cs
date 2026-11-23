@@ -34,7 +34,7 @@ namespace LiteGame.App.Probes
         {
             try
             {
-                string location = global::LiteGame.Battle.View.BattleViewPaths.DefaultEntityPrefab;
+                string location = global::LiteGame.Battle.View.Presentation.BattleViewPaths.DefaultEntityPrefab;
 
                 // 就绪段：首个成功 Show 即就绪（该次占用作为第 1 循环的借出）。
                 EntityHandle handle = null;

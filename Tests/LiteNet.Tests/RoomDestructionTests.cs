@@ -1,6 +1,7 @@
-using Proto = LiteSync.Protocol.Proto;
-using LiteSync.Protocol;
-using LiteSync.Protocol.Proto;
+using LiteCodec;
+using Proto = LiteProtocol.Proto;
+using LiteProtocol;
+using LiteProtocol.Proto;
 using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Tests;

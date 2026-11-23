@@ -1,4 +1,5 @@
-using LiteGame.App.Diagnostics.Logging;
+using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.Battle.Session.Online.Logic.Diagnostics;
 using System;
 using System.Globalization;
 using System.IO;

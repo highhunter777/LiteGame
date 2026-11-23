@@ -1,23 +1,24 @@
-using LiteGame.App.Diagnostics.Logging;
-using LiteGame.Battle.Session.Runtime;
-using LiteGame.Battle.View.Assembly;
+using LiteGame.Battle.Input.Logic;
+using LiteGame.Battle.Session.Local.Logic.Contracts;
+using LiteGame.Battle.Session.Online.Logic.Contracts;
+using LiteGame.Battle.Session.Online.Logic.Diagnostics;
+using LiteGame.Battle.View.Presentation.Assembly;
 using System;
 using System.Collections.Generic;
 using System.Runtime.ExceptionServices;
 using LiteFramework;
 using UnityEngine;
 using LiteGame;
-using LiteGame.Battle.Session;
 using LiteGame.App.Development;
-using LiteGame.Battle.Input;
+using LiteGame.App.Contracts.BattleLifecycle;
 using LiteNet.Transport;
 
 using LiteGame.Battle.Dev;
 
-using LiteGame.Battle.View;
 using LiteGame.Dev.Commands;
 using LiteGame.Battle.Dev.Diagnostics;
 using LiteGame.Dev.Kernel;
+using LiteGame.Dev.LocalTest;
 using LiteGame.Dev.NetDebug;
 using LiteGame.Battle.Dev.Session;
 using LiteGame.Battle.Dev.Tunables;
@@ -31,6 +32,10 @@ using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Event;
 using LiteFramework.Core.Logging;
 using LiteFramework.Services.Scene;
+using LiteSim.Combat.Config;
+using LiteSim.Map;
+using LiteSim.Weapons;
+using LiteSim.World;
 
 
 namespace LiteGame.Dev.Assembly
@@ -59,9 +64,21 @@ namespace LiteGame.Dev.Assembly
             DevRuntime.Reset();
         }
 
-        public IDevSession CreateSession() => new DevSession();
+        public DevStartupConfig StartupConfig { get; private set; }
+
+        public IDevSession CreateSession(GameObject host)
+        {
+            StartupConfig = host != null ? host.GetComponent<DevStartupConfig>() : null;
+            return new DevSession(StartupConfig);
+        }
 
         public IBattleDevDiagnostics BattleDiagnostics => _diagnostics;
+
+        public LocalBattleSimulationFactory CreateLocalBattleSimulation => CreateLoopback;
+
+        private static ILocalBattleSimulation CreateLoopback(SimWorldState initialState, SimMapData map,
+            in CombatValues values, WeaponTable weapons, LocalBattleRequest request, long localEntityId)
+            => new LoopbackSimulation(initialState, map, in values, weapons, request, localEntityId);
 
         public IBattleDevOverlay CreateBattleOverlay() => new DevBattleOverlay();
 
@@ -87,7 +104,7 @@ namespace LiteGame.Dev.Assembly
         }
 
         public IDisposable Decorate(CommandBus commands, IDevSession session, ISceneService scenes,
-            InputService input, global::LiteGame.Battle.Config.SimParamsOverrides simParams,
+            InputService input, global::LiteGame.Battle.Config.Logic.SimParamsOverrides simParams,
             BattleLogContext battleLogContext, IReadOnlyList<IModuleStats> stats)
         {
             if (commands == null) throw new ArgumentNullException(nameof(commands));
@@ -117,7 +134,7 @@ namespace LiteGame.Dev.Assembly
             public bool IsDisposed { get; private set; }
 
             public Decoration(ClientDevAssembly owner, CommandBus commands, IDevSession session,
-                ISceneService scenes, InputService input, global::LiteGame.Battle.Config.SimParamsOverrides simParams,
+                ISceneService scenes, InputService input, global::LiteGame.Battle.Config.Logic.SimParamsOverrides simParams,
                 BattleLogContext battleLogContext, IReadOnlyList<IModuleStats> stats)
             {
                 _owner = owner;

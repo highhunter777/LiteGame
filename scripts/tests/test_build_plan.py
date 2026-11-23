@@ -52,16 +52,16 @@ class BuildPlanTests(unittest.TestCase):
 
 
     def test_shared_source_requires_hash_client_server_and_publish(self):
-        plan = self.plan(["Packages/com.litegame.sync/Protocol/Wire.cs"])
-        item = self.finding(plan, "Packages/com.litegame.sync/Protocol/Wire.cs")
+        plan = self.plan(["Packages/com.litegame.shared/Runtime/Protocol/Wire.cs"])
+        item = self.finding(plan, "Packages/com.litegame.shared/Runtime/Protocol/Wire.cs")
         self.assertEqual(item["area"], "shared")
         self.assertIn("regen_buildhash", item["innerActions"])
         for action in ("rebuild_client_player", "rebuild_server_room", "publish_server"):
             self.assertIn(action, item["deliveryActions"])
 
     def test_proto(self):
-        plan = self.plan(["Packages/com.litegame.sync/Protocol/Proto/Wire.proto"])
-        item = self.finding(plan, "Packages/com.litegame.sync/Protocol/Proto/Wire.proto")
+        plan = self.plan(["Packages/com.litegame.shared/Runtime/Protocol/Proto/Wire.proto"])
+        item = self.finding(plan, "Packages/com.litegame.shared/Runtime/Protocol/Proto/Wire.proto")
         self.assertEqual(item["area"], "proto")
         self.assertIn("regen_proto", item["innerActions"])
         self.assertIn("publish_server", item["deliveryActions"])
@@ -112,24 +112,24 @@ class BuildPlanTests(unittest.TestCase):
 
     def test_drift_is_project_scoped(self):
         build_hash = self.mod._load_build_hash()
-        meta_link = "../../../Packages/com.litegame.shared/Runtime/MetaWire/JoinTicketInfo.cs"
+        meta_link = "../../../Packages/com.litegame.shared/Runtime/Protocol/MetaWire/JoinTicketInfo.cs"
         drift = self.mod.drift_for_links(
             [meta_link], self.mod.META_PROJECT, registered=set(build_hash.SHARED_LINK_FILES), wildcards=())
         self.assertTrue(drift, drift)
-        shared_link = "../../../Packages/com.litegame.shared/Runtime/Config/TableLayout.cs"
+        shared_link = "../../Assets/LiteFramework/Adapters/Newtonsoft/WireJsonSettings.cs"
         drift = self.mod.drift_for_links(
-            [shared_link], self.mod.GAME_ROOM_PROJECT, registered=set(build_hash.META_EXTRA_FILES), wildcards=())
-        self.assertTrue(drift, drift)
+            [shared_link], self.mod.FEATURES_PROJECT, registered=set(build_hash.META_EXTRA_FILES), wildcards=())
+        self.assertEqual(drift, [])
         drift = self.mod.drift_for_links(
-            ["../../../Packages/com.code-philosophy.luban/Runtime/*.cs"], self.mod.GAME_ROOM_PROJECT,
+            ["../../Packages/com.code-philosophy.luban/Runtime/*.cs"], self.mod.FEATURES_PROJECT,
             registered=set(build_hash.SHARED_LINK_FILES), wildcards=self.mod.WILDCARD_WHITELIST)
         self.assertEqual(drift, [])
 
     def test_mixed_changes_are_deduped_in_semantic_order(self):
         plan = self.plan([
-            "Packages/com.litegame.sync/Protocol/Wire.cs",
-            "Assets/LiteGame/Battle/Session/Entry/ProcedureMatch.cs",
-            "Assets/LiteGame/Lobby/Content/Page_Lobby.prefab",
+            "Packages/com.litegame.shared/Runtime/Protocol/Wire.cs",
+            "Assets/LiteGame/App/Flow/Battle/ProcedureMatch.cs",
+            "Assets/LiteGame/Business/Lobby/Rooms/Content/Page_Lobby.prefab",
             "Docs/项目说明/11-联机测试流程.md",
         ])
         self.assertEqual(plan["delivery"], [
@@ -146,9 +146,10 @@ class BuildPlanTests(unittest.TestCase):
     # ---- AC4 drift ----
 
     def test_csproj_links_are_all_registered(self):
-        text = (ROOT / "Server" / "Apps" / "GameRoom" / "GameRoom.csproj").read_text(encoding="utf-8")
+        text = (ROOT / self.mod.FEATURES_PROJECT).read_text(encoding="utf-8")
         links = self.mod.parse_csproj(text)
-        self.assertTrue(any(link.endswith("MapTableProjection.cs") for link in links), links)
+        self.assertIn("../../Assets/GameData/Generated/**/*.cs", links)
+        self.assertFalse(any(link.endswith("MapTableProjection.cs") for link in links), links)
         plan = self.mod.build_plan([], base="BASE", head="HEAD")
         self.assertEqual(plan["manifestDrift"], [])
 

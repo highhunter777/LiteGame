@@ -3,7 +3,8 @@ using UnityEngine.UI;
 using LiteFramework.Services.UI.Anim;
 using System;
 using LiteFramework.Services.UI.Form;
-using LiteGame.App.Pages;
+using LiteGame.App.Contracts.Navigation;
+using LiteGame.HotFramework.UI.Pages;
 
 namespace LiteGame.Battle.Offline.Presentation
 {

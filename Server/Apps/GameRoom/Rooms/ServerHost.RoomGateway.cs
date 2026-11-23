@@ -1,11 +1,9 @@
 using System;
 using System.Threading;
-using LiteSync.Protocol;
+using LiteProtocol;
 using Server.Features.Room.Hosting;
 using Server.Features.Room.Kernel;
-using Server.Apps.GameRoom.Access;
-using Server.Apps.GameRoom.Realtime;
-using Server.Features.Realtime;
+using Server.Apps.GameRoom.Rooms.Admission;
 
 namespace Server.Apps.GameRoom.Rooms
 {
@@ -33,7 +31,7 @@ namespace Server.Apps.GameRoom.Rooms
             bool createdRoom = false;
             if (room == null)
             {
-                if (OpenRoomInstance(roomId, requestedMapId, principal?.ExpectedPlayers ?? 0, principal?.Template) == null)
+                if (_rooms.OpenRoom(roomId, requestedMapId, principal?.ExpectedPlayers ?? 0, principal?.Template) == null)
                     return RoomJoinResult.RoomUnavailable;
                 room = GetRoomInstance(roomId);
                 createdRoom = room != null;
@@ -61,7 +59,7 @@ namespace Server.Apps.GameRoom.Rooms
                 session.JoinPending = false;
                 session.Principal = previousPrincipal;
                 session.BuildHash = previousBuildHash;
-                if (createdRoom) RemoveEmptyRoom(room);
+                if (createdRoom) _rooms.RemoveEmptyRoom(room);
                 return RoomJoinResult.ControlQueueUnavailable;
             }
 
@@ -180,8 +178,8 @@ namespace Server.Apps.GameRoom.Rooms
                 SubmitCommandTo(room, command);
             }
 
-            BindReconnectedSeat(room, playerId, session);
-            SendToSession(session, PacketType.ReconnectResponse,
+            RoomSeatBindings.Rebind(room, playerId, session);
+            _roomOutput.SendToSession(session, PacketType.ReconnectResponse,
                 ReconnectResponder.Build(room.Runtime, playerId, ServerBuildHash), reliable: true);
             _ops.NoteReconnectServed();
             return null;

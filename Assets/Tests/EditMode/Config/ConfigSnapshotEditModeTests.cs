@@ -9,7 +9,7 @@ using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
 using LiteFramework;
-using LiteGame.Modules.Config;
+using LiteSim.Config;
 using LiteGame.App.Content.Config;
 
 

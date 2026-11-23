@@ -1,3 +1,4 @@
+using LiteGame.Battle.Simulation.Prediction.Logic;
 using LiteSim.Combat.Config;
 using LiteSim.Combat.Shooting;
 using LiteSim.Combat;
@@ -9,7 +10,6 @@ using LiteSim;
 using Xunit;
 using LiteSim.Simulation;
 using LiteSim.World;
-using LiteSync.Client.Prediction;
 namespace LiteSim.Tests
 {
     /// <summary>

@@ -3,9 +3,11 @@ using Cysharp.Threading.Tasks;
 
 namespace LiteGame.App.Contracts.BattleLifecycle
 {
-    /// <summary>Requests online battle entry. Success means the transition was queued.</summary>
+    /// <summary>Requests battle entry. Success means the transition was queued.</summary>
     public interface IBattleLauncher
     {
+        BattleLaunchResult StartLocal(LocalBattleRequest request);
+
         /// <summary>An empty room ID requests quick entry.</summary>
         UniTask<BattleLaunchResult> EnterRoomAsync(string roomId, CancellationToken ct = default);
 

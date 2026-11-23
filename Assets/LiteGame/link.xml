@@ -10,5 +10,5 @@
   -->
   <assembly fullname="Luban.Runtime" preserve="all" />
   <assembly fullname="LiteFramework" preserve="all" />
-  <assembly fullname="LiteGame" preserve="all" />
+  <assembly fullname="LiteGame.App" preserve="all" />
 </linker>

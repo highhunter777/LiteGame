@@ -1,14 +1,13 @@
-using LiteGame.Battle.View.Assembly;
+using LiteGame.Battle.Feedback.Presentation;
+using LiteGame.Battle.Input.Logic;
+using LiteGame.Battle.Simulation.Prediction.Logic;
+using LiteGame.Battle.View.Presentation.Assembly;
 using System;
 using LiteFramework;
 using LiteGame;
-using LiteGame.Battle.Input;
-using LiteGame.Battle.Feedback;
-using LiteGame.Battle.View;
 using LiteGame.Battle.Dev;
 using LiteGame.Battle.Dev.Session;
 using LiteSim;
-using LiteSync.Client.Prediction;
 
 
 namespace LiteGame.Battle.Dev

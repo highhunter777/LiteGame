@@ -1,5 +1,6 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using System;
+using LiteGame.App.Contracts.BattleLifecycle;
 using UnityEngine;
 
 namespace LiteGame.Battle.Dev.Session
@@ -18,14 +19,14 @@ namespace LiteGame.Battle.Dev.Session
         LogSink = 1 << 6,
     }
 
-    /// <summary>场景级开发启动配置与客户端测试选项初值。
-    /// 时钟/事件旋钮见 <see cref="DebugRuntimeTuner"/>；运行期开发入口见 <see cref="DebugConsole"/>（F3）。
-    /// 挂 GameEntry 同 GameObject，随 DontDestroyOnLoad 常驻。release 构建零残留（条件编译）。</summary>
+    /// <summary>挂在 GameEntry 所在对象，由开发装配注入会话。</summary>
     public sealed class DevStartupConfig : MonoBehaviour
     {
-        [Header("开发落点（直入）")]
-        [Tooltip("启动时跳过登录页，直连已独立启动的外部 RoomServer（Room-Test）。")]
+        [Header("本地测试启动")]
+        [Tooltip("启动时进入本地测试会话。")]
         public bool DirectToTraining;
+        public DevLocalTestConfig LocalTest;
+        public DevLocalCheatConfig LocalCheats;
 
         /// <summary>DevHud 出厂默认展开集（精简四段：错误/联机诊断/性能/模块 Stats）。</summary>
         public const DevHudSectionFlags DefaultDevHudExpanded =
@@ -49,9 +50,6 @@ namespace LiteGame.Battle.Dev.Session
         [Tooltip("首次运行（本机无折叠记忆）时默认展开的段；未勾选段默认折叠。运行中在 HUD 里折叠/展开会持久化并覆盖本设置；GM「联机诊断」页可一键按此重排。")]
         public DevHudSectionFlags DevHudDefaultExpanded = DefaultDevHudExpanded;
 
-        /// <summary>直入训练场开关的全局读点（流程层不认识本组件）。</summary>
-        public static bool DirectToTrainingEnabled;
-
         /// <summary>DevHud 初始展开集（场景无本组件时套出厂默认）。</summary>
         public static DevHudSectionFlags ResolveDevHudDefaultExpanded()
         {
@@ -59,32 +57,14 @@ namespace LiteGame.Battle.Dev.Session
             return config != null ? config.DevHudDefaultExpanded : DefaultDevHudExpanded;
         }
 
-        /// <summary>进入 Room-Test 前应用客户端选项。场景无配置时使用选项表默认值。</summary>
-        public static void ApplySnapshotOrDefaults()
+        public bool TryBuildLocalRequest(out LocalBattleRequest request, out string error)
         {
-            var config = UnityEngine.Object.FindAnyObjectByType<DevStartupConfig>(FindObjectsInactive.Include);
-            if (config == null)
-            {
-                foreach (TestModeOptions.Info option in TestModeOptions.Client)
-                    TestModeOptions.Set(option.Id, option.Default);
-            }
-            else
-            {
-                TestModeOptions.Set(TestModeOptions.Id.LaserSight, config.LaserSight);
-                TestModeOptions.Set(TestModeOptions.Id.DamageNumbers, config.DamageNumbers);
-                TestModeOptions.Set(TestModeOptions.Id.AutoHeadshot, config.AutoHeadshot);
-                TestModeOptions.Set(TestModeOptions.Id.DrawHeadshotDebug, config.DrawHeadshotDebug);
-            }
-            TestModeRuntime.Current.Active = true;
-        }
+            if (LocalTest != null)
+                return LocalTest.TryBuildRequest(LocalCheats, out request, out error);
 
-        private void Awake() => PublishSwitches();
-
-        private void Update() => PublishSwitches();
-
-        private void PublishSwitches()
-        {
-            DirectToTrainingEnabled = DirectToTraining;
+            request = default;
+            error = "请为 Boot 宿主指定本地测试配置。";
+            return false;
         }
     }
 }

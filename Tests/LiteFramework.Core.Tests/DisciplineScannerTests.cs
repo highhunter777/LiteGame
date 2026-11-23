@@ -119,10 +119,10 @@ namespace LiteFramework.Tests
         [Fact]
         public void 纪律_默认排除_编辑器目录与生成物与引擎自身()
         {
-            Assert.True(DisciplineScanner.IsExcluded("Packages/com.litegame.sim/Scripts/Editor/Foo.cs"));
-            Assert.True(DisciplineScanner.IsExcluded("Packages/com.litegame.sim/Determinism/SimTrigTables.cs"));
+            Assert.True(DisciplineScanner.IsExcluded("Packages/com.litegame.shared/Runtime/Sim/Scripts/Editor/Foo.cs"));
+            Assert.True(DisciplineScanner.IsExcluded("Packages/com.litegame.shared/Runtime/Sim/Determinism/SimTrigTables.cs"));
             Assert.True(DisciplineScanner.IsExcluded("Assets/Tools/DisciplineScanner/Scripts/DisciplineScanner.cs"));
-            Assert.False(DisciplineScanner.IsExcluded("Packages/com.litegame.sim/Determinism/SimTrig.cs"));
+            Assert.False(DisciplineScanner.IsExcluded("Packages/com.litegame.shared/Runtime/Sim/Determinism/SimTrig.cs"));
         }
 
         [Fact]
@@ -161,6 +161,9 @@ namespace LiteFramework.Tests
             Assert.Contains(LintRule.R11RuntimePurity, meta.Rules);
             Assert.NotNull(meta.ExcludeRoots);
             Assert.Contains("Server/Apps/Meta/Endpoints", meta.ExcludeRoots);
+            Assert.Contains("Server/Apps/Meta/Auth/Http", meta.ExcludeRoots);
+            Assert.Contains("Server/Apps/Meta/Lobby/Http", meta.ExcludeRoots);
+            Assert.Contains("Server/Apps/Meta/Profile/Http", meta.ExcludeRoots);
             // 只排宿主面（端点层）；业务模块与存储适配必须留在扫描内
             Assert.DoesNotContain("Server/Apps/Meta/Auth", meta.ExcludeRoots);
             Assert.DoesNotContain("Server/Apps/Meta/Lobby", meta.ExcludeRoots);
@@ -207,12 +210,12 @@ namespace LiteFramework.Tests
             {
                 ScanTarget t = ScanTargets.Default[i];
                 if (Array.IndexOf(t.Rules, LintRule.R13StaticConfigPort) < 0) continue;
-                if (t.Root == "Packages/com.litegame.sim") sim = true;
+                if (t.Root == "Packages/com.litegame.shared/Runtime/Sim") sim = true;
                 if (t.Root == "Server/Features/Room/Kernel") runtime = true;
                 if (t.Root == "Server/Features/Room/Hosting") app = true;
                 if (t.Root == "Server/Apps/GameRoom") host = true;
             }
-            Assert.True(sim, "R13 缺 Packages/com.litegame.sim 受守根——Sim 机制面将不受纪律扫描把守");
+            Assert.True(sim, "R13 缺 Packages/com.litegame.shared/Runtime/Sim 受守根——Sim 机制面将不受纪律扫描把守");
             Assert.True(runtime, "R13 缺 Server/Features/Room/Kernel 受守根");
             Assert.True(app, "R13 缺 Server/Features/Room/Hosting 受守根");
             Assert.True(host, "R13 缺 Server/Apps/GameRoom 受守根");
@@ -333,7 +336,7 @@ namespace LiteFramework.Tests
             Assert.Equal(1, Count("using LiteNet.Protocol;", LintRule.R11RuntimePurity));
             Assert.Equal(1, Count("var x = LiteNet.Protocol.PacketType.Join;", LintRule.R11RuntimePurity));
             Assert.Equal(1, Count("var b = Google.Protobuf.IMessage.Extensions;", LintRule.R11RuntimePurity));
-            Assert.Equal(1, Count("using Proto = LiteSync.Protocol.Proto;", LintRule.R11RuntimePurity));
+            Assert.Equal(1, Count("using Proto = LiteProtocol.Proto;", LintRule.R11RuntimePurity));
             // 墙钟/等待/Console/文件/随机
             Assert.Equal(1, Count("var t = DateTime.Now;", LintRule.R11RuntimePurity));
             Assert.Equal(1, Count("var t = Environment.TickCount64;", LintRule.R11RuntimePurity));
@@ -556,34 +559,34 @@ namespace LiteFramework.Tests
         public void 纪律_R12_边界目录内_对应适配器import放行()
         {
             // **每个边界只放行它对应的那一个适配器**——不是"边界目录里什么都能 import"。
-            Assert.Equal(0, CountAt("Packages/com.litegame.framework/Runtime/Adapters/YooAsset/C.cs",
+            Assert.Equal(0, CountAt("Assets/LiteFramework/Adapters/YooAsset/C.cs",
                 "using YooAsset;", LintRule.R12AdapterBoundary));
-            Assert.Equal(0, CountAt("Packages/com.litegame.framework/Runtime/Services/UI/Anim/C.cs",
+            Assert.Equal(0, CountAt("Assets/LiteGame/HotFramework/UI/Anim/C.cs",
                 "using DG.Tweening;", LintRule.R12AdapterBoundary));
             // JSON 序列化器：只有适配层可引（消费方走 IJsonSerializer / IJsonCodec 端口）
-            Assert.Equal(0, CountAt("Packages/com.litegame.framework/Runtime/Adapters/Newtonsoft/NewtonsoftJsonCodec.cs",
+            Assert.Equal(0, CountAt("Assets/LiteFramework/Adapters/Newtonsoft/NewtonsoftJsonCodec.cs",
                 "using Newtonsoft.Json;", LintRule.R12AdapterBoundary));
 
             // 反向：边界目录**不**放行别人的适配器
-            Assert.Equal(1, CountAt("Packages/com.litegame.framework/Runtime/Adapters/YooAsset/C.cs",
+            Assert.Equal(1, CountAt("Assets/LiteFramework/Adapters/YooAsset/C.cs",
                 "using DG.Tweening;", LintRule.R12AdapterBoundary));
-            Assert.Equal(1, CountAt("Packages/com.litegame.framework/Runtime/Services/UI/Anim/C.cs",
+            Assert.Equal(1, CountAt("Assets/LiteGame/HotFramework/UI/Anim/C.cs",
                 "using YooAsset;", LintRule.R12AdapterBoundary));
         }
 
         [Fact]
         public void 纪律_R12_边界外_适配器import被命中()
         {
-            Assert.Equal(1, CountAt("Packages/com.litegame.framework/Runtime/Services/C.cs",
+            Assert.Equal(1, CountAt("Assets/LiteFramework/Services/C.cs",
                 "using YooAsset;", LintRule.R12AdapterBoundary));
             Assert.Equal(1, CountAt("Assets/LiteGame/App/C.cs",
                 "using DG.Tweening;", LintRule.R12AdapterBoundary));
-            Assert.Equal(1, CountAt("Packages/com.litegame.framework/Runtime/Services/UI/Adapter.cs",
+            Assert.Equal(1, CountAt("Assets/LiteGame/HotFramework/UI/Adapter.cs",
                 "using UnityEngine.InputSystem;", LintRule.R12AdapterBoundary));
             // JSON 序列化器同守：业务/框架代码只认 IJsonSerializer / IJsonCodec 端口
-            Assert.Equal(1, CountAt("Assets/LiteGame/Lobby/Http/MetaJson.cs",
+            Assert.Equal(1, CountAt("Assets/LiteGame/Business/Lobby/Rooms/Logic/Http/MetaJson.cs",
                 "using Newtonsoft.Json.Linq;", LintRule.R12AdapterBoundary));
-            Assert.Equal(1, CountAt("Packages/com.litegame.framework/Runtime/Services/C.cs",
+            Assert.Equal(1, CountAt("Assets/LiteFramework/Services/C.cs",
                 "using Newtonsoft.Json;", LintRule.R12AdapterBoundary));
         }
 
@@ -591,14 +594,14 @@ namespace LiteFramework.Tests
         public void 纪律_R12_前缀相近的目录不误放行()
         {
             // 边界表的路径比较两端补斜杠：`UI/Anim` 不得放行 `UI/Animation`
-            Assert.Equal(1, CountAt("Packages/com.litegame.framework/Runtime/Services/UI/Animation/C.cs",
+            Assert.Equal(1, CountAt("Assets/LiteGame/HotFramework/UI/Animation/C.cs",
                 "using DG.Tweening;", LintRule.R12AdapterBoundary));
         }
 
         [Fact]
         public void 纪律_R12_只限制已登记适配器的引用()
         {
-            Assert.Equal(0, CountAt("Packages/com.litegame.framework/Runtime/Services/C.cs",
+            Assert.Equal(0, CountAt("Assets/LiteFramework/Services/C.cs",
                 "using System.Collections;", LintRule.R12AdapterBoundary));
 
             // 边界表只列已登记的适配器（见 DisciplineScanner.R12Boundaries）——其它第三方不受 R12 管
@@ -606,7 +609,7 @@ namespace LiteFramework.Tests
                 "using UniTask;", LintRule.R12AdapterBoundary));
             const string qualified = "var token = global::Newtonsoft.Json.Linq.JToken.Parse(json);";
             Assert.Equal(1, CountAt("Server/Features/Room/Hosting/C.cs", qualified, LintRule.R12AdapterBoundary));
-            Assert.Equal(0, CountAt("Packages/com.litegame.framework/Runtime/Adapters/Newtonsoft/C.cs",
+            Assert.Equal(0, CountAt("Assets/LiteFramework/Adapters/Newtonsoft/C.cs",
                 qualified, LintRule.R12AdapterBoundary));
             Assert.Equal(0, CountAt("Assets/LiteGame/App/C.cs",
                 "const string name = \"Newtonsoft.Json.Linq.JToken\";", LintRule.R12AdapterBoundary));
@@ -616,13 +619,13 @@ namespace LiteFramework.Tests
         public void 纪律_R12_注释里的using不算违规()
         {
             // 与其它规则同口径：注释先剔除再匹配
-            Assert.Equal(0, CountAt("Packages/com.litegame.framework/Runtime/Services/C.cs",
+            Assert.Equal(0, CountAt("Assets/LiteFramework/Services/C.cs",
                 "// 该文件不用 using YooAsset; 了", LintRule.R12AdapterBoundary));
         }
 
         [Theory]
-        [InlineData("Assets/LiteGame/Battle/Input/NewInputIntentSource.cs", 0)]
-        [InlineData("Assets/LiteGame/Battle/Input/Devices/KeyboardSource.cs", 0)]
+        [InlineData("Assets/LiteGame/Battle/Input/Presentation/NewInputIntentSource.cs", 0)]
+        [InlineData("Assets/LiteGame/Battle/Input/Presentation/Devices/KeyboardSource.cs", 0)]
         [InlineData("Assets/LiteGame/Battle/InputOther/KeyboardSource.cs", 1)]
         [InlineData("Assets/LiteGame/InputOther/KeyboardSource.cs", 1)]
         [InlineData("Assets/LiteGame/Input/KeyboardSource.cs", 1)]
@@ -751,10 +754,10 @@ namespace LiteFramework.Tests
                 ScanTarget t = ScanTargets.Default[i];
                 if (Array.IndexOf(t.Rules, LintRule.R15PlatformFork) < 0) continue;
                 if (t.Root == "Assets/LiteGame") game = true;
-                if (t.Root == "Packages/com.litegame.framework/Runtime/Adapters/Unity") unity = true;
+                if (t.Root == "Assets/LiteFramework/Adapters/Unity") unity = true;
             }
             Assert.True(game, "R15 缺 Assets/LiteGame 受守根——产品侧平台分叉将不受把守");
-            Assert.True(unity, "R15 缺 Packages/com.litegame.framework/Runtime/Adapters/Unity 受守根——设备适配层将不受把守");
+            Assert.True(unity, "R15 缺 Assets/LiteFramework/Adapters/Unity 受守根——设备适配层将不受把守");
 
             // 允许面陈旧 = 静默失效（登记的收敛点搬迁后，规则会放行一条不存在的路径）
             string repoRoot = RepoRoot();

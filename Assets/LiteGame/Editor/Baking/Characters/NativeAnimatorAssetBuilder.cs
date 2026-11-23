@@ -1,9 +1,9 @@
+using LiteGame.Battle.Characters.Presentation.Profiles;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using LiteFramework.Core.Logging;
-using LiteGame.Battle.Characters.Profiles;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;

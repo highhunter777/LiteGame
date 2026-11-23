@@ -1,9 +1,8 @@
+using LiteGame.App.Flow.Battle;
+using LiteGame.Battle.Session.Entry.Logic.Contracts;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using LiteGame.Battle.Session.Entry;
-using LiteGame.Battle.Session.Runtime;
-using LiteGame.Battle.Session;
-using LiteGame.Battle.Session.RoomFlow;
+using LiteGame.App.Contracts.BattleLifecycle;
 using System;
 using LiteFramework;
 
@@ -34,31 +33,28 @@ namespace LiteGame.App.Lifecycle
         /// <summary>本次入场的操作句柄（阶段执行体验活/接管用；纯启动/测试参数时为 null）。</summary>
         internal readonly RoomFlowOperation RoomOperation;
 
-        internal readonly OfflineTrainingRequest OfflineTraining;
+        internal readonly LocalBattleRequest? LocalBattle;
 
         public ProcedureArgs(Exception error = null, IMatchSession session = null,
             bool testRoom = false, MetaJoin metaJoin = default)
             : this(error, session, testRoom, metaJoin, null) { }
 
         internal ProcedureArgs(Exception error, IMatchSession session, bool testRoom,
-            MetaJoin metaJoin, RoomFlowOperation roomOperation, OfflineTrainingRequest offlineTraining = null)
+            MetaJoin metaJoin, RoomFlowOperation roomOperation, LocalBattleRequest? localBattle = null)
         {
             Error = error;
             Session = session;
             TestRoom = testRoom;
             MetaJoin = metaJoin;
             RoomOperation = roomOperation;
-            OfflineTraining = offlineTraining;
+            LocalBattle = localBattle;
         }
 
         /// <summary>带上本次入场操作句柄（阶段机 payload 只读复制）。</summary>
         internal ProcedureArgs WithRoomOperation(RoomFlowOperation operation)
-            => new ProcedureArgs(Error, Session, TestRoom, MetaJoin, operation, OfflineTraining);
+            => new ProcedureArgs(Error, Session, TestRoom, MetaJoin, operation, LocalBattle);
 
-        /// <summary>训练入场先关闭菜单，资源释放后等待菜单恢复再回 Main。</summary>
-        internal static ProcedureArgs ForOfflineTraining(
-            Func<CancellationToken, UniTask> preparePages, Func<CancellationToken, UniTask> returnToMenu)
-            => new ProcedureArgs(null, null, false, default, null,
-                new OfflineTrainingRequest(preparePages, returnToMenu));
+        internal static ProcedureArgs ForLocalBattle(LocalBattleRequest request, RoomFlowOperation operation)
+            => new ProcedureArgs(null, null, false, default, operation, request);
     }
 }

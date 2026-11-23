@@ -1,4 +1,4 @@
-using LiteGame.Modules.Config;
+using LiteSim.Config;
 using System;
 using System.Collections.Generic;
 using LiteFramework;

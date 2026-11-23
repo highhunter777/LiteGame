@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using LiteFramework.Adapters.Newtonsoft;
 using Newtonsoft.Json;
 using Server.Features.Contracts.Profile;
-using MatchResultSubmission = MetaWire.MatchResultSubmission;
+using MatchResultSubmission = LiteProtocol.MetaWire.Match.MatchResultSubmission;
 
 namespace Server.Apps.GameRoom.Storage
 {

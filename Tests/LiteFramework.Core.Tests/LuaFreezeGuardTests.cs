@@ -60,7 +60,7 @@ namespace LiteFramework.Core.Tests
         {
             string root = RepoRoot();
             var offenders = new List<string>();
-            foreach (string scanRoot in new[] { "Assets/LiteGame", "Packages/com.litegame.framework" })
+            foreach (string scanRoot in new[] { "Assets/LiteGame", "Assets/LiteFramework" })
             {
                 string dir = Path.Combine(root, scanRoot.Replace('/', Path.DirectorySeparatorChar));
                 if (!Directory.Exists(dir)) continue;

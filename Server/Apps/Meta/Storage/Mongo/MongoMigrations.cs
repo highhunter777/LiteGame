@@ -4,6 +4,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Server.Features.Contracts.Persistence;
 using MongoDB.Driver;
+using Server.Apps.Meta.Auth.Mongo;
+using Server.Apps.Meta.Profile.Mongo;
 
 namespace Server.Apps.Meta.Storage.Mongo
 {

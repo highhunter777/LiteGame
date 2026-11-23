@@ -15,7 +15,7 @@ namespace LiteFramework.Core.Tests
     /// </summary>
     public sealed class CoreEngineFreeGuardTests
     {
-        private const string CoreRelativeRoot = "Packages/com.litegame.framework/Runtime/Core";
+        private const string CoreRelativeRoot = "Assets/LiteFramework/Core";
 
         /// <summary>引擎标志串：命中即视为 Core 依赖了 Unity。</summary>
         private static readonly (string Token, Regex Pattern)[] Forbidden =

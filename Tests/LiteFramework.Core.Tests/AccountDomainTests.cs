@@ -1,3 +1,5 @@
+using LiteGame.Business.Account.Login.Logic;
+using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.App.Lifecycle;
 using LiteGame.App.Contracts.BattleLifecycle;
 using System;
@@ -6,11 +8,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteGame;
-using MetaWire;
 using Xunit;
-using LiteGame.Account;
-using LiteGame.Lobby;
-using LiteGame.Account.Http;
 using LiteFramework.Core.Scope;
 namespace LiteFramework.Core.Tests
 {
@@ -73,31 +71,6 @@ namespace LiteFramework.Core.Tests
             }
         }
 
-        private sealed class FakeAccountSession : global::LiteGame.Lobby.Http.ILobbyAccountSession
-        {
-            public string AccountId => "acc-1";
-            public bool IsLoggedIn => true;
-
-            public UniTask<MetaCall<IReadOnlyList<LobbyInstanceView>>> ListRoomsAsync(CancellationToken ct = default)
-                => UniTask.FromResult(MetaCall<IReadOnlyList<LobbyInstanceView>>.OkResult(new LobbyInstanceView[0]));
-
-            public UniTask<MetaCall<JoinTicketInfo>> RequestJoinTicketAsync(string roomId, CancellationToken ct = default)
-                => UniTask.FromResult(MetaCall<JoinTicketInfo>.Failed(MetaFailure.Network("unused")));
-
-            public UniTask<MetaCall<JoinTicketInfo>> CreateRoomTicketAsync(int mapId = 0, int expectedPlayers = 0,
-                CancellationToken ct = default)
-                => UniTask.FromResult(MetaCall<JoinTicketInfo>.Failed(MetaFailure.Network("unused")));
-
-            public UniTask<MetaCall<JoinTicketInfo>> CreateRoomTicketAsync(int mapId, int expectedPlayers,
-                string template, string gmKey, CancellationToken ct = default)
-                => UniTask.FromResult(MetaCall<JoinTicketInfo>.Failed(MetaFailure.Network("unused")));
-
-            public UniTask<MetaCall<IReadOnlyList<MatchRecordInfo>>> ListRecordsAsync(int limit, CancellationToken ct = default)
-                => UniTask.FromResult(MetaCall<IReadOnlyList<MatchRecordInfo>>.OkResult(new MatchRecordInfo[0]));
-
-            public void Logout(string reason) { }
-        }
-
         private sealed class FakeDomain : IAccountDomain
         {
             private readonly Recorder _log;
@@ -112,10 +85,14 @@ namespace LiteFramework.Core.Tests
             public bool IsOpen { get; private set; } = true;
             public string AccountId => "acc-1";
             public ClientScope Scope => _scope;
-            public AccountSession Account { get; } = new AccountSession("acc-1", "tok-1");
+            public IAccountSessionFacts Account { get; } = new AccountSession("acc-1", "tok-1");
 
             /// <summary>Close 时账户域是否仍在开（调度期不得自拆）。</summary>
             public bool OpenWhenClosed { get; private set; }
+
+            public UniTask<MetaCall<T>> ExecuteAuthorizedAsync<T>(
+                Func<string, CancellationToken, UniTask<MetaCall<T>>> request, CancellationToken ct)
+                => throw new NotSupportedException();
 
             public void Open(string accountId, string accessToken) => IsOpen = true;
 

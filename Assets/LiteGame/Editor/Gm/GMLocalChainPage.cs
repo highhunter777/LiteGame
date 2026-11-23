@@ -1,4 +1,4 @@
-using LiteGame.Battle.Session.Entry;
+using LiteGame.App.Flow.Battle;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -8,7 +8,6 @@ using System.Threading.Tasks;
 using LiteGame.Editor.Toolchain.Window;
 using UnityEditor;
 using UnityEngine;
-using LiteGame.Battle.Session;
 
 
 namespace LiteGame.Editor.Gm
@@ -174,7 +173,7 @@ namespace LiteGame.Editor.Gm
 
         private static string ReadBuildHash(string root)
         {
-            string gcs = Path.Combine(root, "Packages", "com.litegame.sync", "Protocol", "BuildHash.g.cs");
+            string gcs = Path.Combine(root, "Packages", "com.litegame.shared", "Runtime", "Protocol", "BuildHash.g.cs");
             if (!File.Exists(gcs)) return "-";
             foreach (string line in File.ReadAllLines(gcs))
             {

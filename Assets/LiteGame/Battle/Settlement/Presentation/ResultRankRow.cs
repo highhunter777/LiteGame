@@ -1,5 +1,5 @@
 using System;
-using LiteGame.App.Pages;
+using LiteGame.HotFramework.UI.Pages;
 using UnityEngine;
 using UnityEngine.UI;
 

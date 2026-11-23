@@ -45,16 +45,10 @@ public partial class Tables
     
     private void ResolveRef()
     {
-        Tbmap.ResolveRef(this);
-        Tbbattlestrategy.ResolveRef(this);
-        Tbcombatgeom.ResolveRef(this);
-        Tbcombatnum.ResolveRef(this);
         Tbcontententry.ResolveRef(this);
         Tbcrosshair.ResolveRef(this);
-        Tbentityconfig.ResolveRef(this);
         Tbitemconfig.ResolveRef(this);
         Tbltext.ResolveRef(this);
-        Tbmovementconfig.ResolveRef(this);
         Tbstrategy.ResolveRef(this);
         Tbweapon.ResolveRef(this);
     }

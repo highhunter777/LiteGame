@@ -1,9 +1,9 @@
+using LiteGame.Battle.Characters.Presentation;
 using System;
 using System.Globalization;
 using LiteGame.Editor.Toolchain.Contracts;
 using UnityEditor;
 using UnityEngine;
-using LiteGame.Battle.Characters;
 using LiteGame.Editor.Baking.Targets;
 
 

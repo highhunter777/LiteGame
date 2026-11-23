@@ -1,7 +1,14 @@
+using LiteGame.Business.Account.Login.Logic.Contracts;
+using LiteGame.Battle.Commands.Logic;
+using LiteGame.Battle.Input.Logic;
+using LiteGame.Battle.Map.Logic.Contracts;
+using LiteGame.Battle.Session.Entry.Logic.Contracts;
+using LiteGame.Battle.Session.Logic.Contracts;
+using LiteGame.Battle.Session.Online.Logic.Contracts;
+using LiteGame.Battle.Session.Online.Logic.Network;
+using LiteGame.Battle.Session.Online.Logic.Network.Session;
+using LiteGame.Battle.Session.Online.Logic.Room;
 using LiteGame.Battle.Session.Entry;
-using LiteGame.Battle.Session.Network;
-using LiteGame.Battle.Session.Room;
-using LiteGame.Battle.Session.Runtime;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using System;
@@ -11,25 +18,24 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteGame.Battle.Input;
 using LiteGame.Battle.Map;
-using LiteSync.Protocol.Proto;
+using LiteProtocol.Proto;
 using LiteSim;
-using LiteSync.Client;
-using MetaWire;
-using LiteGame.Account;
-using LiteGame.Account.Http;
+using LiteProtocol.MetaWire;
+using LiteProtocol.MetaWire.Lobby;
+using LiteProtocol.MetaWire.Login;
+using LiteProtocol.MetaWire.Match;
 using LiteGame.Battle.Commands;
 using LiteGame.Battle.Session;
 using LiteGame.Battle.View;
 using LiteFramework.Core.Scope;
 using LiteFramework.Services.Scene;
 using LiteSim.Match;
-using LiteSync.Client.Session;
 
 
 namespace LiteGame.Tests.EditMode
 {
     /// <summary>可控 Meta 客户端：票据响应由测试完成点决定，忽略取消（复现晚到成功）。</summary>
-    internal sealed class ControlledMetaClient : global::LiteGame.Lobby.Http.ILobbyMetaClient, IAccountMetaClient
+    internal sealed class ControlledMetaClient : global::LiteGame.Business.Lobby.Rooms.Logic.Contracts.ILobbyMetaClient, IAccountMetaClient
     {
         public bool GateTickets;
         public int TicketCalls;
@@ -226,7 +232,7 @@ namespace LiteGame.Tests.EditMode
         public bool HasStarted => true;
         public bool HasSimulation => true;
         public BattleRunOutcome? Outcome => null;
-        public LiteSync.Protocol.Proto.MatchEnded MatchResult => null;
+        public LiteProtocol.Proto.MatchEnded MatchResult => null;
         public int PlayerId => -1;
         public long ReconcileCount => 0;
         public MatchTestRules Rules => null;

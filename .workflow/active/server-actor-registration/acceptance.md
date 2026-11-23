@@ -59,3 +59,33 @@
 - 2026-11-22。修正 `BattleMatchTimerEditModeTests` 命名空间，Unity 重编译无错误、目标 EditMode 5/5；测试工程排除本地旧产物目录，L1 可编译并实际运行。
 - 真实本地双拓扑 2/2：游客登录、签票、安全信封 KCP 入房、60Hz JoinAck、鉴权 GM 开局和踢线、原席位重连和恢复、双方 TimeLimit、按账号查询真实 Mongo。修复重绑时保留席位 Principal 与 BuildHash 后，每场一份归档、两条账本，负种子原样持久化，Outbox 完成且未弃置。临时用例已移除。证据：`Library/ActorQa/precommit-chain/logs/real-chain.trx`。
 - L1 不计通过：客户端接口归属守卫 1 项失败，Meta 的两项既有进程用例在 L1 默认输出布局下找不到 Debug 宿主。独立构建的真实进程链与 L1 默认产物布局是不同验证项。
+
+## ServerHost 职责拆分
+
+- 2026-11-22，未提交。`RoomLifecycle` 管登记、预留回滚及终态摘路由，`RoomOperatorService` 管 GM 预检、暂存和转发。复用注册表、邮箱及归属 Worker；建房发布、GM FIFO、终态回传及注销票据的顺序不变。
+- 新宿主组合构建通过，LiteNet 全量 575/575。复用上轮回环客户端夹具的编译产物，连接新构建的 LocalDev 和独立服务；真实双拓扑 2/2，覆盖 60Hz 入房、GM 开局与踢线、重连、超时结算及 Mongo 双账号查询。证据：`Library/ActorQa/host-split-logs/`。
+- 架构守卫 145 文件、0 违规，双哈希、Doc 门禁通过。L1 仍为上轮同一项客户端接口归属失败及两项默认输出布局缺宿主 DLL；本批未改客户端、Sim 回环、战斗协议和帧率。
+
+## Worker 回传、席位与结算交接
+
+- 2026-11-22，未提交。`RoomOutputApplier` 按显式房间应用输出，删除宿主的临时当前房间状态；`RoomSeatBindings` 统一宿主入座、重绑、释放与结算账号映射。保持会话代次校验、迟到入房补偿、终态回传顺序、隐藏房不落账和正式房 Outbox 行为。
+- LocalDev 组合构建通过，LiteNet 全量 575/575；用上轮回环夹具的编译产物连接本轮新建的真实宿主，双拓扑 2/2（60Hz 入房、GM、重连、自然结算、Mongo 双账号查询）。证据：`Library/ActorQa/output-split-logs/`。
+- 架构守卫 147 文件、0 违规，双哈希和 Doc 通过。L1 仍为上轮相同三项失败；客户端、Sim 回环、战斗协议、60Hz 与控制队列优先级未改。
+
+## 功能模块归位
+
+- 2026-11-22，未提交。房间信封归 GameRoom 的 Rooms；Meta 业务 HTTP 归 Auth、Lobby、Profile，通用 HTTP 基础设施不搬。表和地图加载归 Features/Room/Tables，ReplayTool 的项目引用和构建产物均不再依赖部署入口。
+- LiteNet 全量 575/575、Meta 155/155、真实双拓扑 2/2；Unity 重编译无错误。构建计划 14/14、架构守卫 8/8、双哈希和 Doc 通过；握手共享哈希不变。L1 只剩两项默认布局缺宿主 DLL，隔离产物中的对应进程用例均通过。证据：`Library/ActorQa/module-layout-logs/`。
+
+## 房间准入、Meta 存储与房间邮箱归位
+
+- 2026-11-22，未提交。GameRoom 入站分发与 `SessionRegistry` 归 `Rooms`，准入、限流及重连归 `Rooms/Admission`。账号 Mongo 适配器归 `Auth/Mongo`，账本与战绩归 `Profile/Mongo`，共享迁移等留在 `Storage/Mongo`，实例密钥校验归 `Auth`。房间三通道邮箱归 `Features/Room/Hosting`，撤销空置 `Realtime` 域。
+- 三宿主组合构建通过。LiteNet 575/575、Meta 155/155、真实 Mongo 定向 16/16。复用既有回环测试产物连接本轮构建的宿主，真实双拓扑 2/2，覆盖 60Hz KCP 入房、GM、原席位重连、自然结算及 Mongo 双账号查询。证据：`Library/ActorQa/domain-cohesion-logs/`。
+- 服务端架构守卫扫描 149 文件、0 违规，自测 8/8。Doc 门禁与 `git diff --check` 通过。共享哈希仍是 `a0ab214b7b51af88`，Meta 哈希为 `6f38320bafca9121`，双哈希校验通过。
+- L1 复跑通过命名空间及构建阶段。Meta 的 `ProductionProcessesRegisterIssueAndJoin` 两种拓扑仍因默认 Release 布局缺少用例硬编码的 Debug 宿主 DLL 失败，L1 未通过。
+
+## Meta 进程测试清理
+
+- 2026-11-22，按用户裁决删除 `ProductionProcessesRegisterIssueAndJoin` 的 `LocalDev` 与独立进程两个分支及专用宿主路径生成接线。失败发生在测试夹具加载 DLL 时。保留大厅邮箱与 HTTP 测试，以及 L3 的联机和持久化用例。上一批本地真实双拓扑证据仍见 `Library/ActorQa/domain-cohesion-logs/real-chain.trx`。
+- `python scripts/gate/test.py --suite L1 --profile PullRequest` 构建通过，Meta 121/121。全量 L1 剩余 1 项失败，`LiteFramework.Core.Tests` 的顶层目录守卫报告 `Assets/HybridCLR` 未登记。结果见 `TestResults/*-pullrequest-20261122-044841.trx`。
+- Meta 全集 Release 复跑 153/153，结果见 `TestResults/meta-process-cleanup-full.trx`。Doc 门禁通过。

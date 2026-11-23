@@ -159,7 +159,7 @@ namespace LiteGame.Editor.Baking.Tooling
         /// <summary>判定参数导出（读取当前调试内核的覆写实例；未装配即空态报告）。</summary>
         private static string ExportSimParams(bool confirm)
         {
-            global::LiteGame.Battle.Config.SimParamsOverrides overrides =
+            global::LiteGame.Battle.Config.Logic.SimParamsOverrides overrides =
                 global::LiteGame.Editor.Gm.GMEditorResolve.Kernel?.SimParams;
             return SimParamsExporter.TryExport(overrides, confirm, out string report, out string error)
                 ? report

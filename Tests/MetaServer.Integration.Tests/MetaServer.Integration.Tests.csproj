@@ -41,6 +41,8 @@
     <!-- 测试地图夹具源链接（与 LiteSim.Core.Tests/LiteNet.Tests 共编同一份 TestMaps 单源）：
          多图批 L3 用例按训练场快照摘要对账房间端解析出的判定图 -->
     <Compile Include="..\LiteSim.Core.Tests\TestMaps.cs" Link="Test\TestMaps.cs" />
+    <Compile Include="../../Assets/LiteGame/Battle/Session/Online/Logic/Network/Session/*.cs" Link="Session/Network/%(Filename)%(Extension)" />
+    <Compile Include="../../Assets/LiteGame/Battle/Session/Online/Logic/Network/Wire/*.cs" Link="Session/Wire/%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

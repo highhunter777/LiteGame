@@ -1,6 +1,7 @@
+using LiteCodec;
 using System;
-using LiteSync.Protocol.Proto;
-using LiteSync.Protocol;
+using LiteProtocol.Proto;
+using LiteProtocol;
 using Xunit;
 namespace LiteNet.Tests
 {

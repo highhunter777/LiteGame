@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>true</IsPackable>
+    <!-- Unity ignores dot-prefixed directories, including dotnet's generated sources. -->
+    <BaseIntermediateOutputPath>.dotnet/obj/</BaseIntermediateOutputPath>
+    <BaseOutputPath>.dotnet/bin/</BaseOutputPath>
+  </PropertyGroup>
+</Project>

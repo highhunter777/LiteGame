@@ -214,6 +214,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   DirectToTraining: 0
+  LocalTest: {fileID: 11400000, guid: 0788d87d8775bc2409be6956855b3f5b, type: 2}
+  LocalCheats: {fileID: 11400000, guid: af496c95cea8a8645887ff6761320698, type: 2}
   LaserSight: 1
   DamageNumbers: 1
   AutoHeadshot: 0

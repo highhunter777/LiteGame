@@ -1,4 +1,6 @@
-using LiteGame.Battle.Session.RoomFlow;
+using LiteGame.Business.Account.Login.Logic.Contracts;
+using LiteGame.Business.Account.Login.Logic.Http;
+using LiteGame.Battle.Session.Entry.Logic;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -7,9 +9,10 @@ using LiteGame;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine.TestTools;
-using MetaWire;
-using LiteGame.Account.Http;
-using LiteGame.Lobby;
+using LiteProtocol.MetaWire;
+using LiteProtocol.MetaWire.Lobby;
+using LiteProtocol.MetaWire.Login;
+using LiteProtocol.MetaWire.Match;
 
 
 namespace LiteGame.Tests.EditMode
@@ -19,8 +22,8 @@ namespace LiteGame.Tests.EditMode
     /// </summary>
     public sealed class MetaClientEditModeTests : UnityTestBase
     {
-        private static global::LiteGame.Lobby.Http.LobbyMetaClient Client(LocalHttpTestServer server, int timeoutSeconds = 5)
-            => new global::LiteGame.Lobby.Http.LobbyMetaClient(new MetaHttpClient(server.BaseUrl, timeoutSeconds, new global::LiteFramework.Adapters.Newtonsoft.NewtonsoftJsonCodec()), new global::LiteFramework.Adapters.Newtonsoft.NewtonsoftJsonCodec(),
+        private static global::LiteGame.Business.Lobby.Rooms.Logic.Http.LobbyMetaClient Client(LocalHttpTestServer server, int timeoutSeconds = 5)
+            => new global::LiteGame.Business.Lobby.Rooms.Logic.Http.LobbyMetaClient(new MetaHttpClient(server.BaseUrl, timeoutSeconds, new global::LiteFramework.Adapters.Newtonsoft.NewtonsoftJsonCodec()), new global::LiteFramework.Adapters.Newtonsoft.NewtonsoftJsonCodec(),
                 () => "req-test");
 
         private static AccountMetaClient AccountClient(LocalHttpTestServer server, int timeoutSeconds = 5)

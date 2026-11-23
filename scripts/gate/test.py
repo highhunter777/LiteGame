@@ -103,6 +103,12 @@ class SuiteError(RuntimeError):
 
 def _restore_and_build(name, project, dotnet):
     projects = discover_projects(project)
+    # Server projects restore the shared packages from the local feed.
+    packer = project / "scripts" / "build" / "pack-shared.py"
+    if packer.exists():
+        info("quality/test", "-> ensure shared packages (LocalPackages/)")
+        run_or_raise([sys.executable, str(packer), "--ensure"], f"{name} shared package pack failed", cwd=project)
+
     for project_file in projects:
         project_name = project_file.stem
         info("quality/test", f"-> restore {project_name} (parallelism disabled)")
@@ -124,11 +130,6 @@ def _restore_and_build(name, project, dotnet):
         )
 
     solution = project / "Tests" / "Tests.slnx"
-    # 共享包（服务端以 PackageReference 消费）：缺件/过期才重打，产物在 LocalPackages/（不入库）
-    packer = project / "scripts" / "build" / "pack-shared.py"
-    if packer.exists():
-        info("quality/test", "-> ensure shared packages (LocalPackages/)")
-        run_or_raise([sys.executable, str(packer), "--ensure"], f"{name} shared package pack failed", cwd=project)
     info("quality/test", "-> restore solution (shared packages feed)")
     run_or_raise(
         [

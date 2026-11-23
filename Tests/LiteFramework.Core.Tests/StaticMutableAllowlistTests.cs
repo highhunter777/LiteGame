@@ -14,23 +14,22 @@ namespace LiteFramework.Core.Tests
         /// <summary>存量基线（路径 :: 字段名）。</summary>
         private static readonly HashSet<string> Allowed = new HashSet<string>(StringComparer.Ordinal)
         {
-            "Assets/LiteGame/Battle/Dev/Session/DevStartupConfig.cs :: DirectToTrainingEnabled",
-            "Assets/LiteGame/Battle/Camera/LookTuning.cs :: AdsScaleDevOverride",
-            "Assets/LiteGame/Battle/Camera/LookTuning.cs :: SensitivityDevOverride",
-            "Assets/LiteGame/Battle/Hud/Crosshair/CrosshairFeel.cs :: BurstCapDevOverride",
-            "Assets/LiteGame/Battle/Hud/Crosshair/CrosshairFeel.cs :: BurstGrowthDevOverride",
-            "Assets/LiteGame/Battle/Hud/Crosshair/CrosshairFeel.cs :: BurstRecoverDevOverride",
-            "Assets/LiteGame/Battle/Hud/Crosshair/CrosshairFeel.cs :: KickDevOverride",
-            "Assets/LiteGame/Battle/Hud/Crosshair/CrosshairFeel.cs :: KickRecoverDevOverride",
-            "Assets/LiteGame/Battle/Hud/Crosshair/CrosshairFeel.cs :: StaticMaxDevOverride",
-            "Assets/LiteGame/Battle/Characters/Drivers/Grip/GripTuning.cs :: TorsoWeightDevOverride",
+            "Assets/LiteGame/Battle/Camera/Presentation/LookTuning.cs :: AdsScaleDevOverride",
+            "Assets/LiteGame/Battle/Camera/Presentation/LookTuning.cs :: SensitivityDevOverride",
+            "Assets/LiteGame/Battle/Hud/Presentation/Crosshair/CrosshairFeel.cs :: BurstCapDevOverride",
+            "Assets/LiteGame/Battle/Hud/Presentation/Crosshair/CrosshairFeel.cs :: BurstGrowthDevOverride",
+            "Assets/LiteGame/Battle/Hud/Presentation/Crosshair/CrosshairFeel.cs :: BurstRecoverDevOverride",
+            "Assets/LiteGame/Battle/Hud/Presentation/Crosshair/CrosshairFeel.cs :: KickDevOverride",
+            "Assets/LiteGame/Battle/Hud/Presentation/Crosshair/CrosshairFeel.cs :: KickRecoverDevOverride",
+            "Assets/LiteGame/Battle/Hud/Presentation/Crosshair/CrosshairFeel.cs :: StaticMaxDevOverride",
+            "Assets/LiteGame/Battle/Characters/Presentation/Drivers/Grip/GripTuning.cs :: TorsoWeightDevOverride",
         };
 
         [Fact]
         public void 静态可变字段仅限基线()
         {
             string root = RepoRoot();
-            string[] roots = { "Packages/com.litegame.framework/Runtime/Services", "Packages/com.litegame.framework/Runtime/Hosting", "Assets/LiteGame", "Packages/com.litegame.framework", "Packages/com.litegame.sim", "Packages/com.litegame.net", "Packages/com.litegame.sync" };
+            string[] roots = { "Assets/LiteFramework/Services", "Assets/LiteFramework/Hosting", "Assets/LiteGame", "Assets/LiteFramework", "Packages/com.litegame.shared/Runtime" };
             var rx = new Regex(@"^\s*public\s+static\s+(?!readonly\b)(?!const\b)(?!class\b)(?!partial\b)(?!void\b)(?!event\b)[\w<>,\[\]\.]+\s+([A-Za-z_]\w*)\s*(=[^=>]|;)");
             var offenders = new List<string>();
             foreach (string dir in roots)
@@ -40,7 +39,7 @@ namespace LiteFramework.Core.Tests
                 foreach (string file in Directory.GetFiles(full, "*.cs", SearchOption.AllDirectories))
                 {
                     string rel = Path.GetRelativePath(root, file).Replace('\\', '/');
-                    // kcp2k 是第三方 vendor（Packages/com.litegame.net/Transport/Kcp/Vendor），其静态日志钩子不属自有代码基线。
+                    // kcp2k 是第三方 vendor（Packages/com.litegame.shared/Runtime/Net/Transport/Kcp/Vendor），其静态日志钩子不属自有代码基线。
                     if (rel.Contains("/Transport/Kcp/Vendor/")) continue;
                     foreach (string line in File.ReadAllLines(file))
                     {

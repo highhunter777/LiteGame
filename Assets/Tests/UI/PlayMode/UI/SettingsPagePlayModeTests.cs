@@ -1,8 +1,12 @@
+using LiteGame.App.Contracts.Navigation;
+using LiteGame.Business.Account.Login.Logic;
+using LiteGame.Business.Account.Login.Logic.Contracts;
+using LiteGame.Business.Settings.Preferences.Logic.Contracts;
+using LiteGame.Battle.Map.Logic.Contracts;
 using LiteGame.App.Contracts.BattleLifecycle;
-using LiteGame.Account;
 using LiteFramework.Core.Scope;
 using LiteFramework.Hosting.Identity;
-using MetaWire;
+using LiteProtocol.MetaWire.Login;
 using System;
 using LiteSim.Map;
 using System.Collections;
@@ -15,9 +19,8 @@ using LiteFramework.Services.UI.Navigation;
 using LiteFramework.Services.UI.Service;
 using LiteFramework.Services.UI.Widgets.Nav;
 using LiteGame.Battle.Map;
-using LiteGame.Settings;
 using LiteGame.App.Pages;
-using LiteGame.Settings.Presentation;
+using LiteGame.Business.Settings.Preferences.Presentation;
 using LiteSim;
 using LiteTesting;
 using LiteTesting.Unity;
@@ -25,9 +28,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
-using LiteGame.Account.Http;
-using LiteGame.Lobby;
-using LiteGame.Battle.Session.Room;
+
 using LiteFramework.Services.Localization;
 
 

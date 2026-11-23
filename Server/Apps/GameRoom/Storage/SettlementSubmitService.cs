@@ -4,8 +4,8 @@ using System.Net.Http;
 using System.Threading;
 using Server.Features.Room.Kernel;using Server.Features.Contracts.Persistence;
 using Server.Features.Contracts.Profile;
-using MatchResultSubmission = MetaWire.MatchResultSubmission;
-using PlayerResultEntry = MetaWire.PlayerResultEntry;
+using MatchResultSubmission = LiteProtocol.MetaWire.Match.MatchResultSubmission;
+using PlayerResultEntry = LiteProtocol.MetaWire.Match.PlayerResultEntry;
 
 namespace Server.Apps.GameRoom.Storage
 {

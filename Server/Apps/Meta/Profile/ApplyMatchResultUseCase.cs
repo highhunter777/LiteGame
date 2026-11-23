@@ -63,7 +63,7 @@ namespace Server.Apps.Meta.Profile
             }
         }
 
-        public async Task<Result> ExecuteAsync(MetaWire.MatchResultSubmission submission, CancellationToken ct)
+        public async Task<Result> ExecuteAsync(LiteProtocol.MetaWire.Match.MatchResultSubmission submission, CancellationToken ct)
         {
             IReadOnlyList<string> errors = Validate(submission);
             if (errors.Count > 0)
@@ -91,7 +91,7 @@ namespace Server.Apps.Meta.Profile
             bool hasConflict = false;
             try
             {
-                foreach (MetaWire.PlayerResultEntry entry in submission.Players)
+                foreach (LiteProtocol.MetaWire.Match.PlayerResultEntry entry in submission.Players)
                 {
                     string operationId = ResolveOperationId(submission.MatchId, entry);
                     SettlementOutcome outcome = await _ledger.ApplyAsync(new SettlementWrite(
@@ -124,12 +124,12 @@ namespace Server.Apps.Meta.Profile
         }
 
         /// <summary>提交载荷 → 归档记录（账号映射/结果事实；账本增量不进归档——查询面不需要）。</summary>
-        private static MatchResultArchiveEntry ToArchiveEntry(MetaWire.MatchResultSubmission submission)
+        private static MatchResultArchiveEntry ToArchiveEntry(LiteProtocol.MetaWire.Match.MatchResultSubmission submission)
         {
             var players = new MatchResultPlayerEntry[submission.Players.Count];
             for (int i = 0; i < players.Length; i++)
             {
-                MetaWire.PlayerResultEntry p = submission.Players[i];
+                LiteProtocol.MetaWire.Match.PlayerResultEntry p = submission.Players[i];
                 players[i] = new MatchResultPlayerEntry(p.PlayerId, p.AccountId, p.Kills, p.Deaths);
             }
             return new MatchResultArchiveEntry(submission.MatchId, submission.Seed, submission.FinalFrame,
@@ -138,7 +138,7 @@ namespace Server.Apps.Meta.Profile
 
         /// <summary>幂等键解析：显式供给优先；缺省按 (matchId, playerId) 确定性派生——
         /// 同局重投恒命中同账目（压实后重枚举/响应丢失重试均收敛）。</summary>
-        private static string ResolveOperationId(string matchId, MetaWire.PlayerResultEntry entry)
+        private static string ResolveOperationId(string matchId, LiteProtocol.MetaWire.Match.PlayerResultEntry entry)
         {
             if (!string.IsNullOrEmpty(entry.OperationId)) return entry.OperationId;
             return "match:" + matchId + ":" + entry.PlayerId;
@@ -172,7 +172,7 @@ namespace Server.Apps.Meta.Profile
         }
 
         /// <summary>形状边界（落库前拒绝，一次报全；不回显字段值）。</summary>
-        private static IReadOnlyList<string> Validate(MetaWire.MatchResultSubmission submission)
+        private static IReadOnlyList<string> Validate(LiteProtocol.MetaWire.Match.MatchResultSubmission submission)
         {
             var errors = new List<string>();
             if (submission == null)
@@ -201,7 +201,7 @@ namespace Server.Apps.Meta.Profile
                 var seen = new HashSet<string>(StringComparer.Ordinal);
                 for (int i = 0; i < submission.Players.Count; i++)
                 {
-                    MetaWire.PlayerResultEntry entry = submission.Players[i];
+                    LiteProtocol.MetaWire.Match.PlayerResultEntry entry = submission.Players[i];
                     if (entry == null)
                     {
                         errors.Add("players[" + i + "] 为空");

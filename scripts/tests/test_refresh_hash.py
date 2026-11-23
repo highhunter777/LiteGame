@@ -11,7 +11,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "codegen"))
 
-BUILD_HASH_REL = "Packages/com.litegame.sync/Protocol/BuildHash.g.cs"
+BUILD_HASH_REL = "Packages/com.litegame.shared/Runtime/Protocol/BuildHash.g.cs"
 
 
 def load(name, relative):

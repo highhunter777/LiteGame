@@ -1,3 +1,4 @@
+using LiteGame.Battle.Input.Logic;
 using LiteSim.Input;
 using LiteSim.Determinism;
 using LiteFramework;
@@ -60,9 +61,9 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void InputFrame_原GUID双向及唯一编译归属()
         {
-            const string source = "Packages/com.litegame.sim/Input/SimInputFrame.cs";
+            const string source = "Packages/com.litegame.shared/Runtime/Sim/Input/SimInputFrame.cs";
             const string sourceGuid = "34c1017b98a8747e811b81c6a03f65b4";
-            const string inputRoot = "Packages/com.litegame.sim/Input";
+            const string inputRoot = "Packages/com.litegame.shared/Runtime/Sim/Input";
             const string rootGuid = "1daf97028bda7654c91cc2f43c4091fc";
             Assert.AreEqual(sourceGuid, UnityEditor.AssetDatabase.AssetPathToGUID(source));
             Assert.AreEqual(source, UnityEditor.AssetDatabase.GUIDToAssetPath(sourceGuid));
@@ -82,7 +83,7 @@ namespace LiteGame.Tests.EditMode
                 }
             }
             Assert.AreEqual(1, owners);
-            const string previousRoot = "Packages/com.litegame.sim/Scripts/Pipeline/Input";
+            const string previousRoot = "Packages/com.litegame.shared/Runtime/Sim/Scripts/Pipeline/Input";
             Assert.IsFalse(System.IO.File.Exists(previousRoot + "/SimInputFrame.cs"));
             Assert.IsFalse(System.IO.File.Exists(previousRoot + "/SimInputFrame.cs.meta"));
         }

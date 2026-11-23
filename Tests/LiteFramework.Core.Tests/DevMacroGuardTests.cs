@@ -15,7 +15,7 @@ namespace LiteFramework.Core.Tests
         {
             string root = RepoRoot();
             var offenders = new List<string>();
-            string[] roots = { "Packages/com.litegame.framework/Runtime/Services", "Packages/com.litegame.framework/Runtime/Hosting", "Assets/LiteGame", "Packages/com.litegame.framework" };
+            string[] roots = { "Assets/LiteFramework/Services", "Assets/LiteFramework/Hosting", "Assets/LiteGame", "Assets/LiteFramework" };
 
             foreach (string relativeRoot in roots)
             {

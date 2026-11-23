@@ -1,17 +1,19 @@
 {
-    "name": "LiteGame.Bootstrap",
-    "rootNamespace": "LiteGame",
-    "references": [
-        "LiteFramework",
-        "UniTask"
-    ],
-    "includePlatforms": [],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "autoReferenced": true,
-    "defineConstraints": [],
-    "versionDefines": [],
-    "noEngineReferences": false
+  "name": "LiteGame.Bootstrap",
+  "rootNamespace": "LiteGame",
+  "references": [
+    "HybridCLR.Runtime",
+    "LiteFramework",
+    "UniTask",
+    "LiteFramework.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
 }

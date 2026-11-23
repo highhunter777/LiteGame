@@ -1,0 +1,14 @@
+{
+    "name": "LiteGame.HotFramework",
+    "rootNamespace": "LiteGame.HotFramework",
+    "references": [
+        "LiteFramework.Core",
+        "LiteFramework",
+        "DOTween.Modules",
+        "UniTask",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro"
+    ],
+    "autoReferenced": true,
+    "noEngineReferences": false
+}

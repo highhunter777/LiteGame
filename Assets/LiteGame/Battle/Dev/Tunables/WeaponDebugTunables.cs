@@ -1,3 +1,4 @@
+using LiteGame.Battle.Session.Local.Logic.Contracts;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using System.Collections.Generic;
 using LiteFramework;

@@ -1,3 +1,4 @@
+using LiteGame.Battle.Simulation.Prediction.Logic;
 using LiteSim.Combat.Config;
 using LiteSim;
 using LiteSim.Combat;
@@ -9,7 +10,6 @@ namespace LiteGame.Battle.Dev
     using Debug = UnityEngine.Debug;
 using LiteSim.Simulation;
 using LiteSim.World;
-using LiteSync.Client.Prediction;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
     /// <summary>

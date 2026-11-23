@@ -121,7 +121,7 @@ namespace LiteGame.Tests.UI.PlayMode
                 new Dictionary<string, string> { ["UI.Login.Title"] = "English Title" });
 
             var catalog = new StaticCatalog();
-            catalog.Add(PageLogin, layer: 0, fullScreen: true, "Assets/LiteGame/Account/Content/Page_Login.prefab");
+            catalog.Add(PageLogin, layer: 0, fullScreen: true, "Assets/LiteGame/Business/Account/Login/Content/Page_Login.prefab");
             catalog.Add(Dialog, layer: 3, fullScreen: false, "Assets/ShareResource/UI/Screens/Tmp_Dialog.prefab");
 
             _loginLogic = new CountingLogic();

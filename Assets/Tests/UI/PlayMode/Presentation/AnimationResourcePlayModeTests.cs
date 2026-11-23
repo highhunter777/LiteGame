@@ -1,10 +1,11 @@
+using LiteGame.Battle.Characters.Presentation;
+using LiteGame.Battle.Characters.Presentation.Drivers.Aim;
+using LiteGame.Battle.Characters.Presentation.Profiles;
+using LiteGame.Battle.View.Presentation.Entities;
 using System.Collections;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Services.Content.Loading;
 using LiteGame.Battle.Characters;
-using LiteGame.Battle.Characters.Drivers.Aim;
-using LiteGame.Battle.Characters.Profiles;
-using LiteGame.Battle.View.Entities;
 using LiteSim.Weapons;
 using LiteSim.World;
 using LiteTesting.Unity;

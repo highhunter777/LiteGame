@@ -16,7 +16,7 @@ using Server.Features.Logging;
 using Server.Features.Contracts.Lobby;
 using Server.Features.Contracts.Profile;
 using Server.Apps.GameRoom;
-using Server.Apps.GameRoom.Access;
+using Server.Apps.GameRoom.Rooms.Admission;
 using Server.Apps.GameRoom.Monitor;
 using Server.Apps.GameRoom.Storage;
 using Server.Apps.GameRoom.Boot;
@@ -130,7 +130,7 @@ namespace Server.Apps.GameRoom
             // ---- 批3 直迁件（《服务端宿主装配收敛专项设计》§5 批3）：宿主协作对象入容器 ---- 五件均无 IDisposable 面——释放拓扑不涉（容器只多跟踪不可释放单例）；构造公式单源在 ServerHost.Create* 静态族（与宿主缺省通道同一方法，防双源漂移）。
             services.AddSingleton(_ => new Ops());
             services.AddSingleton(sp => ServerHost.CreateRateLimiter(sp.GetRequiredService<RoomServerConfig>()));
-            services.AddSingleton(sp => ServerHost.CreateSessionManager(
+            services.AddSingleton(sp => ServerHost.CreateSessionRegistry(
                 sp.GetRequiredService<RoomServerConfig>(), firstRoom: null));
             services.AddSingleton(sp => ServerHost.CreateReconnectService(sp.GetRequiredService<RoomServerConfig>()));
             services.AddSingleton(sp => ServerHost.CreateAdmissionGate(
@@ -152,7 +152,7 @@ namespace Server.Apps.GameRoom
                 ops: sp.GetRequiredService<Ops>(),
                 rateLimiter: sp.GetRequiredService<RateLimiter>(),
                 admission: sp.GetRequiredService<JoinAdmissionGate>(),
-                sessions: sp.GetRequiredService<SessionManager>(),
+                sessions: sp.GetRequiredService<SessionRegistry>(),
                 reconnects: sp.GetRequiredService<ReconnectService>(),
                 mailboxRouting: true,
                 drainMailboxesImmediately: false,

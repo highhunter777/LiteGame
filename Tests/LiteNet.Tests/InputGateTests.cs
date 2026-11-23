@@ -1,6 +1,6 @@
 using LiteSim.Input;
-using LiteSync.Input;
-using LiteSync.Protocol;
+using LiteCodec.Input;
+using LiteProtocol;
 using LiteSim;
 using Server.Features.Room.Kernel;
 using Xunit;

@@ -1,11 +1,12 @@
-using LiteGame.Battle.View.Entities;
+using LiteGame.Battle.Feedback.Presentation;
+using LiteGame.Battle.Feedback.Presentation.DamageNumbers;
+using LiteGame.Battle.View.Presentation.Entities;
 using LiteSim.Combat.Events;
 using LiteSim.Determinism;
 using System.Collections.Generic;
 using LiteFramework;
 using LiteSim;
 using LiteSim.Weapons;
-using LiteGame.Battle.Feedback.DamageNumbers;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;

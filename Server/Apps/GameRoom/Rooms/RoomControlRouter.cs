@@ -1,6 +1,5 @@
 using System;
-using Server.Apps.GameRoom.Realtime;
-using Server.Features.Realtime;
+using Server.Features.Room.Hosting;
 
 namespace Server.Apps.GameRoom.Rooms
 {

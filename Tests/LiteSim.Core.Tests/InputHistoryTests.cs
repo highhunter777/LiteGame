@@ -1,8 +1,8 @@
+using LiteGame.Battle.Simulation.InputHistory.Logic;
 using LiteSim.Input;
 using System;
 using LiteSim;
 using Xunit;
-using LiteSync.Client.Prediction;
 
 
 namespace LiteSim.Tests

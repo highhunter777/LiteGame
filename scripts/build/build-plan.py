@@ -189,10 +189,10 @@ def _is_shared_path(path, shared_files, shared_targets, shared_links):
 
 def _area_for(path, shared_files, shared_targets, shared_links, meta_targets, meta_extra):
     p = path
-    if _is_shared_path(p, shared_files, shared_targets, shared_links):
-        return "shared"
     if p.lower().endswith(".proto"):
         return "proto"
+    if _is_shared_path(p, shared_files, shared_targets, shared_links):
+        return "shared"
     if p.startswith("Luban/Data/") or p.startswith("Luban/Defines/"):
         return "luban"
     if any(p == item or p.startswith(item.rstrip("/") + "/") for item in meta_targets) or p in meta_extra:
@@ -215,9 +215,8 @@ def _area_for(path, shared_files, shared_targets, shared_links, meta_targets, me
     if p.startswith("Assets/LiteGame/Modules/") and "/Content/" in p:
         return "content"
     if p.endswith(".cs") and (
-        p.startswith("Packages/com.litegame.framework/")
+        p.startswith("Assets/LiteFramework/")
         or p.startswith("Assets/LiteGame/")
-        or p.startswith("Packages/com.litegame.sim/")
         or p.startswith("Assets/LiteTesting/")
     ):
         return "client_code"
@@ -373,7 +372,8 @@ def drift_for_links(links, project, registered=None, wildcards=None):
 def classify(paths):
     build_hash = _load_build_hash()
     shared_files = {rel for rel, _ in build_hash.collect(
-        build_hash.SHARED_TARGETS, build_hash.SHARED_LINK_FILES, manifest='SHARED_LINK_FILES')}
+        build_hash.SHARED_TARGETS, build_hash.SHARED_LINK_FILES, manifest='SHARED_LINK_FILES',
+        excluded=build_hash.SHARED_EXCLUDED)}
     shared_targets = tuple(build_hash.SHARED_TARGETS)
     room_inputs, meta_inputs = _actual_link_sets()
     meta_targets = tuple(build_hash.META_TARGETS)
@@ -390,7 +390,8 @@ def classify(paths):
             continue
         seen.add(key)
         area_path = normalized[:-5] if normalized.endswith(".meta") else normalized
-        area = _area_for(area_path, shared_files, shared_targets, shared_links, meta_targets, meta_extra)
+        targets = () if area_path in build_hash.SHARED_EXCLUDED else shared_targets
+        area = _area_for(area_path, shared_files, targets, shared_links, meta_targets, meta_extra)
         findings.append(_finding_for(normalized, area, room_inputs, meta_inputs))
     findings.sort(key=lambda item: item["path"].lower())
     return findings
@@ -418,7 +419,7 @@ def _manifest_drift():
     for rel in CSProj_FILES:
         path = _repo_root() / rel
         links = parse_csproj(path.read_text(encoding="utf-8-sig"))
-        wildcards = WILDCARD_WHITELIST if rel == GAME_ROOM_PROJECT else ()
+        wildcards = WILDCARD_WHITELIST if rel == FEATURES_PROJECT else ()
         for entry in drift_for_links(links, rel, registered=registered, wildcards=wildcards):
             if entry["path"] in seen:
                 continue

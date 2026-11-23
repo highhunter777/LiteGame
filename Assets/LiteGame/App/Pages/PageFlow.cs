@@ -1,3 +1,6 @@
+using LiteGame.App.Flow.Battle;
+using LiteGame.Battle.Settlement.Logic.Contracts;
+using LiteGame.App.Contracts.Navigation;
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -6,11 +9,11 @@ using LiteFramework.Core.Logging;
 using LiteFramework.Services.UI.Form;
 using LiteFramework.Services.UI.Navigation;
 using LiteFramework.Services.UI.Service;
-using LiteGame.Account;
-using LiteGame.Battle.Session.Runtime;
-using LiteGame.Battle.Settlement;
+using LiteGame.Business.Account.Login.Logic;
+using LiteGame.Business.Account.Login.Logic.Contracts;
+using LiteGame.Business.Account.Login.Logic.Http;
 using LiteGame.Battle.Settlement.Presentation;
-using LiteGame.Settings.Presentation;
+using LiteGame.Business.Settings.Preferences.Presentation;
 
 namespace LiteGame.App.Pages
 {
@@ -22,6 +25,7 @@ namespace LiteGame.App.Pages
         private readonly ISettlementSummary _settlement;     // 结算摘要端口（行表全序/名次口径归 Battle）
 
         private Landing _landing;                            // 启动落点（对局失败回大厅的语境判据：dev 直入不强行开大厅）
+        private Landing? _localBattleReturn;
         private Func<UniTask<bool>> _savedPlatformBack;      // 对局菜单 Back 策略启用前的原装订（还原用）
         private long _recoveryGeneration;                    // 实例恢复代次：登录/宿主退出使旧恢复失效（不跨实例）
 
@@ -56,11 +60,28 @@ namespace LiteGame.App.Pages
             _landing = landing;
         }
 
-        internal async UniTask CloseOfflineMenuAsync(CancellationToken ct)
-            => await _nav.CloseIfOpenAsync(PageIds.Page_Offline, ct);
+        public UniTask PrepareLocalBattlePagesAsync(CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            _localBattleReturn = IsOpen(PageIds.Page_Offline) || _landing is Landing.None or Landing.Offline
+                ? Landing.Offline
+                : IsLoginOpen ? Landing.Login : Landing.Lobby;
+            return _nav.CloseAllAsync(ct);
+        }
 
-        internal async UniTask ShowOfflineMenuAsync(CancellationToken ct)
-            => await _nav.ReplaceAsync(PageIds.Page_Offline, ct: ct);
+        internal async UniTask RestoreLocalBattlePagesAsync(CancellationToken ct)
+        {
+            Landing? target = _localBattleReturn;
+            _localBattleReturn = null;
+            int? page = target switch
+            {
+                Landing.Offline => PageIds.Page_Offline,
+                Landing.Login => PageIds.Page_Login,
+                Landing.Lobby => PageIds.Page_Lobby,
+                _ => null
+            };
+            if (page.HasValue) await _nav.ReplaceAsync(page.Value, ct: ct);
+        }
 
         /// <summary>登录页是否已在场（账号重入的幂等判据）。</summary>
         public bool IsLoginOpen => IsOpen(PageIds.Page_Login);
@@ -84,6 +105,7 @@ namespace LiteGame.App.Pages
         /// <summary>使所有在途恢复失效（登录/宿主退出）；不触发导航。</summary>
         internal void InvalidateRecovery()
         {
+            _localBattleReturn = null;
             unchecked { _recoveryGeneration++; }
         }
 
@@ -99,7 +121,7 @@ namespace LiteGame.App.Pages
         /// <summary>
         /// 对局结束（对局运行端口 Ended）：正常结束（Completed + 冻结结果在）→ 结算页（带本局结果）。
         /// </summary>
-        public void OnMatchEnded(bool completed, LiteSync.Protocol.Proto.MatchEnded result, int localPlayerId,
+        public void OnMatchEnded(bool completed, LiteProtocol.Proto.MatchEnded result, int localPlayerId,
             long recoveryGeneration = long.MinValue)
         {
             // 登录页是账号重入的更高优先落点：旧房间清理/旧代次完成一律不得覆盖。

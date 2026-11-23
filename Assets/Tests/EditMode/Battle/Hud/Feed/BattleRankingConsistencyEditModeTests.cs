@@ -1,6 +1,11 @@
+using LiteGame.Battle.Characters.Logic;
+using LiteGame.Battle.Hud.Presentation.Drivers;
+using LiteGame.Battle.Hud.Presentation.Model;
+using LiteGame.Battle.Settlement.Logic;
+using LiteGame.Battle.Settlement.Logic.Contracts;
 using LiteSim.Determinism;
 using System.Collections.Generic;
-using LiteSync.Protocol.Proto;
+using LiteProtocol.Proto;
 using LiteSim;
 using LiteTesting;
 using LiteTesting.Unity;
@@ -9,8 +14,6 @@ using TMPro;
 using UnityEngine;
 using LiteGame.Battle.Settlement;
 using LiteGame.Battle.Characters;
-using LiteGame.Battle.Hud.Drivers;
-using LiteGame.Battle.Hud.Model;
 using LiteSim.World;
 
 

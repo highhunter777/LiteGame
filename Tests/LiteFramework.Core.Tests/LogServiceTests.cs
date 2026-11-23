@@ -1,7 +1,8 @@
+using LiteGame.App.Contracts.Diagnostics;
+using LiteGame.Battle.Session.Online.Logic.Diagnostics;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using LiteGame.App.Diagnostics.Logging;
 using Xunit;
 using LiteFramework.Core.Logging;
 namespace LiteFramework.Tests

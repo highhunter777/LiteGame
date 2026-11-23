@@ -1,6 +1,7 @@
+using LiteSim.World.Aoi;
 using LiteSim.Determinism;
-using Proto = LiteSync.Protocol.Proto;
-using LiteSync.Snapshot;
+using Proto = LiteProtocol.Proto;
+using LiteCodec.Snapshot;
 using LiteSim;
 using Xunit;
 using LiteSim.Simulation;

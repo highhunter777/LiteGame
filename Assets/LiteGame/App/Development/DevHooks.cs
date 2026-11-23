@@ -1,5 +1,4 @@
-﻿using LiteGame.Battle.Session.Runtime;
-using LiteGame.Battle.Session;
+﻿using LiteGame.Battle.Session.Online.Logic.Contracts;
 using LiteGame.App.Development;
 
 namespace LiteGame.App.Development

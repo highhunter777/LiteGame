@@ -19,9 +19,15 @@ MonoBehaviour:
   hotUpdateAssemblyDefinitions: []
   hotUpdateAssemblies:
   - LiteSim
-  - LiteSync
+  - LiteProtocol
+  - LiteCodec
   - LiteGame.App.Contracts
-  - LiteGame
+  - LiteGame.HotFramework
+  - LiteGame.Logic.Business
+  - LiteGame.Presentation.Business
+  - LiteGame.Logic.Battle
+  - LiteGame.Presentation.Battle
+  - LiteGame.App
   preserveHotUpdateAssemblies: []
   externalHotUpdateAssembliyDirs: []
   linkPreserveLevel: 0

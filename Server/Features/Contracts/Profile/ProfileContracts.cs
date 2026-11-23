@@ -34,12 +34,12 @@ namespace Server.Features.Contracts.Profile
     /// <summary>
     /// 结算提交的线形状已移入共享契约 `MetaWire`（客户端/MetaServer/RoomServer 同一份）。
     /// </summary>
-    public sealed class MatchResultSubmission : MetaWire.MatchResultSubmission
+    public sealed class MatchResultSubmission : LiteProtocol.MetaWire.Match.MatchResultSubmission
     {
     }
 
-    /// <summary>单玩家结算项的命名壳（继承共享 `MetaWire.PlayerResultEntry`，零属性重复）。</summary>
-    public sealed class PlayerResultEntry : MetaWire.PlayerResultEntry
+    /// <summary>单玩家结算项的命名壳（继承共享 `LiteProtocol.MetaWire.Match.PlayerResultEntry`，零属性重复）。</summary>
+    public sealed class PlayerResultEntry : LiteProtocol.MetaWire.Match.PlayerResultEntry
     {
     }
 

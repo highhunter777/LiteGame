@@ -67,10 +67,10 @@ namespace Server.Apps.Meta.Lobby
                 (request, _) => new ValueTask<TicketResult>(_create.Create(request.AccountId, request.Command)),
                 RejectTicketRequest, cancellationToken);
 
-        public Task<List<MetaWire.LobbyInstanceView>> ProjectRoomsAsync(CancellationToken cancellationToken) =>
+        public Task<List<LiteProtocol.MetaWire.Lobby.LobbyInstanceView>> ProjectRoomsAsync(CancellationToken cancellationToken) =>
             _mailbox.AskAsync(RequestLane, default(RoomProjectionRequest),
-                (_, _) => new ValueTask<List<MetaWire.LobbyInstanceView>>(_registry.ProjectRooms()),
-                _ => RejectRequest<List<MetaWire.LobbyInstanceView>>(null), cancellationToken);
+                (_, _) => new ValueTask<List<LiteProtocol.MetaWire.Lobby.LobbyInstanceView>>(_registry.ProjectRooms()),
+                _ => RejectRequest<List<LiteProtocol.MetaWire.Lobby.LobbyInstanceView>>(null), cancellationToken);
 
         private InstanceRegistrationReply RejectRegistration(ActorRejection rejection)
         {

@@ -15,17 +15,17 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Packages/com.litegame.net\LiteNet.csproj" />
-    <ProjectReference Include="..\..\Packages/com.litegame.sync\LiteSync.csproj" />
-    <ProjectReference Include="..\..\Packages/com.litegame.sim\LiteSim.csproj" />
+    <ProjectReference Include="..\..\Packages/com.litegame.shared/Runtime/Net/LiteNet.csproj" />
+    <ProjectReference Include="../../Packages/com.litegame.shared/Runtime/Codec/LiteCodec.csproj" />
+    <ProjectReference Include="..\..\Packages/com.litegame.shared/Runtime/Sim/LiteSim.csproj" />
     <ProjectReference Include="..\..\Server\Apps\GameRoom\GameRoom.csproj" />
     <ProjectReference Include="..\..\Server\Features\Features.csproj" />
     <ProjectReference Include="..\..\Server\Core\Core.csproj" />
     <ProjectReference Include="..\..\Server\ReplayTool\ReplayTool.csproj" />
     <ProjectReference Include="..\..\Assets\LiteTesting\LiteTesting.Core.csproj" />
-    <ProjectReference Include="..\..\Packages\com.litegame.framework\LiteFramework.Core.csproj" />
+    <ProjectReference Include="..\..\Assets\LiteFramework\LiteFramework.Core.csproj" />
     <!-- 会话工厂的 HandshakeIdentity 契约由 LiteFramework.Async 提供。 -->
-    <ProjectReference Include="..\..\Packages\com.litegame.framework\Runtime\LiteFramework.Async.csproj" />
+    <ProjectReference Include="..\..\Assets\LiteFramework\LiteFramework.Async.csproj" />
   </ItemGroup>
 
   <!-- DI-3 会话工厂 L1 直测：Account 半边（工厂 + BattleClient）零引擎依赖，按源链接惯例纳入——
@@ -40,19 +40,23 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Diagnostics\BattleDiagnosticsBundleWriter.cs" Link="Session\Diagnostics\BattleDiagnosticsBundleWriter.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\IMatchJoin.cs" Link="Session\IMatchJoin.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\IMatchSessionFactory.cs" Link="Session\IMatchSessionFactory.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\IMatchSession.cs" Link="Session\IMatchSession.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\MatchSessionFactory.cs" Link="Session\MatchSessionFactory.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Transport\MatchTransport.cs" Link="Session\MatchTransport.cs" />
+    <Compile Include="../../Assets/LiteGame/Battle/Session/Online/Logic/Network/Session/*.cs" Link="Session/Network/%(Filename)%(Extension)" />
+    <Compile Include="../../Assets/LiteGame/Battle/Session/Online/Logic/Network/Wire/*.cs" Link="Session/Wire/%(Filename)%(Extension)" />
+    <Compile Include="../../Assets/LiteGame/Battle/Simulation/Prediction/Logic/RollbackSim.cs" Link="Prediction/%(Filename)%(Extension)" />
+    <Compile Include="../../Assets/LiteGame/Battle/Simulation/InputHistory/Logic/InputHistory.cs" Link="Prediction/%(Filename)%(Extension)" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Diagnostics\BattleDiagnosticsBundleWriter.cs" Link="Session\Diagnostics\BattleDiagnosticsBundleWriter.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\Logic\Contracts\IMatchJoin.cs" Link="Session\IMatchJoin.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\Logic\Contracts\IMatchSessionFactory.cs" Link="Session\IMatchSessionFactory.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\Logic\Contracts\IMatchSession.cs" Link="Session\IMatchSession.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Entry\Logic\MatchSessionFactory.cs" Link="Session\MatchSessionFactory.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Transport\MatchTransport.cs" Link="Session\MatchTransport.cs" />
     <!-- 端口与客户端工厂（A1 解耦）：Account 会话工厂只经端口建客户端，工厂本体在 Battle 域——
          同一份源码按惯例源链接进本工程（测真实现非复制品；AC1「唯一 new BattleClient 处」在此件）。 -->
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Network\IBattleClient.cs" Link="Session\IBattleClient.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Network\IBattleClientFactory.cs" Link="Session\IBattleClientFactory.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Runtime\IMatchRuntime.cs" Link="Session\IMatchRuntime.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Network\BattleClientFactory.cs" Link="Session\BattleClientFactory.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Network\BattleClient.cs" Link="Session\BattleClient.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Network\IBattleClient.cs" Link="Session\IBattleClient.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Network\IBattleClientFactory.cs" Link="Session\IBattleClientFactory.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Contracts\IMatchRuntime.cs" Link="Session\IMatchRuntime.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Network\BattleClientFactory.cs" Link="Session\BattleClientFactory.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Network\BattleClient.cs" Link="Session\BattleClient.cs" />
     <!-- 测试地图夹具源链接：与 LiteSim.Core.Tests 共编同一份 TestMaps（单源）——StandardBattleMap 退役后测试侧地图单源 -->
     <Compile Include="..\LiteSim.Core.Tests\TestMaps.cs" Link="Test\TestMaps.cs" />
     <Compile Include="..\LiteSim.Core.Tests\TestWeapons.cs" Link="Test\TestWeapons.cs" />

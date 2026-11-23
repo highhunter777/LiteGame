@@ -1,0 +1,42 @@
+﻿using System;
+using UnityEngine;
+using LiteFramework;
+
+namespace LiteGame.Business.Settings.Preferences.Logic
+{
+    /// <summary>
+    /// 图形设置生效器：**画质预设**（低/中/高 ↔ 平台档位按名匹配、缺档按序号钳位）。
+    /// </summary>
+    public sealed class GraphicsSettingsApplier
+    {
+        /// <summary>UI 画质档数（低/中/高）；<c>GameSettings.Quality</c> 值域 0..3，UI 只暴露 0..2。</summary>
+        public const int UIQualityTiers = 3;
+
+        /// <summary>UI 档 → 平台档位名（缺同名档位时按序号钳位，不发明画质等级）。</summary>
+        private static readonly string[] TierNames = { "Low", "Medium", "High" };
+
+        /// <summary>UI 档（0..2，越界钳制）。</summary>
+        public int Quality(GameSettings settings) => Mathf.Clamp(settings.Quality.Get(), 0, UIQualityTiers - 1);
+
+        public void SetQuality(GameSettings settings, int tier)
+        {
+            settings.Quality.Set(Mathf.Clamp(tier, 0, UIQualityTiers - 1));
+            Apply(settings);
+        }
+
+        /// <summary>应用画质预设（幂等：<c>SetQualityLevel</c> 对同档重复调用不改变状态）。</summary>
+        public void Apply(GameSettings settings)
+        {
+            if (settings == null) throw new ArgumentNullException(nameof(settings));
+            int tier = Quality(settings);
+            int target = tier;
+            string[] names = QualitySettings.names;
+            if (names != null && names.Length > 0)
+            {
+                int found = Array.FindIndex(names, n => string.Equals(n, TierNames[tier], StringComparison.OrdinalIgnoreCase));
+                target = found >= 0 ? found : Mathf.Clamp(tier, 0, names.Length - 1);   // 无同名档位：按序号钳位
+            }
+            QualitySettings.SetQualityLevel(target, applyExpensiveChanges: true);
+        }
+    }
+}

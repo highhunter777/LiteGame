@@ -1,8 +1,8 @@
-using LiteGame.App.Diagnostics.Logging;
+using LiteGame.Battle.Feedback.Presentation;
+using LiteGame.App.Contracts.Diagnostics;
 using LiteSim.Combat.Config;
-using LiteGame.Modules.Config;
+using LiteSim.Config;
 using LiteGame.App.Lifecycle;
-using LiteGame.Battle.Config;
 using System;
 using System.Collections.Generic;
 using System.Threading;

@@ -1,11 +1,11 @@
 using LiteSim.Combat.Events;
 using LiteSim.Input;
 using LiteSim.Determinism;
-using Proto = LiteSync.Protocol.Proto;
+using Proto = LiteProtocol.Proto;
 using System.Collections.Generic;
-using LiteSync.Protocol;
-using LiteSync.Events;
-using LiteSync.Protocol.Proto;
+using LiteProtocol;
+using LiteCodec.Events;
+using LiteProtocol.Proto;
 using LiteSim;
 using LiteSim.Tests;
 using Server.Features.Room.Kernel;
@@ -137,13 +137,11 @@ namespace LiteNet.Tests
         [Fact]
         public void PackBatchTrimsOldestWhenOverBudget()
         {
-            // 用极小预算模拟"预算收紧"：直接调 PackBatch 不可注入预算，
-            // 故这里验证真实预算下的正常路径 + 裁剪逻辑本身（用超长 Id 造大记录）。
             var window = new CombatEventWindow();
             for (int i = 0; i < CombatEventWindow.Capacity; i++)
                 window.Add(FrameEventKind.Hit, a: 1L << 20, b: 2L << 20, frame: 100 + i, value: 9, default);
 
-            CombatEventBatch batch = CombatEventCodec.PackBatch(200, window, out int dropped);
+            CombatEventBatch batch = CombatEventCodec.PackBatch(200, window, WireBudget.ProtoPayload, out int dropped);
             Assert.Equal(0, dropped);                                  // 实测容量下装得进
             Assert.Equal(window.Count, batch.Records.Count);
             Assert.Equal(100, batch.Records[0].Frame);                 // 升序：最旧在前

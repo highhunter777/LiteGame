@@ -1,12 +1,11 @@
 using System;
 using System.Text;
 using System.Threading;
-using LiteSync.Protocol;
 using LiteSim;
 using Server.Features.Room.Kernel;
 using Server.Features.Hosting;
 using Server.Features.Room.Hosting;
-using Server.Apps.GameRoom.Access;
+using Server.Apps.GameRoom.Rooms.Admission;
 using Server.Apps.GameRoom.Monitor;
 using Server.Apps.GameRoom.Rooms;
 
@@ -403,7 +402,7 @@ namespace Server.Apps.GameRoom.Monitor
         /// <summary>
         /// 周期汇总（房间号/帧号/快照/输入/和解率/背压/回溯/节拍债——一行式，便于日志抓取）。
         /// </summary>
-        public string Format(string roomId, RoomObservation observation, SessionManager sessions,
+        public string Format(string roomId, RoomObservation observation, SessionRegistry sessions,
             int roomCount, Pump.PumpStats loop = null, RateLimiter limiter = null, long outboundRejected = 0)
         {
             _sb.Clear();

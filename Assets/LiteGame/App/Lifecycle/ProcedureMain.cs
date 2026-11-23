@@ -1,22 +1,26 @@
+using LiteGame.Battle.Session.Local.Logic;
+using LiteGame.Battle.Session.Local.Logic.Contracts;
+using System;
 using System.Threading;
 using LiteFramework.Core.Fsm;
 using LiteFramework.Core.Logging;
 using LiteGame.App.Development;
-using LiteGame.App.Pages;
+using LiteGame.App.Contracts.BattleLifecycle;
 
 namespace LiteGame.App.Lifecycle
 {
     /// <summary>主菜单运行期。开发进房请求在此交给 Match。</summary>
     public sealed class ProcedureMain : ProcedureStageBase<ProcedureId, ProcedureArgs>
     {
-        private readonly PageFlow _pages;
+        private readonly Func<LocalBattleRequest, BattleLaunchResult> _launchLocalBattle;
         private readonly IDevSession _dev;
         private bool _directEntryRequested;
 
-        public ProcedureMain(CancellationToken rootToken = default, PageFlow pages = null, IDevSession dev = null)
+        public ProcedureMain(CancellationToken rootToken = default, IDevSession dev = null,
+            Func<LocalBattleRequest, BattleLaunchResult> launchLocalBattle = null)
             : base(rootToken)
         {
-            _pages = pages;
+            _launchLocalBattle = launchLocalBattle;
             _dev = dev ?? NullDevSession.Instance;
         }
 
@@ -29,14 +33,18 @@ namespace LiteGame.App.Lifecycle
             {
                 _directEntryRequested = true;
                 _dev.RequestEnter();
-                Log.Info("[Main] 直入训练场：请求本地测试模式对局（DevStartupConfig.DirectToTraining）", LogTag.Procedure);
+                Log.Info("[Main] 请求启动本地测试会话", LogTag.Procedure);
             }
-            if (_dev.TakeEnterRequest())                        // 开发控制台/GM 面板/直入 同一消费点（读即清）
+            if (_dev.TakeEnterRequest(out LocalBattleRequest request))
             {
-                _dev.ApplyEnterDefaults();                      // 进房初值在此单点落值，任何入口语义一致
-                _dev.SetActive(true);
-                _pages?.CloseOpenPagesForBattle();               // dev 入口直入对局：在开页面会盖住 HUD，先收
-                m.Request(ProcedureId.Match, new ProcedureArgs(testRoom: true));
+                if (_launchLocalBattle == null) throw new InvalidOperationException("本地测试入口未装配");
+                BattleLaunchResult result = _launchLocalBattle(request);
+                if (result.Ok)
+                {
+                    _dev.ApplyEnterDefaults();
+                    _dev.SetActive(true);
+                }
+                else Log.Warning($"无法启动本地测试会话：{result.Reason}", LogTag.Procedure);
             }
             if (_dev.TakeExitRequest())                         // 主菜单里点退出：只关模式（对局内由 Battle 消费=离场）
             {

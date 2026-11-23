@@ -1,9 +1,9 @@
 using LiteSim.Combat.Events;
-using LiteSync.Protocol;
-using LiteSync.Events;
+using LiteProtocol;
+using LiteCodec.Events;
 using LiteSim;
 using Server.Features.Room.Kernel;
-using Proto = LiteSync.Protocol.Proto;
+using Proto = LiteProtocol.Proto;
 using LiteSim.Combat;
 
 
@@ -52,7 +52,7 @@ namespace Server.Features.Room.Hosting
         {
             if (frame <= 0 || _seats.Length == 0) return;
 
-            Proto.CombatEventBatch batch = CombatEventCodec.PackBatch(frame, _source, out int dropped);
+            Proto.CombatEventBatch batch = CombatEventCodec.PackBatch(frame, _source, WireBudget.ProtoPayload, out int dropped);
             LastBatchCount = batch.Records.Count;
             LastBatchBytes = batch.CalculateSize();
             Trimmed += dropped;

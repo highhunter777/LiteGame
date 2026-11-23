@@ -21,6 +21,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from xml.etree import ElementTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from _common import repo_root  # noqa: E402
@@ -72,16 +73,22 @@ def pack(version: str, configuration: str) -> None:
 
 
 def newest_source(rel: str) -> float:
-    """工程目录下最新源文件时间（排除产物目录）——用于判定 nupkg 是否落后于源码。"""
-    base = (ROOT / rel).parent
-    newest = 0.0
+    """Return the latest timestamp from the project, shared props and linked sources."""
+    project = ROOT / rel
+    base = project.parent
+    props = next(directory / "Directory.Build.props" for directory in project.parents
+                 if (directory / "Directory.Build.props").is_file())
+    newest = max(project.stat().st_mtime, props.stat().st_mtime, PROPS.stat().st_mtime)
     for dp, dn, fns in os.walk(base):
-        parts = set(dp.replace('\\', '/').split('/'))
-        if parts & {'.dotnet', 'obj', 'bin'}:
-            continue
+        dn[:] = [name for name in dn if name not in {'.dotnet', 'obj', 'bin'}]
         for f in fns:
             if f.endswith(('.cs', '.csproj', '.props', '.proto')):
                 newest = max(newest, os.path.getmtime(os.path.join(dp, f)))
+    for item in ElementTree.parse(project).iter("Compile"):
+        include = item.get("Include")
+        if include:
+            for source in base.glob(include.replace("\\", "/")):
+                newest = max(newest, source.stat().st_mtime)
     return newest
 
 

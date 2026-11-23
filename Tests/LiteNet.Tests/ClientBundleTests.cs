@@ -1,4 +1,4 @@
-using LiteGame.Battle.Session.Diagnostics;
+using LiteGame.Battle.Session.Online.Logic.Diagnostics;
 using System;
 using System.IO;
 using LiteFramework.Core.Diagnostics;

@@ -22,7 +22,7 @@ namespace LiteGame.Tests.EditMode
             Assert.IsTrue(BuiltinBundleBuildInvoker.IsDevAssetPath("Assets/LiteGame/Dev/UI/Hud/DevHud.prefab"));
             Assert.IsTrue(BuiltinBundleBuildInvoker.IsDevAssetPath("Assets/LiteGame/Battle/Dev/LocalServer/Room.prefab"));
 
-            Assert.IsFalse(BuiltinBundleBuildInvoker.IsDevAssetPath("Assets/LiteGame/Account/Content/Page_Login.prefab"));
+            Assert.IsFalse(BuiltinBundleBuildInvoker.IsDevAssetPath("Assets/LiteGame/Business/Account/Login/Content/Page_Login.prefab"));
             Assert.IsFalse(BuiltinBundleBuildInvoker.IsDevAssetPath(null));
         }
 

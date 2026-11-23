@@ -7,7 +7,8 @@ using System.Globalization;
 using LiteFramework.Services.UI.Form;
 using LiteFramework.Services.UI.Navigation;
 using LiteFramework.Services.UI.Service;
-using LiteGame.App.Pages;
+using LiteGame.App.Contracts.Navigation;
+using LiteGame.HotFramework.UI.Pages;
 
 namespace LiteGame.Battle.Settlement.Presentation
 {
@@ -107,7 +108,7 @@ namespace LiteGame.Battle.Settlement.Presentation
             ReturnToLobby = returnToLobby ?? throw new ArgumentNullException(nameof(returnToLobby));
         }
 
-        internal static void RegisterPage(Action<int, PageServices> bind, UINavigationController nav, UIService ui,
+        public static void RegisterPage(Action<int, PageServices> bind, UINavigationController nav, UIService ui,
             Action returnToLobby)
         {
             if (bind == null) throw new ArgumentNullException(nameof(bind));

@@ -1,27 +1,26 @@
+using LiteGame.Business.Account.Login.Logic;
+using LiteGame.Business.Lobby.Rooms.Logic;
+using LiteGame.Business.Lobby.Rooms.Logic.Http;
+using LiteGame.App.Flow.Battle;
+using LiteGame.Battle.Session.Online.Logic.Room;
 using LiteGame.App.Contracts.BattleLifecycle;
 using LiteGame.Battle.Session.Entry;
-using LiteGame.Battle.Session.Runtime;
-using LiteGame.Lobby.Http;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteFramework.Services.UI.Feedback;
-using LiteGame.Modules.Config;
+using LiteSim.Config;
 using LiteGame.Battle.Map;
 
 using NUnit.Framework;
 
 
-using LiteGame.Account;
-using LiteGame.Lobby;
 
 using LiteGame.App.Lifecycle;
 using LiteGame.Battle.Session;
-using LiteGame.Battle.Session.Room;
 using LiteGame.App.Pages;
-using LiteGame.Battle.Session.RoomFlow;
 using LiteFramework.Core.Fsm;
 using LiteFramework.Core.Scope;
 using LiteFramework.Hosting.Identity;
@@ -52,7 +51,7 @@ namespace LiteGame.Tests.EditMode
         public readonly AccountDomain Domain;
         public readonly MetaLoginService LoginService;
         public readonly AccountTicketSource Tickets;
-        public readonly global::LiteGame.Lobby.LobbySession Session;
+        public readonly global::LiteGame.Business.Lobby.Rooms.Logic.LobbySession Session;
         public readonly ProcedureFlow Flow;
         public IBattleTerminator BattleTerminator => Flow;
         public readonly RecordingLoginSurface Surface = new();
@@ -81,7 +80,7 @@ namespace LiteGame.Tests.EditMode
             Machine.Start(ProcedureId.Main);
 
             Flow = new ProcedureFlow(Machine, Tickets, Lifetime, rootToken);
-            Session = new global::LiteGame.Lobby.LobbySession(Domain, LoginService, lobbyAccount, Flow);
+            Session = new global::LiteGame.Business.Lobby.Rooms.Logic.LobbySession(Domain, LoginService, lobbyAccount, Flow);
             Reentry = new AccountReentry(Flow, Flow, Domain, Surface);
         }
 
@@ -111,7 +110,7 @@ namespace LiteGame.Tests.EditMode
         }
 
         public static IdentityContext Identity() => new IdentityContext(
-            new BuildIdentity(LiteSync.Protocol.BuildHash.Value, "0.1.0", "WindowsPlayer", string.Empty, 5),
+            new BuildIdentity(LiteProtocol.BuildHash.Value, "0.1.0", "WindowsPlayer", string.Empty, 5),
             new SchemaIdentity(0, 0, 0, ActivationRecord.CurrentSchemaVersion));
     }
 

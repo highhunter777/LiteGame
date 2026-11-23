@@ -1,6 +1,6 @@
-using LiteGame.Battle.Session.Runtime;
+using LiteGame.Battle.Session.Online.Logic;
+using LiteGame.Battle.Session.Online.Logic.Contracts;
 using LiteFramework;
-using LiteGame.Battle.Session;
 using LiteGame.Battle.Dev.Diagnostics;
 
 namespace LiteGame.Battle.Dev

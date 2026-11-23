@@ -1,3 +1,4 @@
+using LiteGame.HotFramework.UI.Pages;
 using System;
 using System.Collections.Generic;
 using System.Linq;

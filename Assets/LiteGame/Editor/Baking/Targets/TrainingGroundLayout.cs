@@ -1,9 +1,9 @@
+using LiteGame.Battle.Map.Presentation;
 using System.Text;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using LiteGame.Battle.Map;
 
 namespace LiteGame.Editor.Baking.Targets
 {

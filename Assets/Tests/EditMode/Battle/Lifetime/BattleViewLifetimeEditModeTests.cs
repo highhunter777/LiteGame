@@ -1,7 +1,16 @@
-using LiteGame.App.Diagnostics.Logging;
-using LiteGame.Battle.Session.Runtime;
-using LiteGame.Battle.View.Assembly;
-using LiteGame.Battle.View.Entities;
+using LiteGame.Battle.Camera.Presentation;
+using LiteGame.Battle.Feedback.Presentation;
+using LiteGame.Battle.Hud.Presentation.Model;
+using LiteGame.Battle.Input.Logic;
+using LiteGame.Battle.Input.Presentation;
+using LiteGame.Battle.Session.Online.Logic;
+using LiteGame.Battle.Session.Online.Logic.Diagnostics;
+using LiteGame.Battle.Session.Online.Logic.Network;
+using LiteGame.Battle.Simulation.InputHistory.Logic;
+using LiteGame.Battle.Simulation.Prediction.Logic;
+using LiteGame.Battle.View.Presentation.Assembly;
+using LiteGame.Battle.View.Presentation.Entities;
+using LiteCodec;
 using LiteSim.Combat.Config;
 using LiteGame.Battle.Session;
 using LiteGame.App.Content.Config;
@@ -16,15 +25,12 @@ using Google.Protobuf;
 using LiteFramework;
 using LiteGame.Battle.Camera;
 using LiteGame.Battle.Input;
-using LiteGame.Battle.Session.Network;
-using LiteGame.Battle.Session.Simulation;
 
 using LiteGame.Battle.Camera;
 using LiteGame.Battle.View;
 
-using LiteGame.Battle.Hud.Model;
 using LiteGame.Battle.View;
-using LiteGame.Modules.Config;
+using LiteSim.Config;
 using LiteNet.Transport;
 using LiteSim;
 using LiteSim.Combat;
@@ -32,15 +38,14 @@ using LiteSim.Determinism;
 using LiteSim.Input;
 using LiteSim.Map;
 using LiteSim.Weapons;
-using LiteSync.Protocol;
-using LiteSync.Protocol.Proto;
+using LiteProtocol;
+using LiteProtocol.Proto;
 using NUnit.Framework;
 using UnityEngine;
 using LiteFramework.Core.Scope;
 using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Content.Version;
 using LiteSim.World;
-using LiteSync.Client.Prediction;
 
 
 namespace LiteGame.Tests.EditMode.Battle.Lifetime

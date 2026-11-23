@@ -10,7 +10,9 @@ using LiteFramework.Hosting.Diagnostics;
 using LiteFramework.Hosting.Lifecycle;
 using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Scene;
-using LiteGame.Account;
+using LiteGame.Business.Account.Login.Logic;
+using LiteGame.Business.Account.Login.Logic.Contracts;
+using LiteGame.Business.Account.Login.Logic.Http;
 using LiteGame.App.Composition;
 using LiteGame.App.Contracts.BattleLifecycle;
 using LiteGame.App.Content.Config;
@@ -50,7 +52,7 @@ namespace LiteGame.App
             _host = host ?? throw new ArgumentNullException(nameof(host));
             _hostObject = hostObject ?? throw new ArgumentNullException(nameof(hostObject));
 
-            _composition = new CompositionRoot();
+            _composition = new CompositionRoot(devSession: DevHooks.Current?.CreateSession(_hostObject));
             _host.CompositionRoot(_composition);
         }
 

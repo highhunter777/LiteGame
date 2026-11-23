@@ -1,5 +1,11 @@
-using LiteGame.App.Diagnostics.Logging;
-using LiteGame.Battle.Session.Runtime;
+using LiteGame.Battle.Session.Local.Logic.Contracts;
+using LiteGame.Battle.Session.Logic;
+using LiteGame.Battle.Session.Logic.Contracts;
+using LiteGame.Battle.Session.Online.Logic;
+using LiteGame.Battle.Session.Online.Logic.Contracts;
+using LiteGame.Battle.Session.Online.Logic.Diagnostics;
+using LiteGame.Battle.Session.Online.Logic.Network;
+using LiteCodec;
 using LiteSim.Combat.Config;
 using System;
 using System.Collections.Generic;
@@ -10,7 +16,6 @@ using Google.Protobuf;
 using LiteFramework;
 using LiteGame.Battle.Session;
 using LiteGame.Battle.View;
-using LiteGame.Battle.Session.Network;
 using LiteGame.Battle.Dev.Session;
 using LiteGame.Battle.Dev;
 using LiteGame.Battle.Dev.Diagnostics;
@@ -19,10 +24,11 @@ using LiteSim;
 using LiteSim.Combat;
 using LiteSim.Determinism;
 using LiteSim.Map;
-using LiteSync.Protocol;
-using LiteSync.Protocol.Proto;
+using LiteProtocol;
+using LiteProtocol.Proto;
 using NUnit.Framework;
 using LiteGame.App.Development;
+using LiteGame.App.Contracts.BattleLifecycle;
 using LiteFramework.Core.Event;
 using LiteFramework.Core.Scope;
 using LiteSim.Match;
@@ -141,7 +147,7 @@ namespace LiteGame.Tests.EditMode.Battle.Session
             public Fixture(bool seed = true)
             {
                 Rules = seed ? new MatchTestRules() : null;
-                Battle = new BattleClient("127.0.0.1", 17777, "B6k-Lifetime", "test", LiteSync.Protocol.BuildHash.Value, Wire);
+                Battle = new BattleClient("127.0.0.1", 17777, "B6k-Lifetime", "test", LiteProtocol.BuildHash.Value, Wire);
                 Context = new BattleContext(Battle, Scope, new BattleLogContext(), map: Map(), rules: Rules);
                 Domain = new BattleDomain(Context, Bus);
             }
@@ -324,7 +330,11 @@ namespace LiteGame.Tests.EditMode.Battle.Session
             public void RequestEnter() { }
             public void RequestExit() { }
             public void RequestTeleport() { }
-            public bool TakeEnterRequest() => false;
+            public bool TakeEnterRequest(out LocalBattleRequest request)
+            {
+                request = default;
+                return false;
+            }
             public bool TakeExitRequest() => false;
             public bool TakeTeleportRequest() => false;
         }

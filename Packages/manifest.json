@@ -1,6 +1,5 @@
 {
   "dependencies": {
-    "com.litegame.framework": "file:com.litegame.framework",
     "com.litegame.shared": "file:com.litegame.shared",
     "com.unity.burst": "1.8.18",
     "com.unity.cinemachine": "2.10.7",

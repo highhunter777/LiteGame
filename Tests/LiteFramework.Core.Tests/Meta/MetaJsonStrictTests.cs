@@ -1,9 +1,13 @@
+using LiteGame.Business.Account.Login.Logic.Contracts;
+using LiteGame.Business.Account.Login.Logic.Http;
+using LiteGame.Business.Lobby.Rooms.Logic.Http;
 using System.Collections.Generic;
 using LiteGame;
-using MetaWire;
+using LiteProtocol.MetaWire.Core;
+using LiteProtocol.MetaWire.Lobby;
+using LiteProtocol.MetaWire.Login;
+using LiteProtocol.MetaWire.Match;
 using Xunit;
-using LiteGame.Account.Http;
-using LiteGame.Lobby.Http;
 using LiteFramework.Core.Serialization;
 namespace LiteFramework.Core.Tests.Meta
 {

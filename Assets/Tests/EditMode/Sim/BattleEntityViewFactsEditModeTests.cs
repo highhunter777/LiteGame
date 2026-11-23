@@ -1,13 +1,13 @@
-using LiteGame.Battle.View.Entities;
+using LiteGame.Battle.View.Presentation.Entities;
+using LiteGame.Battle.View.Presentation.Reconcile;
 using LiteSim;
 using LiteSim.Weapons;
-using LiteGame.Battle.View.Reconcile;
 using LiteGame.Battle.View;
 using NUnit.Framework;
 using LiteSim.Actions;
 using LiteSim.Simulation;
 using LiteSim.World;
-using LiteSync.Snapshot;
+using LiteCodec.Snapshot;
 
 
 namespace LiteGame.Tests.EditMode.Sim

@@ -1,7 +1,6 @@
 using Xunit;
-using Server.Apps.GameRoom.Realtime;
-using Server.Apps.GameRoom.Access;
-using Server.Features.Realtime;
+using Server.Apps.GameRoom.Rooms;
+using Server.Features.Room.Hosting;
 namespace LiteNet.Tests
 {
     public sealed class ActorMailboxTests

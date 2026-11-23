@@ -1,5 +1,5 @@
 using Xunit;
-using Server.Apps.GameRoom.Access;
+using Server.Apps.GameRoom.Rooms.Admission;
 
 namespace LiteNet.Tests
 {

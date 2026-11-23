@@ -2,13 +2,13 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using LiteGame.Modules.Config;
+using LiteSim.Config;
 using LiteSim;
 using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Match;
 using Server.Apps.GameRoom;
-using Server.Apps.GameRoom.Boot;
+using Server.Features.Room.Tables;
 
 
 namespace LiteNet.Tests

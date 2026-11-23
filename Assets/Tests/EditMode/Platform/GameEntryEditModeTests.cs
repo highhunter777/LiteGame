@@ -375,11 +375,11 @@ namespace LiteGame.Tests.EditMode
             }
         }
 
-        internal sealed class DisposableInput : LiteGame.Battle.Input.IIntentSource, IDisposable
+        internal sealed class DisposableInput : LiteGame.Battle.Input.Logic.IIntentSource, IDisposable
         {
             public int Disposes;
             public string Name => "B1e lifecycle input";
-            public LiteGame.Battle.Input.IntentSample Sample(in LiteSim.Determinism.SimVector3 localPos) => default;
+            public LiteGame.Battle.Input.Logic.IntentSample Sample(in LiteSim.Determinism.SimVector3 localPos) => default;
             public void Dispose() => Disposes++;
         }
 
@@ -433,7 +433,7 @@ namespace LiteGame.Tests.EditMode
 {
     public sealed class B2bAssemblyMergeEditModeTests : LiteTesting.Unity.UnityTestBase
     {
-        private const string ProductAsmdef = "Assets/LiteGame/LiteGame.asmdef";
+        private const string ProductAsmdef = "Assets/LiteGame/App/LiteGame.App.asmdef";
         private const string BattleContractsAssembly = "LiteGame.App.Contracts";
         private static readonly string[][] PreviousAssemblies =
         {
@@ -441,7 +441,7 @@ namespace LiteGame.Tests.EditMode
             new[] { "LiteGame.MetaWire", "3fe2b4c069a8674469865e2db4af2f03" },
             new[] { "LiteGame.Adapters.Luban", "21251c9ac07f3284d81dfea07c7226b1" },
             new[] { "LiteGame.Adapters.Unity", "ca7a309564cf1ac4eb9e8523bb9d3a39" },
-            new[] { "LiteGame.App", "661521b3c52c40baaaf9edf018db96ca" },
+            new[] { "LiteGame", "661521b3c52c40baaaf9edf018db96ca" },
             new[] { "LiteGame.Core", "f60782f15ebb77c4aa75f9a47c58cf98" },
             new[] { "LiteGame.Battle.Abstractions", "6e36c84e1df784b489d3b82c39cd1f94" },
             new[] { "LiteGame.Modules.Battle", "328e5b545885b5c4bb4bb767378b3f5a" },
@@ -474,22 +474,30 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void ProductTypesAndBattleHandoffContractsHaveExplicitAssemblyOwners()
         {
-            Type[] types = { typeof(ClientEntry), typeof(LiteGame.App.Composition.CompositionRoot),
-                typeof(global::LiteGame.Settings.ProductSettings), typeof(LiteGame.Battle.Map.MapBoundsMarker) };
-            foreach (var type in types) Assert.AreEqual("LiteGame", type.Assembly.GetName().Name, type.FullName);
+            (Type Type, string Assembly)[] owners =
+            {
+                (typeof(ClientEntry), "LiteGame.App"),
+                (typeof(LiteGame.App.Composition.CompositionRoot), "LiteGame.App"),
+                (typeof(global::LiteGame.Business.Settings.Preferences.Logic.ProductSettings), "LiteGame.Logic.Business"),
+                (typeof(global::LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsLogic), "LiteGame.Presentation.Business"),
+                (typeof(LiteGame.Battle.Map.Logic.MapProvider), "LiteGame.Logic.Battle"),
+                (typeof(LiteGame.Battle.Map.Presentation.MapBoundsMarker), "LiteGame.Presentation.Battle"),
+                (typeof(global::LiteFramework.Services.UI.Form.IPageCatalog), "LiteGame.HotFramework"),
+            };
+            foreach (var owner in owners)
+                Assert.AreEqual(owner.Assembly, owner.Type.Assembly.GetName().Name, owner.Type.FullName);
             var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
-            var product = System.Linq.Enumerable.Single(assemblies, a => a.name == "LiteGame");
+            var product = System.Linq.Enumerable.Single(assemblies, a => a.name == "LiteGame.App");
             var contracts = System.Linq.Enumerable.Single(assemblies, a => a.name == BattleContractsAssembly);
             foreach (var type in new[] { typeof(IBattleLauncher), typeof(IBattleTerminator), typeof(BattleLaunchResult) })
                 Assert.AreEqual(BattleContractsAssembly, type.Assembly.GetName().Name, type.FullName);
             CollectionAssert.Contains(product.assemblyReferences, contracts);
             foreach (var source in contracts.sourceFiles)
-                StringAssert.StartsWith("Assets/LiteGame/App/Contracts/BattleLifecycle/", source.Replace('\\', '/'));
-            Assert.Greater(product.sourceFiles.Length, 100);
+                StringAssert.StartsWith("Assets/LiteGame/App/Contracts/", source.Replace('\\', '/'));
+            Assert.IsNotEmpty(product.sourceFiles);
             string[] productSourceRoots =
             {
-                "Assets/LiteGame/", "Assets/GameData/Generated/",
-                "Packages/com.litegame.shared/Runtime/Config/", "Packages/com.litegame.shared/Runtime/MetaWire/",
+                "Assets/LiteGame/App/", "Assets/GameData/Generated/",
             };
             foreach (var source in product.sourceFiles)
                 Assert.IsTrue(System.Linq.Enumerable.Any(productSourceRoots,
@@ -497,7 +505,8 @@ namespace LiteGame.Tests.EditMode
             foreach (var assembly in assemblies)
             {
                 foreach (var old in PreviousAssemblies) Assert.AreNotEqual(old[0], assembly.name);
-                if (assembly.name == "LiteGame" || assembly.name == BattleContractsAssembly
+                if (assembly.name == BattleContractsAssembly
+                    || System.Linq.Enumerable.Any(owners, owner => owner.Assembly == assembly.name)
                     || !assembly.name.StartsWith("LiteGame", StringComparison.Ordinal)) continue;
                 if (assembly.name.StartsWith("LiteGame.Editor", StringComparison.Ordinal)
                     || assembly.name == "LiteGame.Bootstrap" || assembly.name == "LiteGame.Adapters.Dev"
@@ -510,7 +519,12 @@ namespace LiteGame.Tests.EditMode
         public void BootstrapStaysAotDevStaysConditionalAndFriendsMatchRealConsumers()
         {
             Assert.AreEqual("LiteGame.Bootstrap", typeof(ClientEntryLoader).Assembly.GetName().Name);
-            string[] hot = { "LiteGame", BattleContractsAssembly, "LiteSim", "LiteSync", "LiteGame.SimConfig", "LiteGame.MetaWire" };
+            string[] hot =
+            {
+                "LiteSim", "LiteProtocol", "LiteCodec", BattleContractsAssembly, "LiteGame.HotFramework",
+                "LiteGame.Logic.Business", "LiteGame.Presentation.Business", "LiteGame.Logic.Battle",
+                "LiteGame.Presentation.Battle", "LiteGame.App",
+            };
             foreach (var reference in typeof(ClientEntryLoader).Assembly.GetReferencedAssemblies())
                 CollectionAssert.DoesNotContain(hot, reference.Name);
             var product = ReadDefinition(ProductAsmdef);
@@ -518,7 +532,7 @@ namespace LiteGame.Tests.EditMode
             foreach (var reference in product.references) Assert.IsFalse(reference.StartsWith("RoomServer.", StringComparison.Ordinal));
             var dev = ReadDefinition("Assets/LiteGame/Dev/LiteGame.Adapters.Dev.asmdef");
             CollectionAssert.AreEqual(new[] { "UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG" }, dev.defineConstraints);
-            CollectionAssert.Contains(dev.references, "LiteGame");
+            CollectionAssert.Contains(dev.references, "LiteGame.App");
             var friends = System.Linq.Enumerable.Select(typeof(ClientEntry).Assembly.GetCustomAttributes<System.Runtime.CompilerServices.InternalsVisibleToAttribute>(), a => a.AssemblyName);
             CollectionAssert.AreEquivalent(new[] { "LiteGame.Adapters.Dev", "LiteGame.EditModeTests", "LiteGame.Editor", "LiteGame.Editor.Core", "LiteGame.Editor.UITools", "LiteGame.UI.PlayModeTests" }, friends);
             Assert.IsFalse(typeof(LiteGame.App.Composition.CompositionRoot).IsPublic);
@@ -530,7 +544,7 @@ namespace LiteGame.Tests.EditMode
             Assert.AreEqual(typeof(ClientEntry), Type.GetType(ClientEntryLoader.EntryTypeName, true));
             Assert.IsInstanceOf<ClientEntry>(ClientEntryLoader.Load());
             var xml = System.Xml.Linq.XDocument.Load("Assets/LiteGame/link.xml");
-            var preserved = System.Linq.Enumerable.Single(xml.Root.Elements("assembly"), e => (string)e.Attribute("fullname") == "LiteGame");
+            var preserved = System.Linq.Enumerable.Single(xml.Root.Elements("assembly"), e => (string)e.Attribute("fullname") == "LiteGame.App");
             Assert.AreEqual("all", (string)preserved.Attribute("preserve"));
             foreach (var old in PreviousAssemblies)
                 Assert.IsFalse(System.Linq.Enumerable.Any(xml.Root.Elements("assembly"), e => (string)e.Attribute("fullname") == old[0]));
@@ -540,7 +554,12 @@ namespace LiteGame.Tests.EditMode
         public void HybridClrSourceAndLiveSettingsUseProductAssembliesWithoutEnablingIt()
         {
             var tool = typeof(global::LiteGame.Editor.HybridCLRTool);
-            var expected = new[] { "LiteSim", "LiteSync", BattleContractsAssembly, "LiteGame" };
+            var expected = new[]
+            {
+                "LiteSim", "LiteProtocol", "LiteCodec", BattleContractsAssembly, "LiteGame.HotFramework",
+                "LiteGame.Logic.Business", "LiteGame.Presentation.Business", "LiteGame.Logic.Battle",
+                "LiteGame.Presentation.Battle", "LiteGame.App",
+            };
             var source = (string[])tool.GetField("RequiredHotAssemblies", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
             CollectionAssert.AreEqual(expected, source);
             var development = (string[])tool.GetField("DevelopmentHotAssemblies", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
@@ -557,11 +576,11 @@ namespace LiteGame.Tests.EditMode
             Assert.IsFalse(System.IO.File.Exists("Assets/GameData/Generated/Luban.Tables.asmdef"));
             string reference = System.IO.File.ReadAllText("Assets/GameData/Generated/LiteGame.Tables.asmref");
             StringAssert.Contains("GUID:661521b3c52c40baaaf9edf018db96ca", reference);
-            Assert.AreEqual("LiteGame", typeof(cfg.Tables).Assembly.GetName().Name);
+            Assert.AreEqual("LiteGame.App", typeof(cfg.Tables).Assembly.GetName().Name);
         }
 
         [TestCase("Assets/LiteGame/Bootstrap/GameEntry.cs", typeof(GameEntry))]
-        [TestCase("Assets/LiteGame/Battle/Map/MapBoundsMarker.cs", typeof(LiteGame.Battle.Map.MapBoundsMarker))]
+        [TestCase("Assets/LiteGame/Battle/Map/Presentation/MapBoundsMarker.cs", typeof(LiteGame.Battle.Map.Presentation.MapBoundsMarker))]
         public void SerializedMonoScriptsStillResolveToTheirRealTypes(string path, Type expected)
         {
             var script = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.MonoScript>(path);
@@ -578,14 +597,14 @@ namespace LiteGame.Tests.EditMode
                 var ensure = typeof(global::LiteGame.Editor.Baking.Targets.TrainingGroundLayout).GetMethod("EnsureBounds", BindingFlags.NonPublic | BindingFlags.Static);
                 var output = new System.Text.StringBuilder();
                 ensure.Invoke(null, new object[] { root.transform, output });
-                var marker = root.GetComponentInChildren<LiteGame.Battle.Map.MapBoundsMarker>();
+                var marker = root.GetComponentInChildren<LiteGame.Battle.Map.Presentation.MapBoundsMarker>();
                 Assert.IsNotNull(marker);
                 Assert.AreEqual(0f, marker.GroundY);
                 Assert.AreEqual(global::LiteGame.Editor.Baking.Targets.TrainingGroundLayout.SeedHalfExtent, marker.HalfWidth);
                 Assert.AreEqual(global::LiteGame.Editor.Baking.Targets.TrainingGroundLayout.SeedHalfExtent, marker.HalfDepth);
                 marker.GroundY = 3f; marker.HalfWidth = 17f; marker.HalfDepth = 29f;
                 ensure.Invoke(null, new object[] { root.transform, output });
-                Assert.AreEqual(1, root.GetComponentsInChildren<LiteGame.Battle.Map.MapBoundsMarker>().Length);
+                Assert.AreEqual(1, root.GetComponentsInChildren<LiteGame.Battle.Map.Presentation.MapBoundsMarker>().Length);
                 Assert.AreEqual(3f, marker.GroundY); Assert.AreEqual(17f, marker.HalfWidth); Assert.AreEqual(29f, marker.HalfDepth);
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }
@@ -599,19 +618,21 @@ namespace LiteGame.Tests.EditMode
     {
 
         [Test]
-        public void SharedRepresentativeTypesResolveFromLoadedProductAssembly()
+        public void SharedRepresentativeTypesResolveFromTheirDedicatedAssemblies()
         {
-            Type[] types = { typeof(LiteGame.Modules.Config.BattleStrategyTableReader), typeof(LiteGame.Modules.Config.MapTableProjection),
-                typeof(LiteGame.Modules.Config.SimConfigMapper), typeof(LiteGame.Modules.Config.TableLayout),
-                typeof(MetaWire.JoinTicketInfo), typeof(MetaWire.MetaError) };
-            foreach (var type in types) Assert.AreEqual("LiteGame", type.Assembly.GetName().Name, type.FullName);
+            Type[] types = { typeof(LiteSim.Config.BattleStrategyTableReader), typeof(LiteSim.Config.MapTableProjection),
+                typeof(LiteSim.Config.SimConfigMapper), typeof(LiteSim.Config.TableLayout), typeof(cfg.Tbmap) };
+            foreach (var type in types) Assert.AreEqual("LiteSim", type.Assembly.GetName().Name, type.FullName);
+            Assert.AreEqual("LiteProtocol", typeof(LiteProtocol.MetaWire.JoinTicketInfo).Assembly.GetName().Name);
+            Assert.AreEqual("LiteProtocol", typeof(LiteProtocol.MetaWire.Core.MetaError).Assembly.GetName().Name);
+            Assert.AreEqual("LiteCodec", typeof(LiteCodec.PacketCodec).Assembly.GetName().Name);
         }
 
         [Test]
         public void AllLoadedAotAssembliesHaveNoHotAssemblyReferences()
         {
             string[] aot = { "LiteFramework", "LiteNet", "LiteGame.Bootstrap" };
-            string[] hot = { "LiteGame", "LiteSim", "LiteSync", "LiteGame.Adapters.Dev", "LiteGame.SimConfig", "LiteGame.MetaWire" };
+            string[] hot = { "LiteGame", "LiteSim", "LiteProtocol", "LiteCodec", "LiteGame.Adapters.Dev" };
             foreach (var name in aot)
             {
                 var assembly = System.Linq.Enumerable.Single(AppDomain.CurrentDomain.GetAssemblies(), a => a.GetName().Name == name);
@@ -632,7 +653,7 @@ namespace LiteGame.Tests.EditMode
             var directory = global::LiteGame.App.Pages.UIPageDirectory.Instance;
             global::LiteFramework.Services.UI.Form.IPageCatalog catalog = directory;
             Assert.AreNotEqual(typeof(global::LiteGame.App.Pages.UIPageDirectory).Assembly, typeof(global::LiteFramework.Services.UI.Form.IPageCatalog).Assembly);
-            var ids = typeof(global::LiteGame.App.Pages.PageIds).GetFields(BindingFlags.Public | BindingFlags.Static)
+            var ids = typeof(global::LiteGame.App.Contracts.Navigation.PageIds).GetFields(BindingFlags.Public | BindingFlags.Static)
                 .Where(field => field.IsLiteral && field.FieldType == typeof(int))
                 .Select(field => (int)field.GetRawConstantValue());
             CollectionAssert.AreEquivalent(ids, directory.All.Select(page => page.Id));
@@ -647,10 +668,10 @@ namespace LiteGame.Tests.EditMode
         {
             // No Load or Save: all reads and writes stay in the fresh settings dictionary.
             var store = new SettingService(new FileSystem(new UnityPathProvider(), new NewtonsoftJsonSerializer()));
-            var settings = new global::LiteGame.Settings.GameSettings(store);
-            var look = new global::LiteGame.Settings.LookPreferences(settings);
-            Assert.AreEqual(global::LiteGame.Settings.ControlOptions.DefaultLookSensitivity, look.SensitivityMultiplier);
-            Assert.AreEqual(global::LiteGame.Settings.ControlOptions.DefaultAdsSensitivity, look.AdsScaleMultiplier);
+            var settings = new global::LiteGame.Business.Settings.Preferences.Logic.GameSettings(store);
+            var look = new global::LiteGame.Business.Settings.Preferences.Logic.LookPreferences(settings);
+            Assert.AreEqual(global::LiteGame.Business.Settings.Preferences.Logic.ControlOptions.DefaultLookSensitivity, look.SensitivityMultiplier);
+            Assert.AreEqual(global::LiteGame.Business.Settings.Preferences.Logic.ControlOptions.DefaultAdsSensitivity, look.AdsScaleMultiplier);
             Assert.IsFalse(look.InvertY);
             float old = look.SensitivityMultiplier;
             settings.LookSensitivity.Set(old * 2f);
@@ -664,11 +685,11 @@ namespace LiteGame.Tests.EditMode
             Assert.IsTrue(look.InvertY);
             settings.ResetAll();
             look.Refresh();
-            Assert.AreEqual(global::LiteGame.Settings.ControlOptions.DefaultLookSensitivity, look.SensitivityMultiplier);
-            Assert.AreEqual(global::LiteGame.Settings.ControlOptions.DefaultAdsSensitivity, look.AdsScaleMultiplier);
+            Assert.AreEqual(global::LiteGame.Business.Settings.Preferences.Logic.ControlOptions.DefaultLookSensitivity, look.SensitivityMultiplier);
+            Assert.AreEqual(global::LiteGame.Business.Settings.Preferences.Logic.ControlOptions.DefaultAdsSensitivity, look.AdsScaleMultiplier);
             Assert.IsFalse(look.InvertY);
-            Assert.Throws<ArgumentNullException>(() => new global::LiteGame.Settings.LookPreferences(null));
-            Assert.AreEqual(typeof(global::LiteGame.Settings.LookPreferences), typeof(global::LiteGame.Settings.ProductSettings).GetProperty("Look").PropertyType);
+            Assert.Throws<ArgumentNullException>(() => new global::LiteGame.Business.Settings.Preferences.Logic.LookPreferences(null));
+            Assert.AreEqual(typeof(global::LiteGame.Business.Settings.Preferences.Logic.LookPreferences), typeof(global::LiteGame.Business.Settings.Preferences.Logic.ProductSettings).GetProperty("Look").PropertyType);
         }
 
         [Test]
@@ -679,11 +700,11 @@ namespace LiteGame.Tests.EditMode
             try
             {
                 var store = new SettingService(files);
-                var settings = new global::LiteGame.Settings.GameSettings(store);
+                var settings = new global::LiteGame.Business.Settings.Preferences.Logic.GameSettings(store);
                 Assert.AreEqual("zh-CN", settings.Language.Get());
                 settings.Language.Set("en"); store.SaveIfDirty();
                 var restarted = new SettingService(files); restarted.Load();
-                var fresh = new global::LiteGame.Settings.GameSettings(restarted);
+                var fresh = new global::LiteGame.Business.Settings.Preferences.Logic.GameSettings(restarted);
                 Assert.AreEqual("en", fresh.Language.Get());
                 restarted.SetString("lang", "invalid");
                 Assert.AreEqual("zh-CN", fresh.Language.Get());
@@ -691,9 +712,9 @@ namespace LiteGame.Tests.EditMode
                 Assert.AreEqual("zh-CN", fresh.Language.Get());
                 fresh.Language.Set("en"); fresh.ResetAll(); restarted.SaveIfDirty();
                 var resetStore = new SettingService(files); resetStore.Load();
-                Assert.AreEqual("zh-CN", new global::LiteGame.Settings.GameSettings(resetStore).Language.Get());
-                Assert.AreEqual("zh-CN", global::LiteGame.Settings.LanguageOptions.CodeAt(-1));
-                Assert.AreEqual("zh-CN", global::LiteGame.Settings.LanguageOptions.CodeAt(int.MaxValue));
+                Assert.AreEqual("zh-CN", new global::LiteGame.Business.Settings.Preferences.Logic.GameSettings(resetStore).Language.Get());
+                Assert.AreEqual("zh-CN", global::LiteGame.Business.Settings.Preferences.Logic.Contracts.LanguageOptions.CodeAt(-1));
+                Assert.AreEqual("zh-CN", global::LiteGame.Business.Settings.Preferences.Logic.Contracts.LanguageOptions.CodeAt(int.MaxValue));
             }
             finally { if (System.IO.Directory.Exists(directory)) System.IO.Directory.Delete(directory, true); }
         }
@@ -714,14 +735,14 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void SettingsPagePortSharesProductAssemblyAndHasRealTestSubstitute()
         {
-            var port = typeof(global::LiteGame.Settings.ISettingsPagePort);
-            Assert.AreEqual(typeof(global::LiteGame.Settings.ProductSettings).Assembly, port.Assembly);
-            Assert.IsTrue(port.IsAssignableFrom(typeof(global::LiteGame.Settings.ProductSettings)));
+            var port = typeof(global::LiteGame.Business.Settings.Preferences.Logic.Contracts.ISettingsPagePort);
+            Assert.AreEqual(typeof(global::LiteGame.Business.Settings.Preferences.Logic.ProductSettings).Assembly, port.Assembly);
+            Assert.IsTrue(port.IsAssignableFrom(typeof(global::LiteGame.Business.Settings.Preferences.Logic.ProductSettings)));
             var fixture = Assembly.Load("LiteGame.UI.PlayModeTests").GetType("LiteGame.Tests.UI.PlayMode.SettingsPagePlayModeTests", true);
             var fake = fixture.GetNestedType("FakeSettingsPort", BindingFlags.NonPublic);
             Assert.IsNotNull(fake);
             Assert.IsTrue(port.IsAssignableFrom(fake));
-            Assert.AreNotEqual(typeof(global::LiteGame.Settings.ProductSettings), fake);
+            Assert.AreNotEqual(typeof(global::LiteGame.Business.Settings.Preferences.Logic.ProductSettings), fake);
         }
     }
 }
@@ -734,13 +755,13 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void MapProviderPortKeepsRealControlledTestImplementation()
         {
-            LiteGame.Battle.Map.IMapProvider fake = new ControlledMapProvider();
+            LiteGame.Battle.Map.Logic.Contracts.IMapProvider fake = new ControlledMapProvider();
             Assert.AreEqual(ControlledMapProvider.MapLocation, fake.ScenePath(1));
             CollectionAssert.AreEqual(new[] { ControlledMapProvider.MapLocation }, fake.ScenePaths());
             Assert.IsEmpty(fake.Options);
             Assert.Throws<NotSupportedException>(() => fake.GetMap(1));
-            Assert.IsTrue(typeof(LiteGame.Battle.Map.IMapProvider).IsAssignableFrom(typeof(LiteGame.Battle.Map.MapProvider)));
-            Assert.AreEqual(typeof(LiteGame.Battle.Map.MapProvider).Assembly, typeof(LiteGame.Battle.Map.IMapProvider).Assembly);
+            Assert.IsTrue(typeof(LiteGame.Battle.Map.Logic.Contracts.IMapProvider).IsAssignableFrom(typeof(LiteGame.Battle.Map.Logic.MapProvider)));
+            Assert.AreEqual(typeof(LiteGame.Battle.Map.Logic.MapProvider).Assembly, typeof(LiteGame.Battle.Map.Logic.Contracts.IMapProvider).Assembly);
         }
 
         [TestCase("Assets/Scenes/Arena01.unity")]
@@ -752,17 +773,17 @@ namespace LiteGame.Tests.EditMode
             if (opened) scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Additive);
             try
             {
-                var markers = new System.Collections.Generic.List<LiteGame.Battle.Map.MapBoundsMarker>();
+                var markers = new System.Collections.Generic.List<LiteGame.Battle.Map.Presentation.MapBoundsMarker>();
                 foreach (var root in scene.GetRootGameObjects())
                 {
-                    markers.AddRange(root.GetComponentsInChildren<LiteGame.Battle.Map.MapBoundsMarker>(true));
+                    markers.AddRange(root.GetComponentsInChildren<LiteGame.Battle.Map.Presentation.MapBoundsMarker>(true));
                     foreach (var component in root.GetComponentsInChildren<Transform>(true))
                         Assert.AreEqual(0, UnityEditor.GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(component.gameObject), path + ":" + component.name);
                 }
                 Assert.AreEqual(1, markers.Count, path);
                 Assert.Greater(markers[0].HalfWidth, 0f, path);
                 Assert.Greater(markers[0].HalfDepth, 0f, path);
-                Assert.AreEqual("Assets/LiteGame/Battle/Map/MapBoundsMarker.cs", UnityEditor.AssetDatabase.GetAssetPath(UnityEditor.MonoScript.FromMonoBehaviour(markers[0])));
+                Assert.AreEqual("Assets/LiteGame/Battle/Map/Presentation/MapBoundsMarker.cs", UnityEditor.AssetDatabase.GetAssetPath(UnityEditor.MonoScript.FromMonoBehaviour(markers[0])));
                 Assert.IsFalse(scene.isDirty, path);
             }
             finally { if (opened) UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true); }
@@ -778,19 +799,19 @@ namespace LiteGame.Tests.EditMode
         [NUnit.Framework.Test]
         public void ConcreteInputConsumerKeepsExistingIntentSourceReplacementSeam()
         {
-            var service = typeof(LiteGame.Battle.Input.InputService);
+            var service = typeof(LiteGame.Battle.Input.Logic.InputService);
             NUnit.Framework.Assert.IsTrue(service.IsSealed);
-            var tick = typeof(global::LiteGame.Battle.Session.Runtime.IBattleRun).GetMethod("Tick");
+            var tick = typeof(global::LiteGame.Battle.Session.Online.Logic.Contracts.IBattleRun).GetMethod("Tick");
             NUnit.Framework.CollectionAssert.AreEqual(new[] { typeof(float), service },
                 System.Linq.Enumerable.Select(tick.GetParameters(), parameter => parameter.ParameterType));
-            var port = typeof(LiteGame.Battle.Input.IIntentSource);
+            var port = typeof(LiteGame.Battle.Input.Logic.IIntentSource);
             NUnit.Framework.Assert.AreSame(service.Assembly, port.Assembly);
             NUnit.Framework.Assert.AreEqual(port, service.GetProperty("Source").PropertyType);
             NUnit.Framework.Assert.IsNotNull(service.GetMethod("SetSource", new[] { port }));
-            NUnit.Framework.Assert.IsTrue(port.IsAssignableFrom(typeof(LiteGame.Battle.Input.NewInputIntentSource)));
+            NUnit.Framework.Assert.IsTrue(port.IsAssignableFrom(typeof(LiteGame.Battle.Input.Presentation.NewInputIntentSource)));
 
             using var replacement = new CompositionRootEditModeTests.DisposableInput();
-            var input = new LiteGame.Battle.Input.InputService();
+            var input = new LiteGame.Battle.Input.Logic.InputService();
             input.SetSource(replacement);
             NUnit.Framework.Assert.AreSame(replacement, input.Source);
             input.SampleOnRenderFrame(default);
@@ -828,7 +849,7 @@ namespace LiteGame.Tests.EditMode
             var assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies();
             foreach (var asset in Assets)
             {
-                string path = "Assets/LiteGame/Battle/Input/" + asset[0];
+                string path = "Assets/LiteGame/Battle/Input/Presentation/" + asset[0];
                 NUnit.Framework.Assert.AreEqual(asset[1], UnityEditor.AssetDatabase.AssetPathToGUID(path,
                     UnityEditor.AssetPathToGUIDOptions.OnlyExistingAssets));
                 NUnit.Framework.Assert.AreEqual(path, UnityEditor.AssetDatabase.GUIDToAssetPath(asset[1]));
@@ -836,13 +857,13 @@ namespace LiteGame.Tests.EditMode
                 if (!path.EndsWith(".cs", System.StringComparison.Ordinal)) continue;
                 var script = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.MonoScript>(path);
                 NUnit.Framework.Assert.IsNotNull(script, path);
-                NUnit.Framework.Assert.AreEqual("LiteGame.dll", UnityEditor.Compilation.CompilationPipeline.GetAssemblyNameFromScriptPath(path));
-                NUnit.Framework.CollectionAssert.AreEqual(new[] { "LiteGame" }, System.Linq.Enumerable.Select(
+                NUnit.Framework.Assert.AreEqual("LiteGame.Presentation.Battle.dll", UnityEditor.Compilation.CompilationPipeline.GetAssemblyNameFromScriptPath(path));
+                NUnit.Framework.CollectionAssert.AreEqual(new[] { "LiteGame.Presentation.Battle" }, System.Linq.Enumerable.Select(
                     System.Linq.Enumerable.Where(assemblies, a => System.Linq.Enumerable.Any(a.sourceFiles,
                         source => source.Replace('\\', '/') == path)), a => a.name));
             }
-            NUnit.Framework.Assert.AreEqual("LiteGame.Battle.Input", typeof(LiteGame.Battle.Input.NewInputIntentSource).Namespace);
-            NUnit.Framework.Assert.AreEqual("LiteGame.Battle.Input", typeof(LiteGame.Battle.Input.PlayerInputActions).Namespace);
+            NUnit.Framework.Assert.AreEqual("LiteGame.Battle.Input.Presentation", typeof(LiteGame.Battle.Input.Presentation.NewInputIntentSource).Namespace);
+            NUnit.Framework.Assert.AreEqual("LiteGame.Battle.Input.Presentation", typeof(LiteGame.Battle.Input.Presentation.PlayerInputActions).Namespace);
             foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
             foreach (string name in new[] { "LiteGame.NewInputIntentSource", "LiteGame.PlayerInputActions", "LiteGame.Input.NewInputIntentSource", "LiteGame.Input.PlayerInputActions" })
                 NUnit.Framework.Assert.IsNull(assembly.GetType(name, false), name);
@@ -851,7 +872,7 @@ namespace LiteGame.Tests.EditMode
         [NUnit.Framework.Test]
         public void RealImporterAndGeneratedWrapperRetainActionAndBindingIds()
         {
-            const string path = "Assets/LiteGame/Battle/Input/Player.inputactions";
+            const string path = "Assets/LiteGame/Battle/Input/Presentation/Player.inputactions";
             var utf8 = System.Text.Encoding.UTF8;
             // 用仓库的 LF 形式校验输入动作资产，允许 Windows 检出的 CRLF。
             string actionJson = utf8.GetString(System.IO.File.ReadAllBytes(path)).Replace("\r\n", "\n");
@@ -860,14 +881,14 @@ namespace LiteGame.Tests.EditMode
                     System.BitConverter.ToString(sha.ComputeHash(utf8.GetBytes(actionJson))).Replace("-", "").ToLowerInvariant());
             var importer = new UnityEditor.SerializedObject(UnityEditor.AssetImporter.GetAtPath(path));
             NUnit.Framework.Assert.IsTrue(importer.FindProperty("m_GenerateWrapperCode").boolValue);
-            NUnit.Framework.Assert.AreEqual("LiteGame.Battle.Input", importer.FindProperty("m_WrapperCodeNamespace").stringValue);
+            NUnit.Framework.Assert.AreEqual("LiteGame.Battle.Input.Presentation", importer.FindProperty("m_WrapperCodeNamespace").stringValue);
             NUnit.Framework.Assert.AreEqual("PlayerInputActions", importer.FindProperty("m_WrapperClassName").stringValue);
             NUnit.Framework.Assert.IsEmpty(importer.FindProperty("m_WrapperCodePath").stringValue);
-            string generated = System.IO.File.ReadAllText("Assets/LiteGame/Battle/Input/Player.cs");
+            string generated = System.IO.File.ReadAllText("Assets/LiteGame/Battle/Input/Presentation/Player.cs");
             NUnit.Framework.StringAssert.Contains("from " + path, generated);
             var imported = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.InputSystem.InputActionAsset>(path);
             NUnit.Framework.Assert.IsNotNull(imported);
-            var wrapper = new LiteGame.Battle.Input.PlayerInputActions();
+            var wrapper = new LiteGame.Battle.Input.Presentation.PlayerInputActions();
             try
             {
                 NUnit.Framework.Assert.AreEqual(imported.actionMaps.Count, wrapper.asset.actionMaps.Count);
@@ -887,18 +908,18 @@ namespace LiteGame.Tests.EditMode
         [NUnit.Framework.Test]
         public void BorrowedActionsEnableSampleDisableAndCanBeReusedAfterSourceDispose()
         {
-            var actions = new LiteGame.Battle.Input.PlayerInputActions();
+            var actions = new LiteGame.Battle.Input.Presentation.PlayerInputActions();
             try
             {
                 NUnit.Framework.Assert.IsFalse(actions.GamePlay.enabled);
-                var source = new LiteGame.Battle.Input.NewInputIntentSource(actions);
+                var source = new LiteGame.Battle.Input.Presentation.NewInputIntentSource(actions);
                 NUnit.Framework.Assert.IsTrue(actions.GamePlay.enabled);
                 NUnit.Framework.Assert.IsTrue(source.Sample(default).Handled);
                 source.Dispose(); source.Dispose();
                 NUnit.Framework.Assert.IsFalse(actions.GamePlay.enabled);
                 NUnit.Framework.Assert.IsFalse(source.Sample(default).Handled);
                 NUnit.Framework.Assert.IsNotNull(actions.asset);
-                using var next = new LiteGame.Battle.Input.NewInputIntentSource(actions);
+                using var next = new LiteGame.Battle.Input.Presentation.NewInputIntentSource(actions);
                 NUnit.Framework.Assert.IsTrue(actions.GamePlay.enabled);
                 NUnit.Framework.Assert.IsTrue(next.Sample(default).Handled);
             }

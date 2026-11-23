@@ -26,7 +26,7 @@ namespace LiteFramework.Core.Tests
 
             string csproj = File.ReadAllText(Path.Combine(root, "Server", "Features", "Features.csproj"));
             var pins = Pin.Matches(csproj).Cast<Match>().ToList();
-            Assert.Equal(new[] { "LiteGame.Net", "LiteGame.Sim", "LiteGame.Sync" },
+            Assert.Equal(new[] { "LiteGame.Codec", "LiteGame.Net", "LiteGame.Protocol", "LiteGame.Sim" },
                 pins.Select(pin => pin.Groups[1].Value).OrderBy(id => id, StringComparer.Ordinal));
 
             foreach (Match pin in pins)

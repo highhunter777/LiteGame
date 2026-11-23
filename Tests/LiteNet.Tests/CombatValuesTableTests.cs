@@ -5,9 +5,9 @@ using System.IO;
 using LiteSim;
 using Xunit;
 using LiteGame;
-using LiteGame.Modules.Config;
+using LiteSim.Config;
 using Server.Apps.GameRoom;
-using Server.Apps.GameRoom.Boot;
+using Server.Features.Room.Tables;
 
 namespace LiteNet.Tests
 {

@@ -13,7 +13,7 @@ namespace LiteFramework.Core.Tests
         private static readonly HashSet<string> Allowed = new HashSet<string>(StringComparer.Ordinal)
         {
             "Assets/LiteGame/App/Composition/CompositionRoot.cs",
-            "Assets/LiteGame/Battle/Session/Identity/GameplayMatchIdentity.cs",
+            "Assets/LiteGame/Battle/Session/Online/Logic/Identity/GameplayMatchIdentity.cs",
             "Assets/LiteGame/Modules/Config/Table/TableLayout.cs",
         };
 
@@ -22,7 +22,7 @@ namespace LiteFramework.Core.Tests
         {
             string root = RepoRoot();
             var offenders = new List<string>();
-            string[] roots = { "Packages/com.litegame.framework/Runtime/Services", "Packages/com.litegame.framework/Runtime/Hosting", "Assets/LiteGame/App", "Packages/com.litegame.net/Quality" };
+            string[] roots = { "Assets/LiteFramework/Services", "Assets/LiteFramework/Hosting", "Assets/LiteGame/App", "Packages/com.litegame.shared/Runtime/Net/Quality" };
 
             foreach (string relativeRoot in roots)
             {

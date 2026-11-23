@@ -8,7 +8,6 @@ using LiteGame.Dev.Assembly;
 using LiteGame.Dev.Kernel;
 using LiteGame.Dev.NetDebug;
 using LiteGame.Battle.Dev.Session;
-using LiteGame.Battle.Session.Entry;
 using LiteGame.Dev.Tunables;
 using LiteGame.Dev.Input;
 using Object = UnityEngine.Object;
@@ -221,14 +220,14 @@ namespace LiteGame.Dev.UI.Panel
         {
             if (_kernel == null) { SetStatus("调试内核未装配", true); return; }
             _kernel.RequestEnterTestMode();
-            SetStatus($"已请求进入 {ProcedureMatch.TestRoomId}");
+            SetStatus("已请求进入本地测试");
         }
 
         private void OnExit()
         {
             if (_kernel == null) { SetStatus("调试内核未装配", true); return; }
             _kernel.RequestExitTestMode();
-            SetStatus($"已请求退出 {ProcedureMatch.TestRoomId}");
+            SetStatus("已请求退出本地测试");
         }
 
         private void OnForceDisconnect()

@@ -9,7 +9,7 @@ using LiteSim.Simulation;
 using LiteSim.Input;
 using LiteSim.Map;
 using LiteSim.Determinism;
-using LiteSync.Protocol;
+using LiteProtocol;
 using Server.Features.Room.Kernel.Diagnostics;
 using LiteSim.Match;
 using LiteSim.Replay;

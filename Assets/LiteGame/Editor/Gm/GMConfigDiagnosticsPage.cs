@@ -1,4 +1,4 @@
-using LiteGame.App.Diagnostics.Logging;
+using LiteGame.App.Contracts.Diagnostics;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -6,7 +6,7 @@ using System.Reflection;
 using LiteFramework;
 using UnityEditor;
 using UnityEngine;
-using LiteGame.Modules.Config;
+using LiteSim.Config;
 using LiteGame.Dev.Kernel;
 using LiteGame.App.Content.Config;
 using LiteGame.App.Lifecycle;

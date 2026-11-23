@@ -1,5 +1,4 @@
-using LiteGame.Modules.Config;
-using LiteGame.Battle.Config;
+using LiteSim.Config;
 using System;
 using LiteSim;
 using LiteSim.Weapons;

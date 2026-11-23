@@ -29,10 +29,10 @@ namespace Tools.DisciplineScan
         /// <summary>R7 非法 .meta GUID：guid 必须是 32 位 hex（64 位 base64 会被 Unity 拒绝导入 → 资源/类型静默消失）。</summary>
         R7InvalidMetaGuid = 7,
 
-        /// <summary>R8 禁 Resources.Load/LoadAsync（`Assets/LiteGame` / `Packages/com.litegame.framework/Runtime/Services`）：破「资源唯一入口」——统一走资源服务/收集组。</summary>
+        /// <summary>R8 禁 Resources.Load/LoadAsync（`Assets/LiteGame` / `Assets/LiteFramework/Services`）：破「资源唯一入口」——统一走资源服务/收集组。</summary>
         R8ResourcesLoad = 8,
 
-        /// <summary>R9 禁 Mod 相关类型（`Packages/com.litegame.sim`）：守《模组系统设计》红线 M1「模组永不进 Sim」（判定必须在权威内）。</summary>
+        /// <summary>R9 禁 Mod 相关类型（`Packages/com.litegame.shared/Runtime/Sim`）：守《模组系统设计》红线 M1「模组永不进 Sim」（判定必须在权威内）。</summary>
         R9ModInSim = 9,
 
         /// <summary>R10 禁 INetworkService（`UI 层`）：UI 层不得直发业务包（网络契约归框架层，业务数据经事件/桥过）。</summary>
@@ -136,7 +136,7 @@ namespace Tools.DisciplineScan
             @"|\busing\s+LiteNet\b" +
             @"|\bLiteNet\s*\." +
             @"|\bGoogle\s*\.\s*Protobuf\b" +
-            @"|\bLiteSync\s*\.\s*Protocol\s*\.\s*Proto\b" +
+            @"|\bLiteProtocol\s*\.\s*Proto\b" +
             @"|\bSystem\s*\.\s*IO\b" +
             @"|\bFile\s*\.\s*(?:Open|Read|Write|Delete|Exists|Create|Append|Move|Copy)" +
             @"|\bnew\s+Random\s*\(",
@@ -183,7 +183,7 @@ namespace Tools.DisciplineScan
         public static readonly string[] PlatformForkAllowedFiles =
         {
             "Assets/LiteGame/App/Content/Config/DeployBake.cs",
-            "Assets/LiteGame/Battle/View/Assembly/BattleViewRig.cs",
+            "Assets/LiteGame/Battle/View/Presentation/Assembly/BattleViewRig.cs",
         };
 
         /// <summary>
@@ -191,22 +191,22 @@ namespace Tools.DisciplineScan
         /// </summary>
         private static readonly (string Adapter, string[] AllowedRoots)[] R12Boundaries =
         {
-            // 适配器层（《客户端总设计》§5 顶层框图第四层 `Adapters`）： 框架侧适配器统一住 `Packages/com.litegame.framework/Runtime/Adapters/<程序集后缀>/`。
+            // 适配器层（《客户端总设计》§5 顶层框图第四层 `Adapters`）： 框架侧适配器统一住 `Assets/LiteFramework/Adapters/<程序集后缀>/`。
             ("YooAsset", new[]
             {
-                "Packages/com.litegame.framework/Runtime/Adapters/YooAsset/",
+                "Assets/LiteFramework/Adapters/YooAsset/",
             }),
             // Unity.InputSystem：输入设备适配——框架侧设备源只认 Platform.Unity。
-            ("UnityEngine.InputSystem", new[] { "Packages/com.litegame.framework/Runtime/Adapters/InputSystem/", "Packages/com.litegame.framework/Runtime/Services/UI/Input/", "Assets/LiteGame/Battle/Input/" }),
+            ("UnityEngine.InputSystem", new[] { "Assets/LiteFramework/Adapters/InputSystem/", "Assets/LiteGame/HotFramework/UI/Input/", "Assets/LiteGame/Battle/Input/Presentation/" }),
             // Cinemachine：相机适配（同上）——消费者只认 ICameraService 端口，不认识这个包
-            ("Cinemachine", new[] { "Assets/LiteGame/Battle/Camera/Adapters/Cinemachine/" }),
+            ("Cinemachine", new[] { "Assets/LiteGame/Battle/Camera/Presentation/Adapters/Cinemachine/" }),
             // DG.Tweening：UI 动效适配。**不在 Adapters 层**——它是 UI 框架（LiteFramework.UI）的
             // 专属适配，住其 Anim 子目录（同 InputSystem 的 UI/Input 判例）
-            ("DG.Tweening", new[] { "Packages/com.litegame.framework/Runtime/Services/UI/Anim/" }),
+            ("DG.Tweening", new[] { "Assets/LiteGame/HotFramework/UI/Anim/" }),
             // Newtonsoft：JSON 序列化器（第三方）；Next 的 Meta 平台适配是迁移期第二处边界。
             ("Newtonsoft", new[]
             {
-                "Packages/com.litegame.framework/Runtime/Adapters/Newtonsoft/",
+                "Assets/LiteFramework/Adapters/Newtonsoft/",
             }),
         };
 

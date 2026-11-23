@@ -1,6 +1,9 @@
-using LiteGame.App.Diagnostics.Logging;
-using LiteGame.Battle.Session.Runtime;
-using LiteGame.Battle.View.Assembly;
+using LiteGame.Battle.Session.Logic.Contracts;
+using LiteGame.Battle.Session.Online.Logic;
+using LiteGame.Battle.Session.Online.Logic.Contracts;
+using LiteGame.Battle.Session.Online.Logic.Diagnostics;
+using LiteGame.Battle.Session.Online.Logic.Network;
+using LiteCodec;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim.Determinism;
@@ -12,15 +15,14 @@ using Cysharp.Threading.Tasks;
 using Google.Protobuf;
 using LiteFramework;
 using LiteNet;
-using LiteSync.Protocol.Proto;
-using LiteSync.Protocol;
+using LiteProtocol.Proto;
+using LiteProtocol;
 using LiteNet.Transport;
 using LiteSim;
 using LiteTesting;
 using NUnit.Framework;
 using LiteGame.Battle.View;
 using LiteGame.Battle.Session;
-using LiteGame.Battle.Session.Network;
 using LiteFramework.Core.Event;
 using LiteFramework.Core.Scope;
 
@@ -97,7 +99,7 @@ namespace LiteGame.Tests.EditMode
             {
                 Account = new ClientScope("Account");
                 Transport = new FakeClientTransport();
-                Battle = new BattleClient(Host, Port, RoomId, Token, LiteSync.Protocol.BuildHash.Value, Transport);
+                Battle = new BattleClient(Host, Port, RoomId, Token, LiteProtocol.BuildHash.Value, Transport);
                 Account.Register(Battle);        // 传输/客户端随 Account Scope 释放（测试不靠 GC）
                 Context = new BattleContext(Battle, Account, new BattleLogContext(), map: GreyboxMap());
                 var events = new EventBus();
@@ -223,7 +225,7 @@ namespace LiteGame.Tests.EditMode
             Assert.IsNull(f.Run.View);
         }
 
-        private sealed class ThrowingIdentity : global::LiteGame.Battle.Session.Identity.IMatchIdentity
+        private sealed class ThrowingIdentity : global::LiteGame.Battle.Session.Online.Logic.Identity.IMatchIdentity
         {
             public int Calls;
             public readonly InvalidOperationException Failure = new InvalidOperationException("identity failed");
@@ -253,7 +255,7 @@ namespace LiteGame.Tests.EditMode
 
         private sealed class SubscriptionProbe : IBattleClient
         {
-            public LiteSync.Client.Session.ClientSessionPhase Phase => default;
+            public LiteGame.Battle.Session.Online.Logic.Network.Session.ClientSessionPhase Phase => default;
             public bool Connected => true;
             public LiteNet.Quality.NetworkQuality Quality => default;
             public bool IsOwner => false;
@@ -276,7 +278,7 @@ namespace LiteGame.Tests.EditMode
             public event Action<CombatEventBatch> CombatEventsReceived;
             public event Action<MatchEnded> MatchEndedReceived;
             public event Action<ReconnectResponse> ReconnectResponseReceived;
-            public event Action<LiteSync.Client.Session.ClientSessionPhase, LiteSync.Client.Session.ClientSessionPhase> PhaseChanged;
+            public event Action<LiteGame.Battle.Session.Online.Logic.Network.Session.ClientSessionPhase, LiteGame.Battle.Session.Online.Logic.Network.Session.ClientSessionPhase> PhaseChanged;
 
             public Delegate StartGameCallbacks => StartGameReceived;
             public Delegate SnapshotCallbacks => SnapshotReceived;

@@ -1,10 +1,10 @@
+using LiteGame.Battle.Characters.Presentation.Combat.Blend;
+using LiteGame.Battle.Characters.Presentation.Profiles;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
-using LiteGame.Battle.Characters.Combat.Blend;
-using LiteGame.Battle.Characters.Profiles;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;

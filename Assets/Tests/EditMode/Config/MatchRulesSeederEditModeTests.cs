@@ -1,4 +1,4 @@
-using LiteGame.Battle.Session.Runtime;
+using LiteGame.Battle.Session.Online.Logic;
 using LiteSim;
 using NUnit.Framework;
 using LiteGame.Battle.Dev.Session;

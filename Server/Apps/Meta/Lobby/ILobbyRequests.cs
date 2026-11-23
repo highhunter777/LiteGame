@@ -17,6 +17,6 @@ namespace Server.Apps.Meta.Lobby
             CancellationToken cancellationToken);
 
         // Returns null if the mailbox is not accepting the request.
-        Task<List<MetaWire.LobbyInstanceView>> ProjectRoomsAsync(CancellationToken cancellationToken);
+        Task<List<LiteProtocol.MetaWire.Lobby.LobbyInstanceView>> ProjectRoomsAsync(CancellationToken cancellationToken);
     }
 }

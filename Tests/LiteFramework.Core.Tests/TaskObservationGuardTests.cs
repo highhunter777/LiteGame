@@ -16,15 +16,15 @@ namespace LiteFramework.Core.Tests
         private static readonly Dictionary<string, int> SafeCallBoundaries = new Dictionary<string, int>(StringComparer.Ordinal)
         {
             // UI 逻辑/控件回调边界（页面生命周期、控件事件、静态文案绑定、红点规则）
-            ["Packages/com.litegame.framework/Runtime/Services/UI/Form/UIForm.cs"] = 13,
-            ["Packages/com.litegame.framework/Runtime/Services/UI/Localization/UIStaticTextBinder.cs"] = 1,
+            ["Assets/LiteGame/HotFramework/UI/Form/UIForm.cs"] = 13,
+            ["Assets/LiteGame/HotFramework/UI/Localization/UIStaticTextBinder.cs"] = 1,
             // Timeline 用户回调边界（单个回调抛异常不得中断派发）
-            ["Packages/com.litegame.framework/Runtime/Core/Clock/GameTimelineRunner.cs"] = 1,
+            ["Assets/LiteFramework/Core/Clock/GameTimelineRunner.cs"] = 1,
         };
 
         private static readonly string[] ProductRoots =
         {
-            "Packages/com.litegame.framework/Runtime/Services", "Packages/com.litegame.framework/Runtime/Hosting", "Assets/LiteGame", "Packages/com.litegame.framework", "Packages/com.litegame.net",
+            "Assets/LiteFramework/Services", "Assets/LiteFramework/Hosting", "Assets/LiteGame", "Assets/LiteFramework", "Packages/com.litegame.shared/Runtime/Net",
         };
 
         /// <summary>产品代码禁裸 <c>.Forget()</c>：无回调 = 异常静默；改用 <c>ForgetLogged(op)</c>。</summary>

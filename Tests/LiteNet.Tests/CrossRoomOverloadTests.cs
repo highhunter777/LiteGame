@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Google.Protobuf;
-using LiteSync.Protocol;
-using LiteSync.Protocol.Proto;
+using LiteProtocol;
+using LiteProtocol.Proto;
 using LiteSim;
 using LiteSim.Tests;
 using LiteTesting;

@@ -16,7 +16,7 @@ namespace LiteFramework.Core.Tests
         // ---- UT-02：BuildHash 共享源集增 LiteSync 共享子目录、排除 Client ----
 
         [Fact]
-        public void UT02_SharedTargets_ContainProtocolAndPredictionWithoutClientHost()
+        public void UT02_SharedTargets_ContainWireAndSimWithoutClientPredictionOrHost()
         {
             string text = ReadRepoText("scripts/codegen/gen-build-hash.py");
             int start = text.IndexOf("SHARED_TARGETS = [", StringComparison.Ordinal);
@@ -26,13 +26,14 @@ namespace LiteFramework.Core.Tests
             string block = text.Substring(start, end - start);
 
             var entries = new List<string>();
+            const string sharedRuntime = "Packages/com.litegame.shared/Runtime";
             foreach (Match match in Regex.Matches(block, "'(?<path>[^']+)'", RegexOptions.CultureInvariant))
-                entries.Add(match.Groups["path"].Value);
+                entries.Add(match.Groups["path"].Value.Replace("{SHARED_RUNTIME}", sharedRuntime));
 
             foreach (string required in new[]
                      {
-                         "Packages/com.litegame.sync/Protocol", "Packages/com.litegame.sync/Client/Prediction", "Packages/com.litegame.sync/Snapshot",
-                         "Packages/com.litegame.sync/Input", "Packages/com.litegame.sync/Events",
+                         sharedRuntime + "/Protocol", sharedRuntime + "/Codec", sharedRuntime + "/Sim",
+                         sharedRuntime + "/Net/Security",
                      })
             {
                 Assert.True(entries.Contains(required),
@@ -41,11 +42,11 @@ namespace LiteFramework.Core.Tests
 
             var offenders = new List<string>();
             foreach (string entry in entries)
-                if (entry.StartsWith("Packages/com.litegame.sync/Client", StringComparison.Ordinal)
-                    && entry != "Packages/com.litegame.sync/Client/Prediction")
+                if (entry.StartsWith("Assets/LiteGame", StringComparison.Ordinal)
+                    || entry.StartsWith("Packages/com.litegame.sync", StringComparison.Ordinal))
                     offenders.Add(entry);
             Assert.True(offenders.Count == 0,
-                "SHARED_TARGETS 不得包含 LiteSync/Client 宿主（Prediction 除外）（客户端专属改动不应迫使服务端重建，B4）："
+                "SHARED_TARGETS 不得包含客户端预测或会话宿主："
                 + string.Join(" | ", offenders));
         }
 
@@ -80,7 +81,7 @@ namespace LiteFramework.Core.Tests
         [Fact]
         public void UT16_BattleEntityView_SnapshotIntervalIsInstance()
         {
-            string text = ReadRepoText("Assets/LiteGame/Battle/View/Entities/BattleEntityView.cs");
+            string text = ReadRepoText("Assets/LiteGame/Battle/View/Presentation/Entities/BattleEntityView.cs");
             Match declaration = Regex.Match(text,
                 @"(?m)^[ \t]*(?<decl>(?:public|internal|private|protected)[^\r\n;=]*\bSnapshotInterval\b)",
                 RegexOptions.CultureInvariant);
@@ -153,9 +154,7 @@ namespace LiteFramework.Core.Tests
             string[] roots =
             {
                 RepoPath("Assets"),
-                RepoPath("Packages/com.litegame.sim"),
-                RepoPath("Packages/com.litegame.net"),
-                RepoPath("Packages/com.litegame.sync"),
+                RepoPath("Packages/com.litegame.shared/Runtime"),
             };
             var result = new List<string>();
             foreach (string root in roots)

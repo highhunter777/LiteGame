@@ -1,4 +1,7 @@
+using LiteGame.Battle.Session.Local.Logic.Contracts;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
+using LiteFramework.Core.Logging;
+using LiteGame.App.Contracts.BattleLifecycle;
 using LiteGame.App.Development;
 using LiteSim.Match;
 
@@ -11,12 +14,36 @@ namespace LiteGame.Battle.Dev.Session
     {
         private MatchTestRules _matchRules;
         private readonly TestModeRuntime _runtime = TestModeRuntime.Current;
+        private readonly DevStartupConfig _startup;
+
+        public DevSession(DevStartupConfig startup = null)
+        {
+            _startup = startup;
+            if (_startup == null || !_startup.DirectToTraining) return;
+
+            DirectToTrainingEnabled = _startup.TryBuildLocalRequest(out _, out string error);
+            if (!DirectToTrainingEnabled) Log.Warning(error);
+        }
 
         public bool Active => _runtime.Active;
         public void SetActive(bool active) => _runtime.Active = active;
         public bool IsDevelopmentBuild => true;
-        public bool DirectToTrainingEnabled => DevStartupConfig.DirectToTrainingEnabled;
-        public void ApplyEnterDefaults() => DevStartupConfig.ApplySnapshotOrDefaults();
+        public bool DirectToTrainingEnabled { get; }
+
+        public void ApplyEnterDefaults()
+        {
+            if (_startup == null)
+            {
+                foreach (TestModeOptions.Info option in TestModeOptions.Client)
+                    TestModeOptions.Set(option.Id, option.Default);
+                return;
+            }
+
+            _runtime.LaserSight = _startup.LaserSight;
+            _runtime.DamageNumbers = _startup.DamageNumbers;
+            _runtime.AutoHeadshot = _startup.AutoHeadshot;
+            _runtime.DrawHeadshotDebug = _startup.DrawHeadshotDebug;
+        }
         public bool NoDeath => _runtime.NoDeath;
         public bool InfiniteAmmo => _runtime.InfiniteAmmo;
         public bool LaserSight => _runtime.LaserSight;
@@ -45,7 +72,23 @@ namespace LiteGame.Battle.Dev.Session
         public void RequestEnter() => _runtime.RequestEnter();
         public void RequestExit() => _runtime.RequestExit();
 
-        public bool TakeEnterRequest() => _runtime.TakeEnterRequest();
+        public bool TakeEnterRequest(out LocalBattleRequest request)
+        {
+            request = default;
+            if (!_runtime.TakeEnterRequest()) return false;
+            if (_startup == null)
+            {
+                Log.Warning("本地测试会话缺少 Boot 宿主上的 DevStartupConfig。");
+                return false;
+            }
+
+            if (_startup.TryBuildLocalRequest(out request, out string error))
+                return true;
+
+            Log.Warning(error);
+            return false;
+        }
+
         public bool TakeExitRequest() => _runtime.TakeExitRequest();
     }
 }

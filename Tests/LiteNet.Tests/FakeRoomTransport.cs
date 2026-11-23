@@ -1,8 +1,9 @@
-using Proto = LiteSync.Protocol.Proto;
+using LiteCodec;
+using Proto = LiteProtocol.Proto;
 using System;
 using System.Collections.Generic;
-using LiteSync.Protocol;
-using LiteSync.Protocol.Proto;
+using LiteProtocol;
+using LiteProtocol.Proto;
 using LiteNet.Transport;
 
 namespace LiteNet.Tests

@@ -1,0 +1,15 @@
+{
+    "name": "LiteGame.Logic.Business",
+    "rootNamespace": "LiteGame.Business",
+    "references": [
+        "LiteFramework.Core",
+        "LiteFramework",
+        "LiteGame.App.Contracts",
+        "LiteGame.Bootstrap",
+        "LiteGame.HotFramework",
+        "LiteProtocol",
+        "LiteSim",
+        "UniTask"
+    ],
+    "autoReferenced": false
+}

@@ -1,4 +1,5 @@
-using LiteGame.Battle.View.Assembly;
+using LiteGame.Battle.Hud.Presentation.Model;
+using LiteGame.Battle.View.Presentation.Assembly;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -7,7 +8,6 @@ using LiteFramework;
 using NUnit.Framework;
 using UnityEngine;
 using LiteGame.Battle.View;
-using LiteGame.Battle.Hud.Model;
 using LiteFramework.Core.Scope;
 using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Content.Version;

@@ -6,17 +6,21 @@ using LiteFramework;
 
 using UnityEditor;
 using UnityEngine;
-using LiteGame.Modules.Config;
-using LiteGame.Lobby;
-using LiteGame.Lobby.Http;
-using LiteGame.Account;
-using LiteGame.Account.Http;
+using LiteSim.Config;
+using LiteGame.Business.Lobby.Rooms.Logic;
+using LiteGame.Business.Lobby.Rooms.Logic.Contracts;
+using LiteGame.Business.Lobby.Rooms.Logic.Http;
+using LiteGame.Business.Account.Login.Logic;
+using LiteGame.Business.Account.Login.Logic.Contracts;
+using LiteGame.Business.Account.Login.Logic.Http;
+using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.App.Deployment;
+using LiteGame.Dev.Assembly;
 using LiteGame.Dev.Kernel;
 using LiteGame.Battle.Dev.Session;
-using LiteGame.Battle.Session.Entry;
 using LiteGame.Dev.Tunables;
-using LiteGame.App.Content.Config;
+using LiteGame.App.Content.Config;
+
 using LiteFramework.Adapters.Unity.Async;
 
 
@@ -24,7 +28,7 @@ using LiteFramework.Adapters.Unity.Async;
 namespace LiteGame.Editor.Gm
 {
     /// <summary>
-    /// GM 工具箱的外部测试房入口、客户端调试和服务端 GM 规则。
+    /// GM 工具箱的本地测试、显式云端测试房与客户端调试入口。
     /// </summary>
     internal sealed class GMTestModePage : IGMPage
     {
@@ -55,6 +59,7 @@ namespace LiteGame.Editor.Gm
         private bool _gmInit;
 
         private readonly List<(int Id, string Name)> _testRoomMaps = new List<(int Id, string Name)>();
+        private readonly GMLocalTestConfigEditor _localConfig = new GMLocalTestConfigEditor();
         private int _testRoomMapIndex;
         private bool _testRoomBusy;
         private string _testRoomStatus = "(未创建)";
@@ -239,8 +244,9 @@ namespace LiteGame.Editor.Gm
 
         private void DrawTestModeSection()
         {
-            EditorGUILayout.LabelField($"本地测试房（{ProcedureMatch.TestRoomId}）", EditorStyles.boldLabel);
-            DebugKernel kernel = GMEditorResolve.Kernel;
+            EditorGUILayout.LabelField("本地测试", EditorStyles.boldLabel);
+            bool valid = _localConfig.Draw();
+            DebugKernel kernel = Application.isPlaying ? DevRuntime.Kernel : null;
             if (kernel == null)
             {
                 EditorGUILayout.HelpBox("DebugKernel 未装配——先进入 Play。", MessageType.Warning);
@@ -251,8 +257,11 @@ namespace LiteGame.Editor.Gm
 
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    if (GUILayout.Button("进入本地测试房")) kernel.RequestEnterTestMode();
-                    if (GUILayout.Button("退出本地测试房")) kernel.RequestExitTestMode();
+                    using (new EditorGUI.DisabledScope(!valid))
+                    {
+                        if (GUILayout.Button("进入本地测试")) kernel.RequestEnterTestMode();
+                    }
+                    if (GUILayout.Button("退出本地测试")) kernel.RequestExitTestMode();
                 }
 
                 EditorGUILayout.LabelField("客户端调试开关", EditorStyles.miniBoldLabel);
@@ -264,25 +273,6 @@ namespace LiteGame.Editor.Gm
                         kernel.TrySetOption(option.Id.ToString(), value, out _, clientOnly: true);
                 }
             }
-            EditorGUILayout.HelpBox(
-                $"先启动独立 RoomServer，Unity 通过 UDP/KCP 连接 {ProcedureMatch.TestHost}:{ProcedureMatch.TestPort}。"
-                + "入口不携带票据，需使用允许免票的本地测试配置。", MessageType.Info);
-
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                if (GUILayout.Button("选中场景 DevStartupConfig", GUILayout.Width(150)))
-                {
-                    var config = UnityEngine.Object.FindAnyObjectByType<DevStartupConfig>(FindObjectsInactive.Include);
-                    if (config != null) Selection.activeObject = config;
-                }
-                EditorGUILayout.LabelField("客户端开关的进房初值在 Inspector 设置。", EditorStyles.miniLabel);
-            }
-            if (Application.isPlaying
-                && UnityEngine.Object.FindObjectsByType<DevStartupConfig>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).Length == 0)
-                EditorGUILayout.HelpBox("场景未挂 DevStartupConfig：启动配置不可用（进房套默认口径）。", MessageType.Warning);
-            if (Application.isPlaying
-                && UnityEngine.Object.FindObjectsByType<DebugRuntimeTuner>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).Length == 0)
-                EditorGUILayout.HelpBox("场景未挂 DebugRuntimeTuner：时钟旋钮不生效。", MessageType.Warning);
         }
 
         // ---- 爆头区实时调（运行态覆写；判定与身位可视化同读注入实例）----
@@ -377,7 +367,6 @@ namespace LiteGame.Editor.Gm
             if (fovProp == null) return;
             fovProp.floatValue = fov;
             so.ApplyModifiedPropertiesWithoutUndo();   // 运行时内存值——Play 退出即回场景值
-        }
-
+            }
     }
 }

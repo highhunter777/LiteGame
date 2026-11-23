@@ -1,14 +1,14 @@
-using Proto = LiteSync.Protocol.Proto;
+using LiteGame.Battle.Session.Online.Logic.Network.Session;
+using LiteCodec;
+using Proto = LiteProtocol.Proto;
 using System;
 using System.Collections.Generic;
-using LiteSync.Protocol;
+using LiteProtocol;
 using LiteNet.Transport;
 using LiteSim;
 using Xunit;
 
-using LiteSync.Client;
 using LiteSim.Match;
-using LiteSync.Client.Session;
 using Server.Features.Room.Hosting;
 namespace LiteNet.Tests
 {

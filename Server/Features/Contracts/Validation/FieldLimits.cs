@@ -6,15 +6,15 @@ namespace Server.Features.Contracts.Validation
     public static class FieldLimits
     {
         /// <summary>短标识：requestId / deviceId / accountId（1..128 UTF-8 字节）。</summary>
-        public const int ShortIdBytes = MetaWire.MetaWireLimits.ShortIdBytes;
+        public const int ShortIdBytes = LiteProtocol.MetaWire.Core.MetaWireLimits.ShortIdBytes;
 
         /// <summary>业务键：matchId / playerId / instanceId / roomId / buildHash（1..64）。</summary>
-        public const int BusinessKeyBytes = MetaWire.MetaWireLimits.BusinessKeyBytes;
+        public const int BusinessKeyBytes = LiteProtocol.MetaWire.Core.MetaWireLimits.BusinessKeyBytes;
 
         /// <summary>可达地址 <c>host:port</c>（1..128）。</summary>
-        public const int AddressBytes = MetaWire.MetaWireLimits.AddressBytes;
+        public const int AddressBytes = LiteProtocol.MetaWire.Core.MetaWireLimits.AddressBytes;
 
         /// <summary>幂等操作标识 operationId（1..256——允许带前缀的复合键）。</summary>
-        public const int OperationIdBytes = MetaWire.MetaWireLimits.OperationIdBytes;
+        public const int OperationIdBytes = LiteProtocol.MetaWire.Core.MetaWireLimits.OperationIdBytes;
     }
 }

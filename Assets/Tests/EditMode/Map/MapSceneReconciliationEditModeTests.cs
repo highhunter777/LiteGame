@@ -13,7 +13,7 @@ using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using LiteGame.Modules.Config;
+using LiteSim.Config;
 using LiteGame.Battle.Map;
 using LiteSim.Combat;
 

@@ -504,7 +504,7 @@
       ],
       "outputs": [
         {
-          "path": "Packages/com.litegame.sync/Protocol/BuildHash.g.cs",
+          "path": "Packages/com.litegame.shared/Runtime/Protocol/BuildHash.g.cs",
           "kind": "generated"
         },
         {
@@ -541,7 +541,7 @@
       ],
       "outputs": [
         {
-          "path": "Packages/com.litegame.sync/Protocol/Proto/Generated/Battle.cs",
+          "path": "Packages/com.litegame.shared/Runtime/Protocol/Proto/Generated/Battle.cs",
           "kind": "generated"
         }
       ],
@@ -571,6 +571,10 @@
           "kind": "generated"
         },
         {
+          "path": "Packages/com.litegame.shared/Runtime/Sim/Config/Generated/",
+          "kind": "generated"
+        },
+        {
           "path": "Assets/GameData/Config/",
           "kind": "data"
         }
@@ -597,7 +601,7 @@
       ],
       "outputs": [
         {
-          "path": "Packages/com.litegame.sim/World/EntitySlot.Sync.g.cs",
+          "path": "Packages/com.litegame.shared/Runtime/Sim/World/EntitySlot.Sync.g.cs",
           "kind": "generated"
         }
       ],
@@ -645,7 +649,7 @@
       ],
       "outputs": [
         {
-          "path": "Packages/com.litegame.sync/Protocol/BuildHash.g.cs",
+          "path": "Packages/com.litegame.shared/Runtime/Protocol/BuildHash.g.cs",
           "kind": "generated"
         },
         {
@@ -674,7 +678,7 @@
       "order": 60,
       "outputs": [
         {
-          "path": "Packages/com.litegame.sim/Determinism/SimTrigTables.cs",
+          "path": "Packages/com.litegame.shared/Runtime/Sim/Determinism/SimTrigTables.cs",
           "kind": "generated"
         }
       ],
@@ -1103,7 +1107,7 @@
           "kind": "generated"
         },
         {
-          "path": "Assets/HybridCLRGenerate",
+          "path": "Assets/HybridCLR/Generate",
           "kind": "generated"
         }
       ],

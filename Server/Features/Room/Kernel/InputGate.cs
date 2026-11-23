@@ -4,6 +4,7 @@ using LiteSim;
 using LiteSim.Combat;
 using LiteSim.Input;
 using LiteSim.Determinism;
+using LiteProtocol;
 
 
 using LiteSim.Simulation;
@@ -18,11 +19,8 @@ namespace Server.Features.Room.Kernel
         /// <summary>未来帧容忍窗（帧号超过 当前帧+此值 = 丢弃——客户端时钟攻击面）。</summary>
         public const int FutureFrameTolerance = 8;
 
-        /// <summary>
-        /// Move 单分量绝对值上限（复述 <c>LiteSync.Shared.ProtocolConstants.MoveComponentLimit</c>——
-        /// Runtime 层不得引用 LiteNet，一致性由 L1 契约用例钉死）。
-        /// </summary>
-        public const float MoveComponentLimit = 1f;
+        /// <summary>Move 单分量绝对值上限。</summary>
+        public const float MoveComponentLimit = ProtocolConstants.MoveComponentLimit;
 
         /// <summary>
         /// AimPoint 距离容差（× <c>CombatConfig.HitscanRange</c>）：AimPoint 是**客户端解算的世界点**， 用平方比较不开方。
@@ -30,10 +28,9 @@ namespace Server.Features.Room.Kernel
         public const float AimPointRangeTolerance = 1.1f;
 
         /// <summary>
-        /// Move 向量长度平方上限（复述 <c>LiteSync.Shared.ProtocolConstants.VectorLengthSquaredLimit</c>；
-        /// 用平方比较避免开方——开方属超越函数纪律管辖区）。
+        /// Move 向量长度平方上限；用平方比较避免开方。
         /// </summary>
-        public const float VectorLengthSquaredLimit = 1f;
+        public const float VectorLengthSquaredLimit = ProtocolConstants.VectorLengthSquaredLimit;
 
         /// <summary>最近一次收包中（钳位后的）ackSnapshot——审计/回溯窗口对齐用，判定不依赖。</summary>
         public int LastClampedAckSnapshot { get; private set; } = -1;

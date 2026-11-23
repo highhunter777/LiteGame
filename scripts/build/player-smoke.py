@@ -5,9 +5,8 @@
 - `desktop`：直接起 exe，读 `LocalLow/<company>/<product>/Player.log`；
 - `android`：`adb install + am start + logcat`（编辑器自带 platform-tools，无系统依赖）。
 
-两条通道**共用同一份标记表**（`MARKERS`）——标记定义只此一处，避免"桌面判据改了安卓没跟上"。
-桌面语义＝"到达定义态即通过"（错误 UI 也算到达）；安卓增判：`BootstrapError` 视为失败
-（安卓包的内容是内置的，出现错误 UI 就是真问题，不是可接受的定义态）。
+桌面启动验收等待首屏交接，并检查进程仍在运行。安卓通道验证内置包就绪。
+两个通道都将引导错误判为失败。
 """
 
 import argparse
@@ -22,10 +21,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from _common import EXIT_FAIL, EXIT_OK, configure_stdio, fail, info, repo_root  # noqa: E402
 
-# 定义态标记（两条通道的唯一来源）。
-MARKERS = ["BootstrapError", "[Asset] ready"]
 FAILED_MARKER = "BootstrapError"
-GOOD_MARKER = "[Asset] ready"
+ANDROID_MARKERS = (FAILED_MARKER, "[Asset] ready")
+DESKTOP_STARTUP_MARKERS = (FAILED_MARKER, "[BootstrapReady]")
 
 # 安卓主 Activity（自定义主清单里声明的那一个）。
 ANDROID_ACTIVITY = "com.unity3d.player.UnityPlayerActivity"
@@ -191,7 +189,7 @@ class AndroidSmoke:
         while self._now() < deadline:
             self._sleep(2)
             log_text = self.dump_logcat()
-            if evaluate_markers(log_text, MARKERS):
+            if evaluate_markers(log_text, ANDROID_MARKERS):
                 return log_text
         return log_text
 
@@ -243,7 +241,7 @@ def run_android_smoke(args, project, log_path):
         log_path.write_text(log_text, encoding="utf-8", newline="\n")
         info("build/smoke", f"session log written: {log_path}")
 
-        hit = evaluate_markers(log_text, MARKERS)
+        hit = evaluate_markers(log_text, ANDROID_MARKERS)
         if hit is None:
             info("build/smoke", "FAIL: no defined-state marker within timeout - last log lines:")
             for line in log_text.splitlines()[-40:]:
@@ -260,7 +258,7 @@ def run_android_smoke(args, project, log_path):
             info("build/smoke", "adb uninstall done (cleanup)")
 
 
-# ---- 桌面通道（保持原有行为） ----
+# ---- 桌面通道 ----
 
 
 def project_log_path(project):
@@ -338,18 +336,23 @@ def run_desktop_smoke(args, project):
     if player_log.is_file():
         player_log.unlink(missing_ok=True)
 
-    process = subprocess.Popen([str(exe), *args.player_arg], cwd=str(exe.parent))
-    markers = MARKERS
+    mode = "startup"
+    player_args = list(args.player_arg)
+    markers = DESKTOP_STARTUP_MARKERS
     timeout = args.timeout_sec
     if args.mem_loop:
         if timeout == 30:
             timeout = 240
         markers = ["[MemLoop] fail", "[MemLoop] done"]
+        mode = "memloop"
     if args.input_modal:
         if timeout == 30:
             timeout = 240
         markers = ["[InputModal] fail", "[InputModal] done"]
-    mode = "memloop" if args.mem_loop else "startup"
+        mode = "inputmodal"
+    if mode == "startup":
+        player_args.append("-startup-smoke")
+    process = subprocess.Popen([str(exe), *player_args], cwd=str(exe.parent))
     info("build/smoke", f"launched (pid {process.pid}); mode={mode}; polling up to {timeout}s")
 
     deadline = time.monotonic() + timeout
@@ -357,18 +360,11 @@ def run_desktop_smoke(args, project):
     last_log = ""
     while time.monotonic() < deadline:
         time.sleep(2)
-        if process.poll() is not None:
-            if player_log.is_file():
-                last_log = player_log.read_text(encoding="utf-8", errors="replace")
-                hit = next((marker for marker in markers if marker in last_log), None)
-            if hit is None:
-                info("build/smoke", f"process exited early (code {process.returncode})")
-            break
         if player_log.is_file():
             last_log = player_log.read_text(encoding="utf-8", errors="replace")
-            hit = next((marker for marker in markers if marker in last_log), None)
-            if hit:
-                break
+            hit = evaluate_markers(last_log, markers)
+        if hit or process.poll() is not None:
+            break
 
     alive = process.poll() is None
     if alive:
@@ -378,6 +374,10 @@ def run_desktop_smoke(args, project):
         except subprocess.TimeoutExpired:
             process.kill()
 
+    if mode == "startup" and hit == FAILED_MARKER:
+        return fail("build/smoke", f"player smoke FAILED: startup error (see {player_log})")
+    if mode == "startup" and not alive:
+        return fail("build/smoke", f"player smoke FAILED: process exited (code {process.returncode}, see {player_log})")
     if hit:
         if args.mem_loop:
             if hit == "[MemLoop] fail" or not assert_mem_loop(last_log, args.mem_loop_cycles, args.mem_loop_max_growth_mb):

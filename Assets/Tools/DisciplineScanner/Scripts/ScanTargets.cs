@@ -119,9 +119,9 @@ namespace Tools.DisciplineScan
         /// + 三个读口定义文件（定义面自含 Publish/Loaded 声明，非消费）。</summary>
         public static readonly string[] ConfigPortExcludes =
         {
-            "Packages/com.litegame.sim/Combat/Config/CombatConfig.cs",
-            "Packages/com.litegame.sim/Movement/MovementConfig.cs",
-            "Packages/com.litegame.sim/Weapons/WeaponConfig.cs",
+            "Packages/com.litegame.shared/Runtime/Sim/Combat/Config/CombatConfig.cs",
+            "Packages/com.litegame.shared/Runtime/Sim/Movement/MovementConfig.cs",
+            "Packages/com.litegame.shared/Runtime/Sim/Weapons/WeaponConfig.cs",
         };
 
         /// <summary>MetaServer：R11 同类把守（《Meta 服务专项设计》§3.2/§4.2）——
@@ -152,6 +152,9 @@ namespace Tools.DisciplineScan
             "Server/Apps/Meta/MetaHostOptions.cs",
             "Server/Apps/Meta/MetaServiceRegistration.cs",
             "Server/Apps/Meta/Endpoints",
+            "Server/Apps/Meta/Auth/Http",
+            "Server/Apps/Meta/Lobby/Http",
+            "Server/Apps/Meta/Profile/Http",
         };
 
         /// <summary>
@@ -167,11 +170,13 @@ namespace Tools.DisciplineScan
             "Model",
             "ThirdParty",
             "GameData",
+            "HybridCLR", // Generated link.xml and AOT generic references.
             "Scenes",
             "Settings",
             "StreamingAssets",
             "ShareResource",
             "LiteCodeGen",
+            "LiteFramework",
             "LiteGame",
             "LiteTesting",
             "Tests",
@@ -237,20 +242,20 @@ namespace Tools.DisciplineScan
         /// <summary>默认扫描根登记表（必须在 <see cref="Default"/> 之前初始化）。</summary>
         private static readonly ScanEntry[] DefaultEntries =
         {
-            new ScanEntry("Packages/com.litegame.sim", "SimRules", "SimLayerExcludes", false),
-            new ScanEntry("Packages/com.litegame.net", "NetRules", null, false),
-            new ScanEntry("Packages/com.litegame.framework/Runtime/Core", "CoreRules", null, false),
-            new ScanEntry("Packages/com.litegame.framework/Runtime/Adapters/Unity", "UnityRules", null, false),
-            new ScanEntry("Packages/com.litegame.framework/Runtime/Services", "GameRules", null, false),
-            new ScanEntry("Packages/com.litegame.framework/Runtime/Hosting", "GameRules", null, false),
-            new ScanEntry("Packages/com.litegame.framework/Runtime/Adapters/YooAsset", "GameRules", null, false),
-            new ScanEntry("Packages/com.litegame.framework/Runtime/Adapters/InputSystem", "GameRules", null, false),
-            new ScanEntry("Packages/com.litegame.framework/Runtime/Adapters/Newtonsoft", "GameRules", null, false),
+            new ScanEntry("Packages/com.litegame.shared/Runtime/Sim", "SimRules", "SimLayerExcludes", false),
+            new ScanEntry("Packages/com.litegame.shared/Runtime/Net", "NetRules", null, false),
+            new ScanEntry("Assets/LiteFramework/Core", "CoreRules", null, false),
+            new ScanEntry("Assets/LiteFramework/Adapters/Unity", "UnityRules", null, false),
+            new ScanEntry("Assets/LiteFramework/Services", "GameRules", null, false),
+            new ScanEntry("Assets/LiteFramework/Hosting", "GameRules", null, false),
+            new ScanEntry("Assets/LiteFramework/Adapters/YooAsset", "GameRules", null, false),
+            new ScanEntry("Assets/LiteFramework/Adapters/InputSystem", "GameRules", null, false),
+            new ScanEntry("Assets/LiteFramework/Adapters/Newtonsoft", "GameRules", null, false),
             new ScanEntry("Packages/com.litegame.shared", "GameRules", null, false),
             new ScanEntry("Assets/LiteGame", "GameRules", null, false),
-            new ScanEntry("Packages/com.litegame.framework/Runtime/Services/UI", "UILayerRules", null, false),
+            new ScanEntry("Assets/LiteGame/HotFramework/UI", "UILayerRules", null, false),
             new ScanEntry("Server/Features/Room/Kernel", "RuntimePurityRules", null, true),
-            new ScanEntry("Packages/com.litegame.sim", "ConfigPortRules", "ConfigPortExcludes", false),
+            new ScanEntry("Packages/com.litegame.shared/Runtime/Sim", "ConfigPortRules", "ConfigPortExcludes", false),
             new ScanEntry("Server/Features/Room/Hosting", "RoomHostingRules", null, true),
             new ScanEntry("Server/Apps/GameRoom", "ConfigPortRules", null, false),
             new ScanEntry("Server/Apps/Meta", "MetaPurityRules", "MetaHostExcludes", false),
@@ -336,7 +341,7 @@ namespace Tools.DisciplineScan
         public static readonly string[] SharedAssemblyDefs =
         {
             // S1 机制共享：两端都要跑这套机制，但结果不需逐位一致
-            "Packages/com.litegame.net/LiteNet.asmdef",
+            "Packages/com.litegame.shared/Runtime/Net/LiteNet.asmdef",
         };
 
         /// <summary>
@@ -462,17 +467,17 @@ namespace Tools.DisciplineScan
         /// </summary>
         public static readonly string[] ClientFrameworkPurityAsmdefs =
         {
-            "Packages/com.litegame.framework/Runtime/LiteFramework.asmdef",
+            "Assets/LiteFramework/LiteFramework.asmdef",
         };
 
         /// <summary>第一方代码根（注释卫生扫描范围；第三方与生成物不在内）。</summary>
         public static readonly string[] CommentHygieneRoots =
         {
-            "Packages/com.litegame.framework/Runtime/Services", "Packages/com.litegame.framework/Runtime/Hosting",
+            "Assets/LiteFramework/Services", "Assets/LiteFramework/Hosting",
             "Assets/LiteGame",
-            "Packages/com.litegame.framework",
-            "Packages/com.litegame.sim",
-            "Packages/com.litegame.net",
+            "Assets/LiteFramework",
+            "Packages/com.litegame.shared/Runtime/Sim",
+            "Packages/com.litegame.shared/Runtime/Net",
             "Assets/LiteTesting",
             "Assets/Tools",
             "Assets/Tests",

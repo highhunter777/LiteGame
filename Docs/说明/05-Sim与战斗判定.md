@@ -1,6 +1,6 @@
 # 05 Sim与战斗判定
 
-双方从 `Packages/com.litegame.sim` 编译同一套判定。设备采样和画面更新在客户端，固定帧的系统执行顺序在 `Simulation/SimStep.cs`。
+双方从 `Packages/com.litegame.shared/Runtime/Sim` 编译同一套判定。设备采样和画面更新在客户端，固定帧的系统执行顺序在 `Simulation/SimStep.cs`。
 
 ## 查一帧的判定
 

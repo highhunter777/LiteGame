@@ -1,12 +1,13 @@
+using LiteCodec;
 using LiteNet.Transport.Kcp;
-using Proto = LiteSync.Protocol.Proto;
+using Proto = LiteProtocol.Proto;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using LiteTesting;
-using LiteSync.Protocol;
-using LiteSync.Protocol.Proto;
+using LiteProtocol;
+using LiteProtocol.Proto;
 using LiteNet.Transport;
 using Server.Features.Room.Kernel;
 using Xunit;

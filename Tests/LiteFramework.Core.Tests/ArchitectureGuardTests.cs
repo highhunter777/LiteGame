@@ -21,12 +21,12 @@ namespace LiteFramework.Core.Tests
             // 框架四层（Core/Services/Adapters/Hosting）已合并为单程序集 LiteFramework——
             // 断言单件即覆盖四层；层目录不再各自持有 asmdef。
             AssertNoReferencePrefix(root,
-                "Packages/com.litegame.framework/Runtime/LiteFramework.asmdef", "LiteGame.");
+                "Assets/LiteFramework/LiteFramework.asmdef", "LiteGame.");
 
             // §4.2/§3.6：LiteGame 的 release 依赖图不含开发装配层 / RoomServer.*
             // （本地传输经 ILocalTransportFactory，由 LiteGame.Adapters.Dev 装配）
-            AssertNoReference(root, "Assets/LiteGame/LiteGame.asmdef", "LiteGame.Adapters.Dev");
-            AssertNoReferencePrefix(root, "Assets/LiteGame/LiteGame.asmdef", "RoomServer.");
+            AssertNoReference(root, "Assets/LiteGame/App/LiteGame.App.asmdef", "LiteGame.Adapters.Dev");
+            AssertNoReferencePrefix(root, "Assets/LiteGame/App/LiteGame.App.asmdef", "RoomServer.");
         }
 
         [Fact]
@@ -45,7 +45,7 @@ namespace LiteFramework.Core.Tests
             Assert.Contains("LITEFRAMEWORK_DEBUG", devText);
 
             var offenders = new List<string>();
-            string[] clientRoots = { "Packages/com.litegame.framework", "Assets/LiteGame" };
+            string[] clientRoots = { "Assets/LiteFramework", "Assets/LiteGame" };
             foreach (string clientRoot in clientRoots)
             {
                 string dir = Path.Combine(root, clientRoot.Replace('/', Path.DirectorySeparatorChar));
@@ -68,7 +68,7 @@ namespace LiteFramework.Core.Tests
         {
             // I4 / §4.11 10：除 IUIOperationQueue 的实现外，UI 运行时代码不得声明 Queue<...> 作为调度器。
             string root = RepoRoot();
-            string uiRoot = Path.Combine(root, "Packages", "com.litegame.framework", "Runtime", "Services", "UI");
+            string uiRoot = Path.Combine(root, "Assets/LiteGame/HotFramework/UI");
             var offenders = new List<string>();
             var pattern = new Regex(@"\bQueue\s*<", RegexOptions.Compiled);
 
@@ -117,19 +117,26 @@ namespace LiteFramework.Core.Tests
         }
 
         [Fact]
-        public void 硬边_LiteNet不得引用LiteSim或LiteSync()
+        public void 硬边_LiteNet不得引用热更共享程序集()
         {
             string root = RepoRoot();
-            AssertNoReference(root, "Packages/com.litegame.net/LiteNet.asmdef", "LiteSim");
-            AssertNoReference(root, "Packages/com.litegame.net/LiteNet.asmdef", "LiteSync");
+            AssertNoReference(root, "Packages/com.litegame.shared/Runtime/Net/LiteNet.asmdef", "LiteSim");
+            AssertNoReference(root, "Packages/com.litegame.shared/Runtime/Net/LiteNet.asmdef", "LiteProtocol");
+            AssertNoReference(root, "Packages/com.litegame.shared/Runtime/Net/LiteNet.asmdef", "LiteCodec");
         }
 
         [Fact]
-        public void 硬边_LiteSync不得引用LiteGame或UnityEngine()
+        public void 硬边_共享协议与编解码不得引用LiteGame或UnityEngine()
         {
             string root = RepoRoot();
-            AssertNoReferencePrefix(root, "Packages/com.litegame.sync/LiteSync.asmdef", "LiteGame.");
-            AssertNoReference(root, "Packages/com.litegame.sync/LiteSync.asmdef", "UnityEngine");
+            foreach (string assembly in new[] { "Protocol", "Codec" })
+            {
+                string path = $"Packages/com.litegame.shared/Runtime/{assembly}/Lite{assembly}.asmdef";
+                AssertNoReferencePrefix(root, path, "LiteGame.");
+                AssertNoReference(root, path, "UnityEngine");
+                using var definition = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(root, path)));
+                Assert.True(definition.RootElement.GetProperty("noEngineReferences").GetBoolean());
+            }
         }
 
         [Fact]
@@ -140,9 +147,9 @@ namespace LiteFramework.Core.Tests
             string path = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
             try
             {
-                File.WriteAllText(path, "{\"references\":[\"LiteSim\",\"LiteSync\",\"LiteGame.Bad\",\"UnityEngine\"]}");
+                File.WriteAllText(path, "{\"references\":[\"LiteSim\",\"LiteCodec\",\"LiteGame.Bad\",\"UnityEngine\"]}");
                 Assert.ThrowsAny<Exception>(() => AssertNoReference(root, rel, "LiteSim"));
-                Assert.ThrowsAny<Exception>(() => AssertNoReference(root, rel, "LiteSync"));
+                Assert.ThrowsAny<Exception>(() => AssertNoReference(root, rel, "LiteCodec"));
                 Assert.ThrowsAny<Exception>(() => AssertNoReferencePrefix(root, rel, "LiteGame."));
                 Assert.ThrowsAny<Exception>(() => AssertNoReference(root, rel, "UnityEngine"));
             }

@@ -3,7 +3,7 @@ using Cysharp.Threading.Tasks;
 
 namespace LiteGame.App.Contracts.BattleLifecycle
 {
-    /// <summary>Requests online battle exit, including cancellation of pending entry.</summary>
+    /// <summary>Requests battle exit, including cancellation of pending entry.</summary>
     public interface IBattleTerminator
     {
         /// <summary>Returns whether there was an entry or battle to leave.</summary>

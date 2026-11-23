@@ -13,7 +13,7 @@ namespace LiteFramework.Core.Tests
     {
         private static readonly string[] Roots =
         {
-            "Packages/com.litegame.framework", "Packages/com.litegame.framework/Runtime/Services", "Packages/com.litegame.framework/Runtime/Hosting", "Assets/LiteGame", "Packages/com.litegame.net",
+            "Assets/LiteFramework", "Assets/LiteFramework/Services", "Assets/LiteFramework/Hosting", "Assets/LiteGame", "Packages/com.litegame.shared/Runtime/Net",
         };
 
         [Fact]
@@ -21,7 +21,7 @@ namespace LiteFramework.Core.Tests
         {
             string root = RepoRoot();
             Assert.False(File.Exists(Path.Combine(root,
-                "Packages/com.litegame.framework/Runtime/Core/Errors/ClientErrorRecovery.cs")));
+                "Assets/LiteFramework/Core/Errors/ClientErrorRecovery.cs")));
 
             int errorEnums = 0;
             foreach (string file in Files(root))

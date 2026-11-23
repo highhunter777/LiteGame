@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>LiteGame.Codec</PackageId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Protocol/LiteProtocol.csproj" />
+    <ProjectReference Include="../Sim/LiteSim.csproj" />
+  </ItemGroup>
+</Project>

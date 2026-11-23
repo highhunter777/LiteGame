@@ -1,14 +1,18 @@
-using LiteGame.Battle.Session.Entry;
-using LiteGame.Battle.Session.RoomFlow;
-using LiteGame.Account;
-using LiteGame.Account.Http;
+using LiteGame.Business.Lobby.Rooms.Logic.Contracts;
+using LiteGame.App.Flow.Battle;
+using LiteGame.Battle.Session.Entry.Logic;
+using LiteGame.Battle.Session.Entry.Logic.Contracts;
+using LiteGame.Business.Account.Login.Logic;
+using LiteGame.Business.Account.Login.Logic.Contracts;
+using LiteGame.Business.Account.Login.Logic.Http;
+using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.App.Contracts.BattleLifecycle;
-using LiteGame.Lobby.Http;
+using LiteGame.Business.Lobby.Rooms.Logic.Http;
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using MetaWire;
+using LiteProtocol.MetaWire;
 using LiteFramework.Adapters.Unity.Async;
 using LiteFramework.Core.Fsm;
 
@@ -45,6 +49,29 @@ namespace LiteGame.App.Lifecycle
 
         public bool IsLoggedIn => _tickets.IsLoggedIn;
 
+        public BattleLaunchResult StartLocal(LocalBattleRequest request)
+        {
+            ThrowIfDisposed();
+            if (!_machine.Started || _machine.Current != ProcedureId.Main) return Invalid();
+            if (_lifetime.IsBusy || _machine.HasPending) return Busy();
+            if (request.MapId <= 0
+                || (request.Rule != LocalBattleRule.ShootingRange && request.Rule != LocalBattleRule.Standard))
+                return BattleLaunchResult.Fail(InvalidCode, "Invalid local battle request.");
+
+            RoomFlowOperation operation = _lifetime.Begin();
+            bool queued = false;
+            try
+            {
+                operation.MarkQueuedLocal();
+                queued = _machine.Request(ProcedureId.Battle, ProcedureArgs.ForLocalBattle(request, operation));
+                return queued ? BattleLaunchResult.Success(null) : Invalid();
+            }
+            finally
+            {
+                if (!queued) _lifetime.AbandonQueued(operation);
+            }
+        }
+
         public UniTask<BattleLaunchResult> EnterRoomAsync(string roomId, CancellationToken ct = default)
             => EnterCoreAsync(token => _tickets.RequestJoinTicketAsync(roomId, token), ct);
 
@@ -59,12 +86,15 @@ namespace LiteGame.App.Lifecycle
         /// <summary>离房：先使当前操作失效；已在 Main 时不覆盖排队的 Match。</summary>
         public bool LeaveMatch() => RequestLeave(out _);
 
+        internal bool HasLocalBattle => _lifetime.Current?.IsLocal == true;
+
         private bool RequestLeave(out RoomFlowOperation operation)
         {
             ThrowIfDisposed();
             operation = _lifetime.Current;
             if (operation != null) _lifetime.InvalidateCurrent(releaseRequesting: true);
 
+            if (operation?.IsLocal == true) return true;
             if (!_machine.Started || _machine.Current == ProcedureId.Main) return operation != null;
 
             _machine.Request(ProcedureId.Main);

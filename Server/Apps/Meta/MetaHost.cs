@@ -8,6 +8,9 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Server.Apps.Meta.Endpoints;
+using Server.Apps.Meta.Auth.Http;
+using Server.Apps.Meta.Lobby.Http;
+using Server.Apps.Meta.Profile.Http;
 using MetaOps = Server.Apps.Meta.Ops.Ops;
 
 namespace Server.Apps.Meta

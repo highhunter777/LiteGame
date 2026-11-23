@@ -35,7 +35,13 @@ namespace LiteGame.Tests.EditMode
         {
             var violations = new List<string>();
             var guidSet = new HashSet<string>();
-            foreach (string root in new[] { "Assets/ShareResource/UI", "Assets/LiteGame/Modules/UI/Content", "Assets/LiteGame/Battle/Content/Hud" })
+            foreach (string root in new[]
+            {
+                "Assets/ShareResource/UI", "Assets/LiteGame/Business/Account/Login/Content",
+                "Assets/LiteGame/Business/Lobby/Rooms/Content", "Assets/LiteGame/Business/Lobby/Records/Content",
+                "Assets/LiteGame/Business/Settings/Preferences/Content", "Assets/LiteGame/Battle/Hud/Content",
+                "Assets/LiteGame/Battle/Offline/Content", "Assets/LiteGame/Battle/Settlement/Content",
+            })
                 foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { root }))
                     guidSet.Add(guid);
             Assert.Greater(guidSet.Count, 0, "扫描面失效（收集目录无 prefab？核对路径）");

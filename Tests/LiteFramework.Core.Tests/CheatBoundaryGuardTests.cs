@@ -13,7 +13,7 @@ namespace LiteFramework.Core.Tests
     {
         private static readonly string[] ProductRoots =
         {
-            "Packages/com.litegame.framework/Runtime/Services", "Packages/com.litegame.framework/Runtime/Hosting",
+            "Assets/LiteFramework/Services", "Assets/LiteFramework/Hosting",
             "Assets/LiteGame/App",
         };
 
@@ -66,7 +66,7 @@ namespace LiteFramework.Core.Tests
             Assert.True(File.Exists(Path.Combine(root, "Assets/LiteGame/Battle/Dev/Session/TestModeRuntime.cs")));
             Assert.True(File.Exists(Path.Combine(root, "Assets/LiteGame/Dev/Kernel/DebugKernel.cs")));
             Assert.False(File.Exists(Path.Combine(root, "Assets/LiteGame/App/Debug/TestModeRuntime.cs")));
-            Assert.True(File.Exists(Path.Combine(root, "Assets/LiteGame/App/Development/ILocalTestHooks.cs")));
+            Assert.True(File.Exists(Path.Combine(root, "Assets/LiteGame/Battle/Session/Local/Logic/Contracts/ILocalTestHooks.cs")));
         }
 
         private static string StripCommentAndStrings(string line)

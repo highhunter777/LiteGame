@@ -3,12 +3,8 @@
 # 用途：Join 握手 buildHash 校验 + 启动期断言——两端 hash 不等 → 拒绝进房（《状态同步实施方案》§40/§380）。
 #
 # 覆盖范围（**两端必须逐字节一致的东西**）：
-#   Packages/com.litegame.sim/{World,Match,Replay,Actions,Status,Inventory,Simulation,Determinism,Map,Input,Movement,Weapons,Combat,Diagnostics}/** —— 判定逻辑与确定性基础能力
-#   Packages/com.litegame.sync/Protocol/Proto/**          —— 协议单源（.proto + 生成物）
-#   Packages/com.litegame.sync/Protocol/**       —— 打包解包纯函数
-#   SHARED_LINK_FILES                —— 两端源链接共编的映射/布局件（GameRoom.csproj <Compile Include>；
-#                                       csproj 每加一条出树链接，这里必须同批加对应条目）
-#   Sync/Client/Prediction 同属确定性输入重演闭包；移动职责时同步此处目录清单。
+#   Shared Runtime Sim, Protocol and Codec cover rules, wire and reconstruction.
+#   Shared Net Security covers the secure wire format.
 #   **清单与实际不符即 fail-fast**（2026-11-11）：extra_files 声明的文件不存在时直接失败，报出清单名 +
 #       缺失相对路径——静默跳过会让"清单写错/文件被重构掉"变成少算，且永不报错（缺口永远发现不了）。
 # 不覆盖：表现层/业务/UI（客户端差异不影响判定与协议）；**表数据**（2026-10-14 批 E 移出——
@@ -33,7 +29,7 @@
 # 两个模式（2026-10-07 起校验时点 = 构建前，开发期不校验——`BuildHashTests`/
 # `BuildHashSourceSet.g.cs` 随之退役，规则单源回归本脚本）：
 #   生成（默认）  python scripts/codegen/gen-build-hash.py
-#       改了 Sim/协议/表后重跑，产出 `Packages/com.litegame.sync/Protocol/BuildHash.g.cs`；
+#       改了 Sim/协议/表后重跑，产出 `Packages/com.litegame.shared/Runtime/Protocol/BuildHash.g.cs`；
 #       RoomServer 重建 + Unity 重编译把新常量各自烤进产物（refresh-hash.py 编排这三步）。
 #       **同时产出第二个目标**（P1④）：`Server/Apps/Meta/BuildHash.g.cs` = Meta 自身
 #       源集摘要（源链接件见 META_EXTRA_FILES）——取代旧的手写占位 "meta-0.0.0-unwired"；改 Meta 源码后同样重跑。
@@ -55,77 +51,26 @@ from _server_projects import META_DIR, META_SOURCE_DIRS  # noqa: E402
 
 TOOL = 'build-hash'
 ROOT = repo_root()
+SHARED_RUNTIME = 'Packages/com.litegame.shared/Runtime'
 SHARED_TARGETS = [
-    'Packages/com.litegame.sim/World',
-    'Packages/com.litegame.sim/Match',
-    'Packages/com.litegame.sim/Replay',
-    'Packages/com.litegame.sim/Actions',
-    'Packages/com.litegame.sim/Status',
-    'Packages/com.litegame.sim/Inventory',
-    'Packages/com.litegame.sim/Diagnostics',
-    'Packages/com.litegame.sim/Simulation',
-    'Packages/com.litegame.sim/Determinism',
-    'Packages/com.litegame.sim/Map',
-    'Packages/com.litegame.sim/Input',
-    'Packages/com.litegame.sim/Movement',
-    'Packages/com.litegame.sim/Weapons',
-    'Packages/com.litegame.sim/Combat',
-    'Packages/com.litegame.sync/Protocol',
-    # 安全信封（2026-10-03）：装饰在 Transport 上的线上协议层——密文帧形状/握手版本
-    # 变更即两端 wire 不兼容，必须进 buildHash 闭包（KCP 适配层本体仍不入闭包：纯传输）。
-    'Packages/com.litegame.net/Security',
-    # 同步协议层（2026-10-31 批 6）：共享映射与预测纠偏进闭包；Client 其余宿主会话代码不入。
-    'Packages/com.litegame.sync/Client/Prediction',
-    'Packages/com.litegame.sync/Snapshot',
-    'Packages/com.litegame.sync/Input',
-    'Packages/com.litegame.sync/Events',
-    # Luban 生成的表行类/读取器（Luban 生成）：两端共编（服务端 csproj 通配 include 全目录、
-    # 客户端 `LiteGame.Tables.asmref`）——**生成读码身份**（列/类型/schema）在此钉住；表**数值**不在这里
-    # （.bytes 不进闭包，见头部"不覆盖"段——值面守卫 = CombatConfigDigest 运行期摘要）。
+    f'{SHARED_RUNTIME}/Sim',
+    f'{SHARED_RUNTIME}/Protocol',
+    f'{SHARED_RUNTIME}/Codec',
+    f'{SHARED_RUNTIME}/Net/Security',
     'Assets/GameData/Generated',
 ]
-SHARED_LINK_FILES = [
-    # 两端**源链接共编**件（不在 SHARED_TARGETS 目录树内——由 GameRoom.csproj 的 <Compile Include>
-    # 显式出树链接进服务端编译）。它们同时决定两端的装载映射/路径/摘要取数，改一端而另一端不重建 =
-    # 静默分叉且 buildHash 不动。登记规则（与 META_EXTRA_FILES 同一条）：csproj 每加一条出树链接，
-    # 这里必须同批加对应条目。
-    'Packages/com.litegame.shared/Runtime/Config/SimConfigMapper.cs',   # 表 → CombatValues 投影（两端同链）
-    'Packages/com.litegame.shared/Runtime/Config/BattleStrategyTableReader.cs', # 战斗策略键/规则四值投影（两端同链）
-    'Packages/com.litegame.shared/Runtime/Config/TableLayout.cs',       # 表清单/判定面清单/取数键单源
-    'Packages/com.litegame.shared/Runtime/Config/MapTableProjection.cs', # 地图 → 表投影（两端同链）
+SHARED_LINK_FILES = [f'{SHARED_RUNTIME}/Protocol/Proto/battle.proto']
+SHARED_EXCLUDED = {f'{SHARED_RUNTIME}/Protocol/Diagnostics/DiagTrace.cs'}
+META_TARGETS = list(META_SOURCE_DIRS) + [
+    *SHARED_TARGETS,
+    f'{SHARED_RUNTIME}/Net/Transport',
+    f'{SHARED_RUNTIME}/Net/Quality',
+    'Packages/com.code-philosophy.luban/Runtime',
 ]
-# 第二目标（P1④）：**Meta 服务自身**的构建身份——"接真"取代原手写占位常量
-# （`Host/BuildHash.cs` 的 "meta-0.0.0-unwired"，该文件随本批删除）。
-# 覆盖 Meta → Features → Core 的 C# 源与显式源链接，不纳入 GameRoom 宿主。
-# **它不是握手红线**：不参与任何准入判定（Lobby 版本准入/票据盖章消费的是房间实例上报的
-# LiteNet buildHash），故不挂出包门禁；把守点 = 发布 Meta 产物前跑 --check。
-META_TARGETS = list(META_SOURCE_DIRS)
-META_EXTRA_FILES = [
-    # Room 的票据与状态机由 Features 编译，已由 META_TARGETS 收集。
-    # Meta HTTP 契约线形状与序列化行为（客户端编译、MetaServer/RoomServer 源链接共编）：
-    # 改字段名/口径 = 协议变更，Meta 构建身份必须跟着变。
-    # 2026-11-12 P1a：MetaWire 共享源已迁出到 Packages/com.litegame.shared/Runtime/MetaWire/
-    # （UPM 包 LiteGame.MetaWire，命名空间不变）——Meta 构建身份仍按本清单取源。
-    'Packages/com.litegame.shared/Runtime/MetaWire/Core/MetaError.cs',
-    'Packages/com.litegame.shared/Runtime/MetaWire/Login/GuestLoginRequest.cs',
-    'Packages/com.litegame.shared/Runtime/MetaWire/Login/GuestLoginInfo.cs',
-    'Packages/com.litegame.shared/Runtime/MetaWire/Join/JoinTicketRequest.cs',
-    'Packages/com.litegame.shared/Runtime/MetaWire/Lobby/CreateRoomRequest.cs',
-    'Packages/com.litegame.shared/Runtime/MetaWire/JoinTicketInfo.cs',
-    'Packages/com.litegame.shared/Runtime/MetaWire/Lobby/RoomsResponse.cs',
-    'Packages/com.litegame.shared/Runtime/MetaWire/Lobby/LobbyInstanceView.cs',
-    'Packages/com.litegame.shared/Runtime/MetaWire/Lobby/LobbyRoomEntry.cs',
-    'Packages/com.litegame.shared/Runtime/MetaWire/Match/MatchesResponse.cs',
-    'Packages/com.litegame.shared/Runtime/MetaWire/Match/MatchRecordInfo.cs',
-    'Packages/com.litegame.shared/Runtime/MetaWire/Instance/InstanceRegisterRequest.cs',
-    'Packages/com.litegame.shared/Runtime/MetaWire/Instance/InstanceRegisterResponse.cs',
-    'Packages/com.litegame.shared/Runtime/MetaWire/Match/MatchResultSubmission.cs',
-    'Packages/com.litegame.shared/Runtime/MetaWire/Match/PlayerResultEntry.cs',
-    'Packages/com.litegame.shared/Runtime/MetaWire/Core/MetaWireEndpoints.cs',
-    'Packages/com.litegame.shared/Runtime/MetaWire/Core/MetaWireLimits.cs',
-    'Packages/com.litegame.framework/Runtime/Adapters/Newtonsoft/WireJsonSettings.cs',
+META_EXTRA_FILES = SHARED_LINK_FILES + [
+    'Assets/LiteFramework/Adapters/Newtonsoft/WireJsonSettings.cs',
 ]
-SHARED_OUT_REL = 'Packages/com.litegame.sync/Protocol/BuildHash.g.cs'
+SHARED_OUT_REL = 'Packages/com.litegame.shared/Runtime/Protocol/BuildHash.g.cs'
 
 
 def shared_out_file(root):
@@ -135,8 +80,8 @@ def shared_out_file(root):
 
 
 SHARED_OUT_FILE = shared_out_file(ROOT)
-META_OUT_FILE = os.path.join(ROOT, META_DIR, 'BuildHash.g.cs')
-# 生成器自身输出，收集时排除（否则自指不稳）。BuildHash.g.cs 落在 LiteSync/Protocol（= hash 源集目录）
+META_OUT_FILE = os.path.join(ROOT, *META_DIR.split('/'), 'BuildHash.g.cs')
+# 生成器自身输出，收集时排除（否则自指不稳）。BuildHash.g.cs 落在 Shared Protocol（= hash 源集目录）
 # 里，而收集规则是 `*.cs` 全收——不排除就会"污染自己"，且是**不收敛**的：
 # 文件内容含 hash → hash 变 → 文件内容变 → hash 再变……（与源集无关的文件不该影响 hash）。
 # BuildHashSourceSet.g.cs 已随开发期守卫退役（2026-10-07），名字保留在排除表里作防御：
@@ -148,7 +93,7 @@ SKIP_DIRS = {'bin', 'obj', '.dotnet', '__pycache__', 'Editor', '.vs'}
 # （例如给菜单加一行注释 → 所有客户端与服务器握手上全部拒绝进房）。hash 只覆盖**共同源集**。
 
 
-def collect(targets, extra_files=(), manifest='extra_files'):
+def collect(targets, extra_files=(), manifest='extra_files', excluded=()):
     """收集一个目标的源文件清单。``extra_files`` = 显式声明的源链接共编件（不在 targets 目录树内），
     ``manifest`` 只用于失败信息。声明了却不存在 = 清单与实际不符，直接失败——绝不静默少算。"""
     # 清单先校验：缺失即 fail-fast（报清单名 + 缺失相对路径，让"改共享件而 hash 不动"的缺口无处藏身）。
@@ -174,7 +119,8 @@ def collect(targets, extra_files=(), manifest='extra_files'):
                     continue
                 full = os.path.join(dirpath, name)
                 rel = os.path.relpath(full, ROOT).replace('\\', '/')
-                files.append((rel, full))
+                if rel not in excluded:
+                    files.append((rel, full))
     for rel in extra_files:                     # 显式列出的共编件（源链接——不在自身目录树内）
         files.append((rel, os.path.join(ROOT, rel.replace('/', os.sep))))
     files.sort(key=lambda x: x[0])          # Ordinal 排序（python 默认码点序，与 C# Ordinal 一致）
@@ -252,7 +198,7 @@ def compute(files):
     return h.hexdigest()[:16]
 
 
-SHARED_TEMPLATE = '''%snamespace LiteSync.Protocol
+SHARED_TEMPLATE = '''%snamespace LiteProtocol
 {
     /// <summary>
     /// 联机版本 hash（M10 前置）：覆盖判定逻辑（Sim）与协议（Proto/Protocol）的源码内容，
@@ -275,10 +221,10 @@ META_TEMPLATE = '''%snamespace Server.Apps.Meta
     /// Meta 服务**构建身份**（本工程源集内容摘要，16 位小写 hex）——供启动日志/产物标识（§P0-5）。
     /// 源链接共编件清单见生成器的 META_EXTRA_FILES。
     ///
-    /// **与 <c>LiteSync.Protocol.BuildHash</c> 不是一回事，别混用**：那一个是**两端握手红线**
+    /// **与 <c>LiteProtocol.BuildHash</c> 不是一回事，别混用**：那一个是**两端握手红线**
     /// （Sim/协议/表源集，两端不等即拒绝进房）；本值只标识"这一份 Meta 构建"，**不参与任何准入判定**
     /// ——Lobby 的版本准入与票据盖章消费的是**房间实例上报的** buildHash
-    /// （房间端 <c>LiteSync.Protocol.BuildHash.Value</c> → <c>InstanceRegistry.Entry.BuildHash</c>）。
+    /// （房间端 <c>LiteProtocol.BuildHash.Value</c> → <c>InstanceRegistry.Entry.BuildHash</c>）。
     ///
     /// 生成与校验规则单源 = `scripts/codegen/toolbox.py build-hash`：`--check` 复算**两**个常量文件，
     /// `--check-shared` 只管握手红线那一个（出包门禁步用它——Meta 是独立产物，不拦客户端出包）。
@@ -313,7 +259,7 @@ def target_specs():
     collect 参数带 ``manifest``：fail-fast 报错必须能说出缺的是哪份清单。"""
     return [
         ('shared', dict(targets=SHARED_TARGETS, extra_files=SHARED_LINK_FILES,
-                        manifest='SHARED_LINK_FILES'), SHARED_OUT_FILE, SHARED_TEMPLATE),
+                        manifest='SHARED_LINK_FILES', excluded=SHARED_EXCLUDED), SHARED_OUT_FILE, SHARED_TEMPLATE),
         ('meta', dict(targets=META_TARGETS, extra_files=META_EXTRA_FILES,
                       manifest='META_EXTRA_FILES'), META_OUT_FILE, META_TEMPLATE),
     ]

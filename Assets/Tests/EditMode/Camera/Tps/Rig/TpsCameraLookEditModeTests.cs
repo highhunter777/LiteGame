@@ -1,5 +1,6 @@
+using LiteGame.Battle.Camera.Presentation;
+using LiteGame.Battle.Camera.Presentation.Adapters.Cinemachine;
 using LiteFramework;
-using LiteGame.Battle.Camera.Adapters.Cinemachine;
 using NUnit.Framework;
 using UnityEngine;
 using LiteGame.Battle.Camera;

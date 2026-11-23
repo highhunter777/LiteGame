@@ -2,7 +2,7 @@ using System;
 using LiteFramework;
 using LiteGame;
 using NUnit.Framework;
-using LiteGame.Battle.Map;
+using LiteGame.Battle.Map.Logic;
 using LiteGame.App.Content.Config;
 
 
@@ -23,7 +23,7 @@ namespace LiteGame.Tests.EditMode
         public void 未装载即取图_抛()
         {
             var config = new ConfigService((loc, ct) => throw new InvalidOperationException("不该取字节：未装载即取图路径"));
-            var provider = new MapProvider(config);
+            var provider = new MapProvider(() => config.Tables?.Tbmap);
             Assert.Throws<InvalidOperationException>(() => provider.GetMap());
         }
     }

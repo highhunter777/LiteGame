@@ -1,3 +1,4 @@
+using LiteGame.Battle.Map.Presentation;
 using LiteGame.Editor.Baking.Map;
 using LiteGame.Editor.Baking.Targets;
 using LiteSim.Map;
@@ -374,7 +375,7 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void Map四源及目录_原GUID双向唯一编译归属_旧目录退役()
         {
-            const string mapRoot = "Packages/com.litegame.sim/Map";
+            const string mapRoot = "Packages/com.litegame.shared/Runtime/Sim/Map";
             string[,] identities =
             {
                 { "SimMapBuilder.cs", "8a56ee2e1af1c614b92f11adb816a0e8" },
@@ -407,7 +408,7 @@ namespace LiteGame.Tests.EditMode
                 }
                 Assert.AreEqual(1, owners, path);
             }
-            const string retiredRoot = "Packages/com.litegame.sim/Scripts/Map";
+            const string retiredRoot = "Packages/com.litegame.shared/Runtime/Sim/Scripts/Map";
             Assert.IsFalse(UnityEditor.AssetDatabase.IsValidFolder(retiredRoot));
             Assert.IsFalse(System.IO.Directory.Exists(retiredRoot));
             Assert.IsFalse(System.IO.File.Exists(retiredRoot + ".meta"));
