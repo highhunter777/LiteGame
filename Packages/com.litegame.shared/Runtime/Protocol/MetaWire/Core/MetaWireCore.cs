@@ -47,6 +47,27 @@ namespace LiteProtocol.MetaWire.Core
 
         /// <summary>按账号查询战绩（玩家令牌）。</summary>
         public const string Matches = "/matches";
+
+        /// <summary>创建匹配小队（玩家令牌）。</summary>
+        public const string PartyCreate = "/matchmaking/party/create";
+
+        /// <summary>按小队码加入匹配小队（玩家令牌）。</summary>
+        public const string PartyJoin = "/matchmaking/party/join";
+
+        /// <summary>离开当前匹配小队（玩家令牌）。</summary>
+        public const string PartyLeave = "/matchmaking/party/leave";
+
+        /// <summary>查询当前所在匹配小队（玩家令牌）。</summary>
+        public const string PartyGet = "/matchmaking/party";
+
+        /// <summary>提交匹配票（单人快速匹配或小队整队匹配）。</summary>
+        public const string MatchEnqueue = "/matchmaking/enqueue";
+
+        /// <summary>取消排队中的匹配票。</summary>
+        public const string MatchCancel = "/matchmaking/cancel";
+
+        /// <summary>轮询当前账号匹配状态与成局票据。</summary>
+        public const string MatchPoll = "/matchmaking/status";
     }
 
     /// <summary>

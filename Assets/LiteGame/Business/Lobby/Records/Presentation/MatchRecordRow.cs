@@ -1,15 +1,15 @@
 using System;
 using LiteGame.HotFramework.UI.Pages;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace LiteGame.Business.Lobby.Records.Presentation
 {
     public sealed class MatchRecordRow : PageListRow
     {
-        [SerializeField] private Text _time;
-        [SerializeField] private Text _kills;
-        [SerializeField] private Text _reason;
+        [SerializeField] private TMP_Text _time;
+        [SerializeField] private TMP_Text _kills;
+        [SerializeField] private TMP_Text _reason;
 
         public override void ValidateBindings(Action<string> reportMissing)
         {

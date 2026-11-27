@@ -1,27 +1,25 @@
 using System;
 using UnityEditor;
-using UnityEngine;
+using UnityEngine;
 using LiteGame.Editor.Baking.Body;
 using LiteGame.Editor.Baking.Map;
 using LiteGame.Editor.Baking.Targets;
 using LiteGame.Editor.Baking.Weapon;
 
-
 namespace LiteGame.Editor.Baking.Tooling
 {
     /// <summary>
-    /// 烘焙工具箱（菜单 <c>LiteGame/烘焙工具箱</c>——六件烘焙/调带工具的**统一入口与统一形态**）： 每件工具一页（说明 + 执行 + 报告）。
+    /// 烘焙工具箱（烘焙与调带工具统一入口）：每件工具一页（说明 + 执行 + 报告）。
     /// </summary>
     public sealed class BakingToolbox : EditorWindow
     {
-        private const int HeadTabIndex = 3;
+        private const int HeadTabIndex = 2;
 
         private static readonly GUIContent[] Tabs =
         {
             new GUIContent("身位圆柱"),
             new GUIContent("枪口偏移"),
-            new GUIContent("持枪偏移"),
-            new GUIContent("爆头带调带"),
+            new GUIContent("人形受击盒"),
             new GUIContent("根位移"),
             new GUIContent("地图"),
         };
@@ -29,7 +27,7 @@ namespace LiteGame.Editor.Baking.Tooling
         private int _tab;
         private Vector2 _scroll;
         private string _report = "";
-        private readonly HeadHitLineTuner _headTuner = new HeadHitLineTuner();
+        private readonly HumanoidHitboxTuner _hitboxTuner = new HumanoidHitboxTuner();
 
         public static void Open()
         {
@@ -40,7 +38,7 @@ namespace LiteGame.Editor.Baking.Tooling
 
         private void OnDisable()
         {
-            _headTuner.Deactivate();
+            _hitboxTuner.Deactivate();
         }
 
         private void OnGUI()
@@ -48,23 +46,22 @@ namespace LiteGame.Editor.Baking.Tooling
             int newTab = GUILayout.Toolbar(_tab, Tabs);
             if (newTab != _tab)
             {
-                if (_tab == HeadTabIndex) _headTuner.Deactivate();      // Scene 绘制与预览只挂在爆头带页在场期间
+                if (_tab == HeadTabIndex) _hitboxTuner.Deactivate();    // Scene 绘制与预览只挂在人形受击盒页在场期间
                 _tab = newTab;
-                if (_tab == HeadTabIndex) _headTuner.Activate();
+                if (_tab == HeadTabIndex) _hitboxTuner.Activate();
             }
 
             switch (_tab)
             {
                 case 0: DrawBodyPage(); break;
                 case 1: DrawMuzzlePage(); break;
-                case 2: DrawGripPage(); break;
-                case 3: DrawHeadPage(); break;
-                case 4: DrawRootMotionPage(); break;
-                case 5: DrawMapPage(); break;
+                case 2: DrawHeadPage(); break;
+                case 3: DrawRootMotionPage(); break;
+                case 4: DrawMapPage(); break;
             }
         }
 
-        // ---- 三个一键烘焙页（同构：前提说明 → 执行 → 报告）----
+        // ---- 一键烘焙页（同构：前提说明 → 执行 → 报告）----
 
         private void DrawBodyPage()
         {
@@ -80,22 +77,10 @@ namespace LiteGame.Editor.Baking.Tooling
         private void DrawMuzzlePage()
         {
             EditorGUILayout.HelpBox(
-                "枪口偏移：采样 prefab 的 Weapon_Rifle/Muzzle 锚点 @ AimIdle t=0（射弹时刻视觉姿态单族），"
+                "枪口偏移：采样 prefab 的 Muzzle 锚点 @ AimIdle t=0（独立武器挂点由 WeaponPivot + Weapon_M4 临时装配），"
                 + "写 `#combatgeom` 表行的 muzzle_fwd/muzzle_right/muzzle_height（相对 prefab 根的 Sim 系）。\n"
                 + "重跑时机：美术调锚点/换枪/换参考姿态后；写完跑 python scripts/codegen/toolbox.py luban → python scripts/codegen/toolbox.py build-hash。", MessageType.Info);
             if (GUILayout.Button("导出到表（#combatgeom）")) Run(MuzzleOffsetBaker.All);
-            DrawReport();
-        }
-
-        private void DrawGripPage()
-        {
-            EditorGUILayout.HelpBox(
-                "持枪偏移：参考持枪姿态（AimIdle t=0）下采样「武器骨 add_weapon_r 相对持枪手（RightHand）」的局部变换，"
-                + "导出 grip.bin 数据产物（Assets/GameData/Config/runtime/，战斗域自持的表现数据，刻意不进 BuildHash 源集）"
-                + "——换弹期枪位姿态覆写（WeaponGripConstraint）的唯一来源。\n"
-                + "数据产物：改后无需重生成 BuildHash，但需重发内容包（Config 收集组）；重跑时机：换绑定骨/换枪后。"
-                + "对局内观感幅度走 GM 面板「持枪幅度」滑杆（GripTuning 覆写，不落盘）。", MessageType.Info);
-            if (GUILayout.Button("导出 grip.bin")) Run(WeaponGripBaker.All);
             DrawReport();
         }
 
@@ -144,7 +129,7 @@ namespace LiteGame.Editor.Baking.Tooling
 
         private void DrawHeadPage()
         {
-            _headTuner.DrawGUI();
+            _hitboxTuner.DrawGUI();
 
             GUILayout.Space(8);
             EditorGUILayout.HelpBox(
@@ -160,7 +145,7 @@ namespace LiteGame.Editor.Baking.Tooling
         private static string ExportSimParams(bool confirm)
         {
             global::LiteGame.Battle.Combat.Config.Logic.SimParamsOverrides overrides =
-                global::LiteGame.Editor.Gm.GMEditorResolve.Kernel?.SimParams;
+                global::LiteGame.Dev.Assembly.DevRuntime.Kernel?.SimParams;
             return SimParamsExporter.TryExport(overrides, confirm, out string report, out string error)
                 ? report
                 : "ABORT " + error;

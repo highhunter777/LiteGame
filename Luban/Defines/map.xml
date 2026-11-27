@@ -1,5 +1,5 @@
 <module name="">
-    <bean name="mapobstacle">
+    <bean name="MapObstacle">
         <var name="kind" type="int"/>
         <var name="x" type="float"/>
         <var name="y" type="float"/>
@@ -10,21 +10,21 @@
         <var name="height" type="float"/>
         <var name="surface" type="int"/>
     </bean>
-    <bean name="mapspawn">
+    <bean name="MapSpawn">
         <var name="x" type="float"/>
         <var name="y" type="float"/>
         <var name="z" type="float"/>
     </bean>
-    <bean name="map">
+    <bean name="Map">
         <var name="map_id" type="int"/>
         <var name="name" type="string"/>
         <var name="content_digest" type="string"/>
-        <var name="scene" type="string"/>   <!-- 地图场景路径（多图批：客户端装载与离场卸载按它取——加图＝加文件+加场景） -->
+        <var name="scene" type="string"/>
         <var name="ground_y" type="float"/>
         <var name="half_width" type="float"/>
         <var name="half_depth" type="float"/>
-        <var name="obstacles" type="list,mapobstacle"/>
-        <var name="spawns" type="list,mapspawn"/>
+        <var name="obstacles" type="list,MapObstacle"/>
+        <var name="spawns" type="list,MapSpawn"/>
     </bean>
-    <table name="Tbmap" value="map" input="Map" mode="map" index="map_id" group="c,s"/>   <!-- 每图一文件（Map/*.json，烘焙产物）——多图批次：加图＝加文件，不碰本行 -->
+    <table name="TbMap" value="Map" input="Map" mode="map" index="map_id" group="c,s"/>
 </module>

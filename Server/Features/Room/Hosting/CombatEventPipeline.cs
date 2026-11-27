@@ -16,6 +16,7 @@ namespace Server.Features.Room.Hosting
     {
         private readonly ICombatEventSource _source;
         private readonly IBroadcastSeat[] _seats;
+        private System.Action<IBroadcastSeat, PacketType, Google.Protobuf.IMessage, DeliveryChannel> _sendTo;
 
         /// <summary>已下发批次数。</summary>
         public long Sent;
@@ -32,18 +33,19 @@ namespace Server.Features.Room.Hosting
         /// <summary>本批 proto 载荷字节数（Ops 观测：与 <see cref="WireBudget.ProtoPayload"/> 的余量）。</summary>
         public int LastBatchBytes;
 
-        /// <summary>发送出口（与 <see cref="SnapshotPipeline.SendTo"/> 同签名——装配方注入同一实现）。</summary>
-        public System.Action<IBroadcastSeat, PacketType, Google.Protobuf.IMessage, bool> SendTo;
-
         /// <param name="source">事件窗口（只读端口——房间内核与协议层之间唯一的共享形状）。</param>
-        /// <param name="seats">席位视图（**与 <see cref="SnapshotPipeline"/> 用同一份**：
-        /// 宿主 owner 形态传 <c>Seats</c>、Worker 执行形态传 <c>WorkerSeats</c>。
-        /// 两者必须是同一个数组实例——装配期定值，运行期不再改，避免"批发到错误席位表"这类静默错配）。</param>
-        public CombatEventPipeline(ICombatEventSource source, IBroadcastSeat[] seats)
+        /// <param name="seats">席位视图（与 <see cref="SnapshotPipeline"/> 用同一份数组实例）。</param>
+        public CombatEventPipeline(ICombatEventSource source, IBroadcastSeat[] seats,
+            System.Action<IBroadcastSeat, PacketType, Google.Protobuf.IMessage, DeliveryChannel> sendTo = null)
         {
             _source = source;
             _seats = seats ?? throw new System.ArgumentNullException(nameof(seats));
+            _sendTo = sendTo;
         }
+
+        /// <summary>绑定公共战斗事件发送出口。</summary>
+        public void BindSender(System.Action<IBroadcastSeat, PacketType, Google.Protobuf.IMessage, DeliveryChannel> sendTo)
+            => _sendTo = sendTo;
 
         /// <summary>
         /// 到点下发：**每帧调一次**（在快照广播之后）。
@@ -69,7 +71,7 @@ namespace Server.Features.Room.Hosting
                 if (seat == null || seat.Disconnected) continue;
                 if (seatBroadcastable != null && !seatBroadcastable(p)) continue;
                 Sent++;
-                if (SendTo != null) SendTo(seat, PacketType.CombatEvents, batch, false);
+                _sendTo?.Invoke(seat, PacketType.CombatEvents, batch, DeliveryChannel.Unreliable);
             }
         }
     }

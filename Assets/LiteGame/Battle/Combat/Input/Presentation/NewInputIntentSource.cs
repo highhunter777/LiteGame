@@ -1,3 +1,4 @@
+using LiteGame.App.Contracts.BattleLifecycle;
 using LiteGame.Battle.Combat.Input.Logic;
 using LiteSim.Combat.Config;
 using LiteSim.Combat.Shooting;
@@ -7,9 +8,10 @@ using LiteSim;
 using LiteSim.Combat;
 using LiteSim.Input;
 using LiteSim.Determinism;
+using LiteSim.Map;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.World;
 
 
@@ -18,14 +20,17 @@ namespace LiteGame.Battle.Combat.Input.Presentation
     /// <summary>
     /// New Input System 设备源（IIntentSource 的 Input System 实现， 《角色状态与动作专项设计》§3 第 1 件"键鼠和触屏输出相同的 Move/Aim/Buttons"）。
     /// </summary>
-    public sealed class NewInputIntentSource : IIntentSource, IAimWorldSink, IAimCameraSink, ILookDevice, IDisposable
+    public sealed class NewInputIntentSource : IIntentSource, IAimWorldSink, IAimMapSink, IAimCameraSink, ILookDevice, ITrainingPanelHotkeyDevice, ILoadoutPanelHotkeyDevice, IDisposable
     {
-        // 未命中实体时，优先使用射程内的地面交点。
-        private readonly Plane _groundPlane = new Plane(Vector3.up, 0f);
+        // 未命中实体与障碍时，按当前地图 GroundY 平面求射程内交点兜底。
+        private Plane _groundPlane = new Plane(Vector3.up, Vector3.zero);
 
         private readonly PlayerInputActions _actions;
         private readonly bool _ownsActions;      // 自建资产时负责释放；外部传入（装配根共享）由调用方释放
+        private readonly IBattleLookPreferences _lookPreferences;
         private UnityEngine.Camera _camera;
+        private bool _aimToggled;
+        private bool _prevAimPressed;
 
         // 屏心射线解算出的世界点。角色朝向和弹道都从这个点派生。
         private float _aimPointX;
@@ -33,8 +38,10 @@ namespace LiteGame.Battle.Combat.Input.Presentation
         private float _aimPointZ;
         private bool _disposed;
 
-        // 预测世界与本地槽位（缺失时跳过实体求交）。
-        private SimWorldState _aimWorld;
+        // 预测世界、地图与本地槽位（缺失时跳过对应求交）。
+        private WorldState _aimWorld;
+        private MapData _aimMap;
+        private bool _hasAimMap;
         private int _localSlot = -1;
 
         private Vector3 _aimPointWorld; // 本帧解算的**目标点**（三维；无解算帧 = false）
@@ -57,15 +64,26 @@ namespace LiteGame.Battle.Combat.Input.Presentation
         /// </summary>
         public bool TryGetAimPoint ( out Vector3 point ) { point = _aimPointWorld; return _hasAimPoint; }
         public string Name => "new-input-system";
+        public bool TrainingPanelTogglePressed => !_disposed && _actions.GamePlay.ToggleTrainingPanel.WasPressedThisFrame();
+        public bool LoadoutPanelTogglePressed => !_disposed && _actions.GamePlay.ToggleLoadoutPanel.WasPressedThisFrame();
+        public float ScopeZoomScrollDelta => !_disposed ? _actions.GamePlay.ScopeZoom.ReadValue<Vector2>().y : 0f;
 
         /// <param name="actions">Action 资产包装（装配根创建并持有；null = 自建，由本类释放）。</param>
         /// <param name="camera">瞄准解算相机（null 时尝试取当前主相机）。</param>
-        public NewInputIntentSource(PlayerInputActions actions = null, UnityEngine.Camera camera = null)
+        public NewInputIntentSource(PlayerInputActions actions = null, UnityEngine.Camera camera = null,
+            IBattleLookPreferences lookPreferences = null)
         {
             _ownsActions = actions == null;
             _actions = actions ?? new PlayerInputActions();
             _camera = camera;
+            _lookPreferences = lookPreferences;
             _actions.GamePlay.Enable();          // 采集前置：动作图未启用时读数恒为零（静默失效的经典形态）
+        }
+
+        public void ResetAimToggle()
+        {
+            _aimToggled = false;
+            _prevAimPressed = false;
         }
 
         /// <summary>
@@ -76,36 +94,82 @@ namespace LiteGame.Battle.Combat.Input.Presentation
         /// <summary>
         /// 注入本地预测世界与本地玩家槽位（IAimWorldSink）。
         /// </summary>
-        public void SetAimWorld(SimWorldState world, int localSlot)
+        public void SetAimWorld(WorldState world, int localSlot)
         {
             _aimWorld = world;
             _localSlot = world != null ? localSlot : -1;
         }
 
+        public void SetAimMap(MapData map)
+        {
+            _aimMap = map;
+            _hasAimMap = true;
+            float groundY = map != null ? map.GroundY : 0f;
+            _groundPlane = new Plane(Vector3.up, new Vector3(0f, groundY, 0f));
+        }
+
+        public void ClearAimMap()
+        {
+            _aimMap = default;
+            _hasAimMap = false;
+            _groundPlane = new Plane(Vector3.up, Vector3.zero);
+        }
+
         /// <summary>预测世界与本地槽位是否可供实体求交。</summary>
         private bool HasAimWorld()
-            => _aimWorld != null && _localSlot >= 0 && _localSlot < SimConfig.MaxEntities;
+            => _aimWorld != null && _localSlot >= 0 && _localSlot < SimConstants.MaxEntities;
 
         /// <summary>
-        /// 相机射线 → **瞄准目标点**（§4 的核心换算）： 与预测世界的**实体圆柱**求交——用**同一个** SimRaycast（客户端不另立 圆柱数学：两份几何必然漂移，表现为爆头时灵时不灵，且难以定位）。
+        /// 相机射线 → 瞄准目标点：统一对实体圆柱、地图障碍与地面求最近交点（单源 SimRaycast），
+        /// 并排除落在射手身后的近相机遮挡点，确保准心、瞄准线与弹道落点一致。
         /// </summary>
         private Vector3 ResolveAimPoint(Ray ray, in SimVector3 shooterPos)
         {
-            float range = _aimWorld != null ? _aimWorld.Values.HitscanRange : CombatConfig.HitscanRange;
+            float range = _aimWorld != null ? _aimWorld.Values.HitscanRange : CombatConfigPort.HitscanRange;
+            var rayOrigin = new SimVector3(ray.origin.x, ray.origin.y, ray.origin.z);
+            var rayDir = new SimVector3(ray.direction.x, ray.direction.y, ray.direction.z);
+            Vector3 shooterVec = new Vector3(shooterPos.X, shooterPos.Y, shooterPos.Z);
+            // 相机通常在角色后方数米，求交上限要覆盖相机到角色的距离 + 武器射程
+            float camToShooter = Vector3.Distance(ray.origin, shooterVec);
+            float maxRayDist = range + camToShooter;
+
+            bool hasHit = false;
+            float bestT = maxRayDist;
+
             if (HasAimWorld()
-                && SimRaycast.RaycastEntities(_aimWorld, _localSlot,
-                    new SimVector3(ray.origin.x, ray.origin.y, ray.origin.z),
-                    new SimVector3(ray.direction.x, ray.direction.y, ray.direction.z),
-                    range, out _, out float t, _aimWorld.Values.Geometry))
+                && SimRaycast.RaycastEntities(_aimWorld, _localSlot, in rayOrigin, in rayDir,
+                    maxRayDist, out _, out float entityT, _aimWorld.Values.Geometry))
             {
-                return ray.GetPoint(t);
+                Vector3 candidate = ray.GetPoint(entityT);
+                if (Vector3.Dot(candidate - shooterVec, ray.direction) > 0f
+                    && SquaredDistanceToShooter(candidate, in shooterPos) <= range * range)
+                {
+                    hasHit = true;
+                    bestT = entityT;
+                }
             }
 
-            // 地面兜底：超程（|交点−射手| > 射程）与无交（瞄天）同走**射程截断**——第三人称自由俯仰下 屏心射线可能无地面交或交在极远处，截断保证**任何合法开火帧都有闸内有效点** （消灭"瞄天=无点非法帧 / 超程=InputGate 整帧丢弃〔含 Move〕"两类丢帧）。
+            if (_hasAimMap
+                && SimRaycast.RaycastObstacles(in _aimMap, in rayOrigin, in rayDir, bestT, out float obsT))
+            {
+                Vector3 candidate = ray.GetPoint(obsT);
+                if (Vector3.Dot(candidate - shooterVec, ray.direction) > 0f
+                    && SquaredDistanceToShooter(candidate, in shooterPos) <= range * range
+                    && (!hasHit || obsT < bestT))
+                {
+                    hasHit = true;
+                    bestT = obsT;
+                }
+            }
+
+            if (hasHit) return ray.GetPoint(bestT);
+
+            // 地面兜底：超程与瞄天同走射程截断。
             if (_groundPlane.Raycast(ray, out float distance))
             {
                 Vector3 ground = ray.GetPoint(distance);
-                if (SquaredDistanceToShooter(ground, in shooterPos) <= range * range)
+                if (Vector3.Dot(ground - shooterVec, ray.direction) > 0f
+                    && SquaredDistanceToShooter(ground, in shooterPos) <= range * range)
                 {
                     return ground;
                 }
@@ -149,10 +213,6 @@ namespace LiteGame.Battle.Combat.Input.Presentation
         /// </summary>
         public Vector2 LookDelta => _actions.GamePlay.Look.ReadValue<Vector2>();
 
-        /// <summary>左右肩切换（Q 初档；纯视图侧，不进意图三件/不上行）。</summary>
-        public bool ShoulderSwapPressed => Keyboard.current != null
-            && Keyboard.current.qKey.wasPressedThisFrame;
-
         /// <summary>自由观察按住（新 Input System 的 FreeLook action，Alt）。</summary>
         public bool FreeLookHeld => _actions.GamePlay.FreeLook.IsPressed();
 
@@ -191,8 +251,15 @@ namespace LiteGame.Battle.Combat.Input.Presentation
             float moveX = move.x;
             float moveZ = move.y;                     // 2D 向量的 y 轴先按屏幕"上"理解，再旋进世界（见下）
 
+            bool reloadPressed = _actions.GamePlay.Reload.WasPressedThisFrame();
+            int switchSlot = -1;
+            if (_actions.GamePlay.SwitchWeapon1.WasPressedThisFrame()) switchSlot = 0;
+            else if (_actions.GamePlay.SwitchWeapon2.WasPressedThisFrame()) switchSlot = 1;
+            else if (_actions.GamePlay.SwitchWeapon3.WasPressedThisFrame()) switchSlot = 2;
+            bool aimActive = ResolveAimActive(reloadPressed || switchSlot >= 0);
+
             // 自由观察冻结：开火/ADS 当帧自动解除冻结（按相机准心走），其余时间保持冻结点。
-            bool fireOrAim = _actions.GamePlay.Fire.IsPressed() || _actions.GamePlay.Aim.IsPressed();
+            bool fireOrAim = _actions.GamePlay.Fire.IsPressed() || aimActive;
             bool useFrozen = _aimFrozen && !fireOrAim;
 
             bool planarUsable = true;
@@ -266,11 +333,35 @@ namespace LiteGame.Battle.Combat.Input.Presentation
             frame.AimPointY = _aimPointY;
             frame.AimPointZ = _aimPointZ;
             frame.Buttons = _actions.GamePlay.Fire.IsPressed() ? SimInputFrame.ButtonFire : 0u;
-            frame.Buttons |= _actions.GamePlay.Aim.IsPressed() ? SimInputFrame.ButtonAim : 0u;
+            frame.Buttons |= aimActive ? SimInputFrame.ButtonAim : 0u;
+            frame.Buttons |= _actions.GamePlay.Jump.IsPressed() ? SimInputFrame.ButtonJump : 0u;
             // 换弹 = **按下沿**（离散意图——"按键沿所在的一个逻辑帧"由 InputService 帧边界门收敛；
             // ActionSeq 由 InputService 在帧边界产生，设备源不产 seq）。
-            frame.Buttons |= _actions.GamePlay.Reload.WasPressedThisFrame() ? SimInputFrame.ButtonReload : 0u;
+            frame.Buttons |= reloadPressed ? SimInputFrame.ButtonReload : 0u;
+
+            // 切枪 = 数字键 1/2 按下沿（槽位 0=主武器/步枪，槽位 1=副武器/霰弹枪）。
+            if (switchSlot >= 0)
+            {
+                frame.Buttons |= SimInputFrame.ButtonSwitchWeapon;
+                frame.SelectedWeaponSlot = (byte)switchSlot;
+            }
             return new IntentSample(frame);
+        }
+
+        private bool ResolveAimActive(bool interrupted)
+        {
+            bool pressed = _actions.GamePlay.Aim.IsPressed();
+            if (_lookPreferences != null && _lookPreferences.ToggleAds)
+            {
+                if (pressed && !_prevAimPressed) _aimToggled = !_aimToggled;
+                _prevAimPressed = pressed;
+                if (interrupted) _aimToggled = false;
+                return _aimToggled;
+            }
+
+            _aimToggled = false;
+            _prevAimPressed = pressed;
+            return pressed;
         }
 
         public void Dispose()

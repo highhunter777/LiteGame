@@ -67,7 +67,7 @@ namespace LiteGame.Battle.Hud.Presentation
     /// <summary>对局时钟读取事实（局时倒计时）。</summary>
     public readonly struct BattleMatchClockFacts
     {
-        /// <summary>对局阶段（<c>SimMatchPhase</c>：0=未托管 1=进行 2=已结束）。</summary>
+        /// <summary>对局阶段（<c>MatchPhase</c>：0=未托管 1=进行 2=已结束）。</summary>
         public readonly int Phase;
 
         /// <summary>剩余逻辑帧（0 = 不限时或已归零）。</summary>
@@ -80,8 +80,30 @@ namespace LiteGame.Battle.Hud.Presentation
         }
     }
 
+    /// <summary>本地死斗局内选枪窗口与配装记忆事实（武器选择浮层与 HUD 提示条）。</summary>
+    public readonly struct BattleLoadoutFacts
+    {
+        public readonly bool CanChange;
+        public readonly int RemainingFrames;
+        public readonly bool IsWarmup;
+        public readonly bool IsDead;
+        public readonly int PrimaryWeaponId;
+        public readonly int SecondaryWeaponId;
+
+        public BattleLoadoutFacts(bool canChange, int remainingFrames, bool isWarmup, bool isDead,
+            int primaryWeaponId, int secondaryWeaponId)
+        {
+            CanChange = canChange;
+            RemainingFrames = remainingFrames;
+            IsWarmup = isWarmup;
+            IsDead = isDead;
+            PrimaryWeaponId = primaryWeaponId;
+            SecondaryWeaponId = secondaryWeaponId;
+        }
+    }
+
     /// <summary>
-    /// 对局只读事实端口（路线图 M0 接缝 2 / M2）：表现层（HUD/排行/击杀提示/复活面板）只经本端口取事实， 不直读 SimWorldState 的槽位数组布局——测试可注入替身。
+    /// 对局只读事实端口（路线图 M0 接缝 2 / M2）：表现层（HUD/排行/击杀提示/复活面板）只经本端口取事实， 不直读 WorldState 的槽位数组布局——测试可注入替身。
     /// </summary>
     public interface IBattleReadModel
     {
@@ -99,6 +121,13 @@ namespace LiteGame.Battle.Hud.Presentation
 
         /// <summary>对局时钟事实（预测态 <c>Match.Phase/Timer</c>）；无 Sim = false（调用方如实隐藏）。</summary>
         bool TryGetMatchClock(out BattleMatchClockFacts clock);
+
+        /// <summary>本地死斗局内选枪事实（与 Sim <c>WeaponSystem.CanChangeLoadout</c> 同源）。</summary>
+        bool TryGetLocalLoadout(out BattleLoadoutFacts loadout)
+        {
+            loadout = default;
+            return false;
+        }
 
         /// <summary>参赛玩家数（读取即刷新规范序）。</summary>
         int PlayerCount { get; }

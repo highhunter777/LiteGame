@@ -1,17 +1,17 @@
-using LiteSim.Combat.State;
+using LiteSim.World;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Text.Json;
 using LiteSim;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Input;
 using LiteSim.Map;
 using LiteSim.Determinism;
 using Server.Features.Room.Kernel;
 using Server.Features.Room.Kernel.Diagnostics;
-using LiteSim.Actions;
+using LiteSim.Action;
 using LiteSim.Combat;
 using LiteSim.Inventory;
 using LiteSim.Match;
@@ -28,6 +28,8 @@ namespace Server.Features.Diagnostics
         public int KillLimit { get; set; }
         public int RespawnDelayFrames { get; set; }
         public int SpawnProtectionFrames { get; set; }
+        public int WarmupFrames { get; set; }
+        public int LoadoutWindowFrames { get; set; }
 
         public static RoomRunRulesDto From(in MatchRules rules) => new RoomRunRulesDto
         {
@@ -35,9 +37,12 @@ namespace Server.Features.Diagnostics
             KillLimit = rules.KillLimit,
             RespawnDelayFrames = rules.RespawnDelayFrames,
             SpawnProtectionFrames = rules.SpawnProtectionFrames,
+            WarmupFrames = rules.WarmupFrames,
+            LoadoutWindowFrames = rules.LoadoutWindowFrames,
         };
 
-        public MatchRules ToRules() => new MatchRules(DurationFrames, KillLimit, RespawnDelayFrames, SpawnProtectionFrames);
+        public MatchRules ToRules() => new MatchRules(DurationFrames, KillLimit, RespawnDelayFrames, SpawnProtectionFrames,
+            WarmupFrames, LoadoutWindowFrames);
     }
 
     /// <summary>房间配置快照（重放只需要影响权威步进的字段）。</summary>
@@ -66,7 +71,7 @@ namespace Server.Features.Diagnostics
             };
         }
 
-        public RoomConfig ToConfig(SimMapData map)
+        public RoomConfig ToConfig(MapData map)
         {
             return new RoomConfig
             {
@@ -102,7 +107,7 @@ namespace Server.Features.Diagnostics
         public float Height { get; set; }
         public int Surface { get; set; }
 
-        public static RoomRunObstacleDto From(in SimObstacle o) => new RoomRunObstacleDto
+        public static RoomRunObstacleDto From(in MapObstacle o) => new RoomRunObstacleDto
         {
             Kind = (int)o.Kind,
             Center = RoomRunVector3Dto.From(in o.Center),
@@ -113,15 +118,15 @@ namespace Server.Features.Diagnostics
             Surface = (int)o.Surface,
         };
 
-        public SimObstacle ToObstacle() => new SimObstacle
+        public MapObstacle ToObstacle() => new MapObstacle
         {
-            Kind = (SimObstacleKind)Kind,
+            Kind = (MapObstacleKind)Kind,
             Center = Center?.ToVector() ?? default,
             Radius = Radius,
             HalfX = HalfX,
             HalfZ = HalfZ,
             Height = Height,
-            Surface = (SimObstacleSurface)Surface,
+            Surface = (MapObstacleSurface)Surface,
         };
     }
 
@@ -136,7 +141,7 @@ namespace Server.Features.Diagnostics
         public int SpawnPointCount { get; set; }
         public RoomRunVector3Dto[] SpawnPoints { get; set; }
 
-        public static RoomRunMapDto From(SimMapData map)
+        public static RoomRunMapDto From(MapData map)
         {
             if (map == null) throw new ArgumentNullException(nameof(map));
             var obstacles = new RoomRunObstacleDto[map.ObstacleCount];
@@ -155,15 +160,15 @@ namespace Server.Features.Diagnostics
             };
         }
 
-        public SimMapData ToMap()
+        public MapData ToMap()
         {
-            var map = new SimMapData
+            var map = new MapData
             {
                 GroundY = GroundY,
                 HalfWidth = HalfWidth,
                 HalfDepth = HalfDepth,
-                ObstacleCount = Math.Min(Math.Max(ObstacleCount, 0), SimMapData.MaxObstacles),
-                SpawnPointCount = Math.Min(Math.Max(SpawnPointCount, 0), SimMapData.MaxSpawnPoints),
+                ObstacleCount = Math.Min(Math.Max(ObstacleCount, 0), MapData.MaxObstacles),
+                SpawnPointCount = Math.Min(Math.Max(SpawnPointCount, 0), MapData.MaxSpawnPoints),
             };
             if (Obstacles != null)
                 for (int i = 0; i < map.ObstacleCount && i < Obstacles.Length; i++)
@@ -301,20 +306,22 @@ namespace Server.Features.Diagnostics
         public int Frame { get; set; }
         public ulong RngState { get; set; }
         public uint[] AliveBitmap { get; set; }
-        public EntitySlot[] Entities { get; set; }
-        public WeaponRuntime[] Weapons { get; set; }
-        public ActionRuntime[] Actions { get; set; }
-        public StatusSlotData[] Status { get; set; }
-        public MatchBagSlot[] MatchBag { get; set; }
+        public EntityState[] Entities { get; set; }
+        public EntityInternalState[] Internals { get; set; }
+        public EntityLoadoutState[] Loadouts { get; set; }
+        public WeaponState[] Weapons { get; set; }
+        public ActionState[] Actions { get; set; }
+        public StatusState[] Status { get; set; }
+        public BagSlotState[] MatchBag { get; set; }
         public int[] Resources { get; set; }
         public ItemState[] Items { get; set; }
         public ProjectileState[] Projectiles { get; set; }
         public ZoneState[] Zones { get; set; }
         public byte[] Globals { get; set; }
         public byte[] CustomData { get; set; }
-        public MatchStateData Match { get; set; }
+        public MatchState Match { get; set; }
 
-        public static RoomRunWorldDto From(SimWorldState s)
+        public static RoomRunWorldDto From(WorldState s)
         {
             if (s == null) throw new ArgumentNullException(nameof(s));
             return new RoomRunWorldDto
@@ -322,11 +329,13 @@ namespace Server.Features.Diagnostics
                 Frame = s.Frame,
                 RngState = s.RngState,
                 AliveBitmap = (uint[])s.AliveBitmap.Clone(),
-                Entities = (EntitySlot[])s.Entities.Clone(),
-                Weapons = (WeaponRuntime[])s.Weapons.Clone(),
-                Actions = (ActionRuntime[])s.Actions.Clone(),
-                Status = (StatusSlotData[])s.Status.Clone(),
-                MatchBag = (MatchBagSlot[])s.MatchBag.Clone(),
+                Entities = (EntityState[])s.Entities.Clone(),
+                Internals = (EntityInternalState[])s.Internals.Clone(),
+                Loadouts = (EntityLoadoutState[])s.Loadouts.Clone(),
+                Weapons = (WeaponState[])s.Weapons.Clone(),
+                Actions = (ActionState[])s.Actions.Clone(),
+                Status = (StatusState[])s.Status.Clone(),
+                MatchBag = (BagSlotState[])s.MatchBag.Clone(),
                 Resources = (int[])s.Resources.Clone(),
                 Items = (ItemState[])s.Items.Clone(),
                 Projectiles = (ProjectileState[])s.Projectiles.Clone(),
@@ -337,9 +346,9 @@ namespace Server.Features.Diagnostics
             };
         }
 
-        public SimWorldState ToWorld()
+        public WorldState ToWorld()
         {
-            var s = new SimWorldState
+            var s = new WorldState
             {
                 Frame = Frame,
                 RngState = RngState,
@@ -347,6 +356,8 @@ namespace Server.Features.Diagnostics
             };
             if (AliveBitmap != null) Array.Copy(AliveBitmap, s.AliveBitmap, Math.Min(AliveBitmap.Length, s.AliveBitmap.Length));
             if (Entities != null) Array.Copy(Entities, s.Entities, Math.Min(Entities.Length, s.Entities.Length));
+            if (Internals != null) Array.Copy(Internals, s.Internals, Math.Min(Internals.Length, s.Internals.Length));
+            if (Loadouts != null) Array.Copy(Loadouts, s.Loadouts, Math.Min(Loadouts.Length, s.Loadouts.Length));
             if (Weapons != null) Array.Copy(Weapons, s.Weapons, Math.Min(Weapons.Length, s.Weapons.Length));
             if (Actions != null) Array.Copy(Actions, s.Actions, Math.Min(Actions.Length, s.Actions.Length));
             if (Status != null) Array.Copy(Status, s.Status, Math.Min(Status.Length, s.Status.Length));
@@ -403,7 +414,7 @@ namespace Server.Features.Diagnostics
 
             if (record.HasWorlds)
             {
-                SimWorldState[] ring = record.WorldRing;
+                WorldState[] ring = record.WorldRing;
                 int[] frames = record.WorldRingFrames;
                 var validFrames = new List<int>(frames.Length);
                 var worlds = new List<RoomRunWorldDto>(frames.Length);
@@ -425,16 +436,16 @@ namespace Server.Features.Diagnostics
             var events = new RoomRunEvent[Events?.Count ?? 0];
             for (int i = 0; i < events.Length; i++) events[i] = Events[i].ToEvent();
 
-            SimWorldState[] ring = null;
+            WorldState[] ring = null;
             int[] ringFrames = null;
             int capacity = WorldRingCapacity;
             if (capacity > 0)
             {
-                ring = new SimWorldState[capacity];
+                ring = new WorldState[capacity];
                 ringFrames = new int[capacity];
                 for (int i = 0; i < capacity; i++)
                 {
-                    ring[i] = new SimWorldState();
+                    ring[i] = new WorldState();
                     ringFrames[i] = -1;
                 }
                 int count = Math.Min(WorldRingFrames?.Length ?? 0, WorldRing?.Length ?? 0);

@@ -12,7 +12,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using LiteGame;
 
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.World;
 
 
@@ -25,30 +25,40 @@ namespace LiteGame.Battle.Combat.Weapons.Presentation.Fx
     {
         private readonly BattleEntityView _view;
         private readonly InputService _input;          // 仅被拦门（模态 UI）；null = 无输入形态（不拦）
-        private readonly SimWorldState _state;             // 本地预测态（SelectedWeapon/WeaponDefId——只读）
-        private readonly SimMapData _map;              // 障碍射线用图（两端单源：同份 tbmap 投影——经 BattleContext 注入）
-        private readonly global::LiteGame.Battle.Session.Local.Logic.Contracts.IDevSession _dev;  // 开发会话端口（激光开关；null = 发布/测试装配 = 恒按支持位）
+        private readonly WorldState _state;             // 本地预测态（SelectedWeapon/WeaponDefId——只读）
+        private readonly MapData _map;              // 障碍射线用图（两端单源：同份 tbmap 投影——经 BattleContext 注入）
+        private readonly Func<bool?> _laserSightOverride;  // 可选激光表现覆写（null = 按武器定义策略）
+        private readonly WeaponPresentationCatalog _weaponPresentation;
+        private readonly Func<int, Transform> _activeMuzzleOf;
+        private readonly Transform _detachedParent;
         private readonly LineRenderer _beam;
         private bool _disposed;
 
-        private GameObject _mountView;                 // 挂载点缓存键：所属视图实例（视图重建 → 重解析重挂）
-        private Transform _mount;                     // 武器激光挂载点（Weapon_Rifle/Muzzle）
-
-        public BattleLaserDriver(BattleEntityView view, InputService input, RollbackSim sim, SimMapData map,
-            LineRenderer beam, global::LiteGame.Battle.Session.Local.Logic.Contracts.IDevSession dev = null)
-            : this(view, input, sim?.State ?? throw new ArgumentNullException(nameof(sim)), map, beam, dev)
+        public BattleLaserDriver(BattleEntityView view, InputService input, RollbackSim sim, MapData map,
+            LineRenderer beam, Func<bool?> laserSightOverride = null,
+            WeaponPresentationCatalog weaponPresentation = null,
+            Func<int, Transform> activeMuzzleOf = null,
+            Transform detachedParent = null)
+            : this(view, input, sim?.State ?? throw new ArgumentNullException(nameof(sim)), map, beam,
+                laserSightOverride, weaponPresentation, activeMuzzleOf, detachedParent)
         {
         }
 
-        internal BattleLaserDriver(BattleEntityView view, InputService input, SimWorldState state, SimMapData map,
-            LineRenderer beam, global::LiteGame.Battle.Session.Local.Logic.Contracts.IDevSession dev = null)
+        internal BattleLaserDriver(BattleEntityView view, InputService input, WorldState state, MapData map,
+            LineRenderer beam, Func<bool?> laserSightOverride = null,
+            WeaponPresentationCatalog weaponPresentation = null,
+            Func<int, Transform> activeMuzzleOf = null,
+            Transform detachedParent = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _input = input;
             _state = state ?? throw new ArgumentNullException(nameof(state));
             _map = map ?? throw new ArgumentNullException(nameof(map));
             _beam = beam ?? throw new ArgumentNullException(nameof(beam));
-            _dev = dev;
+            _laserSightOverride = laserSightOverride;
+            _weaponPresentation = weaponPresentation ?? WeaponPresentationCatalog.Default;
+            _activeMuzzleOf = activeMuzzleOf;
+            _detachedParent = detachedParent != null ? detachedParent : _beam.transform.parent;
 
             // 实例一次性配置（prefab 是 2 点/宽 0.03 的美术资产，驱动只改驱动面）：
             // 挂载点本地空间 + 不投影——发光束不该在场景里拉出影子（束位姿归挂载点，驱动不写）
@@ -56,7 +66,7 @@ namespace LiteGame.Battle.Combat.Weapons.Presentation.Fx
             _beam.shadowCastingMode = ShadowCastingMode.Off;
             _beam.receiveShadows = false;
             _beam.positionCount = 2;
-            _beam.transform.gameObject.SetActive(false);
+            if (_beam != null) _beam.transform.gameObject.SetActive(false);
         }
 
         /// <summary>每渲染帧驱动（ProcedureBattle.OnUpdate 末段——视图/准心之后）。</summary>
@@ -69,35 +79,37 @@ namespace LiteGame.Battle.Combat.Weapons.Presentation.Fx
             Vector3 localEnd = Vector3.zero;
             bool show = localReady && !blocked && TryResolveFacts(out localEnd);
 
-            _beam.transform.gameObject.SetActive(show);
-            if (!show) return;
+            if (!show)
+            {
+                DetachBeam();
+                _beam.transform.gameObject.SetActive(false);
+                return;
+            }
 
+            _beam.transform.gameObject.SetActive(true);
             _beam.SetPosition(0, Vector3.zero);         // 挂载点本位
             _beam.SetPosition(1, localEnd);              // 挂载点本地空间端点
         }
 
-/// <summary>
-/// 解算本帧激光端点（挂载点本地空间）。
-/// </summary>
+        /// <summary>解算本帧激光端点（挂载点本地空间）。</summary>
         private bool TryResolveFacts(out Vector3 localEnd)
         {
             localEnd = Vector3.zero;
             if (!_view.TryGetSlot(_view.LocalEntityId, out int slot)) return false;
             if (_view.IsDead(slot)) return false;                    // 尸体不出激光（本地槽读预测态）
 
-            // 武器支持位：未装备 → 藏；def id 走策略（测试模式直通——任何武器都支持）。
-            ref EntitySlot e = ref _state.Entities[slot];
-            if (e.SelectedWeapon < 0 || e.SelectedWeapon >= SimConfig.WeaponSlotsPerEntity) return false;
-            int defId = _state.Weapons[slot * SimConfig.WeaponSlotsPerEntity + e.SelectedWeapon].WeaponDefId;
-            if (!LaserSightPolicy.Supports(defId, _dev)) return false;
+            // 武器支持位：未装备 → 藏；def id 走武器表策略（测试模式直通——任何武器都支持）。
+            ref EntityState e = ref _state.Entities[slot];
+            if (e.SelectedWeapon < 0 || e.SelectedWeapon >= SimConstants.WeaponSlotsPerEntity) return false;
+            int defId = _state.Weapons[slot * SimConstants.WeaponSlotsPerEntity + e.SelectedWeapon].WeaponDefId;
+            if (!LaserSightPolicy.Supports(defId, _weaponPresentation, _laserSightOverride)) return false;
 
-            // 激光器装在武器上：无挂载点（灰盒无武器）→ 无激光——诚实退化，不拿 Sim 原点造第二视觉源。
+            // 激光器装在武器上：无挂载点（无武器）→ 无激光——诚实退化。
             Transform mount = ResolveMount(slot);
             if (mount == null) return false;
             AttachBeam(mount);
 
-            // 枪管射线：方向 = 挂载点世界前向（含俯仰），起点 = 挂载点世界位；端点写回挂载点本地空间。
-            // 不读 AimPoint/准心，也不因瞄准/开火窗改变方向（用户裁决：激光落点不用跟准心）。
+            // 激光器固定在枪管上：严格沿枪管前向 mount.forward 直射（不折弯）；枪口对齐由 WeaponAimConstraint 负责。
             Vector3 forward = mount.forward;
             Vector3 origin = mount.position;
             float t = TraceBeam(new SimVector3(origin.x, origin.y, origin.z),
@@ -116,15 +128,13 @@ namespace LiteGame.Battle.Combat.Weapons.Presentation.Fx
                 ? obstacleT : t;
         }
 
-        /// <summary>武器激光挂载点（按视图实例缓存——视图回收/重建后重解析）。</summary>
+        /// <summary>动态解析当前激活武器的 Muzzle（切枪后立即切到新武器枪口）。</summary>
         private Transform ResolveMount(int slot)
         {
-            if (!_view.TryGetView(slot, out var view)) return null;
-            if (_mount != null && _mountView == view) return _mount;
-
-            _mountView = view;
-            _mount = WeaponMounts.FindMuzzle(view.transform);   // 挂点解析单源（枪口火光同用）
-            return _mount;
+            Transform active = _activeMuzzleOf != null ? _activeMuzzleOf(slot) : null;
+            if (active != null) return active;
+            if (!_view.TryGetView(slot, out var view) || view == null) return null;
+            return WeaponMounts.FindMuzzle(view.transform);
         }
 
         /// <summary>束挂到挂载点（挂载点换代时重挂；本地位/转/缩放归零——束几何完全由本地空间点表达）。</summary>
@@ -138,11 +148,20 @@ namespace LiteGame.Battle.Combat.Weapons.Presentation.Fx
             _beam.transform.localScale = Vector3.one;
         }
 
+        /// <summary>切到无激光武器或角色离场时把共享激光束归还到视图根，避免跟随武器失活或被连带销毁。</summary>
+        private void DetachBeam()
+        {
+            if (_beam == null) return;
+            if (_beam.transform.parent != _detachedParent)
+                _beam.transform.SetParent(_detachedParent, false);
+        }
+
         public void Dispose()
         {
             if (_disposed) return;
             _disposed = true;
-            _beam.transform.gameObject.SetActive(false);             // 实例销毁归流程（随视图根拆）
+            DetachBeam();
+            if (_beam != null) _beam.transform.gameObject.SetActive(false);             // 实例销毁归流程（随视图根拆）
         }
     }
 }

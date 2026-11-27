@@ -132,6 +132,14 @@ namespace Server.Apps.Meta.Tests
             var huge = MetaConfig.Default();
             huge.GuestLoginPerMinute = 100_001;
             Assert.Contains(huge.Validate(), error => error.Contains("GuestLoginPerMinute"));
+
+            Assert.Equal(MetaConfig.DefaultPlayerRequestsPerMinute, MetaConfig.Default().PlayerRequestsPerMinute);
+            var playerOff = MetaConfig.Default();
+            playerOff.PlayerRequestsPerMinute = 0;
+            Assert.Empty(playerOff.Validate());
+            var playerBad = MetaConfig.Default();
+            playerBad.PlayerRequestsPerMinute = -1;
+            Assert.Contains(playerBad.Validate(), error => error.Contains("PlayerRequestsPerMinute"));
         }
 
         // ---- Lobby 配置（R3：实例注册 + Join Ticket 签发）----

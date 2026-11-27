@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "$comment": "云端 GM 通道的唯一契约源。改动作/字段先改本文件，再改 GmHttpListener/Editor 页/gm.py；L0 静态对账会拦住三方漂移。",
-  "owner": "Server/Apps/GameRoom/Monitor/GmHttpListener.cs",
+  "$comment": "云端 GM 通道的唯一契约源。改动作/字段先改本文件，再改 GMHttpListener/Editor 页/gm.py；L0 静态对账会拦住三方漂移。",
+  "owner": "Server/Apps/GameRoom/Monitor/GMHttpListener.cs",
   "transport": {
     "method": "POST",
     "keyHeader": "X-GM-Key",

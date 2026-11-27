@@ -62,8 +62,11 @@ namespace LiteGame.App.Startup
 
         internal void Build(ClientScope scope, IContentService content, IWorldClock worldClock, IUIClock uiClock,
             CommandBus commands, InputService input, ICameraService camera, IConfigService config,
-            DiagnosticIdentity identity, BattleLogContext logContext, IDevSession dev, IBattleLookPreferences look,
-            Func<IBattleDevDiagnostics> diagnostics, Func<IBattleDevOverlay> overlay)
+            DiagnosticIdentity identity, BattleLogContext logContext, IBattleLookPreferences look,
+            Func<IBattleDevDiagnostics> diagnostics, Func<IBattleDevOverlay> overlay,
+            Func<bool?> laserSightOverride = null, Func<bool> damageNumbersEnabled = null,
+            Action<LiteSim.Match.MatchTestRules> onMatchRulesAttached = null,
+            Action<LiteSim.Match.MatchTestRules> onMatchRulesDetached = null)
         {
             ThrowIfDisposed();
             if (_state != State.New) throw new InvalidOperationException("战斗服务已开始装配");
@@ -92,14 +95,16 @@ namespace LiteGame.App.Startup
 
                 // 配置投影在预加载后按需读取，开发叠加层按局创建。
                 Func<BattleStrategyProfile> strategy = () => config.Strategy;
+                Func<LiteGame.Battle.Combat.Weapons.Presentation.WeaponPresentationCatalog> weaponPresentation = () => config.WeaponPresentation;
                 var domains = new BattleDomainFactory(input, () => config.GameplayDigestBase, identity, logContext);
                 IBattleDevDiagnostics devDiagnostics = diagnostics?.Invoke();
                 ThrowIfDisposed();
-                _runs = new BattleRunFactory(domains, dev, devDiagnostics);
+                _runs = new BattleRunFactory(domains, onMatchRulesAttached, onMatchRulesDetached, devDiagnostics);
                 _settlement = new SettlementSummary(() => strategy().Rank);
                 _views = new BattleViewGroupFactory(content, input, camera, _vfx, worldClock, _audio, commands,
-                    new CrosshairFeelProfile(() => ReadCrosshairFeel(config.Tables.Tbcrosshair)), dev, look,
-                    _rootMotionDigest, overlay, strategy);
+                    new CrosshairFeelProfile(() => ReadCrosshairFeel(config.Tables.TbCrosshair)),
+                    laserSightOverride, damageNumbersEnabled, look,
+                    _rootMotionDigest, overlay, strategy, weaponPresentation);
                 _state = State.Built;
             }
             catch (Exception failure)
@@ -112,10 +117,10 @@ namespace LiteGame.App.Startup
             }
         }
 
-        private static Dictionary<int, CrosshairFeel> ReadCrosshairFeel(cfg.Tbcrosshair table)
+        private static Dictionary<int, CrosshairFeel> ReadCrosshairFeel(cfg.TbCrosshair table)
         {
             var rows = new Dictionary<int, CrosshairFeel>();
-            foreach (cfg.crosshair row in table.DataList)
+            foreach (cfg.Crosshair row in table.DataList)
                 rows[row.Id] = new CrosshairFeel(row.StaticMaxScale, row.BurstGrowth, row.BurstCap, row.Kick);
             return rows;
         }

@@ -6,7 +6,7 @@ namespace LiteSim.Map
     public static class SpawnPointSelector
     {
         /// <summary>选点：<paramref name="used"/> 为已占用点位掩码；全部占满时退化为全体可用（不阻塞复活/开局）。</summary>
-        public static int Pick(SimMapData map, uint used, uint hash)
+        public static int Pick(MapData map, uint used, uint hash)
         {
             int count = map.SpawnPointCount;
             if (count <= 0) return 0;

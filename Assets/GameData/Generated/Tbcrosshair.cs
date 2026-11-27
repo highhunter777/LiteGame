@@ -12,31 +12,34 @@ using Luban;
 
 namespace cfg
 {
-public partial class Tbcrosshair
+/// <summary>
+/// 准心调参表（表现域：静态满张/连发张开/后坐——按武器一行）
+/// </summary>
+public partial class TbCrosshair
 {
-    private readonly System.Collections.Generic.Dictionary<int, crosshair> _dataMap;
-    private readonly System.Collections.Generic.List<crosshair> _dataList;
+    private readonly System.Collections.Generic.Dictionary<int, Crosshair> _dataMap;
+    private readonly System.Collections.Generic.List<Crosshair> _dataList;
     
-    public Tbcrosshair(ByteBuf _buf)
+    public TbCrosshair(ByteBuf _buf)
     {
         int n = _buf.ReadSize();
-        _dataMap = new System.Collections.Generic.Dictionary<int, crosshair>(n);
-        _dataList = new System.Collections.Generic.List<crosshair>(n);
+        _dataMap = new System.Collections.Generic.Dictionary<int, Crosshair>(n);
+        _dataList = new System.Collections.Generic.List<Crosshair>(n);
         for(int i = n ; i > 0 ; --i)
         {
-            crosshair _v;
-            _v = global::cfg.crosshair.Deserializecrosshair(_buf);
+            Crosshair _v;
+            _v = global::cfg.Crosshair.DeserializeCrosshair(_buf);
             _dataList.Add(_v);
             _dataMap.Add(_v.Id, _v);
         }
     }
 
-    public System.Collections.Generic.IReadOnlyDictionary<int, crosshair> DataMap => _dataMap;
-    public System.Collections.Generic.IReadOnlyList<crosshair> DataList => _dataList;
+    public System.Collections.Generic.IReadOnlyDictionary<int, Crosshair> DataMap => _dataMap;
+    public System.Collections.Generic.IReadOnlyList<Crosshair> DataList => _dataList;
 
-    public crosshair GetOrDefault(int key) => _dataMap.TryGetValue(key, out var v) ? v : default;
-    public crosshair Get(int key) => _dataMap[key];
-    public crosshair this[int key] => _dataMap[key];
+    public Crosshair GetOrDefault(int key) => _dataMap.TryGetValue(key, out var v) ? v : default;
+    public Crosshair Get(int key) => _dataMap[key];
+    public Crosshair this[int key] => _dataMap[key];
 
     public void ResolveRef(Tables tables)
     {

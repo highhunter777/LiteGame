@@ -1,7 +1,8 @@
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim.Determinism;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
+using LiteSim.Weapon;
 using LiteSim.World;
 
 namespace LiteSim.Input
@@ -19,11 +20,14 @@ namespace LiteSim.Input
         /// </summary>
         private const float AimPointMinDistanceSquared = 0.01f;
 
-        public static void Run(SimWorldState s, SimInputFrame[] inputs, in CombatValues values)
+        /// <summary>持匕首移速加成倍率（+12%）。</summary>
+        private const float MeleeMoveSpeedMultiplier = 1.12f;
+
+        public static void Run(WorldState s, SimInputFrame[] inputs, in CombatConfig values, WeaponCatalog weapons = null)
         {
             // 开火驻留窗统一递减（全槽位——含缺席/死亡：窗自然衰减，死亡不特判；"离开开火态即取消"的自然结束面）
-            EntitySlot[] entities = s.Entities;
-            for (int i = 0; i < SimConfig.MaxEntities; i++)
+            EntityState[] entities = s.Entities;
+            for (int i = 0; i < SimConstants.MaxEntities; i++)
                 if (entities[i].FireStanceFrames > 0) entities[i].FireStanceFrames--;
 
             for (int i = 0; i < inputs.Length; i++)
@@ -31,15 +35,28 @@ namespace LiteSim.Input
                 // 目标已死 = 引用失效 = 正常路径（#7），本帧输入丢弃
                 if (!s.TryResolve(inputs[i].EntityId, out int slotIndex)) continue;
 
-                ref EntitySlot e = ref s.Entities[slotIndex];
+                ref EntityState e = ref s.Entities[slotIndex];
 
                 // 死亡实体输入作废（Hp≤0：移动/朝向/开火窗/标志位全不写——尸体不受操控；
                 // NoDeath 测试房 Hp 跨死线保底 1，永不触发本守卫）
                 if (e.Hp <= 0) continue;
 
+                // 攀爬期间锁定移动、瞄准与朝向（仅攀爬禁开火/瞄准；跳跃滞空允许正常瞄准/开火）
+                if ((e.Flags & EntityFlags.Climbing) != 0u)
+                {
+                    e.Flags &= ~EntityFlags.Aiming;
+                    continue;
+                }
+
+                bool holdingMelee = weapons != null
+                    && WeaponSystem.IsEquipped(s, slotIndex, weapons, out WeaponDef activeWeapon, out _)
+                    && activeWeapon.IsMelee;
+
                 uint buttons = inputs[i].Buttons;
-                bool aiming = (buttons & SimInputFrame.ButtonAim) != 0u;
-                bool fireFrame = (buttons & (SimInputFrame.ButtonFire | SimInputFrame.ButtonFireFlag)) != 0u;
+                // 持近战匕首时右键为重击突刺，不进入枪械 ADS 瞄准态
+                bool aiming = !holdingMelee && (buttons & SimInputFrame.ButtonAim) != 0u;
+                bool fireFrame = (buttons & (SimInputFrame.ButtonFire | SimInputFrame.ButtonFireFlag)) != 0u
+                    || (holdingMelee && (buttons & SimInputFrame.ButtonAim) != 0u);
 
                 // **瞄准帧与开火帧都置满同一个驻留窗**（判据与朝向派生同一条——射击语境单源）： 扣扳机即进语境、**不问武器门结果**——空仓/换弹/冷却/切枪中被拦的扣扳机同置窗； 若朝向认开火帧而窗不认，身体转向准星但表现语境缺席（视图 MoveBlend 无方向性。）。
                 if (aiming || fireFrame) e.FireStanceFrames = (byte)values.FireStanceFrames;
@@ -60,14 +77,14 @@ namespace LiteSim.Input
                 if (aimValid && combatContext)
                 {
                     e.Yaw = SimTrig.Atan2(pdz, pdx);
-                    e.FaceExitTurning = 1;   // 武装离场转向：语境解除后的首个移动帧起按速率平滑转回
+                    s.Internals[slotIndex].FaceExitTurning = 1;
                 }
                 else if (SimMath.MulAdd2(inputs[i].MoveX, inputs[i].MoveX, inputs[i].MoveZ, inputs[i].MoveZ)
                          > MoveEpsilonSquared)
                 {
                     // 朝移动方向：**始终按转向速率**过渡（射击语境解除后回转不瞬切，常态移动同理—— PUBG 式转身跑需要可见的转身过程，即时跟向会让 A/D 起步瞬间扭脖子）。
                     float target = SimTrig.Atan2(inputs[i].MoveZ, inputs[i].MoveX);
-                    float maxStep = values.Geometry.FaceTurnRadPerSec * SimConfig.Dt;
+                    float maxStep = values.Geometry.FaceTurnRadPerSec * SimConstants.Dt;
                     float d = target - e.Yaw;
                     while (d > SimTrig.Pi) d -= SimTrig.TwoPi;
                     while (d < -SimTrig.Pi) d += SimTrig.TwoPi;
@@ -87,15 +104,30 @@ namespace LiteSim.Input
                     else
                     {
                         e.Yaw = target;                            // 步长内到位（解除武装）
-                        e.FaceExitTurning = 0;
+                        s.Internals[slotIndex].FaceExitTurning = 0;
                     }
                 }
                 // else：静止且无语境 → 保持上一帧（不更新）
 
-                // 移动：射击语境（瞄准 ∨ 开火窗）→ 限速走路档；否则全速。
-                float speed = combatContext ? values.AimMoveSpeed : values.MoveSpeed;
-                e.Vel.X = inputs[i].MoveX * speed;
-                e.Vel.Z = inputs[i].MoveZ * speed;
+                // 移动：持近战匕首享 +12% 移速加成；枪械射击语境（瞄准 ∨ 开火窗）→ 限速走路档；否则全速。
+                // 着地直写目标速度；滞空按 AirControl 平滑转向（保留起跳动量，同时允许空中微调落点）。
+                float speed = holdingMelee
+                    ? values.MoveSpeed * MeleeMoveSpeedMultiplier
+                    : (combatContext ? values.AimMoveSpeed : values.MoveSpeed);
+                float targetVx = inputs[i].MoveX * speed;
+                float targetVz = inputs[i].MoveZ * speed;
+                bool airborne = (e.Flags & EntityFlags.Airborne) != 0u;
+                if (airborne)
+                {
+                    float blend = SimMath.Clamp(values.Movement.AirControl * 6f * SimConstants.Dt, 0f, 1f);
+                    e.Vel.X += (targetVx - e.Vel.X) * blend;
+                    e.Vel.Z += (targetVz - e.Vel.Z) * blend;
+                }
+                else
+                {
+                    e.Vel.X = targetVx;
+                    e.Vel.Z = targetVz;
+                }
 
                 // 瞄准态标志：**每帧从输入位覆写**（位定义见 EntityFlags——输入位与实体标志位是两个位空间）
                 e.Flags = (e.Flags & ~EntityFlags.Aiming) | (aiming ? EntityFlags.Aiming : 0u);

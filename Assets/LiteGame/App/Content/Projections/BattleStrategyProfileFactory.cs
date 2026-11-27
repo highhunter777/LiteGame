@@ -18,7 +18,7 @@ namespace LiteGame.App.Content.Projections
     /// </summary>
     public static class BattleStrategyProfileFactory
     {
-        public static BattleStrategyProfile Create(cfg.Tbbattlestrategy table)
+        public static BattleStrategyProfile Create(cfg.TbBattleStrategy table)
         {
             BattleStrategyProfile fallback = BattleStrategyProfile.Default;
             MatchRules rules = BattleStrategyTableReader.ReadRules(table, fallback.Rules);
@@ -30,7 +30,7 @@ namespace LiteGame.App.Content.Projections
             return new BattleStrategyProfile(rules, rank, style, motion, prefix);
         }
 
-        private static BattleRankPolicy ReadRankPolicy(cfg.Tbbattlestrategy table, BattleRankPolicy fallback)
+        private static BattleRankPolicy ReadRankPolicy(cfg.TbBattleStrategy table, BattleRankPolicy fallback)
         {
             string orderText = BattleStrategyTableReader.String(
                 table, BattleStrategyTableReader.Keys.RankOrder, null);
@@ -54,7 +54,7 @@ namespace LiteGame.App.Content.Projections
             return new BattleRankPolicy(order, tie);
         }
 
-        private static DamageNumberStyleProfile ReadStyle(cfg.Tbbattlestrategy table,
+        private static DamageNumberStyleProfile ReadStyle(cfg.TbBattleStrategy table,
             DamageNumberStyleProfile fallback)
         {
             DamageNumberStyle caused = ReadTier(table, fallback.Caused,
@@ -93,7 +93,7 @@ namespace LiteGame.App.Content.Projections
                     fallback.Band3Boost));
         }
 
-        private static DamageNumberStyle ReadTier(cfg.Tbbattlestrategy table, DamageNumberStyle fallback,
+        private static DamageNumberStyle ReadTier(cfg.TbBattleStrategy table, DamageNumberStyle fallback,
             string topKey, string bottomKey, string fontSizeKey, string scaleBoostKey)
         {
             (float topR, float topG, float topB) = ReadColor(
@@ -107,7 +107,7 @@ namespace LiteGame.App.Content.Projections
                 fontSize, scaleBoost, fallback.Tier);
         }
 
-        private static DamageNumberMotionProfile ReadMotion(cfg.Tbbattlestrategy table,
+        private static DamageNumberMotionProfile ReadMotion(cfg.TbBattleStrategy table,
             DamageNumberMotionProfile fallback)
             => new DamageNumberMotionProfile(
                 BattleStrategyTableReader.Float(table, BattleStrategyTableReader.Keys.DamageMotionHoverHeight,

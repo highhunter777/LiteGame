@@ -31,9 +31,9 @@ namespace LiteGame.Tests.EditMode
                 Assert.IsNull(assembly.GetType("LiteSim.SimInputFrame", false), assembly.FullName);
             }
             Assert.AreEqual(1, owners);
-            string[] names = { "EntityId", "MoveX", "MoveZ", "AimPointX", "AimPointY", "AimPointZ", "Buttons", "SelectedWeaponSlot", "TargetEntityId", "ActionSeq" };
-            System.Type[] types = { typeof(long), typeof(float), typeof(float), typeof(float), typeof(float), typeof(float), typeof(uint), typeof(int), typeof(long), typeof(uint) };
-            int[] offsets = { 0, 8, 12, 16, 20, 24, 28, 32, 40, 48 };
+            string[] names = { "EntityId", "MoveX", "MoveZ", "AimPointX", "AimPointY", "AimPointZ", "Buttons", "SelectedWeaponSlot", "SelectedWeaponDefId", "TargetEntityId", "ActionSeq" };
+            System.Type[] types = { typeof(long), typeof(float), typeof(float), typeof(float), typeof(float), typeof(float), typeof(uint), typeof(int), typeof(int), typeof(long), typeof(uint) };
+            int[] offsets = { 0, 8, 12, 16, 20, 24, 28, 32, 36, 40, 48 };
             var fields = type.GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
             System.Array.Sort(fields, (left, right) => left.MetadataToken.CompareTo(right.MetadataToken));
             Assert.AreEqual(names.Length, fields.Length);
@@ -44,8 +44,8 @@ namespace LiteGame.Tests.EditMode
                 Assert.AreEqual(offsets[i], System.Runtime.InteropServices.Marshal.OffsetOf(type, names[i]).ToInt32(), names[i]);
             }
             Assert.AreEqual(56, System.Runtime.InteropServices.Marshal.SizeOf(type));
-            string[] constants = { "ButtonFire", "ButtonReload", "ButtonSwitchWeapon", "ButtonSkill1", "ButtonSkill2", "ButtonSkill3", "ButtonPickup", "ButtonUseItem", "ButtonDodge", "ButtonAim", "DiscreteIntentButtons", "PredictedButtons", "ButtonFireFlag", "ButtonDeferHit" };
-            uint[] values = { 1u, 2u, 4u, 8u, 16u, 32u, 64u, 128u, 256u, 512u, 254u, 512u, 2147483648u, 1073741824u };
+            string[] constants = { "ButtonFire", "ButtonReload", "ButtonSwitchWeapon", "ButtonSkill1", "ButtonSkill2", "ButtonSkill3", "ButtonPickup", "ButtonUseItem", "ButtonDodge", "ButtonAim", "ButtonJump", "ButtonSelectLoadout", "DiscreteIntentButtons", "PredictedButtons", "ButtonFireFlag", "ButtonDeferHit" };
+            uint[] values = { 1u, 2u, 4u, 8u, 16u, 32u, 64u, 128u, 256u, 512u, 1024u, 2048u, 2302u, 512u, 2147483648u, 1073741824u };
             var literals = type.GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
             Assert.AreEqual(constants.Length, literals.Length);
             for (int i = 0; i < constants.Length; i++)

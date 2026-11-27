@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using LiteGame.App.UI;
 using LiteGame.Editor.Toolchain.Contracts;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -166,8 +167,13 @@ namespace LiteGame.Editor.UI
         {
             Type type = field.FieldType;
             string role;
+            string suffix = type.Name;
             if (type == typeof(Button)) role = "Btn";
-            else if (type == typeof(Text)) role = "Txt";
+            else if (type == typeof(TMP_Text) || type == typeof(TextMeshProUGUI) || type == typeof(Text))
+            {
+                role = "Txt";
+                suffix = "Text";
+            }
             else if (type == typeof(Dropdown)) role = "Ddl";
             else if (type == typeof(Slider)) role = "Sld";
             else if (type == typeof(Toggle)) role = "Tgl";
@@ -175,7 +181,6 @@ namespace LiteGame.Editor.UI
             else return null;
 
             string semantic = field.Name[0] == '_' ? field.Name.Substring(1) : field.Name;
-            string suffix = type.Name;
             if (semantic.EndsWith(suffix, StringComparison.Ordinal))
                 semantic = semantic.Substring(0, semantic.Length - suffix.Length);
 

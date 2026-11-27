@@ -44,6 +44,11 @@ namespace Server.Apps.GameRoom.Rooms
             _transport.SendTo(session.ConnectionId, new ArraySegment<byte>(PacketCodec.Encode(type, message)), reliable);
         }
 
+        public void SendRawToSession(Session session, ArraySegment<byte> packet, bool reliable)
+        {
+            _transport.SendTo(session.ConnectionId, packet, reliable);
+        }
+
         // The host thread applies outbound facts; the room is explicit even for terminal output.
         public void ApplyOutbound(RoomInstance room, in RoomOutboundEnvelope envelope)
         {
@@ -107,6 +112,11 @@ namespace Server.Apps.GameRoom.Rooms
             if (!_sessions.TryGet(send.ConnectionId, out Session session)) return;
             if (send.SessionEpoch != 0 && session.Epoch != send.SessionEpoch) return;   // 连接复用后的迟到帧
             if (session.Disconnected) return;                                           // 宿主已知断线：不发送
+            if (send.RawPacket != null)
+            {
+                _transport.SendTo(send.ConnectionId, new ArraySegment<byte>(send.RawPacket), send.Reliable);
+                return;
+            }
             _transport.SendTo(send.ConnectionId,
                 new ArraySegment<byte>(PacketCodec.Encode(send.Type, send.Message)), send.Reliable);
         }

@@ -76,7 +76,7 @@ namespace Server.Apps.GameRoom.Rooms
 
             SnapshotSent = pipeline.SnapshotSent;
             SnapshotFullSent = pipeline.SnapshotFullSent;
-            LastDeltaCount = pipeline.Differ.LastDeltaCount;
+            LastDeltaCount = pipeline.Encoder.LastDeltaCount;
             LastSnapshotBytes = pipeline.LastSnapshotBytes;
             SnapshotDropped = pipeline.SnapshotDropped;
             BackpressureThrottled = pipeline.BackpressureThrottled;

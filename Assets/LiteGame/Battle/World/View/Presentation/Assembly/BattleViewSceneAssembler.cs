@@ -1,3 +1,4 @@
+using LiteGame.Battle.Combat.Weapons.Presentation;
 using LiteGame.Battle.Combat.Weapons.Presentation.Fx;
 using LiteGame.App.Contracts;
 using LiteGame.Battle.World.Camera.Presentation;
@@ -8,10 +9,11 @@ using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.Battle.Session.Logic.Contracts;
 using LiteGame.Battle.World.View.Presentation.Entities;
 using System;
+using System.Collections.Generic;
 using LiteFramework;
 using LiteSim;
 using LiteSim.Map;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using UnityEngine;
 using LiteGame;
 using LiteSim.Config;
@@ -34,7 +36,7 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
     {
         private Transform _viewRoot;
         private GameObject _prefab;
-        private AssetLease<GameObject> _protectionShellLease;
+        private AssetLease<Material> _bodyGlowMaterialLease;
 
         public BattleEntityView EntityView { get; private set; }
         public CharacterLocomotionDriver Locomotion { get; private set; }
@@ -43,10 +45,14 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
 
         /// <summary>建视图 + 挂本局数据源 + 移动动画驱动（须在 StartGame 之后调用）。</summary>
         /// <param name="attachView">视图端口挂载口（把建好的视图交给对局上下文接线；本件不认识上下文）。</param>
-        public void AttachEntityView(SimWorldState predictedState, WeaponTable weapons, IEventBus events, Action<IBattleView> attachView,
+        public void AttachEntityView(WorldState predictedState, WeaponCatalog weapons, IEventBus events, Action<IBattleView> attachView,
             Transform viewRoot, GameObject prefab, ICameraService camera, float aimMoveSpeed,
             Func<Vector3?> aimPointOf = null,
-            WeaponGripCatalog gripCatalog = null)
+            WeaponGripCatalog gripCatalog = null,
+            WeaponPresentationCatalog weaponPresentation = null,
+            IReadOnlyDictionary<int, GameObject> weaponPrefabs = null,
+            IReadOnlyDictionary<string, RuntimeAnimatorController> archetypeControllers = null,
+            MapData map = null)
         {
             _viewRoot = viewRoot;
             _prefab = prefab;
@@ -60,12 +66,16 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
             Locomotion = new CharacterLocomotionDriver(EntityView, aimMoveSpeed,
                 cameraPitchOf: camera != null ? (Func<float>)(() => camera.LookPitch) : null,   // TPS 俯仰姿态源
                 aimPointOf: aimPointOf,                           // ADS/腰射枪口对齐源（准心世界点）
-                gripCatalog: gripCatalog);                        // grip.bin 装载的持枪数据（null = 降级）
+                gripCatalog: gripCatalog,                         // grip.bin 装载的持枪数据（null = 降级）
+                weaponPresentation: weaponPresentation,
+                weaponPrefabs: weaponPrefabs,
+                archetypeControllers: archetypeControllers,
+                map: map);
         }
 
         /// <summary>挂瞄准激光（端点判定与显隐归驱动；本方法只装配）。</summary>
-        public void AttachLaser(InputService input, GameObject laserBeam, SimWorldState state, SimMapData map,
-            global::LiteGame.Battle.Session.Local.Logic.Contracts.IDevSession dev = null)
+        public void AttachLaser(InputService input, GameObject laserBeam, WorldState state, MapData map,
+            Func<bool?> laserSightOverride = null, WeaponPresentationCatalog weaponPresentation = null)
         {
             if (laserBeam == null) return;                        // 资产缺失已在取件处降级（警告过）
             var line = laserBeam.GetComponent<UnityEngine.LineRenderer>();
@@ -75,25 +85,27 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
                 return;
             }
             // 本局显示规则随视图装配注入。
-            Laser = new BattleLaserDriver(EntityView, input, state, map, line, dev);
+            Laser = new BattleLaserDriver(EntityView, input, state, map, line, laserSightOverride,
+                weaponPresentation, ActiveMuzzleOf, _viewRoot);
             Log.Info("laser-attached", GameLogTags.Battle);
         }
 
-        /// <summary>挂出生保护壳（保护态内按槽位跟随对应玩家视图显隐；壳件挂视图根，避免回池复用错位）。</summary>
-        public void AttachProtectionFx(AssetLease<GameObject> shellLease)
+        /// <summary>按槽位查询当前激活武器的枪口挂点（供火光与激光同源消费）。</summary>
+        public Transform ActiveMuzzleOf(int slot)
+            => Locomotion != null && Locomotion.TryGetActiveMuzzle(slot, out Transform muzzle) ? muzzle : null;
+
+        /// <summary>通知槽位武器触发开火程序化微动（后坐弹簧 + 枪栓/护木往复）。</summary>
+        public void NotifyWeaponFire(int slot) => Locomotion?.NotifyFire(slot);
+
+        /// <summary>挂出生无敌贴身流光（保护态内按槽位在对应角色视图上点亮 <see cref="BodyGlow"/>）。</summary>
+        public void AttachProtectionFx(AssetLease<Material> glowMaterialLease)
         {
-            if (shellLease == null) return;                       // 取件降级已警告
-            _protectionShellLease = shellLease;
+            if (glowMaterialLease == null || glowMaterialLease.Asset == null) return;
+            _bodyGlowMaterialLease = glowMaterialLease;
             ProtectionFx = new BattleProtectionFxDriver(
                 EntityView.IsProtected,
                 ViewOf,
-                slot =>
-                {
-                    GameObject shell = UnityEngine.Object.Instantiate(_protectionShellLease.Asset, _viewRoot);
-                    shell.name = "SpawnProtection_" + slot;
-                    shell.SetActive(false);
-                    return shell;
-                });
+                _bodyGlowMaterialLease.Asset);
             Log.Info("protection-fx-attached", GameLogTags.Battle);
         }
 
@@ -121,9 +133,9 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
 
         public void DisposeProtectionFx()
         {
-            ProtectionFx?.Dispose();             // 壳实例随 _viewRoot 销毁、租约随作用域归还
+            ProtectionFx?.Dispose();
             ProtectionFx = null;
-            _protectionShellLease = null;
+            _bodyGlowMaterialLease = null;
         }
 
         /// <summary>视图引用清空（视图根销毁前调用；租约引用归 assets 清）。</summary>

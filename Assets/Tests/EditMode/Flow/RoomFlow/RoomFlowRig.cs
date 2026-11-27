@@ -22,6 +22,7 @@ using LiteGame.App.GameFlow.Stages;
 using LiteGame.App.GameFlow.Recovery;
 using LiteGame.Battle.Session;
 using LiteGame.App.UI;
+using LiteFramework.Core.Event;
 using LiteFramework.Core.Fsm;
 using LiteFramework.Core.Scope;
 using LiteFramework.Hosting.Identity;
@@ -36,6 +37,7 @@ namespace LiteGame.Tests.EditMode
     internal sealed class RoomFlowRig
     {
         public readonly ClientScope RootScope = new ClientScope("Root");
+        public readonly EventBus Events = new EventBus();
         public readonly ControlledMetaClient Client = new();
         public readonly ControlledAccountReentry ReentryPort = new();
         public readonly ControlledMatchSessionFactory Accounts;
@@ -64,8 +66,11 @@ namespace LiteGame.Tests.EditMode
         {
             Lifetime = new RoomFlowLifetime(rootToken);
             LoginService = new MetaLoginService(Client, () => "device-roomflow", "http://meta.test", Identity());
-            Domain = new AccountDomain(RootScope, LoginService, ReentryPort);
+            Domain = new AccountDomain(RootScope, LoginService, Events);
+            RootScope.Register(Events);
             RootScope.Register(Domain);
+            Events.Subscribe<LiteGame.Business.Account.Login.Logic.Contracts.AccountAuthLostEvent>(
+                evt => ReentryPort.ReturnToLoginAsync(evt.Reason));
             var lobbyAccount = new LobbyAccountSession(Client, Identity(), Domain);
             Tickets = new AccountTicketSource(Domain, lobbyAccount, LoginService);
 
@@ -92,7 +97,8 @@ namespace LiteGame.Tests.EditMode
 
             Flow = new BattleFlowController(Machine, Tickets, Lifetime, rootToken);
             Session = new global::LiteGame.Business.Lobby.Rooms.Logic.LobbySession(Domain, LoginService, lobbyAccount, Flow);
-            Reentry = new AccountReentry(Flow, Flow, Domain, Surface);
+            Reentry = new AccountReentry(Flow, Flow, Domain, Surface, Events);
+            RootScope.Register(Reentry);
         }
 
         public void Login()

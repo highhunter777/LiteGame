@@ -1,16 +1,16 @@
 using System;
 using LiteGame.HotFramework.UI.Pages;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace LiteGame.Battle.Settlement.Presentation
 {
     public sealed class ResultRankRow : PageListRow
     {
-        [SerializeField] private Text _rank;
-        [SerializeField] private Text _name;
-        [SerializeField] private Text _kills;
-        [SerializeField] private Text _deaths;
+        [SerializeField] private TMP_Text _rank;
+        [SerializeField] private TMP_Text _name;
+        [SerializeField] private TMP_Text _kills;
+        [SerializeField] private TMP_Text _deaths;
 
         public override void ValidateBindings(Action<string> reportMissing)
         {

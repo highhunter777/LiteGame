@@ -1,13 +1,11 @@
+using LiteGame.App.Contracts.BattleLifecycle;
 using LiteGame.Battle.Combat.Input.Logic;
-using LiteGame.Battle.Session.Local.Logic;
 using LiteGame.Battle.Session.Local.Logic.Contracts;
 using LiteGame.Battle.Session.Online.Logic.Contracts;
 using LiteGame.Battle.Session.Online.Logic.Diagnostics;
 using LiteGame.Battle.World.View.Presentation.Assembly;
 using System;
 using System.Collections.Generic;
-using LiteFramework;
-using LiteGame;
 using LiteNet.Transport;
 using LiteFramework.Core.Clock;
 using LiteFramework.Core.Command;
@@ -17,31 +15,55 @@ using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Entity;
 using LiteFramework.Services.Scene;
 using LiteGame.HotFramework.UI.Runtime;
+using LiteSim.Match;
 
 namespace LiteGame.App.Startup.Development
 {
+    /// <summary>开发装饰句柄：随根作用域释放，并按帧驱动开发侧本地测试进退请求。</summary>
+    public interface IDevDecoration : IDisposable
+    {
+        void Tick();
+    }
+
     /// <summary>
     /// 开发装配端口（由 `LiteGame.Dev` 实现；产品程序集只认本接口，不引用开发程序集）。
-    /// 能力面 = 会话实现 / 开发装饰（GM/弱网/调试内核装配）/ 传输包装 / 对局诊断登记 / 对局开发叠加层。
     /// </summary>
     public interface IDevAssembly
     {
-        /// <summary>建开发会话（发布形态不走本接口——空实现直接 `NullDevSession`）。</summary>
-        IDevSession CreateSession(UnityEngine.GameObject host);
+        /// <summary>绑定引导宿主以读取编辑态挂载的启动/作弊配置组件。</summary>
+        void BindHost(UnityEngine.GameObject host);
+
+        /// <summary>启动配置是否启用直入本地测试（用于跳过首屏登录/离线页）。</summary>
+        bool IsDirectLocalBattleEnabled { get; }
+
+        /// <summary>可选激光表现覆写（非测试模式返回 null，回落武器定义策略）。</summary>
+        Func<bool?> LaserSightOverride { get; }
+
+        /// <summary>可选伤害数字显隐开关。</summary>
+        Func<bool> DamageNumbersEnabled { get; }
+
+        /// <summary>为外部 Room 对局播种开发态客户端规则（发布形态为 null）。</summary>
+        MatchTestRules SeedClientMatchRules();
+
+        /// <summary>对局规则实例绑定通知（供运行内调试投影读取）。</summary>
+        void AttachMatchRules(MatchTestRules rules);
+
+        /// <summary>对局规则实例解绑通知。</summary>
+        void DetachMatchRules(MatchTestRules rules);
 
         LocalBattleSimulationFactory CreateLocalBattleSimulation { get; }
 
-        /// <summary>装配 GM 命令、弱网与调试内核；返回的句柄负责注销并清理本次装饰的运行期读口。</summary>
-        IDisposable Decorate(CommandBus commands, IDevSession session, ISceneService scenes,
-            InputService input, global::LiteGame.Battle.Combat.Config.Logic.SimParamsOverrides simParams, BattleLogContext battleLogContext,
-            IReadOnlyList<IModuleStats> stats);
+        /// <summary>装配开发命令、弱网、调试内核与本地测试生命周期驱动。</summary>
+        IDevDecoration Decorate(CommandBus commands, ISceneService scenes,
+            InputService input, global::LiteGame.Battle.Combat.Config.Logic.SimParamsOverrides simParams,
+            BattleLogContext battleLogContext, IReadOnlyList<IModuleStats> stats,
+            Func<LocalBattleRequest, BattleLaunchResult> startLocalBattle = null,
+            Action leaveMatch = null, Func<bool> isInLocalBattle = null, Func<bool> isInMain = null);
 
-        /// <summary>包装本局传输（弱网注入装饰器）：输入测试房标记与原传输，返回装饰后的传输。
-        /// **只认传输本身**（<c>IClientTransport</c>）——本局规则实例由会话域持有、不经开发面下发；
-        /// 这样开发端口不认识会话域类型，两边程序集可以互不引用。</summary>
+        /// <summary>包装本局传输（弱网注入装饰器）：输入测试房标记与原传输，返回装饰后的传输。</summary>
         Func<bool, IClientTransport, IClientTransport> WrapTransport { get; }
 
-        /// <summary>对局诊断登记端口（DevHud/GM 页读口）。</summary>
+        /// <summary>对局诊断登记端口（DevHud/控制台读口）。</summary>
         IBattleDevDiagnostics BattleDiagnostics { get; }
 
         /// <summary>建对局开发叠加层（爆头诊断绘制/自瞄验证；每次进局一件）。</summary>
@@ -56,7 +78,7 @@ namespace LiteGame.App.Startup.Development
     }
 
     /// <summary>
-    /// 开发装配钩子（**产品侧唯一静态缝**，M3-6b 3b）：`LiteGame.Dev` 在 `RuntimeInitializeOnLoadMethod(BeforeSceneLoad)` 绑定，早于场景引导。
+    /// 开发装配钩子（产品侧唯一静态缝）：`LiteGame.Dev` 在 `RuntimeInitializeOnLoadMethod(BeforeSceneLoad)` 绑定，早于场景引导。
     /// </summary>
     public static class DevHooks
     {

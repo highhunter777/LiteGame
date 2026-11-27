@@ -167,6 +167,13 @@ namespace LiteGame.Battle.World.Camera.Presentation.Adapters.Cinemachine
             ApplyRigDerived();
         }
 
+        public void SetShoulderSide(bool leftShoulder)
+        {
+            if (_shutdown || _shoulderLeft == leftShoulder) return;
+            _shoulderLeft = leftShoulder;
+            ApplyRigDerived();
+        }
+
         /// <summary>绝对视角角写入（<see cref="ICameraService.SetLookAngles"/> 契约）：自由观察回正落位用。</summary>
         public void SetLookAngles(float yawRad, float pitchRad)
         {
@@ -235,11 +242,33 @@ namespace LiteGame.Battle.World.Camera.Presentation.Adapters.Cinemachine
             {
                 if (!_aiming) return;
                 _aiming = false;
+                SetScopeFov(0f);
                 if (_binding.Aim != null && !ReferenceEquals(_binding.Aim, null))
                 {
                     _binding.Aim.Priority = _aimPriorityAtBind;   // 还原优先级；Follow/LookAt 保持接线（持续预放置）
                     Log.Info($"[Camera] 瞄准机释放「{_binding.Aim.name}」prio={_binding.Aim.Priority}", GameLogTags.Camera);
                 }
+            }
+        }
+
+        private float _defaultAimFov;
+        private bool _hasDefaultAimFov;
+
+        /// <summary>狙击镜倍率 FOV 覆写（verticalFov &gt; 0 时直接缩焦瞄准机；&lt;= 0 还原默认 FOV）。</summary>
+        public void SetScopeFov(float verticalFov)
+        {
+            if (_shutdown || _binding.Aim == null || ReferenceEquals(_binding.Aim, null)) return;
+            if (!_hasDefaultAimFov)
+            {
+                _defaultAimFov = _binding.Aim.m_Lens.FieldOfView;
+                _hasDefaultAimFov = true;
+            }
+            float target = verticalFov > 0f ? Mathf.Clamp(verticalFov, 4f, 90f) : _defaultAimFov;
+            if (Mathf.Abs(_binding.Aim.m_Lens.FieldOfView - target) > 0.01f)
+            {
+                var lens = _binding.Aim.m_Lens;
+                lens.FieldOfView = target;
+                _binding.Aim.m_Lens = lens;
             }
         }
 

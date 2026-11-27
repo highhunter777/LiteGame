@@ -82,7 +82,7 @@ namespace LiteGame.Editor.Baking.Targets
         }
 
         /// <summary>
-        /// 出生点合法性（**布点可调的安全闸**——多图批；**逐图通用，不依赖作者记得留余量**）： ① **不落障碍内**（含 y 区间的 2.5D 判据：出生点站立区间与障碍 y 区间相交且 XZ 落在圆/AABB 内 = 。）。
+        /// 出生点合法性（**布点可调的安全闸**——多图批；**逐图通用，不依赖作者记得留余量**）： ① **不落障碍内**（出生点站立高度区间与障碍 y 区间相交且 XZ 落在圆/AABB 内）。
         /// </summary>
         public static void Validate(List<(string Name, SimVector3 Pos)> spawns,
             List<SimMapBaker.ObstacleDraft> obstacles, float groundY, float halfWidth, float halfDepth,
@@ -94,8 +94,8 @@ namespace LiteGame.Editor.Baking.Targets
                 if (Mathf.Abs(p.X) > halfWidth || Mathf.Abs(p.Z) > halfDepth)
                 {
                     errors.Append(name).Append("：出生点越界（").Append(p.X).Append(',').Append(p.Z)
-                          .Append(" 超出半宽 ").Append(SimMapDigest.Fmt(halfWidth))
-                          .Append(" / 半深 ").Append(SimMapDigest.Fmt(halfDepth)).Append("）\n");
+                          .Append(" 超出半宽 ").Append(MapDigest.Fmt(halfWidth))
+                          .Append(" / 半深 ").Append(MapDigest.Fmt(halfDepth)).Append("）\n");
                     continue;
                 }
 
@@ -106,7 +106,7 @@ namespace LiteGame.Editor.Baking.Targets
                     SimMapBaker.ObstacleDraft draft = obstacles[o];
                     if (!OverlapsObstacle(in p, groundY, in draft.Obstacle, 0f, bodyHeight)) continue;
                     errors.Append(name).Append("：出生点落在障碍内（").Append(draft.Name)
-                          .Append("；出生点 y=").Append(SimMapDigest.Fmt(p.Y)).Append("）\n");
+                          .Append("；出生点 y=").Append(MapDigest.Fmt(p.Y)).Append("）\n");
                     blocked = true;
                     break;
                 }
@@ -117,24 +117,24 @@ namespace LiteGame.Editor.Baking.Targets
                     SimMapBaker.ObstacleDraft draft = obstacles[o];
                     if (!OverlapsObstacle(in p, groundY, in draft.Obstacle, bodyRadius, bodyHeight)) continue;
                     errors.Append(name).Append("：出生点离障碍过近（").Append(draft.Name)
-                          .Append("；净距 < 身位半径 ").Append(SimMapDigest.Fmt(bodyRadius))
+                          .Append("；净距 < 身位半径 ").Append(MapDigest.Fmt(bodyRadius))
                           .Append("m——出生首帧会被去穿插推出）\n");
                     break;
                 }
             }
         }
 
-        /// <summary>出生点是否与障碍相交（2.5D：站立占用 [y, y+<paramref name="bodyHeight"/>] 与障碍 y 区间相交
+        /// <summary>出生点是否与障碍相交（站立占用 [y, y+<paramref name="bodyHeight"/>] 与障碍 y 区间相交
         /// ＋ XZ 距离小于 <paramref name="margin"/>）：margin=0 = "落在截面内"；margin=身位半径 = "出生即被
         /// 移动去穿插推出"。盒按最近点欧氏距离（角点精确、不是 AABB 各轴放宽），圆按半径外扩；
         /// 站立高度取身位圆柱（prefab CC 单源，经表行/夹具对账后传入）。</summary>
-        public static bool OverlapsObstacle(in SimVector3 p, float groundY, in SimObstacle o,
+        public static bool OverlapsObstacle(in SimVector3 p, float groundY, in MapObstacle o,
             float margin, float bodyHeight)
         {
             float bottom = p.Y - groundY;                  // 相对地面高度（地面非 0 的地图同口径）
             float top = bottom + bodyHeight;
             if (top <= o.Center.Y || bottom >= o.Center.Y + o.Height) return false;   // y 区间不相交
-            if (o.Kind == SimObstacleKind.Circle)
+            if (o.Kind == MapObstacleKind.Circle)
             {
                 float dx = p.X - o.Center.X, dz = p.Z - o.Center.Z;
                 float r = o.Radius + margin;

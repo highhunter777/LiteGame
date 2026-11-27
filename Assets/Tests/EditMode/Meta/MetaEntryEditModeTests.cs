@@ -19,12 +19,14 @@ using LiteSim.Config;
 
 using LiteTesting.Unity;
 using LiteProtocol.MetaWire;
+using LiteProtocol.MetaWire.Join;
 using LiteProtocol.MetaWire.Lobby;
 using LiteProtocol.MetaWire.Login;
 using LiteProtocol.MetaWire.Match;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 
+using LiteFramework.Core.Event;
 using LiteFramework.Core.Logging;
 using LiteFramework.Core.Scope;
 using LiteFramework.Hosting.Identity;
@@ -195,6 +197,7 @@ namespace LiteGame.Tests.EditMode
         private sealed class AccountRig : IDisposable
         {
             public readonly ClientScope RootScope = new ClientScope("Root");
+            public readonly EventBus Events = new EventBus();
             public readonly FakeMetaClient Client;
             public readonly FakeAccountReentry Reentry = new();
             public readonly IdentityContext Identity;
@@ -212,8 +215,9 @@ namespace LiteGame.Tests.EditMode
                 Identity = IdentityOf();
                 Login = new MetaLoginService(configured ? Client : null, () => DeviceId, ServerUrl, Identity);
 
-
-                Domain = new AccountDomain(RootScope, Login, Reentry);
+                RootScope.Register(Events);
+                Events.Subscribe<AccountAuthLostEvent>(evt => Reentry.ReturnToLoginAsync(evt.Reason));
+                Domain = new AccountDomain(RootScope, Login, Events);
                 AccountLogin = new AccountLogin(Domain, Login);
                 LobbyAccount = new LobbyAccountSession(configured ? Client : null, Identity, Domain);
                 RootScope.Register(Domain);
@@ -288,9 +292,9 @@ namespace LiteGame.Tests.EditMode
 
         private static global::LiteGame.Business.Lobby.Rooms.Logic.Http.LobbyAccountSession NewAccountSession(FakeMetaClient client, IdentityContext identity,
             string accountId, string accessToken, string template = null, string gmKey = null,
-            IAccountReentry reentry = null)
+            IEventBus events = null)
         {
-            var domain = new AccountDomain(new ClientScope("AccountSessionTest"), reentry: reentry);
+            var domain = new AccountDomain(new ClientScope("AccountSessionTest"), events: events);
             if (accountId != null) domain.Open(accountId, accessToken);
             return new global::LiteGame.Business.Lobby.Rooms.Logic.Http.LobbyAccountSession(client, identity, domain, template, gmKey);
         }
@@ -304,31 +308,25 @@ namespace LiteGame.Tests.EditMode
         }
 
         [Test]
-        public void 账户域_重入提供者失败不留半开域_恢复后可重试()
+        public void 账户域_开合与软关闭经领域事件队列顺序发布()
         {
             using var root = new ClientScope("Root");
-            var boom = new InvalidOperationException("reentry unavailable");
-            bool fail = true;
-            using var domain = new AccountDomain(root, reentryProvider:
-                () => fail ? throw boom : new FakeAccountReentry());
-            Assert.AreSame(boom, Assert.Throws<InvalidOperationException>(() => domain.Open(AccountId, AccessToken)));
-            Assert.IsNull(domain.Scope);
-            Assert.IsNull(domain.Account);
-            Assert.IsFalse(domain.IsOpen);
-            fail = false;
-            domain.Open(AccountId, AccessToken);
-            Assert.IsTrue(domain.IsOpen);
-            Assert.AreEqual("Account", domain.Scope.Name);
-        }
+            using var events = new EventBus();
+            var trail = new List<string>();
+            events.Subscribe<AccountOpenedEvent>(e => trail.Add("open:" + e.AccountId));
+            events.Subscribe<AccountRevokedEvent>(e => trail.Add("revoke:" + e.AccountId + ":" + e.Reason));
+            events.Subscribe<AccountClosedEvent>(e => trail.Add("close:" + e.AccountId + ":" + e.Reason));
 
-        [Test]
-        public void 账户域_显式重入口优先_不求值提供者()
-        {
-            using var root = new ClientScope("Root");
-            using var domain = new AccountDomain(root, reentry: new FakeAccountReentry(),
-                reentryProvider: () => throw new InvalidOperationException("must not run"));
-            Assert.DoesNotThrow(() => domain.Open(AccountId, AccessToken));
-            Assert.IsTrue(domain.IsOpen);
+            using var domain = new AccountDomain(root, events: events);
+            domain.Open(AccountId, AccessToken);
+            domain.Revoke(AccountCloseReason.AuthLost);
+            domain.Close(AccountCloseReason.Logout);
+
+            Assert.AreEqual(0, trail.Count, "领域事件需经排空派发");
+            events.DrainDomainEvents();
+            CollectionAssert.AreEqual(
+                new[] { "open:" + AccountId, "revoke:" + AccountId + ":AuthLost", "close:" + AccountId + ":Logout" },
+                trail);
         }
 
         [Test]
@@ -699,7 +697,7 @@ namespace LiteGame.Tests.EditMode
         {
             using var rig = new AccountRig();
             global::LiteGame.Business.Lobby.Rooms.Logic.Http.LobbyAccountSession session = NewAccountSession(rig.Client, rig.Identity, AccountId, AccessToken,
-                reentry: rig.Reentry);
+                events: rig.Events);
             rig.Client.AuthLost = true;
 
             UniTask<MetaCall<IReadOnlyList<LobbyInstanceView>>> t1 = session.ListRoomsAsync();
@@ -709,6 +707,7 @@ namespace LiteGame.Tests.EditMode
 
             for (int i = 0; i < 240; i++)
             {
+                rig.Events.DrainDomainEvents();
                 if (!t1.Status.Equals(UniTaskStatus.Pending) && !t2.Status.Equals(UniTaskStatus.Pending)
                     && !t3.Status.Equals(UniTaskStatus.Pending) && !t4.Status.Equals(UniTaskStatus.Pending)
                     && rig.Reentry.Calls >= 4)

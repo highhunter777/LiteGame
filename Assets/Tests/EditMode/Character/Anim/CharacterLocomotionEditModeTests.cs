@@ -7,8 +7,8 @@ using System.Linq;
 using LiteSim.Combat.Config;
 using LiteSim.Determinism;
 using LiteSim.Input;
-using LiteSim.Simulation;
-using LiteSim.Weapons;
+using LiteSim.Pipeline;
+using LiteSim.Weapon;
 using LiteSim.World;
 using LiteTesting.Unity;
 using NUnit.Framework;
@@ -23,20 +23,20 @@ namespace LiteGame.Tests.EditMode
     {
         private const float Step = 1f / 60f;
         private CharacterLocomotionDriver _driver;
-        private SimWorldState _world;
+        private WorldState _world;
         private long _entityId;
         private BattleEntityView _view;
         private GameObject _body;
         private Animator _animator;
 
-        private void Build(float aimSpeed = 2f, WeaponTable weapons = null)
+        private void Build(float aimSpeed = 2f, WeaponCatalog weapons = null)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(NativeAnimatorContract.ViewPrefabPath);
             Assert.IsNotNull(prefab);
-            _world = new SimWorldState();
-            long id = _world.Spawn(new EntitySlot { Hp = 100, Pos = default, Yaw = 0f }, out _);
+            _world = new WorldState();
+            long id = _world.Spawn(new EntityState { Hp = 100, Pos = default, Yaw = 0f }, out _);
             _entityId = id;
-            _view = new BattleEntityView(_world, weapons ?? WeaponConfig.Loaded, null, (path, parent) => Scope.Track(Object.Instantiate(prefab, parent)));
+            _view = new BattleEntityView(_world, weapons ?? WeaponCatalogPort.Loaded, null, (path, parent) => Scope.Track(Object.Instantiate(prefab, parent)));
             _view.AlignLocal(id);
             _view.Tick(Step);
             Assert.IsTrue(_view.TryGetView(0, out _body));
@@ -124,7 +124,7 @@ namespace LiteGame.Tests.EditMode
         {
             Build();
             int selected = _world.Entities[0].SelectedWeapon;
-            _world.Weapons[selected].State = WeaponSlotState.Reloading;
+            _world.Weapons[selected].State = WeaponPhase.Reloading;
             Advance(Vector3.forward * 2.5f);
             State(NativeAnimatorContract.LocomotionState);
             State(NativeAnimatorContract.ReloadState, 1);
@@ -141,7 +141,7 @@ namespace LiteGame.Tests.EditMode
             Assert.IsFalse(_animator.GetBool(NativeAnimatorContract.IsReloading));
             _world.Entities[0].Hp = 100;
             _world.Entities[0].Flags = 0;
-            _world.Weapons[selected].State = WeaponSlotState.Ready;
+            _world.Weapons[selected].State = WeaponPhase.Ready;
             Advance(Vector3.zero);
             State(NativeAnimatorContract.LocomotionState);
         }
@@ -210,17 +210,17 @@ namespace LiteGame.Tests.EditMode
         [TestCase(240)]
         public void ReloadRateAndActualSamplingUseInstanceWeaponDuration(int reloadFrames)
         {
-            var table = WeaponTable.Default;
-            var d = WeaponConfig.DefaultRifle;
+            var table = WeaponCatalog.Default;
+            var d = WeaponCatalogPort.DefaultRifle;
             table.SetRow(d.Id, d.Damage, d.Rpm, d.MagazineSize, d.ReserveAmmo, d.MaxReserveAmmo,
                 reloadFrames, d.Range, d.Spread, d.Pellets, d.SwitchFrames, d.Automatic);
             Build(weapons: table);
             WeaponSystem.Run(_world, Array.Empty<SimInputFrame>(), table);
-            _world.Weapons[0].State = WeaponSlotState.Reloading;
+            _world.Weapons[0].State = WeaponPhase.Reloading;
             Advance(Vector3.forward * 2.5f);
             State(NativeAnimatorContract.ReloadState, 1);
             float seconds = _animator.runtimeAnimatorController.animationClips.Single(c => c.name == NativeAnimatorContract.ReloadClip).length;
-            float expected = Mathf.Clamp(seconds / (reloadFrames / (float)SimConfig.TickRate), NativeAnimatorContract.ReloadRateMin, NativeAnimatorContract.ReloadRateMax);
+            float expected = Mathf.Clamp(seconds / (reloadFrames / (float)SimConstants.TickRate), NativeAnimatorContract.ReloadRateMin, NativeAnimatorContract.ReloadRateMax);
             Assert.AreEqual(expected, _animator.GetFloat(NativeAnimatorContract.ReloadRate), 0.001f);
             float phase = _animator.GetCurrentAnimatorStateInfo(1).normalizedTime;
             Advance(Vector3.forward * 2.5f, 30);
@@ -232,15 +232,15 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void EmptyMagazineAuthoritativeTriggerHasNoFireEventButStillEntersNativeCombatStance()
         {
-            var table = WeaponTable.Default;
+            var table = WeaponCatalog.Default;
             Build(weapons: table);
             WeaponSystem.Run(_world, Array.Empty<SimInputFrame>(), table);
             _world.Weapons[0].MagAmmo = 0;
             _world.Weapons[0].ReserveAmmo = 0;
             var input = new[] { new SimInputFrame { EntityId = _entityId, AimPointX = 100f, AimPointY = 1f, Buttons = SimInputFrame.ButtonFire } };
-            LiteSim.Input.InputSystem.Run(_world, input, CombatValues.Default);
+            LiteSim.Input.InputSystem.Run(_world, input, CombatConfig.Default);
             WeaponSystem.Run(_world, input, table);
-            LiteSim.Combat.Shooting.ShootingSystem.Run(_world, new LiteSim.Map.SimMapData(), input, CombatValues.Default, table);
+            LiteSim.Combat.Shooting.ShootingSystem.Run(_world, new LiteSim.Map.MapData(), input, CombatConfig.Default, table);
             Assert.Greater(_world.Entities[0].FireStanceFrames, 0);
             Assert.IsFalse(Enumerable.Range(0, _world.Events.Count).Any(i => _world.Events.Items[i].Kind == LiteSim.Combat.Events.FrameEventKind.Fire));
             Advance(Vector3.zero);

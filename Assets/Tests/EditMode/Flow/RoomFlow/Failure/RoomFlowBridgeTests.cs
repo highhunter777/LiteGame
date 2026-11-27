@@ -3,6 +3,7 @@ using LiteGame.Battle.Session.Online.Logic.Room;
 using System;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
+using LiteFramework.Core.Event;
 using LiteGame.App.Contracts.BattleLifecycle;
 using LiteProtocol.Proto;
 using NUnit.Framework;
@@ -16,13 +17,15 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public async Task 旧会话解绑后事件不回到新投影()
         {
-            var bridge = new RoomBridge();
+            using var events = new EventBus();
+            var bridge = new RoomBridge(events);
             var old = new FakeRoomSession { IsOwner = true, ExpectedPlayers = 2, Seats = Seats("Old") };
             var fresh = new FakeRoomSession { IsOwner = false, ExpectedPlayers = 4, Seats = Seats("New") };
             int changes = 0;
-            bridge.Changed += _ => changes++;
+            events.Subscribe<RoomWaitingChangedEvent>(_ => changes++);
 
             bridge.BindSession(old);
+            events.DrainDomainEvents();
             RoomWaitingSnapshot first = bridge.Snapshot;
             Assert.IsTrue(first.IsOwner, "装订后可立即读取房主事实");
             Assert.AreEqual(2, first.ExpectedPlayers);
@@ -30,14 +33,17 @@ namespace LiteGame.Tests.EditMode
             var leaving = bridge.StartMatchAsync();
             Action late = old.CaptureLateCallbacks();
             bridge.UnbindSession();
+            events.DrainDomainEvents();
             Assert.IsNull(bridge.Snapshot, "离场清空候战投影");
             Assert.AreEqual(StartMatchStatus.SessionEnded, (await leaving).Status);
             int afterLeaving = changes;
             late();
+            events.DrainDomainEvents();
             Assert.AreEqual(afterLeaving, changes);
             Assert.IsNull(bridge.Snapshot, "离场后旧回调不得恢复投影");
 
             bridge.BindSession(fresh);
+            events.DrainDomainEvents();
             RoomWaitingSnapshot current = bridge.Snapshot;
             Assert.IsFalse(current.IsOwner, "投影来自新会话");
             Assert.AreEqual(4, current.ExpectedPlayers);
@@ -47,6 +53,7 @@ namespace LiteGame.Tests.EditMode
             old.RaiseOwnerChanged();
             old.RaiseSeats(Seats("Old-Late"));
             late();
+            events.DrainDomainEvents();
 
             Assert.AreEqual(baseline, changes, "旧会话事件不得再次发布投影");
             Assert.AreSame(current, bridge.Snapshot, "旧事件不得改写新投影");
@@ -56,16 +63,18 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public async Task 重复Bind先摘旧_开局请求只归新会话()
         {
-            var bridge = new RoomBridge();
+            using var events = new EventBus();
+            var bridge = new RoomBridge(events);
             var old = new FakeRoomSession { IsOwner = true, Seats = Seats("Old") };
             var fresh = new FakeRoomSession { IsOwner = false, Seats = Seats("New") };
             int changes = 0;
-            bridge.Changed += _ => changes++;
+            events.Subscribe<RoomWaitingChangedEvent>(_ => changes++);
 
             bridge.BindSession(old);
             Action late = old.CaptureLateCallbacks();
             var previous = bridge.StartMatchAsync();
             bridge.BindSession(fresh);
+            events.DrainDomainEvents();
             Assert.AreEqual(StartMatchStatus.SessionEnded, (await previous).Status);
             int baseline = changes;
             var opening = bridge.StartMatchAsync();
@@ -78,6 +87,7 @@ namespace LiteGame.Tests.EditMode
             old.RaiseSeats(Seats("Old-Late"));
             old.RaiseStartDenied("old-denied");
             late();
+            events.DrainDomainEvents();
 
             Assert.AreEqual(baseline, changes, "重复 Bind 后旧会话事件不得回放");
             Assert.AreEqual(UniTaskStatus.Pending, opening.Status, "旧裁决不得完成新请求");
@@ -88,6 +98,7 @@ namespace LiteGame.Tests.EditMode
             Assert.IsTrue(bridge.Snapshot.IsOwner, "当前会话房主迁移正常投影");
             fresh.RaiseSeats(Seats("New-2"));
             fresh.RaiseStartDenied("fresh-denied");
+            events.DrainDomainEvents();
             Assert.AreEqual(baseline + 2, changes, "当前会话房主和席位变化各发布一次");
             Assert.AreEqual("New-2", bridge.Snapshot.Seats[0].Name);
             StartMatchResult rejected = await opening;
@@ -97,6 +108,7 @@ namespace LiteGame.Tests.EditMode
             var retry = bridge.StartMatchAsync();
             Assert.AreEqual(2, fresh.StartRequests);
             fresh.RaiseStarted();
+            events.DrainDomainEvents();
             Assert.AreEqual(StartMatchStatus.Started, (await retry).Status);
             Assert.IsNull(bridge.Snapshot, "权威开局后清空候战投影");
         }

@@ -2,32 +2,28 @@ using LiteGame.Business.Account.Login.Logic.Contracts;
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using LiteFramework.Core.Event;
 using LiteFramework.Core.Scope;
 
 namespace LiteGame.Business.Account.Login.Logic
 {
-    /// <summary>登录域：登录开、登出/401/宿主关闭关；持每账户会话与作用域。</summary>
+    /// <summary>登录域：登录开、登出/401/宿主关闭关；持每账户会话与作用域，状态变化经领域事件队列广播。</summary>
     public sealed class AccountDomain : IAccountDomain
     {
         private readonly ClientScope _rootScope;
-
-        private readonly IAccountReentry _reentry;
-        private readonly Func<IAccountReentry> _reentryProvider;
         private readonly IMetaConfigFacts _facts;
+        private readonly IEventBus _events;
 
         private ClientScope _scope;
         private AccountSession _account;
         private bool _revoked;
         private bool _disposed;
 
-        public AccountDomain(ClientScope rootScope,
-            IMetaConfigFacts facts = null, IAccountReentry reentry = null,
-            Func<IAccountReentry> reentryProvider = null)
+        public AccountDomain(ClientScope rootScope, IMetaConfigFacts facts = null, IEventBus events = null)
         {
             _rootScope = rootScope ?? throw new ArgumentNullException(nameof(rootScope));
             _facts = facts;
-            _reentry = reentry;
-            _reentryProvider = reentryProvider;
+            _events = events;
         }
 
         public bool IsConfigured => _facts == null || _facts.IsConfigured;
@@ -63,11 +59,10 @@ namespace LiteGame.Business.Account.Login.Logic
             if (_disposed) throw new ObjectDisposedException(nameof(AccountDomain));
             Close(AccountCloseReason.Relogin);
 
-            IAccountReentry reentry = ReentryProvider();
             ClientScope scope = _rootScope.CreateChild("Account");
             try
             {
-                AccountSession account = new AccountSession(accountId, accessToken, reentry);
+                AccountSession account = new AccountSession(accountId, accessToken, _events);
                 _scope = scope;
                 _account = account;
                 _revoked = false;
@@ -77,19 +72,24 @@ namespace LiteGame.Business.Account.Login.Logic
                 scope.Dispose();
                 throw;
             }
+
+            PublishDomain(new AccountOpenedEvent(accountId));
         }
 
         public void Revoke(AccountCloseReason reason)
         {
             if (_revoked) return;
             _revoked = true;
+            string accountId = _account?.AccountId;
             _account?.Logout(reason.ToString());
+            if (accountId != null) PublishDomain(new AccountRevokedEvent(accountId, reason));
         }
 
         public void Close(AccountCloseReason reason)
         {
             ClientScope scope = _scope;
             AccountSession account = _account;
+            string accountId = account?.AccountId;
             _scope = null;
             _account = null;
             _revoked = false;
@@ -102,6 +102,8 @@ namespace LiteGame.Business.Account.Login.Logic
             {
                 scope?.Dispose();
             }
+
+            if (accountId != null) PublishDomain(new AccountClosedEvent(accountId, reason));
         }
 
         public void Dispose()
@@ -111,10 +113,9 @@ namespace LiteGame.Business.Account.Login.Logic
             Close(AccountCloseReason.Shutdown);
         }
 
-        private IAccountReentry ReentryProvider()
+        private void PublishDomain<T>(T evt) where T : class
         {
-            if (_reentry != null) return _reentry;
-            return _reentryProvider?.Invoke();
+            if (_events != null && !_events.IsDisposed) _events.PublishDomain(evt);
         }
     }
 }

@@ -65,8 +65,8 @@ namespace Server.Apps.Meta
         /// <summary>访问令牌固定受众。</summary>
         public string AuthAudience { get; set; } = "meta";
 
-        /// <summary>访问令牌有效期（秒）。</summary>
-        public int AuthTokenTtlSeconds { get; set; } = 600;
+        /// <summary>访问令牌有效期（秒；封闭测试期默认 3 小时 = 10800s）。</summary>
+        public int AuthTokenTtlSeconds { get; set; } = 10800;
 
         /// <summary>
         /// 游客登录限流：**每源 IP 每分钟**许可数（缺省 30；<c>0</c> = 关闭）。
@@ -75,6 +75,17 @@ namespace Server.Apps.Meta
 
         /// <summary>游客登录每分钟许可缺省值（30：单机封闭测试的登录节拍远低于此）。</summary>
         public const int DefaultGuestLoginPerMinute = 30;
+
+        /// <summary>
+        /// 已鉴权玩家端点的按账号限流：**每账号每分钟**许可数（缺省 120；<c>0</c> = 关闭）。
+        /// </summary>
+        public int PlayerRequestsPerMinute { get; set; } = DefaultPlayerRequestsPerMinute;
+
+        /// <summary>已鉴权玩家端点按账号每分钟许可缺省值（120）。</summary>
+        public const int DefaultPlayerRequestsPerMinute = 120;
+
+        /// <summary>可选测试邀请码（空 = 关闭门禁；非空 = 公网直连封闭测试时 `/auth/guest` 须带一致口令）。</summary>
+        public string InviteCode { get; set; } = "";
 
         // ---- Lobby（R3：实例注册 + Join Ticket 签发；§6.2/§7）----
 
@@ -216,9 +227,11 @@ namespace Server.Apps.Meta
             if (AuthTokenTtlSeconds < 60 || AuthTokenTtlSeconds > 604800)
                 errors.Add("AuthTokenTtlSeconds 必须在 60..604800，实际：" + AuthTokenTtlSeconds);
 
-            // 游客登录限流：0 = 关闭（显式），开启则至少 1/分钟（范围上界挡"配成不限流"的误配）
+            // 游客登录与已鉴权玩家接口限流：0 = 关闭（显式），开启则 1..100000/分钟
             if (GuestLoginPerMinute < 0 || GuestLoginPerMinute > 100_000)
                 errors.Add("GuestLoginPerMinute 越界（允许 0（关闭）或 1..100000），实际：" + GuestLoginPerMinute);
+            if (PlayerRequestsPerMinute < 0 || PlayerRequestsPerMinute > 100_000)
+                errors.Add("PlayerRequestsPerMinute 越界（允许 0（关闭）或 1..100000），实际：" + PlayerRequestsPerMinute);
 
             // ---- Lobby（R3）：半段配置 = 配置错误（宁可不启动，也不带"以为开了"的 Lobby 运行）----
             bool lobbyConfigured = !string.IsNullOrWhiteSpace(LobbyInstanceKeyBase64)

@@ -1,24 +1,24 @@
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.World;
 namespace LiteSim.Match
 {
     /// <summary>Kill 的幂等消费者：每次死亡只登记一次；自杀/环境伤害不奖励击杀。</summary>
     public static class ScoreSystem
     {
-        public static void Run(SimWorldState s, int start, int end)
+        public static void Run(WorldState s, int start, int end)
         {
             for (int i = start; i < end; i++)
             {
-                SimCommand cmd = s.Cmds.Items[i];
-                if (cmd.Kind == SimCommandKind.Kill) RecordKill(s, cmd.Target, cmd.Source); // lint-allow R3（枚举命令）
+                WorldCommand cmd = s.Cmds.Items[i];
+                if (cmd.Kind == WorldCommandKind.Kill) RecordKill(s, cmd.Target, cmd.Source); // lint-allow R3（枚举命令）
             }
         }
 
-        public static void RecordKill(SimWorldState s, long victimId, long killerId)
+        public static void RecordKill(WorldState s, long victimId, long killerId)
         {
-            if (s.Match.Phase != SimMatchPhase.Running || !s.TryResolve(victimId, out int victimSlot) // lint-allow R3（整数阶段）
+            if (!MatchPhase.IsActive(s.Match.Phase) || !s.TryResolve(victimId, out int victimSlot)
                 || !MatchSystem.IsPlayer(s, victimSlot)) return;
-            ref EntitySlot victim = ref s.Entities[victimSlot];
+            ref EntityState victim = ref s.Entities[victimSlot];
             if (victim.Hp > 0 || victim.RespawnFrame != 0) return;
             victim.Deaths++;
             victim.RespawnFrame = s.Frame + s.Match.RespawnDelayFrames;

@@ -135,7 +135,7 @@ namespace LiteGame.Battle.Combat.Feedback.Logic
         }
 
         /// <summary>本地权威帧只交付一次，直接消费帧事件。</summary>
-        internal void IngestLocal(SimWorldState state)
+        internal void IngestLocal(WorldState state)
         {
             for (int i = 0; i < state.Events.Count; i++)
             {

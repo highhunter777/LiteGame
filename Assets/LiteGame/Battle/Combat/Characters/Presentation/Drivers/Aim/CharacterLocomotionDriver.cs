@@ -1,8 +1,10 @@
+using LiteGame.Battle.Combat.Weapons.Presentation;
 using LiteGame.Battle.World.View.Presentation.Entities;
 using System;
 using System.Collections.Generic;
 using LiteFramework.Core.Diagnostics;
-using LiteSim.Simulation;
+using LiteSim.Map;
+using LiteSim.Pipeline;
 using UnityEngine;
 
 namespace LiteGame.Battle.Combat.Characters.Presentation.Drivers.Aim
@@ -12,15 +14,23 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.Drivers.Aim
     {
         private readonly BattleEntityView _view;
         private readonly float _aimMoveSpeed;
-        private readonly CharacterAnimationSlot[] _slots = new CharacterAnimationSlot[SimConfig.MaxEntities];
+        private readonly CharacterAnimationSlot[] _slots = new CharacterAnimationSlot[SimConstants.MaxEntities];
         private readonly Func<float> _cameraPitchOf;
         private readonly Func<Vector3?> _aimPointOf;
         private readonly WeaponGripCatalog _gripCatalog;
+        private readonly WeaponPresentationCatalog _weaponPresentation;
+        private readonly IReadOnlyDictionary<int, GameObject> _weaponPrefabs;
+        private readonly IReadOnlyDictionary<string, RuntimeAnimatorController> _archetypeControllers;
+        private readonly MapData _map;
         private bool _warnedMissingGripCatalog;
         private bool _disposed;
 
         public CharacterLocomotionDriver(BattleEntityView view, float aimMoveSpeed, Func<float> cameraPitchOf = null,
-            Func<Vector3?> aimPointOf = null, WeaponGripCatalog gripCatalog = null)
+            Func<Vector3?> aimPointOf = null, WeaponGripCatalog gripCatalog = null,
+            WeaponPresentationCatalog weaponPresentation = null,
+            IReadOnlyDictionary<int, GameObject> weaponPrefabs = null,
+            IReadOnlyDictionary<string, RuntimeAnimatorController> archetypeControllers = null,
+            MapData map = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             if (float.IsNaN(aimMoveSpeed) || float.IsInfinity(aimMoveSpeed) || aimMoveSpeed <= 0f)
@@ -29,6 +39,10 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.Drivers.Aim
             _cameraPitchOf = cameraPitchOf;
             _aimPointOf = aimPointOf;
             _gripCatalog = gripCatalog;
+            _weaponPresentation = weaponPresentation;
+            _weaponPrefabs = weaponPrefabs;
+            _archetypeControllers = archetypeControllers;
+            _map = map;
         }
 
         public int AnimatedViews
@@ -40,6 +54,23 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.Drivers.Aim
                     if (slot != null && slot.IsAnimated) count++;
                 return count;
             }
+        }
+
+        /// <summary>获取指定实体槽位当前激活武器的枪口挂点（供火光/激光同源消费）。</summary>
+        public bool TryGetActiveMuzzle(int slotIndex, out Transform muzzle)
+        {
+            muzzle = null;
+            if (slotIndex < 0 || slotIndex >= _slots.Length) return false;
+            CharacterAnimationSlot slot = _slots[slotIndex];
+            muzzle = slot?.ActiveMuzzle;
+            return muzzle != null;
+        }
+
+        /// <summary>通知指定实体槽位触发一次开火程序化微动（后坐弹簧 + 枪栓/护木往复）。</summary>
+        public void NotifyFire(int slotIndex)
+        {
+            if (_disposed || slotIndex < 0 || slotIndex >= _slots.Length) return;
+            _slots[slotIndex]?.OnFire();
         }
 
         /// <summary>BattleEntityView 落位后调用；原生 Animator 随 Unity 帧循环采样，姿态约束在 LateUpdate 落地。</summary>
@@ -59,13 +90,18 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.Drivers.Aim
                 if (slot == null)
                 {
                     slot = new CharacterAnimationSlot(go, i, _gripCatalog, _cameraPitchOf,
-                        _aimPointOf, _aimMoveSpeed, ref _warnedMissingGripCatalog);
+                        _aimPointOf, _aimMoveSpeed, ref _warnedMissingGripCatalog,
+                        _weaponPresentation, _weaponPrefabs, _archetypeControllers, _map);
                     _slots[i] = slot;
                 }
                 bool local = _view.IsLocalSlot(i);
                 _view.TryGetReloadSeconds(i, out float reloadSeconds);
+                _view.TryGetSwitchSeconds(i, out float switchSeconds);
+                int weaponDefId = _view.TryGetWeaponDefId(i, out int defId) ? defId : -1;
                 slot.Apply(dt, _view.HasSnapshotSource && !local, local,
-                    _view.IsAiming(i), _view.IsFireStance(i), _view.IsReloading(i), _view.IsDead(i), reloadSeconds);
+                    _view.IsAiming(i), _view.IsFireStance(i), _view.IsReloading(i), _view.IsDead(i),
+                    reloadSeconds, weaponDefId, _view.IsSwitchingWeapon(i), switchSeconds,
+                    _view.IsGrounded(i), _view.IsClimbing(i), _view.VerticalSpeed(i), _view.MeleeActionId(i));
             }
         }
 

@@ -5,7 +5,7 @@ using LiteSim;
 using Server.Features.Room.Kernel;
 using Proto = LiteProtocol.Proto;
 using LiteSim.Match;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 
 
 namespace Server.Features.Room.Hosting
@@ -28,7 +28,7 @@ namespace Server.Features.Room.Hosting
                 ReconnectToken = reconnectToken,
                 ReconnectWindowSeconds = reconnectWindowSeconds,
                 SnapshotHz = snapshotHz,
-                TickRate = SimConfig.TickRate,
+                TickRate = SimConstants.TickRate,
                 IsOwner = admitted.IsOwner,           // 开房裁决：开房者=首入座者——UI"开始对局"按钮归属
                 MapId = mapId,                        // 多图批：本房地图行键（0 = 未标注）
                 ExpectedPlayers = expectedPlayers,    // 开房参数批：房规模权威值（客户端预测定容/房间页分母）

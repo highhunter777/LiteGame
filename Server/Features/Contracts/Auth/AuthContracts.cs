@@ -24,6 +24,9 @@ namespace Server.Features.Contracts.Auth
         /// <summary>请求过于频繁（未鉴权端点的兜底限流——游客登录每 IP 每分钟窗口）。HTTP 429。</summary>
         public const string RateLimited = "auth.rate-limited";
 
+        /// <summary>测试邀请码缺失或不匹配（公网封闭测试门禁）。HTTP 403。</summary>
+        public const string InvalidInviteCode = "auth.invalid-invite-code";
+
         /// <summary>无效请求的消息键（本地化键空间 "meta." 前缀——客户端按 key 查表）。</summary>
         public const string MessageKeyInvalidRequest = "meta.auth.invalid-request";
 
@@ -35,6 +38,9 @@ namespace Server.Features.Contracts.Auth
 
         /// <summary>请求过于频繁的消息键。</summary>
         public const string MessageKeyRateLimited = "meta.auth.rate-limited";
+
+        /// <summary>测试邀请码无效的消息键。</summary>
+        public const string MessageKeyInvalidInviteCode = "meta.auth.invalid-invite-code";
     }
 
     /// <summary>
@@ -49,6 +55,9 @@ namespace Server.Features.Contracts.Auth
         /// <summary>设备标识（1..128 UTF-8 字节）——get-or-create 的业务键：同设备重复登录回到同一账号。
         /// **不是**安全凭据：客户端可换值（游客模型固有）；账号保护归后续正式身份/绑定（§6.1 范围外）。</summary>
         public string DeviceId { get; set; }
+
+        /// <summary>可选测试邀请码（仅当 Meta 配置了非空 InviteCode 时校验）。</summary>
+        public string InviteCode { get; set; }
     }
 
 }

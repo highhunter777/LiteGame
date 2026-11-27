@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Server.Features.Contracts.Lobby;
+using LiteSim.Match;
 using Server.Features.Contracts.Validation;
 
 using LobbyRoomView = LiteProtocol.MetaWire.Lobby.LobbyInstanceView;
@@ -76,6 +77,13 @@ namespace Server.Apps.Meta.Lobby
                     MessageKey = LobbyErrorCodes.MessageKeyInvalidRequest,
                 };
 
+            if (!GameModeCatalog.TryResolveOnlineOrDefault(command.ModeId, out GameModeDef mode) || !mode.AllowsCustomRoom)
+                return new JoinTicketIssueUseCase.Result.Rejected
+                {
+                    ErrorCode = LobbyErrorCodes.InvalidRequest,
+                    MessageKey = LobbyErrorCodes.MessageKeyInvalidRequest,
+                };
+
             string roomId = TakeFreshRoomId();
             if (roomId == null)
                 return new JoinTicketIssueUseCase.Result.NoCapacity();   // 出号重试耗尽/保留表满——按"无新位"语义（503）
@@ -87,6 +95,8 @@ namespace Server.Apps.Meta.Lobby
                 RoomId = roomId,
                 BuildHash = command.BuildHash,          // 版本准入前置（空 = 不断言，与进房同语义）
                 MapId = command.MapId,                  // 地图行键随票据盖章（多图批：房间端建房时按表校验）
+                ModeId = (int)mode.Id,
+                EntryKind = (int)EntryKind.CustomRoom,
                 ExpectedPlayers = command.ExpectedPlayers,   // 期望人数随票据盖章（开房参数批：房间端按内核容量校验）
                 Template = command.Template,            // 模板名随票据盖章（联机测试房批；口令校验在 Issue 单点）
                 GmKey = command.GmKey,                  // 口令透传给 Issue（唯一校验点）

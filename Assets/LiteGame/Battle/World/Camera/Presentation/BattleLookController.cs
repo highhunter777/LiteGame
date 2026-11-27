@@ -1,7 +1,10 @@
 using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.Battle.Combat.Input.Presentation;
+using LiteGame.Battle.Combat.Weapons.Presentation;
+using LiteGame.Battle.Hud.Presentation.Crosshair;
 using LiteGame.Battle.World.View.Presentation.Entities;
 using System;
+using System.Collections.Generic;
 using System.Runtime.ExceptionServices;
 using LiteFramework;
 using LiteSim;
@@ -32,11 +35,21 @@ namespace LiteGame.Battle.World.Camera.Presentation
 
         private bool _disposed;
         private BattleEntityView _view;
+        private WeaponPresentationCatalog _weaponPresentation;
         private ILookDevice _lookDevice;              // 自由视角设备能力（增量/肩位/自由观察冻结；null = 无形态）
         private Func<Vector2> _lookDeltaOf;           // 视角增量来源（设备源适配器 LookDelta；随本局设备源挂/摘）
-        private Func<bool> _shoulderSwapOf;            // 左右肩切换沿（设备源适配器；随本局设备源挂/摘）
         private Func<Vector3?> _aimPointOf;           // 瞄准点来源（世界坐标；null = 无设备形态）
         private int _lastRespawnSerial;               // 本地复活序号（瞄准门一次性复位用）
+
+        // M107 狙击开镜（4x / 8x 滚轮双倍率）：隐藏本地角色模型、切低 FOV、压低灵敏度并叠出 2D 狙击镜遮罩。
+        private const float Scope4xFov = 15f;
+        private const float Scope8xFov = 7.5f;
+        private const float Scope4xSensScale = 0.35f;
+        private const float Scope8xSensScale = 0.18f;
+        private BattleScopeOverlayDriver _scopeOverlay;
+        private bool _scoped;
+        private bool _scopeZoom8x;
+        private readonly List<Renderer> _hiddenLocalRenderers = new List<Renderer>(16);
 
         // 自由观察（Alt）：进入时保存相机角，松开后回正；开火/ADS 立即退出并保持当前视角。
         private bool _freeLooking;
@@ -56,14 +69,19 @@ namespace LiteGame.Battle.World.Camera.Presentation
         /// <summary>本帧瞄准点（世界坐标；无设备形态/无点 = null）——传送命令等外部消费者读口。</summary>
         public Vector3? AimPoint => _aimPointOf?.Invoke();
 
+        /// <summary>当前是否处于狙击镜开镜状态（供普通准心隐藏）。</summary>
+        public bool IsScoped => _scoped;
+
         /// <summary>挂本局视图与设备源适配器（设备源已在装配根装好；本件只取增量/瞄准点读口）。</summary>
-        public void Attach(BattleEntityView view)
+        public void Attach(BattleEntityView view, WeaponPresentationCatalog weaponPresentation = null,
+            BattleScopeOverlayDriver scopeOverlay = null)
         {
             if (_disposed) throw new ObjectDisposedException(nameof(BattleLookController));
             _view = view;
+            _weaponPresentation = weaponPresentation ?? WeaponPresentationCatalog.Default;
+            _scopeOverlay = scopeOverlay;
             _lookDevice = _input?.Source as ILookDevice;
             _lookDeltaOf = LookDeltaOf(_input);
-            _shoulderSwapOf = ShoulderSwapOf(_input);
             _aimPointOf = AimPointOf(_input);
         }
 
@@ -76,14 +94,17 @@ namespace LiteGame.Battle.World.Camera.Presentation
             {
                 _lastRespawnSerial = _view.LocalRespawnSerial;
                 ExitFreeLookImmediate();          // 复活不沿用上一条命的自由观察冻结
+                _lookDevice?.ResetAimToggle();
                 _aimBlend.Reset();
             }
             // 对局控制中（视图建好、本地在场、未被上下文门拦、存活）才吃视角增量：
             // 模态 UI/死亡/加载段鼠标不应在背后带动相机（PUBG 的解锁形态同口径）。
             bool pointerLocked = _view != null && _view.HasLocalDisplay && _view.LocalEntityId != 0
                 && (_input == null || !_input.IsBlocked) && !IsLocalDead();
+            if (!pointerLocked) _lookDevice?.ResetAimToggle();
 
             bool aiming = IsLocalAiming();
+            UpdateSniperScope(pointerLocked, aiming);
             bool fireHeld = (_input != null)
                 && (_input.Pending.Buttons & SimInputFrame.ButtonFire) != 0u;
             bool freeLookHeld = pointerLocked && _camera != null && _lookDevice != null
@@ -116,18 +137,19 @@ namespace LiteGame.Battle.World.Camera.Presentation
 
                 // 灵敏度 = 机制常量 × 玩家倍率；ADS 再乘机制收敛比 × 玩家 ADS 倍率。
                 // 优先级：GM 覆写（开发三宏）> 产品倍率 > 机制常量。
+                float scopeScale = _scoped ? (_scopeZoom8x ? Scope8xSensScale : Scope4xSensScale) : 1f;
                 float sensitivity = LookTuning.SensitivityOf(LookTuning.LookSensitivityRadPerPixel)
                     * SensitivityMultiplier()
                     * (aiming
                         ? LookTuning.AdsScaleOf(LookTuning.AdsLookSensitivityScale) * AdsMultiplier()
-                        : 1f);
+                        : 1f)
+                    * scopeScale;
                 float invert = InvertY() ? -1f : 1f;
                 _camera.AddLookDelta(
                     look.x * sensitivity,
                     look.y * sensitivity * invert);
             }
-            if (pointerLocked && _shoulderSwapOf != null && _shoulderSwapOf())
-                _camera?.ToggleShoulder();                 // 左右肩切换（纯视图侧，不上行）
+            _camera?.SetShoulderSide(_lookPreferences != null && _lookPreferences.LeftShoulder);
 
             // 松开 Alt 回正：冻结 AimPoint 直到相机回到保存角，到位后解冻。
             if (_recenterRemaining > 0f && !_freeLooking)
@@ -170,6 +192,11 @@ namespace LiteGame.Battle.World.Camera.Presentation
             ExceptionDispatchInfo failure = null;
             Exception pointerFailure = null;
             Exception aimBlendFailure = null;
+            try { ExitSniperScope(); _scopeOverlay = null; }
+            catch (Exception cleanupFailure)
+            {
+                if (failure == null) failure = ExceptionDispatchInfo.Capture(cleanupFailure);
+            }
             try { ExitFreeLookImmediate(); }
             catch (Exception cleanupFailure) { failure = ExceptionDispatchInfo.Capture(cleanupFailure); }
             finally
@@ -177,7 +204,6 @@ namespace LiteGame.Battle.World.Camera.Presentation
                 _lookDevice = null;
                 _aimPointOf = null;
                 _lookDeltaOf = null;
-                _shoulderSwapOf = null;
             }
             try { _pointer.Unlock(); }
             catch (Exception cleanupFailure)
@@ -205,14 +231,6 @@ namespace LiteGame.Battle.World.Camera.Presentation
         {
             return input != null && input.Source is ILookDevice device
                 ? () => device.LookDelta
-                : null;
-        }
-
-        /// <summary>肩位切换沿来源：设备源适配器的 Q 沿（同一 R12 边界；非该实现 = 无肩切形态）。</summary>
-        private static Func<bool> ShoulderSwapOf(InputService input)
-        {
-            return input != null && input.Source is ILookDevice device
-                ? () => device.ShoulderSwapPressed
                 : null;
         }
 
@@ -275,6 +293,103 @@ namespace LiteGame.Battle.World.Camera.Presentation
         {
             if (_view == null || _view.LocalEntityId == 0L) return -1;
             return _view.TryGetSlot(_view.LocalEntityId, out int slot) ? slot : -1;
+        }
+
+        private void UpdateSniperScope(bool pointerLocked, bool aiming)
+        {
+            int slot = LocalSlot();
+            if (slot < 0 || !TryGetScopeSpec(slot, out int maxZoom, out bool boltAction))
+            {
+                if (_scoped) ExitSniperScope();
+                return;
+            }
+
+            bool boltCycling = boltAction && _view.IsInFireCooldown(slot);
+            if (boltCycling)
+                _lookDevice?.ResetAimToggle();
+
+            bool canScope = pointerLocked && aiming && !boltCycling
+                && !_view.IsReloading(slot) && !_view.IsSwitchingWeapon(slot);
+
+            if (canScope)
+            {
+                bool canSwitchZoom = maxZoom >= 8;
+                if (!canSwitchZoom)
+                {
+                    _scopeZoom8x = false;
+                }
+                else if (_lookDevice != null)
+                {
+                    float scroll = _lookDevice.ScopeZoomScrollDelta;
+                    if (scroll > 0.01f) _scopeZoom8x = true;
+                    else if (scroll < -0.01f) _scopeZoom8x = false;
+                }
+
+                if (!_scoped)
+                {
+                    _scoped = true;
+                    SetLocalRenderersHidden(slot, true);
+                }
+
+                _camera?.SetScopeFov(_scopeZoom8x ? Scope8xFov : Scope4xFov);
+                _scopeOverlay?.SetScopeState(true, _scopeZoom8x ? 8 : 4, canSwitchZoom);
+            }
+            else if (_scoped)
+            {
+                ExitSniperScope();
+            }
+        }
+
+        private bool TryGetScopeSpec(int slot, out int maxZoom, out bool boltAction)
+        {
+            maxZoom = 0;
+            boltAction = false;
+            if (_view == null || !_view.TryGetWeaponDefId(slot, out int defId)) return false;
+            WeaponPresentationCatalog catalog = _weaponPresentation ?? WeaponPresentationCatalog.Default;
+            if (!catalog.TryGet(defId, out WeaponVisualSpec spec) || spec.ScopeMaxZoom <= 0) return false;
+            maxZoom = spec.ScopeMaxZoom;
+            boltAction = spec.BoltAction;
+            return true;
+        }
+
+        private void SetLocalRenderersHidden(int slot, bool hide)
+        {
+            if (hide)
+            {
+                RestoreLocalRenderers();
+                if (_view != null && _view.TryGetView(slot, out GameObject go) && go != null)
+                {
+                    Renderer[] renderers = go.GetComponentsInChildren<Renderer>(includeInactive: false);
+                    for (int i = 0; i < renderers.Length; i++)
+                    {
+                        if (!renderers[i].enabled) continue;
+                        renderers[i].enabled = false;
+                        _hiddenLocalRenderers.Add(renderers[i]);
+                    }
+                }
+            }
+            else
+            {
+                RestoreLocalRenderers();
+            }
+        }
+
+        private void RestoreLocalRenderers()
+        {
+            for (int i = 0; i < _hiddenLocalRenderers.Count; i++)
+            {
+                if (_hiddenLocalRenderers[i] != null)
+                    _hiddenLocalRenderers[i].enabled = true;
+            }
+            _hiddenLocalRenderers.Clear();
+        }
+
+        private void ExitSniperScope()
+        {
+            _scoped = false;
+            RestoreLocalRenderers();
+            _camera?.SetScopeFov(0f);
+            _scopeOverlay?.SetScopeState(false, 4);
         }
     }
 

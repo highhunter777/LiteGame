@@ -10,14 +10,14 @@ namespace Server.Apps.GameRoom.Rooms
     internal sealed class RoomLifecycle
     {
         private readonly RoomRegistry _registry;
-        private readonly RoomServerConfig _config;
+        private readonly GameRoomConfig _config;
         private readonly Ops _ops;
         private readonly RoomDiagnosticsService _diagnostics;
         private readonly Func<RoomConfig, bool, bool, RoomInstance> _createRoom;
         private readonly Func<RoomInstance, bool> _prepareTerminalOutput;
         private readonly Action<string> _revokeTickets;
 
-        public RoomLifecycle(RoomRegistry registry, RoomServerConfig config, Ops ops, RoomDiagnosticsService diagnostics,
+        public RoomLifecycle(RoomRegistry registry, GameRoomConfig config, Ops ops, RoomDiagnosticsService diagnostics,
             Func<RoomConfig, bool, bool, RoomInstance> createRoom, Func<RoomInstance, bool> prepareTerminalOutput,
             Action<string> revokeTickets)
         {

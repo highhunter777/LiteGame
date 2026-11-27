@@ -1,0 +1,55 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using Server.Features.Contracts.Persistence;
+using Microsoft.Extensions.Hosting;
+
+namespace Server.Apps.Meta.Storage
+{
+    /// <summary>
+    /// 启动迁移（M0-c 批二；Meta 专项 §9.1"迁移失败有明确结果与回滚方式，不静默半迁移"）。
+    /// </summary>
+    internal sealed class MigrationStartupService : IHostedService
+    {
+        private readonly ISchemaMigrator _migrator;
+        private readonly long _targetVersion;
+
+        public MigrationStartupService(ISchemaMigrator migrator, long targetVersion)
+        {
+            _migrator = migrator ?? throw new ArgumentNullException(nameof(migrator));
+            _targetVersion = targetVersion;
+        }
+
+        public async Task StartAsync(CancellationToken cancellationToken)
+        {
+            MigrationOutcome outcome;
+            try
+            {
+                outcome = await _migrator.MigrateAsync(_targetVersion, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                // 存储异常（如服务选择超时）同样拒绝启动——统一为稳定异常类型
+                throw new InvalidOperationException("启动迁移失败（存储异常）：" + ex.Message, ex);
+            }
+
+            switch (outcome)
+            {
+                case MigrationOutcome.Completed _:
+                case MigrationOutcome.UpToDate _:
+                    return;
+                case MigrationOutcome.Failed failed:
+                    throw new InvalidOperationException(
+                        "启动迁移失败：版本 " + failed.FailedAtVersion + "（" + failed.Reason
+                        + "）；已回滚至 " + failed.RecoveredVersion
+                        + "，回滚失败=" + failed.RollbackFailed);
+                case MigrationOutcome.Rejected rejected:
+                    throw new InvalidOperationException("启动迁移被拒绝：" + rejected.Reason);
+                default:
+                    throw new InvalidOperationException("启动迁移返回未知结果形态：" + outcome.GetType().Name);
+            }
+        }
+
+        public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+    }
+}

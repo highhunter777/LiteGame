@@ -6,7 +6,7 @@ using LiteFramework.Core.Scope;
 using LiteGame.App.Contracts.BattleLifecycle;
 using LiteSim.Combat.Config;
 using LiteSim.Match;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 
 namespace LiteGame.Battle.Session.Local.Logic
 {
@@ -14,12 +14,12 @@ namespace LiteGame.Battle.Session.Local.Logic
     {
         private readonly ClientScope _root;
         private readonly IMapProvider _maps;
-        private readonly CombatValues _values;
-        private readonly WeaponTable _weapons;
+        private readonly CombatConfig _values;
+        private readonly WeaponCatalog _weapons;
         private readonly MatchRules _standardRules;
         private readonly LocalBattleSimulationFactory _devSimulation;
 
-        public OfflineTrainingFactory(ClientScope root, IMapProvider maps, CombatValues values, WeaponTable weapons,
+        public OfflineTrainingFactory(ClientScope root, IMapProvider maps, CombatConfig values, WeaponCatalog weapons,
             MatchRules standardRules, LocalBattleSimulationFactory devSimulation = null)
         {
             _root = root ?? throw new ArgumentNullException(nameof(root));
@@ -37,7 +37,7 @@ namespace LiteGame.Battle.Session.Local.Logic
                 : null;
             MatchRules? matchRules = request.Rule switch
             {
-                LocalBattleRule.ShootingRange => null,
+                LocalBattleRule.ShootingRange => GameModeCatalog.Training.Rules,
                 LocalBattleRule.Standard => _standardRules,
                 _ => throw new ArgumentOutOfRangeException(nameof(request), request.Rule, "Unknown local battle rule."),
             };

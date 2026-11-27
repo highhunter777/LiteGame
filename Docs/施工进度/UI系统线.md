@@ -34,7 +34,7 @@
 <a id="ch1-UI系统P1契约内核"></a>
 
 > **批次**：P1-0/P1-1（2026-10-22，工作区未提交）
-> **设计**：[页面接口](../设计文档/客户端/UI系统/UI编辑器工具链专项设计.md#ch-contract) · 当时的 UI 美术协作与交接 §3（见 Git 历史） · [运行时基座](../设计文档/客户端/UI系统/UI系统总设计.md#ch-runtime-base)
+> **设计**：页面接口 · 当时的 UI 美术协作与交接 §3（见 Git 历史） · 运行时基座
 > **方案与任务**：`.workflow/archive/20261022-222119-ui-p1-contract/`（plan.md / tasks.md / test-plan.md / reviews）
 
 ### 状态
@@ -81,7 +81,7 @@
 <a id="ch2-UI系统P1控件清单"></a>
 
 > **批次**：P1-2（2026-10-22，工作区未提交）
-> **设计**：当时的控件规格与清单设计（见 Git 历史） · [运行时基座](../设计文档/客户端/UI系统/UI系统总设计.md#ch-runtime-base)
+> **设计**：当时的控件规格与清单设计（见 Git 历史） · 运行时基座
 > **方案与任务**：`.workflow/archive/20261022-231824-ui-p1-widget-manifest/`（plan.md / tasks.md / test-plan.md / reviews）
 
 ### 状态
@@ -126,7 +126,7 @@
 <a id="ch3-UI系统P1页面清单"></a>
 
 > **批次**：P1-3（2026-10-22，工作区未提交）
-> **设计**：[UI 系统总设计 §5.1](../设计文档/客户端/UI系统/UI系统总设计.md#ch-page-catalog) · 当时的 UI 美术协作与交接 §5.3（见 Git 历史）
+> **设计**：UI 系统总设计 §5.1 · 当时的 UI 美术协作与交接 §5.3（见 Git 历史）
 > **方案与任务**：`.workflow/archive/20261022-235930-ui-p1-page-manifest/`（plan.md / tasks.md / test-plan.md / reviews）
 
 ### 状态
@@ -170,7 +170,7 @@
 <a id="ch4-UI系统P1校验规则"></a>
 
 > **批次**：P1-4（2026-10-23，工作区未提交）
-> **设计**：[UI 编辑器工具链专项设计 §6 校验核心](../设计文档/客户端/UI系统/UI编辑器工具链专项设计.md#ch-validation) · [§6.3 严重级别与例外](../设计文档/客户端/UI系统/UI编辑器工具链专项设计.md#ch-validation) · 当时的工具生成物设计（见 Git 历史）
+> **设计**：UI 编辑器工具链专项设计 §6 校验核心 · §6.3 严重级别与例外 · 当时的工具生成物设计（见 Git 历史）
 > **方案与任务**：`.workflow/archive/20261023-002158-ui-p1-validation/`（plan.md / tasks.md / test-plan.md / reviews）
 
 ### 状态
@@ -213,7 +213,7 @@
 <a id="ch5-UI系统P1工具接线与试点"></a>
 
 > **批次**：P1-5/P1-6（2026-10-23）
-> **设计**：[页面接口](../设计文档/客户端/UI系统/UI编辑器工具链专项设计.md#ch-contract) · 当时的控件推断与变更规则（见 Git 历史） · 当时的工具生成物设计（见 Git 历史） · 当时的工具链验收设计（见 Git 历史）
+> **设计**：页面接口 · 当时的控件推断与变更规则（见 Git 历史） · 当时的工具生成物设计（见 Git 历史） · 当时的工具链验收设计（见 Git 历史）
 > **方案与任务**：`.workflow/archive/20261023-*-ui-p1-hub-pilot/`（plan.md / tasks.md / test-plan.md / reviews）
 
 ### 状态
@@ -260,7 +260,7 @@
 <a id="ch6-UI系统P1边界收口"></a>
 
 > **批次**：P1 边界收口（2026-10-23，staged-delivery）
-> **设计**：[UI 编辑器工具链专项设计 §6 校验核心](../设计文档/客户端/UI系统/UI编辑器工具链专项设计.md#ch-validation) · [页面接口](../设计文档/客户端/UI系统/UI编辑器工具链专项设计.md#ch-contract) · [UI 制作与交接 §3（Prefab 根契约）](../规范/04-UI制作与交接.md#3-prefab-根契约)
+> **设计**：UI 编辑器工具链专项设计 §6 校验核心 · 页面接口 · UI 制作与交接 §3（Prefab 根契约）
 > **方案与任务**：`.workflow/archive/20261023-172440-ui-p1-boundary-closure/`（plan.md / tasks.md / test-plan.md / build-log / reviews）
 > **用户裁决**：①结构族扩覆盖前「改规范对齐实况」（§3.1 四件套限定 Page_*、系统面/HUD 根新口径）；②UIMain 冻结「无壳契约」。
 
@@ -321,7 +321,7 @@
 <a id="ch7-UIMain退役"></a>
 
 > **批次**：UIMain 退役（2026-10-23，staged-delivery）
-> **设计**：[UI 系统总设计 §5.1 页面编号](../设计文档/客户端/UI系统/UI系统总设计.md#ch-page-catalog) · [UI 制作规范 §3](../规范/04-UI制作与交接.md)
+> **设计**：UI 系统总设计 §5.1 页面编号 · UI 制作规范 §3
 > **方案与任务**：`.workflow/archive/20261023-183425-ui-uimain-retirement/`（plan.md / tasks.md / test-plan.md / build-log / reviews）
 
 ### 状态
@@ -365,7 +365,7 @@
 <a id="ch8-UI系统P2工作台"></a>
 
 > **批次**：P2-1（2026-10-23，staged-delivery）
-> **设计**：[现行 UI 编辑器工具链设计](../设计文档/客户端/UI系统/UI编辑器工具链专项设计.md) · 当时的工具链验收设计（见 Git 历史）
+> **设计**：现行 UI 编辑器工具链设计 · 当时的工具链验收设计（见 Git 历史）
 > **方案与任务**：`.workflow/archive/` 的 `*-ui-p2-workbench/`（plan.md / acceptance.md / tasks.md / test-plan.md / build-log.md / reviews）
 
 ### 状态
@@ -412,7 +412,7 @@
 <a id="ch9-UI系统P2二"></a>
 
 > **批次**：P2-2（2026-10-24，工作区未提交）
-> **设计**：[现行 UI 编辑器工具链设计](../设计文档/客户端/UI系统/UI编辑器工具链专项设计.md) · [UI 系统总设计 §12 P2](../设计文档/客户端/UI系统/UI系统总设计.md)
+> **设计**：现行 UI 编辑器工具链设计 · UI 系统总设计 §12 P2
 > **方案与任务**：`.workflow/active/ui-p2-scaffold-register/`（plan.md v4 / acceptance.md / tasks.md / test-plan.md / reviews）
 
 ### 状态
@@ -463,7 +463,7 @@
 <a id="ch10-UI系统P2令牌底座"></a>
 
 > **批次**：P2-3a（2026-10-24，staged-delivery）
-> **设计**：当时的样式工具设计（见 Git 历史） · 当时的工具生成物设计（见 Git 历史） · [样式与视觉](../设计文档/客户端/UI系统/UI系统总设计.md#ch-style)
+> **设计**：当时的样式工具设计（见 Git 历史） · 当时的工具生成物设计（见 Git 历史） · 样式与视觉
 > **方案与任务**：`.workflow/archive/20261024-164859-ui-p2-token-base/`（plan.md / acceptance.md / tasks.md / test-plan.md / reviews / evidence）
 
 ### 状态
@@ -511,7 +511,7 @@
 <a id="ch11-UI系统P2引用应用"></a>
 
 > **批次**：P2-3 B2（2026-10-25，staged-delivery）
-> **设计**：[样式与视觉](../设计文档/客户端/UI系统/UI系统总设计.md#ch-style) · 当时的样式工具设计（见 Git 历史）
+> **设计**：样式与视觉 · 当时的样式工具设计（见 Git 历史）
 > **方案与任务**：`.workflow/active/ui-p2-token-refs/`（plan.md / acceptance.md / tasks.md / test-plan.md / reviews / evidence）
 > **用户裁决**：D1＝方案 B（装配期应用）；D2＝refs 应用并入 `ui.style.colors-refresh`；D3＝状态色**本批令牌化**（未采纳豁免推荐；范围只辖自研三 widget，uGUI Selectable 留 B4）。
 
@@ -558,7 +558,7 @@
 <a id="ch12-UI系统P2设备预览矩阵"></a>
 
 > **批次**：P2-3 B3（2026-10-25，staged-delivery）
-> **设计**：[多端适配与输入](../设计文档/客户端/UI系统/UI系统总设计.md#ch-adaptation) · 当时的专用预览设计（见 Git 历史）
+> **设计**：多端适配与输入 · 当时的专用预览设计（见 Git 历史）
 > **方案与任务**：`.workflow/archive/20261025-231610-ui-p3-device-preview/`（plan.md / acceptance.md / tasks.md / test-plan.md / reviews / evidence；archive 2026-10-25T23:16）
 > **用户裁决**：D1＝自动批量截图；D2＝GameView 反射 SetSize＋容错降级；D3＝设备档案 JSON 单源（2026-10-25 验收确认「通过，按推荐」）。
 
@@ -612,7 +612,7 @@
 <a id="ch13-UI系统P2样式收口"></a>
 
 > **批次**：P2-3 B4（2026-10-26，staged-delivery）
-> **设计**：[样式与视觉](../设计文档/客户端/UI系统/UI系统总设计.md#ch-style) · 当时的样式工具设计（见 Git 历史） · [UI 制作规范 §7](../规范/04-UI制作与交接.md)
+> **设计**：样式与视觉 · 当时的样式工具设计（见 Git 历史） · UI 制作规范 §7
 > **方案与任务**：[.workflow/archive/20261026-201957-ui-p2-style-closure/](../../.workflow/archive/20261026-201957-ui-p2-style-closure/)（plan.md / acceptance.md / tasks.md / test-plan.md / reviews / evidence）
 > **用户裁决**：D1＝精确补 44 枚令牌；D2＝只标精确匹配的 37 个文本节点；D3＝Selectable 专用组件 + 5 枚令牌，运行时随主题注入（2026-10-26）。
 
@@ -665,7 +665,7 @@
 
 <a id="ch14-settings-system"></a>
 
-> 设计：[设置系统专项设计](../设计文档/客户端/UI系统/设置系统专项设计.md)。用户裁决：5 页签；图形覆盖走影子管线（阶段 B）；按键重绑 P2；本批先做「生成器落点 + 数据层 + 页签骨架 + 既有 4 项迁移」。
+> 设计：设置系统专项设计。用户裁决：5 页签；图形覆盖走影子管线（阶段 B）；按键重绑 P2；本批先做「生成器落点 + 数据层 + 页签骨架 + 既有 4 项迁移」。
 
 ### 范围与做法
 
@@ -709,7 +709,7 @@
 <a id="ch15-settings-binding-fix"></a>
 
 > **触发**：局内按 ESC（对局菜单）控制台报错（用户报障 2026-11-03）——`[SafeCall:UIForm[15].OnShow] LuaException`，页面被回滚（`PageFlow.Go[UI.Page_Settings]:UIForm[15] 初始化失败`）。
-> 设计：[设置页契约](../设计文档/客户端/UI系统/设置系统专项设计.md#6-页面与验收) · [UI 逻辑 API 参考 §3.2](../设计文档/客户端/UI系统/UI逻辑API参考.md) · [UI 命名与控件词表参考](../设计文档/客户端/UI系统/UI命名与控件词表参考.md)
+> 设计：设置页契约 · UI 逻辑 API 参考 §3.2 · UI 命名与控件词表参考
 
 ### 根因（三处同型：Lua 寻址面与运行期绑定索引不一致，且都落在「动态名字」盲区）
 
@@ -745,7 +745,7 @@
 
 ### 挂账（如实）
 
-- **动态名字盲区仍在规则侧**：`ContractReferenceRule` 只认字面量第一参，表驱动传名不进对账；本批用「全文名字形状字面量」用例兜住，规则本身未改（登记见 [工具链登记](../审计/客户端/登记/工具链.md)）。
+- **动态名字盲区仍在规则侧**：`ContractReferenceRule` 只认字面量第一参，表驱动传名不进对账；本批用「全文名字形状字面量」用例兜住，规则本身未改（登记见 工具链登记）。
 - **静态文案的静/动分面未落地**：设计 §7.4 目标为「静态文案全部走 `LTextKeyRef`，Lua 只写动态文案」；当前页仍由 Lua `SetTextKey` 写全部静态文案（契约 `text[]`＝0）。因此 `ui.contract.text-double-write` 无冲突，但迁移未做，随文案链路批次收口。
 - **图形三项与按键重绑仍未接线**（沿用第14章挂账）：渲染缩放/抗锯齿/阴影留阶段 B；`Button_Bindings` 为 P2。
 - **`Cot_*Panel` 的契约类型是容器**（`UnityEngine.RectTransform`）：受控 API 现阶段只用 `SetVisible`；若将来要动容器其它属性，按需给 `BindNode.CustomTypeName`。
@@ -794,3 +794,13 @@
 - 旧 CDN 内容与新 Prefab 字段布局的兼容性待做发布验收。当前产品关闭数值能力轴校验，不能靠 Bridge 下限隔离两套内容。发布前需打包迁移后的 Prefab，并验证渠道、版本准入和回退内容。
 - 编辑器恢复单一绑定生成入口。选中已保存的页面 Prefab 后，按节点命名补齐空的常用控件引用并写回 Prefab，保留手绑项。Editor 用生产 Prefab 的临时副本验证写回、保留手绑、重复运行不写、缺项报告、歧义不保存及跳过嵌套 Prefab。隔离复测前后生产 Prefab、Boot 场景及状态摘要一致，夹具已清理。L1 PullRequest 1,403 项通过，Editor 编译无错误。证据见 `Artifacts/client-simplification/ui/binding/`。
 - 已安装客户端须能在冷启动分别启用兼容的资源和 hot 代码。候选 `code/` 健康检查尚缺 AOT 装载接线，登记于客户端技术债。
+
+## 第20章 罗德岛暗黑机能风 UI 全量升级（参考明日方舟）
+
+> 2026-11-26，工作区未提交。设计口径同步更新至 `UI与设置系统专项设计` v2.1。
+
+- 视觉底座：在 `Assets/ShareResource/UI/Techwear/Sprites/` 程序化生成 12 张 4x 超采样抗锯齿机能风贴图（12px/8px 45° 切角底与框、12° 倾斜平行四边形主卡片、45° 工业警示斜纹带、战术微网格、四角瞄准标、菱形状态灯、渐变遮罩、机械滑块）；在 `Assets/ShareResource/UI/Motion/` 扩充 4 个罗德岛节奏 `UIMotionPreset`。
+- TMP 单源升级：`PageLogicBase`、`UIBindingGenerator`、7 个业务页面逻辑及 4 个列表行组件全量由 Legacy `Text` 升级为 `TMP_Text`（`NotoSansSC SDF` 单源），`LiteGame.Presentation.Business.asmdef` 补齐 `Unity.TextMeshPro` 引用；保留 `Dropdown` 组件契约并美化其下拉面板。经用户批准同步更新 `SettingsPagePlayModeTests`（1 处）与 `BattleHudMenuEditModeTests`（4 处 TMP 类型断言 + 大厅四入口二维互不重叠断言）。
+- 全量资产重塑（12 个 Prefab，经 `unity-pipeline` + `Assets/LiteGame/Editor/OneOff/ArknightsUi*.cs` 保存）：重塑 3 个系统反馈面（`Tmp_Dialog` 核销视觉空壳债、`Tmp_Loading`、`Tmp_Toast`）、4 个核心页（`Page_Login`、`Page_Offline`、`Page_Lobby` 保留全部现役入口与 3D 看板娘舞台并重排右侧非对称战术卡片矩阵、`Page_Room`）、3 个功能结算页（`Page_Settings` 严格保持路径契约、`Page_Result`、`Page_Records`），并精修 `Hud_Battle`（修长斜切血条、紧凑击杀播报条、等宽弹药与倒计时）与 `Hud_ShootingRangePanel`。
+- 验证证据：Unity 重编译 0 错误；`UIPageCheck` 12/12 页 0 缺失；1920×1080 离屏渲染二次审图确认零裁切零穿帮；Doc 门禁 0 违规 0 警告；L1 PullRequest 架构/命名空间/纪律守卫零新增失败（4 条既有存量红测未恶化）；EditMode `SpriteReferenceHygiene` 1/1、`UIU1` 23/23、`UITransition`/`SafeArea`/`DialogService` 全过，`BattleHudMenu` 本批相关 9/9 通过（2 条为既有存量红测）；Editor PlayMode 真实 `EventSystem.RaycastAll` 验证全部 9 个交互 Prefab 按钮/下拉/页签均首位命中。
+- 遗留与后续：本次 5 个一次性构建脚本位于 `Assets/LiteGame/Editor/OneOff/` 并已登记为「待退役」，待人工在编辑器中审定后触发集中退役；另 Unity 2022 `TestRunnerApi` 在本机 PlayMode 异步通道因域重载回调挂起，需后续排查工具链环境。

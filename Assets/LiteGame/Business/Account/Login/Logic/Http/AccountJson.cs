@@ -14,11 +14,12 @@ namespace LiteGame.Business.Account.Login.Logic.Http
         internal AccountJson(IJsonCodec codec)
             => _codec = codec ?? throw new ArgumentNullException(nameof(codec));
 
-        internal string BuildGuestLoginRequest(string requestId, string deviceId)
+        internal string BuildGuestLoginRequest(string requestId, string deviceId, string inviteCode = null)
             => _codec.Serialize(new GuestLoginRequest
             {
                 RequestId = requestId ?? "",
                 DeviceId = MetaWireLimits.TrimUtf8(deviceId, MetaWireLimits.ShortIdBytes),
+                InviteCode = string.IsNullOrEmpty(inviteCode) ? null : inviteCode,
             });
 
         internal MetaCall<GuestLoginInfo> ParseGuestLogin(string body)

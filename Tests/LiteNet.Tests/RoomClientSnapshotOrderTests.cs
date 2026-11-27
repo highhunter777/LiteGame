@@ -1,20 +1,13 @@
-using LiteGame.Battle.Session.Online.Logic.Network.Session;
-using LiteCodec;
-using Proto = LiteProtocol.Proto;
 using System;
-using System.Collections.Generic;
-using LiteProtocol;
+using LiteCodec.Snapshot;
+using LiteGame.Battle.Session.Online.Logic.Network.Session;
 using LiteNet.Transport;
+using LiteSim.World;
 using Xunit;
 
-using Server.Features.Room.Hosting;
-using Server.Apps.GameRoom.Monitor;
 namespace LiteNet.Tests
 {
-    /// <summary>
-    /// 客户端快照帧号单调守卫（P0）：快照走 Unreliable，UDP 可乱序；旧包不得回退
-    /// `LastSnapshotFrame`、不得再交给镜像/和解（否则血量/死亡/比分回退，插值窗口倒退）。
-    /// </summary>
+    /// <summary>客户端快照帧号单调守卫：UDP 乱序旧包与同帧重复包不得回退 LastSnapshotFrame。</summary>
     public sealed class RoomClientSnapshotOrderTests
     {
         private sealed class FakeTransport : IClientTransport
@@ -32,20 +25,20 @@ namespace LiteNet.Tests
             public void Dispose() { }
         }
 
-        private static Proto.StateSnapshot Snapshot(int frame)
-            => new Proto.StateSnapshot { Frame = frame, IsFull = false };
+        private static byte[] Snapshot(int frame)
+            => BinarySnapshotEncoder.EncodeFullCopy(frame, new WorldState { Frame = frame }, 0, 0L);
 
         [Fact]
         public void 旧快照与同帧重复包_不覆盖已应用帧()
         {
             var transport = new FakeTransport();
-            using var client = new global::LiteGame.Battle.Session.Online.Logic.Network.Session.RoomClient(transport);
+            using var client = new RoomClient(transport);
             int delivered = 0;
             client.OnSnapshot += _ => delivered++;
 
-            transport.Raise(PacketCodec.Encode(PacketType.StateSnapshot, Snapshot(5)));
-            transport.Raise(PacketCodec.Encode(PacketType.StateSnapshot, Snapshot(4)));   // 乱序旧包
-            transport.Raise(PacketCodec.Encode(PacketType.StateSnapshot, Snapshot(5)));   // 同帧重复
+            transport.Raise(Snapshot(5));
+            transport.Raise(Snapshot(4));
+            transport.Raise(Snapshot(5));
 
             Assert.Equal(1, delivered);
             Assert.Equal(5, client.LastSnapshotFrame);

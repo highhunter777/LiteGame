@@ -12,9 +12,9 @@ using Luban;
 
 namespace cfg
 {
-public sealed partial class mapobstacle : Luban.BeanBase
+public sealed partial class MapObstacle : Luban.BeanBase
 {
-    public mapobstacle(ByteBuf _buf) 
+    public MapObstacle(ByteBuf _buf) 
     {
         Kind = _buf.ReadInt();
         X = _buf.ReadFloat();
@@ -27,9 +27,9 @@ public sealed partial class mapobstacle : Luban.BeanBase
         Surface = _buf.ReadInt();
     }
 
-    public static mapobstacle Deserializemapobstacle(ByteBuf _buf)
+    public static MapObstacle DeserializeMapObstacle(ByteBuf _buf)
     {
-        return new mapobstacle(_buf);
+        return new MapObstacle(_buf);
     }
 
     public readonly int Kind;
@@ -42,7 +42,7 @@ public sealed partial class mapobstacle : Luban.BeanBase
     public readonly float Height;
     public readonly int Surface;
    
-    public const int __ID__ = -390644757;
+    public const int __ID__ = 1341868011;
     public override int GetTypeId() => __ID__;
 
     public override string ToString()

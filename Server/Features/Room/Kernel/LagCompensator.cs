@@ -3,11 +3,11 @@ using LiteSim.Combat.Events;
 using LiteSim.Combat.Shooting;
 using LiteSim;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Input;
 using LiteSim.Map;
 using LiteSim.Replay;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.World;
 
 
@@ -33,20 +33,20 @@ namespace Server.Features.Room.Kernel
             InvalidShooter = 3,
         }
 
-        private readonly SimWorldState _auth;
-        private readonly SimMapData _map;
+        private readonly WorldState _auth;
+        private readonly MapData _map;
         private readonly SnapshotRing _ring;
         private readonly int _playerCount;
         private readonly int _historyCapacity;
         /// <summary>房间玩法数值实例（回溯单系统共享同一装载值——技术债 #1：不读全局静态面）。</summary>
-        private readonly CombatValues _values;
+        private readonly CombatConfig _values;
         /// <summary>房间武器表实例（回溯单系统同链——武器门/伤害/射程的判定依据）。</summary>
-        private readonly WeaponTable _weapons;
+        private readonly WeaponCatalog _weapons;
 
         /// <summary>历史输入：玩家 → 帧号 → 该帧实际消费的输入（窗口容量 = LagCompHistory + 1）。</summary>
         private readonly global::LiteSim.Replay.InputFrameHistory[] _history;
         /// <summary>权威态暂存（回溯前拷贝、回溯后还原——复用一份，零运行期分配）。</summary>
-        private readonly SimWorldState _scratch;
+        private readonly WorldState _scratch;
         /// <summary>单系统执行用的输入槽（长度 = 玩家数，只放开火者那一条——其余玩家不参与判定）。</summary>
         private readonly SimInputFrame[] _fireInputs;
 
@@ -57,8 +57,8 @@ namespace Server.Features.Room.Kernel
         public long CompensatedCount;
         public long DegradedCount;
 
-        public LagCompensator(SimWorldState auth, in SimMapData map, int playerCount, SnapshotRing ring,
-            in CombatValues values, WeaponTable weapons)
+        public LagCompensator(WorldState auth, in MapData map, int playerCount, SnapshotRing ring,
+            in CombatConfig values, WeaponCatalog weapons)
         {
             _auth = auth;
             _map = map;                                  // 障碍是静态判定数据（回溯窗内逐帧同值——历史帧与当前帧同一份）
@@ -66,9 +66,9 @@ namespace Server.Features.Room.Kernel
             _values = values;
             _weapons = weapons;
             _ring = ring;                                   // 与 RoomRuntime.SnapshotHistory 同一份（权威循环每帧 Capture）
-            _scratch = new SimWorldState();
+            _scratch = new WorldState();
             _fireInputs = new SimInputFrame[playerCount];
-            _historyCapacity = SimConfig.LagCompHistory + 1;
+            _historyCapacity = SimConstants.LagCompHistory + 1;
             _history = new global::LiteSim.Replay.InputFrameHistory[playerCount];
             for (int i = 0; i < playerCount; i++) _history[i] = new global::LiteSim.Replay.InputFrameHistory(_historyCapacity, playerCount);
         }
@@ -91,7 +91,7 @@ namespace Server.Features.Room.Kernel
             int targetFrame = viewFrame;
 
             // 窗口 clamp（反作弊第一刀）：早于窗口下界 → 下界（用最老的历史态判定）；不早于当前帧 → 无回溯必要
-            int oldest = _auth.Frame - SimConfig.LagCompHistory;
+            int oldest = _auth.Frame - SimConstants.LagCompHistory;
             if (targetFrame < oldest) targetFrame = oldest;
             if (targetFrame < 0) targetFrame = 0;
 
@@ -99,7 +99,7 @@ namespace Server.Features.Room.Kernel
             fire.EntityId = entityId;
             fire.Buttons = SimInputFrame.ButtonFire | SimInputFrame.ButtonFireFlag;   // 回溯补判标记（服务器内部构造）
 
-            if (SimConfig.LagCompHistory <= 0 || targetFrame >= _auth.Frame) return RunDegraded(playerId, fire, targetFrame);
+            if (SimConstants.LagCompHistory <= 0 || targetFrame >= _auth.Frame) return RunDegraded(playerId, fire, targetFrame);
             if (!_ring.ContainsFrame(targetFrame)) return RunDegraded(playerId, fire, targetFrame);
             if (!TryGetHistorical(playerId, entityId, _auth.Frame, out SimInputFrame historical)) return RunDegraded(playerId, fire, targetFrame);
 
@@ -172,10 +172,10 @@ namespace Server.Features.Room.Kernel
         /// </summary>
         private void CopyCurrentShooter(int shooterSlot)
         {
-            if (shooterSlot < 0 || shooterSlot >= SimConfig.MaxEntities) return;
+            if (shooterSlot < 0 || shooterSlot >= SimConstants.MaxEntities) return;
 
-            ref EntitySlot current = ref _scratch.Entities[shooterSlot];
-            ref EntitySlot historical = ref _auth.Entities[shooterSlot];
+            ref EntityState current = ref _scratch.Entities[shooterSlot];
+            ref EntityState historical = ref _auth.Entities[shooterSlot];
 
             // 几何/输入语境取当前（客户端从当前预测位开枪）：
             historical.Pos = current.Pos;
@@ -183,14 +183,16 @@ namespace Server.Features.Room.Kernel
             historical.Yaw = current.Yaw;
             historical.Flags = current.Flags;
             historical.SelectedWeapon = current.SelectedWeapon;
-            historical.SemiFireArmed = current.SemiFireArmed;
+            _auth.Internals[shooterSlot].SemiFireArmed = _scratch.Internals[shooterSlot].SemiFireArmed;
+            if (_scratch.SpreadBloom != null && _auth.SpreadBloom != null)
+                _auth.SpreadBloom[shooterSlot] = _scratch.SpreadBloom[shooterSlot];
 
             // **生命/武器账本不同步回写**：同帧互杀时，先结算的射手可能已把后者 Hp 打到 0 并清空其武器行——但后者在视点帧确实开了这一枪，回溯必须用其**开火时**的生命与武器 （历史态）。
             if (current.Hp > 0)
             {
-                int weaponBase = shooterSlot * SimConfig.WeaponSlotsPerEntity;
+                int weaponBase = shooterSlot * SimConstants.WeaponSlotsPerEntity;
                 System.Array.Copy(_scratch.Weapons, weaponBase, _auth.Weapons, weaponBase,
-                    SimConfig.WeaponSlotsPerEntity);
+                    SimConstants.WeaponSlotsPerEntity);
             }
         }
 
@@ -206,8 +208,8 @@ namespace Server.Features.Room.Kernel
             int count = 0;
             for (int i = 0; i < _auth.Cmds.Count; i++)
             {
-                SimCommand cmd = _auth.Cmds.Items[i];
-                if (cmd.Kind == SimCommandKind.Damage && !CanApplyHistoricalHit(cmd.Target, targetFrame)) continue;
+                WorldCommand cmd = _auth.Cmds.Items[i];
+                if (cmd.Kind == WorldCommandKind.Damage && !CanApplyHistoricalHit(cmd.Target, targetFrame)) continue;
                 _auth.Cmds.Items[count++] = cmd;
             }
             _auth.Cmds.Count = count;
@@ -225,7 +227,7 @@ namespace Server.Features.Room.Kernel
         private bool CanApplyHistoricalHit(long entityId, int targetFrame)
         {
             if (!_scratch.TryResolve(entityId, out int slot)) return false;
-            ref EntitySlot current = ref _scratch.Entities[slot];
+            ref EntityState current = ref _scratch.Entities[slot];
             return current.Hp > 0 && current.LifeStartFrame <= targetFrame
                 && _scratch.Frame >= current.InvulnerableUntilFrame;
         }

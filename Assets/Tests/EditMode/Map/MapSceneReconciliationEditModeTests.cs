@@ -37,8 +37,8 @@ namespace LiteGame.Tests.EditMode
         {
             // 判定图：与线上同一份 bytes 经同一共享投影（服务端 ServerMapLoader／客户端 MapProvider 同源）
             byte[] bytes = File.ReadAllBytes(TablePath);
-            var table = new Tbmap(new ByteBuf(bytes));
-            SimMapData map = MapTableProjection.Project(table.GetOrDefault(MapTableProjection.DefaultMapId));
+            var table = new TbMap(new ByteBuf(bytes));
+            MapData map = MapTableProjection.Project(table.GetOrDefault(MapTableProjection.DefaultMapId));
 
             Scene scene = SceneManager.GetSceneByPath(ScenePath);
             bool openedHere = !(scene.IsValid() && scene.isLoaded);

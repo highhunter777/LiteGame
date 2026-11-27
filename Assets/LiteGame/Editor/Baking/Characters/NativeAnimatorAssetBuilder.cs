@@ -15,9 +15,22 @@ namespace LiteGame.Editor.Baking.Characters
     {
         private static readonly string[] ClipNames = {
             NativeAnimatorContract.IdleClip, NativeAnimatorContract.WalkClip, NativeAnimatorContract.RunClip,
-            NativeAnimatorContract.AimIdleClip, NativeAnimatorContract.ReloadClip, NativeAnimatorContract.DeathClip,
+            NativeAnimatorContract.AimIdleClip, NativeAnimatorContract.ReloadClip, NativeAnimatorContract.TakeGunClip,
+            NativeAnimatorContract.DeathClip,
             NativeAnimatorContract.AimForwardClip, NativeAnimatorContract.AimRightClip,
-            NativeAnimatorContract.AimBackClip, NativeAnimatorContract.AimLeftClip
+            NativeAnimatorContract.AimBackClip, NativeAnimatorContract.AimLeftClip,
+            NativeAnimatorContract.JumpStartClip, NativeAnimatorContract.JumpLoopClip,
+            NativeAnimatorContract.ClimbUpClip,
+            NativeAnimatorContract.MeleeLightAClip, NativeAnimatorContract.MeleeLightBClip,
+            NativeAnimatorContract.MeleeHeavyClip,
+            NativeAnimatorContract.MeleeIdleClip, NativeAnimatorContract.MeleeWalkClip,
+            NativeAnimatorContract.MeleeRunClip,
+            NativeAnimatorContract.MeleeRunFClip, NativeAnimatorContract.MeleeRunFRClip,
+            NativeAnimatorContract.MeleeRunRClip, NativeAnimatorContract.MeleeRunBRClip,
+            NativeAnimatorContract.MeleeRunBClip, NativeAnimatorContract.MeleeRunBLClip,
+            NativeAnimatorContract.MeleeRunLClip, NativeAnimatorContract.MeleeRunFLClip,
+            NativeAnimatorContract.PistolIdleClip, NativeAnimatorContract.PistolAimClip,
+            NativeAnimatorContract.PistolReloadClip
         };
         /// <summary>产品角色 prefab：Mask 骨架来源与控制器绑定目标（只含本项目使用的角色）。</summary>
         private static readonly string[] PrefabPaths = {
@@ -35,8 +48,12 @@ namespace LiteGame.Editor.Baking.Characters
             var clips = LoadSourceClips();
             ValidatePrefabs();
             var report = new List<string>();
-            var mask = SaveMask(CreateMask(), report);
-            var controller = SaveController(NativeAnimatorControllerRecipe.Create(clips, mask), report);
+            var mask = SaveMask(CreateMask(), NativeAnimatorContract.UpperBodyMaskPath, report);
+            var equipMask = SaveMask(CreateEquipArmsMask(), NativeAnimatorContract.EquipArmsMaskPath, report);
+            var controller = SaveController(NativeAnimatorControllerRecipe.Create(clips, mask, equipMask), report);
+            SaveArchetypeOverride(NativeAnimatorContract.ShotgunOverridePath, controller, report);
+            SaveMeleeOverride(NativeAnimatorContract.MeleeOverridePath, controller, clips, report);
+            SavePistolOverride(NativeAnimatorContract.PistolOverridePath, controller, clips, report);
             foreach (AnimationClip clip in controller.animationClips.Distinct())
             {
                 string clipPath = AssetDatabase.GetAssetPath(clip);
@@ -89,7 +106,8 @@ namespace LiteGame.Editor.Baking.Characters
             var mask = new AvatarMask { name = Path.GetFileNameWithoutExtension(NativeAnimatorContract.UpperBodyMaskPath) };
             for (int i = 0; i < (int)AvatarMaskBodyPart.LastBodyPart; i++)
                 mask.SetHumanoidBodyPartActive((AvatarMaskBodyPart)i, false);
-            foreach (var part in new[] { AvatarMaskBodyPart.Body, AvatarMaskBodyPart.Head, AvatarMaskBodyPart.LeftArm,
+            // 排除 Head（换弹/切枪只覆盖躯干与双臂，头部保持基础瞄准层盯准心，防止 TakeGun 甩头）。
+            foreach (var part in new[] { AvatarMaskBodyPart.Body, AvatarMaskBodyPart.LeftArm,
                 AvatarMaskBodyPart.RightArm, AvatarMaskBodyPart.LeftFingers, AvatarMaskBodyPart.RightFingers })
                 mask.SetHumanoidBodyPartActive(part, true);
 
@@ -98,14 +116,15 @@ namespace LiteGame.Editor.Baking.Characters
             try
             {
                 var animator = root.GetComponent<Animator>();
-                var legRoots = new List<Transform>();
-                foreach (var part in new[] { HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg })
+                var excludedRoots = new List<Transform>();
+                foreach (var part in new[] { HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg,
+                    HumanBodyBones.Neck, HumanBodyBones.Head })
                 {
-                    Transform leg = animator.GetBoneTransform(part);
-                    if (leg != null) legRoots.Add(leg);
+                    Transform bone = animator.GetBoneTransform(part);
+                    if (bone != null) excludedRoots.Add(bone);
                 }
                 Transform humanRoot = FindHumanRootBone(animator);
-                WalkMask(root.transform, string.Empty, false, humanRoot, legRoots, paths);
+                WalkMask(root.transform, string.Empty, false, humanRoot, excludedRoots, paths);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
 
@@ -142,9 +161,62 @@ namespace LiteGame.Editor.Baking.Characters
             return root != animator.transform ? root : null;
         }
 
-        private static AvatarMask SaveMask(AvatarMask candidate, List<string> report)
+        /// <summary>纯双臂切枪 Mask：关闭 Body 与 Head，只驱动左右臂与手指，ADS 切枪时躯干与头部保持稳态不后仰。</summary>
+        private static AvatarMask CreateEquipArmsMask()
         {
-            string path = NativeAnimatorContract.UpperBodyMaskPath;
+            var mask = new AvatarMask { name = Path.GetFileNameWithoutExtension(NativeAnimatorContract.EquipArmsMaskPath) };
+            for (int i = 0; i < (int)AvatarMaskBodyPart.LastBodyPart; i++)
+                mask.SetHumanoidBodyPartActive((AvatarMaskBodyPart)i, false);
+            foreach (var part in new[] { AvatarMaskBodyPart.LeftArm, AvatarMaskBodyPart.RightArm,
+                AvatarMaskBodyPart.LeftFingers, AvatarMaskBodyPart.RightFingers })
+                mask.SetHumanoidBodyPartActive(part, true);
+
+            var paths = new List<string>();
+            var root = PrefabUtility.LoadPrefabContents(PrefabPaths[0]);
+            try
+            {
+                var animator = root.GetComponent<Animator>();
+                var armRoots = new List<Transform>();
+                foreach (var part in new[] { HumanBodyBones.LeftShoulder, HumanBodyBones.RightShoulder })
+                {
+                    Transform bone = animator.GetBoneTransform(part);
+                    if (bone != null) armRoots.Add(bone);
+                }
+                if (armRoots.Count == 0)
+                {
+                    foreach (var part in new[] { HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm })
+                    {
+                        Transform bone = animator.GetBoneTransform(part);
+                        if (bone != null) armRoots.Add(bone);
+                    }
+                }
+                WalkOnlySubtrees(root.transform, string.Empty, false, armRoots, paths);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+
+            mask.transformCount = paths.Count;
+            for (int i = 0; i < paths.Count; i++)
+            {
+                mask.SetTransformPath(i, paths[i]);
+                mask.SetTransformActive(i, true);
+            }
+            return mask;
+        }
+
+        private static void WalkOnlySubtrees(Transform node, string path, bool insideIncluded,
+            IReadOnlyList<Transform> includedRoots, List<string> into)
+        {
+            foreach (Transform child in node)
+            {
+                string childPath = path.Length == 0 ? child.name : path + "/" + child.name;
+                bool childIncluded = insideIncluded || includedRoots.Contains(child);
+                if (childIncluded) into.Add(childPath);
+                WalkOnlySubtrees(child, childPath, childIncluded, includedRoots, into);
+            }
+        }
+
+        private static AvatarMask SaveMask(AvatarMask candidate, string path, List<string> report)
+        {
             var existing = AssetDatabase.LoadAssetAtPath<AvatarMask>(path);
             if (existing != null && EditorJsonUtility.ToJson(existing) == EditorJsonUtility.ToJson(candidate))
             {
@@ -189,6 +261,136 @@ namespace LiteGame.Editor.Baking.Characters
             AssetDatabase.SaveAssetIfDirty(existing);
             report.Add("written " + path);
             return existing;
+        }
+
+        private static void SaveArchetypeOverride(string path, RuntimeAnimatorController baseController, List<string> report)
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(path);
+            if (existing == null)
+            {
+                var created = new AnimatorOverrideController(baseController)
+                {
+                    name = Path.GetFileNameWithoutExtension(path)
+                };
+                AssetDatabase.CreateAsset(created, path);
+                AssetDatabase.SaveAssetIfDirty(created);
+                report.Add("written " + path);
+                return;
+            }
+            if (existing.runtimeAnimatorController != baseController)
+            {
+                existing.runtimeAnimatorController = baseController;
+                EditorUtility.SetDirty(existing);
+                AssetDatabase.SaveAssetIfDirty(existing);
+                report.Add("written " + path);
+                return;
+            }
+            report.Add("unchanged " + path);
+        }
+
+        private static void SaveMeleeOverride(string path, RuntimeAnimatorController baseController,
+            IReadOnlyDictionary<string, AnimationClip> clips, List<string> report)
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(path);
+            bool createdNew = false;
+            if (existing == null)
+            {
+                existing = new AnimatorOverrideController(baseController)
+                {
+                    name = Path.GetFileNameWithoutExtension(path)
+                };
+                AssetDatabase.CreateAsset(existing, path);
+                createdNew = true;
+            }
+            else if (existing.runtimeAnimatorController != baseController)
+            {
+                existing.runtimeAnimatorController = baseController;
+            }
+
+            var overrides = new List<KeyValuePair<AnimationClip, AnimationClip>>(existing.overridesCount);
+            existing.GetOverrides(overrides);
+            var desired = new Dictionary<string, AnimationClip>(StringComparer.Ordinal)
+            {
+                { NativeAnimatorContract.IdleClip, clips[NativeAnimatorContract.MeleeIdleClip] },
+                { NativeAnimatorContract.WalkClip, clips[NativeAnimatorContract.MeleeWalkClip] },
+                { NativeAnimatorContract.RunClip, clips[NativeAnimatorContract.MeleeRunClip] },
+                { NativeAnimatorContract.AimIdleClip, clips[NativeAnimatorContract.MeleeIdleClip] },
+            };
+            bool dirty = createdNew;
+            for (int i = 0; i < overrides.Count; i++)
+            {
+                AnimationClip orig = overrides[i].Key;
+                if (orig == null) continue;
+                AnimationClip target = desired.TryGetValue(orig.name, out AnimationClip mapped) ? mapped : null;
+                if (overrides[i].Value != target)
+                {
+                    overrides[i] = new KeyValuePair<AnimationClip, AnimationClip>(orig, target);
+                    dirty = true;
+                }
+            }
+            if (dirty)
+            {
+                existing.ApplyOverrides(overrides);
+                EditorUtility.SetDirty(existing);
+                AssetDatabase.SaveAssetIfDirty(existing);
+                report.Add("written " + path);
+            }
+            else
+            {
+                report.Add("unchanged " + path);
+            }
+        }
+
+        private static void SavePistolOverride(string path, RuntimeAnimatorController baseController,
+            IReadOnlyDictionary<string, AnimationClip> clips, List<string> report)
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(path);
+            bool createdNew = false;
+            if (existing == null)
+            {
+                existing = new AnimatorOverrideController(baseController)
+                {
+                    name = Path.GetFileNameWithoutExtension(path)
+                };
+                AssetDatabase.CreateAsset(existing, path);
+                createdNew = true;
+            }
+            else if (existing.runtimeAnimatorController != baseController)
+            {
+                existing.runtimeAnimatorController = baseController;
+            }
+
+            var overrides = new List<KeyValuePair<AnimationClip, AnimationClip>>(existing.overridesCount);
+            existing.GetOverrides(overrides);
+            var desired = new Dictionary<string, AnimationClip>(StringComparer.Ordinal)
+            {
+                { NativeAnimatorContract.IdleClip, clips[NativeAnimatorContract.PistolIdleClip] },
+                { NativeAnimatorContract.AimIdleClip, clips[NativeAnimatorContract.PistolAimClip] },
+                { NativeAnimatorContract.ReloadClip, clips[NativeAnimatorContract.PistolReloadClip] },
+            };
+            bool dirty = createdNew;
+            for (int i = 0; i < overrides.Count; i++)
+            {
+                AnimationClip orig = overrides[i].Key;
+                if (orig == null) continue;
+                AnimationClip target = desired.TryGetValue(orig.name, out AnimationClip mapped) ? mapped : null;
+                if (overrides[i].Value != target)
+                {
+                    overrides[i] = new KeyValuePair<AnimationClip, AnimationClip>(orig, target);
+                    dirty = true;
+                }
+            }
+            if (dirty)
+            {
+                existing.ApplyOverrides(overrides);
+                EditorUtility.SetDirty(existing);
+                AssetDatabase.SaveAssetIfDirty(existing);
+                report.Add("written " + path);
+            }
+            else
+            {
+                report.Add("unchanged " + path);
+            }
         }
 
         private static void BindPrefab(string path, RuntimeAnimatorController controller, List<string> report)

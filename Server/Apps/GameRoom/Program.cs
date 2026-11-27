@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading;
 using LiteSim;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Map;
 using LiteNet.Transport;
 using LiteNet.Security.Crypto;
@@ -45,18 +45,18 @@ namespace Server.Apps.GameRoom
                 Console.SetError(new System.IO.StreamWriter(Console.OpenStandardError(), utf8) { AutoFlush = true });
             }
 
-            var serverConfig = RoomServerConfig.Load(ResolveConfigPath(args));
+            var serverConfig = GameRoomConfig.Load(ResolveConfigPath(args));
             IInstanceRegistration localLobby = null;
             ISettlementSubmission localSettlement = null;
             if (localActors != null)
             {
-                if (!serverConfig.LobbyEnabled)
+                if (!serverConfig.Lobby.Enabled)
                     throw new InvalidOperationException("单进程开发入口需要配置 lobby 分区。");
                 if (!localActors.CanRoute(ActorInstanceRegistration.Route))
                     throw new InvalidOperationException("LocalDev 缺少 Meta Lobby 实例注册 Actor 路由；不回退 HTTP。");
                 localLobby = new ActorInstanceRegistration(localActors);
 
-                if (serverConfig.SettlementEnabled)
+                if (serverConfig.Settlement.Enabled)
                 {
                     if (!localActors.CanRoute(ActorSettlementSubmission.Route))
                         throw new InvalidOperationException(
@@ -65,16 +65,12 @@ namespace Server.Apps.GameRoom
                 }
             }
 
-            // 崩溃捕获（T0-2）：诊断启用即挂 UnhandledException 钩子——异常/堆栈/日志尾/buildHash 落崩溃件
-            //（Windows 尽力附 minidump）。尽早安装：后续任何装配/运行期未处理异常都在捕获面内。
             if (serverConfig.Diagnostics is { Enabled: true })
             {
                 Server.Features.Diagnostics.CrashCapture.Install(
-                    serverConfig.Diagnostics.Directory, ServerHost.ServerBuildHash,
+                    serverConfig.Diagnostics.Directory, GameRoomHost.ServerBuildHash,
                     serverConfig.Diagnostics.LogTailLines);
             }
-            // 宿主运行期调参（P2 批二）：排空宽限/看门狗/Ops 间隔/A 会话清理/重连票据/压实阈值一律走配置
-            // （`host_tuning` 分区可选，缺省 = 迁移前的字面量常量）——部署形态下调参不再需要改代码。
             HostTuning tuning = serverConfig.HostTuning;
 
             long durationMs = 0;
@@ -100,14 +96,14 @@ namespace Server.Apps.GameRoom
                     case "--envelope-key": if (i + 1 < args.Length) envelopeKeyBase64 = args[++i]; break;
                     case "--lobby-instance-key": if (i + 1 < args.Length) lobbyInstanceKeyBase64 = args[++i]; break;
                     case "--settlement-instance-key": if (i + 1 < args.Length) settlementInstanceKeyBase64 = args[++i]; break;
-                    case "--allow-insecure-local": allowInsecureLocal = true; break;
-                    case "--combat-table": if (i + 1 < args.Length) combatTableDir = args[++i]; break;
                     case "--ticket-key": if (i + 1 < args.Length) ticketKeys.Add(ParseTicketKeySpec(args[++i])); break;
+                    case "--tables": if (i + 1 < args.Length) combatTableDir = args[++i]; break;
+                    case "--allow-insecure-local": allowInsecureLocal = true; break;
                 }
             }
 
-            // 票据密钥环境变量形态（部署红线：密钥禁命令行明文——容器只经 env 注入，与另外三条密钥同款）
-            if (!string.IsNullOrWhiteSpace(ticketKeySpec)) ticketKeys.Add(ParseTicketKeySpec(ticketKeySpec));
+            if (ticketKeys.Count == 0 && !string.IsNullOrEmpty(ticketKeySpec))
+                ticketKeys.Add(ParseTicketKeySpec(ticketKeySpec));
 
             SecureEnvelopeOptions envelopeOptions = null;
             if (!string.IsNullOrWhiteSpace(envelopeKeyBase64))
@@ -119,35 +115,27 @@ namespace Server.Apps.GameRoom
                 throw new InvalidOperationException("RoomServer 默认拒绝裸 KCP：请提供 --envelope-key 或 LITENET_SECURE_ENVELOPE_KEY；仅本机联调可显式使用 --allow-insecure-local。");
             }
 
-            // 玩法数值/武器表装载（.bytes 表——与客户端同一份文件；fail-fast：数值缺失宁可起不来）。
             ServerTableLoad load = combatTableDir != null
                 ? ServerTableLoader.LoadTableBytes(combatTableDir)
                 : ServerTableLoader.LoadFromRepo();
-            CombatValues combat = load.Combat.ToValues();
-            WeaponTable weapons = load.Weapons;
-            // 规则默认值来自策略表（battlestrategy match.*）；显式配了规则的模板不被覆盖。
+            CombatConfig combat = load.Combat.ToConfig();
+            WeaponCatalog weapons = load.Weapons;
             int ruleTemplatesApplied = serverConfig.ApplyDefaultRules(load.Rules);
 
-            // 判定地图装载（《地图数据专项设计》§7：与数值/武器同一份 .bytes 目录；fail-fast——无图不得起权威局，D22）。
-            SimMapData map = combatTableDir != null
+            MapData map = combatTableDir != null
                 ? ServerMapLoader.LoadTableBytes(combatTableDir)
                 : ServerMapLoader.LoadFromRepo();
 
-            // 多图目录（多图批）：行键 → 判定图（缓存装载；缺行抛——建房路径转"拒绝进房"，fail-closed）。
-            // 默认图与首行键共用同一实例（`MapTableProjection.DefaultMapId`）——避免重复装载同一份表行。
             var mapCatalog = new ServerMapCatalog(
                 combatTableDir != null
-                    ? new Func<int, SimMapData>(id => ServerMapLoader.LoadTableBytes(combatTableDir, id))
+                    ? new Func<int, MapData>(id => ServerMapLoader.LoadTableBytes(combatTableDir, id))
                     : id => ServerMapLoader.LoadFromRepo(id),
                 map, LiteSim.Config.MapTableProjection.DefaultMapId);
 
-            // 票据验证器装配：生产**必须**传 key（fail-closed）。缺 key 不静默退回——显式告警（§6"不能悄悄退回 fake"）。
             if (portOverride.HasValue) serverConfig.OverridePort(portOverride.Value);
 
-            // Lobby 注册参数（配置了 lobby.url 才组装）：实例密钥经环境变量/命令行注入（不进配置文件，
-            // 《上云测试专项设计》§5"密钥经环境变量/Secret"——命令行明文仅本机联调）。
             LobbyRegistrationClient.Settings lobbySettings = null;
-            if (serverConfig.LobbyEnabled)
+            if (serverConfig.Lobby.Enabled)
             {
                 if (localLobby == null && string.IsNullOrWhiteSpace(lobbyInstanceKeyBase64))
                     throw new InvalidOperationException(
@@ -155,19 +143,17 @@ namespace Server.Apps.GameRoom
                 byte[] lobbyKey = localLobby == null ? DecodeInstanceKeyOrFail(lobbyInstanceKeyBase64, "Lobby 实例密钥") : null;
                 lobbySettings = new LobbyRegistrationClient.Settings
                 {
-                    Url = localLobby == null ? serverConfig.LobbyUrl : null,
-                    InstanceId = serverConfig.LobbyInstanceId,
+                    Url = localLobby == null ? serverConfig.Lobby.Url : null,
+                    InstanceId = serverConfig.Lobby.InstanceId,
                     InstanceKey = lobbyKey,
-                    AdvertiseHost = serverConfig.LobbyAdvertiseHost,
-                    HeartbeatIntervalMs = (int)serverConfig.LobbyHeartbeatIntervalMs,
-                    // 超时可配（P2 批二：此前写死 5000，与结算管道的 settlement.timeout_ms 口径不一）
+                    AdvertiseHost = serverConfig.Lobby.AdvertiseHost,
+                    HeartbeatIntervalMs = (int)serverConfig.Lobby.HeartbeatIntervalMs,
                     RequestTimeoutMs = tuning.LobbyRequestTimeoutMs,
                 };
             }
 
-            // settlement.submit_url controls enablement; only the HTTP route requires a separate credential.
             SettlementSubmitService.Settings settlementSettings = null;
-            if (serverConfig.SettlementEnabled)
+            if (serverConfig.Settlement.Enabled)
             {
                 byte[] settlementKey = null;
                 if (localSettlement == null)
@@ -181,12 +167,11 @@ namespace Server.Apps.GameRoom
                 }
                 settlementSettings = new SettlementSubmitService.Settings
                 {
-                    Url = localSettlement == null ? serverConfig.SettlementSubmitUrl : null,
+                    Url = localSettlement == null ? serverConfig.Settlement.SubmitUrl : null,
                     InstanceKey = settlementKey,
-                    IntervalMs = (int)serverConfig.SettlementIntervalMs,
-                    MaxBackoffMs = (int)serverConfig.SettlementMaxBackoffMs,
-                    RequestTimeoutMs = (int)serverConfig.SettlementTimeoutMs,
-                    // 奖励换算（P3：占位改显式接缝）——当前口径 = 无经济（逐玩家 delta 0）。
+                    IntervalMs = (int)serverConfig.Settlement.IntervalMs,
+                    MaxBackoffMs = (int)serverConfig.Settlement.MaxBackoffMs,
+                    RequestTimeoutMs = (int)serverConfig.Settlement.TimeoutMs,
                     RewardPolicy = NoEconomyRewardPolicy.Instance,
                 };
             }
@@ -204,17 +189,13 @@ namespace Server.Apps.GameRoom
             }
 
             HostLog.Raw($"[RoomServer] 配置：{serverConfig.Describe()}（{serverConfig.SourcePath}）");
-            HostLog.Raw($"[RoomServer] 启动（端口 {serverConfig.Port} / 容量 {serverConfig.MaxRooms} 房 / 模板 [{string.Join(",", serverConfig.TemplateIds)}] / {SimConfig.TickRate}Hz 权威步 / 快照频率与 AOI 按房间模板）");
-            HostLog.Raw($"[RoomServer] buildHash={ServerHost.ServerBuildHash}（源码内容哈希——Sim 或协议一改即变）");
+            HostLog.Raw($"[RoomServer] 启动（端口 {serverConfig.Port} / 容量 {serverConfig.MaxRooms} 房 / 模板 [{string.Join(",", serverConfig.TemplateIds)}] / {SimConstants.TickRate}Hz 权威步 / 快照频率与 AOI 按房间模板）");
+            HostLog.Raw($"[RoomServer] buildHash={GameRoomHost.ServerBuildHash}（源码内容哈希——Sim 或协议一改即变）");
             HostLog.Raw($"[RoomServer] 战斗策略（表默认）：规则 {load.Rules.DurationFrames}/{load.Rules.KillLimit}/" +
                 $"{load.Rules.RespawnDelayFrames}/{load.Rules.SpawnProtectionFrames} 已应用到 {ruleTemplatesApplied} 个未显式配置的模板");
             HostLog.Raw($"[RoomServer] 玩法数值（装载实例——所有房间同一份）：move={combat.MoveSpeed} " +
                 $"gravity={combat.Gravity} hp={combat.EntityHp} dmg={combat.BaseDamage}±{combat.DamageSpread}");
 
-            // 预置房间：**不预置**——单进程多房间下所有房间首次进房时按配置模板创建（懒创建），
-            // 容量上限 max_rooms 就是全部房间数。预置一个房间会白占一格，且"该预置哪个 roomId"没有依据。
-
-            // ---- 组合根（2026-10-08 批1：MS DI）——对象图装配在 HostAssembly，见《服务端宿主装配收敛专项设计》----
             var services = new ServiceCollection();
             HostAssembly.Register(services, new HostAssembly.Inputs
             {
@@ -222,10 +203,10 @@ namespace Server.Apps.GameRoom
                 Audience = audience,
                 TicketValidator = ticketValidator,
                 EnvelopeOptions = envelopeOptions,
-                CombatValues = combat,
+                CombatConfig = combat,
                 Weapons = weapons,
                 Map = map,
-                MapCatalog = mapCatalog.Resolve,       // 多图批：房间按票据行键取图（缺行 fail-closed 抛→拒绝进房）
+                MapCatalog = mapCatalog.Resolve,
                 GameplayDigestBase = load.Digest,
                 Lobby = lobbySettings,
                 LocalLobbyRegistration = localLobby,
@@ -234,23 +215,18 @@ namespace Server.Apps.GameRoom
             });
             using var provider = HostAssembly.Build(services);
 
-            // 解析序=创建序：outbox → transport → host。
-
-            // 结算 Outbox（§11.3"本地持久 Outbox"；排空第 4 步的落地面）。启动时续接既有日志：
-            // 进程重启后待提交条目不丢（重启恢复面）；坏行（崩溃半行）跳过并计数。
             var settlementOutbox = provider.GetRequiredService<FileSettlementOutbox>();
             if (settlementOutbox.Count > 0 || settlementOutbox.SkippedCorruptLines > 0)
                 HostLog.Raw($"[RoomServer] 结算日志重放：待提交 {settlementOutbox.Count} 条（坏行跳过 {settlementOutbox.SkippedCorruptLines}）");
 
-            _ = provider.GetRequiredService<IRoomTransport>();      // 仅锁定创建序（宿主工厂取回同一单例）
+            _ = provider.GetRequiredService<IRoomTransport>();
             HostLog.Raw(envelopeOptions == null
                 ? "[RoomServer] !! 安全信封未启用：仅允许本机联调，不得暴露公网"
                 : "[RoomServer] 安全信封已启用（AES-256-GCM / HKDF-SHA256 / 64 位重放窗口）");
 
-            var host = provider.GetRequiredService<ServerHost>();
+            var host = provider.GetRequiredService<GameRoomHost>();
             host.Ops.PrintEnabled = !quiet;
 
-            // /metrics 零依赖文本出口（R4 第一批）：metrics_port > 0 启用（缺省 0 = 关闭，行为零变化）。
             host.Ops.BindRoomsGauge(() => host.RoomCount);
             using var metrics = serverConfig.MetricsPort > 0
                 ? new MetricsHttpListener(() => host.Ops.FormatMetrics())
@@ -270,12 +246,10 @@ namespace Server.Apps.GameRoom
                 }
             }
 
-            // 运维（GM）端点（《云端GM通道专项设计》§1/§4）：**写面**，启用条件比 /metrics 严——
-            // gm_port>0 **且** 密钥非空才创建；任一不满足即不开（fail-closed）。Start 失败同 metrics 走告警降级。
             byte[] gmKeyBytes = System.Text.Encoding.UTF8.GetBytes(
-                Environment.GetEnvironmentVariable(EnvVars.GmKey) ?? string.Empty);
-            using GmHttpListener gmListener = serverConfig.GmPort > 0 && gmKeyBytes.Length > 0
-                ? new GmHttpListener(gmKeyBytes, action => host.GmSubmit(action),
+                Environment.GetEnvironmentVariable(EnvVars.GMKey) ?? string.Empty);
+            using GMHttpListener gmListener = serverConfig.GMPort > 0 && gmKeyBytes.Length > 0
+                ? new GMHttpListener(gmKeyBytes, action => host.GMSubmit(action),
                     () => host.RoomSummaries(includeHidden: true),
                     diagList: () => host.DiagnosticsFileList(),
                     diagResolve: name => host.DiagnosticsResolveFile(name))
@@ -284,49 +258,42 @@ namespace Server.Apps.GameRoom
             {
                 try
                 {
-                    gmListener.Start(serverConfig.GmPort, serverConfig.GmBind);
-                    // 只回显绑定面与端口——**不回显密钥**（密钥红线同 §5）
-                    HostLog.Raw($"[RoomServer] 运维(GM)端点已启用：http://{serverConfig.GmBind}:{serverConfig.GmPort}/gm/*"
-                        + $"（仅 POST + 头 {GmHttpListener.KeyHeaderName}；动作在权威循环执行）");
+                    gmListener.Start(serverConfig.GMPort, serverConfig.GMBind);
+                    HostLog.Raw($"[RoomServer] 运维(GM)端点已启用：http://{serverConfig.GMBind}:{serverConfig.GMPort}/gm/*"
+                        + $"（仅 POST + 头 {GMHttpListener.KeyHeaderName}；动作在权威循环执行）");
                 }
                 catch (Exception ex)
                 {
-                    HostLog.Raw($"[RoomServer] !! 运维端点启动失败（{serverConfig.GmBind}:{serverConfig.GmPort}：{ex.Message}）"
+                    HostLog.Raw($"[RoomServer] !! 运维端点启动失败（{serverConfig.GMBind}:{serverConfig.GMPort}：{ex.Message}）"
                         + "——宿主继续运行，无 GM 端点");
                     gmListener.Dispose();
                 }
             }
-            else if (serverConfig.GmPort > 0)
+            else if (serverConfig.GMPort > 0)
             {
-                HostLog.Raw($"[RoomServer] !! 运维(GM)端点未启用：{EnvVars.GmKey} 为空——写端点无密钥即不开");
+                HostLog.Raw($"[RoomServer] !! 运维(GM)端点未启用：{EnvVars.GMKey} 为空——写端点无密钥即不开");
             }
 
-            // Lobby 注册客户端（解析在宿主之后——创建序=解析序，释放逆序天然"先停心跳、再收宿主"）。
             LobbyRegistrationClient lobbyClient = provider.GetService<LobbyRegistrationClient>();
             if (lobbyClient != null)
             {
-                string route = localLobby == null ? serverConfig.LobbyUrl : "local-mailbox";
-                HostLog.Raw($"[RoomServer] Lobby 注册已启用：route={route} instance={serverConfig.LobbyInstanceId} advertise={serverConfig.LobbyAdvertiseHost}:{host.BoundPort} 心跳={serverConfig.LobbyHeartbeatIntervalMs}ms");
+                string route = localLobby == null ? serverConfig.Lobby.Url : "local-mailbox";
+                HostLog.Raw($"[RoomServer] Lobby 注册已启用：route={route} instance={serverConfig.Lobby.InstanceId} advertise={serverConfig.Lobby.AdvertiseHost}:{host.BoundPort} 心跳={serverConfig.Lobby.HeartbeatIntervalMs}ms");
                 lobbyClient.Start();
             }
 
-            // 结算提交管道（解析在 Lobby 之后——释放逆序先停提交、再停心跳、再收宿主）。
-            // 启动即从日志待提交面续投（重启恢复面：条目在 Outbox 日志，不在本服务内存）。
             SettlementSubmitService settlementSubmit = provider.GetService<SettlementSubmitService>();
             if (settlementSubmit != null)
             {
-                string route = localSettlement == null ? $"http url={serverConfig.SettlementSubmitUrl}" : "local-mailbox";
-                HostLog.Raw($"[RoomServer] 结算提交管道已启用：route={route} 待提交={settlementSubmit.PendingCount} 间隔={serverConfig.SettlementIntervalMs}ms 退避上限={serverConfig.SettlementMaxBackoffMs}ms");
+                string route = localSettlement == null ? $"http url={serverConfig.Settlement.SubmitUrl}" : "local-mailbox";
+                HostLog.Raw($"[RoomServer] 结算提交管道已启用：route={route} 待提交={settlementSubmit.PendingCount} 间隔={serverConfig.Settlement.IntervalMs}ms 退避上限={serverConfig.Settlement.MaxBackoffMs}ms");
                 settlementSubmit.Start();
             }
 
-            // --port 是宿主级覆盖（配置文件里的 port 是同一个值的来源；此处允许验收脚本临时换端口）。
-            // 通过配置对象自身复用来覆盖：ServerHost 从 RoomServerConfig.Port 取监听端口。
-
-            var loop = provider.GetRequiredService<Pump>();   // LoopStats 接线在装配工厂内
+            var loop = provider.GetRequiredService<Pump>();
             if (durationMs > 0)
             {
-                loop.Run(durationMs);                       // 验收形态：跑满时长即退出
+                loop.Run(durationMs);
                 var stats = loop.Stats;
                 HostLog.Raw($"[RoomServer] 跑满 {durationMs}ms：房间数={host.RoomCount} ticks={stats.Ticks} " +
                     $"掉时债={stats.DroppedTimeMs}ms 放弃追帧={stats.CatchUpAbandoned} 泵失败={stats.PumpFailures}"
@@ -334,7 +301,6 @@ namespace Server.Apps.GameRoom
             }
             else
             {
-                // 常驻形态：Ctrl+C 触发**优雅关闭**（§12 优雅关闭 2→4 步；不再直接杀进程）。
                 using var shutdown = new ManualResetEventSlim(false);
                 using var registration = stopping?.Register(shutdown.Set);
                 using var sigterm = stopping.HasValue ? null : TryRegisterSigterm(shutdown);
@@ -353,7 +319,6 @@ namespace Server.Apps.GameRoom
                 shutdown.Wait();
 
                 HostLog.Raw("[RoomServer] 收到停止信号 → 开始排空");
-                // §12 第 3 步"在配置时限内完成对局"：时限本身可配（host_tuning.drain_grace_ms）
                 host.BeginDrain(host.CurrentMs + tuning.DrainGraceMs);
                 var drainWatch = System.Diagnostics.Stopwatch.StartNew();
                 while (!host.DrainComplete
@@ -361,39 +326,29 @@ namespace Server.Apps.GameRoom
                 {
                     Thread.Sleep(50);
                 }
-                // Pump 必须退出后才能 Flush 或释放宿主。
                 if (!loop.Stop())
                 {
                     HostLog.Raw($"[RoomServer] !! 权威循环未在 {Pump.DefaultStopTimeoutMs}ms 内退出（帧体阻塞）——再等 3s");
                     if (!loop.Stop(3000))
                     {
-                        // 抛异常同样会触发 DI 容器和 LocalDev 的 finally。
                         Environment.FailFast("[RoomServer] Pump did not stop after two shutdown waits; terminating the process without flushing the outbox or disposing the host.");
                     }
                 }
 
-                // §12 第 4 步：刷新 Outbox 到持久介质（逐条 write-through 已落盘，此处为收口确认）；
-                // 未提交条目保持在日志中可重试——下次启动的"结算日志重放"即恢复面。
                 host.FlushSettlementOutbox();
                 HostLog.Raw(host.DrainComplete
                     ? $"[RoomServer] 排空完成（{drainWatch.ElapsedMilliseconds}ms）：房间数={host.RoomCount} drainTimeout={host.Ops.RoomsDrainTimedOut} 结算在盒={host.SettlementOutboxPending}（待提交）"
                     : $"[RoomServer] 排空未在时限内完成（{drainWatch.ElapsedMilliseconds}ms）——按超时退出（结算在盒={host.SettlementOutboxPending}）");
             }
-
         }
 
-        /// <summary>取 --config 的值；缺省用配置类给出的相对路径（相对工作目录）。</summary>
         static string ResolveConfigPath(string[] argv)
         {
             for (int i = 0; i < argv.Length; i++)
                 if (argv[i] == "--config" && i + 1 < argv.Length) return argv[i + 1];
-            return RoomServerConfig.DefaultRelativePath;
+            return GameRoomConfig.DefaultRelativePath;
         }
 
-        /// <summary>
-        /// 票据验签密钥 <c>&lt;kid&gt;:&lt;base64&gt;</c>（--ticket-key 与 LITENET_TICKET_KEY 共用解析——
-        /// 部署形态走环境变量）。格式错也不把密钥原文带进异常（原值不回显）。
-        /// </summary>
         static JoinTicketKey ParseTicketKeySpec(string spec)
         {
             int sep = (spec ?? string.Empty).IndexOf(':');
@@ -402,10 +357,6 @@ namespace Server.Apps.GameRoom
             return JoinTicketKey.FromBase64(spec.Substring(0, sep), spec.Substring(sep + 1));
         }
 
-        /// <summary>
-        /// 实例密钥 Base64 解码（两条凭据分权各自提供——报错文案经 <paramref name="label"/> 区分）；
-        /// 非 Base64 即拒启，原值不回显（《上云测试专项设计》§5 密钥纪律）。
-        /// </summary>
         static byte[] DecodeInstanceKeyOrFail(string base64, string label)
         {
             try
@@ -418,16 +369,13 @@ namespace Server.Apps.GameRoom
             }
         }
 
-        /// <summary>
-        /// SIGTERM 排空接线（《上云测试专项设计》§5）：容器 stop/K8s 停止信号与 Ctrl+C 走同一排空路径 （BeginDrain → DrainComplete → Flush → Dispose）。
-        /// </summary>
         static PosixSignalRegistration TryRegisterSigterm(ManualResetEventSlim shutdown)
         {
             try
             {
                 return PosixSignalRegistration.Create(PosixSignal.SIGTERM, context =>
                 {
-                    context.Cancel = true;          // 阻止默认终止——交给排空链收尾
+                    context.Cancel = true;
                     shutdown.Set();
                 });
             }
@@ -436,23 +384,14 @@ namespace Server.Apps.GameRoom
                 return null;
             }
         }
-
     }
 
-    /// <summary>
-    /// 房间侧环境变量名（P2 批二收口）：名字是**部署契约**——部署脚本与文档必须与代码同名， 字面量散在多处时改名会静默漏改（表现为"密钥注入了但服务说没注入"）。
-    /// </summary>
     static class EnvVars
     {
         public const string EnvelopeKey = "LITENET_SECURE_ENVELOPE_KEY";
         public const string LobbyInstanceKey = "LITENET_LOBBY_INSTANCE_KEY";
         public const string SettlementInstanceKey = "LITENET_SETTLEMENT_INSTANCE_KEY";
         public const string TicketKey = "LITENET_TICKET_KEY";
-
-        /// <summary>
-        /// 运维（GM）端点共享密钥（《云端GM通道专项设计》§4）。**只走环境变量**——不进 roomserver.json、
-        /// 不进仓库；**值为空 ⇒ 端点不启用**（写面 fail-closed）。
-        /// </summary>
-        public const string GmKey = "LITENET_GM_KEY";
+        public const string GMKey = "LITENET_GM_KEY";
     }
 }

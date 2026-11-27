@@ -52,7 +52,8 @@ namespace LiteGame.App
             _host = host ?? throw new ArgumentNullException(nameof(host));
             _hostObject = hostObject ?? throw new ArgumentNullException(nameof(hostObject));
 
-            _composition = new CompositionRoot(devSession: DevHooks.Current?.CreateSession(_hostObject));
+            DevHooks.Current?.BindHost(_hostObject);
+            _composition = new CompositionRoot();
             _host.CompositionRoot(_composition);
         }
 

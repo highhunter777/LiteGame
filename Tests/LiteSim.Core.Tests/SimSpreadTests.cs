@@ -14,7 +14,7 @@ namespace LiteSim.Tests
     /// </summary>
     public sealed class SimSpreadTests
     {
-        private static readonly SimMapData NoMap = new SimMapData();
+        private static readonly MapData NoMap = new MapData();
 
         /// <summary>两向量夹角（弧度；测试侧可用 System.Math——Sim 机制侧才受 R1 纪律把守）。</summary>
         private static double AngleBetween(in SimVector3 a, in SimVector3 b)
@@ -38,7 +38,7 @@ namespace LiteSim.Tests
         }
 
         [Theory]
-        [InlineData(0.0f)]        // 水平弹道（俯视角常态）
+        [InlineData(0.0f)]        // 水平弹道
         [InlineData(0.5235988f)]  // 俯角 30°
         public void 锥角上界_偏转后与轴夹角不超偏转角(float pitch)
         {

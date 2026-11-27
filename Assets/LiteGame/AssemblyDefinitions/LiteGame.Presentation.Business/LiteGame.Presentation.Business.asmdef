@@ -7,7 +7,8 @@
         "LiteGame.App.Contracts",
         "LiteGame.HotFramework",
         "LiteGame.Logic.Business",
-        "UniTask"
+        "UniTask",
+        "Unity.TextMeshPro"
     ],
     "autoReferenced": false
 }

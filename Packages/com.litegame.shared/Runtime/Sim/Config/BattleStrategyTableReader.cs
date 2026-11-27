@@ -10,7 +10,7 @@ namespace LiteSim.Config
     /// </summary>
     public static class BattleStrategyTableReader
     {
-        /// <summary>表行键（与 #battlestrategy.xlsx 的 id 列一一对应）。</summary>
+        /// <summary>表行键（与 battle_strategy.xlsx 的 id 列一一对应）。</summary>
         public static class Keys
         {
             public const string MatchDurationFrames = "match.duration_frames";
@@ -61,23 +61,23 @@ namespace LiteSim.Config
         }
 
         /// <summary>读整数行；缺表/缺行/空串 → <paramref name="fallback"/>。</summary>
-        public static int Int(cfg.Tbbattlestrategy table, string key, int fallback)
+        public static int Int(cfg.TbBattleStrategy table, string key, int fallback)
         {
-            cfg.battlestrategy row = table?.GetOrDefault(key);
+            cfg.BattleStrategy row = table?.GetOrDefault(key);
             return row == null ? fallback : row.IntValue;
         }
 
         /// <summary>读浮点行；缺表/缺行 → <paramref name="fallback"/>。</summary>
-        public static float Float(cfg.Tbbattlestrategy table, string key, float fallback)
+        public static float Float(cfg.TbBattleStrategy table, string key, float fallback)
         {
-            cfg.battlestrategy row = table?.GetOrDefault(key);
+            cfg.BattleStrategy row = table?.GetOrDefault(key);
             return row == null ? fallback : row.FloatValue;
         }
 
         /// <summary>读字符串行；缺表/缺行/空串 → <paramref name="fallback"/>。</summary>
-        public static string String(cfg.Tbbattlestrategy table, string key, string fallback)
+        public static string String(cfg.TbBattleStrategy table, string key, string fallback)
         {
-            cfg.battlestrategy row = table?.GetOrDefault(key);
+            cfg.BattleStrategy row = table?.GetOrDefault(key);
             return row == null || string.IsNullOrEmpty(row.StringValue) ? fallback : row.StringValue;
         }
 
@@ -85,7 +85,7 @@ namespace LiteSim.Config
         /// 规则四值投影（客户端本地测试房与服务端房间默认共用同一读取口径）。
         /// 表值越界/非法 → <see cref="InvalidDataException"/>（配置错误 fail-fast，不静默回落）。
         /// </summary>
-        public static MatchRules ReadRules(cfg.Tbbattlestrategy table, MatchRules fallback)
+        public static MatchRules ReadRules(cfg.TbBattleStrategy table, MatchRules fallback)
         {
             try
             {
@@ -93,7 +93,9 @@ namespace LiteSim.Config
                     Int(table, Keys.MatchDurationFrames, fallback.DurationFrames),
                     Int(table, Keys.MatchKillLimit, fallback.KillLimit),
                     Int(table, Keys.MatchRespawnDelayFrames, fallback.RespawnDelayFrames),
-                    Int(table, Keys.MatchSpawnProtectionFrames, fallback.SpawnProtectionFrames));
+                    Int(table, Keys.MatchSpawnProtectionFrames, fallback.SpawnProtectionFrames),
+                    fallback.WarmupFrames,
+                    fallback.LoadoutWindowFrames);
             }
             catch (System.ArgumentOutOfRangeException ex)
             {

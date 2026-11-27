@@ -8,9 +8,10 @@ using System.Text;
 using LiteFramework;
 using UnityEngine;
 using LiteGame.Dev.Assembly;
-using LiteGame.Battle.Dev.Diagnostics;
+using LiteGame.Dev.Diagnostics;
 using LiteGame.Dev.Kernel;
-using LiteGame.Battle.Dev.Session;
+using LiteGame.Dev.Cheats;
+using LiteGame.Dev.LocalTest;
 using LiteGame.Dev.Input;
 using LiteGame.Dev.UI.Hud;
 using LiteFramework.Core.Logging;
@@ -194,6 +195,8 @@ namespace LiteGame.Dev.UI.Hud
         {
             LoadPrefs();
             _sectionOptions.ShowStat = ShowSection;
+            // 启动可见性由 Boot 宿主配置决定（DevHudStartHidden）；开合状态不持久化，F1 仍是运行期唯一开关。
+            _visible = !DevStartupConfig.ResolveDevHudStartHidden();
         }
 
         private void Start()

@@ -1,5 +1,6 @@
 using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteGame.Battle.Combat.Input.Logic;
+using LiteGame.Battle.Combat.Weapons.Presentation;
 using LiteGame.Battle.Simulation.Prediction.Logic;
 using System;
 using LiteFramework;
@@ -32,9 +33,16 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
     /// </summary>
     public interface IBattleDevOverlay
     {
-        /// <summary>进局装配（register = 命中反馈消费者登记口——自瞄验证件要吃命中事件）。</summary>
+        /// <summary>进局装配（register = 命中反馈消费者登记口——自瞄验证件与弹道调试件要吃命中事件）。</summary>
         void Attach(RollbackSim sim, long localEntityId, InputService input,
             Action<IHitFeedbackConsumer> register);
+
+        /// <summary>离线靶场装配（无 RollbackSim，直读本地 WorldState）。</summary>
+        void AttachOffline(LiteSim.World.WorldState state, long localEntityId, InputService input,
+            Action<IHitFeedbackConsumer> register) { }
+
+        /// <summary>注入当前准心世界落点读口（供测试弹道脱靶参考线保留真实俯仰角）。</summary>
+        void SetAimPointSource(Func<UnityEngine.Vector3?> aimPointOf) { }
 
         /// <summary>渲染帧采样**之前**的驱动（自瞄必须早于采样换源）。</summary>
         void TickPreSample();
@@ -66,19 +74,22 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
         private readonly AudioService _audio;
         private readonly CommandBus _commands;
         private readonly CrosshairFeelProfile _crosshairFeel;
-        private readonly IDevSession _dev;
+        private readonly Func<bool?> _laserSightOverride;
+        private readonly Func<bool> _damageNumbersEnabled;
         private readonly IBattleLookPreferences _lookPreferences;
         private readonly RootMotionDigestHolder _rootMotionDigest;   // 根位移摘要登记口（容器装配期单实例）
         private readonly Func<IBattleDevOverlay> _devOverlayOf;      // 开发叠加层来源（装配期注入；发布 null）
         private readonly Func<BattleStrategyProfile> _strategy;               // 策略表投影（延迟到对局创建）
+        private readonly Func<WeaponPresentationCatalog> _weaponPresentation; // 武器表现目录投影
         private BattleViewRig _last;                     // 真 rig（诊断读口；Dispose 即置空）
 
         public BattleViewGroupFactory(IContentService content, InputService input, ICameraService camera,
             IVfxService vfx, IWorldClock worldClock, AudioService audio, CommandBus commands,
-            CrosshairFeelProfile crosshairFeel, IDevSession dev,
+            CrosshairFeelProfile crosshairFeel, Func<bool?> laserSightOverride, Func<bool> damageNumbersEnabled,
             IBattleLookPreferences lookPreferences, RootMotionDigestHolder rootMotionDigest,
             Func<IBattleDevOverlay> devOverlayOf = null,
-            Func<BattleStrategyProfile> strategy = null)
+            Func<BattleStrategyProfile> strategy = null,
+            Func<WeaponPresentationCatalog> weaponPresentation = null)
         {
             _content = content ?? throw new ArgumentNullException(nameof(content));
             _input = input;
@@ -88,11 +99,13 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
             _audio = audio;
             _commands = commands;
             _crosshairFeel = crosshairFeel;
-            _dev = dev;
+            _laserSightOverride = laserSightOverride;
+            _damageNumbersEnabled = damageNumbersEnabled;
             _lookPreferences = lookPreferences;
             _rootMotionDigest = rootMotionDigest;
             _devOverlayOf = devOverlayOf;
             _strategy = strategy;
+            _weaponPresentation = weaponPresentation;
         }
 
         /// <inheritdoc />
@@ -100,19 +113,23 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
 
         public IBattleViewGroup Create(ClientScope account, Action<SimVector3> teleportDispatch)
         {
-            return CreateCore(account, teleportDispatch, _dev, _devOverlayOf?.Invoke());
+            return CreateCore(account, teleportDispatch, _laserSightOverride, _damageNumbersEnabled, _devOverlayOf?.Invoke());
         }
 
         public IOfflineBattleViewGroup CreateOffline(ClientScope scope)
-            => CreateCore(scope, null, null, null);
+            => CreateCore(scope, null, _laserSightOverride, _damageNumbersEnabled, _devOverlayOf?.Invoke());
 
         private LastCreatedDecorator CreateCore(ClientScope scope, Action<SimVector3> teleportDispatch,
-            IDevSession dev, IBattleDevOverlay devOverlay)
+            Func<bool?> laserSightOverride, Func<bool> damageNumbersEnabled, IBattleDevOverlay devOverlay)
         {
+            // 正式版（无 Dev 注入）默认关闭激光与伤害数字，仅由内部调试开关启用。
+            Func<bool?> effectiveLaser = laserSightOverride ?? (() => false);
+            Func<bool> effectiveDamageNumbers = damageNumbersEnabled ?? (() => false);
             BattleStrategyProfile strategy = _strategy?.Invoke() ?? BattleStrategyProfile.Default;
+            WeaponPresentationCatalog weaponPresentation = _weaponPresentation?.Invoke() ?? WeaponPresentationCatalog.Default;
             var rig = new BattleViewRig(_content, _input, _camera, scope, _vfx, _worldClock, _audio, _commands,
-                _crosshairFeel, dev, devOverlay, teleportDispatch, _lookPreferences,
-                _rootMotionDigest, strategy: strategy);
+                _crosshairFeel, effectiveLaser, effectiveDamageNumbers, devOverlay, teleportDispatch, _lookPreferences,
+                _rootMotionDigest, strategy: strategy, weaponPresentation: weaponPresentation);
             Volatile.Write(ref _last, rig);
             return new LastCreatedDecorator(this, rig);
         }

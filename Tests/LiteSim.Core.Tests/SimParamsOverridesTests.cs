@@ -37,15 +37,15 @@ namespace LiteSim.Tests
         [InlineData(SimParamsOverrides.FaceTurnRadPerSecColumn, 9.25f)]
         public void 单列覆写_只改目标字段其余12项等于源值(string column, float value)
         {
-            CombatValues source = Source();
+            CombatConfig source = Source();
             var overrides = new SimParamsOverrides();
             overrides.Set(column, value);
 
-            Assert.True(overrides.TryApply(source, out CombatValues result));
+            Assert.True(overrides.TryApply(source, out CombatConfig result));
             Assert.Null(FirstDiff(source.Geometry, result.Geometry, column));
             Assert.Equal(value, Field(result.Geometry, column));
 
-            // CombatValues 其余字段（含测试规则位）不动
+            // CombatConfig 其余字段（含测试规则位）不动
             Assert.Equal(source.MoveSpeed, result.MoveSpeed);
             Assert.Equal(source.Gravity, result.Gravity);
             Assert.Equal(source.HitscanRange, result.HitscanRange);
@@ -86,7 +86,7 @@ namespace LiteSim.Tests
         [Fact]
         public void Clear复原_合并即源值()
         {
-            CombatValues source = Source();
+            CombatConfig source = Source();
             var overrides = new SimParamsOverrides();
             overrides.Set(SimParamsOverrides.BodyRadiusColumn, 0.6f);
             overrides.Set(SimParamsOverrides.CorpseFramesColumn, 33f);
@@ -99,7 +99,7 @@ namespace LiteSim.Tests
             overrides.Clear();
             Assert.Equal(0, overrides.Count);
             Assert.False(overrides.HasAny);
-            Assert.False(overrides.TryApply(source, out CombatValues result));
+            Assert.False(overrides.TryApply(source, out CombatConfig result));
             Assert.Null(FirstDiff(source.Geometry, result.Geometry, null));
         }
 
@@ -108,11 +108,11 @@ namespace LiteSim.Tests
         [Fact]
         public void 激活解析_门关时结果逐字段等于表值()
         {
-            CombatValues table = Source();
+            CombatConfig table = Source();
             var overrides = new SimParamsOverrides();
             overrides.Set(SimParamsOverrides.BodyRadiusColumn, 0.9f);
 
-            CombatValues active = SimParamsActivation.Resolve(applyOverrides: false, table, overrides);
+            CombatConfig active = SimParamsActivation.Resolve(applyOverrides: false, table, overrides);
 
             Assert.Null(FirstDiff(table.Geometry, active.Geometry, null));
             Assert.Equal(table.MoveSpeed, active.MoveSpeed);
@@ -121,11 +121,11 @@ namespace LiteSim.Tests
         [Fact]
         public void 激活解析_门开且有覆写时只改目标列_其余12列与规则外字段不动()
         {
-            CombatValues table = Source();
+            CombatConfig table = Source();
             var overrides = new SimParamsOverrides();
             overrides.Set(SimParamsOverrides.HitscanRadiusColumn, 0.61f);
 
-            CombatValues active = SimParamsActivation.Resolve(applyOverrides: true, table, overrides);
+            CombatConfig active = SimParamsActivation.Resolve(applyOverrides: true, table, overrides);
 
             Assert.Equal(0.61f, active.Geometry.HitscanRadius);
             Assert.Null(FirstDiff(table.Geometry, active.Geometry, SimParamsOverrides.HitscanRadiusColumn));
@@ -137,13 +137,13 @@ namespace LiteSim.Tests
 
         // ---- 辅助：源值与逐字段比对 ----
 
-        private static CombatValues Source()
+        private static CombatConfig Source()
         {
             var geometry = new CombatGeometry(
                 0.31f, 1.75f, 0.42f, 0.8f, 0.14f,
                 0.7f, 0.08f, 1.28f,
                 2, 4.5f, 150, 24f, 11f);
-            return new CombatValues(5f, -9.8f, 100f, 25, 1, 100, 2.5f, 60, geometry);
+            return new CombatConfig(5f, -9.8f, 100f, 25, 1, 100, 2.5f, 60, geometry);
         }
 
         private static float Field(CombatGeometry geometry, string column)

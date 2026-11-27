@@ -27,12 +27,14 @@ namespace LiteGame.Battle.Hud.Presentation.Model
         private readonly BattleStrategyProfile _strategy;      // 策略表投影（排行榜全序）
 
         private BattleCrosshairDriver _crosshair;
+        private BattleScopeOverlayDriver _scopeOverlay;
         private BattleHudDriver _hud;
         private BattleRankboardDriver _rankboard;
         private BattleKillFeedDriver _killFeed;
         private BattleNetworkHudDriver _netStats;
         private BattleMatchTimerDriver _matchTimer;
         private BattleRespawnHudDriver _respawnHud;
+        private BattleLoadoutPanelDriver _loadoutPanel;
         private BattleHudModel _model;
         private GameObject _hudInstance;
         private UnityEngine.Events.UnityAction _menuClick;
@@ -45,6 +47,7 @@ namespace LiteGame.Battle.Hud.Presentation.Model
         }
 
         public BattleCrosshairDriver Crosshair => _crosshair;
+        public BattleScopeOverlayDriver ScopeOverlay => _scopeOverlay;
 
         /// <summary>HUD 根件（ScreenSpace Canvas 实例）。**仅测试/诊断用**：冒烟用例判"根件在场且在层"。</summary>
         internal GameObject Root => _hudInstance;
@@ -52,7 +55,8 @@ namespace LiteGame.Battle.Hud.Presentation.Model
         /// <summary>建 HUD 族并接线（须在视图建立之后；HUD 件自身缺失时逐项静默降级）。</summary>
         public void Attach(BattleEntityView view, InputService input,
             IBattleHudView hudView, GameObject hudInstance, UnityEngine.Events.UnityAction menuClick,
-            HitFeedbackDispatcher dispatcher, BattleHudModel model)
+            HitFeedbackDispatcher dispatcher, BattleHudModel model,
+            Func<int, string> weaponNameOf = null, Func<long, int, int> resolveKillWeaponDefId = null)
         {
             Bind(hudView);
             _hudInstance = hudInstance;
@@ -60,11 +64,12 @@ namespace LiteGame.Battle.Hud.Presentation.Model
             _model = model ?? throw new ArgumentNullException(nameof(model));
 
             AttachCrosshair(view, input);
-            AttachHud();
+            AttachHud(view, weaponNameOf);
             AttachRankboard();
-            AttachKillFeed();
+            AttachKillFeed(resolveKillWeaponDefId);
             AttachNetworkHud();
             AttachMatchTimer();
+            AttachLoadoutPanel(input);
             dispatcher?.Register(_crosshair);                 // 准心：本地 Fire → 连发张开/后坐（null 拒收 = 缺件降级）
         }
 
@@ -110,8 +115,17 @@ namespace LiteGame.Battle.Hud.Presentation.Model
             _respawnHud = null;
         }
 
+        public void DisposeLoadoutPanel()
+        {
+            _loadoutPanel?.Dispose();
+            if (_loadoutPanel != null) Remove(_loadoutPanel);
+            _loadoutPanel = null;
+        }
+
         public void DisposeCrosshair()
         {
+            _scopeOverlay?.Dispose();
+            _scopeOverlay = null;
             _crosshair?.Dispose();                    // 还系统光标——同属视图消费者
             if (_crosshair != null) Remove(_crosshair);
             _crosshair = null;
@@ -151,13 +165,18 @@ namespace LiteGame.Battle.Hud.Presentation.Model
                 hip: View.HipForm,
                 ads: View.AdsForm,
                 feel: _crosshairFeel,                              // 手感投影（null = 测试装配回落 Default）——位置恒屏心（TPS）
-                isLocalDead: IsLocalDeadNow);                       // 阵亡门：复活面板占屏心期间不显示准心
+                isLocalDead: IsLocalDeadNow,                        // 阵亡门：复活面板占屏心期间不显示准心
+                hitmarkerRoot: View.HitmarkerRoot,
+                hitmarkerTicks: View.HitmarkerTicks);
+            _scopeOverlay = View.SniperScopeRoot != null
+                ? new BattleScopeOverlayDriver(View.SniperScopeRoot, View.SniperScopeZoomText)
+                : null;
             Add(_crosshair);
             Log.Info("crosshair-attached", GameLogTags.Battle);
         }
 
         /// <summary>挂 HUD 面板（血条/弹药——技能栏静态占位）：驱动读本地**预测态**，值变化才写、未对齐整组隐藏。</summary>
-        private void AttachHud()
+        private void AttachHud(BattleEntityView entityView, Func<int, string> weaponNameOf)
         {
             if (View == null)
             {
@@ -168,7 +187,13 @@ namespace LiteGame.Battle.Hud.Presentation.Model
             _hud = new BattleHudDriver(_model.Predicted,
                 View.PanelGroup, View.HpBar, View.AmmoText,
                 View.ReloadLabel,                               // 缺标签件=驱动内静默降级（不显示换弹态）
-                View.ReserveAmmoText, View.SlashSeparator); // 剩余备弹读出（缺件=静默降级：只显当前弹匣）
+                View.ReserveAmmoText, View.SlashSeparator,      // 剩余备弹读出（缺件=静默降级：只显当前弹匣）
+                View.CurrentWeaponIcon, View.WeaponIcons,
+                weaponDefIdOf: () => entityView != null && entityView.LocalEntityId != 0
+                    && entityView.TryGetSlot(entityView.LocalEntityId, out int slot)
+                    && entityView.TryGetWeaponDefId(slot, out int defId) ? defId : -1,
+                currentWeaponName: View.CurrentWeaponName,
+                weaponNameOf: weaponNameOf);
             if (View.SettingsButton != null && _menuClick != null)
                 View.SettingsButton.onClick.AddListener(_menuClick);   // 对局菜单钮 → 流程层开设置页（退场链）
             Add(_hud);
@@ -194,7 +219,7 @@ namespace LiteGame.Battle.Hud.Presentation.Model
         }
 
         /// <summary>挂全局击杀提示：消费会话公共战斗事件面的击杀队列；行件不齐 → 静默降级。</summary>
-        private void AttachKillFeed()
+        private void AttachKillFeed(Func<long, int, int> resolveKillWeaponDefId)
         {
             if (View == null) return;                  // HUD 已整体降级（AttachHud/准心处已警告）
             if (!View.HasKillFeed)
@@ -205,7 +230,8 @@ namespace LiteGame.Battle.Hud.Presentation.Model
             _killFeed = new BattleKillFeedDriver(_model.Predicted,
                 _model.Feed,
                 View.WeaponIcons,
-                View.KillFeedRows, View.KillFeedKillers, View.KillFeedWeapons, View.KillFeedVictims);
+                View.KillFeedRows, View.KillFeedKillers, View.KillFeedWeapons, View.KillFeedVictims,
+                resolveKillWeaponDefId);
             Add(_killFeed);
             Log.Info("kill-feed-attached", GameLogTags.Battle);
         }
@@ -237,6 +263,15 @@ namespace LiteGame.Battle.Hud.Presentation.Model
             _matchTimer = new BattleMatchTimerDriver(_model.Predicted, View.MatchTimerRoot, View.MatchTimerText);
             Add(_matchTimer);
             Log.Info("match-timer-attached", GameLogTags.Battle);
+        }
+
+        /// <summary>挂死斗局内武器选择浮层（B 键开关，热身/死亡/复活 10s 内可换）；件缺失 → 静默降级。</summary>
+        private void AttachLoadoutPanel(InputService input)
+        {
+            if (View == null || View.LoadoutPanel == null) return;
+            _loadoutPanel = new BattleLoadoutPanelDriver(_model.Predicted, input, View.LoadoutPanel);
+            Add(_loadoutPanel);
+            Log.Info("loadout-panel-attached", GameLogTags.Battle);
         }
 
         /// <summary>挂死亡/复活 HUD（中央倒计时 + 归属 + 保护角标）；件不齐 → 静默降级。

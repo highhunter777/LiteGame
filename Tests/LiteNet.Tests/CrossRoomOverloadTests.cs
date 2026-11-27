@@ -1,185 +1,184 @@
-using System;
-using System.Collections.Generic;
-using Google.Protobuf;
-using LiteProtocol;
-using LiteProtocol.Proto;
-using LiteSim;
-using LiteSim.Tests;
-using LiteTesting;
-using Server.Features.Room.Kernel;
-using Xunit;
-using LiteSim.Simulation;
-using Server.Features.Room.Hosting;
-
-
-namespace LiteNet.Tests
-{
-    /// <summary>
-    /// 跨房间过载隔离（《商业级通用服务端框架总设计》§514"**多房间并发时一个慢客户端或过载房间 不拖累其他房间**"；§593 弱网行"其他房间不受单慢连接拖累"；§560"退出条件：并发多房间、 慢客户端。）。
-    /// </summary>
-    [Trait(TestTrait.Category, TestCategory.Integration)]
-    public sealed class CrossRoomOverloadTests
-    {
-        private const long SharedSeed = 987L;
-
-        private sealed class Capture
-        {
-            public readonly List<(Session session, PacketType type, IMessage msg)> Sent
-                = new List<(Session, PacketType, IMessage)>();
-
-            public List<StateSnapshot> SnapshotsFor(Session session)
-                => Sent.FindAll(s => s.type == PacketType.StateSnapshot && s.session == session)
-                       .ConvertAll(s => (StateSnapshot)s.msg);
-        }
-
-        private sealed class RoomFixture
-        {
-            public RoomRuntime Room;
-            public SnapshotPipeline Pipeline;
-            public Session[] Seats;
-            public Capture Capture;
-            public Session Slow;      // 该房间的慢客户端（从不 ACK）
-            public Session Healthy;   // 该房间的正常客户端
-
-            /// <summary>
-            /// 本房两个席位都按正常节奏反馈（ack 最新已发帧，对齐真实 §4.5 输入包携带 ack）。
-            /// </summary>
-            public void AckAll()
-            {
-                Slow.TryAcceptAck(Slow.LastSentSnapshotFrame);
-                Healthy.TryAcceptAck(Healthy.LastSentSnapshotFrame);
-            }
-
-            /// <summary>只让指定席位反馈（其余保持慢客户端身份）。</summary>
-            public void Ack(Session session) => session.TryAcceptAck(session.LastSentSnapshotFrame);
-        }
-
-        private static int Join(RoomRuntime room, Session session, Session[] seats)
-        {
-            var outputs = new List<RoomOutput>();
-            room.Execute(RoomCommand.Join(session.ConnectionId), outputs);
-            foreach (RoomOutput o in outputs)
-                if (o is SignalOutput { Signal: PlayerAdmitted pa })
-                {
-                    session.PlayerId = pa.PlayerId;
-                    seats[pa.PlayerId] = session;
-                    return pa.PlayerId;
-                }
-            return -1;
-        }
-
-        /// <summary>建一个已开局的 2 人房（房号独立 → 独立 Runtime 与独立快照管线）。</summary>
-        private static RoomFixture BuildStartedRoom(string roomId, int connBase)
-        {
-            var f = new RoomFixture
-            {
-                Room = new RoomRuntime(new RoomConfig { Map = TestMaps.Greybox(), RoomId = roomId, Seed = SharedSeed }),
-            };
-            f.Seats = new Session[f.Room.ExpectedPlayers];
-            f.Pipeline = new SnapshotPipeline(f.Seats);
-            f.Capture = new Capture();
-            f.Pipeline.SendTo = (seat, type, msg, reliable) => f.Capture.Sent.Add(((Session)seat, type, msg));
-
-            f.Slow = new Session(connBase, 0);
-            f.Healthy = new Session(connBase + 1, 0);
-            Assert.Equal(0, Join(f.Room, f.Slow, f.Seats));
-            Assert.Equal(1, Join(f.Room, f.Healthy, f.Seats));
-            f.Room.Execute(RoomCommand.StartEarly(0), new List<RoomOutput>());   // 房主开局（满员不再自动开局）
-            Assert.True(f.Room.Started, $"{roomId} 应房主开局");
-            return f;
-        }
-
-        /// <summary>
-        /// 命令面步进。
-        /// </summary>
-        private static void StepPair(RoomFixture a, RoomFixture b, int count, bool ackA = false, bool ackB = false)
-        {
-            var outputs = new List<RoomOutput>();
-            for (int i = 0; i < count; i++)
-            {
-                a.Room.Execute(RoomCommand.Tick(0), outputs);
-                if (ackA) a.AckAll();
-                a.Pipeline.BroadcastIfDue(a.Room.AuthSim.Frame, a.Room.AuthSim, a.Room.Gate, a.Room.EntityIdOf, null);
-
-                b.Room.Execute(RoomCommand.Tick(0), outputs);
-                if (ackB) b.AckAll();
-                b.Pipeline.BroadcastIfDue(b.Room.AuthSim.Frame, b.Room.AuthSim, b.Room.Gate, b.Room.EntityIdOf, null);
-            }
-        }
-
-        [Fact]
-        public void 过载房间_不拖累另一房间的广播频率()
-        {
-            RoomFixture overloaded = BuildStartedRoom("Room-A", 10);
-            RoomFixture healthy = BuildStartedRoom("Room-B", 20);
-
-            // 制造过载：A 房的**两个**席位都是慢客户端（整房被压）——比单慢客户端更强的情形
-            overloaded.Slow.RecordSnapshotSend(0, (int)(ProtocolConstants.BackpressureQueueLimitBytes * 4));
-            overloaded.Healthy.RecordSnapshotSend(0, (int)(ProtocolConstants.BackpressureQueueLimitBytes * 4));
-
-            int bHealthyBefore = healthy.Capture.SnapshotsFor(healthy.Healthy).Count;
-            StepPair(overloaded, healthy, 20, ackA: false, ackB: true);   // A 全员慢；B 正常反馈
-
-            // A 房确实被压垮（两席位都降档、有抽帧记账）
-            Assert.True(overloaded.Slow.BackpressureTier >= 1, "A 房慢客户端应降档");
-            Assert.True(overloaded.Healthy.BackpressureTier >= 1, "A 房另一席位同样被压");
-            Assert.True(overloaded.Pipeline.BackpressureThrottled > 0, "A 房应有抽帧计数");
-
-            // B 房**完全不受影响**：两个席位都未降档、无抽帧
-            Assert.Equal(0, healthy.Slow.BackpressureTier);
-            Assert.Equal(0, healthy.Healthy.BackpressureTier);
-            Assert.Equal(0, healthy.Pipeline.BackpressureThrottled);
-
-            // 广播频率：B 房正常客户端应拿到比 A 房任一席位更多的快照
-            int aSlow = overloaded.Capture.SnapshotsFor(overloaded.Slow).Count;
-            int bHealthy = healthy.Capture.SnapshotsFor(healthy.Healthy).Count;
-            Assert.True(bHealthy > bHealthyBefore, "B 房应持续广播");
-            Assert.True(bHealthy > aSlow,
-                $"B 房不应被 A 房拖累：A慢={aSlow} B正常={bHealthy}");
-        }
-
-        [Fact]
-        public void 过载房间_不拖累另一房间的推帧()
-        {
-            RoomFixture overloaded = BuildStartedRoom("Room-A", 30);
-            RoomFixture healthy = BuildStartedRoom("Room-B", 40);
-            overloaded.Slow.RecordSnapshotSend(0, (int)(ProtocolConstants.BackpressureQueueLimitBytes * 4));
-
-            StepPair(overloaded, healthy, 30, ackA: false, ackB: true);
-
-            // 两房帧号必须同步推进——背压只降**广播**，绝不降**权威步**
-            Assert.Equal(overloaded.Room.AuthSim.Frame, healthy.Room.AuthSim.Frame);
-            Assert.True(healthy.Room.AuthSim.Frame >= 30, "B 房应正常推帧");
-        }
-
-        [Fact]
-        public void 过载恢复_只影响本房间()
-        {
-            RoomFixture a = BuildStartedRoom("Room-A", 70);
-            RoomFixture b = BuildStartedRoom("Room-B", 80);
-            a.Slow.RecordSnapshotSend(0, (int)(ProtocolConstants.BackpressureQueueLimitBytes * 4));
-
-            StepPair(a, b, 6, ackA: false, ackB: true);   // A 慢；B 正常反馈
-            Assert.True(a.Slow.BackpressureTier >= 1);
-
-            // A 房慢客户端开始正常 ACK → 水位回落 → 逐档恢复。
-            int tiers = a.Slow.BackpressureTier;
-            var outputs = new List<RoomOutput>();
-            int frames = (int)(tiers * ProtocolConstants.RecoverHoldMillis * SimConfig.TickRate / 1000) + 10;
-            for (int i = 0; i < frames; i++)
-            {
-                a.Room.Execute(RoomCommand.Tick(0), outputs);
-                a.Slow.TryAcceptAck(a.Slow.LastSentSnapshotFrame);
-                a.Pipeline.BroadcastIfDue(a.Room.AuthSim.Frame, a.Room.AuthSim, a.Room.Gate, a.Room.EntityIdOf, null);
-                b.Room.Execute(RoomCommand.Tick(0), outputs);
-                b.AckAll();
-                b.Pipeline.BroadcastIfDue(b.Room.AuthSim.Frame, b.Room.AuthSim, b.Room.Gate, b.Room.EntityIdOf, null);
-            }
-
-            Assert.True(a.Slow.BackpressureTier == 0,
-                $"A 房应逐档恢复到 0（起始 {tiers} 档，跑了 {frames} 帧，实际 tier={a.Slow.BackpressureTier}）");
-            Assert.Equal(0, b.Slow.BackpressureTier);              // B 房自始至终未被卷入
-            Assert.Equal(0, b.Pipeline.BackpressureThrottled);
-        }
-    }
-}
+using System;
+using System.Collections.Generic;
+using Google.Protobuf;
+using LiteProtocol;
+using LiteProtocol.Proto;
+using LiteSim;
+using LiteSim.Tests;
+using LiteTesting;
+using Server.Features.Room.Kernel;
+using Xunit;
+using LiteSim.Pipeline;
+using Server.Features.Room.Hosting;
+
+
+namespace LiteNet.Tests
+{
+    /// <summary>
+    /// 跨房间过载隔离（《商业级通用服务端框架总设计》§514"**多房间并发时一个慢客户端或过载房间 不拖累其他房间**"；§593 弱网行"其他房间不受单慢连接拖累"；§560"退出条件：并发多房间、 慢客户端。）。
+    /// </summary>
+    [Trait(TestTrait.Category, TestCategory.Integration)]
+    public sealed class CrossRoomOverloadTests
+    {
+        private const long SharedSeed = 987L;
+
+        private sealed class Capture
+        {
+            public readonly List<(Session session, byte[] raw)> Sent
+                = new List<(Session, byte[])>();
+
+            public List<byte[]> SnapshotsFor(Session session)
+                => Sent.FindAll(s => s.session == session).ConvertAll(s => s.raw);
+        }
+
+        private sealed class RoomFixture
+        {
+            public RoomRuntime Room;
+            public SnapshotPipeline Pipeline;
+            public Session[] Seats;
+            public Capture Capture;
+            public Session Slow;      // 该房间的慢客户端（从不 ACK）
+            public Session Healthy;   // 该房间的正常客户端
+
+            /// <summary>
+            /// 本房两个席位都按正常节奏反馈（ack 最新已发帧，对齐真实 §4.5 输入包携带 ack）。
+            /// </summary>
+            public void AckAll()
+            {
+                Slow.TryAcceptAck(Slow.LastSentSnapshotFrame);
+                Healthy.TryAcceptAck(Healthy.LastSentSnapshotFrame);
+            }
+
+            /// <summary>只让指定席位反馈（其余保持慢客户端身份）。</summary>
+            public void Ack(Session session) => session.TryAcceptAck(session.LastSentSnapshotFrame);
+        }
+
+        private static int Join(RoomRuntime room, Session session, Session[] seats)
+        {
+            var outputs = new List<RoomOutput>();
+            room.Execute(RoomCommand.Join(session.ConnectionId), outputs);
+            foreach (RoomOutput o in outputs)
+                if (o is SignalOutput { Signal: PlayerAdmitted pa })
+                {
+                    session.PlayerId = pa.PlayerId;
+                    seats[pa.PlayerId] = session;
+                    return pa.PlayerId;
+                }
+            return -1;
+        }
+
+        /// <summary>建一个已开局的 2 人房（房号独立 → 独立 Runtime 与独立快照管线）。</summary>
+        private static RoomFixture BuildStartedRoom(string roomId, int connBase)
+        {
+            var f = new RoomFixture
+            {
+                Room = new RoomRuntime(new RoomConfig { Map = TestMaps.Greybox(), RoomId = roomId, Seed = SharedSeed }),
+            };
+            f.Seats = new Session[f.Room.ExpectedPlayers];
+            f.Pipeline = new SnapshotPipeline(f.Seats);
+            f.Capture = new Capture();
+            f.Pipeline.BindSender((seat, raw, channel) => { var b = new byte[raw.Count]; Buffer.BlockCopy(raw.Array, raw.Offset, b, 0, raw.Count); f.Capture.Sent.Add(((Session)seat, b)); });
+
+            f.Slow = new Session(connBase, 0);
+            f.Healthy = new Session(connBase + 1, 0);
+            Assert.Equal(0, Join(f.Room, f.Slow, f.Seats));
+            Assert.Equal(1, Join(f.Room, f.Healthy, f.Seats));
+            f.Room.Execute(RoomCommand.StartEarly(0), new List<RoomOutput>());   // 房主开局（满员不再自动开局）
+            Assert.True(f.Room.Started, $"{roomId} 应房主开局");
+            return f;
+        }
+
+        /// <summary>
+        /// 命令面步进。
+        /// </summary>
+        private static void StepPair(RoomFixture a, RoomFixture b, int count, bool ackA = false, bool ackB = false)
+        {
+            var outputs = new List<RoomOutput>();
+            for (int i = 0; i < count; i++)
+            {
+                a.Room.Execute(RoomCommand.Tick(0), outputs);
+                if (ackA) a.AckAll();
+                a.Pipeline.BroadcastIfDue(a.Room.AuthSim.Frame, a.Room.AuthSim, a.Room.Gate, a.Room.EntityIdOf, null);
+
+                b.Room.Execute(RoomCommand.Tick(0), outputs);
+                if (ackB) b.AckAll();
+                b.Pipeline.BroadcastIfDue(b.Room.AuthSim.Frame, b.Room.AuthSim, b.Room.Gate, b.Room.EntityIdOf, null);
+            }
+        }
+
+        [Fact]
+        public void 过载房间_不拖累另一房间的广播频率()
+        {
+            RoomFixture overloaded = BuildStartedRoom("Room-A", 10);
+            RoomFixture healthy = BuildStartedRoom("Room-B", 20);
+
+            // 制造过载：A 房的**两个**席位都是慢客户端（整房被压）——比单慢客户端更强的情形
+            overloaded.Slow.RecordSnapshotSend(0, (int)(ProtocolConstants.BackpressureQueueLimitBytes * 4));
+            overloaded.Healthy.RecordSnapshotSend(0, (int)(ProtocolConstants.BackpressureQueueLimitBytes * 4));
+
+            int bHealthyBefore = healthy.Capture.SnapshotsFor(healthy.Healthy).Count;
+            StepPair(overloaded, healthy, 20, ackA: false, ackB: true);   // A 全员慢；B 正常反馈
+
+            // A 房确实被压垮（两席位都降档、有抽帧记账）
+            Assert.True(overloaded.Slow.BackpressureTier >= 1, "A 房慢客户端应降档");
+            Assert.True(overloaded.Healthy.BackpressureTier >= 1, "A 房另一席位同样被压");
+            Assert.True(overloaded.Pipeline.BackpressureThrottled > 0, "A 房应有抽帧计数");
+
+            // B 房**完全不受影响**：两个席位都未降档、无抽帧
+            Assert.Equal(0, healthy.Slow.BackpressureTier);
+            Assert.Equal(0, healthy.Healthy.BackpressureTier);
+            Assert.Equal(0, healthy.Pipeline.BackpressureThrottled);
+
+            // 广播频率：B 房正常客户端应拿到比 A 房任一席位更多的快照
+            int aSlow = overloaded.Capture.SnapshotsFor(overloaded.Slow).Count;
+            int bHealthy = healthy.Capture.SnapshotsFor(healthy.Healthy).Count;
+            Assert.True(bHealthy > bHealthyBefore, "B 房应持续广播");
+            Assert.True(bHealthy > aSlow,
+                $"B 房不应被 A 房拖累：A慢={aSlow} B正常={bHealthy}");
+        }
+
+        [Fact]
+        public void 过载房间_不拖累另一房间的推帧()
+        {
+            RoomFixture overloaded = BuildStartedRoom("Room-A", 30);
+            RoomFixture healthy = BuildStartedRoom("Room-B", 40);
+            overloaded.Slow.RecordSnapshotSend(0, (int)(ProtocolConstants.BackpressureQueueLimitBytes * 4));
+
+            StepPair(overloaded, healthy, 30, ackA: false, ackB: true);
+
+            // 两房帧号必须同步推进——背压只降**广播**，绝不降**权威步**
+            Assert.Equal(overloaded.Room.AuthSim.Frame, healthy.Room.AuthSim.Frame);
+            Assert.True(healthy.Room.AuthSim.Frame >= 30, "B 房应正常推帧");
+        }
+
+        [Fact]
+        public void 过载恢复_只影响本房间()
+        {
+            RoomFixture a = BuildStartedRoom("Room-A", 70);
+            RoomFixture b = BuildStartedRoom("Room-B", 80);
+            a.Slow.RecordSnapshotSend(0, (int)(ProtocolConstants.BackpressureQueueLimitBytes * 4));
+
+            StepPair(a, b, 6, ackA: false, ackB: true);   // A 慢；B 正常反馈
+            Assert.True(a.Slow.BackpressureTier >= 1);
+
+            // A 房慢客户端开始正常 ACK → 水位回落 → 逐档恢复。
+            int tiers = a.Slow.BackpressureTier;
+            var outputs = new List<RoomOutput>();
+            int frames = (int)(tiers * ProtocolConstants.RecoverHoldMillis * SimConstants.TickRate / 1000) + 10;
+            for (int i = 0; i < frames; i++)
+            {
+                a.Room.Execute(RoomCommand.Tick(0), outputs);
+                a.Slow.TryAcceptAck(a.Slow.LastSentSnapshotFrame);
+                a.Pipeline.BroadcastIfDue(a.Room.AuthSim.Frame, a.Room.AuthSim, a.Room.Gate, a.Room.EntityIdOf, null);
+                b.Room.Execute(RoomCommand.Tick(0), outputs);
+                b.AckAll();
+                b.Pipeline.BroadcastIfDue(b.Room.AuthSim.Frame, b.Room.AuthSim, b.Room.Gate, b.Room.EntityIdOf, null);
+            }
+
+            Assert.True(a.Slow.BackpressureTier == 0,
+                $"A 房应逐档恢复到 0（起始 {tiers} 档，跑了 {frames} 帧，实际 tier={a.Slow.BackpressureTier}）");
+            Assert.Equal(0, b.Slow.BackpressureTier);              // B 房自始至终未被卷入
+            Assert.Equal(0, b.Pipeline.BackpressureThrottled);
+        }
+    }
+}

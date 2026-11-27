@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Threading;
 using LiteSim;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using Server.Features.Room.Hosting;
 using Server.Features.Room.Kernel;
 using Server.Features.Room.Kernel.Diagnostics;
@@ -264,7 +264,7 @@ namespace Server.Apps.GameRoom.Rooms
             return Runtime.TryGetSeat(playerId, out PlayerSession seat) && seat.Phase == SeatPhase.Active;
         }
 
-        public RoomInstance(RoomConfig config, CombatValues? combat = null, WeaponTable weapons = null,
+        public RoomInstance(RoomConfig config, CombatConfig? combat = null, WeaponCatalog weapons = null,
             uint gameplayDigestBase = 0, RoomDiagnosticsOptions diagnostics = null,
             RoomDiagnosticsService diagnosticsService = null)
             : this(config, DefaultMailboxCapacity, false, combat, weapons, gameplayDigestBase,
@@ -273,7 +273,7 @@ namespace Server.Apps.GameRoom.Rooms
         }
 
         /// <summary>以统一容量创建房间 Mailbox；三条 lane 各自拥有该容量。</summary>
-        public RoomInstance(RoomConfig config, int mailboxCapacity, CombatValues? combat = null, WeaponTable weapons = null,
+        public RoomInstance(RoomConfig config, int mailboxCapacity, CombatConfig? combat = null, WeaponCatalog weapons = null,
             uint gameplayDigestBase = 0, RoomDiagnosticsOptions diagnostics = null,
             RoomDiagnosticsService diagnosticsService = null)
             : this(config, mailboxCapacity, false, combat, weapons, gameplayDigestBase,
@@ -281,8 +281,8 @@ namespace Server.Apps.GameRoom.Rooms
         {
         }
 
-        public RoomInstance(RoomConfig config, int mailboxCapacity, bool isDynamic, CombatValues? combat = null,
-            WeaponTable weapons = null, uint gameplayDigestBase = 0, RoomDiagnosticsOptions diagnostics = null,
+        public RoomInstance(RoomConfig config, int mailboxCapacity, bool isDynamic, CombatConfig? combat = null,
+            WeaponCatalog weapons = null, uint gameplayDigestBase = 0, RoomDiagnosticsOptions diagnostics = null,
             RoomDiagnosticsService diagnosticsService = null)
             : this(config, mailboxCapacity, mailboxCapacity, mailboxCapacity, isDynamic, combat, weapons,
                 gameplayDigestBase, diagnostics, diagnosticsService)
@@ -294,7 +294,7 @@ namespace Server.Apps.GameRoom.Rooms
         /// 重载供后续按优先级配置输入/控制/出站配额。
         /// </summary>
         public RoomInstance(RoomConfig config, int inputCapacity, int controlCapacity, int outboundCapacity,
-            CombatValues? combat = null, WeaponTable weapons = null, uint gameplayDigestBase = 0,
+            CombatConfig? combat = null, WeaponCatalog weapons = null, uint gameplayDigestBase = 0,
             RoomDiagnosticsOptions diagnostics = null)
             : this(config, inputCapacity, controlCapacity, outboundCapacity, false, combat, weapons,
                 gameplayDigestBase, diagnostics)
@@ -302,7 +302,7 @@ namespace Server.Apps.GameRoom.Rooms
         }
 
         public RoomInstance(RoomConfig config, int inputCapacity, int controlCapacity, int outboundCapacity,
-            bool isDynamic, CombatValues? combat = null, WeaponTable weapons = null,
+            bool isDynamic, CombatConfig? combat = null, WeaponCatalog weapons = null,
             uint gameplayDigestBase = 0, RoomDiagnosticsOptions diagnostics = null,
             RoomDiagnosticsService diagnosticsService = null)
             : this(config, inputCapacity, controlCapacity, outboundCapacity, isDynamic, false, combat, weapons,
@@ -312,7 +312,7 @@ namespace Server.Apps.GameRoom.Rooms
 
         /// <summary>Worker 执行形态：管线吃房间本地的广播席位槽（连接事实来自 Runtime 席位）。</summary>
         public RoomInstance(RoomConfig config, int inputCapacity, int controlCapacity, int outboundCapacity,
-            bool isDynamic, bool workerExecution, CombatValues? combat = null, WeaponTable weapons = null,
+            bool isDynamic, bool workerExecution, CombatConfig? combat = null, WeaponCatalog weapons = null,
             uint gameplayDigestBase = 0, RoomDiagnosticsOptions diagnostics = null,
             RoomDiagnosticsService diagnosticsService = null, bool isHidden = false)
         {

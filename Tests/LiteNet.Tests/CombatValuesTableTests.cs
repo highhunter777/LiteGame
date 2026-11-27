@@ -16,7 +16,7 @@ namespace LiteNet.Tests
     /// </summary>
     public sealed class CombatValuesTableTests
     {
-        private const string TableRelativePath = "Assets/GameData/Config/Combat/tbcombatnum.bytes";
+        private const string TableRelativePath = "Assets/GameData/Config/Combat/tbcombat.bytes";
 
         [Fact]
         public void 表文件存在且默认行与兜底默认一致()
@@ -25,11 +25,11 @@ namespace LiteNet.Tests
             Assert.True(File.Exists(path),
                 $"缺玩法数值表产物：{TableRelativePath}（跑 python scripts/codegen/toolbox.py luban Pass 1——数值缺失等于两端分叉）");
 
-            var table = new cfg.Tbcombatnum(new Luban.ByteBuf(File.ReadAllBytes(path)));
-            cfg.combatnum row = table.GetOrDefault(1);
+            var table = new cfg.TbCombat(new Luban.ByteBuf(File.ReadAllBytes(path)));
+            cfg.Combat row = table.GetOrDefault(1);
             Assert.NotNull(row);
 
-            CombatValues def = CombatValues.Default;
+            CombatConfig def = CombatConfig.Default;
             Assert.Equal(def.MoveSpeed, row.MoveSpeed);
             Assert.Equal(def.HitscanRange, row.HitscanRange);
             Assert.Equal(def.BaseDamage, row.BaseDamage);
@@ -45,7 +45,7 @@ namespace LiteNet.Tests
             string dir = Path.Combine(RepoRoot(), "Assets", "GameData", "Config");
             ServerTableLoad load = ServerTableLoader.LoadTableBytes(dir);
 
-            CombatValues values = load.Combat.ToValues();
+            CombatConfig values = load.Combat.ToConfig();
             Assert.Equal(load.Combat.MoveSpeed, values.MoveSpeed);
             Assert.Equal(load.Combat.AimMoveSpeed, values.AimMoveSpeed, 6);
             Assert.Equal(load.Combat.FireStanceFrames, values.FireStanceFrames);
@@ -55,7 +55,7 @@ namespace LiteNet.Tests
         public void 窗长落byte_默认面不越界()
         {
             // 越界会在 (byte) 强转处静默截断：255→255、256→0（=窗尽即退根），后者极难排查
-            int frames = CombatValues.Default.FireStanceFrames;
+            int frames = CombatConfig.Default.FireStanceFrames;
             Assert.InRange(frames, 1, byte.MaxValue);
             Assert.Equal(frames, (byte)frames);
         }
@@ -65,7 +65,7 @@ namespace LiteNet.Tests
         {
             // 语义钉子：表化后 AimMoveSpeed 直接落表、**不是** MoveSpeed × 0.5 的派生，两列互不联动；
             // 此用例锁住"改 MoveSpeed 不带动限速档"这条口径，防止后人对着旧式推演把派生关系改回去。
-            CombatValues v = new CombatValues(7.5f, -20f, 100f, 25, 1, 100, 2.5f, 60, CombatGeometry.Default);
+            CombatConfig v = new CombatConfig(7.5f, -20f, 100f, 25, 1, 100, 2.5f, 60, CombatGeometry.Default);
             Assert.Equal(7.5f, v.MoveSpeed);
             Assert.Equal(2.5f, v.AimMoveSpeed, 6);
             Assert.NotEqual(v.MoveSpeed * 0.5f, v.AimMoveSpeed, 6);
@@ -76,7 +76,7 @@ namespace LiteNet.Tests
         {
             // 默认表值 2.5 恰为 LocomotionBlendMath.WalkFullMps——瞄准移动只需一套 AimWalk 片段。
             // 该常量在 View 层（Unity 程序集），此处只钉数值契约，视图侧一致性由装配期校验负责。
-            Assert.Equal(2.5f, CombatValues.Default.AimMoveSpeed, 6);
+            Assert.Equal(2.5f, CombatConfig.Default.AimMoveSpeed, 6);
         }
 
         private static string RepoRoot()

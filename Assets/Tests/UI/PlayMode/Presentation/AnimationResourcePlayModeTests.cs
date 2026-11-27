@@ -6,7 +6,7 @@ using System.Collections;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Services.Content.Loading;
 using LiteGame.Battle.Combat.Characters;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.World;
 using LiteTesting.Unity;
 using NUnit.Framework;
@@ -56,9 +56,9 @@ namespace LiteGame.Tests.UI.PlayMode
         public IEnumerator RealContentNativeAnimatorSamplesWhileTimeScaleZeroAndReleasesOwner()
         {
             yield return Load();
-            var world = new SimWorldState();
-            long id = world.Spawn(new EntitySlot { Hp = 100 }, out _);
-            var view = new BattleEntityView(world, WeaponConfig.Loaded, null,
+            var world = new WorldState();
+            long id = world.Spawn(new EntityState { Hp = 100 }, out _);
+            var view = new BattleEntityView(world, WeaponCatalogPort.Loaded, null,
                 (path, parent) => _scope.Track(Object.Instantiate(_lease.Asset, parent)));
             view.AlignLocal(id);
             view.Tick(0.02f);
@@ -90,9 +90,9 @@ namespace LiteGame.Tests.UI.PlayMode
         public IEnumerator DisableReuseRebindsOnePostureAndNoAccumulatedPitch()
         {
             yield return Load();
-            var world = new SimWorldState();
-            long id = world.Spawn(new EntitySlot { Hp = 100 }, out _);
-            var view = new BattleEntityView(world, WeaponConfig.Loaded, null,
+            var world = new WorldState();
+            long id = world.Spawn(new EntityState { Hp = 100 }, out _);
+            var view = new BattleEntityView(world, WeaponCatalogPort.Loaded, null,
                 (path, parent) => _scope.Track(Object.Instantiate(_lease.Asset, parent)));
             view.AlignLocal(id);
             view.Tick(0.02f);
@@ -126,9 +126,9 @@ namespace LiteGame.Tests.UI.PlayMode
         [UnityTest]
         public IEnumerator GreyboxViewIsPresentButHasNoAnimatedSlot()
         {
-            var world = new SimWorldState();
-            long id = world.Spawn(new EntitySlot { Hp = 100 }, out _);
-            var view = new BattleEntityView(world, new WeaponTable(), null, (path, parent) => _scope.CreateGameObject("Greybox"));
+            var world = new WorldState();
+            long id = world.Spawn(new EntityState { Hp = 100 }, out _);
+            var view = new BattleEntityView(world, new WeaponCatalog(), null, (path, parent) => _scope.CreateGameObject("Greybox"));
             view.AlignLocal(id);
             view.Tick(0.02f);
             _driver = new CharacterLocomotionDriver(view, 2f);

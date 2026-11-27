@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 
 using LiteProtocol.MetaWire;
+using LiteProtocol.MetaWire.Join;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 using LiteGame.App.GameFlow.Stages;

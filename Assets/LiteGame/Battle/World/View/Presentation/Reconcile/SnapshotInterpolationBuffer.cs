@@ -3,7 +3,7 @@ using LiteSim;
 using LiteSim.Determinism;
 using UnityEngine;
 
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.World;
 using LiteCodec.Snapshot;
 
@@ -17,12 +17,12 @@ namespace LiteGame.Battle.World.View.Presentation.Reconcile
     {
         private const int Capacity = 8;
 
-        private readonly List<SimWorldStateSnapshot> _snapshots = new List<SimWorldStateSnapshot>(Capacity);
+        private readonly List<WorldSnapshot> _snapshots = new List<WorldSnapshot>(Capacity);
         private float _renderFrame;
         private bool _hasRenderFrame;
 
         /// <summary>渲染相对最新快照的落后帧数（0 = 测试用即时模式）。</summary>
-        public int RenderDelayFrames { get; set; } = SimConfig.InterpFrames;
+        public int RenderDelayFrames { get; set; } = SimConstants.InterpFrames;
 
         /// <summary>当前渲染帧（tick 帧轴；-1 = 尚无快照）。</summary>
         public int RenderFrame => _hasRenderFrame ? Mathf.FloorToInt(_renderFrame) : -1;
@@ -31,7 +31,7 @@ namespace LiteGame.Battle.World.View.Presentation.Reconcile
 
         public bool HasSource => _snapshots.Count > 0;
 
-        public void OnSnapshot(SimWorldStateSnapshot snapshot)
+        public void OnSnapshot(WorldSnapshot snapshot)
         {
             if (snapshot == null) return;
             if (_snapshots.Count > 0 && snapshot.Frame <= _snapshots[_snapshots.Count - 1].Frame) return;
@@ -62,7 +62,7 @@ namespace LiteGame.Battle.World.View.Presentation.Reconcile
             float cap = newest - RenderDelayFrames;
             if (cap < oldest) cap = oldest;                 // 快照尚不足以撑满缓冲：先贴近现有最新
 
-            float next = _renderFrame + dt * SimConfig.TickRate;
+            float next = _renderFrame + dt * SimConstants.TickRate;
             if (next > cap) next = Mathf.Max(_renderFrame, cap);
             _renderFrame = next;
 
@@ -71,7 +71,7 @@ namespace LiteGame.Battle.World.View.Presentation.Reconcile
                 _snapshots.RemoveAt(0);
         }
 
-        public bool TryGetRenderSnapshot(out SimWorldStateSnapshot snapshot)
+        public bool TryGetRenderSnapshot(out WorldSnapshot snapshot)
         {
             snapshot = null;
             return TryGetRenderPair(out snapshot, out _, out _);
@@ -82,7 +82,7 @@ namespace LiteGame.Battle.World.View.Presentation.Reconcile
         {
             pos = default;
             yaw = 0f;
-            if (!TryGetRenderPair(out SimWorldStateSnapshot from, out SimWorldStateSnapshot to, out float alpha))
+            if (!TryGetRenderPair(out WorldSnapshot from, out WorldSnapshot to, out float alpha))
                 return false;
 
             bool hasFrom = TryFind(from, entityId, out var a);
@@ -111,12 +111,12 @@ namespace LiteGame.Battle.World.View.Presentation.Reconcile
         }
 
         /// <summary>渲染帧时刻的权威位（按槽位，只读快照时间线）；换代/复活/跳变取后帧。</summary>
-        public bool TryGetRenderPosition(SimWorldState sim, int slotIndex, float snapDistance, out SimVector3 position)
+        public bool TryGetRenderPosition(WorldState sim, int slotIndex, float snapDistance, out SimVector3 position)
         {
             position = default;
-            if (slotIndex < 0 || slotIndex >= SimConfig.MaxEntities) return false;
+            if (slotIndex < 0 || slotIndex >= SimConstants.MaxEntities) return false;
             if (!sim.IsAlive(slotIndex)) return false;
-            if (!TryGetRenderPair(out SimWorldStateSnapshot from, out SimWorldStateSnapshot to, out float alpha))
+            if (!TryGetRenderPair(out WorldSnapshot from, out WorldSnapshot to, out float alpha))
                 return false;
 
             long expectedId = sim.Entities[slotIndex].Id;
@@ -126,8 +126,8 @@ namespace LiteGame.Battle.World.View.Presentation.Reconcile
             if (!inFrom) { position = to.Entities[slotIndex].Pos; return true; }
             if (!inTo) { position = from.Entities[slotIndex].Pos; return true; }
 
-            EntitySnapshotEntry a = from.Entities[slotIndex];
-            EntitySnapshotEntry b = to.Entities[slotIndex];
+            EntitySnapshot a = from.Entities[slotIndex];
+            EntitySnapshot b = to.Entities[slotIndex];
             if (a.Id != b.Id || a.LifeStartFrame != b.LifeStartFrame
                 || ViewTransformMath.ShouldSnap(a.Pos, b.Pos, snapDistance))
             {
@@ -139,7 +139,7 @@ namespace LiteGame.Battle.World.View.Presentation.Reconcile
             return true;
         }
 
-        private bool TryGetRenderPair(out SimWorldStateSnapshot from, out SimWorldStateSnapshot to, out float alpha)
+        private bool TryGetRenderPair(out WorldSnapshot from, out WorldSnapshot to, out float alpha)
         {
             from = null;
             to = null;
@@ -166,12 +166,12 @@ namespace LiteGame.Battle.World.View.Presentation.Reconcile
             return true;
         }
 
-        private static bool SlotAliveIn(SimWorldStateSnapshot snapshot, int slotIndex)
+        private static bool SlotAliveIn(WorldSnapshot snapshot, int slotIndex)
             => (snapshot.AliveBitmap[slotIndex >> 5] & (1u << (slotIndex & 31))) != 0u;
 
-        private static bool TryFind(SimWorldStateSnapshot snapshot, long entityId, out EntitySnapshotEntry entry)
+        private static bool TryFind(WorldSnapshot snapshot, long entityId, out EntitySnapshot entry)
         {
-            for (int i = 0; i < SimConfig.MaxEntities; i++)
+            for (int i = 0; i < SimConstants.MaxEntities; i++)
             {
                 if ((snapshot.AliveBitmap[i >> 5] & (1u << (i & 31))) == 0u) continue;
                 if (snapshot.Entities[i].Id != entityId) continue;

@@ -18,6 +18,7 @@
     "LiteGame.Dev.WeakNet",
     "LiteGame.Editor",
     "LiteGame.Editor.Core",
+    "LiteGame.Editor.Toolchain",
     "LiteNet",
     "LiteProtocol",
     "LiteCodec",

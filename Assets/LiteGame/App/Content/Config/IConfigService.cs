@@ -1,5 +1,6 @@
 using LiteGame.Battle.Combat.Feedback.Presentation;
-using LiteSim.Weapons;
+using LiteGame.Battle.Combat.Weapons.Presentation;
+using LiteSim.Weapon;
 using LiteSim.Combat.Config;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -34,8 +35,10 @@ namespace LiteGame.App.Content.Config
         /// 表装载的判定数值（不含覆写）：进房单点按门合并一次，客户端发布面与本地服同源。
         /// 未装载即访问抛（与 <see cref="Tables"/> 同判据）。
         /// </summary>
-        CombatValues TableCombatValues { get; }
+        CombatConfig TableCombatValues { get; }
 
-        WeaponTable Weapons { get; }
+        WeaponCatalog Weapons { get; }
+
+        WeaponPresentationCatalog WeaponPresentation { get; }
     }
 }

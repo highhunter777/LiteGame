@@ -64,7 +64,7 @@ namespace LiteFramework.Core.Tests
                      {
                          "Assets/GameData/Config/runtime/rootmotion.bin",
                          "Assets/GameData/Config/runtime/grip.bin",
-                         "Tests/EditMode/Fixtures/BodyCc.json",
+                         "Assets/Tests/EditMode/Fixtures/BodyCc.json",
                      })
             {
                 if (!File.Exists(RepoPath(relative))) missing.Add(relative);
@@ -76,7 +76,7 @@ namespace LiteFramework.Core.Tests
 
         // ---- UT-15：BakeTargets.WriteGenerated 死路径删除 ----
 
-        // ---- UT-16：BattleEntityView.SnapshotInterval 改实例字段、不再静态读 SimConfig ----
+        // ---- UT-16：BattleEntityView.SnapshotInterval 改实例字段、不再静态读 SimConstants ----
 
         [Fact]
         public void UT16_BattleEntityView_SnapshotIntervalIsInstance()
@@ -91,7 +91,7 @@ namespace LiteFramework.Core.Tests
             Assert.Contains("float", decl);
 
             string code = StripCommentsAndStrings(text);
-            Assert.DoesNotContain("SimConfig.SnapshotHz", code);
+            Assert.DoesNotContain("SimConstants.SnapshotHz", code);
         }
 
         // ---- UT-17：AoiFilter 去静态派生缓存、改实例 AOI 设置 ----
@@ -106,16 +106,16 @@ namespace LiteFramework.Core.Tests
             Assert.DoesNotContain("static readonly", code);
             foreach (string old in new[]
                      {
-                         "SimConfig.AoiCellSize", "SimConfig.AoiGridExtentMeters", "SimConfig.AoiRadius",
+                         "SimConstants.AoiCellSize", "SimConstants.AoiGridExtentMeters", "SimConstants.AoiRadius",
                      })
             {
                 Assert.DoesNotContain(old, code);
             }
         }
 
-        // ---- UT-18：AoiSettings 落 LiteSync/Shared ----
+        // ---- UT-18：AoiConfig 落 LiteSync/Shared ----
 
-        // ---- UT-19：ProtocolConstants.ThrottleAoiRadius 删除（节流档由 AoiSettings 派生） ----
+        // ---- UT-19：ProtocolConstants.ThrottleAoiRadius 删除（节流档由 AoiConfig 派生） ----
 
         // ---- 辅助 ----
 

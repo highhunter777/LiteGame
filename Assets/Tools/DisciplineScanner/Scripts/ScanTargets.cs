@@ -99,8 +99,8 @@ namespace Tools.DisciplineScan
         };
 
         /// <summary>R13 数值读口禁读（机制面）——技术债 #1 防复辟：机制代码不读静态读口
-        /// （`CombatConfig` 可变值 / `MovementConfig` / `WeaponConfig.Default|Loaded|Publish`；
-        /// 值经 `CombatValues`/`MovementValues`/`WeaponTable` 实例参数传递）。</summary>
+        /// （`CombatConfigPort` 可变值 / `MovementConfigPort` / `WeaponCatalogPort.Default|Loaded|Publish`；
+        /// 值经 `CombatConfig`/`MovementConfig`/`WeaponCatalog` 实例参数传递）。</summary>
         public static readonly LintRule[] ConfigPortRules =
         {
             LintRule.R13StaticConfigPort,
@@ -119,9 +119,9 @@ namespace Tools.DisciplineScan
         /// + 三个读口定义文件（定义面自含 Publish/Loaded 声明，非消费）。</summary>
         public static readonly string[] ConfigPortExcludes =
         {
-            "Packages/com.litegame.shared/Runtime/Sim/Combat/Config/CombatConfig.cs",
-            "Packages/com.litegame.shared/Runtime/Sim/Movement/MovementConfig.cs",
-            "Packages/com.litegame.shared/Runtime/Sim/Weapons/WeaponConfig.cs",
+            "Packages/com.litegame.shared/Runtime/Sim/Combat/Config/CombatConfigPort.cs",
+            "Packages/com.litegame.shared/Runtime/Sim/Movement/MovementConfigPort.cs",
+            "Packages/com.litegame.shared/Runtime/Sim/Weapon/WeaponDef.cs",
         };
 
         /// <summary>MetaServer：R11 同类把守（《Meta 服务专项设计》§3.2/§4.2）——
@@ -173,6 +173,7 @@ namespace Tools.DisciplineScan
             "HybridCLR", // Generated link.xml and AOT generic references.
             "Scenes",
             "Settings",
+            "ProjectSettings", // UIEffect PreloadedProjectSettings hardcoded root (UIEffectProjectSettings.asset).
             "StreamingAssets",
             "ShareResource",
             "LiteCodeGen",
@@ -260,7 +261,6 @@ namespace Tools.DisciplineScan
             new ScanEntry("Server/Apps/GameRoom", "ConfigPortRules", null, false),
             new ScanEntry("Server/Apps/Meta", "MetaPurityRules", "MetaHostExcludes", false),
             new ScanEntry("Assets/LiteGame/Dev/UI", "ProjectionRules", null, false),
-            new ScanEntry("Assets/LiteGame/Editor/Gm", "ProjectionRules", null, true),
         };
 
         /// <summary>默认扫描目标集合（根 + 规则集 + 排除集；规则集与排除集定义都在本文件）。</summary>

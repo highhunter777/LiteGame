@@ -21,7 +21,7 @@ namespace LiteNet.Tests
     /// </summary>
     public sealed class ServerTableLoadTests
     {
-        private const string TableRelativePath = "Assets/GameData/Config/Combat/tbcombatnum.bytes";
+        private const string TableRelativePath = "Assets/GameData/Config/Combat/tbcombat.bytes";
 
         [Fact]
         public void 表文件存在且与代码默认值一致()
@@ -30,24 +30,24 @@ namespace LiteNet.Tests
             Assert.True(File.Exists(path),
                 $"缺数值表产物：{TableRelativePath}（跑 python scripts/codegen/toolbox.py luban Pass 1——数值缺失等于两端分叉）");
 
-            ServerCombatValues v = Parse(File.ReadAllBytes(path));
+            ServerCombatConfig v = Parse(File.ReadAllBytes(path));
 
             // 表 = 唯一真相；默认实例只是表不可用时的兜底——两者必须一致（漂移即 L1 红）
-            Assert.Equal(CombatValues.Default.MoveSpeed, v.MoveSpeed);
-            Assert.Equal(CombatValues.Default.Gravity, v.Gravity);
-            Assert.Equal(CombatValues.Default.HitscanRange, v.HitscanRange);
+            Assert.Equal(CombatConfig.Default.MoveSpeed, v.MoveSpeed);
+            Assert.Equal(CombatConfig.Default.Gravity, v.Gravity);
+            Assert.Equal(CombatConfig.Default.HitscanRange, v.HitscanRange);
             // 判定几何 13 列也以表为唯一真相（身位半径/高度/枪口/爆头带）——默认实例只是兜底
-            AssertGeometryEqual(CombatValues.Default.Geometry, v.ToValues().Geometry);
-            Assert.Equal(CombatValues.Default.BaseDamage, v.BaseDamage);
-            Assert.Equal(CombatValues.Default.DamageSpread, v.DamageSpread);
-            Assert.Equal(CombatValues.Default.EntityHp, v.EntityHp);
+            AssertGeometryEqual(CombatConfig.Default.Geometry, v.ToConfig().Geometry);
+            Assert.Equal(CombatConfig.Default.BaseDamage, v.BaseDamage);
+            Assert.Equal(CombatConfig.Default.DamageSpread, v.DamageSpread);
+            Assert.Equal(CombatConfig.Default.EntityHp, v.EntityHp);
             Assert.Equal(ServerTableLoader.SingleRowId, v.Id);
         }
 
         [Fact]
         public void 客户端bin产物存在()
         {
-            string bin = TableBin("tbcombatnum");
+            string bin = TableBin("tbcombat");
             Assert.True(File.Exists(bin), "缺客户端数值 bin（Luban 生成 Pass 1）——ConfigService 预取会直接抛");
         }
 
@@ -55,7 +55,7 @@ namespace LiteNet.Tests
         public void 解析_截断字节_抛()
         {
             // 真实表字节截半——ByteBuf 越界读必须抛（格式对不上就不能装载数值，fail-fast）
-            string bin = TableBin("tbcombatnum");
+            string bin = TableBin("tbcombat");
             byte[] full = File.ReadAllBytes(bin);
             var truncated = new byte[full.Length / 2];
             Array.Copy(full, truncated, truncated.Length);
@@ -77,14 +77,14 @@ namespace LiteNet.Tests
         }
 
         /// <summary>
-        /// 装载链路钉：装载与传递是同一契约的两半——`LoadTableBytes` 返回的表行经 `ToValues()` 产出的 实例必须等于表值（服务端装配经 `HostAssembly.Inputs.CombatValue。）。
+        /// 装载链路钉：装载与传递是同一契约的两半——`LoadTableBytes` 返回的表行经 `ToConfig()` 产出的 实例必须等于表值（服务端装配经 `HostAssembly.Inputs.CombatValue。）。
         /// </summary>
         [Fact]
         public void 装载产出实例_字段与表值一致()
         {
             string dir = Path.Combine(RepoRoot(), "Assets", "GameData", "Config");
-            ServerCombatValues v = ServerTableLoader.LoadTableBytes(dir).Combat;
-            CombatValues values = v.ToValues();
+            ServerCombatConfig v = ServerTableLoader.LoadTableBytes(dir).Combat;
+            CombatConfig values = v.ToConfig();
 
             Assert.Equal(v.MoveSpeed, values.MoveSpeed);
             Assert.Equal(v.Gravity, values.Gravity);
@@ -96,7 +96,7 @@ namespace LiteNet.Tests
         }
 
         /// <summary>
-        /// 正式服装载链路必须携带表几何（B11/B14）：旧 `ServerCombatValues.ToValues()` 曾回落 `CombatGeometry.Default`。
+        /// 正式服装载链路必须携带表几何（B11/B14）：旧 `ServerCombatConfig.ToConfig()` 曾回落 `CombatGeometry.Default`。
         /// </summary>
         [Fact]
         public void 装载产出实例_几何来自表列而非默认兜底()
@@ -108,15 +108,15 @@ namespace LiteNet.Tests
             const float patchedBodyRadius = 0.5f;
             BinaryPrimitives.WriteSingleLittleEndian(geometry.AsSpan(2, 4), patchedBodyRadius);
 
-            ServerCombatValues v = ServerTableLoader.Parse(
-                File.ReadAllBytes(TableBin("tbcombatnum")),
-                File.ReadAllBytes(TableBin("tbmovementconfig")),
-                File.ReadAllBytes(TableBin("tbentityconfig")),
+            ServerCombatConfig v = ServerTableLoader.Parse(
+                File.ReadAllBytes(TableBin("tbcombat")),
+                File.ReadAllBytes(TableBin("tbmovement")),
+                File.ReadAllBytes(TableBin("tbentity")),
                 geometry);
 
             Assert.Equal(patchedBodyRadius, v.Geometry.BodyRadius);
-            Assert.Equal(patchedBodyRadius, v.ToValues().Geometry.BodyRadius);
-            Assert.NotEqual(CombatValues.Default.Geometry.BodyRadius, v.ToValues().Geometry.BodyRadius);
+            Assert.Equal(patchedBodyRadius, v.ToConfig().Geometry.BodyRadius);
+            Assert.NotEqual(CombatConfig.Default.Geometry.BodyRadius, v.ToConfig().Geometry.BodyRadius);
         }
 
         /// <summary>实例直传：自定义数值实例经参数直达房间（技术债 #1——无全局装载、无还原面；
@@ -124,7 +124,7 @@ namespace LiteNet.Tests
         [Fact]
         public void 自定义实例经参数直达房间_无全局面参与()
         {
-            var custom = new CombatValues(7.5f, -9.8f, 50f, 40, 0, 130, 2.5f, 60, CombatGeometry.Default);
+            var custom = new CombatConfig(7.5f, -9.8f, 50f, 40, 0, 130, 2.5f, 60, CombatGeometry.Default);
             var room = new RoomRuntime(new RoomConfig { Map = TestMaps.Greybox(), RoomId = "CfgInst", ExpectedPlayers = 1, Seed = 9 }, custom,
                 gameplayDigestBase: 0x00C0FFEEu);                                       // 基摘要同链显式传入（批 E）
             var outputs = new List<RoomOutput>();
@@ -137,11 +137,11 @@ namespace LiteNet.Tests
             Assert.Equal(CombatConfigDigest.WithTestRules(0x00C0FFEEu, false, false), room.FixedConfig.Digest);
         }
 
-        private static ServerCombatValues Parse(byte[] combatBytes)
+        private static ServerCombatConfig Parse(byte[] combatBytes)
         {
             return ServerTableLoader.Parse(combatBytes,
-                File.ReadAllBytes(TableBin("tbmovementconfig")),
-                File.ReadAllBytes(TableBin("tbentityconfig")),
+                File.ReadAllBytes(TableBin("tbmovement")),
+                File.ReadAllBytes(TableBin("tbentity")),
                 File.ReadAllBytes(TableBin("tbcombatgeom")));
         }
 
@@ -184,7 +184,7 @@ namespace LiteNet.Tests
         }
     }
 
-    /// <summary>触碰 CombatConfig 全局静态的用例集：禁用并行（同 CoreStatic 先例）。</summary>
+    /// <summary>触碰 CombatConfigPort 全局静态的用例集：禁用并行（同 CoreStatic 先例）。</summary>
     [CollectionDefinition("CombatConfigStatic", DisableParallelization = true)]
     public sealed class CombatConfigStaticCollection { }
 }

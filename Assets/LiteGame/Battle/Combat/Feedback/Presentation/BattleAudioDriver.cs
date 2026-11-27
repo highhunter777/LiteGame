@@ -1,39 +1,27 @@
+using LiteGame.Battle.Combat.Weapons.Presentation;
+using LiteGame.Battle.World.View.Presentation.Entities;
 using LiteSim.Combat.Events;
+using LiteSim.Pipeline;
 using System;
 using System.Collections.Generic;
-using LiteFramework;
-using LiteSim;
-using UnityEngine;
+using UnityEngine;
 using LiteGame.HotFramework.Audio;
-using LiteSim.Combat;
-
 
 namespace LiteGame.Battle.Combat.Feedback.Presentation
 {
     /// <summary>
-    /// 对局音效驱动（帧事件路由 HitFeedbackDispatcher 的消费者——VFX/飘字同族先例）： Fire：本地造成 = 2D 满音量（自己的枪不空间化）。
+    /// 对局音效驱动（帧事件路由 HitFeedbackDispatcher 的消费者）：
+    /// 按武器表解析开火音与切枪音（本地 2D / 远端 3D），并承接命中、爆头与死亡音效。
     /// </summary>
     public sealed class BattleAudioDriver : IHitFeedbackConsumer, IDisposable
     {
-        /// <summary>开火音（Sound 收集组 assetPath）。</summary>
         public const string FireClipLocation = "Assets/ShareResource/Sound/Weapon/Fire/sfx_gun_fire_rifle_01.wav";
-
-        /// <summary>命中音（普通档）。</summary>
         public const string HitClipLocation = "Assets/ShareResource/Sound/Impact/Hit/sfx_hit_generic_01.wav";
-
-        /// <summary>命中音（爆头档——更"肉"的一档，与飘字爆头档同语义）。</summary>
         public const string CritClipLocation = "Assets/ShareResource/Sound/Impact/Hit/sfx_hit_flesh_01.mp3";
-
-        /// <summary>死亡音（角色 vocal）。</summary>
         public const string DeathClipLocation = "Assets/ShareResource/Sound/Character/Vocal/sfx_char_death_01.wav";
 
-        /// <summary>本地开火音的同源 voice 键（连发走同一代理重触发）。</summary>
         public const string LocalFireVoice = "gun_fire_local";
-
-        /// <summary>他人开火音的 voice 键前缀（逐槽位一个 voice——同槽换人即接管，键域有界）。</summary>
         public const string RemoteFireVoicePrefix = "gun_fire_remote_";
-
-        /// <summary>本地开火音优先级（高于他人开火/命中档 0——自己的枪在代理全忙时抢占而不被丢）。</summary>
         public const int LocalFirePriority = 1;
 
         private readonly AudioService _audio;
@@ -41,24 +29,42 @@ namespace LiteGame.Battle.Combat.Feedback.Presentation
         private readonly AudioClip _hit;
         private readonly AudioClip _crit;
         private readonly AudioClip _death;
+        private readonly BattleEntityView _view;
+        private readonly WeaponPresentationCatalog _weaponPresentation;
+        private readonly Func<string, AudioClip> _clipResolver;
+        private readonly bool[] _wasSwitching = new bool[SimConstants.MaxEntities];
         private bool _disposed;
 
-        /// <summary>本件登记的同源 voice 句柄（键 → 句柄；键域有界 = 本地 1 + 逐槽位他人）。
-        /// 离场时按句柄逐个停——不等 clip 自然播完（离场计数须归零）。</summary>
-        private readonly System.Collections.Generic.Dictionary<string, int> _voices =
-            new System.Collections.Generic.Dictionary<string, int>(8);
+        private readonly Dictionary<string, int> _voices = new Dictionary<string, int>(8);
 
-        /// <summary>已路由的帧事件数（诊断/测试面——路由计数与实际出声解耦：全忙丢弃、缺 clip 降级）。</summary>
         public int RoutedCount { get; private set; }
 
-        /// <param name="fire">开火 clip（null = 该 kind 静默跳过——租约缺失降级）。</param>
-        public BattleAudioDriver(AudioService audio, AudioClip fire, AudioClip hit, AudioClip crit, AudioClip death)
+        public BattleAudioDriver(AudioService audio, AudioClip fire, AudioClip hit, AudioClip crit, AudioClip death,
+            BattleEntityView view = null, WeaponPresentationCatalog weaponPresentation = null,
+            Func<string, AudioClip> clipResolver = null)
         {
             _audio = audio ?? throw new ArgumentNullException(nameof(audio));
             _fire = fire;
             _hit = hit;
             _crit = crit;
             _death = death;
+            _view = view;
+            _weaponPresentation = weaponPresentation ?? WeaponPresentationCatalog.Default;
+            _clipResolver = clipResolver;
+        }
+
+        /// <summary>轮询槽位切枪态上升沿，播放目标武器的表配切枪机械音。</summary>
+        public void Tick()
+        {
+            if (_disposed || _view == null || _clipResolver == null) return;
+
+            for (int slot = 0; slot < _wasSwitching.Length; slot++)
+            {
+                bool switching = !_view.IsDead(slot) && _view.IsSwitchingWeapon(slot);
+                if (switching && !_wasSwitching[slot])
+                    PlayEquipSfx(slot);
+                _wasSwitching[slot] = switching;
+            }
         }
 
         public void OnHitFeedback(in HitFeedbackContext ctx)
@@ -69,15 +75,16 @@ namespace LiteGame.Battle.Combat.Feedback.Presentation
             {
                 case FrameEventKind.Fire:
                     RoutedCount++;
-                    if (_fire == null) return;
+                    AudioClip fireClip = ResolveFireClip(ctx.Slot);
+                    if (fireClip == null) return;
                     if (ctx.LocalRole == HitLocalRole.Caused)
-                        Track(LocalFireVoice, _audio.PlayRetrigger(AudioService.Group.Effect, LocalFireVoice, _fire,
-                            priority: LocalFirePriority));                                      // 自己的枪：2D 同源重触发
+                        Track(LocalFireVoice, _audio.PlayRetrigger(AudioService.Group.Effect, LocalFireVoice, fireClip,
+                            priority: LocalFirePriority));
                     else if (ctx.Slot >= 0)
                         Track(RemoteFireVoicePrefix + ctx.Slot, _audio.PlayRetrigger(AudioService.Group.Effect,
-                            RemoteFireVoicePrefix + ctx.Slot, _fire, 0.6f, position: ctx.WorldPos));   // 他人开火：逐槽位 3D 重触发
+                            RemoteFireVoicePrefix + ctx.Slot, fireClip, 0.6f, position: ctx.WorldPos));
                     else
-                        _audio.Play3D(AudioService.Group.Effect, _fire, ctx.WorldPos, 0.6f);    // 槽位未解析：一次性 3D（无稳定 voice 键）
+                        _audio.Play3D(AudioService.Group.Effect, fireClip, ctx.WorldPos, 0.6f);
                     break;
 
                 case FrameEventKind.Crit:
@@ -97,19 +104,47 @@ namespace LiteGame.Battle.Combat.Feedback.Presentation
             }
         }
 
-        /// <summary>登记同源 voice 句柄（0 = 被丢弃，不登）。</summary>
+        private AudioClip ResolveFireClip(int slot)
+        {
+            if (_view != null && _clipResolver != null && slot >= 0
+                && _view.TryGetWeaponDefId(slot, out int defId)
+                && _weaponPresentation.TryGet(defId, out WeaponVisualSpec spec)
+                && !string.IsNullOrEmpty(spec.FireSfxLocation))
+            {
+                AudioClip clip = _clipResolver(spec.FireSfxLocation);
+                if (clip != null) return clip;
+            }
+            return _fire;
+        }
+
+        private void PlayEquipSfx(int slot)
+        {
+            if (!_view.TryGetWeaponDefId(slot, out int defId)
+                || !_weaponPresentation.TryGet(defId, out WeaponVisualSpec spec)
+                || string.IsNullOrEmpty(spec.EquipSfxLocation))
+                return;
+
+            AudioClip clip = _clipResolver(spec.EquipSfxLocation);
+            if (clip == null) return;
+
+            if (_view.IsLocalSlot(slot))
+                _audio.Play(AudioService.Group.Effect, clip, 0.85f);
+            else if (_view.TryGetView(slot, out GameObject go) && go != null)
+                _audio.Play3D(AudioService.Group.Effect, clip, go.transform.position, 0.55f);
+        }
+
         private void Track(string voiceKey, int handle)
         {
             if (handle != 0) _voices[voiceKey] = handle;
         }
 
-        /// <summary>离场收尾：停掉本件登记的同源 voice（开火音不等 clip 自然播完——离场计数须归零）。</summary>
         public void Dispose()
         {
             if (_disposed) return;
             _disposed = true;
             foreach (var pair in _voices) _audio.Stop(pair.Value);
             _voices.Clear();
+            Array.Clear(_wasSwitching, 0, _wasSwitching.Length);
         }
     }
 }

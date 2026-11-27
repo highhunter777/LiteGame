@@ -33,6 +33,8 @@ namespace LiteNet.Tests
             }
             public void Deliver(PacketType type, Google.Protobuf.IMessage msg, bool reliable = true)
                 => OnData?.Invoke(new ArraySegment<byte>(PacketCodec.Encode(type, msg)), reliable);
+            public void DeliverRaw(byte[] raw, bool reliable = false)
+                => OnData?.Invoke(new ArraySegment<byte>(raw), reliable);
         }
 
         private static void Start(RoomClient client, Transport transport)
@@ -87,7 +89,7 @@ namespace LiteNet.Tests
             client.OnSnapshot += _ => snapshots++;
             transport.Deliver(PacketType.MatchEnded, Result());
             client.SendInput(124, default, 120);
-            transport.Deliver(PacketType.StateSnapshot, new Proto.StateSnapshot { Frame = 124 });
+            transport.DeliverRaw(LiteCodec.Snapshot.BinarySnapshotEncoder.EncodeFullCopy(124, new LiteSim.World.WorldState { Frame = 124 }, 0, 0L));
             transport.Disconnect();
             Assert.False(client.BeginReconnect());
             Assert.DoesNotContain(PacketType.Input, transport.Sent);

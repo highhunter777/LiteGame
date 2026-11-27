@@ -1,8 +1,8 @@
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Input;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using System;
@@ -27,9 +27,9 @@ namespace LiteSim.Tests
             "# 布局：每行一帧的 SimChecksum.ComputeChecksum 值（uint 十进制，不变文化）。\n" +
             "# 场景：2 玩家 + 5 靶标；输入脚本由外部 SimRng 生成；世界 RngState 仅被 ShootingSystem 消费。\n";
 
-        public static SimMapData BuildMap()
+        public static MapData BuildMap()
         {
-            var map = new SimMapData { GroundY = 0f, HalfWidth = 50f, HalfDepth = 50f };
+            var map = new MapData { GroundY = 0f, HalfWidth = 50f, HalfDepth = 50f };
             map.SpawnPoints[0] = new SimVector3(0f, 0f, 0f);
             map.SpawnPoints[1] = new SimVector3(10f, 0f, 10f);
             map.SpawnPointCount = 2;
@@ -37,23 +37,23 @@ namespace LiteSim.Tests
         }
 
         /// <summary>构造初始世界：玩家占槽 0/1，靶标占槽 2..6（分配顺序固定 → Id 确定）。</summary>
-        public static SimWorldState BuildWorld()
+        public static WorldState BuildWorld()
         {
-            var s = new SimWorldState { RngState = WorldSeed };
+            var s = new WorldState { RngState = WorldSeed };
 
-            s.Spawn(new EntitySlot { Hp = CombatConfig.EntityHp, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out int _);
-            s.Spawn(new EntitySlot { Hp = CombatConfig.EntityHp, Pos = new SimVector3(10f, 0f, 10f), Yaw = SimTrig.Pi }, out int _);
+            s.Spawn(new EntityState { Hp = CombatConfigPort.EntityHp, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out int _);
+            s.Spawn(new EntityState { Hp = CombatConfigPort.EntityHp, Pos = new SimVector3(10f, 0f, 10f), Yaw = SimTrig.Pi }, out int _);
 
             for (int i = 0; i < TargetCount; i++)
             {
                 float z = -10f + 5f * i;
-                s.Spawn(new EntitySlot { Hp = CombatConfig.EntityHp, Pos = new SimVector3(20f, 0f, z) }, out int _);
+                s.Spawn(new EntityState { Hp = CombatConfigPort.EntityHp, Pos = new SimVector3(20f, 0f, z) }, out int _);
             }
             return s;
         }
 
         /// <summary>玩家实体 Id（槽 0/1，version=1 → Id 确定）。</summary>
-        public static long[] PlayerIds(SimWorldState s)
+        public static long[] PlayerIds(WorldState s)
         {
             return new[] { s.Entities[0].Id, s.Entities[1].Id };
         }
@@ -68,24 +68,24 @@ namespace LiteSim.Tests
         /// <summary>跑完 <paramref name="frames"/> 帧；<paramref name="snapshotFrame"/> ≥ 0 时在中途做 CopyTo 快照。</summary>
         public static RunResult Run(int frames, int snapshotFrame)
         {
-            SimMapData map = BuildMap();
-            SimWorldState s = BuildWorld();
+            MapData map = BuildMap();
+            WorldState s = BuildWorld();
             long[] players = PlayerIds(s);
 
             var inputRng = new SimRng(InputSeed);
             var inputs = new SimInputFrame[PlayerCount];
             var seq = new uint[frames];
 
-            SimWorldState snapshot = null;
+            WorldState snapshot = null;
             for (int f = 0; f < frames; f++)
             {
                 MakeInputs(ref inputRng, s, players, inputs);
-                SimStep.Step(s, map, inputs, CombatValues.Default, WeaponTable.Default);
+                SimStep.Step(s, map, inputs, CombatConfig.Default, WeaponCatalog.Default);
                 seq[f] = SimChecksum.ComputeChecksum(s);
 
                 if (f == snapshotFrame)
                 {
-                    snapshot = new SimWorldState();
+                    snapshot = new WorldState();
                     s.CopyTo(snapshot);
                 }
             }
@@ -105,7 +105,7 @@ namespace LiteSim.Tests
         /// 注意：SimRng 是可变 struct，必须以 ref 传入推进调用方状态——按值传参会把输入流冻结在首帧。
         /// **AimPoint 单口径**：瞄准点 = 本体位置 + 随机方向 × 1、高度 = 眼高
         /// （弹道水平——与旧方向口径的脚本行为最接近）；两笔随机数消耗与旧口径相同。</summary>
-        private static void MakeInputs(ref SimRng rng, SimWorldState s, long[] players, SimInputFrame[] inputs)
+        private static void MakeInputs(ref SimRng rng, WorldState s, long[] players, SimInputFrame[] inputs)
         {
             for (int i = 0; i < inputs.Length; i++)
             {
@@ -118,9 +118,9 @@ namespace LiteSim.Tests
                 // 随机数消耗与存活与否无关，脚本流仍逐帧确定）
                 if (s.TryResolve(players[i], out int slot))
                 {
-                    ref EntitySlot e = ref s.Entities[slot];
+                    ref EntityState e = ref s.Entities[slot];
                     inputs[i].AimPointX = e.Pos.X + ax;
-                    inputs[i].AimPointY = e.Pos.Y + CombatValues.Default.Geometry.MuzzleHeight;
+                    inputs[i].AimPointY = e.Pos.Y + CombatConfig.Default.Geometry.MuzzleHeight;
                     inputs[i].AimPointZ = e.Pos.Z + az;
                 }
                 inputs[i].Buttons = (rng.NextUInt32() & 3u) == 0u ? SimInputFrame.ButtonFire : 0u;
@@ -131,8 +131,8 @@ namespace LiteSim.Tests
         public sealed class RunResult
         {
             public uint[] Sequence;
-            public SimWorldState Final;
-            public SimWorldState Snapshot;
+            public WorldState Final;
+            public WorldState Snapshot;
         }
     }
 }

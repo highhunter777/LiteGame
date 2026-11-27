@@ -1,9 +1,9 @@
 using LiteSim.Combat.Config;
 using LiteSim.Combat.Events;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Input;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using LiteSim;
@@ -18,21 +18,21 @@ namespace LiteSim.Tests
     /// </summary>
     public sealed class CorpsePhaseTests
     {
-        private static SimMapData Map() => new SimMapData { GroundY = 0f, HalfWidth = 50f, HalfDepth = 50f };
+        private static MapData Map() => new MapData { GroundY = 0f, HalfWidth = 50f, HalfDepth = 50f };
 
-        private static (SimWorldState world, long shooter, long target, int shooterSlot, int targetSlot)
+        private static (WorldState world, long shooter, long target, int shooterSlot, int targetSlot)
             SpawnPair(int targetHp = 100)
         {
-            var world = new SimWorldState { RngState = 1UL };
-            long shooter = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f) }, out int ss);
-            long target = world.Spawn(new EntitySlot { Hp = targetHp, Pos = new SimVector3(3f, 0f, 0f) }, out int ts);
+            var world = new WorldState { RngState = 1UL };
+            long shooter = world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(0f, 0f, 0f) }, out int ss);
+            long target = world.Spawn(new EntityState { Hp = targetHp, Pos = new SimVector3(3f, 0f, 0f) }, out int ts);
             return (world, shooter, target, ss, ts);
         }
 
         private static SimInputFrame[] FireAt(long id, float px = 3f, float pz = 0f)
             => new[] { new SimInputFrame { EntityId = id, AimPointX = px, AimPointY = 1f, AimPointZ = pz, Buttons = SimInputFrame.ButtonFire } };
 
-        private static bool HasEvent(SimWorldState world, FrameEventKind kind)
+        private static bool HasEvent(WorldState world, FrameEventKind kind)
         {
             for (int i = 0; i < world.Events.Count; i++)
                 if (world.Events.Items[i].Kind == kind)
@@ -40,7 +40,7 @@ namespace LiteSim.Tests
             return false;
         }
 
-        private static bool Alive(SimWorldState world, int slot)
+        private static bool Alive(WorldState world, int slot)
             => (world.AliveBitmap[slot >> 5] & (1u << (slot & 31))) != 0u;
 
         [Fact]
@@ -48,7 +48,7 @@ namespace LiteSim.Tests
         {
             var (world, shooter, target, _, targetSlot) = SpawnPair(targetHp: 1);
 
-            SimStep.Step(world, Map(), FireAt(shooter), CombatValues.Default, WeaponTable.Default);
+            SimStep.Step(world, Map(), FireAt(shooter), CombatConfig.Default, WeaponCatalog.Default);
 
             // Step 后（Cleanup 已跑）事件缓冲仍含 Death——事件交付在逻辑帧边界，未被清理吞掉
             Assert.True(HasEvent(world, FrameEventKind.Death), "死亡帧应写出 Death 事件");
@@ -64,8 +64,8 @@ namespace LiteSim.Tests
             var (world, shooter, target, _, targetSlot) = SpawnPair(targetHp: 1);
 
             // 先让目标跑起来（获得末速度），再打死——定身判据：清水平速度
-            SimStep.Step(world, Map(), new[] { new SimInputFrame { EntityId = target, MoveX = 1f } }, CombatValues.Default, WeaponTable.Default);
-            SimStep.Step(world, Map(), FireAt(shooter), CombatValues.Default, WeaponTable.Default);
+            SimStep.Step(world, Map(), new[] { new SimInputFrame { EntityId = target, MoveX = 1f } }, CombatConfig.Default, WeaponCatalog.Default);
+            SimStep.Step(world, Map(), FireAt(shooter), CombatConfig.Default, WeaponCatalog.Default);
             Assert.True(world.Entities[targetSlot].Hp <= 0, "前置：目标已死");
 
             float velX = world.Entities[targetSlot].Vel.X;
@@ -74,10 +74,10 @@ namespace LiteSim.Tests
             // 尸体期内：被打不命中、自己开火无产出（InputSystem/ShootingSystem 双守卫）。
             // 事件缓冲由驱动消费后清（测试里手动模拟驱动清空——否则上一段的事件会污染断言）
             world.Events.Clear();
-            SimStep.Step(world, Map(), FireAt(target), CombatValues.Default, WeaponTable.Default);           // 尸体扣扳机
+            SimStep.Step(world, Map(), FireAt(target), CombatConfig.Default, WeaponCatalog.Default);           // 尸体扣扳机
             Assert.False(HasEvent(world, FrameEventKind.Fire), "尸体不开火");
             world.Events.Clear();
-            SimStep.Step(world, Map(), FireAt(shooter), CombatValues.Default, WeaponTable.Default);          // 活人打尸体
+            SimStep.Step(world, Map(), FireAt(shooter), CombatConfig.Default, WeaponCatalog.Default);          // 活人打尸体
             Assert.False(HasEvent(world, FrameEventKind.Hit), "尸体不可命中");
         }
 
@@ -87,11 +87,11 @@ namespace LiteSim.Tests
             var (world, shooter, target, _, targetSlot) = SpawnPair(targetHp: 1);
             long targetId = target;
 
-            SimStep.Step(world, Map(), FireAt(shooter), CombatValues.Default, WeaponTable.Default);
+            SimStep.Step(world, Map(), FireAt(shooter), CombatConfig.Default, WeaponCatalog.Default);
             Assert.True(Alive(world, targetSlot), "前置：尸体期内存活");
 
-            for (int i = 0; i < CombatValues.Default.Geometry.CorpseFrames; i++)
-                SimStep.Step(world, Map(), new SimInputFrame[0], CombatValues.Default, WeaponTable.Default);  // 空输入推进——含死亡帧本身的一次递减
+            for (int i = 0; i < CombatConfig.Default.Geometry.CorpseFrames; i++)
+                SimStep.Step(world, Map(), new SimInputFrame[0], CombatConfig.Default, WeaponCatalog.Default);  // 空输入推进——含死亡帧本身的一次递减
 
             Assert.False(Alive(world, targetSlot), "期满回收（bitmap 清）");
             Assert.Equal(default, world.Entities[targetSlot]);   // 槽位清零——空槽校验值恒定（§3.6）
@@ -99,7 +99,7 @@ namespace LiteSim.Tests
 
             // 回收后 Spawn 正常：游标轮转（_nextFree）优先取新空槽——回收槽位不立即复用
             // （Id 防复用语义）；版本只在 Spawn 递增（#8）
-            long respawned = world.Spawn(new EntitySlot { Hp = 100 }, out int newSlot);
+            long respawned = world.Spawn(new EntityState { Hp = 100 }, out int newSlot);
             Assert.NotEqual(0L, respawned);
             Assert.True(Alive(world, newSlot));
             Assert.NotEqual(targetId, respawned);
@@ -109,9 +109,9 @@ namespace LiteSim.Tests
         public void 尸体期_快照携带死亡状态_远端可重建()
         {
             var (world, shooter, target, _, targetSlot) = SpawnPair(targetHp: 1);
-            SimStep.Step(world, Map(), FireAt(shooter), CombatValues.Default, WeaponTable.Default);
+            SimStep.Step(world, Map(), FireAt(shooter), CombatConfig.Default, WeaponCatalog.Default);
 
-            var snap = new SimWorldState();
+            var snap = new WorldState();
             world.CopyTo(snap);
 
             // 远端/重连口径：公共快照按位重建——IsDead 的读数面（Hp≤0 + bitmap 保持）

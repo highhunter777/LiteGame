@@ -1,3 +1,5 @@
+using LiteGame.Battle.Combat.Characters.Presentation.Profiles;
+using LiteGame.Battle.Combat.Weapons.Presentation;
 using LiteGame.Battle.Hud.Presentation.Model;
 using LiteGame.App.Contracts;
 using LiteGame.Battle.Combat.Feedback.Presentation;
@@ -33,8 +35,8 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
         /// <summary>伤害数字底件 prefab（世界空间 TMP 飘字；实例由驱动按预算逐条实例化）。</summary>
         internal const string DamageNumberPrefab = "Assets/LiteGame/Battle/Content/FX/fx_damage_number.prefab";
 
-        /// <summary>出生保护壳件 prefab（FX 域；**金色**半透明包裹壳——表现件走 ShareResource/FX，收集组件级热更）。</summary>
-        private const string ProtectionShellPrefab = "Assets/LiteGame/Battle/Content/FX/fx_spawn_protection.prefab";
+        /// <summary>出生无敌保护贴身流光材质（FX 域；<c>Custom/FX/BodyGlow</c>）。</summary>
+        private const string BodyGlowMaterialPath = "Assets/LiteGame/Battle/Content/FX/fx_bodyglow.mat";
 
         /// <summary>伤害数字逐档材质（黑描边+软影+按档光晕；面部颜色归顶点渐变，不进材质）。
         /// **四档路径与 builder（AgentScripts/BuildDamageNumberAssets）单源同串**——任缺整组不注入。</summary>
@@ -46,13 +48,19 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
         private readonly IContentService _content;
         private readonly ClientScope _viewScope;
         private readonly Transform _viewRoot;
-        private readonly List<AssetLease<AudioClip>> _audioLeases = new List<AssetLease<AudioClip>>(4);
+        private readonly WeaponPresentationCatalog _weaponPresentation;
+        private readonly List<AssetLease<AudioClip>> _audioLeases = new List<AssetLease<AudioClip>>(8);
+        private readonly Dictionary<int, GameObject> _weaponPrefabs = new Dictionary<int, GameObject>(4);
+        private readonly Dictionary<string, RuntimeAnimatorController> _archetypeControllers =
+            new Dictionary<string, RuntimeAnimatorController>(StringComparer.OrdinalIgnoreCase);
 
-        public BattleViewAssets(IContentService content, ClientScope viewScope, Transform viewRoot)
+        public BattleViewAssets(IContentService content, ClientScope viewScope, Transform viewRoot,
+            WeaponPresentationCatalog weaponPresentation = null)
         {
             _content = content ?? throw new ArgumentNullException(nameof(content));
             _viewScope = viewScope ?? throw new ArgumentNullException(nameof(viewScope));
             _viewRoot = viewRoot ?? throw new ArgumentNullException(nameof(viewRoot));
+            _weaponPresentation = weaponPresentation ?? WeaponPresentationCatalog.Default;
         }
 
         public GameObject Prefab { get; private set; }
@@ -62,23 +70,27 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
         public GameObject HudInstance { get; private set; }
         public BattleHudView HudView { get; private set; }
         public AssetLease<GameObject> HudLease { get; private set; }
-        public AssetLease<GameObject> ProtectionShellLease { get; private set; }
+        public AssetLease<Material> BodyGlowMaterialLease { get; private set; }
         public AssetLease<GameObject> DamageNumberLease { get; private set; }
         public DamageNumberMaterialSet DamageNumberMaterials { get; private set; }
         public IReadOnlyList<AssetLease<AudioClip>> AudioLeases => _audioLeases;
+        public IReadOnlyDictionary<int, GameObject> WeaponPrefabs => _weaponPrefabs;
+        public IReadOnlyDictionary<string, RuntimeAnimatorController> ArchetypeControllers => _archetypeControllers;
 
-        /// <summary>取全部对局表现资源（角色 prefab → 激光束 → HUD → 保护壳 → 飘字底件 → 逐档材质 → 音效 clip）。
+        /// <summary>取全部对局表现资源（角色 prefab → 武器 prefab/覆写控制器 → 激光束 → HUD → 保护壳 → 飘字底件 → 逐档材质 → 音效 clip）。
         /// 逐项失败只降级该项（缺角色资源＝无角色视图），不把缺美术当对局失败。</summary>
         public async UniTask LoadAsync(CancellationToken ct)
         {
             ThrowIfCancellationRequested(ct);
             await AcquireEntityPrefabAsync(ct);
             ThrowIfCancellationRequested(ct);
+            await AcquireWeaponAssetsAsync(ct);
+            ThrowIfCancellationRequested(ct);
             await AcquireLaserSightAsync(ct);
             ThrowIfCancellationRequested(ct);
             await AcquireHudAsync(ct);
             ThrowIfCancellationRequested(ct);
-            await AcquireProtectionShellAsync(ct);
+            await AcquireBodyGlowMaterialAsync(ct);
             ThrowIfCancellationRequested(ct);
             await AcquireDamageNumberAsync(ct);
             ThrowIfCancellationRequested(ct);
@@ -119,10 +131,12 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
             LaserBeam = null;
             LaserLease = null;
             HudLease = null;
-            ProtectionShellLease = null;
+            BodyGlowMaterialLease = null;
             DamageNumberLease = null;
             DamageNumberMaterials = null;
             _audioLeases.Clear();
+            _weaponPrefabs.Clear();
+            _archetypeControllers.Clear();
         }
 
         /// <summary>
@@ -212,13 +226,13 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
             HudLease = lease;
         }
 
-        /// <summary>取出生保护壳 prefab 租约（FX 域；实例由保护壳驱动按槽位惰性创建）。资源缺失 → **静默降级**。</summary>
-        private async UniTask AcquireProtectionShellAsync(CancellationToken ct)
+        /// <summary>取出生保护贴身流光材质租约（FX 域）。资源缺失 → 静默降级。</summary>
+        private async UniTask AcquireBodyGlowMaterialAsync(CancellationToken ct)
         {
-            AssetLease<GameObject> lease = await AcquireAsync<GameObject>(ProtectionShellPrefab,
-                "出生保护壳缺失/加载失败，保护特效降级", null, ct);
+            AssetLease<Material> lease = await AcquireAsync<Material>(BodyGlowMaterialPath,
+                "出生保护流光材质缺失/加载失败，保护特效降级", null, ct);
             ThrowIfCancellationRequested(ct);
-            ProtectionShellLease = lease;
+            BodyGlowMaterialLease = lease;
         }
 
         /// <summary>取伤害数字底件 prefab（只取租约不实例化——实例由驱动工厂按预算逐条实例化）。资源缺失 → **静默降级**。</summary>
@@ -256,16 +270,55 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
                 materials[0], materials[1], materials[2], materials[3]);
         }
 
-        /// <summary>取对局音效 clip 租约（开火/命中/爆头/死亡——逐条独立降级，单条缺失只静默该 kind）。</summary>
+        /// <summary>取在册武器 Prefab 与按原型区分的 AnimatorOverrideController（缺件仅降级该武器）。</summary>
+        private async UniTask AcquireWeaponAssetsAsync(CancellationToken ct)
+        {
+            IReadOnlyList<WeaponVisualSpec> specs = _weaponPresentation.Specs;
+            for (int i = 0; i < specs.Count; i++)
+            {
+                WeaponVisualSpec spec = specs[i];
+                if (!string.IsNullOrEmpty(spec.ViewPrefabLocation))
+                {
+                    AssetLease<GameObject> prefabLease = await AcquireAsync<GameObject>(
+                        spec.ViewPrefabLocation, "武器 prefab 缺失/加载失败，该武器无模型降级", null, ct);
+                    ThrowIfCancellationRequested(ct);
+                    if (prefabLease != null && prefabLease.Asset != null)
+                        _weaponPrefabs[spec.WeaponDefId] = prefabLease.Asset;
+                }
+
+                string overridePath = NativeAnimatorContract.OverrideControllerPathOf(spec.Archetype);
+                if (!string.IsNullOrEmpty(overridePath) && !_archetypeControllers.ContainsKey(spec.Archetype))
+                {
+                    AssetLease<RuntimeAnimatorController> ctrlLease = await AcquireAsync<RuntimeAnimatorController>(
+                        overridePath, "武器原型覆写控制器缺失，回落主控制器", null, ct);
+                    ThrowIfCancellationRequested(ct);
+                    if (ctrlLease != null && ctrlLease.Asset != null)
+                        _archetypeControllers[spec.Archetype] = ctrlLease.Asset;
+                }
+            }
+        }
+
+        /// <summary>取对局音效 clip 租约（通用命中/死亡 + 武器表开火/切枪音，去重后逐条独立降级）。</summary>
         private async UniTask AcquireAudioClipsAsync(CancellationToken ct)
         {
-            string[] locations =
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            var locations = new List<string>(8);
+            void Add(string loc)
             {
-                BattleAudioDriver.FireClipLocation,
-                BattleAudioDriver.HitClipLocation,
-                BattleAudioDriver.CritClipLocation,
-                BattleAudioDriver.DeathClipLocation,
-            };
+                if (!string.IsNullOrEmpty(loc) && seen.Add(loc)) locations.Add(loc);
+            }
+
+            Add(BattleAudioDriver.FireClipLocation);
+            Add(BattleAudioDriver.HitClipLocation);
+            Add(BattleAudioDriver.CritClipLocation);
+            Add(BattleAudioDriver.DeathClipLocation);
+            IReadOnlyList<WeaponVisualSpec> specs = _weaponPresentation.Specs;
+            for (int i = 0; i < specs.Count; i++)
+            {
+                Add(specs[i].FireSfxLocation);
+                Add(specs[i].EquipSfxLocation);
+            }
+
             foreach (string location in locations)
             {
                 AssetLease<AudioClip> lease = await AcquireAsync<AudioClip>(location,

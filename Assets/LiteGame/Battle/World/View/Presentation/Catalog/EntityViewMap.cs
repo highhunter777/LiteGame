@@ -10,7 +10,7 @@ using UnityEngine;
 using LiteFramework.Core.Logging;
 using LiteFramework.Core.Pool;
 using LiteFramework.Hosting.Lifecycle;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.World;
 
 
@@ -24,16 +24,16 @@ namespace LiteGame.Battle.World.View.Presentation.Catalog
         private readonly BattleEntityView.ViewFactory _factory;
         private readonly BattleEntityView.ViewRecycler _recycler;
         private readonly Transform _root;
-        private readonly Func<EntitySlot, string> _locationOf;
+        private readonly Func<EntityState, string> _locationOf;
         private readonly int _poolMaxIdle;
 
-        private readonly GameObject[] _views = new GameObject[SimConfig.MaxEntities];
-        private readonly bool[] _has = new bool[SimConfig.MaxEntities];
+        private readonly GameObject[] _views = new GameObject[SimConstants.MaxEntities];
+        private readonly bool[] _has = new bool[SimConstants.MaxEntities];
         private readonly Dictionary<string, ObjectPool<GameObject>> _pools = new Dictionary<string, ObjectPool<GameObject>>(4);
         private int _count;
 
         public EntityViewMap(BattleEntityView.ViewFactory factory, BattleEntityView.ViewRecycler recycler, Transform root,
-            Func<EntitySlot, string> locationOf = null, int poolMaxIdle = 32)
+            Func<EntityState, string> locationOf = null, int poolMaxIdle = 32)
         {
             _factory = factory ?? throw new ArgumentNullException(nameof(factory));
             _recycler = recycler;      // null = 本类自有池（生产接 EntityService 时由它管池，两份不重复记账）
@@ -58,15 +58,15 @@ namespace LiteGame.Battle.World.View.Presentation.Catalog
 
         public bool TryGet(int slotIndex, out GameObject view)
         {
-            if (slotIndex < 0 || slotIndex >= SimConfig.MaxEntities) { view = null; return false; }
+            if (slotIndex < 0 || slotIndex >= SimConstants.MaxEntities) { view = null; return false; }
             view = _views[slotIndex];
             return _has[slotIndex] && view != null;
         }
 
         /// <summary>建（或从池取）槽位视图。返回 null = 工厂拒绝（资源缺失等，表现为无实体可见）。</summary>
-        public GameObject Create(int slotIndex, in EntitySlot slot)
+        public GameObject Create(int slotIndex, in EntityState slot)
         {
-            if (slotIndex < 0 || slotIndex >= SimConfig.MaxEntities) return null;
+            if (slotIndex < 0 || slotIndex >= SimConstants.MaxEntities) return null;
 
             string location = ResolveLocation(slot);
             var view = GetPool(location).Acquire();      // 空池 create（工厂可拒绝返回 null）；池中件先过销毁防御
@@ -81,7 +81,7 @@ namespace LiteGame.Battle.World.View.Presentation.Catalog
         /// <summary>回收槽位视图（停用入池 + 交回收方）。幂等：无视图时 no-op。</summary>
         public void Release(int slotIndex)
         {
-            if (slotIndex < 0 || slotIndex >= SimConfig.MaxEntities) return;
+            if (slotIndex < 0 || slotIndex >= SimConstants.MaxEntities) return;
             if (!_has[slotIndex]) return;
 
             GameObject view = _views[slotIndex];
@@ -138,7 +138,7 @@ namespace LiteGame.Battle.World.View.Presentation.Catalog
             UnityObjects.Destroy(go);
         }
 
-        private string ResolveLocation(in EntitySlot slot)
+        private string ResolveLocation(in EntityState slot)
             => _locationOf != null ? _locationOf(slot) : BattleEntityView.DefaultEntityPrefab;
 
         /// <summary>池键：用视图名（工厂以 location 命名实例）——回收方为 null 的自有池路径使用。</summary>

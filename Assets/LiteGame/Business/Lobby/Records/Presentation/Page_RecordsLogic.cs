@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using LiteGame.HotFramework.UI.Widgets;
@@ -17,12 +18,12 @@ namespace LiteGame.Business.Lobby.Records.Presentation
     public sealed class Page_RecordsLogic : PageLogicBase, IRecordsPageView
     {
         [SerializeField] private Button _backButton;
-        [SerializeField] private Text _backText;
-        [SerializeField] private Text _emptyText;
-        [SerializeField] private Text _headerKillsText;
-        [SerializeField] private Text _headerReasonText;
-        [SerializeField] private Text _headerTimeText;
-        [SerializeField] private Text _titleText;
+        [SerializeField] private TMP_Text _backText;
+        [SerializeField] private TMP_Text _emptyText;
+        [SerializeField] private TMP_Text _headerKillsText;
+        [SerializeField] private TMP_Text _headerReasonText;
+        [SerializeField] private TMP_Text _headerTimeText;
+        [SerializeField] private TMP_Text _titleText;
         [SerializeField] private SimpleListView _recordsList;
 
         public override void ValidateBindings(Action<string> reportMissing)

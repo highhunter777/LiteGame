@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using LiteGame.HotFramework.UI.Widgets;
@@ -26,11 +27,13 @@ namespace LiteGame.Business.Settings.Preferences.Presentation
         [SerializeField] private RectTransform _displayPanelContainer;
         [SerializeField] private RectTransform _generalPanelContainer;
         [SerializeField] private RectTransform _graphicsPanelContainer;
+        [SerializeField] private Dropdown _adsModeDropdown;
         [SerializeField] private Dropdown _displayModeDropdown;
         [SerializeField] private Dropdown _frameRateDropdown;
         [SerializeField] private Dropdown _languageDropdown;
         [SerializeField] private Dropdown _qualityDropdown;
         [SerializeField] private Dropdown _resolutionDropdown;
+        [SerializeField] private Dropdown _shoulderSideDropdown;
         [SerializeField] private Dropdown _vSyncDropdown;
         [SerializeField] private Slider _adsSensitivitySlider;
         [SerializeField] private Slider _lookSensitivitySlider;
@@ -38,31 +41,33 @@ namespace LiteGame.Business.Settings.Preferences.Presentation
         [SerializeField] private ToggleTabGroup _settingsTabs;
         [SerializeField] private Toggle _invertLookYToggle;
         [SerializeField] private Toggle _soundToggle;
-        [SerializeField] private Text _accountText;
-        [SerializeField] private Text _adsSensitivityText;
-        [SerializeField] private Text _adsSensitivityValueText;
-        [SerializeField] private Text _closeText;
-        [SerializeField] private Text _displayModeText;
-        [SerializeField] private Text _exitMatchText;
-        [SerializeField] private Text _frameRateText;
-        [SerializeField] private Text _invertLookYText;
-        [SerializeField] private Text _languageText;
-        [SerializeField] private Text _lookSensitivityText;
-        [SerializeField] private Text _lookSensitivityValueText;
-        [SerializeField] private Text _qualityText;
-        [SerializeField] private Text _resetDefaultsText;
-        [SerializeField] private Text _resolutionText;
-        [SerializeField] private Text _serverAddressText;
-        [SerializeField] private Text _soundText;
-        [SerializeField] private Text _tabAudioText;
-        [SerializeField] private Text _tabControlText;
-        [SerializeField] private Text _tabDisplayText;
-        [SerializeField] private Text _tabGeneralText;
-        [SerializeField] private Text _tabGraphicsText;
-        [SerializeField] private Text _titleText;
-        [SerializeField] private Text _vSyncText;
-        [SerializeField] private Text _versionText;
-        [SerializeField] private Text _volumeText;
+        [SerializeField] private TMP_Text _accountText;
+        [SerializeField] private TMP_Text _adsModeText;
+        [SerializeField] private TMP_Text _adsSensitivityText;
+        [SerializeField] private TMP_Text _adsSensitivityValueText;
+        [SerializeField] private TMP_Text _closeText;
+        [SerializeField] private TMP_Text _displayModeText;
+        [SerializeField] private TMP_Text _exitMatchText;
+        [SerializeField] private TMP_Text _frameRateText;
+        [SerializeField] private TMP_Text _invertLookYText;
+        [SerializeField] private TMP_Text _languageText;
+        [SerializeField] private TMP_Text _lookSensitivityText;
+        [SerializeField] private TMP_Text _lookSensitivityValueText;
+        [SerializeField] private TMP_Text _qualityText;
+        [SerializeField] private TMP_Text _resetDefaultsText;
+        [SerializeField] private TMP_Text _resolutionText;
+        [SerializeField] private TMP_Text _serverAddressText;
+        [SerializeField] private TMP_Text _shoulderSideText;
+        [SerializeField] private TMP_Text _soundText;
+        [SerializeField] private TMP_Text _tabAudioText;
+        [SerializeField] private TMP_Text _tabControlText;
+        [SerializeField] private TMP_Text _tabDisplayText;
+        [SerializeField] private TMP_Text _tabGeneralText;
+        [SerializeField] private TMP_Text _tabGraphicsText;
+        [SerializeField] private TMP_Text _titleText;
+        [SerializeField] private TMP_Text _vSyncText;
+        [SerializeField] private TMP_Text _versionText;
+        [SerializeField] private TMP_Text _volumeText;
 
         public override void ValidateBindings(Action<string> reportMissing)
         {
@@ -74,11 +79,13 @@ namespace LiteGame.Business.Settings.Preferences.Presentation
             Required(_displayPanelContainer, nameof(_displayPanelContainer), reportMissing);
             Required(_generalPanelContainer, nameof(_generalPanelContainer), reportMissing);
             Required(_graphicsPanelContainer, nameof(_graphicsPanelContainer), reportMissing);
+            Required(_adsModeDropdown, nameof(_adsModeDropdown), reportMissing);
             Required(_displayModeDropdown, nameof(_displayModeDropdown), reportMissing);
             Required(_frameRateDropdown, nameof(_frameRateDropdown), reportMissing);
             Required(_languageDropdown, nameof(_languageDropdown), reportMissing);
             Required(_qualityDropdown, nameof(_qualityDropdown), reportMissing);
             Required(_resolutionDropdown, nameof(_resolutionDropdown), reportMissing);
+            Required(_shoulderSideDropdown, nameof(_shoulderSideDropdown), reportMissing);
             Required(_vSyncDropdown, nameof(_vSyncDropdown), reportMissing);
             Required(_adsSensitivitySlider, nameof(_adsSensitivitySlider), reportMissing);
             Required(_lookSensitivitySlider, nameof(_lookSensitivitySlider), reportMissing);
@@ -87,6 +94,7 @@ namespace LiteGame.Business.Settings.Preferences.Presentation
             Required(_invertLookYToggle, nameof(_invertLookYToggle), reportMissing);
             Required(_soundToggle, nameof(_soundToggle), reportMissing);
             Required(_accountText, nameof(_accountText), reportMissing);
+            Required(_adsModeText, nameof(_adsModeText), reportMissing);
             Required(_adsSensitivityText, nameof(_adsSensitivityText), reportMissing);
             Required(_adsSensitivityValueText, nameof(_adsSensitivityValueText), reportMissing);
             Required(_closeText, nameof(_closeText), reportMissing);
@@ -101,6 +109,7 @@ namespace LiteGame.Business.Settings.Preferences.Presentation
             Required(_resetDefaultsText, nameof(_resetDefaultsText), reportMissing);
             Required(_resolutionText, nameof(_resolutionText), reportMissing);
             Required(_serverAddressText, nameof(_serverAddressText), reportMissing);
+            Required(_shoulderSideText, nameof(_shoulderSideText), reportMissing);
             Required(_soundText, nameof(_soundText), reportMissing);
             Required(_tabAudioText, nameof(_tabAudioText), reportMissing);
             Required(_tabControlText, nameof(_tabControlText), reportMissing);
@@ -132,6 +141,10 @@ namespace LiteGame.Business.Settings.Preferences.Presentation
         };
         private static readonly int[] VSyncValues = { -1, 1, 0 };
         private static readonly string[] VSyncKeys = { "UI.Settings.FollowPreset", "Common.On", "Common.Off" };
+        private static readonly int[] AdsModeValues = { 0, 1 };
+        private static readonly string[] AdsModeKeys = { "UI.Settings.AdsMode.Hold", "UI.Settings.AdsMode.Toggle" };
+        private static readonly int[] ShoulderSideValues = { 0, 1 };
+        private static readonly string[] ShoulderSideKeys = { "UI.Settings.ShoulderSide.Right", "UI.Settings.ShoulderSide.Left" };
 
         private const int TabCount = 5;
         private const int WindowedMode = 2;
@@ -192,6 +205,8 @@ namespace LiteGame.Business.Settings.Preferences.Presentation
                 PushSensitivityText();
             });
             Listen(_invertLookYToggle.onValueChanged, on => settings.SetInvertLookY(on));
+            Listen(_adsModeDropdown.onValueChanged, index => settings.SetAdsMode(AdsModeValues[index]));
+            Listen(_shoulderSideDropdown.onValueChanged, index => settings.SetShoulderSide(ShoulderSideValues[index]));
             Listen(_languageDropdown.onValueChanged, index =>
             {
                 settings.SetLanguage(LanguageOptions.CodeAt(index));
@@ -216,7 +231,7 @@ namespace LiteGame.Business.Settings.Preferences.Presentation
             {
                 _volumeSlider, _soundToggle, _qualityDropdown, _displayModeDropdown, _resolutionDropdown,
                 _frameRateDropdown, _vSyncDropdown, _lookSensitivitySlider, _adsSensitivitySlider,
-                _invertLookYToggle, _languageDropdown, _resetDefaultsButton,
+                _invertLookYToggle, _adsModeDropdown, _shoulderSideDropdown, _languageDropdown, _resetDefaultsButton,
             };
             foreach (Selectable control in controls) control.interactable = false;
             _settingsTabs.SelectSilent(0);
@@ -243,6 +258,8 @@ namespace LiteGame.Business.Settings.Preferences.Presentation
             SetTextKey(_lookSensitivityText, "UI.Settings.LookSensitivity");
             SetTextKey(_adsSensitivityText, "UI.Settings.AdsSensitivity");
             SetTextKey(_invertLookYText, "UI.Settings.InvertLookY");
+            SetTextKey(_adsModeText, "UI.Settings.AdsMode");
+            SetTextKey(_shoulderSideText, "UI.Settings.ShoulderSide");
             SetTextKey(_languageText, "UI.Settings.Language");
             SetTextKey(_resetDefaultsText, "UI.Settings.ResetDefaults");
             SetTextKey(_versionText, "Common.Version", Services != null ? Meta.Version : string.Empty);
@@ -296,6 +313,14 @@ namespace LiteGame.Business.Settings.Preferences.Presentation
             var vsync = new string[VSyncKeys.Length];
             for (int i = 0; i < VSyncKeys.Length; i++) vsync[i] = Text(VSyncKeys[i]);
             SetDropdownOptions(_vSyncDropdown, vsync);
+
+            var adsModes = new string[AdsModeKeys.Length];
+            for (int i = 0; i < AdsModeKeys.Length; i++) adsModes[i] = Text(AdsModeKeys[i]);
+            SetDropdownOptions(_adsModeDropdown, adsModes);
+
+            var shoulders = new string[ShoulderSideKeys.Length];
+            for (int i = 0; i < ShoulderSideKeys.Length; i++) shoulders[i] = Text(ShoulderSideKeys[i]);
+            SetDropdownOptions(_shoulderSideDropdown, shoulders);
 
             PushFrameRateOptions();
             RefreshResolutionRow();
@@ -364,6 +389,8 @@ namespace LiteGame.Business.Settings.Preferences.Presentation
             _lookSensitivitySlider.SetValueWithoutNotify(settings.LookSensitivity);
             _adsSensitivitySlider.SetValueWithoutNotify(settings.AdsSensitivity);
             _invertLookYToggle.SetIsOnWithoutNotify(settings.InvertLookY);
+            _adsModeDropdown.SetValueWithoutNotify(IndexOf(AdsModeValues, settings.AdsMode, 0));
+            _shoulderSideDropdown.SetValueWithoutNotify(IndexOf(ShoulderSideValues, settings.ShoulderSide, 0));
             PushSensitivityText();
         }
 

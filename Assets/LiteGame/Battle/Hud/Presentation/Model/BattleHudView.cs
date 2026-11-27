@@ -22,6 +22,12 @@ namespace LiteGame.Battle.Hud.Presentation.Model
         [SerializeField] private RectTransform _crosshairRoot;
         [SerializeField] private GameObject _hipForm;
         [SerializeField] private GameObject _adsForm;
+        [SerializeField] private RectTransform _hitmarkerRoot;
+        [SerializeField] private Image[] _hitmarkerTicks = new Image[4];
+
+        [Header("狙击镜（BattleScopeOverlayDriver——Synty 圆形倍镜预制）")]
+        [SerializeField] private GameObject _sniperScopeRoot;
+        [SerializeField] private TextMeshProUGUI _sniperScopeZoomText;
 
         [Header("面板（BattleHudDriver）")]
         [SerializeField] private CanvasGroup _panelGroup;
@@ -30,6 +36,14 @@ namespace LiteGame.Battle.Hud.Presentation.Model
         [SerializeField] private TextMeshProUGUI _reserveAmmoText;   // 剩余备弹（`Txt_ReserveAmmo`——「当前 / 备弹」读出右半边）
         [SerializeField] private GameObject _slashSeparator;         // 「/」分隔符（`Txt_Slash`——与备弹同显隐）
         [SerializeField] private GameObject _reloadLabel;
+        [SerializeField] private Image _currentWeaponIcon;
+        [SerializeField] private TextMeshProUGUI _currentWeaponName;
+
+        [Header("单人靶场控制面板（Hud_ShootingRangePanel 预制节点，默认隐藏）")]
+        [SerializeField] private LiteGame.Battle.ShootingRange.Presentation.ShootingRangePanelView _shootingRangePanel;
+
+        [Header("死斗武器选择浮层（Hud_LoadoutPanel 预制节点，默认隐藏）")]
+        [SerializeField] private BattleLoadoutPanelView _loadoutPanel;
 
         [Header("菜单（对局退场链——Cot_Settings 角组，子 Canvas 单独开射线）")]
         [SerializeField] private Button _settingsButton;
@@ -67,11 +81,15 @@ namespace LiteGame.Battle.Hud.Presentation.Model
         public RectTransform CrosshairRoot => _crosshairRoot;
         public GameObject HipForm => _hipForm;
         public GameObject AdsForm => _adsForm;
+        public RectTransform HitmarkerRoot => _hitmarkerRoot;
+        public Image[] HitmarkerTicks => _hitmarkerTicks;
+        public GameObject SniperScopeRoot => _sniperScopeRoot;
+        public TextMeshProUGUI SniperScopeZoomText => _sniperScopeZoomText;
         public CanvasGroup PanelGroup => _panelGroup;
         public HpBar HpBar => _hpBar;
         public TextMeshProUGUI AmmoText => _ammoText;
 
-        /// <summary>剩余备弹文本（本人私有面 <see cref="LiteSim.WeaponRuntime.ReserveAmmo"/>——换弹从备弹扣、
+        /// <summary>剩余备弹文本（本人私有面 <see cref="LiteSim.WeaponState.ReserveAmmo"/>——换弹从备弹扣、
         /// 随消耗递减；未装备时由驱动收起，只留 <see cref="AmmoText"/> 的 "--"）。</summary>
         public TextMeshProUGUI ReserveAmmoText => _reserveAmmoText;
 
@@ -79,6 +97,10 @@ namespace LiteGame.Battle.Hud.Presentation.Model
         public GameObject SlashSeparator => _slashSeparator;
 
         public GameObject ReloadLabel => _reloadLabel;
+        public Image CurrentWeaponIcon => _currentWeaponIcon;
+        public TextMeshProUGUI CurrentWeaponName => _currentWeaponName;
+        public LiteGame.Battle.ShootingRange.Presentation.ShootingRangePanelView ShootingRangePanel => _shootingRangePanel;
+        public BattleLoadoutPanelView LoadoutPanel => _loadoutPanel;
         public Button SettingsButton => _settingsButton;
         public RectTransform RankboardRoot => _rankboardRoot;
         public TextMeshProUGUI TeamScoreText => _teamScoreText;

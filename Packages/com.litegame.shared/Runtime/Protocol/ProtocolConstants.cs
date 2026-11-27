@@ -51,7 +51,7 @@ namespace LiteProtocol
         /// <summary>档位 1：抽帧广播（发送节拍降到 1/2）。</summary>
         public const int ThrottledStride = 2;
 
-        // 档位 2 的收缩半径不在此：由 AoiSettings.ThrottleRadius（= 基础半径的一半）派生——
+        // 档位 2 的收缩半径不在此：由 AoiConfig.ThrottleRadius（= 基础半径的一半）派生——
         // 基础半径按房间模板配置，节流半径随之走（不另立第二处常量）。
 
         /// <summary>档位 3（最重）：额外裁掉"距视点最远的"实体比例（保留最近 50%）。</summary>

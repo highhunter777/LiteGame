@@ -12,31 +12,34 @@ using Luban;
 
 namespace cfg
 {
-public partial class Tbbattlestrategy
+/// <summary>
+/// B3 战斗策略键值表（规则四值/排行/伤害数字参数；缺行回落 C# 默认）
+/// </summary>
+public partial class TbBattleStrategy
 {
-    private readonly System.Collections.Generic.Dictionary<string, battlestrategy> _dataMap;
-    private readonly System.Collections.Generic.List<battlestrategy> _dataList;
+    private readonly System.Collections.Generic.Dictionary<string, BattleStrategy> _dataMap;
+    private readonly System.Collections.Generic.List<BattleStrategy> _dataList;
     
-    public Tbbattlestrategy(ByteBuf _buf)
+    public TbBattleStrategy(ByteBuf _buf)
     {
         int n = _buf.ReadSize();
-        _dataMap = new System.Collections.Generic.Dictionary<string, battlestrategy>(n);
-        _dataList = new System.Collections.Generic.List<battlestrategy>(n);
+        _dataMap = new System.Collections.Generic.Dictionary<string, BattleStrategy>(n);
+        _dataList = new System.Collections.Generic.List<BattleStrategy>(n);
         for(int i = n ; i > 0 ; --i)
         {
-            battlestrategy _v;
-            _v = global::cfg.battlestrategy.Deserializebattlestrategy(_buf);
+            BattleStrategy _v;
+            _v = global::cfg.BattleStrategy.DeserializeBattleStrategy(_buf);
             _dataList.Add(_v);
             _dataMap.Add(_v.Id, _v);
         }
     }
 
-    public System.Collections.Generic.IReadOnlyDictionary<string, battlestrategy> DataMap => _dataMap;
-    public System.Collections.Generic.IReadOnlyList<battlestrategy> DataList => _dataList;
+    public System.Collections.Generic.IReadOnlyDictionary<string, BattleStrategy> DataMap => _dataMap;
+    public System.Collections.Generic.IReadOnlyList<BattleStrategy> DataList => _dataList;
 
-    public battlestrategy GetOrDefault(string key) => _dataMap.TryGetValue(key, out var v) ? v : default;
-    public battlestrategy Get(string key) => _dataMap[key];
-    public battlestrategy this[string key] => _dataMap[key];
+    public BattleStrategy GetOrDefault(string key) => _dataMap.TryGetValue(key, out var v) ? v : default;
+    public BattleStrategy Get(string key) => _dataMap[key];
+    public BattleStrategy this[string key] => _dataMap[key];
 
 }
 

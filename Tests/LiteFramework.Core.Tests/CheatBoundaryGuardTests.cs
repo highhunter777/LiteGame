@@ -63,7 +63,7 @@ namespace LiteFramework.Core.Tests
         public void 开发作弊实现必须住LiteGameDev()
         {
             string root = RepoRoot();
-            Assert.True(File.Exists(Path.Combine(root, "Assets/LiteGame/Battle/Dev/Session/TestModeRuntime.cs")));
+            Assert.True(File.Exists(Path.Combine(root, "Assets/LiteGame/Dev/Cheats/TestModeRuntime.cs")));
             Assert.True(File.Exists(Path.Combine(root, "Assets/LiteGame/Dev/Kernel/DebugKernel.cs")));
             Assert.False(File.Exists(Path.Combine(root, "Assets/LiteGame/App/Debug/TestModeRuntime.cs")));
             Assert.True(File.Exists(Path.Combine(root, "Assets/LiteGame/Battle/Session/Local/Logic/Contracts/ILocalTestHooks.cs")));

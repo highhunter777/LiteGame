@@ -88,13 +88,16 @@ namespace LiteGame.HotFramework.Vfx
         /// 世界位播放（"打哪留哪"）。
         /// </summary>
         public VfxHandle PlayAt(string name, Vector3 position, float scale = 1f, object owner = null)
-            => PlayInternal(name, attach: null, follow: false, scale, position, hasPosition: true, owner);
+            => PlayInternal(name, attach: null, follow: false, scale, position, hasPosition: true, Quaternion.identity, hasRotation: false, owner);
+
+        public VfxHandle PlayAt(string name, Vector3 position, Quaternion rotation, float scale = 1f, object owner = null)
+            => PlayInternal(name, attach: null, follow: false, scale, position, hasPosition: true, rotation, hasRotation: true, owner);
 
         public VfxHandle Play(string name, Transform attach, bool follow, float scale = 1f, object owner = null)
-            => PlayInternal(name, attach, follow, scale, default, hasPosition: false, owner);
+            => PlayInternal(name, attach, follow, scale, default, hasPosition: false, Quaternion.identity, hasRotation: false, owner);
 
         private VfxHandle PlayInternal(string name, Transform attach, bool follow, float scale,
-            Vector3 position, bool hasPosition, object owner)
+            Vector3 position, bool hasPosition, Quaternion rotation, bool hasRotation, object owner)
         {
             if (IsShutdown)
                 throw new ObjectDisposedException(nameof(VfxService),
@@ -139,6 +142,8 @@ namespace LiteGame.HotFramework.Vfx
                 ExpireAt = float.PositiveInfinity,
                 Position = position,                              // 落点在登记前就位——同步/异步两条
                 HasPosition = hasPosition,                        // Materialize 路径都读得到（无事后补写）
+                Rotation = rotation,
+                HasRotation = hasRotation,
                 Owner = owner,                                    // 归属人：离场整体回收（StopAll(owner)）
             };
             _table.Add(inst);                                     // 先登记后加载：竞态窗口从一开始就被表覆盖
@@ -318,6 +323,10 @@ namespace LiteGame.HotFramework.Vfx
             else if (inst.HasPosition)
             {
                 go.transform.position = inst.Position;
+                if (inst.HasRotation)
+                    go.transform.rotation = inst.Rotation;
+                else
+                    go.transform.rotation = Quaternion.identity;
             }
 
             go.transform.localScale = Vector3.one * inst.Scale;

@@ -1,22 +1,27 @@
-using LiteFramework.Core.Dispatch;
 using System;
 using System.Collections.Generic;
-using System.Threading;
+using System.Threading;
 using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Dispatch;
 using LiteFramework.Core.Logging;
-
 
 namespace LiteFramework.Core.Event
 {
     public sealed class EventBus : IEventBus, IModuleStats
     {
+        public const int DefaultMaxDomainDrainSteps = 1024;
+
         private readonly Dictionary<Type, IEventChannel> _channels = new Dictionary<Type, IEventChannel>(32);
         private readonly Dictionary<Type, IEventChannel> _signals = new Dictionary<Type, IEventChannel>(8);
         private readonly FrameDispatchQueue<Action> _queue;
+        private readonly Queue<Action> _domainQueue = new Queue<Action>(16);
         private long _published;
         private long _strictWarnings;                      // StrictMode 告警累计（没人听的事件信号）
         private long _queuedDropped;
         private int _queuedPeak;
+        private long _domainDispatched;
+        private int _domainPeak;
+        private bool _drainingDomain;
         private readonly int _mainThreadId = Thread.CurrentThread.ManagedThreadId;
         private bool _disposed;
 
@@ -27,6 +32,8 @@ namespace LiteFramework.Core.Event
         public bool IsDisposed => _disposed;
 
         public int MaxQueued => _queue.Capacity;
+
+        public int DomainQueuedCount => _domainQueue.Count;
 
         public EventBus(bool strictMode = false, int maxQueued = QueueLimits.DefaultCapacity)
         {
@@ -96,18 +103,65 @@ namespace LiteFramework.Core.Event
             if (_queue.Count > _queuedPeak) _queuedPeak = _queue.Count;
         }
 
-        /// <summary>帧驱动：到期事件按入队序派发；本轮新入队留到下帧。</summary>
+        /// <summary>入队领域事件（可靠 FIFO，不静默丢弃）；由 <see cref="DrainDomainEvents"/> 或帧 <see cref="Tick"/> 顺序排空。</summary>
+        public void PublishDomain<T>(T e) where T : class
+        {
+            EnsureMainThread();
+            ThrowIfDisposed();
+            if (e == null) throw new ArgumentNullException(nameof(e));
+            _domainQueue.Enqueue(() => Publish(e));
+            if (_domainQueue.Count > _domainPeak) _domainPeak = _domainQueue.Count;
+        }
+
+        /// <summary>按 FIFO 排空领域事件队列（含同轮级联入队）；重入调用安全返回 0。</summary>
+        public int DrainDomainEvents(int maxSteps = DefaultMaxDomainDrainSteps)
+        {
+            EnsureMainThread();
+            ThrowIfDisposed();
+            if (maxSteps < 1) throw new ArgumentOutOfRangeException(nameof(maxSteps));
+            if (_drainingDomain) return 0;
+
+            _drainingDomain = true;
+            int processed = 0;
+            try
+            {
+                while (!_disposed && _domainQueue.Count > 0 && processed < maxSteps)
+                {
+                    Action dispatch = _domainQueue.Dequeue();
+                    processed++;
+                    _domainDispatched++;
+                    DispatchDomain(dispatch);
+                }
+
+                if (!_disposed && _domainQueue.Count > 0)
+                    Log.Error($"领域事件排空达到上限（maxSteps={maxSteps}，剩余={_domainQueue.Count}），疑似事件环", LogTag.Event);
+            }
+            finally
+            {
+                _drainingDomain = false;
+            }
+            return processed;
+        }
+
+        /// <summary>帧驱动：先派发到期延迟事件，再排空领域事件队列。</summary>
         public void Tick(float realDelta)
         {
             EnsureMainThread();
             ThrowIfDisposed();
             _queue.Tick();
+            if (!_disposed) DrainDomainEvents();
         }
 
         private void DispatchQueued(Action dispatch)
         {
             try { dispatch(); }
             catch (Exception ex) { Log.Error(ex, "EventBus.Tick", LogTag.Event); }
+        }
+
+        private void DispatchDomain(Action dispatch)
+        {
+            try { dispatch(); }
+            catch (Exception ex) { Log.Error(ex, "EventBus.DrainDomainEvents", LogTag.Event); }
         }
 
         public void Dispose()
@@ -117,6 +171,8 @@ namespace LiteFramework.Core.Event
             _disposed = true;
 
             _queue.Clear();
+            _domainQueue.Clear();
+            _drainingDomain = false;
             foreach (var channel in _channels.Values) channel.Clear();
             _channels.Clear();
             foreach (var channel in _signals.Values) channel.Clear();
@@ -176,6 +232,9 @@ namespace LiteFramework.Core.Event
             into["QueuedPeak"] = _queuedPeak.ToString();
             into["QueuedDropped"] = _queuedDropped.ToString();
             into["DelayedCount"] = _queue.Count.ToString();
+            into["DomainQueued"] = _domainQueue.Count.ToString();
+            into["DomainPeak"] = _domainPeak.ToString();
+            into["DomainDispatched"] = _domainDispatched.ToString();
 
             int signalSubscribers = 0;
             foreach (var ch in _signals.Values) signalSubscribers += ch.SubscriberCount;
@@ -196,9 +255,7 @@ namespace LiteFramework.Core.Event
                 list.Add(new EventChannelInfo(ch.EventType, ch.SubscriberCount, ch.PublishedCount, ch.DispatchErrors));
             return list;
         }
-
     }
-
 
     /// <summary>订阅句柄实现：Dispose 注销；总线 Dispose 后 IsDisposed 亦为 true。</summary>
     internal sealed class EventSubscription : IEventSubscription

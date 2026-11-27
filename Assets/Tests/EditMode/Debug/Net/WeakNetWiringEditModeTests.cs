@@ -83,7 +83,7 @@ namespace LiteGame.Tests.EditMode
             try
             {
                 var error = Assert.Throws<InvalidOperationException>(() =>
-                    assembly.Decorate(bus, assembly.CreateSession(host: null), new SceneStub(), null, null, new BattleLogContext(),
+                    assembly.Decorate(bus, new SceneStub(), null, null, new BattleLogContext(),
                         Array.Empty<IModuleStats>()));
                 StringAssert.Contains(original.Name, error.Message);
                 Assert.AreEqual(1, bus.GetRegisteredInfos().Count, "仅保留预登记处理器");
@@ -106,7 +106,7 @@ namespace LiteGame.Tests.EditMode
             {
                 var oldStats = new CommandBus(true);
                 var newStats = new CommandBus(true);
-                first = assembly.Decorate(bus, assembly.CreateSession(host: null), new SceneStub(), null, null,
+                first = assembly.Decorate(bus, new SceneStub(), null, null,
                     new BattleLogContext(), new IModuleStats[] { oldStats });
                 var oldKernel = global::LiteGame.Dev.Assembly.DevRuntime.Kernel;
                 var oldView = oldKernel.Stats;
@@ -114,7 +114,7 @@ namespace LiteGame.Tests.EditMode
                 var oldWrap = assembly.WrapTransport;
                 var firstInner = new FakeTransport();
                 Assert.AreNotSame(firstInner, oldWrap(false, firstInner));
-                second = assembly.Decorate(bus, assembly.CreateSession(host: null), new SceneStub(), null, null,
+                second = assembly.Decorate(bus, new SceneStub(), null, null,
                     new BattleLogContext(), new IModuleStats[] { newStats });
                 var current = global::LiteGame.Dev.Assembly.DevRuntime.Kernel;
                 Assert.AreNotSame(oldKernel, current);
@@ -162,7 +162,7 @@ namespace LiteGame.Tests.EditMode
             var overrides = new global::LiteGame.Battle.Combat.Config.Logic.SimParamsOverrides();
             try
             {
-                using IDisposable decoration = assembly.Decorate(bus, assembly.CreateSession(host: null), new SceneStub(), null,
+                using IDisposable decoration = assembly.Decorate(bus, new SceneStub(), null,
                     overrides, new BattleLogContext(), Array.Empty<IModuleStats>());
                 var kernel = global::LiteGame.Dev.Assembly.DevRuntime.Kernel;
                 Assert.AreSame(overrides, kernel.SimParams, "烘焙导出与调参使用同一对象");

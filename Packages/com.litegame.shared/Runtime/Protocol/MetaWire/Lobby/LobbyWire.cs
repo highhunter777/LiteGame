@@ -2,14 +2,15 @@ using System.Collections.Generic;
 
 namespace LiteProtocol.MetaWire.Lobby
 {
-    /// <summary>建房请求：<c>{ requestId, buildHash, mapId, expectedPlayers, template, gmKey }</c>。
-    /// 客户端不发明房号；0 = 未指定（按服务端默认图/房间模板）。模板非空时口令必须匹配。</summary>
+    /// <summary>建房请求：<c>{ requestId, buildHash, mapId, expectedPlayers, modeId, template, gmKey }</c>。
+    /// 客户端不发明房号；0 = 未指定（按服务端默认图/模式/房间模板）。模板非空时口令必须匹配。</summary>
     public sealed class CreateRoomRequest
     {
         public string RequestId { get; set; }
         public string BuildHash { get; set; }
         public int MapId { get; set; }
         public int ExpectedPlayers { get; set; }
+        public int ModeId { get; set; }
         public string Template { get; set; }
         public string GmKey { get; set; }
     }
@@ -51,6 +52,12 @@ namespace LiteProtocol.MetaWire.Lobby
 
         /// <summary>地图行键（0 = 未标注）。</summary>
         public int MapId { get; set; }
+
+        /// <summary>玩法模式行键（0 = 未标注）。</summary>
+        public int ModeId { get; set; }
+
+        /// <summary>入口类别（0 = CustomRoom）。</summary>
+        public int EntryKind { get; set; }
     }
 
     /// <summary>房间列表响应：<c>{ rooms: [ ... ] }</c>。</summary>

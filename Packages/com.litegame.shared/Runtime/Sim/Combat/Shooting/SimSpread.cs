@@ -10,6 +10,47 @@ namespace LiteSim.Combat.Shooting
         /// <summary>度 → 弧度（表列以度落值；常量折叠，与 SimTrig.Pi 同源）。</summary>
         public const float DegToRad = SimTrig.Pi / 180f;
 
+        /// <summary>单发连射热度增量（0..255 量化域；约 4~5 发连射达满散布）。</summary>
+        public const byte BloomStepPerShot = 56;
+
+        /// <summary>每逻辑帧散布热度回缩量（60Hz 下约 0.6s 从满热度完全回正，恢复首发精度）。</summary>
+        public const byte BloomDecayPerFrame = 7;
+
+        /// <summary>静止判定水平速度阈值（m/s；低于此值视为静止，单弹丸首发散布为 0°）。</summary>
+        public const float StationarySpeedEpsilon = 0.1f;
+
+        /// <summary>腰射满速移动时的基础散布权重（占腰射最大散布的比例）。</summary>
+        public const float HipMoveSpreadWeight = 0.45f;
+
+        /// <summary>开镜满速移动时的基础散布权重（占开镜最大散布的比例）。</summary>
+        public const float AdsMoveSpreadWeight = 0.20f;
+
+        /// <summary>
+        /// 计算当前有效散布角（度）：单弹丸武器在静止且热度归零时首发严格 0°（必中准心）；
+        /// 连发按热度线性扩圈、移动按速度叠加底噪、多弹丸武器（霰弹）始终保留基础弹丸散布。
+        /// </summary>
+        public static float ComputeEffectiveSpreadDegrees(float baseSpreadDeg, bool aiming,
+            in SimVector3 vel, float moveSpeed, byte bloom, float hipSpreadFactor, int pellets = 1)
+        {
+            if (baseSpreadDeg <= 0f) return 0f;
+            float maxSpread = aiming ? baseSpreadDeg : baseSpreadDeg * hipSpreadFactor;
+
+            // 多弹丸（霰弹）：始终保持基础弹丸分布，连发热度在其上微幅放大。
+            if (pellets > 1)
+                return maxSpread * (1f + (bloom / 255f) * 0.25f);
+
+            float hSpeed = SimMath.Sqrt(SimMath.MulAdd2(vel.X, vel.X, vel.Z, vel.Z));
+            float moveRatio = hSpeed > StationarySpeedEpsilon && moveSpeed > 0f
+                ? hSpeed / moveSpeed : 0f;
+            if (moveRatio > 1f) moveRatio = 1f;
+
+            float moveFactor = moveRatio * (aiming ? AdsMoveSpreadWeight : HipMoveSpreadWeight);
+            float bloomFactor = bloom / 255f;
+            float totalFactor = moveFactor + bloomFactor;
+            if (totalFactor > 1f) totalFactor = 1f;
+            return maxSpread * totalFactor;
+        }
+
         /// <summary>瞄准方向近竖直阈值（水平投影长度 ≤ 本值时换 x 轴参考——(dz,0,−dx) 在竖直向退化）。</summary>
         private const float HorizontalEpsilon = 1e-6f;
 

@@ -12,25 +12,25 @@ using Luban;
 
 namespace cfg
 {
-public sealed partial class mapspawn : Luban.BeanBase
+public sealed partial class MapSpawn : Luban.BeanBase
 {
-    public mapspawn(ByteBuf _buf) 
+    public MapSpawn(ByteBuf _buf) 
     {
         X = _buf.ReadFloat();
         Y = _buf.ReadFloat();
         Z = _buf.ReadFloat();
     }
 
-    public static mapspawn Deserializemapspawn(ByteBuf _buf)
+    public static MapSpawn DeserializeMapSpawn(ByteBuf _buf)
     {
-        return new mapspawn(_buf);
+        return new MapSpawn(_buf);
     }
 
     public readonly float X;
     public readonly float Y;
     public readonly float Z;
    
-    public const int __ID__ = 197412767;
+    public const int __ID__ = 232504223;
     public override int GetTypeId() => __ID__;
 
     public override string ToString()

@@ -4,7 +4,7 @@ using LiteSim.Combat.Config;
 using LiteSim.Map;
 using LiteSim.Match;
 using LiteSim.Replay;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.World;
 
 namespace LiteGame.Dev.RoomReplay
@@ -35,7 +35,7 @@ namespace LiteGame.Dev.RoomReplay
         }
     }
 
-    /// <summary>房间回放开发入口：先校验记录身份（BuildHash/MapId/ConfigDigest），再委托既有 SimReplay 重演，不复制房间步进。</summary>
+    /// <summary>房间回放开发入口：先校验记录身份（BuildHash/MapId/ConfigDigest），再委托既有 ReplaySession 重演，不复制房间步进。</summary>
     public sealed class RoomReplayEntry
     {
         private readonly string _expectedBuildHash;
@@ -47,7 +47,7 @@ namespace LiteGame.Dev.RoomReplay
             _expectedConfigDigest = expectedConfigDigest;
         }
 
-        public ReplayValidationResult Validate(in ReplayRecordHeader header, Func<int, SimMapData> resolveMap)
+        public ReplayValidationResult Validate(in ReplayRecordHeader header, Func<int, MapData> resolveMap)
         {
             if (string.IsNullOrEmpty(header.BuildHash) || !string.Equals(header.BuildHash, _expectedBuildHash, StringComparison.Ordinal))
                 return new ReplayValidationResult(false, $"BuildHash mismatch: record={header.BuildHash}, current={_expectedBuildHash}");
@@ -58,12 +58,12 @@ namespace LiteGame.Dev.RoomReplay
             return new ReplayValidationResult(true, string.Empty);
         }
 
-        public SimReplay CreateReplay(in ReplayRecordHeader header, SimWorldState state, in CombatValues values,
-            WeaponTable weapons, Func<int, SimMapData> resolveMap, int snapshotCapacity = 256, MatchTestRules rules = null)
+        public ReplaySession CreateReplay(in ReplayRecordHeader header, WorldState state, in CombatConfig values,
+            WeaponCatalog weapons, Func<int, MapData> resolveMap, int snapshotCapacity = 256, MatchTestRules rules = null)
         {
             ReplayValidationResult check = Validate(in header, resolveMap);
             if (!check.Ok) throw new InvalidOperationException(check.Reason);
-            return new SimReplay(state, resolveMap(header.MapId), in values, weapons, snapshotCapacity, rules);
+            return new ReplaySession(state, resolveMap(header.MapId), in values, weapons, snapshotCapacity, rules);
         }
     }
 }

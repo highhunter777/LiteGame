@@ -1,16 +1,16 @@
-using LiteSim.Combat.State;
-using LiteSim.Weapons;
+using LiteSim.World;
+using LiteSim.Weapon;
 using LiteSim.Determinism;
 using System;
 using System.Reflection;
 using LiteSim;
 using Xunit;
-using LiteSim.Actions;
+using LiteSim.Action;
 using LiteSim.Combat;
 using LiteSim.Diagnostics;
 using LiteSim.Inventory;
 using LiteSim.Match;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.Status;
 using LiteSim.World;
 
@@ -18,7 +18,7 @@ using LiteSim.World;
 namespace LiteSim.Tests
 {
     /// <summary>
-    /// SimWorldDiff 覆盖面守卫：**每个进全量 checksum 的字段，差异报告都必须能指出来**。
+    /// WorldDiff 覆盖面守卫：**每个进全量 checksum 的字段，差异报告都必须能指出来**。
     /// </summary>
     public class SimWorldDiffCoverageTests
     {
@@ -29,13 +29,13 @@ namespace LiteSim.Tests
         [Fact]
         public void 实体槽字段_扰动后报告必指出()
         {
-            foreach (FieldInfo f in typeof(EntitySlot).GetFields(Instance))
+            foreach (FieldInfo f in typeof(EntityState).GetFields(Instance))
             {
                 var (a, b) = TwoWorlds();
                 object boxed = b.Entities[0];
                 f.SetValue(boxed, Nudged(f, f.GetValue(boxed)));
-                b.Entities[0] = (EntitySlot)boxed;
-                AssertFieldReported(a, b, $"EntitySlot.{f.Name}");
+                b.Entities[0] = (EntityState)boxed;
+                AssertFieldReported(a, b, $"EntityState.{f.Name}");
             }
         }
 
@@ -44,11 +44,11 @@ namespace LiteSim.Tests
         [Fact]
         public void 运行态数组与分型表字段_扰动后报告必指出()
         {
-            AssertArrayFieldReported(typeof(WeaponRuntime), "Weapons", 0);
-            AssertArrayFieldReported(typeof(ActionRuntime), "Actions", 0);                          // 主动作摘要槽
-            AssertArrayFieldReported(typeof(ActionRuntime), "Actions", SimConfig.ActionSlotsPerEntity + 1);   // 私有技能账本槽
-            AssertArrayFieldReported(typeof(StatusSlotData), "Status", 0);
-            AssertArrayFieldReported(typeof(MatchBagSlot), "MatchBag", 0);
+            AssertArrayFieldReported(typeof(WeaponState), "Weapons", 0);
+            AssertArrayFieldReported(typeof(ActionState), "Actions", 0);                          // 主动作摘要槽
+            AssertArrayFieldReported(typeof(ActionState), "Actions", SimConstants.ActionSlotsPerEntity + 1);   // 私有技能账本槽
+            AssertArrayFieldReported(typeof(StatusState), "Status", 0);
+            AssertArrayFieldReported(typeof(BagSlotState), "MatchBag", 0);
             AssertArrayFieldReported(typeof(ItemState), "Items", 0);
             AssertArrayFieldReported(typeof(ProjectileState), "Projectiles", 0);
             AssertArrayFieldReported(typeof(ZoneState), "Zones", 0);
@@ -59,12 +59,12 @@ namespace LiteSim.Tests
         [Fact]
         public void Match字段_扰动后报告必指出()
         {
-            foreach (FieldInfo f in typeof(MatchStateData).GetFields(Instance))
+            foreach (FieldInfo f in typeof(MatchState).GetFields(Instance))
             {
                 var (a, b) = TwoWorlds();
                 object boxed = b.Match;
                 f.SetValue(boxed, Nudged(f, f.GetValue(boxed)));
-                b.Match = (MatchStateData)boxed;
+                b.Match = (MatchState)boxed;
                 AssertFieldReported(a, b, $"Match.{f.Name}");
             }
         }
@@ -96,17 +96,17 @@ namespace LiteSim.Tests
         // ---- 辅助 ----
 
         /// <summary>两个同种子世界（拷贝关系）——扰动 b 后比对。</summary>
-        private static (SimWorldState a, SimWorldState b) TwoWorlds()
+        private static (WorldState a, WorldState b) TwoWorlds()
         {
             var a = NewWorld();
-            var b = new SimWorldState();
+            var b = new WorldState();
             a.CopyTo(b);
             return (a, b);
         }
 
         private static void AssertArrayFieldReported(Type elementType, string arrayName, int index)
         {
-            FieldInfo arrField = typeof(SimWorldState).GetField(arrayName, Instance);
+            FieldInfo arrField = typeof(WorldState).GetField(arrayName, Instance);
             Assert.NotNull(arrField);
 
             foreach (FieldInfo f in elementType.GetFields(Instance))
@@ -124,31 +124,31 @@ namespace LiteSim.Tests
         }
 
         /// <summary>比对并断言：至少一条差异，且某条路径含字段名（"能指出"，非笼统报不同）。</summary>
-        private static void AssertFieldReported(SimWorldState a, SimWorldState b, string fieldDesc)
+        private static void AssertFieldReported(WorldState a, WorldState b, string fieldDesc)
         {
-            var report = SimWorldDiff.Compare(a, b);
+            var report = WorldDiff.Compare(a, b);
             string fieldName = fieldDesc.Substring(fieldDesc.LastIndexOf('.') + 1);
             Assert.True(report.Differences.Count > 0,   // lint-allow R3（int 计数判等，非浮点精度比较）
-                $"{fieldDesc} 进了 checksum 但差异报告无输出——SimWorldDiff 漏比对该字段"
+                $"{fieldDesc} 进了 checksum 但差异报告无输出——WorldDiff 漏比对该字段"
                 + "（checksum 报警、报告空白——漏检 = 回到\"不知道为什么\"）");
             Assert.Contains(report.Differences, d => d.Path.Contains(fieldName));
         }
 
-        private static SimWorldState NewWorld()
+        private static WorldState NewWorld()
         {
-            var w = new SimWorldState { RngState = 12345UL };
-            long id0 = w.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(-5f, 0f, 0f) }, out _);
-            w.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(5f, 0f, 0f) }, out _);
-            w.Match = new MatchStateData { Phase = 1, Timer = 10800, Round = 1 };
+            var w = new WorldState { RngState = 12345UL };
+            long id0 = w.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(-5f, 0f, 0f) }, out _);
+            w.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(5f, 0f, 0f) }, out _);
+            w.Match = new MatchState { Phase = 1, Timer = 10800, Round = 1 };
 
             // 运行态与分型行给非默认值（确保扰动有意义）
             w.Items[0] = new ItemState { ItemDefId = 501, Count = 1, OwnerId = id0, AgeFrames = 3 };
             w.Projectiles[0] = new ProjectileState { ItemDefId = 601, Speed = 12f, DetonateFrame = 30, OwnerId = id0 };
             w.Zones[0] = new ZoneState { ItemDefId = 701, Radius = 3f, RemainingFrames = 180, OwnerId = id0 };
-            w.Weapons[0] = new WeaponRuntime { WeaponDefId = 1, MagAmmo = 10, ReserveAmmo = 30 };
-            w.Actions[SimConfig.ActionSlotsPerEntity + 1] = new ActionRuntime { ActionId = 305, CooldownEnd = 100 };
-            w.Status[0] = new StatusSlotData { EffectId = 51, Param = 30 };
-            w.MatchBag[0] = new MatchBagSlot { ItemDefId = 801, Count = 2 };
+            w.Weapons[0] = new WeaponState { WeaponDefId = 1, MagAmmo = 10, ReserveAmmo = 30 };
+            w.Actions[SimConstants.ActionSlotsPerEntity + 1] = new ActionState { ActionId = 305, CooldownEnd = 100 };
+            w.Status[0] = new StatusState { EffectId = 51, Param = 30 };
+            w.MatchBag[0] = new BagSlotState { ItemDefId = 801, Count = 2 };
             w.Resources[0] = 1;
             return w;
         }

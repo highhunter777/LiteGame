@@ -50,7 +50,7 @@ namespace Server.Apps.GameRoom.Monitor
             public int Port;
 
             /// <summary>房间明细（房间列表批；null/空 = 不上报明细——注册表按"未上报"兼容）。</summary>
-            public ServerHost.RoomSummary[] Rooms;
+            public GameRoomHost.RoomSummary[] Rooms;
         }
 
         private readonly Settings _settings;
@@ -202,7 +202,7 @@ namespace Server.Apps.GameRoom.Monitor
         }
 
         /// <summary>保留 null，表示未上报房间明细。</summary>
-        private static List<RoomReport> ToRoomReports(ServerHost.RoomSummary[] rooms)
+        private static List<RoomReport> ToRoomReports(GameRoomHost.RoomSummary[] rooms)
         {
             if (rooms == null) return null;
             var result = new List<RoomReport>(rooms.Length);

@@ -12,9 +12,12 @@ using Luban;
 
 namespace cfg
 {
-public sealed partial class crosshair : Luban.BeanBase
+/// <summary>
+/// 准心调参表（表现域：静态满张/连发张开/后坐——按武器一行）
+/// </summary>
+public sealed partial class Crosshair : Luban.BeanBase
 {
-    public crosshair(ByteBuf _buf) 
+    public Crosshair(ByteBuf _buf) 
     {
         Id = _buf.ReadInt();
         StaticMaxScale = _buf.ReadFloat();
@@ -23,9 +26,9 @@ public sealed partial class crosshair : Luban.BeanBase
         Kick = _buf.ReadFloat();
     }
 
-    public static crosshair Deserializecrosshair(ByteBuf _buf)
+    public static Crosshair DeserializeCrosshair(ByteBuf _buf)
     {
-        return new crosshair(_buf);
+        return new Crosshair(_buf);
     }
 
     /// <summary>
@@ -49,7 +52,7 @@ public sealed partial class crosshair : Luban.BeanBase
     /// </summary>
     public readonly float Kick;
    
-    public const int __ID__ = 1397962786;
+    public const int __ID__ = -893036542;
     public override int GetTypeId() => __ID__;
 
     public  void ResolveRef(Tables tables)

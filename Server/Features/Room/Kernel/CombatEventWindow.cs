@@ -4,7 +4,7 @@ using LiteSim;
 using LiteSim.Determinism;
 
 using LiteSim.Combat;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 
 namespace Server.Features.Room.Kernel
 {
@@ -17,9 +17,9 @@ namespace Server.Features.Room.Kernel
         /// 加槽位 + 帧头仍在不可靠预算（约 1158B proto）内——余量留给槽位与未来事件类型。</summary>
         public const int Capacity = 24;
 
-        /// <summary>老化窗（帧）：1s @ <see cref="SimConfig.TickRate"/>。与 `SnapshotDiffer` 的关键状态
+        /// <summary>老化窗（帧）：1s @ <see cref="SimConstants.TickRate"/>。与 `SnapshotDiffer` 的关键状态
         /// 粘滞窗同口径——刻意复用同一时间常数，不发明第二个"多久算旧"。</summary>
-        public const int StaleFrames = SimConfig.TickRate;
+        public const int StaleFrames = SimConstants.TickRate;
 
         private readonly CombatEventRecord[] _items = new CombatEventRecord[Capacity];
         private int _head;      // 最旧下标

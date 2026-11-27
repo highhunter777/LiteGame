@@ -9,27 +9,27 @@ using LiteSim.Combat.Config;
 using LiteSim.Input;
 using LiteSim.Map;
 using LiteSim.Match;
-using LiteSim.Simulation;
-using LiteSim.Weapons;
+using LiteSim.Pipeline;
+using LiteSim.Weapon;
 using LiteSim.World;
 
 namespace LiteGame.Dev.LocalTest
 {
     internal sealed class LoopbackAuthority : IDisposable
     {
-        private readonly SimWorldState _world = new SimWorldState();
-        private readonly SimMapData _map = new SimMapData();
-        private readonly CombatValues _values;
-        private readonly WeaponTable _weapons;
+        private readonly WorldState _world = new WorldState();
+        private readonly MapData _map = new MapData();
+        private readonly CombatConfig _values;
+        private readonly WeaponCatalog _weapons;
         private readonly MatchTestRules _rules;
         private readonly long _localEntityId;
         private readonly SimInputFrame[] _input = new SimInputFrame[1];
-        private readonly Queue<byte[]> _pendingInput = new Queue<byte[]>(SimConfig.MaxCatchUp);
-        private readonly Queue<byte[]> _pendingSnapshots = new Queue<byte[]>(SimConfig.MaxCatchUp);
+        private readonly Queue<byte[]> _pendingInput = new Queue<byte[]>(SimConstants.MaxCatchUp);
+        private readonly Queue<byte[]> _pendingSnapshots = new Queue<byte[]>(SimConstants.MaxCatchUp);
         private bool _disposed;
 
-        public LoopbackAuthority(SimWorldState initialState, SimMapData map, in CombatValues values,
-            WeaponTable weapons, LocalBattleRequest request, long localEntityId)
+        public LoopbackAuthority(WorldState initialState, MapData map, in CombatConfig values,
+            WeaponCatalog weapons, LocalBattleRequest request, long localEntityId)
         {
             if (initialState == null) throw new ArgumentNullException(nameof(initialState));
             if (map == null) throw new ArgumentNullException(nameof(map));
@@ -52,9 +52,9 @@ namespace LiteGame.Dev.LocalTest
         {
             ThrowIfDisposed();
             if (bytes == null) throw new ArgumentNullException(nameof(bytes));
-            if (_world.Match.Phase == SimMatchPhase.Finished)
+            if (_world.Match.Phase == MatchPhase.Finished)
                 throw new InvalidOperationException("Cannot send input after the local match has finished.");
-            if (_pendingInput.Count == SimConfig.MaxCatchUp)
+            if (_pendingInput.Count == SimConstants.MaxCatchUp)
                 throw new InvalidOperationException("The local input queue is full.");
             _pendingInput.Enqueue(bytes);
         }
@@ -63,7 +63,7 @@ namespace LiteGame.Dev.LocalTest
         public void AdvancePendingInputs()
         {
             ThrowIfDisposed();
-            if (_pendingInput.Count + _pendingSnapshots.Count > SimConfig.MaxCatchUp)
+            if (_pendingInput.Count + _pendingSnapshots.Count > SimConstants.MaxCatchUp)
                 throw new InvalidOperationException("Drain the pending local snapshots before advancing input.");
 
             while (_pendingInput.TryDequeue(out byte[] bytes))
@@ -79,10 +79,8 @@ namespace LiteGame.Dev.LocalTest
                 SimStep.Step(_world, _map, _input, _values, _weapons, rules: _rules);
                 _world.Events.Clear();
 
-                StateSnapshot snapshot = SnapshotCodec.PackFull(frame, _world, ackInput: frame);
-                snapshot.PrivateState = SnapshotCodec.PackPrivate(_world, _localEntityId);
-                _pendingSnapshots.Enqueue(snapshot.ToByteArray());
-                if (_world.Match.Phase == SimMatchPhase.Finished)
+                _pendingSnapshots.Enqueue(BinarySnapshotEncoder.EncodeFullCopy(frame, _world, ackInput: frame, viewerEntityId: _localEntityId));
+                if (_world.Match.Phase == MatchPhase.Finished)
                     _pendingInput.Clear();
             }
         }
@@ -106,17 +104,17 @@ namespace LiteGame.Dev.LocalTest
             if (_disposed) throw new ObjectDisposedException(nameof(LoopbackAuthority));
         }
 
-        private static WeaponTable CopyWeapons(WeaponTable source)
+        private static WeaponCatalog CopyWeapons(WeaponCatalog source)
         {
-            var copy = new WeaponTable();
-            for (int id = 0; id < WeaponTable.MaxRows; id++)
+            var copy = new WeaponCatalog();
+            for (int id = 0; id < WeaponCatalog.MaxRows; id++)
             {
                 if (!source.TryGet(id, out WeaponDef weapon)) continue;
                 copy.SetRow(id, weapon.Damage, weapon.Rpm, weapon.MagazineSize, weapon.ReserveAmmo,
                     weapon.MaxReserveAmmo, weapon.ReloadFrames, weapon.Range, weapon.Spread,
-                    weapon.Pellets, weapon.SwitchFrames, weapon.Automatic);
+                    weapon.Pellets, weapon.SwitchFrames, weapon.Automatic, weapon.BoltAction, weapon.IsMelee, weapon.Slot);
             }
-            for (int slot = 0; slot < SimConfig.WeaponSlotsPerEntity; slot++)
+            for (int slot = 0; slot < SimConstants.WeaponSlotsPerEntity; slot++)
             {
                 if (source.TryGetSlotDefault(slot, out int id)) copy.SetSlotDefault(slot, id);
             }

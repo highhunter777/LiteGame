@@ -22,16 +22,15 @@ namespace LiteGame.App.Startup
         private readonly Func<bool, MatchTransport> _factory;
 
         /// <param name="deploy">部署快照（信封密钥来源；缺失回落部署侧 env 注入）。</param>
-        /// <param name="dev">开发会话端口（本局规则播种；发布形态 = null）。</param>
         /// <param name="config">表装载面（本局判定数值的表值来源——<see cref="IConfigService.TableCombatValues"/>）。</param>
-        internal ProductTransportFactory(MetaEntryConfig deploy, IDevSession dev, IConfigService config)
+        internal ProductTransportFactory(MetaEntryConfig deploy, IConfigService config)
         {
             _deploy = deploy ?? throw new ArgumentNullException(nameof(deploy));
             _config = config ?? throw new ArgumentNullException(nameof(config));
 
             Func<MatchTransport> inner = () =>
             {
-                global::LiteSim.Match.MatchTestRules rules = MatchRulesSeeder.SeedClient(dev);
+                global::LiteSim.Match.MatchTestRules rules = DevHooks.Current?.SeedClientMatchRules();
                 PublishRoomValues(_config);
                 return new MatchTransport(CreateTransport(_deploy), rules);
             };
@@ -56,7 +55,7 @@ namespace LiteGame.App.Startup
         /// 调参路径＝GM 面板 → <c>SimParamsExporter</c> 落表 → 重生成读码 + 重启服务端进程。
         /// </summary>
         private static void PublishRoomValues(IConfigService config)
-            => global::LiteSim.Combat.Config.CombatConfig.Publish(config.TableCombatValues);
+            => global::LiteSim.Combat.Config.CombatConfigPort.Publish(config.TableCombatValues);
 
         /// <summary>
         /// 传输裁决（唯一形态）：安全信封 + KCP。密钥优先取部署快照，缺失回落部署侧 env 注入。

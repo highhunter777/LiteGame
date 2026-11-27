@@ -12,9 +12,12 @@ using Luban;
 
 namespace cfg
 {
-public sealed partial class combatgeom : Luban.BeanBase
+/// <summary>
+/// 判定几何 13 列（身位/命中/枪口/规则；两端同源）
+/// </summary>
+public sealed partial class CombatGeom : Luban.BeanBase
 {
-    public combatgeom(ByteBuf _buf) 
+    public CombatGeom(ByteBuf _buf) 
     {
         Id = _buf.ReadInt();
         BodyRadius = _buf.ReadFloat();
@@ -32,9 +35,9 @@ public sealed partial class combatgeom : Luban.BeanBase
         FaceTurnRadPerSec = _buf.ReadFloat();
     }
 
-    public static combatgeom Deserializecombatgeom(ByteBuf _buf)
+    public static CombatGeom DeserializeCombatGeom(ByteBuf _buf)
     {
-        return new combatgeom(_buf);
+        return new CombatGeom(_buf);
     }
 
     /// <summary>
@@ -94,7 +97,7 @@ public sealed partial class combatgeom : Luban.BeanBase
     /// </summary>
     public readonly float FaceTurnRadPerSec;
    
-    public const int __ID__ = -382812112;
+    public const int __ID__ = 1609699440;
     public override int GetTypeId() => __ID__;
 
     public override string ToString()

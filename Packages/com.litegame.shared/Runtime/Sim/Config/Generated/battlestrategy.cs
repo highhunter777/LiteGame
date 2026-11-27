@@ -12,9 +12,12 @@ using Luban;
 
 namespace cfg
 {
-public sealed partial class battlestrategy : Luban.BeanBase
+/// <summary>
+/// B3 战斗策略键值表（规则四值/排行/伤害数字参数；缺行回落 C# 默认）
+/// </summary>
+public sealed partial class BattleStrategy : Luban.BeanBase
 {
-    public battlestrategy(ByteBuf _buf) 
+    public BattleStrategy(ByteBuf _buf) 
     {
         Id = _buf.ReadString();
         IntValue = _buf.ReadInt();
@@ -22,9 +25,9 @@ public sealed partial class battlestrategy : Luban.BeanBase
         StringValue = _buf.ReadString();
     }
 
-    public static battlestrategy Deserializebattlestrategy(ByteBuf _buf)
+    public static BattleStrategy DeserializeBattleStrategy(ByteBuf _buf)
     {
-        return new battlestrategy(_buf);
+        return new BattleStrategy(_buf);
     }
 
     /// <summary>
@@ -44,7 +47,7 @@ public sealed partial class battlestrategy : Luban.BeanBase
     /// </summary>
     public readonly string StringValue;
    
-    public const int __ID__ = -1019757525;
+    public const int __ID__ = -1957106581;
     public override int GetTypeId() => __ID__;
 
     public override string ToString()

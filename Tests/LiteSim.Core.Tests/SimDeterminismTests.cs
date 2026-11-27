@@ -1,8 +1,8 @@
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Input;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.Determinism;
 using System;
 using System.IO;
@@ -101,9 +101,9 @@ namespace LiteSim.Tests
         [Fact]
         public void FrameDriver_半帧输入不推进()
         {
-            var s = new SimWorldState();
+            var s = new WorldState();
             var driver = new FrameDriver();
-            driver.Tick(0.5f * SimConfig.Dt, s, SimChecksumBaselineSpec.BuildMap(), new SimInputFrame[0], CombatValues.Default, WeaponTable.Default);
+            driver.Tick(0.5f * SimConstants.Dt, s, SimChecksumBaselineSpec.BuildMap(), new SimInputFrame[0], CombatConfig.Default, WeaponCatalog.Default);
             Assert.Equal(0, driver.StepsLastTick);
             Assert.Equal(0, s.Frame);
         }
@@ -111,15 +111,15 @@ namespace LiteSim.Tests
         [Fact]
         public void FrameDriver_两帧半推进两帧()
         {
-            var s = new SimWorldState();
+            var s = new WorldState();
             var driver = new FrameDriver();
-            driver.Tick(2.5f * SimConfig.Dt, s, SimChecksumBaselineSpec.BuildMap(), new SimInputFrame[0], CombatValues.Default, WeaponTable.Default);
+            driver.Tick(2.5f * SimConstants.Dt, s, SimChecksumBaselineSpec.BuildMap(), new SimInputFrame[0], CombatConfig.Default, WeaponCatalog.Default);
             Assert.Equal(2, driver.StepsLastTick);
             Assert.Equal(2, s.Frame);
 
             // 余量（~0.5 帧）保留并参与后续累计：再给 2 帧量 → 2.5 帧余量 → 推进 2 帧
             // （用整帧量验证余量，避免半帧累加恰好压在浮点比较边界上）
-            driver.Tick(2f * SimConfig.Dt, s, SimChecksumBaselineSpec.BuildMap(), new SimInputFrame[0], CombatValues.Default, WeaponTable.Default);
+            driver.Tick(2f * SimConstants.Dt, s, SimChecksumBaselineSpec.BuildMap(), new SimInputFrame[0], CombatConfig.Default, WeaponCatalog.Default);
             Assert.Equal(2, driver.StepsLastTick);
             Assert.Equal(4, s.Frame);
         }
@@ -127,26 +127,26 @@ namespace LiteSim.Tests
         [Fact]
         public void FrameDriver_积压百帧单次最多追五()
         {
-            var s = new SimWorldState();
+            var s = new WorldState();
             var driver = new FrameDriver();
-            driver.Tick(100f * SimConfig.Dt, s, SimChecksumBaselineSpec.BuildMap(), new SimInputFrame[0], CombatValues.Default, WeaponTable.Default);
-            Assert.Equal(SimConfig.MaxCatchUp, driver.StepsLastTick);
-            Assert.Equal(SimConfig.MaxCatchUp, s.Frame);
+            driver.Tick(100f * SimConstants.Dt, s, SimChecksumBaselineSpec.BuildMap(), new SimInputFrame[0], CombatConfig.Default, WeaponCatalog.Default);
+            Assert.Equal(SimConstants.MaxCatchUp, driver.StepsLastTick);
+            Assert.Equal(SimConstants.MaxCatchUp, s.Frame);
 
             // 余量已丢弃（防死亡螺旋）：再来 1 帧量只推进 1 帧，不继续追旧账
-            driver.Tick(1f * SimConfig.Dt, s, SimChecksumBaselineSpec.BuildMap(), new SimInputFrame[0], CombatValues.Default, WeaponTable.Default);
+            driver.Tick(1f * SimConstants.Dt, s, SimChecksumBaselineSpec.BuildMap(), new SimInputFrame[0], CombatConfig.Default, WeaponCatalog.Default);
             Assert.Equal(1, driver.StepsLastTick);
-            Assert.Equal(SimConfig.MaxCatchUp + 1, s.Frame);
+            Assert.Equal(SimConstants.MaxCatchUp + 1, s.Frame);
         }
 
         [Fact]
         public void FrameDriver_PeekSteps与实推步数逐点一致且不改状态()
         {
-            var s = new SimWorldState();
+            var s = new WorldState();
             var driver = new FrameDriver();
             var map = SimChecksumBaselineSpec.BuildMap();
             var empty = new SimInputFrame[0];
-            float[] deltas = { 0.5f * SimConfig.Dt, 1f * SimConfig.Dt, 2.5f * SimConfig.Dt, 0.3f * SimConfig.Dt, 100f * SimConfig.Dt };
+            float[] deltas = { 0.5f * SimConstants.Dt, 1f * SimConstants.Dt, 2.5f * SimConstants.Dt, 0.3f * SimConstants.Dt, 100f * SimConstants.Dt };
 
             foreach (float delta in deltas)
             {
@@ -156,7 +156,7 @@ namespace LiteSim.Tests
                 Assert.Equal(peek1, peek2);
 
                 int frameBefore = s.Frame;
-                driver.Tick(delta, s, map, empty, CombatValues.Default, WeaponTable.Default);
+                driver.Tick(delta, s, map, empty, CombatConfig.Default, WeaponCatalog.Default);
                 Assert.Equal(peek1, driver.StepsLastTick);              // 预发口径 == 实推步数
                 Assert.Equal(frameBefore + peek1, s.Frame);
             }
@@ -181,12 +181,12 @@ namespace LiteSim.Tests
         }
 
         /// <summary>逐元素比较两个世界（含全部槽位逻辑字段与两个平面数组——"逐字节一致"的可执行形态）。</summary>
-        private static void AssertWorldsElementWiseEqual(SimWorldState a, SimWorldState b)
+        private static void AssertWorldsElementWiseEqual(WorldState a, WorldState b)
         {
             Assert.Equal(a.Frame, b.Frame);
             Assert.Equal(a.RngState, b.RngState);
 
-            for (int i = 0; i < SimConfig.MaxEntities; i++)
+            for (int i = 0; i < SimConstants.MaxEntities; i++)
             {
                 Assert.Equal(a.Entities[i].Id, b.Entities[i].Id);
                 Assert.Equal(a.Entities[i].Pos.X, b.Entities[i].Pos.X);

@@ -7,7 +7,7 @@ using LiteSim.Determinism;
 using LiteProtocol;
 
 
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 
 namespace Server.Features.Room.Kernel
 {
@@ -23,7 +23,7 @@ namespace Server.Features.Room.Kernel
         public const float MoveComponentLimit = ProtocolConstants.MoveComponentLimit;
 
         /// <summary>
-        /// AimPoint 距离容差（× <c>CombatConfig.HitscanRange</c>）：AimPoint 是**客户端解算的世界点**， 用平方比较不开方。
+        /// AimPoint 距离容差（× <c>CombatConfigPort.HitscanRange</c>）：AimPoint 是**客户端解算的世界点**， 用平方比较不开方。
         /// </summary>
         public const float AimPointRangeTolerance = 1.1f;
 
@@ -122,7 +122,8 @@ namespace Server.Features.Room.Kernel
         public const uint AllowedButtons =
             SimInputFrame.ButtonFire | SimInputFrame.ButtonReload | SimInputFrame.ButtonSwitchWeapon
             | SimInputFrame.ButtonSkill1 | SimInputFrame.ButtonSkill2 | SimInputFrame.ButtonSkill3
-            | SimInputFrame.ButtonPickup | SimInputFrame.ButtonUseItem | SimInputFrame.ButtonDodge|SimInputFrame.ButtonAim;
+            | SimInputFrame.ButtonPickup | SimInputFrame.ButtonUseItem | SimInputFrame.ButtonDodge
+            | SimInputFrame.ButtonAim | SimInputFrame.ButtonJump | SimInputFrame.ButtonSelectLoadout;
 
         /// <summary>必须携带非零 Aim 的意图位（射击/施法需要方向；Reload/Pickup/Use 走 target/槽位语义）。</summary>
         private const uint AimRequiredButtons =
@@ -130,7 +131,7 @@ namespace Server.Features.Room.Kernel
 
         private readonly int _playerCount;
         /// <summary>房间玩法数值实例（AimPoint 距离闸用——技术债 #1：由房间显式传入，不读全局静态面）。</summary>
-        private readonly CombatValues _combat;
+        private readonly CombatConfig _combat;
         /// <summary>预存输入：定容环，(frame, player) 复合语义（P0 修复多人同帧互顶；R0 换有界存储）。</summary>
         private readonly PendingInputRing _pending;
         /// <summary>各玩家最近被接受的输入帧号（同帧去重）。</summary>
@@ -140,10 +141,10 @@ namespace Server.Features.Room.Kernel
         /// <summary>各玩家最近被接受的离散动作 seq 所在帧（同帧同 seq 的冗余重发 = 良性，见 seq 判定）。</summary>
         private readonly int[] _lastActionSeqFrame;
 
-        public InputGate(int playerCount, CombatValues? combat = null)
+        public InputGate(int playerCount, CombatConfig? combat = null)
         {
             _playerCount = playerCount;
-            _combat = combat ?? CombatValues.Default;   // 直构形态（纯协议用例）= 默认表值；生产经 RoomRuntime 传入
+            _combat = combat ?? CombatConfig.Default;   // 直构形态（纯协议用例）= 默认表值；生产经 RoomRuntime 传入
             _pending = new PendingInputRing(playerCount);
             _lastAcceptedFrame = new int[playerCount];
             _lastActionSeq = new uint[playerCount];
@@ -269,9 +270,15 @@ namespace Server.Features.Room.Kernel
                 return false;
             }
 
-            // 切枪槽位范围（§5.4"伪造武器槽"）：越界 = 伪造（合法 SDK 不构造），整条丢弃。
-            if ((wire.Buttons & SimInputFrame.ButtonSwitchWeapon) != 0u
-                && (wire.SelectedWeaponSlot < 0 || wire.SelectedWeaponSlot >= SimConfig.WeaponSlotsPerEntity))
+            // 切枪 / 选枪槽位与武器 Id 范围（§5.4"伪造武器槽"）：越界 = 伪造（合法 SDK 不构造），整条丢弃。
+            if ((wire.Buttons & (SimInputFrame.ButtonSwitchWeapon | SimInputFrame.ButtonSelectLoadout)) != 0u
+                && (wire.SelectedWeaponSlot < 0 || wire.SelectedWeaponSlot >= SimConstants.WeaponSlotsPerEntity))
+            {
+                NoteIllegalWeaponSlot();
+                return false;
+            }
+            if ((wire.Buttons & SimInputFrame.ButtonSelectLoadout) != 0u
+                && (wire.SelectedWeaponDefId < 0 || wire.SelectedWeaponDefId >= LiteSim.Weapon.WeaponCatalog.MaxRows))
             {
                 NoteIllegalWeaponSlot();
                 return false;

@@ -117,7 +117,7 @@ namespace LiteGame.Editor.Baking.Map
                     return $"ABORT 场景「{target.ScenePath}」缺 {BakeTargets.MapCollisionRoot} 根"
                         + "（地图场景约定：MapCollision 代理树 ＋ spawn_* ＋ map_bounds）";
 
-                string report = Collect(root, out SimMapData map, out string jsonText,
+                string report = Collect(root, out MapData map, out string jsonText,
                     bodyRadius, bodyHeight,
                     mapId: target.MapId, mapName: target.MapName, scenePath: target.ScenePath);
                 if (map == null) return report;
@@ -139,7 +139,7 @@ namespace LiteGame.Editor.Baking.Map
         /// <summary>
         /// 采集＋校验＋量化＋摘要（**不落盘**——写盘归 <see cref="All"/>；测试与 run_script 对账直调）。
         /// </summary>
-        public static string Collect(GameObject collisionRoot, out SimMapData map, out string jsonText,
+        public static string Collect(GameObject collisionRoot, out MapData map, out string jsonText,
             float bodyRadius, float bodyHeight,
             MeshColliderPolicy meshPolicy = MeshColliderPolicy.Fail,
             int mapId = BakeTargets.MapId, string mapName = BakeTargets.MapName, string scenePath = null)
@@ -165,27 +165,27 @@ namespace LiteGame.Editor.Baking.Map
 
             // 超上限：面积降序取前 MaxObstacles（丢弃清单进报告——禁止静默截断）；
             // 产物条目按名 Ordinal 定序（固定 key——确定性输入）
-            if (drafts.Count > SimMapData.MaxObstacles)
+            if (drafts.Count > MapData.MaxObstacles)
             {
                 drafts.Sort(CompareByAreaDesc);
-                List<ObstacleDraft> dropped = drafts.GetRange(SimMapData.MaxObstacles, drafts.Count - SimMapData.MaxObstacles);
-                notes.Append("超上限：采集 ").Append(drafts.Count).Append(" 件 > ").Append(SimMapData.MaxObstacles)
-                     .Append("——按占位面积降序保留前 ").Append(SimMapData.MaxObstacles)
+                List<ObstacleDraft> dropped = drafts.GetRange(MapData.MaxObstacles, drafts.Count - MapData.MaxObstacles);
+                notes.Append("超上限：采集 ").Append(drafts.Count).Append(" 件 > ").Append(MapData.MaxObstacles)
+                     .Append("——按占位面积降序保留前 ").Append(MapData.MaxObstacles)
                      .Append("，丢弃 ").Append(dropped.Count).Append(" 件：");
                 for (int i = 0; i < dropped.Count; i++) notes.Append(i == 0 ? " " : ", ").Append(dropped[i].Name);
                 notes.Append('\n');
-                drafts.RemoveRange(SimMapData.MaxObstacles, drafts.Count - SimMapData.MaxObstacles);
+                drafts.RemoveRange(MapData.MaxObstacles, drafts.Count - MapData.MaxObstacles);
             }
             drafts.Sort(CompareByName);
 
-            var obstacleArray = new SimObstacle[drafts.Count];
+            var obstacleArray = new MapObstacle[drafts.Count];
             for (int i = 0; i < drafts.Count; i++) obstacleArray[i] = drafts[i].Obstacle;
             var spawnArray = new SimVector3[spawns.Count];
             for (int i = 0; i < spawns.Count; i++) spawnArray[i] = spawns[i].Pos;
 
             try
             {
-                map = SimMapBuilder.Build(groundY, halfWidth, halfDepth,
+                map = MapBuilder.Build(groundY, halfWidth, halfDepth,
                     obstacleArray, obstacleArray.Length, spawnArray, spawnArray.Length);
             }
             catch (Exception ex)
@@ -194,14 +194,14 @@ namespace LiteGame.Editor.Baking.Map
                 return "ABORT 地图构建失败（越界/非法值）：" + ex.Message;
             }
 
-            string digest = SimMapDigest.Compute(map);
+            string digest = MapDigest.Compute(map);
             jsonText = BuildJson(mapId, mapName, digest, map, scenePath);
 
             var sb = new StringBuilder();
             sb.Append("已烘焙：").Append(map.ObstacleCount).Append(" 障碍 ＋ ").Append(map.SpawnPointCount)
-              .Append(" 出生点（边界 ground_y=").Append(SimMapDigest.Fmt(map.GroundY))
-              .Append(" half_width=").Append(SimMapDigest.Fmt(map.HalfWidth))
-              .Append(" half_depth=").Append(SimMapDigest.Fmt(map.HalfDepth)).Append("）\n");
+              .Append(" 出生点（边界 ground_y=").Append(MapDigest.Fmt(map.GroundY))
+              .Append(" half_width=").Append(MapDigest.Fmt(map.HalfWidth))
+              .Append(" half_depth=").Append(MapDigest.Fmt(map.HalfDepth)).Append("）\n");
             sb.Append("digest=").Append(digest).Append('\n');
             sb.Append(notes);
             return sb.ToString();
@@ -229,7 +229,7 @@ namespace LiteGame.Editor.Baking.Map
                     continue;
                 }
 
-                SimObstacle obstacle;
+                MapObstacle obstacle;
                 string error;
                 if (collider is BoxCollider box) error = TryBox(box, out obstacle);
                 else if (collider is SphereCollider sphere) error = TrySphere(sphere, out obstacle);
@@ -257,7 +257,7 @@ namespace LiteGame.Editor.Baking.Map
                     continue;
                 }
 
-                error = TrySurface(go.name, out SimObstacleSurface surface);
+                error = TrySurface(go.name, out MapObstacleSurface surface);
                 if (error != null)
                 {
                     errors.Append(path).Append("：").Append(error).Append('\n');
@@ -265,14 +265,14 @@ namespace LiteGame.Editor.Baking.Map
                 }
                 obstacle.Surface = surface;
 
-                float footprint = obstacle.Kind == SimObstacleKind.Circle   // lint-allow R3（整型等值，非浮点精度比较）
+                float footprint = obstacle.Kind == MapObstacleKind.Circle   // lint-allow R3（整型等值，非浮点精度比较）
                     ? Mathf.PI * obstacle.Radius * obstacle.Radius
                     : 4f * obstacle.HalfX * obstacle.HalfZ;
                 drafts.Add(new ObstacleDraft(go.name, obstacle, footprint));
             }
         }
 
-        private static string TryBox(BoxCollider box, out SimObstacle obstacle)
+        private static string TryBox(BoxCollider box, out MapObstacle obstacle)
         {
             obstacle = default;
             Transform t = box.transform;
@@ -290,7 +290,7 @@ namespace LiteGame.Editor.Baking.Map
             return MakeBox(t.TransformPoint(box.center), halfX, localHalf.y, halfZ, out obstacle);
         }
 
-        private static string TrySphere(SphereCollider sphere, out SimObstacle obstacle)
+        private static string TrySphere(SphereCollider sphere, out MapObstacle obstacle)
         {
             obstacle = default;
             Transform t = sphere.transform;
@@ -307,9 +307,9 @@ namespace LiteGame.Editor.Baking.Map
             float r = Q(radius);
             if (!(r > 0f)) return "半径量化后非正";
             Vector3 center = t.TransformPoint(sphere.center);
-            obstacle = new SimObstacle
+            obstacle = new MapObstacle
             {
-                Kind = SimObstacleKind.Circle,
+                Kind = MapObstacleKind.Circle,
                 Center = new SimVector3(Q(center.x), Q(center.y - radius), Q(center.z)),
                 Radius = r,
                 Height = Q(radius * 2f),
@@ -317,7 +317,7 @@ namespace LiteGame.Editor.Baking.Map
             return null;
         }
 
-        private static string TryCapsule(CapsuleCollider capsule, out SimObstacle obstacle)
+        private static string TryCapsule(CapsuleCollider capsule, out MapObstacle obstacle)
         {
             obstacle = default;
             Transform t = capsule.transform;
@@ -338,9 +338,9 @@ namespace LiteGame.Editor.Baking.Map
             {
                 float r = Q(radius), h = Q(height);
                 if (!(r > 0f) || !(h > 0f)) return "半径/高度量化后非正";
-                obstacle = new SimObstacle
+                obstacle = new MapObstacle
                 {
-                    Kind = SimObstacleKind.Circle,
+                    Kind = MapObstacleKind.Circle,
                     Center = new SimVector3(Q(center.x), Q(center.y - height * 0.5f), Q(center.z)),
                     Radius = r,
                     Height = h,
@@ -358,7 +358,7 @@ namespace LiteGame.Editor.Baking.Map
         }
 
         /// <summary>MeshCollider（ReportOnly 策略）：网格局部包围盒 8 角变换取世界 AABB，单盒过近似。</summary>
-        private static string TryMeshAabb(MeshCollider meshCollider, out SimObstacle obstacle, out string extractNote)
+        private static string TryMeshAabb(MeshCollider meshCollider, out MapObstacle obstacle, out string extractNote)
         {
             obstacle = default;
             extractNote = null;
@@ -380,20 +380,20 @@ namespace LiteGame.Editor.Baking.Map
 
             string error = MakeBox((min + max) * 0.5f, (max.x - min.x) * 0.5f, (max.y - min.y) * 0.5f, (max.z - min.z) * 0.5f, out obstacle);
             if (error != null) return error;
-            extractNote = "half_x=" + SimMapDigest.Fmt(obstacle.HalfX)
-                + " half_z=" + SimMapDigest.Fmt(obstacle.HalfZ)
-                + " height=" + SimMapDigest.Fmt(obstacle.Height);
+            extractNote = "half_x=" + MapDigest.Fmt(obstacle.HalfX)
+                + " half_z=" + MapDigest.Fmt(obstacle.HalfZ)
+                + " height=" + MapDigest.Fmt(obstacle.Height);
             return null;
         }
 
-        private static string MakeBox(Vector3 worldCenter, float halfX, float halfY, float halfZ, out SimObstacle obstacle)
+        private static string MakeBox(Vector3 worldCenter, float halfX, float halfY, float halfZ, out MapObstacle obstacle)
         {
             obstacle = default;
             float hx = Q(halfX), hy = Q(halfY), hz = Q(halfZ);
             if (!(hx > 0f) || !(hy > 0f) || !(hz > 0f)) return "尺寸量化后非正";
-            obstacle = new SimObstacle
+            obstacle = new MapObstacle
             {
-                Kind = SimObstacleKind.Box,
+                Kind = MapObstacleKind.Box,
                 Center = new SimVector3(Q(worldCenter.x), Q(worldCenter.y - halfY), Q(worldCenter.z)),
                 HalfX = hx,
                 HalfZ = hz,
@@ -455,15 +455,15 @@ namespace LiteGame.Editor.Baking.Map
             spawns.Sort(CompareSpawns);
             if (spawns.Count == 0)
                 errors.Append("出生点为 0（至少 1 个 ").Append(BakeTargets.SpawnPrefix).Append("NN 标记）\n");
-            else if (spawns.Count > SimMapData.MaxSpawnPoints)
-                errors.Append("出生点 ").Append(spawns.Count).Append(" 个 > 上限 ").Append(SimMapData.MaxSpawnPoints).Append('\n');
+            else if (spawns.Count > MapData.MaxSpawnPoints)
+                errors.Append("出生点 ").Append(spawns.Count).Append(" 个 > 上限 ").Append(MapData.MaxSpawnPoints).Append('\n');
             return spawns;
         }
 
         /// <summary>surface 前缀解析（`surf_&lt;surface&gt;_...`；无前缀＝Default；未知名拒载）。</summary>
-        private static string TrySurface(string objectName, out SimObstacleSurface surface)
+        private static string TrySurface(string objectName, out MapObstacleSurface surface)
         {
-            surface = SimObstacleSurface.Default;
+            surface = MapObstacleSurface.Default;
             if (!objectName.StartsWith(BakeTargets.SurfacePrefix, StringComparison.Ordinal)) return null;
             string rest = objectName.Substring(BakeTargets.SurfacePrefix.Length);
             int cut = rest.IndexOf('_');
@@ -472,7 +472,7 @@ namespace LiteGame.Editor.Baking.Map
                 return "surface 前缀缺类型名（约定 " + BakeTargets.SurfacePrefix + "<surface>_...，如 surf_concrete_box_01）";
 
             var names = new StringBuilder();
-            foreach (SimObstacleSurface candidate in Enum.GetValues(typeof(SimObstacleSurface)))
+            foreach (MapObstacleSurface candidate in Enum.GetValues(typeof(MapObstacleSurface)))
             {
                 if (string.Equals(token, candidate.ToString(), StringComparison.OrdinalIgnoreCase))
                 {
@@ -495,7 +495,7 @@ namespace LiteGame.Editor.Baking.Map
                 return "含 pitch/roll 旋转（仅支持 yaw 仅 90° 倍数——摆正后重烘）";
             float yaw = Mathf.Repeat(Mathf.Atan2(-t.right.z, t.right.x) * Mathf.Rad2Deg, 360f);
             if (Mathf.Abs(Mathf.DeltaAngle(yaw, Mathf.Round(yaw / 90f) * 90f)) > YawEpsDeg)
-                return "yaw=" + SimMapDigest.Fmt(yaw) + "° 非 90° 倍数（仅支持 0/90/180/270）";
+                return "yaw=" + MapDigest.Fmt(yaw) + "° 非 90° 倍数（仅支持 0/90/180/270）";
             return null;
         }
 
@@ -559,7 +559,7 @@ namespace LiteGame.Editor.Baking.Map
 
         // ---- 产物 JSON（Luban 数据源：单文件＝单对象；确定性文本）----
 
-        private static string BuildJson(int mapId, string mapName, string digest, SimMapData map, string scenePath)
+        private static string BuildJson(int mapId, string mapName, string digest, MapData map, string scenePath)
         {
             var sb = new StringBuilder(256 + map.ObstacleCount * 96 + map.SpawnPointCount * 40);
             sb.Append("{\n");
@@ -569,22 +569,22 @@ namespace LiteGame.Editor.Baking.Map
             // 场景路径（多图批：客户端装载与离场卸载都按表行取——"加图＝加文件 + 加场景"）。
             // 缺场景路径 = 产不出可用行（视觉无源）——fail-fast（不写空串）。
             sb.Append("  \"scene\": \"").Append(scenePath ?? string.Empty).Append("\",\n");
-            sb.Append("  \"ground_y\": ").Append(SimMapDigest.Fmt(map.GroundY)).Append(",\n");
-            sb.Append("  \"half_width\": ").Append(SimMapDigest.Fmt(map.HalfWidth)).Append(",\n");
-            sb.Append("  \"half_depth\": ").Append(SimMapDigest.Fmt(map.HalfDepth)).Append(",\n");
+            sb.Append("  \"ground_y\": ").Append(MapDigest.Fmt(map.GroundY)).Append(",\n");
+            sb.Append("  \"half_width\": ").Append(MapDigest.Fmt(map.HalfWidth)).Append(",\n");
+            sb.Append("  \"half_depth\": ").Append(MapDigest.Fmt(map.HalfDepth)).Append(",\n");
 
             sb.Append("  \"obstacles\": [");
             for (int i = 0; i < map.ObstacleCount; i++)
             {
-                ref SimObstacle o = ref map.Obstacles[i];
+                ref MapObstacle o = ref map.Obstacles[i];
                 sb.Append("\n    {\"kind\": ").Append((int)o.Kind)
-                  .Append(", \"x\": ").Append(SimMapDigest.Fmt(o.Center.X))
-                  .Append(", \"y\": ").Append(SimMapDigest.Fmt(o.Center.Y))
-                  .Append(", \"z\": ").Append(SimMapDigest.Fmt(o.Center.Z))
-                  .Append(", \"radius\": ").Append(SimMapDigest.Fmt(o.Radius))
-                  .Append(", \"half_x\": ").Append(SimMapDigest.Fmt(o.HalfX))
-                  .Append(", \"half_z\": ").Append(SimMapDigest.Fmt(o.HalfZ))
-                  .Append(", \"height\": ").Append(SimMapDigest.Fmt(o.Height))
+                  .Append(", \"x\": ").Append(MapDigest.Fmt(o.Center.X))
+                  .Append(", \"y\": ").Append(MapDigest.Fmt(o.Center.Y))
+                  .Append(", \"z\": ").Append(MapDigest.Fmt(o.Center.Z))
+                  .Append(", \"radius\": ").Append(MapDigest.Fmt(o.Radius))
+                  .Append(", \"half_x\": ").Append(MapDigest.Fmt(o.HalfX))
+                  .Append(", \"half_z\": ").Append(MapDigest.Fmt(o.HalfZ))
+                  .Append(", \"height\": ").Append(MapDigest.Fmt(o.Height))
                   .Append(", \"surface\": ").Append((int)o.Surface).Append('}');
                 if (i < map.ObstacleCount - 1) sb.Append(',');
             }
@@ -594,9 +594,9 @@ namespace LiteGame.Editor.Baking.Map
             for (int i = 0; i < map.SpawnPointCount; i++)
             {
                 ref SimVector3 p = ref map.SpawnPoints[i];
-                sb.Append("\n    {\"x\": ").Append(SimMapDigest.Fmt(p.X))
-                  .Append(", \"y\": ").Append(SimMapDigest.Fmt(p.Y))
-                  .Append(", \"z\": ").Append(SimMapDigest.Fmt(p.Z)).Append('}');
+                sb.Append("\n    {\"x\": ").Append(MapDigest.Fmt(p.X))
+                  .Append(", \"y\": ").Append(MapDigest.Fmt(p.Y))
+                  .Append(", \"z\": ").Append(MapDigest.Fmt(p.Z)).Append('}');
                 if (i < map.SpawnPointCount - 1) sb.Append(',');
             }
             sb.Append("\n  ]\n}\n");
@@ -607,10 +607,10 @@ namespace LiteGame.Editor.Baking.Map
         internal readonly struct ObstacleDraft
         {
             public readonly string Name;
-            public readonly SimObstacle Obstacle;
+            public readonly MapObstacle Obstacle;
             public readonly float Footprint;
 
-            public ObstacleDraft(string name, SimObstacle obstacle, float footprint)
+            public ObstacleDraft(string name, MapObstacle obstacle, float footprint)
             {
                 Name = name;
                 Obstacle = obstacle;

@@ -1,22 +1,25 @@
-using LiteGame.Battle.Session.Local.Logic.Contracts;
 using LiteGame.Battle.Session.Online.Logic.Contracts;
-using System;
-
+using LiteSim.Match;
+using System;
 
 namespace LiteGame.Battle.Session.Online.Logic
 {
-    /// <summary>默认对局运行工厂：Battle 域持有 Match 域工厂与开发会话端口，流程只拿端口。</summary>
+    /// <summary>默认对局运行工厂：Battle 域持有 Match 域工厂与可选规则/诊断观察钩子，流程只拿端口。</summary>
     public sealed class BattleRunFactory : IBattleRunFactory
     {
         private readonly IBattleDomainFactory _matchSessions;
-        private readonly IDevSession _dev;
+        private readonly Action<MatchTestRules> _onMatchRulesAttached;
+        private readonly Action<MatchTestRules> _onMatchRulesDetached;
         private readonly IBattleDevDiagnostics _diagnostics;
 
-        public BattleRunFactory(IBattleDomainFactory matchSessions, IDevSession dev = null,
+        public BattleRunFactory(IBattleDomainFactory matchSessions,
+            Action<MatchTestRules> onMatchRulesAttached = null,
+            Action<MatchTestRules> onMatchRulesDetached = null,
             IBattleDevDiagnostics diagnostics = null)
         {
             _matchSessions = matchSessions ?? throw new ArgumentNullException(nameof(matchSessions));
-            _dev = dev;
+            _onMatchRulesAttached = onMatchRulesAttached;
+            _onMatchRulesDetached = onMatchRulesDetached;
             _diagnostics = diagnostics;
         }
 
@@ -27,7 +30,7 @@ namespace LiteGame.Battle.Session.Online.Logic
             try
             {
                 match = _matchSessions.Create(account, account.Rules);
-                return new BattleSession(match, _dev, _diagnostics);
+                return new BattleSession(match, _onMatchRulesAttached, _onMatchRulesDetached, _diagnostics);
             }
             catch (Exception failure)
             {

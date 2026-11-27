@@ -175,7 +175,7 @@ namespace Server.Features.Diagnostics
                 FixedConfigDigest = runtime.FixedConfig.Digest,
                 GameplayDigestBase = gameplayDigestBase,
                 MapId = runtime.MapId,
-                MapDigest = SimMapDigest.Compute(runtime.Map),
+                MapDigest = MapDigest.Compute(runtime.Map),
                 Map = RoomRunMapDto.From(runtime.Map),
                 StartedAtUtc = startedAtUtc,
                 EndedAtUtc = DateTime.UtcNow,

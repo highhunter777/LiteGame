@@ -12,6 +12,9 @@ namespace LiteGame.App.Startup
         /// <summary>Meta 基址（末尾不带 /，如 <c>https://meta.example.com</c>）。空 = 未配置。</summary>
         public string MetaUrl = "";
 
+        /// <summary>可选测试邀请码（公网直连封闭测试时经 <c>-meta.invite</c> 烙入 <c>deploy.args</c>）。空 = 不携带。</summary>
+        public string InviteCode = "";
+
         /// <summary>Meta 单请求超时（秒）。</summary>
         public int TimeoutSeconds = 15;
 
@@ -63,6 +66,7 @@ namespace LiteGame.App.Startup
     {
         /// <summary>参数键（剥掉前导 - 后匹配；大小写不敏感）。</summary>
         public const string KeyMetaUrl = "meta.url";
+        public const string KeyInviteCode = "meta.invite";
         public const string KeyMetaTimeout = "meta.timeout";
         public const string KeyEnvelopeKey = "envelope.key";
         public const string KeyDeviceId = "device.id";
@@ -137,6 +141,8 @@ namespace LiteGame.App.Startup
 
                 if (string.Equals(key, KeyMetaUrl, StringComparison.OrdinalIgnoreCase))
                     config.MetaUrl = value.TrimEnd('/');
+                else if (string.Equals(key, KeyInviteCode, StringComparison.OrdinalIgnoreCase))
+                    config.InviteCode = value.Trim();
                 else if (string.Equals(key, KeyMetaTimeout, StringComparison.OrdinalIgnoreCase)
                          && int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int seconds)
                          && seconds >= 1)

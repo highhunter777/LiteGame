@@ -12,7 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 using InstanceRegisterResponse = LiteProtocol.MetaWire.Instance.InstanceRegisterResponse;
-using JoinTicketResponse = LiteProtocol.MetaWire.JoinTicketInfo;
+using JoinTicketResponse = LiteProtocol.MetaWire.Join.JoinTicketInfo;
 using LobbyRoomsResponse = LiteProtocol.MetaWire.Lobby.RoomsResponse;
 
 using LiteProtocol.MetaWire.Core;

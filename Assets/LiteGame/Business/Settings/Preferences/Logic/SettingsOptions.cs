@@ -1,8 +1,10 @@
 using LiteFramework;
+using LiteFramework.Core.Event;
 using System;
 using LiteGame.Bootstrap.Config;
 using System.Collections.Generic;
 using LiteGame.App.Contracts.BattleLifecycle;
+using LiteGame.Business.Settings.Preferences.Logic.Contracts;
 
 namespace LiteGame.Business.Settings.Preferences.Logic
 {
@@ -19,11 +21,27 @@ namespace LiteGame.Business.Settings.Preferences.Logic
         public const float MaxAdsSensitivity = 1.5f;
         public const float DefaultAdsSensitivity = 1f;
 
+        /// <summary>开镜方式：0 = 长按开镜，1 = 点按切换开镜。</summary>
+        public const int AdsModeHold = 0;
+        public const int AdsModeToggle = 1;
+        public const int DefaultAdsMode = AdsModeHold;
+
+        /// <summary>越肩视角：0 = 右肩，1 = 左肩。</summary>
+        public const int ShoulderRight = 0;
+        public const int ShoulderLeft = 1;
+        public const int DefaultShoulderSide = ShoulderRight;
+
         public static float ClampLookSensitivity(float value)
             => float.IsNaN(value) ? DefaultLookSensitivity : System.Math.Clamp(value, MinLookSensitivity, MaxLookSensitivity);
 
         public static float ClampAdsSensitivity(float value)
             => float.IsNaN(value) ? DefaultAdsSensitivity : System.Math.Clamp(value, MinAdsSensitivity, MaxAdsSensitivity);
+
+        public static int SnapAdsMode(int value)
+            => value == AdsModeToggle ? AdsModeToggle : AdsModeHold;
+
+        public static int SnapShoulderSide(int value)
+            => value == ShoulderLeft ? ShoulderLeft : ShoulderRight;
     }
 
     /// <summary>
@@ -161,21 +179,25 @@ namespace LiteGame.Business.Settings.Preferences.Logic
     }
 
     /// <summary>
-    /// 把 GameSettings 的三项视角偏好读成**缓存值**。
+    /// 把 GameSettings 的三项视角偏好读成**缓存值**；订阅 <see cref="LookPreferencesChangedEvent"/> 领域事件同步刷新。
     /// </summary>
-    public sealed class LookPreferences : IBattleLookPreferences
+    public sealed class LookPreferences : IBattleLookPreferences, IDisposable
     {
         private readonly GameSettings _settings;
+        private readonly IEventSubscription _changedSub;
 
-        public LookPreferences(GameSettings settings)
+        public LookPreferences(GameSettings settings, IEventBus events = null)
         {
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
             Refresh();
+            _changedSub = events?.Subscribe<LookPreferencesChangedEvent>(OnChanged);
         }
 
         public float SensitivityMultiplier { get; private set; }
         public float AdsScaleMultiplier { get; private set; }
         public bool InvertY { get; private set; }
+        public bool ToggleAds { get; private set; }
+        public bool LeftShoulder { get; private set; }
 
         /// <summary>重新读取设置（改值/恢复默认后调用；对局中即时生效，无需重开）。</summary>
         public void Refresh()
@@ -183,6 +205,20 @@ namespace LiteGame.Business.Settings.Preferences.Logic
             SensitivityMultiplier = _settings.LookSensitivity.Get();
             AdsScaleMultiplier = _settings.AdsSensitivity.Get();
             InvertY = _settings.InvertLookY.Get();
+            ToggleAds = _settings.AdsMode.Get() == ControlOptions.AdsModeToggle;
+            LeftShoulder = _settings.ShoulderSide.Get() == ControlOptions.ShoulderLeft;
+        }
+
+        public void Dispose() => _changedSub?.Dispose();
+
+        private void OnChanged(LookPreferencesChangedEvent evt)
+        {
+            if (evt == null) return;
+            SensitivityMultiplier = evt.LookSensitivity;
+            AdsScaleMultiplier = evt.AdsSensitivity;
+            InvertY = evt.InvertLookY;
+            ToggleAds = evt.ToggleAds;
+            LeftShoulder = evt.LeftShoulder;
         }
     }
 }

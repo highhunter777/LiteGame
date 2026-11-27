@@ -21,8 +21,8 @@ namespace LiteSim.Tests
         {
             var sb = new StringBuilder();
             var camPos = new SimVector3(0f, 10f, -8f);
-            float R = CombatValues.Default.Geometry.HitscanRadius;
-            float H = CombatValues.Default.Geometry.HitscanHeight;
+            float R = CombatConfig.Default.Geometry.HitscanRadius;
+            float H = CombatConfig.Default.Geometry.HitscanHeight;
 
             float[] dists = { 1.2f, 1.6f, 2.5f, 4f, 6f, 9f, 13f, 18f, 24f };
             float[] bearingsDeg = { 0f, 45f, 90f, 135f, 180f, -90f };
@@ -36,9 +36,9 @@ namespace LiteSim.Tests
                 double br = bDeg * Math.PI / 180.0;
                 float cx = (float)(Math.Cos(br) * D), cz = (float)(Math.Sin(br) * D);
 
-                var w = new SimWorldState { RngState = 1UL };
-                w.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out int sh);
-                w.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(cx, 0f, cz) }, out int tslot);
+                var w = new WorldState { RngState = 1UL };
+                w.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out int sh);
+                w.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(cx, 0f, cz) }, out int tslot);
                 float yaw = (float)Math.Atan2(cz - 0f, cx - 0f);   // 玩家面向目标
 
                 // 可见弧采样（世界 −Z 侧半弧；相机在玩家 −Z 上方）
@@ -50,11 +50,11 @@ namespace LiteSim.Tests
                     cases++;
                     if (!TryAimCell(w, sh, camPos, Q, out SimVector3 P, out int camSlot, out _)) { continue; }
 
-                    var muzzle = CombatValues.Default.Geometry.MuzzleOrigin(new SimVector3(0f, 0f, 0f), yaw);
+                    var muzzle = CombatConfig.Default.Geometry.MuzzleOrigin(new SimVector3(0f, 0f, 0f), yaw);
                     float bx = P.X - muzzle.X, by = P.Y - muzzle.Y, bz = P.Z - muzzle.Z;
                     Norm(ref bx, ref by, ref bz);
                     bool ok = SimRaycast.RaycastEntities(w, sh, in muzzle, new SimVector3(bx, by, bz),
-                        CombatConfig.HitscanRange, out int bSlot, out _, CombatValues.Default.Geometry) && bSlot == tslot;
+                        CombatConfigPort.HitscanRange, out int bSlot, out _, CombatConfig.Default.Geometry) && bSlot == tslot;
                     if (!ok)
                     {
                         misses++;
@@ -71,11 +71,11 @@ namespace LiteSim.Tests
                     cases++;
                     if (!TryAimCell(w, sh, camPos, Q, out SimVector3 P, out _, out _)) { continue; }
 
-                    var muzzle = CombatValues.Default.Geometry.MuzzleOrigin(new SimVector3(0f, 0f, 0f), yaw);
+                    var muzzle = CombatConfig.Default.Geometry.MuzzleOrigin(new SimVector3(0f, 0f, 0f), yaw);
                     float bx = P.X - muzzle.X, by = P.Y - muzzle.Y, bz = P.Z - muzzle.Z;
                     Norm(ref bx, ref by, ref bz);
                     bool ok = SimRaycast.RaycastEntities(w, sh, in muzzle, new SimVector3(bx, by, bz),
-                        CombatConfig.HitscanRange, out int bSlot, out _, CombatValues.Default.Geometry) && bSlot == tslot;
+                        CombatConfigPort.HitscanRange, out int bSlot, out _, CombatConfig.Default.Geometry) && bSlot == tslot;
                     if (!ok)
                     {
                         misses++;
@@ -87,13 +87,13 @@ namespace LiteSim.Tests
                 "可见面上有采样点弹道落空（" + misses + "/" + cases + "）——接触容差/圆闸数值回退？\n" + sb);
         }
 
-        private static bool TryAimCell(SimWorldState w, int sh, SimVector3 camPos, SimVector3 Q,
+        private static bool TryAimCell(WorldState w, int sh, SimVector3 camPos, SimVector3 Q,
             out SimVector3 P, out int camSlot, out float camT)
         {
             float dx = Q.X - camPos.X, dy = Q.Y - camPos.Y, dz = Q.Z - camPos.Z;
             Norm(ref dx, ref dy, ref dz);
             bool hit = SimRaycast.RaycastEntities(w, sh, in camPos, new SimVector3(dx, dy, dz),
-                CombatConfig.HitscanRange, out camSlot, out camT, CombatValues.Default.Geometry);
+                CombatConfigPort.HitscanRange, out camSlot, out camT, CombatConfig.Default.Geometry);
             P = new SimVector3(camPos.X + dx * camT, camPos.Y + dy * camT, camPos.Z + dz * camT);
             return hit;
         }
@@ -108,8 +108,8 @@ namespace LiteSim.Tests
         private static string Diag(float cx, float cz, float ox, float oy, float oz,
             float dx, float dz, float dy)
         {
-            float R = CombatValues.Default.Geometry.HitscanRadius;
-            float H = CombatValues.Default.Geometry.HitscanHeight;
+            float R = CombatConfig.Default.Geometry.HitscanRadius;
+            float H = CombatConfig.Default.Geometry.HitscanHeight;
             float h = (float)Math.Sqrt(dx * dx + dz * dz);
             if (h <= 1e-8f) return "vertical";
             float ndx = dx / h, ndz = dz / h;

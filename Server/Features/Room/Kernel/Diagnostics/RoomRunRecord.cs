@@ -190,7 +190,7 @@ namespace Server.Features.Room.Kernel.Diagnostics
         public int LastRecordedFrame { get; }
 
         /// <summary>世界存档环（null = 未启用；封印时录制器所有权移交——封印后不再覆写）。</summary>
-        private readonly SimWorldState[] _worldRing;
+        private readonly WorldState[] _worldRing;
 
         /// <summary>环内每槽对应的帧号（-1 = 空）。</summary>
         private readonly int[] _worldRingFrames;
@@ -202,7 +202,7 @@ namespace Server.Features.Room.Kernel.Diagnostics
         public int WorldRingCapacity => _worldRing?.Length ?? 0;
 
         /// <summary>世界环（信封层序列化用；零拷贝返回内部对象——调用方不得改写）。</summary>
-        public SimWorldState[] WorldRing => _worldRing;
+        public WorldState[] WorldRing => _worldRing;
 
         /// <summary>世界环各槽帧号（同上；与 <see cref="WorldRing"/> 等长成对）。</summary>
         public int[] WorldRingFrames => _worldRingFrames;
@@ -211,7 +211,7 @@ namespace Server.Features.Room.Kernel.Diagnostics
         /// 取某帧的世界存档（录制点 = RecordStep 时刻的权威世界）。未启用 / 已被环覆盖 → false。
         /// 返回内部对象（零拷贝）——只读。
         /// </summary>
-        public bool TryGetWorld(int frame, out SimWorldState world)
+        public bool TryGetWorld(int frame, out WorldState world)
         {
             world = null;
             if (_worldRing == null || frame < 0) return false;
@@ -224,7 +224,7 @@ namespace Server.Features.Room.Kernel.Diagnostics
 
         public RoomRunRecord(int formatVersion, string roomId, string matchId, int expectedPlayers,
             ulong seed, bool truncated, IReadOnlyList<RoomRunEvent> events,
-            SimWorldState[] worldRing = null, int[] worldRingFrames = null)
+            WorldState[] worldRing = null, int[] worldRingFrames = null)
         {
             if (formatVersion <= 0) throw new ArgumentOutOfRangeException(nameof(formatVersion));
             if (string.IsNullOrEmpty(roomId)) throw new ArgumentException("roomId 必填", nameof(roomId));

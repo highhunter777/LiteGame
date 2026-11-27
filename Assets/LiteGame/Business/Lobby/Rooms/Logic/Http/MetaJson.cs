@@ -6,6 +6,7 @@ using LiteProtocol.MetaWire;
 using LiteProtocol.MetaWire.Join;
 using LiteProtocol.MetaWire.Lobby;
 using LiteProtocol.MetaWire.Match;
+using LiteProtocol.MetaWire.Matchmaking;
 using LiteFramework.Core.Serialization;
 
 namespace LiteGame.Business.Lobby.Rooms.Logic.Http
@@ -33,7 +34,7 @@ namespace LiteGame.Business.Lobby.Rooms.Logic.Http
 
         /// <summary>建房请求：模板为空 = 不携带模板/口令（等价于按服务端默认模板建房）。</summary>
         public string BuildCreateRoomRequest(string requestId, string buildHash, int mapId = 0,
-            int expectedPlayers = 0, string template = null, string gmKey = null)
+            int expectedPlayers = 0, string template = null, string gmKey = null, int modeId = 0)
         {
             bool hasTemplate = !string.IsNullOrEmpty(template);
             return _codec.Serialize(new CreateRoomRequest
@@ -42,9 +43,53 @@ namespace LiteGame.Business.Lobby.Rooms.Logic.Http
                 BuildHash = buildHash ?? "",
                 MapId = mapId,
                 ExpectedPlayers = expectedPlayers,
+                ModeId = modeId,
                 Template = hasTemplate ? template : null,
                 GmKey = hasTemplate ? (gmKey ?? "") : null,
             });
+        }
+
+        public string BuildCreatePartyRequest(string requestId, int modeId)
+            => _codec.Serialize(new CreatePartyRequest { RequestId = requestId ?? "", ModeId = modeId });
+
+        public string BuildJoinPartyRequest(string requestId, string partyCode)
+            => _codec.Serialize(new JoinPartyRequest { RequestId = requestId ?? "", PartyCode = partyCode ?? "" });
+
+        public string BuildLeavePartyRequest(string requestId)
+            => _codec.Serialize(new LeavePartyRequest { RequestId = requestId ?? "" });
+
+        public string BuildMatchEnqueueRequest(string requestId, int modeId, string buildHash, string partyId)
+            => _codec.Serialize(new MatchEnqueueRequest
+            {
+                RequestId = requestId ?? "",
+                ModeId = modeId,
+                BuildHash = buildHash ?? "",
+                PartyId = string.IsNullOrEmpty(partyId) ? null : partyId,
+            });
+
+        public string BuildMatchCancelRequest(string requestId, string ticketId)
+            => _codec.Serialize(new MatchCancelRequest
+            {
+                RequestId = requestId ?? "",
+                TicketId = string.IsNullOrEmpty(ticketId) ? null : ticketId,
+            });
+
+        public MetaCall<PartyInfo> ParsePartyInfo(string body)
+        {
+            if (string.IsNullOrWhiteSpace(body) || string.Equals(body.Trim(), "null", StringComparison.Ordinal))
+                return MetaCall<PartyInfo>.OkResult(null);
+            return _codec.TryDeserialize(body, out PartyInfo value)
+                ? MetaCall<PartyInfo>.OkResult(value)
+                : MetaCall<PartyInfo>.Failed(MetaFailure.Invalid("响应形状不符"));
+        }
+
+        public MetaCall<MatchTicketStatus> ParseMatchTicketStatus(string body)
+        {
+            if (string.IsNullOrWhiteSpace(body))
+                return MetaCall<MatchTicketStatus>.Failed(MetaFailure.Invalid("响应体为空"));
+            return _codec.TryDeserialize(body, out MatchTicketStatus value) && value != null
+                ? MetaCall<MatchTicketStatus>.OkResult(value)
+                : MetaCall<MatchTicketStatus>.Failed(MetaFailure.Invalid("响应形状不符"));
         }
 
         // ---- 响应体（2xx → 载荷；反序列化失败或必填缺失 = InvalidResponse）----。

@@ -1,3 +1,4 @@
+using LiteCodec.Snapshot;
 using LiteGame.Battle.Session.Online.Logic.Network.Session;
 using LiteProtocol;
 using LiteCodec;
@@ -26,7 +27,7 @@ namespace LiteGame.Battle.Session.Online.Logic.Network.Wire
 
         public event Action<Proto.JoinAck> JoinAck;
         public event Action<Proto.StartGame> StartGame;
-        public event Action<Proto.StateSnapshot> Snapshot;
+        public event Action<ArraySegment<byte>> Snapshot;
         public event Action<Proto.CombatEventBatch> CombatEvents;
         public event Action<Proto.MatchEnded> MatchEnded;
         public event Action<Proto.StartMatchResponse> StartMatchResponse;
@@ -52,6 +53,16 @@ namespace LiteGame.Battle.Session.Online.Logic.Network.Wire
         /// <summary>传输数据到达：解码失败静默丢弃（坏包不改变会话状态）。</summary>
         public void Handle(ArraySegment<byte> data, bool reliable)
         {
+            if (data.Array != null && data.Count >= 1 && data.Array[data.Offset] == (byte)PacketType.StateSnapshot)
+            {
+                if (_session.HasMatchResult) return;
+                if (!BinarySnapshotDecoder.TryPeekHeader(data, out var hdr)) return;
+                if (hdr.Frame <= LastSnapshotFrame) return;
+                LastAckInput = hdr.AckInput;
+                LastSnapshotFrame = hdr.Frame;
+                Snapshot?.Invoke(data);
+                return;
+            }
             if (!PacketCodec.TryDecode(data, out var type, out var msg)) return;
             switch (type)
             {
@@ -78,15 +89,6 @@ namespace LiteGame.Battle.Session.Online.Logic.Network.Wire
                         break;
                     _reconnect.MarkMatchEnded();
                     MatchEnded?.Invoke(ended.Clone());
-                    break;
-                case PacketType.StateSnapshot:
-                    if (_session.HasMatchResult) break;
-                    var snapshot = (Proto.StateSnapshot)msg;
-                    // **帧号单调守卫**：快照走 Unreliable，UDP 可乱序；旧包若继续应用，会把 Hp/ 死亡/比分/插值窗口整体回退（表现为血条回血、尸体复活、远端角色倒退）。
-                    if (snapshot.Frame <= LastSnapshotFrame) break;
-                    LastAckInput = snapshot.AckInput;          // 诊断：服务器输入确认（不上报——上报的是快照帧）
-                    LastSnapshotFrame = snapshot.Frame;
-                    Snapshot?.Invoke(snapshot);
                     break;
                 case PacketType.ReconnectResponse:
                     HandleReconnectResponse((Proto.ReconnectResponse)msg);
@@ -124,7 +126,7 @@ namespace LiteGame.Battle.Session.Online.Logic.Network.Wire
         public void OnTransportDisconnected(string contentContext)
         {
             // 诊断（§8「可诊断」）：发了 Join 又没等到 JoinAck 就断开——服务器侧拒绝（未回原因，见
-            // ServerHost.RejectJoin）的**客户端侧事实**；与服务器记录同键，两端据此对齐。
+            // GameRoomHost.RejectJoin）的**客户端侧事实**；与服务器记录同键，两端据此对齐。
             if (_reconnect.JoinAttemptPending && _reconnect.Phase == ClientSessionPhase.Idle)
             {
                 _reconnect.MarkJoinUnanswered();
@@ -148,8 +150,12 @@ namespace LiteGame.Battle.Session.Online.Logic.Network.Wire
                 _reconnect.Transition(ok ? ClientSessionPhase.Restoring : ClientSessionPhase.Failed);
             }
             // 恢复快照推进快照帧水位（增量广播从该帧之后继续；陈旧快照守卫不会被恢复帧误伤）。
-            if (response.Ok && response.Snapshot != null && response.Snapshot.Frame > LastSnapshotFrame)
-                LastSnapshotFrame = response.Snapshot.Frame;
+            if (response.Ok && response.SnapshotPayload != null && response.SnapshotPayload.Length > 0)
+            {
+                byte[] raw = response.SnapshotPayload.ToByteArray();
+                if (BinarySnapshotDecoder.TryPeekHeader(new ArraySegment<byte>(raw), out var hdr) && hdr.Frame > LastSnapshotFrame)
+                    LastSnapshotFrame = hdr.Frame;
+            }
             ReconnectResponse?.Invoke(response);
         }
     }

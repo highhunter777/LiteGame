@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using LiteGame.HotFramework.UI.Widgets;
@@ -17,10 +18,10 @@ namespace LiteGame.Business.Lobby.Rooms.Presentation
         [SerializeField] private Button _leaveButton;
         [SerializeField] private Button _startMatchButton;
         [SerializeField] private SimpleListView _playersList;
-        [SerializeField] private Text _leaveText;
-        [SerializeField] private Text _playerCountText;
-        [SerializeField] private Text _roomIdText;
-        [SerializeField] private Text _startMatchText;
+        [SerializeField] private TMP_Text _leaveText;
+        [SerializeField] private TMP_Text _playerCountText;
+        [SerializeField] private TMP_Text _roomIdText;
+        [SerializeField] private TMP_Text _startMatchText;
 
         public override void ValidateBindings(Action<string> reportMissing)
         {
@@ -51,7 +52,7 @@ namespace LiteGame.Business.Lobby.Rooms.Presentation
             SetTextKey(_startMatchText, "UI.Room.StartMatch");
 
             _presenter?.Dispose();
-            _presenter = new RoomPresenter(this, Context.WaitingSession, Context.BattleTerminator, Form.IsDisplayCurrent);
+            _presenter = new RoomPresenter(this, Context.WaitingSession, Context.BattleTerminator, Form.IsDisplayCurrent, Events);
             TrackListener(() =>
             {
                 _presenter?.Dispose();

@@ -21,6 +21,7 @@ using LiteGame.Battle.World.Map;
 using LiteProtocol.Proto;
 using LiteSim;
 using LiteProtocol.MetaWire;
+using LiteProtocol.MetaWire.Join;
 using LiteProtocol.MetaWire.Lobby;
 using LiteProtocol.MetaWire.Login;
 using LiteProtocol.MetaWire.Match;
@@ -114,7 +115,7 @@ namespace LiteGame.Tests.EditMode
         public ClientScope Scope { get; }
         public IBattleClient Client => null;
         public MatchTestRules Rules => null;
-        public Func<int, SimMapData> Maps => _ => null;
+        public Func<int, MapData> Maps => _ => null;
         public Func<int, int> ResolveMapId => id => id;
 
         public event Action<JoinAck> Joined;
@@ -269,7 +270,7 @@ namespace LiteGame.Tests.EditMode
     {
         public const string MapLocation = "Assets/Scenes/RoomFlowTestMap.unity";
 
-        public SimMapData GetMap(int mapId) => throw new NotSupportedException();
+        public MapData GetMap(int mapId) => throw new NotSupportedException();
         public string ScenePath(int mapId) => MapLocation;
         public IReadOnlyList<string> ScenePaths() => new[] { MapLocation };
         public IReadOnlyList<MapOption> Options => Array.Empty<MapOption>();

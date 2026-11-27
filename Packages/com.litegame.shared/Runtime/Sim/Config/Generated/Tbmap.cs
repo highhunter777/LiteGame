@@ -12,31 +12,31 @@ using Luban;
 
 namespace cfg
 {
-public partial class Tbmap
+public partial class TbMap
 {
-    private readonly System.Collections.Generic.Dictionary<int, map> _dataMap;
-    private readonly System.Collections.Generic.List<map> _dataList;
+    private readonly System.Collections.Generic.Dictionary<int, Map> _dataMap;
+    private readonly System.Collections.Generic.List<Map> _dataList;
     
-    public Tbmap(ByteBuf _buf)
+    public TbMap(ByteBuf _buf)
     {
         int n = _buf.ReadSize();
-        _dataMap = new System.Collections.Generic.Dictionary<int, map>(n);
-        _dataList = new System.Collections.Generic.List<map>(n);
+        _dataMap = new System.Collections.Generic.Dictionary<int, Map>(n);
+        _dataList = new System.Collections.Generic.List<Map>(n);
         for(int i = n ; i > 0 ; --i)
         {
-            map _v;
-            _v = global::cfg.map.Deserializemap(_buf);
+            Map _v;
+            _v = global::cfg.Map.DeserializeMap(_buf);
             _dataList.Add(_v);
             _dataMap.Add(_v.MapId, _v);
         }
     }
 
-    public System.Collections.Generic.IReadOnlyDictionary<int, map> DataMap => _dataMap;
-    public System.Collections.Generic.IReadOnlyList<map> DataList => _dataList;
+    public System.Collections.Generic.IReadOnlyDictionary<int, Map> DataMap => _dataMap;
+    public System.Collections.Generic.IReadOnlyList<Map> DataList => _dataList;
 
-    public map GetOrDefault(int key) => _dataMap.TryGetValue(key, out var v) ? v : default;
-    public map Get(int key) => _dataMap[key];
-    public map this[int key] => _dataMap[key];
+    public Map GetOrDefault(int key) => _dataMap.TryGetValue(key, out var v) ? v : default;
+    public Map Get(int key) => _dataMap[key];
+    public Map this[int key] => _dataMap[key];
 
 }
 

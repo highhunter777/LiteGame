@@ -9,7 +9,7 @@ using LiteSim.Combat.Config;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using LiteSim.Match;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.World;
 using LiteProtocol.Proto;
 
@@ -23,19 +23,19 @@ namespace LiteGame.Battle.Session.Online.Logic
         private readonly BattleSnapshotMirror _mirror = new BattleSnapshotMirror();
         private MatchTestRules _rules;
 
-        public BattleSimulationState(SimMapData map, IMatchIdentity identity, MatchTestRules rules)
+        public BattleSimulationState(MapData map, IMatchIdentity identity, MatchTestRules rules)
         {
             Map = map;
             _identity = identity;
             _seedRules = rules;
         }
 
-        public SimMapData Map { get; }
+        public MapData Map { get; }
         public RollbackSim Sim { get; private set; }
-        public WeaponTable Weapons { get; private set; }
+        public WeaponCatalog Weapons { get; private set; }
         public float AimMoveSpeed { get; private set; }
         public MatchTestRules Rules => _rules ?? _seedRules;
-        public SimWorldState AuthorityState => _mirror.State;
+        public WorldState AuthorityState => _mirror.State;
         public long LocalEntityId { get; private set; }
         public long ReconcileCount { get; private set; }
         public uint ConfigDigest { get; private set; }
@@ -46,8 +46,8 @@ namespace LiteGame.Battle.Session.Online.Logic
         /// <summary>规则回调先于状态提交；摘要不符只拒局，不建立预测世界。</summary>
         public bool Start(StartGame start, int expectedPlayers, Action<MatchTestRules> rulesBound)
         {
-            CombatValues values = CombatConfig.Loaded;
-            WeaponTable weapons = WeaponConfig.Loaded;
+            CombatConfig values = CombatConfigPort.Loaded;
+            WeaponCatalog weapons = WeaponCatalogPort.Loaded;
             int flags = start.Match?.GmFlags ?? 0;
             MatchTestRules rules = _seedRules;
             if (flags != 0)
@@ -75,8 +75,9 @@ namespace LiteGame.Battle.Session.Online.Logic
             }
 
             ConfigDigest = expectedDigest;
-            SimWorldState world = MatchWorldFactory.Build(start, Map, values, expectedPlayers, out var template);
+            WorldState world = MatchWorldFactory.Build(start, Map, values, expectedPlayers, out var template);
             world.Values = values;
+            world.SetHitbox(CombatConfigPort.Hitbox);
             // 客户端仅预测输入与弹药；命中、伤害、死亡与击杀由权威快照驱动。
             Sim = new RollbackSim(world, Map, template, values, weapons, rules, resolveCombat: false);
             Weapons = weapons;
@@ -85,12 +86,18 @@ namespace LiteGame.Battle.Session.Online.Logic
         }
 
         /// <summary>首份快照对齐实体；规则先更新，再和解；返回是否发生校验不符。</summary>
-        public bool ApplySnapshot(StateSnapshot snapshot, int playerId, IBattleView view,
-            Action<MatchTestRules> rulesBound)
+        public bool ApplySnapshot(ArraySegment<byte> packet, int playerId, IBattleView view,
+            Action<MatchTestRules> rulesBound, out int frame)
         {
-            ResolveLocalEntity(snapshot, playerId, view);
-            ApplyRules(snapshot.Match?.GmFlags ?? 0, rulesBound);
-            bool mismatch = _mirror.ApplyAndReconcile(Sim, snapshot);
+            bool mismatch = _mirror.ApplyAndReconcile(Sim, packet, LocalEntityId, out var header);
+            frame = header.Frame;
+            ResolveLocalEntity(playerId, view);
+            if (_mirror.State != null)
+            {
+                ApplyRules(_mirror.State.Match.GmFlags, rulesBound);
+                if (!mismatch && LocalEntityId != 0L)
+                    LiteCodec.Snapshot.BinarySnapshotCodec.CopyPrivateAndMatch(_mirror.State, Sim.State, LocalEntityId);
+            }
             if (mismatch) ReconcileCount++;
             return mismatch;
         }
@@ -98,10 +105,10 @@ namespace LiteGame.Battle.Session.Online.Logic
         public void PushToView(IBattleView view) => _mirror.PushToView(view);
 
         /// <summary>旧插值时间线失效；恢复镜像与视图全部就绪后，调用方才可发送恢复确认。</summary>
-        public void Restore(StateSnapshot snapshot, int playerId, IBattleView view)
+        public void Restore(ArraySegment<byte> snapshotPacket, int playerId, IBattleView view)
         {
-            ResolveLocalEntity(snapshot, playerId, view);
-            _mirror.ApplyReconnect(Sim, snapshot);
+            if (!_mirror.ApplyReconnect(Sim, snapshotPacket)) return;
+            ResolveLocalEntity(playerId, view);
             view?.ResetInterpolation();
             _mirror.PushToView(view);
             view?.AlignLocal(LocalEntityId);
@@ -121,15 +128,13 @@ namespace LiteGame.Battle.Session.Online.Logic
             _rules = rules;
         }
 
-        private void ResolveLocalEntity(StateSnapshot snapshot, int playerId, IBattleView view)
+        private void ResolveLocalEntity(int playerId, IBattleView view)
         {
-            if (LocalEntityId != 0 || playerId < 0) return;
-            foreach (SlotDelta slot in snapshot.Slots)
+            if (LocalEntityId != 0 || playerId < 0 || _mirror.State == null) return;
+            if (playerId < LiteSim.Pipeline.SimConstants.MaxEntities && _mirror.State.IsAlive(playerId))
             {
-                if (slot.Slot != playerId) continue;
-                LocalEntityId = slot.Id;
+                LocalEntityId = _mirror.State.Entities[playerId].Id;
                 view?.AlignLocal(LocalEntityId);
-                break;
             }
         }
 

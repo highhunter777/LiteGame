@@ -29,7 +29,7 @@ namespace LiteGame.Editor.Baking.Targets
 
         /// <summary>入库身位夹具（prefab CharacterController 的 radius/height 快照；**Assets 之外的普通文件**——
         /// 供三方对账与地图烘焙出生点校验，不生成 .meta）。</summary>
-        public const string BodyCcFixturePath = "Tests/EditMode/Fixtures/BodyCc.json";
+        public const string BodyCcFixturePath = "Assets/Tests/EditMode/Fixtures/BodyCc.json";
 
         // ---- 片段采样族（根位移——来源是 RootMotionBakeConfig 引用的 CombatGirls 片段包，不入版本管理）----
 
@@ -73,10 +73,15 @@ namespace LiteGame.Editor.Baking.Targets
             "Assets/Scenes/TrainingGround.unity", LiteSim.Config.MapTableProjection.TrainingMapId,
             "training_ground", "Luban/Data/Map/map_training_ground.json");
 
+        /// <summary>都市天台机能竞技场目标（第三张地图；与首图共用 MapCollision/spawn_/map_bounds 拓扑约定）。</summary>
+        public static readonly MapTarget RooftopMap = new MapTarget(
+            "Assets/Scenes/Rooftop01.unity", LiteSim.Config.MapTableProjection.RooftopMapId,
+            "rooftop01", "Luban/Data/Map/map_rooftop01.json");
+
         /// <summary>地图烘焙目标**注册表**（加图＝加一条）：工具箱「地图」页按本表逐图出按钮，
         /// <see cref="SimMapBaker.BakeAll"/> 按本表整批烘焙。行键须全表唯一（`tbmap` 主键）且与本表
         /// Output 一一对应——**加图不改任何其他代码**（判定图/场景/卸载全按表行驱动）。</summary>
-        public static readonly MapTarget[] Maps = { ArenaMap, TrainingMap };
+        public static readonly MapTarget[] Maps = { ArenaMap, TrainingMap, RooftopMap };
 
         /// <summary>行身份（首图；多图目标见 <see cref="ArenaMap"/>/<see cref="TrainingMap"/>）。</summary>
         public const int MapId = 1;

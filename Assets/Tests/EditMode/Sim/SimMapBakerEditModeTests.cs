@@ -36,7 +36,7 @@ namespace LiteGame.Tests.EditMode
             Box(_root, "wall", new Vector3(1.25f, 1.25f, 7f), new Vector3(5f, 2.5f, 0.6f));
             Spawn(_root, "spawn_00", new Vector3(-1f, 0f, -1f));
 
-            string report = Collect(_root, out SimMapData map, out string json,
+            string report = Collect(_root, out MapData map, out string json,
                 scenePath: BakeTargets.MapScenePath);
 
             Assert.IsNotNull(map, report);
@@ -44,21 +44,21 @@ namespace LiteGame.Tests.EditMode
             Assert.AreEqual(1, map.ObstacleCount);
             Assert.AreEqual(1, map.SpawnPointCount);
 
-            SimObstacle o = map.Obstacles[0];
-            Assert.AreEqual(SimObstacleKind.Box, o.Kind);
+            MapObstacle o = map.Obstacles[0];
+            Assert.AreEqual(MapObstacleKind.Box, o.Kind);
             Assert.AreEqual(1.25f, o.Center.X, 1e-6f);
             Assert.AreEqual(0f, o.Center.Y, 1e-6f, "y 为底高：center.y - halfY");
             Assert.AreEqual(7f, o.Center.Z, 1e-6f);
             Assert.AreEqual(2.5f, o.HalfX, 1e-6f);
             Assert.AreEqual(0.3f, o.HalfZ, 1e-6f);
             Assert.AreEqual(2.5f, o.Height, 1e-6f);
-            Assert.AreEqual(SimObstacleSurface.Default, o.Surface);
+            Assert.AreEqual(MapObstacleSurface.Default, o.Surface);
 
             Assert.AreEqual(0f, map.GroundY, 1e-6f);
             Assert.AreEqual(100f, map.HalfWidth, 1e-6f);
             Assert.AreEqual(100f, map.HalfDepth, 1e-6f);
 
-            string digest = SimMapDigest.Compute(map);
+            string digest = MapDigest.Compute(map);
             StringAssert.Contains("digest=" + digest, report, "报告 digest 须与采集值复算一致");
             StringAssert.Contains("\"content_digest\": \"" + digest + "\"", json);
             StringAssert.Contains("\"map_id\": 1", json);
@@ -74,11 +74,11 @@ namespace LiteGame.Tests.EditMode
             Sphere(_root, "pylon", new Vector3(0f, 3f, 0f), 1f);
             Spawn(_root, "spawn_00", Vector3.zero);
 
-            string report = Collect(_root, out SimMapData map, out _);
+            string report = Collect(_root, out MapData map, out _);
 
             Assert.IsNotNull(map, report);
-            SimObstacle o = map.Obstacles[0];
-            Assert.AreEqual(SimObstacleKind.Circle, o.Kind);
+            MapObstacle o = map.Obstacles[0];
+            Assert.AreEqual(MapObstacleKind.Circle, o.Kind);
             Assert.AreEqual(1f, o.Radius, 1e-6f);
             Assert.AreEqual(2f, o.Center.Y, 1e-6f);
             Assert.AreEqual(2f, o.Height, 1e-6f);
@@ -91,10 +91,10 @@ namespace LiteGame.Tests.EditMode
             Box(_root, "rot90", new Vector3(0f, 1.25f, 0f), new Vector3(6f, 2.5f, 0.6f), 90f);
             Spawn(_root, "spawn_00", SafeSpawn);
 
-            string report = Collect(_root, out SimMapData map, out _);
+            string report = Collect(_root, out MapData map, out _);
 
             Assert.IsNotNull(map, report);
-            SimObstacle o = map.Obstacles[0];
+            MapObstacle o = map.Obstacles[0];
             Assert.AreEqual(0.3f, o.HalfX, 1e-6f, "yaw90：局部深 → 世界宽");
             Assert.AreEqual(3f, o.HalfZ, 1e-6f, "yaw90：局部宽 → 世界深");
         }
@@ -108,8 +108,8 @@ namespace LiteGame.Tests.EditMode
             Spawn(_root, "spawn_01", new Vector3(9f, 0f, 9f));
             Spawn(_root, "spawn_00", new Vector3(0f, 0f, 0f));
 
-            string r1 = Collect(_root, out SimMapData m1, out string j1);
-            string r2 = Collect(_root, out SimMapData m2, out string j2);
+            string r1 = Collect(_root, out MapData m1, out string j1);
+            string r2 = Collect(_root, out MapData m2, out string j2);
 
             Assert.IsNotNull(m1, r1);
             Assert.IsNotNull(m2, r2);
@@ -127,7 +127,7 @@ namespace LiteGame.Tests.EditMode
             PrimitiveMesh(_root, "mesh_proxy");
             Spawn(_root, "spawn_00", Vector3.zero);
 
-            string report = Collect(_root, out SimMapData map, out string json);
+            string report = Collect(_root, out MapData map, out string json);
 
             Assert.IsNull(map, "MeshCollider 默认策略必须拒载");
             Assert.IsNull(json, "拒载时不得产出 JSON");
@@ -143,11 +143,11 @@ namespace LiteGame.Tests.EditMode
             PrimitiveMesh(_root, "mesh_proxy");
             Spawn(_root, "spawn_00", SafeSpawn);
 
-            string report = Collect(_root, out SimMapData map, out _, MeshColliderPolicy.ReportOnly);
+            string report = Collect(_root, out MapData map, out _, MeshColliderPolicy.ReportOnly);
 
             Assert.IsNotNull(map, report);
-            SimObstacle o = map.Obstacles[0];
-            Assert.AreEqual(SimObstacleKind.Box, o.Kind);
+            MapObstacle o = map.Obstacles[0];
+            Assert.AreEqual(MapObstacleKind.Box, o.Kind);
             Assert.AreEqual(0.5f, o.HalfX, 1e-6f);
             Assert.AreEqual(0.5f, o.HalfZ, 1e-6f);
             Assert.AreEqual(1f, o.Height, 1e-6f);
@@ -161,7 +161,7 @@ namespace LiteGame.Tests.EditMode
             Box(_root, "tilted", new Vector3(0f, 0.5f, 0f), Vector3.one, 45f);
             Spawn(_root, "spawn_00", Vector3.zero);
 
-            string report = Collect(_root, out SimMapData map, out _);
+            string report = Collect(_root, out MapData map, out _);
 
             Assert.IsNull(map);
             StringAssert.Contains("tilted", report);
@@ -176,7 +176,7 @@ namespace LiteGame.Tests.EditMode
             go.transform.localRotation = Quaternion.Euler(30f, 0f, 0f);
             Spawn(_root, "spawn_00", Vector3.zero);
 
-            string report = Collect(_root, out SimMapData map, out _);
+            string report = Collect(_root, out MapData map, out _);
 
             Assert.IsNull(map);
             StringAssert.Contains("pitch/roll", report);
@@ -189,10 +189,10 @@ namespace LiteGame.Tests.EditMode
             Box(_root, "surf_concrete_box_01", new Vector3(0f, 0.5f, 0f), Vector3.one);
             Spawn(_root, "spawn_00", SafeSpawn);
 
-            string report = Collect(_root, out SimMapData map, out _);
+            string report = Collect(_root, out MapData map, out _);
 
             Assert.IsNotNull(map, report);
-            Assert.AreEqual(SimObstacleSurface.Concrete, map.Obstacles[0].Surface);
+            Assert.AreEqual(MapObstacleSurface.Concrete, map.Obstacles[0].Surface);
         }
 
         [Test]
@@ -202,7 +202,7 @@ namespace LiteGame.Tests.EditMode
             Box(_root, "surf_bogus_box", new Vector3(0f, 0.5f, 0f), Vector3.one);
             Spawn(_root, "spawn_00", Vector3.zero);
 
-            string report = Collect(_root, out SimMapData map, out _);
+            string report = Collect(_root, out MapData map, out _);
 
             Assert.IsNull(map);
             StringAssert.Contains("未知名", report);
@@ -217,7 +217,7 @@ namespace LiteGame.Tests.EditMode
             Box(_root, "cover", new Vector3(0f, 0.5f, 0f), new Vector3(2f, 1f, 2f));
             Spawn(_root, "spawn_00", Vector3.zero);
 
-            string inside = Collect(_root, out SimMapData m0, out _);
+            string inside = Collect(_root, out MapData m0, out _);
             Assert.IsNull(m0, "出生点落在障碍内必须拒载（不产半成品）");
             StringAssert.Contains("spawn_00", inside);
             StringAssert.Contains("出生点落在障碍内", inside);
@@ -229,7 +229,7 @@ namespace LiteGame.Tests.EditMode
             Spawn(_root, "spawn_01", new Vector3(101f, 0f, 0f));     // bounds ±100（NewRoot 的 map_bounds）
             Spawn(_root, "spawn_02", new Vector3(0f, 0f, 101f));
 
-            string outside = Collect(_root, out SimMapData m1, out _);
+            string outside = Collect(_root, out MapData m1, out _);
             Assert.IsNull(m1, "出生点越界必须拒载");
             StringAssert.Contains("spawn_01", outside);
             StringAssert.Contains("出生点越界", outside);
@@ -240,7 +240,7 @@ namespace LiteGame.Tests.EditMode
             Box(_root, "cover", new Vector3(0f, 0.5f, 0f), new Vector3(2f, 1f, 2f));
             Spawn(_root, "spawn_00", new Vector3(0f, 5f, 0f));
 
-            string floating = Collect(_root, out SimMapData m2, out _);
+            string floating = Collect(_root, out MapData m2, out _);
             Assert.IsNotNull(m2, floating);
         }
 
@@ -254,7 +254,7 @@ namespace LiteGame.Tests.EditMode
             float gap = TestBodyRadius * 0.5f;
             Spawn(_root, "spawn_00", new Vector3(1f + gap, 0f, 0f));
 
-            string report = Collect(_root, out SimMapData map, out _);
+            string report = Collect(_root, out MapData map, out _);
 
             Assert.IsNull(map, "出生点离障碍小于身位半径必须拒载（出生首帧会被去穿插推出）");
             StringAssert.Contains("spawn_00", report);
@@ -266,7 +266,7 @@ namespace LiteGame.Tests.EditMode
             Box(_root, "cover", new Vector3(0f, 0.5f, 0f), new Vector3(2f, 1f, 2f));
             Spawn(_root, "spawn_00", new Vector3(1f + TestBodyRadius + 0.01f, 0f, 0f));
 
-            string clear = Collect(_root, out SimMapData ok, out _);
+            string clear = Collect(_root, out MapData ok, out _);
             Assert.IsNotNull(ok, clear);
         }
 
@@ -281,7 +281,7 @@ namespace LiteGame.Tests.EditMode
             bounds.AddComponent<MapBoundsMarker>();              // 作者漏赋值：缺省 0
             Spawn(_root, "spawn_00", Vector3.zero);
 
-            string report = Collect(_root, out SimMapData map, out _);
+            string report = Collect(_root, out MapData map, out _);
 
             Assert.IsNull(map, "边界未显式赋值（半宽/半深 0）必须拒载");
             StringAssert.Contains("边界半宽/半深须为正", report);
@@ -293,12 +293,12 @@ namespace LiteGame.Tests.EditMode
             _root = NewRoot();
             Box(_root, "wall", new Vector3(0f, 0.5f, 0f), Vector3.one);
 
-            string none = Collect(_root, out SimMapData m0, out _);
+            string none = Collect(_root, out MapData m0, out _);
             Assert.IsNull(m0);
             StringAssert.Contains("出生点为 0", none);
 
             for (int i = 0; i < 17; i++) Spawn(_root, $"spawn_{i:00}", new Vector3(i, 0f, 0f));
-            string over = Collect(_root, out SimMapData m1, out _);
+            string over = Collect(_root, out MapData m1, out _);
             Assert.IsNull(m1);
             StringAssert.Contains("> 上限", over);
         }
@@ -311,7 +311,7 @@ namespace LiteGame.Tests.EditMode
             GameObject spawn = Spawn(_root, "spawn_00", Vector3.zero);
             spawn.AddComponent<BoxCollider>();
 
-            string report = Collect(_root, out SimMapData map, out _);
+            string report = Collect(_root, out MapData map, out _);
 
             Assert.IsNull(map);
             StringAssert.Contains("出生标记件不得挂碰撞体", report);
@@ -324,7 +324,7 @@ namespace LiteGame.Tests.EditMode
             Box(_root, "wall", new Vector3(0f, 0.5f, 0f), Vector3.one);
             Spawn(_root, "spawn_00", Vector3.zero);
 
-            string report = Collect(_root, out SimMapData map, out _);
+            string report = Collect(_root, out MapData map, out _);
 
             Assert.IsNull(map, "缺 map_bounds 必须拒载（禁硬编码回退）");
             StringAssert.Contains(BakeTargets.MapBoundsObject, report);
@@ -336,15 +336,15 @@ namespace LiteGame.Tests.EditMode
         public void 截断_超上限_面积降序保留并报告丢弃()
         {
             _root = NewRoot();
-            for (int i = 0; i < SimMapData.MaxObstacles; i++)
+            for (int i = 0; i < MapData.MaxObstacles; i++)
                 Box(_root, $"cap_{i:000}", new Vector3(i * 0.5f, 0.5f, 0f), new Vector3(2f, 1f, 2f));
             Box(_root, "tiny_dropped", new Vector3(0f, 0.5f, 50f), new Vector3(0.5f, 1f, 0.5f));
             Spawn(_root, "spawn_00", new Vector3(0f, 0f, 60f));
 
-            string report = Collect(_root, out SimMapData map, out _);
+            string report = Collect(_root, out MapData map, out _);
 
             Assert.IsNotNull(map, report);
-            Assert.AreEqual(SimMapData.MaxObstacles, map.ObstacleCount);
+            Assert.AreEqual(MapData.MaxObstacles, map.ObstacleCount);
             StringAssert.Contains("超上限", report);
             StringAssert.Contains("tiny_dropped", report, "丢弃清单必须点名（禁止静默截断）");
         }
@@ -354,9 +354,9 @@ namespace LiteGame.Tests.EditMode
         {
             System.Type[] types =
             {
-                typeof(SimMapBuilder), typeof(SimMapData), typeof(SimMapDigest),
-                typeof(SpawnPointSelector), typeof(SimObstacle),
-                typeof(SimObstacleKind), typeof(SimObstacleSurface),
+                typeof(MapBuilder), typeof(MapData), typeof(MapDigest),
+                typeof(SpawnPointSelector), typeof(MapObstacle),
+                typeof(MapObstacleKind), typeof(MapObstacleSurface),
             };
             foreach (System.Type type in types)
             {
@@ -378,9 +378,9 @@ namespace LiteGame.Tests.EditMode
             const string mapRoot = "Packages/com.litegame.shared/Runtime/Sim/Map";
             string[,] identities =
             {
-                { "SimMapBuilder.cs", "8a56ee2e1af1c614b92f11adb816a0e8" },
-                { "SimMapData.cs", "9b24085f1ccc6e8b2e508a7b9533ded1" },
-                { "SimMapDigest.cs", "5e09694ac373e254f8204d61cd32f36e" },
+                { "MapBuilder.cs", "8a56ee2e1af1c614b92f11adb816a0e8" },
+                { "MapData.cs", "9b24085f1ccc6e8b2e508a7b9533ded1" },
+                { "MapDigest.cs", "5e09694ac373e254f8204d61cd32f36e" },
                 { "SpawnPointSelector.cs", "af944b062fbcf7742b646a6e25a9a23f" },
                 { "", "0b9995526c1d6de479a258eff50e51cd" },
             };
@@ -420,7 +420,7 @@ namespace LiteGame.Tests.EditMode
         private const float TestBodyRadius = 0.32f;
         private const float TestBodyHeight = 1.8f;
 
-        private static string Collect(GameObject root, out SimMapData map, out string json,
+        private static string Collect(GameObject root, out MapData map, out string json,
             MeshColliderPolicy policy = MeshColliderPolicy.Fail, string scenePath = null)
         {
             return SimMapBaker.Collect(root, out map, out json, TestBodyRadius, TestBodyHeight,

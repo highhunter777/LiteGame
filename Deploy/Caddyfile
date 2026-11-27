@@ -1,0 +1,5 @@
+# 前置 HTTPS 反代：公网 443 自动签发 TLS 证书并转发至本机 Meta（默认 127.0.0.1:5000；容器模式设 META_UPSTREAM=metaserver:5000）。
+# 前置：环境变量 DOMAIN 指向公网域名（DNS A 记录已解析到本机）。
+{$DOMAIN} {
+	reverse_proxy {$META_UPSTREAM:127.0.0.1:5000}
+}

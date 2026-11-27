@@ -2,40 +2,30 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using LiteFramework;
-using LiteProtocol.Diagnostics;
-using UnityEngine;
+using LiteFramework.Core.Logging;
+using LiteGame.Bootstrap;
 using LiteGame.Dev.Assembly;
 using LiteGame.Dev.Console;
-using LiteGame.Dev.Kernel;
-using LiteGame.Battle.Dev.Session;
-using LiteGame.Dev.Tunables;
 using LiteGame.Dev.Input;
-using Object = UnityEngine.Object;
-using LiteGame.Bootstrap;
+using LiteGame.Dev.Kernel;
 using LiteGame.Dev.UI.Hud;
-using LiteFramework.Core.Command;
-using LiteFramework.Core.Diagnostics;
-using LiteFramework.Core.Logging;
-using LiteFramework.Hosting.Diagnostics;
-
-
+using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace LiteGame.Dev.UI.Console
 {
     /// <summary>
-    /// 运行期操控投影（《GM 与调试工具分层专项设计》§7）：F3 文本控制台，开发页退役后的唯一运行期开发入口。
+    /// 运行期操控投影（F3 文本控制台宿主）：管理热键、文本输入权、UI Toolkit 面板与输入拦截租约；命令路由与格式化交由 <see cref="DebugConsoleDispatcher"/>。
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class DebugConsole : MonoBehaviour
     {
         private const int MaxLines = 200;
         private const string InputBlockerName = "debug.console";
-        private const string RequestUsage = "request <enter|exit>";
 
         private readonly List<string> _lines = new List<string>(64);
         private readonly StringBuilder _input = new StringBuilder(64);
-        private readonly Dictionary<string, string> _statsBuffer = new Dictionary<string, string>(32);
+        private DebugConsoleDispatcher _dispatcher;
 
         private DebugKernel _kernel;
         private IDisposable _inputLease;
@@ -60,6 +50,11 @@ namespace LiteGame.Dev.UI.Console
 
         private void Awake()
         {
+            _dispatcher = new DebugConsoleDispatcher(
+                Append,
+                ClearLines,
+                () => Object.FindAnyObjectByType<DevHud>(),
+                () => Object.FindAnyObjectByType<GameEntry>()?.AssemblyReport);
             Log.Info("开发控制台已装配（F3 开关）", LogTag.UI);
         }
 
@@ -106,7 +101,7 @@ namespace LiteGame.Dev.UI.Console
                 {
                     string line = _input.ToString();
                     _input.Clear();
-                    Execute(line);
+                    _dispatcher.Execute(_kernel, line);
                     _dirty = true;
                 }
                 else if (DevHotkey.Pressed(DevKey.Escape))
@@ -157,7 +152,7 @@ namespace LiteGame.Dev.UI.Console
             if (!_open || _kernel == null || _inputLease != null || _blockerAttempted) return;
             _blockerAttempted = true;
             try { _inputLease = _kernel.BlockInput(InputBlockerName, "开发控制台输入"); }
-            catch (Exception ex) { AppendError("输入拦截注册失败：" + ex.Message); }
+            catch (Exception ex) { Append("[!] 输入拦截注册失败：" + ex.Message); }
         }
 
         private void OnDestroy()
@@ -182,7 +177,7 @@ namespace LiteGame.Dev.UI.Console
             catch (Exception ex)
             {
                 _uiFailed = true;
-                AppendError("UI Toolkit 渲染初始化失败：" + ex.Message);
+                Append("[!] UI Toolkit 渲染初始化失败：" + ex.Message);
                 Log.Error("开发控制台 UI Toolkit 初始化失败：" + ex.Message, LogTag.UI);
             }
         }
@@ -210,452 +205,6 @@ namespace LiteGame.Dev.UI.Console
             if (_open && _kernel != null) Append("调试内核已连接。输入 help 查看命令。");
         }
 
-        private void Execute(string line)
-        {
-            if (!DebugConsoleCommand.TryParse(line, out string verb, out string[] args)) return;
-            Append("> " + line);
-
-            if (_kernel == null)
-            {
-                AppendError("调试内核未装配（非开发包或装配失败）");
-                return;
-            }
-
-            try
-            {
-                Dispatch(verb, args);
-            }
-            catch (Exception ex)
-            {
-                AppendError(ex.GetType().Name + ": " + ex.Message);
-            }
-        }
-
-        private void Dispatch(string verb, string[] args)
-        {
-            switch (verb)
-            {
-                case "help":
-                    AppendHelp();
-                    break;
-                case "commands":
-                    AppendCommands();
-                    break;
-                case "run":
-                    if (!Require(args, 1, "run <命令名>")) break;
-                    if (_kernel.TryExecute(args[0], out CommandResult result, out string executeError))
-                        Append(result.Ok ? $"OK：{result.Detail}" : $"拒绝（{result.Reason}）：{result.Detail}");
-                    else
-                        AppendError(executeError);
-                    break;
-                case "audit":
-                    AppendAudit(TakeCount(args, 8));
-                    break;
-                case "options":
-                    AppendOptions();
-                    break;
-                case "option":
-                    if (!Require(args, 2, "option <Id> <on|off>")) break;
-                    if (!TryParseBool(args[1], out bool value)) { AppendError("值需为 on/off/true/false/1/0"); break; }
-                    if (_kernel.TrySetOption(args[0], value, out string optionError, clientOnly: true))
-                        Append($"{args[0]} = {(value ? "开" : "关")}");
-                    else
-                        AppendError(optionError);
-                    break;
-                case "stats":
-                    AppendStats(args.Length > 0 ? args[0] : null);
-                    break;
-                case "log":
-                    AppendLogs(TakeCount(args, 10));
-                    break;
-                case "diag":
-                    AppendDiag(TakeCount(args, 8));
-                    break;
-                case "battle":
-                    AppendBattle();
-                    break;
-                case "assembly":
-                    AppendAssembly();
-                    break;
-                case "tune":
-                    DispatchTune(args);
-                    break;
-                case "request":
-                    if (!Require(args, 1, RequestUsage)) break;
-                    Request(args[0]);
-                    break;
-                case "weak":
-                    if (!Require(args, 1, "weak <none|lan|mobile|lossy>")) break;
-                    if (_kernel.TrySetWeakNetPreset(args[0], out string weakError))
-                        Append("weak = " + args[0]);
-                    else
-                        AppendError(weakError);
-                    break;
-                case "net":
-                    DispatchNet(args);
-                    break;
-                case "hud":
-                    DispatchHud(args);
-                    break;
-                case "undo":
-                    Append(_kernel.Undo() ? "Undo 已执行" : "无可撤销命令");
-                    break;
-                case "redo":
-                    Append(_kernel.Redo() ? "Redo 已执行" : "无可重做命令");
-                    break;
-                case "clear":
-                    _lines.Clear();
-                    _dirty = true;
-                    break;
-                default:
-                    AppendError($"未知命令：{verb}（help 查看）");
-                    break;
-            }
-        }
-
-        private void AppendHelp()
-        {
-            Append("help                       本帮助");
-            Append("commands                   列出已注册命令");
-            Append("run <命令名>               执行无参命令（类型名或唯一后缀）");
-            Append("audit [n]                  最近审计（默认 8）");
-            Append("options                    客户端调试开关与当前值");
-            Append("option <Id> <on|off>       设置客户端调试开关");
-            Append("stats [模块名]             模块统计列表/单模块读数");
-            Append("log [n]                    最近日志（默认 10）");
-            Append("diag [n]                   DiagTrace（默认 8）");
-            Append("battle                     对局诊断描述");
-            Append("assembly                   装配地图（真实构造顺序）");
-            Append("tune                       列出可调参数（或 tune list [scope]）");
-            Append("tune <id>                  查看单项当前值/默认值/范围");
-            Append("tune <id> <value>          设置数值或 on/off");
-            Append("tune <id> reset            复位单项；tune resetall 复位全部");
-            Append("weak <none|lan|mobile|lossy> 切换弱网预设");
-            Append("net                        会话网络状态（相位/RTT/丢包/弱网）");
-            Append("net drop                   强制断线（断后自动重连）");
-            Append("net reconnect              强制重连（仅 SuspectedLost 有效）");
-            Append("net auto on|off            抑制/恢复自动重连（抑制后断线停在 SuspectedLost）");
-            Append("hud stats                  模块 Stats 段白名单（开/关）");
-            Append("hud stats on|off <模块名>   按需显隐单个模块段");
-            Append("hud stats all|none         全部显示/全部隐藏");
-            Append(RequestUsage.PadRight(27) + "进入或退出本地测试");
-            Append("undo / redo                命令撤销/重做");
-            Append("clear                      清空输出");
-            Append("F3 / Esc                   关闭控制台");
-        }
-
-        private void AppendCommands()
-        {
-            IReadOnlyList<CommandInfo> commands = _kernel.Commands;
-            if (commands.Count == 0) { Append("(无注册命令)"); return; }
-            for (int i = 0; i < commands.Count; i++)
-            {
-                CommandInfo info = commands[i];
-                bool parameterless = info.CommandType.GetConstructor(Type.EmptyTypes) != null;
-                string prefix = info.GmOnly ? "[GM] " : "";
-                string hint = parameterless ? "" : " [需专面板]";
-                Append($"{prefix}{info.CommandType.Name}{hint}  {info.Description}");
-            }
-        }
-
-        private void AppendAudit(int count)
-        {
-            IReadOnlyList<CommandAuditEntry> audit = _kernel.Audit;
-            if (audit.Count == 0) { Append("(无审计)"); return; }
-            int from = Mathf.Max(0, audit.Count - count);
-            for (int i = from; i < audit.Count; i++)
-            {
-                CommandAuditEntry entry = audit[i];
-                Append($"#{entry.Seq} {entry.CommandType?.Name} {(entry.Ok ? "OK" : "拒:" + entry.Reason)} {entry.Detail}");
-            }
-        }
-
-        private void AppendOptions()
-        {
-            IReadOnlyList<TestModeOptions.Info> options = _kernel.Options;
-            for (int i = 0; i < options.Count; i++)
-            {
-                TestModeOptions.Info option = options[i];
-                Append($"{option.Id} = {(_kernel.GetOption(option.Id) ? "开" : "关")}  {option.Label}");
-            }
-        }
-
-        private void AppendStats(string statsName)
-        {
-            if (string.IsNullOrEmpty(statsName))
-            {
-                IReadOnlyList<IModuleStats> stats = _kernel.Stats;
-                if (stats.Count == 0) { Append("(无统计模块)"); return; }
-                for (int i = 0; i < stats.Count; i++) Append(stats[i].StatsName);
-                return;
-            }
-
-            if (!_kernel.TrySnapshotStats(statsName, _statsBuffer, out string error))
-            {
-                AppendError(error);
-                return;
-            }
-            Append("── " + statsName + " ──");
-            foreach (KeyValuePair<string, string> pair in _statsBuffer)
-                Append("  " + pair.Key + ": " + pair.Value);
-        }
-
-        private void AppendLogs(int count)
-        {
-            IReadOnlyList<LogEntry> logs = _kernel.RecentLogs;
-            if (logs.Count == 0) { Append("(无日志)"); return; }
-            int from = Mathf.Max(0, logs.Count - Mathf.Clamp(count, 1, 32));
-            for (int i = from; i < logs.Count; i++)
-            {
-                LogEntry entry = logs[i];
-                Append($"[{entry.Level}][{entry.Tag}] {entry.Message}");
-            }
-        }
-
-        private void AppendDiag(int count)
-        {
-            IReadOnlyList<DiagEvent> diag = _kernel.RecentDiag;
-            if (diag.Count == 0) { Append("(无 DiagTrace)"); return; }
-            int from = Mathf.Max(0, diag.Count - count);
-            for (int i = from; i < diag.Count; i++) Append(DiagTrace.Line(diag[i]));
-        }
-
-        private void AppendBattle()
-        {
-            string[] lines = _kernel.DescribeBattle();
-            if (lines.Length == 0) { Append("(无对局)"); return; }
-            for (int i = 0; i < lines.Length; i++) Append(lines[i]);
-        }
-
-        /// <summary>读取真实构造顺序报告；按需读取，不随帧刷新。</summary>
-        private void AppendAssembly()
-        {
-            GameEntry entry = Object.FindAnyObjectByType<GameEntry>();
-            AssemblyReport report = entry != null ? entry.AssemblyReport : null;
-            if (report == null) { AppendError("装配报告未就绪（未完成装配或当前场景不含引导件）"); return; }
-            string[] lines = report.ToText().Split('\n');
-            for (int i = 0; i < lines.Length; i++) Append(lines[i]);
-        }
-
-        private void Request(string action)
-        {
-            switch (action)
-            {
-                case "enter": _kernel.RequestEnterTestMode(); Append("已请求进入本地测试"); break;
-                case "exit": _kernel.RequestExitTestMode(); Append("已请求退出本地测试"); break;
-                default: AppendError("用法：" + RequestUsage); break;
-            }
-        }
-
-        private void DispatchNet(string[] args)
-        {
-            if (args == null || args.Length == 0)
-            {
-                if (_kernel.Network == null) { AppendError("网络调试未装配"); return; }
-                var sb = new StringBuilder(160);
-                _kernel.Network.AppendLines(sb);
-                Append(sb.ToString());
-                return;
-            }
-
-            string action = args[0];
-            if (string.Equals(action, "auto", StringComparison.OrdinalIgnoreCase))
-            {
-                if (args.Length < 2)
-                {
-                    Append("自动重连抑制 = " + (_kernel.Network != null && _kernel.Network.SuppressAutoReconnect ? "开" : "关"));
-                    return;
-                }
-                if (!TryParseBool(args[1], out bool suppressed)) { AppendError("值需为 on/off/true/false/1/0"); return; }
-                Append(_kernel.TrySetSuppressAutoReconnect(suppressed, out string autoError)
-                    ? "自动重连 = " + (suppressed ? "抑制（断线后停住）" : "恢复")
-                    : "拒绝：" + autoError);
-                return;
-            }
-            if (string.Equals(action, "drop", StringComparison.OrdinalIgnoreCase))
-            {
-                Append(_kernel.TryForceDisconnect(out string error) ? "已断线（等待自动重连）" : "拒绝：" + error);
-                return;
-            }
-            if (string.Equals(action, "reconnect", StringComparison.OrdinalIgnoreCase))
-            {
-                Append(_kernel.TryBeginReconnect(out string error) ? "已发起重连" : "拒绝：" + error);
-                return;
-            }
-            AppendError("net 参数需为 auto on|off / drop / reconnect（留空看状态）");
-        }
-
-        private void DispatchHud(string[] args)
-        {
-            if (args == null || args.Length == 0
-                || !string.Equals(args[0], "stats", StringComparison.OrdinalIgnoreCase))
-            {
-                AppendError("hud stats [on|off <模块名>|all|none]");
-                return;
-            }
-
-            DevHud hud = Object.FindAnyObjectByType<DevHud>();
-            if (hud == null) { AppendError("DevHUD 不在场（F1 打开后重试）"); return; }
-
-            if (args.Length == 1)
-            {
-                IReadOnlyList<string> names = hud.StatsSectionNames;
-                if (names.Count == 0) { Append("(无统计模块)"); return; }
-                for (int i = 0; i < names.Count; i++)
-                    Append((hud.IsStatsSectionVisible(names[i]) ? "[开] " : "[关] ") + names[i]);
-                return;
-            }
-
-            string action = args[1];
-            if (string.Equals(action, "all", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(action, "none", StringComparison.OrdinalIgnoreCase))
-            {
-                bool visible = string.Equals(action, "all", StringComparison.OrdinalIgnoreCase);
-                hud.SetAllStatsSectionsVisible(visible);
-                Append(visible ? "模块 Stats 段已全部显示" : "模块 Stats 段已全部隐藏");
-                return;
-            }
-
-            if ((string.Equals(action, "on", StringComparison.OrdinalIgnoreCase)
-                 || string.Equals(action, "off", StringComparison.OrdinalIgnoreCase)) && args.Length >= 3)
-            {
-                bool visible = string.Equals(action, "on", StringComparison.OrdinalIgnoreCase);
-                hud.SetStatsSectionVisible(args[2], visible);
-                Append($"{args[2]} = {(visible ? "显示" : "隐藏")}");
-                return;
-            }
-
-            AppendError("hud stats on|off <模块名>（或 all/none）");
-        }
-
-        private void DispatchTune(string[] args)
-        {
-            if (args == null || args.Length == 0)
-            {
-                AppendTunables(null);
-                return;
-            }
-
-            string first = args[0];
-            if (string.Equals(first, "list", StringComparison.OrdinalIgnoreCase))
-            {
-                AppendTunables(args.Length > 1 ? args[1] : null);
-                return;
-            }
-            if (string.Equals(first, "resetall", StringComparison.OrdinalIgnoreCase))
-            {
-                IReadOnlyList<DebugTunable> all = _kernel.Tunables;
-                int ok = 0;
-                for (int i = 0; i < all.Count; i++)
-                    if (_kernel.ResetTunable(all[i].Id, out _)) ok++;
-                Append($"调参已复位 {ok}/{all.Count} 项");
-                return;
-            }
-
-            if (!TryFindTunable(first, out DebugTunable tunable))
-            {
-                AppendError("未找到调参项：" + first + "（tune 查看清单）");
-                return;
-            }
-            if (args.Length == 1)
-            {
-                AppendTunableDetail(tunable);
-                return;
-            }
-            if (string.Equals(args[1], "reset", StringComparison.OrdinalIgnoreCase))
-            {
-                if (_kernel.ResetTunable(tunable.Id, out string resetError))
-                    Append($"{tunable.Id} 已复位 = {DebugTunableText.Format(tunable, tunable.Get())}");
-                else
-                    AppendError(resetError);
-                return;
-            }
-            if (!DebugTunableText.TryParse(tunable, args[1], out float value, out string parseError))
-            {
-                AppendError(parseError);
-                return;
-            }
-            if (_kernel.TrySetTunable(tunable.Id, value, out string setError))
-                Append($"{tunable.Id} = {DebugTunableText.Format(tunable, tunable.Get())}");
-            else
-                AppendError(setError);
-        }
-
-        private void AppendTunables(string scopeText)
-        {
-            DebugTunableScope? scope = ParseScope(scopeText);
-            if (scopeText != null && scope == null)
-            {
-                AppendError("scope 需为 sandbox/presentation/product");
-                return;
-            }
-
-            IReadOnlyList<DebugTunable> all = _kernel.Tunables;
-            int shown = 0;
-            string group = null;
-            for (int i = 0; i < all.Count; i++)
-            {
-                DebugTunable tunable = all[i];
-                if (scope.HasValue && tunable.Scope != scope.Value) continue;
-                if (!string.Equals(group, tunable.Group, StringComparison.Ordinal))
-                {
-                    group = tunable.Group;
-                    Append("── " + group + " ──");
-                }
-                Append("  " + tunable.Id + " = " + DebugTunableText.Format(tunable, tunable.Get())
-                    + "  [" + ScopeName(tunable.Scope) + "] " + tunable.Label);
-                shown++;
-            }
-            if (shown == 0) Append(scope.HasValue ? "（该 scope 下无参数）" : "（无调参项）");
-        }
-
-        private void AppendTunableDetail(DebugTunable tunable)
-        {
-            Append("── " + tunable.Id + " ──");
-            Append("  分组: " + tunable.Group + " / " + tunable.Label);
-            Append("  当前: " + DebugTunableText.Format(tunable, tunable.Get())
-                + "  默认: " + DebugTunableText.Format(tunable, tunable.Default));
-            Append("  范围: " + DebugTunableText.Format(tunable, tunable.Min)
-                + " .. " + DebugTunableText.Format(tunable, tunable.Max));
-            Append("  scope: " + ScopeName(tunable.Scope)
-                + (tunable.RuntimeVisible ? " / 运行期可见" : " / 仅编辑器"));
-        }
-
-        private bool TryFindTunable(string id, out DebugTunable tunable)
-        {
-            IReadOnlyList<DebugTunable> all = _kernel.Tunables;
-            for (int i = 0; i < all.Count; i++)
-                if (string.Equals(all[i].Id, id, StringComparison.OrdinalIgnoreCase))
-                {
-                    tunable = all[i];
-                    return true;
-                }
-            tunable = null;
-            return false;
-        }
-
-        private static DebugTunableScope? ParseScope(string text)
-        {
-            if (string.IsNullOrEmpty(text)) return null;
-            switch (text.Trim().ToLowerInvariant())
-            {
-                case "sandbox": return DebugTunableScope.Sandbox;
-                case "presentation": return DebugTunableScope.Presentation;
-                case "product": return DebugTunableScope.Product;
-                default: return null;
-            }
-        }
-
-        private static string ScopeName(DebugTunableScope scope)
-        {
-            switch (scope)
-            {
-                case DebugTunableScope.Presentation: return "表现";
-                case DebugTunableScope.Product: return "产品";
-                default: return "沙箱";
-            }
-        }
-
         private void Append(string line)
         {
             _lines.Add(line);
@@ -664,39 +213,11 @@ namespace LiteGame.Dev.UI.Console
             _dirty = true;
         }
 
-        private void AppendError(string line) => Append("[!] " + line);
-
-        private bool Require(string[] args, int count, string usage)
+        private void ClearLines()
         {
-            if (args != null && args.Length >= count) return true;
-            AppendError("用法：" + usage);
-            return false;
+            _lines.Clear();
+            _dirty = true;
         }
-
-        private static int TakeCount(string[] args, int fallback)
-            => args != null && args.Length > 0 && int.TryParse(args[0], out int value)
-                ? Mathf.Clamp(value, 1, 32)
-                : fallback;
-
-        private static bool TryParseBool(string text, out bool value)
-        {
-            value = false;
-            if (string.Equals(text, "on", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(text, "true", StringComparison.OrdinalIgnoreCase)
-                || text == "1")
-            {
-                value = true;
-                return true;
-            }
-            if (string.Equals(text, "off", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(text, "false", StringComparison.OrdinalIgnoreCase)
-                || text == "0")
-            {
-                return true;
-            }
-            return false;
-        }
-
     }
 }
 #endif

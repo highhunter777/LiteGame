@@ -2,6 +2,7 @@ using LiteSim.Combat.Events;
 using LiteSim.Input;
 using LiteSim.Determinism;
 using Proto = LiteProtocol.Proto;
+using System;
 using System.Collections.Generic;
 using LiteProtocol;
 using LiteCodec.Events;
@@ -12,7 +13,7 @@ using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Combat;
 using LiteSim.Match;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using Server.Features.Room.Hosting;
 
 
@@ -165,10 +166,10 @@ namespace LiteNet.Tests
             var pipeline = new SnapshotPipeline(seats);
             var events = new CombatEventPipeline(room.Events, seats);   // 与生产装配同形（席位表构造期定值）
             var batches = new List<CombatEventBatch>();
-            events.SendTo = (seat, type, msg, reliable) =>
+            events.BindSender((seat, type, msg, channel) =>
             {
                 if (type == PacketType.CombatEvents) batches.Add((CombatEventBatch)msg);
-            };
+            });
 
             var outputs = new List<RoomOutput>();
             Assert.Equal(0, Join(room, new Session(1, 0), seats));
@@ -182,7 +183,7 @@ namespace LiteNet.Tests
             // 帧 2：p0 击杀 p1（Death），同帧 p1 开火（Fire）
             room.AuthSim.TryResolve(room.EntityIdOf(0), out int killerSlot);
             room.AuthSim.Entities[killerSlot].SelectedWeapon = 1;
-            room.AuthSim.Cmds.Write(SimCommandKind.Damage, room.EntityIdOf(1), room.EntityIdOf(0), 1000);
+            room.AuthSim.Cmds.Write(WorldCommandKind.Damage, room.EntityIdOf(1), room.EntityIdOf(0), 1000);
             Fire(room, outputs, 1);
             room.Execute(RoomCommand.Tick(0), outputs);
             Broadcast(room, seats, pipeline, events);                // 抽帧序 2（广播）
@@ -227,11 +228,16 @@ namespace LiteNet.Tests
             });
             var seats = new Session[room.ExpectedPlayers];
             var pipeline = new SnapshotPipeline(seats);
-            var snapshots = new List<StateSnapshot>();
-            pipeline.SendTo = (seat, type, msg, reliable) =>
+            var snapshots = new List<byte[]>();
+            pipeline.BindSender((seat, raw, channel) =>
             {
-                if (type == PacketType.StateSnapshot) snapshots.Add((StateSnapshot)msg);
-            };
+                if (raw.Count > 0 && raw.Array[raw.Offset] == (byte)PacketType.StateSnapshot)
+                {
+                    var copy = new byte[raw.Count];
+                    Buffer.BlockCopy(raw.Array, raw.Offset, copy, 0, raw.Count);
+                    snapshots.Add(copy);
+                }
+            });
 
             var outputs = new List<RoomOutput>();
             Join(room, new Session(1, 0), seats);
@@ -247,10 +253,11 @@ namespace LiteNet.Tests
             pipeline.BroadcastIfDue(room.AuthSim.Frame + 1, room.AuthSim, room.Gate, room.EntityIdOf);
 
             Assert.NotEmpty(snapshots);
-            StateSnapshot last = snapshots[snapshots.Count - 1];
-            Assert.NotNull(last.Match);
-            Assert.True(WireBudget.FitsUnreliable(last.CalculateSize()),
-                $"快照超预算：{WireBudget.Describe(last.CalculateSize())}");
+            byte[] last = snapshots[snapshots.Count - 1];
+            Assert.True(LiteCodec.Snapshot.BinarySnapshotDecoder.TryPeekHeader(new ArraySegment<byte>(last), out var hdr));
+            Assert.True(hdr.HasMatchDelta);
+            Assert.True(WireBudget.FitsUnreliable(last.Length - WireBudget.TypeBytes),
+                $"快照超预算：{WireBudget.Describe(last.Length - WireBudget.TypeBytes)}");
             Assert.Equal(0, pipeline.SnapshotDropped);
         }
 
@@ -259,8 +266,7 @@ namespace LiteNet.Tests
         private static void Broadcast(RoomRuntime room, Session[] seats, SnapshotPipeline pipeline,
             CombatEventPipeline events)
         {
-            pipeline.BroadcastIfDue(room.AuthSim.Frame, room.AuthSim, room.Gate, room.EntityIdOf);
-            if (pipeline.BroadcastedThisFrame)
+            if (pipeline.BroadcastIfDue(room.AuthSim.Frame, room.AuthSim, room.Gate, room.EntityIdOf))
                 events.Publish(room.AuthSim.Frame, p => seats[p] != null && !seats[p].Disconnected);
         }
 

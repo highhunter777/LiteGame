@@ -5,7 +5,7 @@ using LiteGame.Battle.World.View.Presentation.Entities;
 using LiteSim.Combat.Config;
 using LiteSim.Combat.Events;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Input;
 using LiteSim.Determinism;
 using System.Collections.Generic;
@@ -35,9 +35,9 @@ namespace LiteGame.Tests.EditMode
     public sealed class BattleCrosshairEditModeTests : UnityTestBase
     {
         /// <summary>灰盒视图 + 本地对齐（IsAiming 走预测态分支，同 CharacterLocomotionEditModeTests 形态）。</summary>
-        private BattleEntityView BuildLocalView(SimWorldState world, long selfId)
+        private BattleEntityView BuildLocalView(WorldState world, long selfId)
         {
-            BattleEntityView view = new BattleEntityView(world, WeaponConfig.Loaded, null,
+            BattleEntityView view = new BattleEntityView(world, WeaponCatalogPort.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),
                 recycler: null);
             view.AlignLocal(selfId);
@@ -75,8 +75,8 @@ namespace LiteGame.Tests.EditMode
         [Category(TestCategory.Contract)]
         public void 准心_本地预测态瞄准位切Ads组_松开回Hip组()
         {
-            var world = new SimWorldState { RngState = 1UL };
-            long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
+            var world = new WorldState { RngState = 1UL };
+            long selfId = world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
             BattleEntityView view = BuildLocalView(world, selfId);
             var (plane, reticle) = BuildCanvasRects();
             var (hip, ads) = BuildFormObjects(reticle);
@@ -100,8 +100,8 @@ namespace LiteGame.Tests.EditMode
         [Category(TestCategory.Contract)]
         public void 准心_上下文门被拦_藏准心还光标_解拦恢复()
         {
-            var world = new SimWorldState { RngState = 1UL };
-            long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
+            var world = new WorldState { RngState = 1UL };
+            long selfId = world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
             BattleEntityView view = BuildLocalView(world, selfId);
             var (plane, reticle) = BuildCanvasRects();
             var (hip, ads) = BuildFormObjects(reticle);
@@ -137,8 +137,8 @@ namespace LiteGame.Tests.EditMode
         public void 准心_按有效散布角缩放_腰射大于瞄准_未装备回基线()
         {
             ResetCrosshairTuning();   // 静态调参面隔离（本用例断言绝对缩放值）
-            var world = new SimWorldState { RngState = 1UL };
-            long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
+            var world = new WorldState { RngState = 1UL };
+            long selfId = world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
             BattleEntityView view = BuildLocalView(world, selfId);
             var (plane, reticle) = BuildCanvasRects();
             var (hip, ads) = BuildFormObjects(reticle);
@@ -151,12 +151,12 @@ namespace LiteGame.Tests.EditMode
 
             // 懒装备（WeaponSystem 槽 0 默认步枪满弹）→ 腰射有效散布角 = 表值 × HipSpreadFactor
             // （无表装配：满张倍率走防御默认行——与 tbcrosshair id=0 行同值，表守卫钉住）
-            WeaponSystem.Run(world, new[] { new SimInputFrame { EntityId = selfId } }, WeaponTable.Default);
+            WeaponSystem.Run(world, new[] { new SimInputFrame { EntityId = selfId } }, WeaponCatalog.Default);
             driver.Tick(0f);
-            float rifleSpread = WeaponConfig.Default.Spread;
+            float rifleSpread = WeaponCatalogPort.Default.Spread;
             float span = CrosshairFeel.Default.StaticMaxScale - BattleCrosshairDriver.MinSpreadScale;
             float hipExpected = BattleCrosshairDriver.MinSpreadScale
-                + span * Mathf.Clamp01(rifleSpread * CombatConfig.Geometry.HipSpreadFactor / BattleCrosshairDriver.SpreadFullDegrees);
+                + span * Mathf.Clamp01(rifleSpread * CombatConfigPort.Geometry.HipSpreadFactor / BattleCrosshairDriver.SpreadFullDegrees);
             Assert.AreEqual(hipExpected, reticle.localScale.x, 1e-3f, "腰射：有效散布角按 HipSpreadFactor 放大");
 
             // 瞄准（右键 ADS 位）→ 有效散布角 = 表值（不乘腰射倍率）
@@ -174,9 +174,9 @@ namespace LiteGame.Tests.EditMode
         [Category(TestCategory.Unit)]
         public void 准心_本地表现未建_整体隐藏还光标()
         {
-            var world = new SimWorldState { RngState = 1UL };
-            world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
-            BattleEntityView view = new BattleEntityView(world, WeaponConfig.Loaded, null,
+            var world = new WorldState { RngState = 1UL };
+            world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
+            BattleEntityView view = new BattleEntityView(world, WeaponCatalogPort.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),
                 recycler: null);                                  // 未 AlignLocal/未 Tick：LocalEntityId=0、HasLocalDisplay=false
             var (plane, reticle) = BuildCanvasRects();
@@ -215,12 +215,12 @@ namespace LiteGame.Tests.EditMode
         public void 准心_连发临时张开_每发累加钳上限_停火指数回正()
         {
             ResetCrosshairTuning();
-            var world = new SimWorldState { RngState = 1UL };
-            long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
+            var world = new WorldState { RngState = 1UL };
+            long selfId = world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
             BattleEntityView view = BuildLocalView(world, selfId);
             var (plane, reticle) = BuildCanvasRects();
             var (hip, ads) = BuildFormObjects(reticle);
-            WeaponSystem.Run(world, new[] { new SimInputFrame { EntityId = selfId } }, WeaponTable.Default);   // 懒装备（def id 0）
+            WeaponSystem.Run(world, new[] { new SimInputFrame { EntityId = selfId } }, WeaponCatalog.Default);   // 懒装备（def id 0）
 
             var driver = new BattleCrosshairDriver(view, null, plane, reticle, hip, ads);       // 无表装配 → 防御默认行（与表 id=0 行同值）
             driver.Tick(0f);
@@ -251,8 +251,8 @@ namespace LiteGame.Tests.EditMode
         public void 准心_后坐冲量_上跳并入位置_指数回弹归零()
         {
             ResetCrosshairTuning();
-            var world = new SimWorldState { RngState = 1UL };
-            long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
+            var world = new WorldState { RngState = 1UL };
+            long selfId = world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
             BattleEntityView view = BuildLocalView(world, selfId);
             var (plane, reticle) = BuildCanvasRects();
             var (hip, ads) = BuildFormObjects(reticle);
@@ -285,14 +285,14 @@ namespace LiteGame.Tests.EditMode
         public void 准心_手感按武器行_book行值驱动满张倍率()
         {
             ResetCrosshairTuning();
-            var world = new SimWorldState { RngState = 1UL };
-            long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out int slot);
+            var world = new WorldState { RngState = 1UL };
+            long selfId = world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out int slot);
             BattleEntityView view = BuildLocalView(world, selfId);
             var (plane, reticle) = BuildCanvasRects();
             var (hip, ads) = BuildFormObjects(reticle);
 
-            // 懒装备（def id 0——EditMode 下 BattleEntityView 读口解析走 WeaponConfig 回落表，步枪行在册）
-            WeaponSystem.Run(world, new[] { new SimInputFrame { EntityId = selfId } }, WeaponTable.Default);
+            // 懒装备（def id 0——EditMode 下 BattleEntityView 读口解析走 WeaponCatalogPort 回落表，步枪行在册）
+            WeaponSystem.Run(world, new[] { new SimInputFrame { EntityId = selfId } }, WeaponCatalog.Default);
             Assert.IsTrue(view.TryGetWeaponDefId(slot, out int defId) && defId == 0,
                 "BattleEntityView 武器定义 Id 读口：本地预测态选中武器可解析");
 
@@ -330,7 +330,7 @@ namespace LiteGame.Tests.EditMode
         public void 准心_表值与防御默认同源_tbcrosshair零行钉住Default()
         {
             cfg.Tables tables = LoadTables();   // 真实表集（与 ConfigService 同款 loader——错表在装载闸已拦，此处钉读面）
-            cfg.crosshair row = tables.Tbcrosshair.GetOrDefault(0);
+            cfg.Crosshair row = tables.TbCrosshair.GetOrDefault(0);
             Assert.IsNotNull(row, "tbcrosshair 缺 id=0 行");
             Assert.AreEqual(CrosshairFeel.Default.StaticMaxScale, row.StaticMaxScale, 1e-4f, "静态满张倍率同源（表↔防御默认）");
             Assert.AreEqual(CrosshairFeel.Default.BurstGrowth, row.BurstGrowth, 1e-4f, "连发增量同源");
@@ -342,8 +342,8 @@ namespace LiteGame.Tests.EditMode
         [Category(TestCategory.Contract)]
         public void 准心_本地阵亡时隐藏_复活后恢复()
         {
-            var world = new SimWorldState { RngState = 1UL };
-            long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
+            var world = new WorldState { RngState = 1UL };
+            long selfId = world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
             BattleEntityView view = BuildLocalView(world, selfId);
             var (plane, reticle) = BuildCanvasRects();
             var (hip, ads) = BuildFormObjects(reticle);
@@ -370,8 +370,8 @@ namespace LiteGame.Tests.EditMode
         [Category(TestCategory.Contract)]
         public void 准心_无阵亡事实时不施加阵亡门()
         {
-            var world = new SimWorldState { RngState = 1UL };
-            long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
+            var world = new WorldState { RngState = 1UL };
+            long selfId = world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
             BattleEntityView view = BuildLocalView(world, selfId);
             var (plane, reticle) = BuildCanvasRects();
             var (hip, ads) = BuildFormObjects(reticle);

@@ -1,4 +1,4 @@
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 namespace LiteSim.Match
 {
     /// <summary>
@@ -14,7 +14,7 @@ namespace LiteSim.Match
         public bool InfiniteAmmo;
 
         /// <summary>武器单发伤害试验覆写（≥ 0 生效，&lt; 0 = 表值）：命中 <see cref="ShootingSystem"/> 的 baseDamage
-        /// 解析口消费。不进 <see cref="CombatValues"/> 摘要、不可重放；进房随 TestModeRuntime
+        /// 解析口消费。不进 <see cref="CombatConfig"/> 摘要、不可重放；进房随 TestModeRuntime
         /// 待用值种子，复位即回表值。</summary>
         public int DamageOverride = -1;
 
@@ -57,7 +57,7 @@ namespace LiteSim.Match
         public static int ResolveFireIntervalFrames(MatchTestRules rules, int tableRpm, int tableIntervalFrames)
         {
             if (rules == null || rules.RpmOverride <= 0) return tableIntervalFrames;
-            return (SimConfig.TickRate * 60 + rules.RpmOverride - 1) / rules.RpmOverride;
+            return (SimConstants.TickRate * 60 + rules.RpmOverride - 1) / rules.RpmOverride;
         }
     }
 }

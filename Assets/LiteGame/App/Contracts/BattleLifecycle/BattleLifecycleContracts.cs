@@ -46,6 +46,8 @@ namespace LiteGame.App.Contracts.BattleLifecycle
         float SensitivityMultiplier { get; }
         float AdsScaleMultiplier { get; }
         bool InvertY { get; }
+        bool ToggleAds { get; }
+        bool LeftShoulder { get; }
     }
 
     /// <summary>Requests battle exit, including cancellation of pending entry.</summary>

@@ -27,8 +27,14 @@ namespace LiteGame.HotFramework.UI.Input
             return true;
         }
 
-        /// <summary>平台返回键本帧是否按下（无键盘环境恒 false——安全跳过）。</summary>
+        /// <summary>平台返回键本帧是否按下（经 InputSystemUIInputModule.cancel InputAction 读取）。</summary>
         public static bool BackPressedThisFrame()
-            => Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+        {
+            var module = EventSystem.current != null
+                ? EventSystem.current.currentInputModule as InputSystemUIInputModule
+                : null;
+            InputAction cancel = module?.cancel?.action;
+            return cancel != null && cancel.WasPressedThisFrame();
+        }
     }
 }

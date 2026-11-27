@@ -9,6 +9,7 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteGame;
 using Xunit;
+using LiteFramework.Core.Event;
 using LiteFramework.Core.Scope;
 namespace LiteFramework.Core.Tests
 {
@@ -259,6 +260,46 @@ namespace LiteFramework.Core.Tests
             Assert.Throws<ArgumentNullException>("battleTerminator", () => new AccountReentry(account, null, domain, surface));
             Assert.Throws<ArgumentNullException>("domain", () => new AccountReentry(account, rooms, null, surface));
             Assert.Throws<ArgumentNullException>("surface", () => new AccountReentry(account, rooms, domain, null));
+        }
+
+        [Fact]
+        public void 账户域_生命周期与鉴权失效经领域事件队列通知()
+        {
+            using var root = new ClientScope("Root");
+            using var events = new EventBus();
+            var trail = new List<string>();
+            events.Subscribe<AccountOpenedEvent>(e => trail.Add("open:" + e.AccountId));
+            events.Subscribe<AccountRevokedEvent>(e => trail.Add("revoke:" + e.AccountId + ":" + e.Reason));
+            events.Subscribe<AccountClosedEvent>(e => trail.Add("close:" + e.AccountId + ":" + e.Reason));
+
+            using var domain = new AccountDomain(root, events: events);
+            domain.Open("acc-1", "tok-1");
+            domain.Revoke(AccountCloseReason.AuthLost);
+            domain.Close(AccountCloseReason.Logout);
+
+            Assert.Empty(trail);
+            events.DrainDomainEvents();
+            Assert.Equal(new[] { "open:acc-1", "revoke:acc-1:AuthLost", "close:acc-1:Logout" }, trail);
+        }
+
+        [Fact]
+        public void 鉴权失效领域事件_驱动AccountReentry自动重入()
+        {
+            var log = new Recorder();
+            var account = new FakeLoginControl(log);
+            var rooms = new FakeRooms(log) { Result = true };
+            using var domain = new FakeDomain(log);
+            var surface = new FakeSurface(log);
+            using var events = new EventBus();
+            using var reentry = new AccountReentry(account, rooms, domain, surface, events);
+
+            events.PublishDomain(new AccountAuthLostEvent("acc-1", "meta.unauthorized"));
+            events.DrainDomainEvents();
+
+            Assert.Equal(
+                new[] { "logout:meta.unauthorized", "leaveAsync", "close:Logout", "showLogin:meta.unauthorized" },
+                log.Calls);
+            Assert.True(surface.IsLoginOpen);
         }
     }
 }

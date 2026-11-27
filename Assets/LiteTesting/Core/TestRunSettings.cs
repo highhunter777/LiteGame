@@ -56,7 +56,7 @@ namespace LiteTesting
 
             if (string.IsNullOrWhiteSpace(artifacts))
             {
-                artifacts = Path.Combine(Directory.GetCurrentDirectory(), "TestResults", "artifacts");
+                artifacts = Path.Combine(Directory.GetCurrentDirectory(), "Artifacts", "TestResults", "artifacts");
             }
 
             if (string.IsNullOrWhiteSpace(runId)) runId = "local";

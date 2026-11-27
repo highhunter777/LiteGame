@@ -4,8 +4,8 @@ using System;
 using System.Collections.Generic;
 using LiteSim;
 using LiteSim.Combat;
-using LiteSim.Weapons;
-using LiteSim.Simulation;
+using LiteSim.Weapon;
+using LiteSim.Pipeline;
 using LiteSim.Input;
 using LiteSim.Map;
 using LiteSim.Determinism;
@@ -44,8 +44,8 @@ namespace Server.Features.Room.Kernel
         public readonly string RoomId;
         /// <summary>宿主分配的局标识；直驱测试可显式注入，缺省沿用 RoomId。</summary>
         public readonly string MatchId;
-        public readonly SimWorldState AuthSim;          // 权威唯一真相
-        public readonly SimMapData Map;
+        public readonly WorldState AuthSim;          // 权威唯一真相
+        public readonly MapData Map;
         public readonly SnapshotRing SnapshotHistory;   // 回溯环（容量 LagCompHistory）
         public readonly InputGate Gate;
         public readonly LagCompensator LagComp;         // 命中回溯
@@ -55,7 +55,7 @@ namespace Server.Features.Room.Kernel
         /// </summary>
         public readonly CombatEventWindow Events;
 
-        /// <summary>房间创建时刻固定的不可变玩法配置快照（§4/P0-5：替代进程全局可变 CombatConfig）。</summary>
+        /// <summary>房间创建时刻固定的不可变玩法配置快照（§4/P0-5：替代进程全局可变 CombatConfigPort）。</summary>
         public readonly FixedCombatConfig FixedConfig;
         public readonly MatchRules Rules;
 
@@ -67,20 +67,14 @@ namespace Server.Features.Room.Kernel
         private readonly long[] _entityIds;
         /// <summary>本帧聚合输入槽（Step 前重灌）。</summary>
         private readonly SimInputFrame[] _frameInputs;
-        /// <summary>全体输入历史（重连补发用；§5.6——环容量 <see cref="SimConfig.MaxInputHistory"/>）。</summary>
+        /// <summary>全体输入历史（重连补发用；§5.6——环容量 <see cref="SimConstants.MaxInputHistory"/>）。</summary>
         private readonly global::LiteSim.Replay.InputFrameHistory _recentInputs;
 
-        /// <summary>待回溯判定的开火输入——按玩家分槽（多人同 tick 开火不能互相覆盖）。</summary>
-        private readonly int[] _pendingFireView;
-        private readonly int[] _pendingFireAck;
-        private readonly bool[] _hasPendingFire;
-
-        /// <summary>该开火输入对应的目标逻辑帧（C4 修复：defer 位只挂到这一帧，不再无条件挂 Frame+1）。</summary>
-        private readonly int[] _pendingFireFrame;
+        private readonly PendingFireCoordinator _pendingFire;
 
         /// <summary>席位分配高水位（最高已分配席位号 + 1；**只升不降**——未开局离场释放席位后仍保持，
         /// 作为各处席位遍历的上界。真值语义见 <see cref="AllocatedSeats"/>）。</summary>
-        public int NextPlayerId;
+        public int NextPlayerId { get; private set; }
 
         /// <summary>在册席位数（已分配且未释放——未开局离场即释放；对局中含断线保留席位）。
         /// Lobby 房间列表"人数"的上报口径——区别于高水位（曾发放过即计数，会把已离场者虚报）。</summary>
@@ -107,7 +101,7 @@ namespace Server.Features.Room.Kernel
         /// <summary>是否已进入终态（Closed/Aborted；幂等关闭的判据）。</summary>
         public bool Closed => MatchStateMachine.IsTerminal(Match.Phase);
 
-        public long Seed;
+        public long Seed { get; private set; }
 
         /// <summary>最近一次 Tick 的单调时间，供种子派生与超时判定使用。</summary>
         private long _lastNowMs;
@@ -120,13 +114,13 @@ namespace Server.Features.Room.Kernel
         private readonly RoomRunRecorder _runRecorder;
 
         // ---- Ops 计数 ----
-        public long StepsCount;
-        public long FireInputsProcessed;        // 走回溯路径的开火输入数
+        public long StepsCount { get; private set; }
+        public long FireInputsProcessed { get; private set; }        // 走回溯路径的开火输入数
 
         /// <summary>
         /// <paramref name="testRules"/> = 测试房规则持有件（LiteGame 本地服形态注入； null = 常规对局——免死/无限子弹关闭）。
         /// </summary>
-        public RoomRuntime(RoomConfig config, CombatValues? combat = null, WeaponTable weapons = null, string matchId = null,
+        public RoomRuntime(RoomConfig config, CombatConfig? combat = null, WeaponCatalog weapons = null, string matchId = null,
             MatchTestRules testRules = null, uint gameplayDigestBase = 0, RoomRunRecorder recorder = null)
         {
             Config = config ?? throw new ArgumentNullException(nameof(config));
@@ -139,16 +133,17 @@ namespace Server.Features.Room.Kernel
                     $"RoomConfig.SnapshotHz 越界（允许 {ProtocolConstants.MinSnapshotHz}..{ProtocolConstants.MaxSnapshotHz}）："
                     + config.SnapshotHz, nameof(config));
             if (config.Aoi == null)
-                throw new ArgumentException("RoomConfig.Aoi 必填（缺省 AoiSettings.Default，不得为 null）", nameof(config));
+                throw new ArgumentException("RoomConfig.Aoi 必填（缺省 AoiConfig.Default，不得为 null）", nameof(config));
             // 玩法数值/武器表实例：装配方显式传入（技术债 #1——不再从全局静态面 capture）；缺省=默认表值
             // （嵌入式/测试形态）。生产链：HostAssembly.Inputs（必填）→ ServerHost → RoomInstance。
-            CombatValues values = combat ?? CombatValues.Default;
-            WeaponTable table = weapons ?? WeaponTable.Default;
+            CombatConfig values = combat ?? CombatConfig.Default;
+            WeaponCatalog table = weapons ?? WeaponCatalog.Default;
             _testRules = testRules;
             // 房间创建时固定（此后进程任何变化不改本房间）；摘要 = 表字节基摘要 + 本局规则初值同刻绑定。
             FixedConfig = FixedCombatConfig.Capture(values, table, gameplayDigestBase);
             Rules = new MatchRules(config.Rules.DurationFrames, config.Rules.KillLimit,
-                config.Rules.RespawnDelayFrames, config.Rules.SpawnProtectionFrames);
+                config.Rules.RespawnDelayFrames, config.Rules.SpawnProtectionFrames,
+                config.Rules.WarmupFrames, config.Rules.LoadoutWindowFrames);
             // 判定地图：装配注入必填（D22——回退构造已删；缺图 = 无图不得起权威局，fail-fast 不静默兜底）。
             Map = config.Map ?? throw new ArgumentException(
                 "RoomConfig.Map 必填——装配经 ServerMapLoader 装载注入（D22：无回退地图）", nameof(config));
@@ -158,8 +153,8 @@ namespace Server.Features.Room.Kernel
                 throw new ArgumentException(
                     $"地图出生点不足：spawns={Map.SpawnPointCount} < ExpectedPlayers={config.ExpectedPlayers}（满员会重叠出生）",
                     nameof(config));
-            AuthSim = new SimWorldState();
-            SnapshotHistory = new SnapshotRing(SimConfig.LagCompHistory);
+            AuthSim = new WorldState();
+            SnapshotHistory = new SnapshotRing(SimConstants.LagCompHistory);
             int players = ExpectedPlayers;                     // 配置定容（席位/输入槽/实体表/回溯环一致）
             Gate = new InputGate(players, values);
             LagComp = new LagCompensator(AuthSim, Map, players, SnapshotHistory, values, table);
@@ -167,11 +162,8 @@ namespace Server.Features.Room.Kernel
             _seats = new PlayerSession[players];
             _entityIds = new long[players];
             _frameInputs = new SimInputFrame[players];
-            _pendingFireView = new int[players];
-            _pendingFireAck = new int[players];
-            _hasPendingFire = new bool[players];
-            _pendingFireFrame = new int[players];
-            _recentInputs = new global::LiteSim.Replay.InputFrameHistory(SimConfig.MaxInputHistory, players);
+            _pendingFire = new PendingFireCoordinator(players);
+            _recentInputs = new global::LiteSim.Replay.InputFrameHistory(SimConstants.MaxInputHistory, players);
         }
 
         /// <summary>席位（null = 未占）；越界 playerId 返回 null。</summary>
@@ -191,7 +183,7 @@ namespace Server.Features.Room.Kernel
         {
             pos = default;
             if (!AuthSim.TryResolve(_entityIds[playerId], out int slot)) return false;
-            if (slot < 0 || slot >= SimConfig.MaxEntities) return false;
+            if (slot < 0 || slot >= SimConstants.MaxEntities) return false;
             pos = AuthSim.Entities[slot].Pos;
             return true;
         }
@@ -293,7 +285,7 @@ namespace Server.Features.Room.Kernel
             var seat = new PlayerSession(playerId, connectionId);
             // 开房者 = 首个入座者（owner 位，随 JoinAck 下发）。空位复用后 0 号位不再等价"首入座"——
             // 判据改为"房内尚无 owner"（原房主释放离场时 owner 位已迁移，新入座者不得凭号位二次称主）。
-            seat.IsOwner = !AnySeatOwner();
+            seat.SetOwner(!AnySeatOwner());
             _seats[playerId] = seat;
             _connectionToPlayer[connectionId] = playerId;
             outputs.Add(new SignalOutput(playerId, new PlayerAdmitted(playerId, MemberIds(), seat.IsOwner)));
@@ -347,12 +339,7 @@ namespace Server.Features.Room.Kernel
             bool fired = (acceptedInput.Buttons & SimInputFrame.ButtonFire) != 0u;
             if (fired && batch.ViewFrame > 0)
             {
-                _pendingFireView[playerId] = batch.ViewFrame;
-                _pendingFireAck[playerId] = Gate.LastClampedAckSnapshot;
-                _hasPendingFire[playerId] = true;
-                // C4：记下这条开火输入的**目标帧**（闸门钳位后的 acceptedFrame）——
-                // defer 位必须挂到该帧，而不是无条件挂下一个步进帧。
-                _pendingFireFrame[playerId] = acceptedFrame;
+                _pendingFire.Queue(playerId, batch.ViewFrame, Gate.LastClampedAckSnapshot, acceptedFrame);
             }
         }
 
@@ -369,8 +356,7 @@ namespace Server.Features.Room.Kernel
                 return;
             }
 
-            seat.Phase = SeatPhase.Disconnected;                              // 对局中：席位保留（重连窗口内可重绑）
-            seat.ConnectionId = -1;
+            seat.MarkDisconnected();                              // 对局中：席位保留（重连窗口内可重绑）
 
             // 房主离席 → owner 位转给最低 playerId 的**在线**其余席位（全断线时退而转最低席位，
             // 防"回来的人都不是房主"死局）；只剩房主一人则保持（空房无人可转）。旧房主重连不夺回——确定性优先。
@@ -410,8 +396,8 @@ namespace Server.Features.Room.Kernel
                 {
                     if (i == departing || _seats[i] == null) continue;
                     if (pass == 0 && _seats[i].Phase == SeatPhase.Disconnected) continue;   // 第一轮只看在线席位
-                    _seats[departing].IsOwner = false;
-                    _seats[i].IsOwner = true;
+                    _seats[departing].SetOwner(false);
+                    _seats[i].SetOwner(true);
                     outputs.Add(new SignalOutput(-1, new OwnerChanged(i)));
                     return;
                 }
@@ -431,9 +417,7 @@ namespace Server.Features.Room.Kernel
             PlayerSession seat = SeatOf(playerId);
             if (seat == null) return;
             if (seat.ConnectionId >= 0) _connectionToPlayer.Remove(seat.ConnectionId);   // 旧连接映射失效
-            seat.ConnectionId = newConnectionId;
-            seat.Phase = SeatPhase.Restoring;    // §9.3 步骤 6：恢复完成 ACK 前抑制该席位增量广播（App 管线按相位过滤）
-            seat.RebindGeneration++;
+            seat.Rebind(newConnectionId);    // §9.3 步骤 6：恢复完成 ACK 前抑制该席位增量广播（App 管线按相位过滤）
             _connectionToPlayer[newConnectionId] = playerId;
             // 重绑本身不产事件（App 负责响应构建）；恢复完成时产 SeatRestored（见 ExecuteRestoreAck）
         }
@@ -445,8 +429,7 @@ namespace Server.Features.Room.Kernel
         private void ExecuteRestoreAck(int playerId, List<RoomOutput> outputs)
         {
             PlayerSession seat = SeatOf(playerId);
-            if (seat == null || seat.Phase != SeatPhase.Restoring) return;
-            seat.Phase = SeatPhase.Active;
+            if (seat == null || !seat.TryCompleteRestore()) return;
             outputs.Add(new SignalOutput(playerId, new SeatRestored(playerId)));
             outputs.Add(new SignalOutput(-1, new SeatsChanged(BuildSeatStates())));   // 席位实时面：恢复即在线广播
         }
@@ -470,7 +453,7 @@ namespace Server.Features.Room.Kernel
             }
 
             StepFrame();
-            if (AuthSim.Match.Phase == SimMatchPhase.Finished)
+            if (AuthSim.Match.Phase == LiteSim.Match.MatchPhase.Finished)
             {
                 ShutdownReason reason = AuthSim.Match.EndReason == MatchEndReason.KillLimit
                     ? ShutdownReason.KillLimit : ShutdownReason.TimeLimit;
@@ -505,7 +488,7 @@ namespace Server.Features.Room.Kernel
             {
                 int playerId = members[i];
                 AuthSim.TryResolve(_entityIds[playerId], out int slot);
-                EntitySlot e = slot >= 0 ? AuthSim.Entities[slot] : default;
+                EntityState e = slot >= 0 ? AuthSim.Entities[slot] : default;
                 players[i] = new PlayerMatchResult(playerId, _entityIds[playerId], e.Kills, e.Deaths);
             }
             outputs.Add(new SettlementReadyOutput(new MatchResultSummary(MatchId, Seed, AuthSim.Frame, reason, members,
@@ -560,10 +543,10 @@ namespace Server.Features.Room.Kernel
                     SpawnPointSelector.InitialHash((ulong)Seed, MatchId, i));
                 used |= 1u << spawnIndex;
                 SimVector3 spawn = Map.SpawnPoints[spawnIndex];
-                AuthSim.Spawn(new EntitySlot { Hp = FixedConfig.Values.EntityHp, Pos = spawn, Yaw = 0f,
+                AuthSim.Spawn(new EntityState { Hp = FixedConfig.Config.EntityHp, Pos = spawn, Yaw = 0f,
                     Flags = EntityFlags.Player, SpawnPointIndex = spawnIndex }, out int slot);
                 _entityIds[i] = AuthSim.Entities[slot].Id;
-                seat.EntityId = _entityIds[i];
+                seat.AssignEntity(_entityIds[i]);
             }
 
             Transition(MatchPhase.Running, "started", _lastNowMs, outputs);
@@ -595,25 +578,12 @@ namespace Server.Features.Room.Kernel
             {
                 // 缺席沿用：断线/未发包成员用空输入（§4.5-2；数组序即 playerId 升序——与帧号语义一致）
                 _frameInputs[i] = Gate.TryConsume(frame, i, out SimInputFrame stored) ? stored : default;
-                // C4：只在步进到该开火输入的目标帧时挂 defer 位（原先无条件挂 Frame+1，导致延迟命中落到错帧）。
-                if (_hasPendingFire[i] && _pendingFireFrame[i] == frame)
-                    _frameInputs[i].Buttons |= SimInputFrame.ButtonDeferHit;
             }
+            _pendingFire.ApplyDeferBit(frame, _frameInputs);
 
-            SimStep.Step(AuthSim, Map, _frameInputs, FixedConfig.Values, FixedConfig.Weapons, advanceMatch: false, rules: _testRules);
+            SimStep.Step(AuthSim, Map, _frameInputs, FixedConfig.Config, FixedConfig.Weapons, advanceMatch: false, rules: _testRules);
             StepsCount++;
-            // 只有通过本帧武器门并产 Fire 的请求可回溯；空仓/冷却/死亡输入不能旁路资源门。
-            for (int i = 0; i < ExpectedPlayers; i++)
-            {
-                bool fired = false;
-                for (int j = 0; j < AuthSim.Events.Count; j++)
-                    if (AuthSim.Events.Items[j].Kind == FrameEventKind.Fire
-                        && AuthSim.Events.Items[j].EntityId == _entityIds[i]) fired = true;
-                // C4：目标帧已越过（未能在该帧挂上 defer 位）→ 作废，避免待回溯标记永久悬挂。
-                if (_hasPendingFire[i] && _pendingFireFrame[i] < frame) fired = false;
-                _hasPendingFire[i] &= fired;
-                _frameInputs[i].Buttons &= ~SimInputFrame.ButtonDeferHit;
-            }
+            _pendingFire.ConfirmFiredOrExpire(frame, AuthSim, _entityIds, _frameInputs);
             // 远端火光面：开火事件须在回溯（ConsumePendingFire 会清事件缓冲）之前捕获—— 此刻缓冲仍是前向步进的完整事件集（武器门放行的扣扳机各一条，空仓/被拦/死亡不产）。
             CaptureEvents(AuthSim.Frame, fireOnly: true);
             int steppedFrame = AuthSim.Frame;
@@ -622,7 +592,7 @@ namespace Server.Features.Room.Kernel
             LagComp.RecordInputs(steppedFrame, _frameInputs);
 
             ConsumePendingFire(steppedFrame);                 // 回溯判定（本步产生开火输入时；结算死亡即刻入窗）
-            MatchSystem.Tick(AuthSim);                        // 整帧（含回溯）结算后才判胜
+            MatchSystem.Tick(AuthSim, Map, FixedConfig.Config); // 整帧（含回溯）结算后才判胜/热身切赛
             SnapshotHistory.Capture(steppedFrame, AuthSim);    // 覆盖本帧的最终计分/比赛状态
             _runRecorder?.RecordStep(steppedFrame, SimChecksum.ComputeChecksum(AuthSim), AuthSim);
             _runRecorder?.PollSnapshot();                     // mismatch 即时快照（房间线程封印→宿主异步写）
@@ -633,20 +603,10 @@ namespace Server.Features.Room.Kernel
         /// </summary>
         private void ConsumePendingFire(int frame)
         {
-            // 前向步进的命中/死亡事件先入窗（未走回溯的射手/同帧直接伤害）——回溯会清事件缓冲
-            // （<see cref="LagCompensator.CompensateFire"/> 的 ClearFireBuffers），此处是最后捕获面。
             CaptureEvents(frame, fireOnly: false);
-
-            for (int playerId = 0; playerId < ExpectedPlayers; playerId++)
-            {
-                if (!_hasPendingFire[playerId]) continue;
-                _hasPendingFire[playerId] = false;
-
-                LagComp.CompensateFire(playerId, _entityIds[playerId], _pendingFireView[playerId], _pendingFireAck[playerId]);
-                SimStep.FlushCommands(AuthSim); // 每位射手的命中当帧落账；后续射手不得清掉待结算命令
-                CaptureEvents(frame, fireOnly: false);   // 该射手的回溯命中/死亡即刻入窗（下一位射手的回溯会清缓冲）
-                FireInputsProcessed++;
-            }
+            _pendingFire.ConsumeAndCompensate(LagComp, AuthSim, _entityIds,
+                () => CaptureEvents(frame, fireOnly: false),
+                () => FireInputsProcessed++);
         }
 
         /// <summary>

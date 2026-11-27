@@ -1,8 +1,0 @@
-fileFormatVersion: 2
-guid: 3068324cbd239794ea5a75b571d37ad1
-folderAsset: yes
-DefaultImporter:
-  externalObjects: {}
-  userData: 
-  assetBundleName: 
-  assetBundleVariant: 

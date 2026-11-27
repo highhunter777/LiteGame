@@ -1,6 +1,6 @@
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Input;
 using System;
 using System.Collections.Generic;
@@ -95,7 +95,7 @@ namespace LiteNet.Tests
             Assert.False(record.Truncated);
 
             var result = RoomReplayRunner.Replay(record, Config(), TestMaps.Greybox(),
-                CombatValues.Default, WeaponTable.Default);
+                CombatConfig.Default, WeaponCatalog.Default);
 
             Assert.True(result.Matches, result.Message);
             Assert.Equal(120, result.ReplayedSteps);
@@ -118,7 +118,7 @@ namespace LiteNet.Tests
             tampered.Command.InputFrames[0].MoveX = -1f;
 
             var result = RoomReplayRunner.Replay(record, Config(), TestMaps.Greybox(),
-                CombatValues.Default, WeaponTable.Default);
+                CombatConfig.Default, WeaponCatalog.Default);
 
             Assert.False(result.Matches);
             Assert.Equal(42, result.FirstDivergenceFrame);
@@ -137,7 +137,7 @@ namespace LiteNet.Tests
             Assert.True(record.StepCount <= 4);
 
             var result = RoomReplayRunner.Replay(record, Config(), TestMaps.Greybox(),
-                CombatValues.Default, WeaponTable.Default);
+                CombatConfig.Default, WeaponCatalog.Default);
 
             Assert.True(result.Truncated);
             Assert.Equal(record.StepCount, result.ReplayedSteps);
@@ -184,7 +184,7 @@ namespace LiteNet.Tests
             Assert.Contains(record.Events, e => e.Kind == RoomRunEventKind.TestRules);
 
             var result = RoomReplayRunner.Replay(record, Config(), TestMaps.Greybox(),
-                CombatValues.Default, WeaponTable.Default);
+                CombatConfig.Default, WeaponCatalog.Default);
 
             Assert.True(result.Matches, result.Message);
         }

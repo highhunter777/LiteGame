@@ -9,7 +9,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using LiteGame;
 
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 
 
 namespace LiteGame.Battle.Hud.Presentation.Drivers
@@ -24,8 +24,8 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
         /// `BattleHudMenuEditModeTests.HUD_击杀提示面…` 按本值逐行点名，漏改即红。</summary>
         public const int RowCount = 5;
 
-        /// <summary>装备槽数（武器图标下标域；= <see cref="SimConfig.WeaponSlotsPerEntity"/>——不硬编码）。</summary>
-        public const int SlotCount = SimConfig.WeaponSlotsPerEntity;
+        /// <summary>装备槽数（武器图标下标域；= <see cref="SimConstants.WeaponSlotsPerEntity"/>——不硬编码）。</summary>
+        public const int SlotCount = SimConstants.WeaponSlotsPerEntity;
 
         /// <summary>单条驻留时长（秒）。</summary>
         public const float RowDwellSeconds = 4f;
@@ -38,7 +38,8 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
 
         private readonly IBattleReadModel _model;
         private readonly PublicCombatFeed _feed;
-        private readonly Sprite[] _weaponIcons;      // 可缺（缺件静默降级：隐藏图标）
+        private readonly Sprite[] _weaponIcons;      // 下标 = WeaponDefId（缺件静默降级：隐藏图标）
+        private readonly Func<long, int, int> _resolveWeaponIconIndex;
         private readonly GameObject[] _rows;
         private readonly TextMeshProUGUI[] _killers;
         private readonly Image[] _weapons;
@@ -50,13 +51,16 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
 
         /// <param name="model">对局只读事实端口（占位名 / 本地实体 Id）。</param>
         /// <param name="feed">公共击杀面（待展示队列；null = 无源，驱动静默空转）。</param>
-        /// <param name="weaponIcons">武器图标（下标 = 装备槽；null/短数组 = 图标降级）。</param>
+        /// <param name="weaponIcons">武器图标（下标 = WeaponDefId；null/短数组 = 图标降级）。</param>
+        /// <param name="resolveWeaponIconIndex">将 (killerEntityId, weaponSlot) 解析为 WeaponDefId（null 时回落 weaponSlot）。</param>
         public BattleKillFeedDriver(IBattleReadModel model, PublicCombatFeed feed,
-            Sprite[] weaponIcons, GameObject[] rows, TextMeshProUGUI[] killers, Image[] weapons, TextMeshProUGUI[] victims)
+            Sprite[] weaponIcons, GameObject[] rows, TextMeshProUGUI[] killers, Image[] weapons, TextMeshProUGUI[] victims,
+            Func<long, int, int> resolveWeaponIconIndex = null)
         {
             _model = model ?? throw new ArgumentNullException(nameof(model));
             _feed = feed;                                        // null = 空转（静默降级）
             _weaponIcons = weaponIcons;
+            _resolveWeaponIconIndex = resolveWeaponIconIndex;
             _rows = Require(rows, nameof(rows));
             _killers = Require(killers, nameof(killers));
             _weapons = Require(weapons, nameof(weapons));
@@ -124,7 +128,8 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
             _killers[idx].text = killer;
             _victims[idx].text = victim;
 
-            Sprite icon = IconOf(e.WeaponSlot);
+            int iconIndex = _resolveWeaponIconIndex != null ? _resolveWeaponIconIndex(e.Killer, e.WeaponSlot) : e.WeaponSlot;
+            Sprite icon = IconOf(iconIndex);
             _weapons[idx].gameObject.SetActive(icon != null);
             if (icon != null) _weapons[idx].sprite = icon;
         }
@@ -145,10 +150,11 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
 
         private void Hide(int idx)
         {
-            if (!_active[idx] && !_rows[idx].activeSelf) return;
+            bool rowAlive = _rows[idx] != null;
+            if (!_active[idx] && (!rowAlive || !_rows[idx].activeSelf)) return;
             _active[idx] = false;
             _remaining[idx] = 0f;
-            _rows[idx].SetActive(false);
+            if (rowAlive) _rows[idx].SetActive(false);
         }
 
         /// <summary>离场收尾（HUD 实例随视图域销毁——本件只把行归位，幂等）。</summary>

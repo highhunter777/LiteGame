@@ -10,7 +10,7 @@ using LiteSim.Combat.Config;
 using LiteSim.Input;
 using LiteSim.Map;
 using LiteSim.Match;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.World;
 
 namespace LiteGame.Dev.LocalTest
@@ -19,15 +19,16 @@ namespace LiteGame.Dev.LocalTest
     {
         private readonly LoopbackAuthority _authority;
         private readonly RollbackSim _prediction;
-        private readonly SimWorldState _authorityMirror = new SimWorldState();
+        private readonly WorldState _authorityMirror = new WorldState();
+        private readonly BinarySnapshotDecoder _decoder = new BinarySnapshotDecoder();
         private readonly SimInputFrame[] _input = new SimInputFrame[1];
         private readonly long _localEntityId;
-        private Action<SimWorldState> _onFrame;
+        private Action<WorldState> _onFrame;
         private int _lastSentFrame;
         private bool _disposed;
 
-        public LoopbackSimulation(SimWorldState initialState, SimMapData map, in CombatValues values,
-            WeaponTable weapons, LocalBattleRequest request, long localEntityId)
+        public LoopbackSimulation(WorldState initialState, MapData map, in CombatConfig values,
+            WeaponCatalog weapons, LocalBattleRequest request, long localEntityId)
         {
             _authority = new LoopbackAuthority(initialState, map, values, weapons, request, localEntityId);
             MatchTestRules rules = null;
@@ -42,10 +43,10 @@ namespace LiteGame.Dev.LocalTest
             _prediction.OnFrameEvents += OnPredictedFrame;
         }
 
-        public SimWorldState State => _prediction.State;
-        public bool HasEnded => _authorityMirror.Match.Phase == SimMatchPhase.Finished;
+        public WorldState State => _prediction.State;
+        public bool HasEnded => _authorityMirror.Match.Phase == MatchPhase.Finished;
 
-        public void Tick(float deltaSeconds, in SimInputFrame intent, Action<SimWorldState> onFrame)
+        public void Tick(float deltaSeconds, in SimInputFrame intent, Action<WorldState> onFrame)
         {
             if (_disposed) throw new ObjectDisposedException(nameof(LoopbackSimulation));
             if (onFrame == null) throw new ArgumentNullException(nameof(onFrame));
@@ -78,16 +79,17 @@ namespace LiteGame.Dev.LocalTest
             while (_authority.TryTakeSnapshot(out byte[] bytes)) latest = bytes;
             if (latest == null) return;
 
-            StateSnapshot snapshot = StateSnapshot.Parser.ParseFrom(latest);
+            var seg = new ArraySegment<byte>(latest);
+            if (!BinarySnapshotDecoder.TryPeekHeader(seg, out var hdr)) return;
             // The wire snapshot leaves RNG local. Preserve its value at the correction frame.
-            if (!_prediction.Ring.TryRestore(snapshot.Frame, _authorityMirror))
+            if (!_prediction.Ring.TryRestore(hdr.Frame, _authorityMirror))
                 _authorityMirror.RngState = State.RngState;
-            SnapshotReassembler.Apply(snapshot, _authorityMirror, out uint checksum);
-            if (!_prediction.OnAuthoritativeSnapshot(snapshot.Frame, _authorityMirror, checksum))
-                SnapshotReassembler.OverlayPrivateAndMatch(snapshot, State);
+            if (!_decoder.TryDecodeAndApply(seg, _authorityMirror, out var header, null, null, out _)) return;
+            if (!_prediction.OnAuthoritativeSnapshot(header.Frame, _authorityMirror, header.Checksum))
+                BinarySnapshotCodec.CopyPrivateAndMatch(_authorityMirror, State, _localEntityId);
         }
 
-        private void OnPredictedFrame(SimWorldState state)
+        private void OnPredictedFrame(WorldState state)
         {
             int frame = state.Frame;
             if (frame <= _lastSentFrame) return;

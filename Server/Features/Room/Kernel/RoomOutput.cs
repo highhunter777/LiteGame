@@ -177,10 +177,10 @@ namespace Server.Features.Room.Kernel
         public readonly long Seed;
         public readonly int Frame;
         public readonly uint ConfigHash;
-        public readonly MatchStateData MatchState;
+        public readonly MatchState MatchState;
         public readonly string MatchId;
 
-        public MatchStarted(long seed, int frame, uint configHash, MatchStateData matchState = default, string matchId = null)
+        public MatchStarted(long seed, int frame, uint configHash, MatchState matchState = default, string matchId = null)
         {
             Seed = seed;
             Frame = frame;

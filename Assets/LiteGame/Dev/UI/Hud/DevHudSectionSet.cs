@@ -9,9 +9,10 @@ using LiteFramework;
 using LiteFramework.Core.Diagnostics;
 using LiteProtocol.Diagnostics;
 using UnityEngine;
-using LiteGame.Battle.Dev.Diagnostics;
+using LiteGame.Dev.Diagnostics;
 using LiteGame.Dev.Kernel;
-using LiteGame.Battle.Dev.Session;
+using LiteGame.Dev.Cheats;
+using LiteGame.Dev.LocalTest;
 using LiteFramework.Core.Logging;
 
 

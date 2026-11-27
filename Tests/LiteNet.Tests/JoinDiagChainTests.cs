@@ -32,12 +32,12 @@ namespace LiteNet.Tests
             ""rooms"": { ""two"": { ""expected_players"": 2 } }
         }";
 
-        private readonly ServerHost _host;
+        private readonly GameRoomHost _host;
         private readonly List<KcpTransportClient> _transports = new List<KcpTransportClient>();
 
         public JoinDiagChainTests()
         {
-            _host = new ServerHost(new KcpTransportServer(), null, null, null, RoomServerConfig.Parse(Config), map: TestMaps.Greybox());
+            _host = new GameRoomHost(new KcpTransportServer(), new GameRoomHostOptions { GameRoomConfig = GameRoomConfig.Parse(Config), Map = TestMaps.Greybox() });
             DiagTrace.ResetForTesting();
         }
 
@@ -58,16 +58,17 @@ namespace LiteNet.Tests
             };
             client.SendJoin("two", "harness", "deadbeef-deadbeef");
 
-            Assert.True(WaitFor(() => DiagTrace.Recent.Any(e => e.Code == DiagCode.JoinRejectedBuildHash)),
+            Assert.True(WaitFor(() => TryFind(DiagCode.JoinRejectedBuildHash, "deadbeef-deadbeef", out _)),
                 "服务器应在 5s 内留下版本红线拒绝记录");
 
             client.Disconnect();
-            Pump(200);
+            Assert.True(WaitFor(() => TryFind(DiagCode.JoinNoAckDisconnected, "deadbeef-deadbeef", out _)),
+                "客户端应在 5s 内留下无应答断开记录");
 
             // ① 阶段定位：Build 段（版本红线），detail 带两端哈希对照
             var serverReject = Find(DiagCode.JoinRejectedBuildHash, "deadbeef-deadbeef");
             Assert.Equal(DiagStage.Build, serverReject.Stage);
-            Assert.Contains(ServerHost.ServerBuildHash, serverReject.Detail);
+            Assert.Contains(GameRoomHost.ServerBuildHash, serverReject.Detail);
             Assert.Contains("deadbeef-deadbeef", serverReject.Detail);
 
             // ② 两端关联：客户端进房记录与服务器拒绝记录**同键**
@@ -116,12 +117,6 @@ namespace LiteNet.Tests
             Thread.Sleep(10);
         }
 
-        private void Pump(int ms)
-        {
-            var watch = Stopwatch.StartNew();
-            while (watch.ElapsedMilliseconds < ms) PumpOne();
-        }
-
         private bool WaitFor(Func<bool> predicate, int timeoutMs = 5000)
         {
             var watch = Stopwatch.StartNew();
@@ -136,9 +131,24 @@ namespace LiteNet.Tests
         /// <summary>
         /// 在全局诊断环里找**本样例注入**的记录：<see cref="DiagTrace"/> 是进程级静态环（容量 64）。
         /// </summary>
+        private static bool TryFind(string code, string marker, out DiagEvent matched)
+        {
+            foreach (DiagEvent e in DiagTrace.Recent)
+            {
+                if (e.Code == code && ((e.Key != null && e.Key.Contains(marker)) || (e.Detail != null && e.Detail.Contains(marker))))
+                {
+                    matched = e;
+                    return true;
+                }
+            }
+            matched = default;
+            return false;
+        }
+
         private static DiagEvent Find(string code, string marker)
-            => DiagTrace.Recent.First(e => e.Code == code
-                && ((e.Key != null && e.Key.Contains(marker)) || (e.Detail != null && e.Detail.Contains(marker))));
+            => TryFind(code, marker, out DiagEvent matched)
+                ? matched
+                : throw new InvalidOperationException($"DiagTrace missing code={code} marker={marker}");
 
     }
 }

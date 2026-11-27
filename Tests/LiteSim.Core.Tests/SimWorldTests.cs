@@ -1,9 +1,9 @@
 using LiteSim.Combat.Config;
 using LiteSim.Combat.Events;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Input;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using Xunit;
@@ -19,20 +19,20 @@ namespace LiteSim.Tests
     /// </summary>
     public class SimWorldTests
     {
-        private static SimMapData TestMap()
+        private static MapData TestMap()
         {
-            return new SimMapData { GroundY = 0f, HalfWidth = 50f, HalfDepth = 50f };
+            return new MapData { GroundY = 0f, HalfWidth = 50f, HalfDepth = 50f };
         }
 
         [Fact]
         public void 槽位_同槽复用65536次_Id不复用()
         {
-            var s = new SimWorldState();
+            var s = new WorldState();
 
-            long[] ids = new long[SimConfig.MaxEntities];
-            for (int i = 0; i < SimConfig.MaxEntities; i++)
+            long[] ids = new long[SimConstants.MaxEntities];
+            for (int i = 0; i < SimConstants.MaxEntities; i++)
             {
-                ids[i] = s.Spawn(new EntitySlot { Hp = 1 }, out int _);
+                ids[i] = s.Spawn(new EntityState { Hp = 1 }, out int _);
             }
 
             long firstId = ids[0];
@@ -40,7 +40,7 @@ namespace LiteSim.Tests
             for (int i = 0; i < 65536; i++)
             {
                 s.Despawn(currentId);
-                currentId = s.Spawn(new EntitySlot { Hp = 1 }, out int slot);
+                currentId = s.Spawn(new EntityState { Hp = 1 }, out int slot);
                 Assert.Equal(0, slot); // 游标环形扫描回到同一槽
             }
 
@@ -52,11 +52,11 @@ namespace LiteSim.Tests
         [Fact]
         public void 系统顺序_一帧内完成射击到清理链路()
         {
-            var s = new SimWorldState();
-            SimMapData map = TestMap();
+            var s = new WorldState();
+            MapData map = TestMap();
 
-            long shooter = s.Spawn(new EntitySlot { Hp = CombatConfig.EntityHp, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out int _);
-            long target = s.Spawn(new EntitySlot { Hp = 1, Pos = new SimVector3(10f, 0f, 0f) }, out int targetSlot);
+            long shooter = s.Spawn(new EntityState { Hp = CombatConfigPort.EntityHp, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out int _);
+            long target = s.Spawn(new EntityState { Hp = 1, Pos = new SimVector3(10f, 0f, 0f) }, out int targetSlot);
 
             // 朝向 0 = +X（Cos(0)=1）：目标在正前 10m，一击致死（Hp=1 < 伤害）
             var inputs = new[]
@@ -66,7 +66,7 @@ namespace LiteSim.Tests
             };
 
             // 零散布表：本用例钉"系统链时序"（Fire→Hit→Death 同帧）——命中几何不与散布随机耦合
-            SimStep.Step(s, map, inputs, CombatValues.Default, TestWeapons.NoSpread());
+            SimStep.Step(s, map, inputs, CombatConfig.Default, TestWeapons.NoSpread());
 
             // 顺序可观测：射击 → 命中 → 伤害结算 → 死亡事件，全部发生在同一逻辑帧
             Assert.Equal(1, s.Frame);
@@ -91,18 +91,18 @@ namespace LiteSim.Tests
         [Fact]
         public void 系统顺序_非致命伤害存活无死亡事件()
         {
-            var s = new SimWorldState();
-            SimMapData map = TestMap();
+            var s = new WorldState();
+            MapData map = TestMap();
 
-            long shooter = s.Spawn(new EntitySlot { Hp = CombatConfig.EntityHp, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out int _);
-            s.Spawn(new EntitySlot { Hp = CombatConfig.EntityHp, Pos = new SimVector3(10f, 0f, 0f) }, out int targetSlot);
+            long shooter = s.Spawn(new EntityState { Hp = CombatConfigPort.EntityHp, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out int _);
+            s.Spawn(new EntityState { Hp = CombatConfigPort.EntityHp, Pos = new SimVector3(10f, 0f, 0f) }, out int targetSlot);
 
             var inputs = new[]
             {
                 new SimInputFrame { EntityId = shooter, AimPointX = 10f, AimPointY = 1f, AimPointZ = 0f, Buttons = SimInputFrame.ButtonFire },
             };
 
-            SimStep.Step(s, map, inputs, CombatValues.Default, TestWeapons.NoSpread());   // 零散布——钉系统链不钉弹道
+            SimStep.Step(s, map, inputs, CombatConfig.Default, TestWeapons.NoSpread());   // 零散布——钉系统链不钉弹道
 
             Assert.Equal(2, s.Events.Count); // Fire + Hit，无 Death
             Assert.True(s.IsAlive(targetSlot));
@@ -113,11 +113,11 @@ namespace LiteSim.Tests
         public void 同帧多请求_乱序输入与升序结果一致()
         {
             const int frames = 120;
-            SimMapData map = TestMap();
+            MapData map = TestMap();
 
             // 两个世界同构；A 的输入数组每帧乱序（固定置换），B 恒升序——SimStep 就地排序归一
-            var a = new SimWorldState { RngState = 777UL };
-            var b = new SimWorldState { RngState = 777UL };
+            var a = new WorldState { RngState = 777UL };
+            var b = new WorldState { RngState = 777UL };
             long[] playersA = SpawnThree(a);
             long[] playersB = SpawnThree(b);
 
@@ -135,8 +135,8 @@ namespace LiteSim.Tests
                 shuffled[1] = asc[0];
                 shuffled[2] = asc[1];
 
-                SimStep.Step(a, map, shuffled, CombatValues.Default, WeaponTable.Default);
-                SimStep.Step(b, map, asc, CombatValues.Default, WeaponTable.Default);
+                SimStep.Step(a, map, shuffled, CombatConfig.Default, WeaponCatalog.Default);
+                SimStep.Step(b, map, asc, CombatConfig.Default, WeaponCatalog.Default);
 
                 Assert.Equal(SimChecksum.ComputeChecksum(a), SimChecksum.ComputeChecksum(b));
             }
@@ -145,17 +145,17 @@ namespace LiteSim.Tests
         [Fact]
         public void 命令缓冲_手动Damage命令经FlushCommands结算()
         {
-            var s = new SimWorldState();
-            long id = s.Spawn(new EntitySlot { Hp = CombatConfig.EntityHp }, out int slot);
+            var s = new WorldState();
+            long id = s.Spawn(new EntityState { Hp = CombatConfigPort.EntityHp }, out int slot);
 
-            s.Cmds.Write(SimCommandKind.Damage, id, 0L, 30);
+            s.Cmds.Write(WorldCommandKind.Damage, id, 0L, 30);
             SimStep.FlushCommands(s);
             Assert.Equal(70, s.Entities[slot].Hp);
             Assert.Equal(0, s.Cmds.Count); // 轮末清空
             Assert.Equal(0, s.Events.Count);
 
             // 致命伤害：Hp 跨越死亡线 → Kill 命令（第 2 轮窗口，M8 无消费者）+ Death 事件
-            s.Cmds.Write(SimCommandKind.Damage, id, 0L, 70);
+            s.Cmds.Write(WorldCommandKind.Damage, id, 0L, 70);
             SimStep.FlushCommands(s);
             Assert.True(s.Entities[slot].Hp <= 0);
             Assert.Equal(1, s.Events.Count);
@@ -169,12 +169,12 @@ namespace LiteSim.Tests
         [Fact]
         public void 测试房免死_跨死线保底1且不写Death()
         {
-            var s = new SimWorldState();
-            long id = s.Spawn(new EntitySlot { Hp = CombatConfig.EntityHp }, out int slot);
+            var s = new WorldState();
+            long id = s.Spawn(new EntityState { Hp = CombatConfigPort.EntityHp }, out int slot);
 
             // 测试规则经注入（每局持有件——无静态污染面）
             var rules = new MatchTestRules { NoDeath = true };
-            s.Cmds.Write(SimCommandKind.Damage, id, 0L, CombatConfig.EntityHp + 50);
+            s.Cmds.Write(WorldCommandKind.Damage, id, 0L, CombatConfigPort.EntityHp + 50);
             SimStep.FlushCommands(s, rules);
 
             Assert.Equal(1, s.Entities[slot].Hp);   // 保命不消失：跨死线保底 1
@@ -186,12 +186,12 @@ namespace LiteSim.Tests
         [Fact]
         public void 命令缓冲_死亡目标命令作废不重复击杀()
         {
-            var s = new SimWorldState();
-            long victim = s.Spawn(new EntitySlot { Hp = 1 }, out int slot);
+            var s = new WorldState();
+            long victim = s.Spawn(new EntityState { Hp = 1 }, out int slot);
 
             // 同轮两条伤害：第一条致死，第二条目标已死（经 TryResolve 失效）→ 只一次 Death
-            s.Cmds.Write(SimCommandKind.Damage, victim, 0L, 10);
-            s.Cmds.Write(SimCommandKind.Damage, victim, 0L, 10);
+            s.Cmds.Write(WorldCommandKind.Damage, victim, 0L, 10);
+            s.Cmds.Write(WorldCommandKind.Damage, victim, 0L, 10);
             SimStep.FlushCommands(s);
 
             Assert.True(s.Entities[slot].Hp <= 0);
@@ -201,11 +201,11 @@ namespace LiteSim.Tests
         [Fact]
         public void 帧事件_追帧5帧事件全部交付()
         {
-            var s = new SimWorldState();
-            SimMapData map = TestMap();
+            var s = new WorldState();
+            MapData map = TestMap();
 
-            long p0 = s.Spawn(new EntitySlot { Hp = CombatConfig.EntityHp, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out int _);
-            long p1 = s.Spawn(new EntitySlot { Hp = CombatConfig.EntityHp, Pos = new SimVector3(40f, 0f, 40f), Yaw = SimTrig.Pi }, out int _);
+            long p0 = s.Spawn(new EntityState { Hp = CombatConfigPort.EntityHp, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out int _);
+            long p1 = s.Spawn(new EntityState { Hp = CombatConfigPort.EntityHp, Pos = new SimVector3(40f, 0f, 40f), Yaw = SimTrig.Pi }, out int _);
 
             // 两玩家相距 40m 且相背而立：每帧都开火但互不命中（也无第三方）→ 每帧恰 2 个 Fire
             var inputs = new[]
@@ -218,7 +218,7 @@ namespace LiteSim.Tests
             int deliveries = 0;
             int fireEvents = 0;
 
-            driver.Tick(5f * SimConfig.Dt, s, map, inputs, CombatValues.Default, WeaponTable.Default, w =>
+            driver.Tick(5f * SimConstants.Dt, s, map, inputs, CombatConfig.Default, WeaponCatalog.Default, w =>
             {
                 deliveries++;
                 fireEvents += w.Events.Count;
@@ -235,11 +235,11 @@ namespace LiteSim.Tests
 
         // ---- 辅助 ----
 
-        private static long[] SpawnThree(SimWorldState s)
+        private static long[] SpawnThree(WorldState s)
         {
-            long p0 = s.Spawn(new EntitySlot { Hp = CombatConfig.EntityHp, Pos = new SimVector3(0f, 0f, 0f) }, out int _);
-            long p1 = s.Spawn(new EntitySlot { Hp = CombatConfig.EntityHp, Pos = new SimVector3(20f, 0f, 0f) }, out int _);
-            long p2 = s.Spawn(new EntitySlot { Hp = CombatConfig.EntityHp, Pos = new SimVector3(0f, 0f, 20f) }, out int _);
+            long p0 = s.Spawn(new EntityState { Hp = CombatConfigPort.EntityHp, Pos = new SimVector3(0f, 0f, 0f) }, out int _);
+            long p1 = s.Spawn(new EntityState { Hp = CombatConfigPort.EntityHp, Pos = new SimVector3(20f, 0f, 0f) }, out int _);
+            long p2 = s.Spawn(new EntityState { Hp = CombatConfigPort.EntityHp, Pos = new SimVector3(0f, 0f, 20f) }, out int _);
             return new[] { p0, p1, p2 };
         }
 

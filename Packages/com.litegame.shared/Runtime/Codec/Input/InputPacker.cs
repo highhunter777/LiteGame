@@ -50,6 +50,7 @@ namespace LiteCodec.Input
                 EntityId = src.EntityId, MoveX = src.MoveX, MoveZ = src.MoveZ, Buttons = src.Buttons,
                 AimPointX = src.AimPointX, AimPointY = src.AimPointY, AimPointZ = src.AimPointZ,
                 SelectedWeaponSlot = src.SelectedWeaponSlot, TargetEntityId = src.TargetEntityId, ActionSeq = src.ActionSeq,
+                SelectedWeaponDefId = src.SelectedWeaponDefId,
             };
         }
 
@@ -60,6 +61,7 @@ namespace LiteCodec.Input
                 EntityId = src.EntityId, MoveX = src.MoveX, MoveZ = src.MoveZ, Buttons = src.Buttons,
                 AimPointX = src.AimPointX, AimPointY = src.AimPointY, AimPointZ = src.AimPointZ,
                 SelectedWeaponSlot = src.SelectedWeaponSlot, TargetEntityId = src.TargetEntityId, ActionSeq = src.ActionSeq,
+                SelectedWeaponDefId = src.SelectedWeaponDefId,
             };
         }
     }

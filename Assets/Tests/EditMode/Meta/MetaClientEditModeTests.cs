@@ -10,6 +10,7 @@ using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 using LiteProtocol.MetaWire;
+using LiteProtocol.MetaWire.Join;
 using LiteProtocol.MetaWire.Lobby;
 using LiteProtocol.MetaWire.Login;
 using LiteProtocol.MetaWire.Match;

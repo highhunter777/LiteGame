@@ -1,181 +1,182 @@
-using LiteCodec;
-using LiteNet.Transport.Kcp;
-using Proto = LiteProtocol.Proto;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Threading;
-using LiteTesting;
-using LiteProtocol;
-using LiteProtocol.Proto;
-using LiteNet.Transport;
-using Server.Features.Room.Kernel;
-using Xunit;
-using LiteSim.Tests;
-using Server.Apps.GameRoom;
-using Server.Apps.GameRoom.Rooms;
-namespace LiteNet.Tests
-{
-    /// <summary>
-    /// 多房间隔离的**真实传输**段（《框架先行》§6 样例④"两个**真实客户端** → 测试房间 → … 多房间隔离"、§8 准入项「联机宿主闭环」的证据类型"**纯运行时与真实传输/客户端联合记录**"）。
-    /// </summary>
-    [Trait(TestTrait.Category, TestCategory.Integration)]
-    public sealed class MultiRoomTransportTests : IDisposable
-    {
-        private int Port => _host.BoundPort;   // 动态端口：宿主绑定后回读（Start(0) 由系统分配）
-        private const string Config = @"{
-            ""port"": 0, ""max_rooms"": 4, ""audience"": """",
-            ""default_template"": ""two"",
-            ""rooms"": { ""two"": { ""expected_players"": 2 } }
-        }";
-
-        private readonly ServerHost _host;
-        private readonly List<KcpTransportClient> _clients = new List<KcpTransportClient>();
-
-        public MultiRoomTransportTests()
-        {
-            var cfg = RoomServerConfig.Parse(Config);
-            _host = new ServerHost(new KcpTransportServer(), null, null, null, cfg, map: TestMaps.Greybox());
-        }
-
-        public void Dispose()
-        {
-            foreach (var c in _clients) c.Dispose();
-            _host.Dispose();
-        }
-
-        private KcpTransportClient ConnectClient()
-        {
-            var client = new KcpTransportClient();
-            _clients.Add(client);
-            var connected = new ManualResetEventSlim(false);
-            client.OnConnected += () => connected.Set();
-            client.Connect("127.0.0.1", Port);
-            var watch = Stopwatch.StartNew();
-            while (!connected.Wait(10) && watch.ElapsedMilliseconds < 5000) PumpOne();
-            Assert.True(client.Connected, "客户端 5s 内未完成握手");
-            return client;
-        }
-
-        private void PumpOne()
-        {
-            _host.Pump();
-            foreach (var c in _clients) { c.TickIncoming(); c.TickOutgoing(); }
-            Thread.Sleep(10);
-        }
-
-        private void Pump(int ms)
-        {
-            var watch = Stopwatch.StartNew();
-            while (watch.ElapsedMilliseconds < ms) PumpOne();
-        }
-
-        private bool WaitFor(Func<bool> predicate, int timeoutMs = 5000)
-        {
-            var watch = Stopwatch.StartNew();
-            while (watch.ElapsedMilliseconds < timeoutMs)
-            {
-                if (predicate()) return true;
-                PumpOne();
-            }
-            return predicate();
-        }
-
-        /// <summary>收包捕获器：按 PacketType 收集最近一条 proto 消息与计数。</summary>
-        private sealed class Inbox<T> where T : Google.Protobuf.IMessage<T>
-        {
-            public T Last;
-            public int Count;
-            public void Wire(KcpTransportClient client, PacketType type)
-            {
-                client.OnData += (data, reliable) =>
-                {
-                    if (PacketCodec.TryDecode(data, out var t, out var msg) && t == type)
-                    {
-                        Last = (T)msg;
-                        Count++;
-                    }
-                };
-            }
-        }
-
-        private static void SendJoin(KcpTransportClient client, string roomId)
-        {
-            client.Send(new ArraySegment<byte>(PacketCodec.Encode(PacketType.Join,
-                new JoinRequest { RoomId = roomId, Token = "test", BuildHash = ServerHost.ServerBuildHash })), true);
-        }
-
-        /// <summary>房主开局（**真实 wire 路径**：StartMatchRequest 空载荷）——满员不再自动开局。</summary>
-        private static void SendStartMatch(KcpTransportClient owner)
-        {
-            owner.Send(new ArraySegment<byte>(PacketCodec.Encode(PacketType.StartMatchRequest,
-                new Proto.StartMatchRequest())), true);
-        }
-
-        // ---- 用例 ----
-
-        [Fact]
-        public void 真实传输_两客户端进两房间_各自满员开局且席位互不可见()
-        {
-            var c1 = ConnectClient();
-            var c2 = ConnectClient();
-            var ack1 = new Inbox<Proto.JoinAck>(); ack1.Wire(c1, PacketType.JoinAck);
-            var ack2 = new Inbox<Proto.JoinAck>(); ack2.Wire(c2, PacketType.JoinAck);
-            var sg1 = new Inbox<Proto.StartGame>(); sg1.Wire(c1, PacketType.StartGame);
-            var sg2 = new Inbox<Proto.StartGame>(); sg2.Wire(c2, PacketType.StartGame);
-
-            SendJoin(c1, "Room-A");
-            SendJoin(c2, "Room-B");                        // 不同房间，各只有 1 人
-
-            Assert.True(WaitFor(() => ack1.Count > 0 && ack2.Count > 0), "两端应各收到 JoinAck");
-            Assert.Equal(0, ack1.Last.PlayerId);           // 各自从 0 起——不是全局序号
-            Assert.Equal(0, ack2.Last.PlayerId);
-
-            Assert.True(_host.TryGetRoom("Room-A", out RoomRuntime roomA));
-            Assert.True(_host.TryGetRoom("Room-B", out RoomRuntime roomB));
-            Assert.NotSame(roomA, roomB);
-            Assert.Single(roomA.MemberIds());
-            Assert.Single(roomB.MemberIds());
-            Assert.False(roomA.Started, "两房各 1 人（2 人房）都不该开局");
-            Assert.False(roomB.Started);
-
-            Pump(300);
-            Assert.Equal(0, sg1.Count);                    // 未满员不得开局广播
-            Assert.Equal(0, sg2.Count);
-        }
-
-        [Fact]
-        public void 真实传输_两房快照各自独立_不串房间()
-        {
-            // 隔离在真实传输下的关键判据：两个房间都在跑时，各自客户端只收到**本房间**的帧。
-            var c1 = ConnectClient();
-            var c2 = ConnectClient();
-            var c3 = ConnectClient();
-            var c4 = ConnectClient();
-            var snapA = new Inbox<Proto.StateSnapshot>(); snapA.Wire(c1, PacketType.StateSnapshot);
-            var snapB = new Inbox<Proto.StateSnapshot>(); snapB.Wire(c3, PacketType.StateSnapshot);
-            var ack1 = new Inbox<Proto.JoinAck>(); ack1.Wire(c1, PacketType.JoinAck);
-            var ack3 = new Inbox<Proto.JoinAck>(); ack3.Wire(c3, PacketType.JoinAck);
-
-            SendJoin(c1, "Room-A");
-            SendJoin(c2, "Room-A");
-            SendJoin(c3, "Room-B");
-            SendJoin(c4, "Room-B");
-            Assert.True(WaitFor(() => ack1.Count > 0 && ack3.Count > 0), "两房房主应收到 JoinAck");
-            SendStartMatch(c1);                            // A 房房主开局（满员不再自动开局）
-            SendStartMatch(c3);                            // B 房房主开局
-
-            Assert.True(WaitFor(() => _host.TryGetRoom("Room-A", out var a) && a.Started && a.AuthSim.Frame > 3),
-                "A 房应开局并推帧");
-            Pump(500);
-
-            Assert.True(snapA.Count > 0, "A 房客户端应收到快照");
-            Assert.True(snapB.Count > 0, "B 房客户端应收到快照");
-
-            _host.TryGetRoom("Room-A", out RoomRuntime roomA);
-            _host.TryGetRoom("Room-B", out RoomRuntime roomB);
-            Assert.NotSame(roomA.AuthSim, roomB.AuthSim);   // 各自独立的 Sim 状态
-        }
-
-    }
-}
+using LiteCodec;
+using LiteNet.Transport.Kcp;
+using Proto = LiteProtocol.Proto;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Threading;
+using LiteTesting;
+using LiteProtocol;
+using LiteProtocol.Proto;
+using LiteNet.Transport;
+using Server.Features.Room.Kernel;
+using Xunit;
+using LiteSim.Tests;
+using Server.Apps.GameRoom;
+using Server.Apps.GameRoom.Rooms;
+namespace LiteNet.Tests
+{
+    /// <summary>
+    /// 多房间隔离的**真实传输**段（《框架先行》§6 样例④"两个**真实客户端** → 测试房间 → … 多房间隔离"、§8 准入项「联机宿主闭环」的证据类型"**纯运行时与真实传输/客户端联合记录**"）。
+    /// </summary>
+    [Trait(TestTrait.Category, TestCategory.Integration)]
+    public sealed class MultiRoomTransportTests : IDisposable
+    {
+        private int Port => _host.BoundPort;   // 动态端口：宿主绑定后回读（Start(0) 由系统分配）
+        private const string Config = @"{
+            ""port"": 0, ""max_rooms"": 4, ""audience"": """",
+            ""default_template"": ""two"",
+            ""rooms"": { ""two"": { ""expected_players"": 2 } }
+        }";
+
+        private readonly GameRoomHost _host;
+        private readonly List<KcpTransportClient> _clients = new List<KcpTransportClient>();
+
+        public MultiRoomTransportTests()
+        {
+            var cfg = GameRoomConfig.Parse(Config);
+            _host = new GameRoomHost(new KcpTransportServer(), new GameRoomHostOptions { GameRoomConfig = cfg, Map = TestMaps.Greybox() });
+        }
+
+        public void Dispose()
+        {
+            foreach (var c in _clients) c.Dispose();
+            _host.Dispose();
+        }
+
+        private KcpTransportClient ConnectClient()
+        {
+            var client = new KcpTransportClient();
+            _clients.Add(client);
+            var connected = new ManualResetEventSlim(false);
+            client.OnConnected += () => connected.Set();
+            client.Connect("127.0.0.1", Port);
+            var watch = Stopwatch.StartNew();
+            while (!connected.Wait(10) && watch.ElapsedMilliseconds < 5000) PumpOne();
+            Assert.True(client.Connected, "客户端 5s 内未完成握手");
+            return client;
+        }
+
+        private void PumpOne()
+        {
+            _host.Pump();
+            foreach (var c in _clients) { c.TickIncoming(); c.TickOutgoing(); }
+            Thread.Sleep(10);
+        }
+
+        private void Pump(int ms)
+        {
+            var watch = Stopwatch.StartNew();
+            while (watch.ElapsedMilliseconds < ms) PumpOne();
+        }
+
+        private bool WaitFor(Func<bool> predicate, int timeoutMs = 5000)
+        {
+            var watch = Stopwatch.StartNew();
+            while (watch.ElapsedMilliseconds < timeoutMs)
+            {
+                if (predicate()) return true;
+                PumpOne();
+            }
+            return predicate();
+        }
+
+        /// <summary>收包捕获器：按 PacketType 收集最近一条 proto 消息与计数。</summary>
+        private sealed class Inbox<T> where T : Google.Protobuf.IMessage<T>
+        {
+            public T Last;
+            public int Count;
+            public void Wire(KcpTransportClient client, PacketType type)
+            {
+                client.OnData += (data, reliable) =>
+                {
+                    if (PacketCodec.TryDecode(data, out var t, out var msg) && t == type)
+                    {
+                        Last = (T)msg;
+                        Count++;
+                    }
+                };
+            }
+        }
+
+        private static void SendJoin(KcpTransportClient client, string roomId)
+        {
+            client.Send(new ArraySegment<byte>(PacketCodec.Encode(PacketType.Join,
+                new JoinRequest { RoomId = roomId, Token = "test", BuildHash = GameRoomHost.ServerBuildHash })), true);
+        }
+
+        /// <summary>房主开局（**真实 wire 路径**：StartMatchRequest 空载荷）——满员不再自动开局。</summary>
+        private static void SendStartMatch(KcpTransportClient owner)
+        {
+            owner.Send(new ArraySegment<byte>(PacketCodec.Encode(PacketType.StartMatchRequest,
+                new Proto.StartMatchRequest())), true);
+        }
+
+        // ---- 用例 ----
+
+        [Fact]
+        public void 真实传输_两客户端进两房间_各自满员开局且席位互不可见()
+        {
+            var c1 = ConnectClient();
+            var c2 = ConnectClient();
+            var ack1 = new Inbox<Proto.JoinAck>(); ack1.Wire(c1, PacketType.JoinAck);
+            var ack2 = new Inbox<Proto.JoinAck>(); ack2.Wire(c2, PacketType.JoinAck);
+            var sg1 = new Inbox<Proto.StartGame>(); sg1.Wire(c1, PacketType.StartGame);
+            var sg2 = new Inbox<Proto.StartGame>(); sg2.Wire(c2, PacketType.StartGame);
+
+            SendJoin(c1, "Room-A");
+            SendJoin(c2, "Room-B");                        // 不同房间，各只有 1 人
+
+            Assert.True(WaitFor(() => ack1.Count > 0 && ack2.Count > 0), "两端应各收到 JoinAck");
+            Assert.Equal(0, ack1.Last.PlayerId);           // 各自从 0 起——不是全局序号
+            Assert.Equal(0, ack2.Last.PlayerId);
+
+            Assert.True(_host.TryGetRoom("Room-A", out RoomRuntime roomA));
+            Assert.True(_host.TryGetRoom("Room-B", out RoomRuntime roomB));
+            Assert.NotSame(roomA, roomB);
+            Assert.Single(roomA.MemberIds());
+            Assert.Single(roomB.MemberIds());
+            Assert.False(roomA.Started, "两房各 1 人（2 人房）都不该开局");
+            Assert.False(roomB.Started);
+
+            Pump(300);
+            Assert.Equal(0, sg1.Count);                    // 未满员不得开局广播
+            Assert.Equal(0, sg2.Count);
+        }
+
+        [Fact]
+        public void 真实传输_两房快照各自独立_不串房间()
+        {
+            // 隔离在真实传输下的关键判据：两个房间都在跑时，各自客户端只收到**本房间**的帧。
+            var c1 = ConnectClient();
+            var c2 = ConnectClient();
+            var c3 = ConnectClient();
+            var c4 = ConnectClient();
+            int snapACount = 0, snapBCount = 0;
+            c1.OnData += (data, _) => { if (data.Count > 0 && data.Array[data.Offset] == (byte)PacketType.StateSnapshot) snapACount++; };
+            c3.OnData += (data, _) => { if (data.Count > 0 && data.Array[data.Offset] == (byte)PacketType.StateSnapshot) snapBCount++; };
+            var ack1 = new Inbox<Proto.JoinAck>(); ack1.Wire(c1, PacketType.JoinAck);
+            var ack3 = new Inbox<Proto.JoinAck>(); ack3.Wire(c3, PacketType.JoinAck);
+
+            SendJoin(c1, "Room-A");
+            SendJoin(c2, "Room-A");
+            SendJoin(c3, "Room-B");
+            SendJoin(c4, "Room-B");
+            Assert.True(WaitFor(() => ack1.Count > 0 && ack3.Count > 0), "两房房主应收到 JoinAck");
+            SendStartMatch(c1);                            // A 房房主开局（满员不再自动开局）
+            SendStartMatch(c3);                            // B 房房主开局
+
+            Assert.True(WaitFor(() => _host.TryGetRoom("Room-A", out var a) && a.Started && a.AuthSim.Frame > 3),
+                "A 房应开局并推帧");
+            Pump(500);
+
+            Assert.True(snapACount > 0, "A 房客户端应收到快照");
+            Assert.True(snapBCount > 0, "B 房客户端应收到快照");
+
+            _host.TryGetRoom("Room-A", out RoomRuntime roomA);
+            _host.TryGetRoom("Room-B", out RoomRuntime roomB);
+            Assert.NotSame(roomA.AuthSim, roomB.AuthSim);   // 各自独立的 Sim 状态
+        }
+
+    }
+}

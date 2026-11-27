@@ -22,17 +22,37 @@ namespace LiteGame.Business.Account.Login.Logic.Http
             _timeoutSeconds = timeoutSeconds;
             _codec = codec ?? throw new ArgumentNullException(nameof(codec));
         }
-        /// <summary>统一收发：传输 → 2xx 解析载荷 / 非 2xx 解析错误体 / 网络错分类。取消原样传播。</summary>
+        private const int GetRetryDelayMs = 300;
+
+        /// <summary>统一收发：传输 → 2xx 解析载荷 / 非 2xx 解析错误体 / 网络错分类。幂等 GET 遇瞬时网络错或 502/503/504 退避重试 1 次；取消原样传播。</summary>
         public async UniTask<MetaCall<T>> SendAsync<T>(string verb, string path, string jsonBody, string bearer,
+            Func<string, MetaCall<T>> parse, CancellationToken ct)
+        {
+            bool canRetry = string.Equals(verb, "GET", StringComparison.OrdinalIgnoreCase);
+            for (int attempt = 0; ; attempt++)
+            {
+                MetaCall<T> result = await SendOnceAsync(verb, path, jsonBody, bearer, parse, ct);
+                if (result.Ok || !canRetry || attempt >= 1 || !IsTransientFailure(result.Failure))
+                    return result;
+                await UniTask.Delay(GetRetryDelayMs, ignoreTimeScale: true, cancellationToken: ct);
+            }
+        }
+
+        private static bool IsTransientFailure(MetaFailure failure)
+            => failure != null && (failure.HttpStatus <= 0 || failure.HttpStatus == 502 || failure.HttpStatus == 503 || failure.HttpStatus == 504);
+
+        private async UniTask<MetaCall<T>> SendOnceAsync<T>(string verb, string path, string jsonBody, string bearer,
             Func<string, MetaCall<T>> parse, CancellationToken ct)
         {
             using (var request = new UnityWebRequest(_baseUrl + path, verb))
             {
                 if (jsonBody != null)
+                {
                     request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(jsonBody));
+                    request.SetRequestHeader("Content-Type", "application/json");
+                }
                 request.downloadHandler = new DownloadHandlerBuffer();
                 request.timeout = _timeoutSeconds;
-                request.SetRequestHeader("Content-Type", "application/json");
                 if (!string.IsNullOrEmpty(bearer))
                     request.SetRequestHeader("Authorization", "Bearer " + bearer);
 

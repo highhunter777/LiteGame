@@ -1,6 +1,6 @@
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Input;
 using LiteSim.Determinism;
 using System;
@@ -21,7 +21,7 @@ namespace LiteNet.Tests
 {
     /// <summary>
     /// T0-2a：房间记录的世界环——录制器按帧深拷权威世界（容量有界），
-    /// 信封往返位级一致，重放分歧帧能给出 <see cref="SimWorldDiff"/> 字段级报告。
+    /// 信封往返位级一致，重放分歧帧能给出 <see cref="WorldDiff"/> 字段级报告。
     /// </summary>
     public sealed class RoomRunWorldRingTests
     {
@@ -93,7 +93,7 @@ namespace LiteNet.Tests
             Assert.Equal(30, record.StepCount);
 
             // 最近 8 帧在窗口内；更早的帧已被覆盖
-            Assert.True(record.TryGetWorld(30, out SimWorldState last));
+            Assert.True(record.TryGetWorld(30, out WorldState last));
             Assert.Equal(30, last.Frame);
             Assert.False(record.TryGetWorld(22, out _));
             Assert.False(record.TryGetWorld(0, out _));
@@ -126,17 +126,17 @@ namespace LiteNet.Tests
         public void 世界环_DTO往返_位级一致_扰动可见()
         {
             RoomRunRecord record = RecordMatch(frames: 20, worldRingCapacity: 4);
-            Assert.True(record.TryGetWorld(20, out SimWorldState original));
+            Assert.True(record.TryGetWorld(20, out WorldState original));
 
             // DTO 往返（信封层的序列化形态）必须位级还原——否则字段级 diff 会被序列化噪声淹没
             RoomRunWorldDto dto = RoomRunWorldDto.From(original);
-            SimWorldState roundtripped = dto.ToWorld();
-            SimWorldDiff.Report clean = SimWorldDiff.Compare(original, roundtripped);
+            WorldState roundtripped = dto.ToWorld();
+            WorldDiff.Report clean = WorldDiff.Compare(original, roundtripped);
             Assert.True(clean.FullEqual, "DTO 往返必须位级一致：" + clean.ToText());
 
             // 扰动单个字段 → diff 必须指名该字段（可见性）
             roundtripped.Entities[0].Hp += 1;
-            SimWorldDiff.Report dirty = SimWorldDiff.Compare(original, roundtripped);
+            WorldDiff.Report dirty = WorldDiff.Compare(original, roundtripped);
             Assert.False(dirty.FullEqual);
             Assert.Contains(dirty.Differences, d => d.Path == "Entities[0].Hp");
         }
@@ -158,9 +158,9 @@ namespace LiteNet.Tests
             // 窗口内每帧都可取回，且世界与原记录位级一致
             for (int frame = 19; frame <= 24; frame++)
             {
-                Assert.True(record.TryGetWorld(frame, out SimWorldState before), $"frame={frame}");
-                Assert.True(decodedRecord.TryGetWorld(frame, out SimWorldState after), $"frame={frame}");
-                Assert.True(SimWorldDiff.Compare(before, after).FullEqual, $"frame={frame} 往返不一致");
+                Assert.True(record.TryGetWorld(frame, out WorldState before), $"frame={frame}");
+                Assert.True(decodedRecord.TryGetWorld(frame, out WorldState after), $"frame={frame}");
+                Assert.True(WorldDiff.Compare(before, after).FullEqual, $"frame={frame} 往返不一致");
             }
             Assert.False(decodedRecord.TryGetWorld(18, out _));
         }
@@ -178,7 +178,7 @@ namespace LiteNet.Tests
             tampered.Command.InputFrames[0].MoveX = -1f;
 
             var result = RoomReplayRunner.Replay(record, Config(), TestMaps.Greybox(),
-                CombatValues.Default, WeaponTable.Default);
+                CombatConfig.Default, WeaponCatalog.Default);
 
             Assert.False(result.Matches);
             Assert.Equal(42, result.FirstDivergenceFrame);
@@ -200,7 +200,7 @@ namespace LiteNet.Tests
             tampered.Command.InputFrames[0].MoveX = -1f;
 
             var result = RoomReplayRunner.Replay(record, Config(), TestMaps.Greybox(),
-                CombatValues.Default, WeaponTable.Default);
+                CombatConfig.Default, WeaponCatalog.Default);
 
             Assert.False(result.Matches);
             Assert.Equal(42, result.FirstDivergenceFrame);

@@ -7,7 +7,7 @@ using LiteFramework;
 using LiteNet.Quality;
 
 
-using LiteGame.Battle.Dev.Diagnostics;
+using LiteGame.Dev.Diagnostics;
 using LiteGame.Dev.WeakNet.Profile;
 using LiteGame.Dev.WeakNet.Stats;
 

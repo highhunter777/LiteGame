@@ -1,4 +1,4 @@
-using LiteSim.Combat.State;
+using LiteSim.World;
 using LiteSim.Determinism;
 using System;
 using LiteSim;
@@ -18,14 +18,14 @@ namespace LiteSim.Tests
         [Fact]
         public void CopyTo_分型表三行深拷()
         {
-            var a = new SimWorldState();
+            var a = new WorldState();
             Spawn(a, out int slot);
 
             a.Items[slot] = new ItemState { ItemDefId = 3, Count = 4, OwnerId = 42L, AgeFrames = 7 };
             a.Projectiles[slot] = new ProjectileState { ItemDefId = 3, Speed = 20f, DetonateFrame = 90, OwnerId = 42L };
             a.Zones[slot] = new ZoneState { ItemDefId = 4, Radius = 6f, RemainingFrames = 180, OwnerId = 42L };
 
-            var b = new SimWorldState();
+            var b = new WorldState();
             a.CopyTo(b);
 
             Assert.Equal(3, b.Items[slot].ItemDefId);
@@ -47,7 +47,7 @@ namespace LiteSim.Tests
         [Fact]
         public void Despawn_分型行清零_空槽校验值恒定()
         {
-            var a = new SimWorldState();
+            var a = new WorldState();
             long id = Spawn(a, out _);
 
             // 写脏分型行 → despawn → 再 spawn：新占用者看不到上一占用者的残留（§3.6 前提）
@@ -65,15 +65,15 @@ namespace LiteSim.Tests
             Assert.Equal(0f, a.Zones[slot].Radius);
 
             // 空槽校验值恒定：脏行清零后 checksum 与"从未脏过"一致
-            var clean = new SimWorldState();
+            var clean = new WorldState();
             Assert.Equal(SimChecksum.ComputeStateChecksum(clean), SimChecksum.ComputeStateChecksum(a));
         }
 
         [Fact]
         public void Checksum_双口径纳入分型表()
         {
-            var a = new SimWorldState();
-            var b = new SimWorldState();
+            var a = new WorldState();
+            var b = new WorldState();
             Spawn(a, out int slot);
             Spawn(a, out int slot2);
             Spawn(b, out int bSlot);
@@ -97,9 +97,9 @@ namespace LiteSim.Tests
             Assert.NotEqual(SimChecksum.ComputePublicChecksum(a), SimChecksum.ComputePublicChecksum(b));
         }
 
-        private static long Spawn(SimWorldState s, out int slotIndex)
+        private static long Spawn(WorldState s, out int slotIndex)
         {
-            return s.Spawn(new EntitySlot { Hp = 100 }, out slotIndex);
+            return s.Spawn(new EntityState { Hp = 100 }, out slotIndex);
         }
     }
 }

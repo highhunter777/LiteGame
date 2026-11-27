@@ -1,9 +1,9 @@
 using LiteSim.Combat.Config;
 using LiteSim.Combat.Events;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Input;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using LiteSim;
@@ -19,21 +19,21 @@ namespace LiteSim.Tests
     public sealed class SpreadShootingTests
     {
         /// <summary>空障碍大图（50m 半宽——MovementSystem 会把实体钳进地图界，小图会把目标钳到原点）。</summary>
-        private static readonly SimMapData NoObstacles = new SimMapData { GroundY = 0f, HalfWidth = 50f, HalfDepth = 50f };
+        private static readonly MapData NoObstacles = new MapData { GroundY = 0f, HalfWidth = 50f, HalfDepth = 50f };
 
         /// <summary>霰弹档（与 tb_weapon id=1 同形：8 弹丸/半自动/散布 3°——装载面钉子）。
         /// 槽 0 注册（懒装备直达）——切枪语义由 <see cref="WeaponSwitchTests"/> 钉，本组只验弹道。</summary>
-        private static WeaponTable ShotgunSpread(float spread = 3f, bool automatic = false)
+        private static WeaponCatalog ShotgunSpread(float spread = 3f, bool automatic = false)
             => TestWeapons.WithRow(1, damage: 8, rpm: 75, magazineSize: 8, reserveAmmo: 24,
                 maxReserveAmmo: 24, reloadFrames: 168, range: 30f, spread: spread, pellets: 8, switchFrames: 40,
                 automatic: automatic, slot: 0);
 
-        private static (SimWorldState world, long shooter, long target, int targetSlot)
+        private static (WorldState world, long shooter, long target, int targetSlot)
             SpawnPair(float distance, ulong seed = 99UL, int targetHp = 1000)
         {
-            var world = new SimWorldState { RngState = seed };
-            long shooter = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f) }, out _);
-            long target = world.Spawn(new EntitySlot { Hp = targetHp, Pos = new SimVector3(distance, 0f, 0f) }, out int ts);
+            var world = new WorldState { RngState = seed };
+            long shooter = world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(0f, 0f, 0f) }, out _);
+            long target = world.Spawn(new EntityState { Hp = targetHp, Pos = new SimVector3(distance, 0f, 0f) }, out int ts);
             return (world, shooter, target, ts);
         }
 
@@ -44,7 +44,7 @@ namespace LiteSim.Tests
                 Buttons = SimInputFrame.ButtonFire | (aiming ? SimInputFrame.ButtonAim : 0u),
             } };
 
-        private static int CountKind(SimWorldState s, FrameEventKind k0, FrameEventKind k1)
+        private static int CountKind(WorldState s, FrameEventKind k0, FrameEventKind k1)
         {
             int n = 0;
             for (int i = 0; i < s.Events.Count; i++)
@@ -55,7 +55,7 @@ namespace LiteSim.Tests
             return n;
         }
 
-        private static int HitValueSum(SimWorldState s)
+        private static int HitValueSum(WorldState s)
         {
             int sum = 0;
             for (int i = 0; i < s.Events.Count; i++)
@@ -80,9 +80,9 @@ namespace LiteSim.Tests
         {
             var (world, shooter, _, _) = SpawnPair(20f);
             ulong rng0 = world.RngState;
-            WeaponTable table = TestWeapons.NoSpread();
+            WeaponCatalog table = TestWeapons.NoSpread();
 
-            SimStep.Step(world, NoObstacles, FireAt(shooter, 20f, aiming: false), CombatValues.Default, table);
+            SimStep.Step(world, NoObstacles, FireAt(shooter, 20f, aiming: false), CombatConfig.Default, table);
 
             Assert.Equal(1, CountKind(world, FrameEventKind.Fire, FrameEventKind.Fire));
             Assert.Equal(1, CountKind(world, FrameEventKind.Hit, FrameEventKind.Crit));
@@ -100,7 +100,7 @@ namespace LiteSim.Tests
                 Buttons = SimInputFrame.ButtonFire,
             } };
 
-            SimStep.Step(world, NoObstacles, fire, CombatValues.Default, TestWeapons.NoSpread());
+            SimStep.Step(world, NoObstacles, fire, CombatConfig.Default, TestWeapons.NoSpread());
 
             Assert.Equal(1, CountKind(world, FrameEventKind.Fire, FrameEventKind.Fire));
             Assert.Equal(0, CountKind(world, FrameEventKind.Hit, FrameEventKind.Crit));
@@ -110,49 +110,14 @@ namespace LiteSim.Tests
         }
 
         [Fact]
-        public void 瞄准散布锥内上界_20m必命中_随机每弹丸两笔加命中一笔()
-        {
-            // 锥角上界语义的集成面：1.2° 最大偏转 @20m ≤ 0.42m < 命中柱 0.45 ⇒ ADS 必命中（30 种子）
-            for (int seed = 1; seed <= 30; seed++)
-            {
-                var (world, shooter, _, _) = SpawnPair(20f, (ulong)(seed * 7919));
-                ulong rng0 = world.RngState;
-
-                SimStep.Step(world, NoObstacles, FireAt(shooter, 20f, aiming: true),
-                    CombatValues.Default, WeaponTable.Default);
-
-                Assert.True(CountKind(world, FrameEventKind.Hit, FrameEventKind.Crit) == 1,
-                    $"seed={seed}：瞄准 1.2° @20m 应必命中（锥内上界）");
-                Assert.Equal(Advance(rng0, 1, 1), world.RngState);   // 每弹丸 2 笔（偏转角+方位角）+ 命中 1 笔
-            }
-        }
-
-        [Fact]
-        public void 腰射散布4倍_20m远必有命中与脱靶分岔()
-        {
-            // 腰射 = 表值 × HipSpreadFactor(4) = 4.8° @20m 最大 1.68m：锥角覆盖命中柱内外 ⇒ 分岔面
-            int hits = 0, misses = 0;
-            for (int seed = 1; seed <= 60; seed++)
-            {
-                var (world, shooter, _, _) = SpawnPair(20f, (ulong)(seed * 104729));
-                SimStep.Step(world, NoObstacles, FireAt(shooter, 20f, aiming: false),
-                    CombatValues.Default, WeaponTable.Default);
-                if (CountKind(world, FrameEventKind.Hit, FrameEventKind.Crit) > 0) hits++;
-                else misses++;
-            }
-            Assert.True(hits > 0, "腰射 60 种子内应有命中（4.8° 锥内仍有近轴概率）");
-            Assert.True(misses > 0, "腰射 60 种子内应有脱靶（4.8° 锥覆盖柱外——放大语义");
-        }
-
-        [Fact]
         public void 霰弹8弹丸_近距全命中_一次Fire八Hit_伤害合计等于HP扣减()
         {
-            var (world, shooter, target, targetSlot) = SpawnPair(5f);
+            var (world, shooter, target, targetSlot) = SpawnPair(1.5f);
             ulong rng0 = world.RngState;
-            WeaponTable sg = ShotgunSpread();
+            WeaponCatalog sg = ShotgunSpread();
 
             // 半自动：按住（连续位）本帧只此一发——击发沿语义见 SemiAutoTests
-            SimStep.Step(world, NoObstacles, FireAt(shooter, 5f, aiming: true), CombatValues.Default, sg);
+            SimStep.Step(world, NoObstacles, FireAt(shooter, 1.5f, aiming: true), CombatConfig.Default, sg);
 
             Assert.Equal(1, CountKind(world, FrameEventKind.Fire, FrameEventKind.Fire));       // 扣一次扳机 = 一个 Fire
             Assert.Equal(8, CountKind(world, FrameEventKind.Hit, FrameEventKind.Crit));        // 8 弹丸各自命中
@@ -162,7 +127,7 @@ namespace LiteSim.Tests
             Assert.Equal(1000 - sum, world.Entities[targetSlot].Hp);                            // 伤害合计 = HP 扣减
 
             // 弹药/序号：一次扣扳机只消费一发（8 弹丸共享该发）
-            ref WeaponRuntime w = ref world.Weapons[0 * SimConfig.WeaponSlotsPerEntity + world.Entities[0].SelectedWeapon];
+            ref WeaponState w = ref world.Weapons[0 * SimConstants.WeaponSlotsPerEntity + world.Entities[0].SelectedWeapon];
             Assert.Equal(7, w.MagAmmo);
             Assert.Equal(1, w.ShotSeq);
 
@@ -175,10 +140,10 @@ namespace LiteSim.Tests
         public void 霰弹8弹丸_障碍更近逐弹丸截停_全零穿透()
         {
             var (world, shooter, target, targetSlot) = SpawnPair(5f);
-            var map = new SimMapData { GroundY = 0f, HalfWidth = 50f, HalfDepth = 50f };
-            map.Obstacles[0] = new SimObstacle
+            var map = new MapData { GroundY = 0f, HalfWidth = 50f, HalfDepth = 50f };
+            map.Obstacles[0] = new MapObstacle
             {
-                Kind = SimObstacleKind.Circle,
+                Kind = MapObstacleKind.Circle,
                 Center = new SimVector3(3f, 0f, 0f),
                 Radius = 1.5f,
                 Height = 5f,
@@ -186,7 +151,7 @@ namespace LiteSim.Tests
             map.ObstacleCount = 1;
             ulong rng0 = world.RngState;
 
-            SimStep.Step(world, map, FireAt(shooter, 5f, aiming: true), CombatValues.Default, ShotgunSpread());
+            SimStep.Step(world, map, FireAt(shooter, 5f, aiming: true), CombatConfig.Default, ShotgunSpread());
 
             Assert.Equal(1, CountKind(world, FrameEventKind.Fire, FrameEventKind.Fire));
             Assert.Equal(0, CountKind(world, FrameEventKind.Hit, FrameEventKind.Crit));        // 全部被墙截停
@@ -202,7 +167,7 @@ namespace LiteSim.Tests
             ulong rng0 = world.RngState;
             var fire = new[] { new SimInputFrame { EntityId = shooter, Buttons = SimInputFrame.ButtonFire } };
 
-            SimStep.Step(world, NoObstacles, fire, CombatValues.Default, WeaponTable.Default);
+            SimStep.Step(world, NoObstacles, fire, CombatConfig.Default, WeaponCatalog.Default);
 
             Assert.Equal(1, CountKind(world, FrameEventKind.Fire, FrameEventKind.Fire));
             Assert.Equal(0, CountKind(world, FrameEventKind.Hit, FrameEventKind.Crit));

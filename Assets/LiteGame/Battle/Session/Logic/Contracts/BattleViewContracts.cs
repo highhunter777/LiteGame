@@ -32,13 +32,13 @@ namespace LiteGame.Battle.Session.Logic.Contracts
         void OnReconcile(int frame);
 
         /// <summary>帧事件交付（逻辑帧边界；事件在 <paramref name="state"/> 的事件缓冲内）。</summary>
-        void OnFrameEvents(SimWorldState state);
+        void OnFrameEvents(WorldState state);
 
         /// <summary>本地实体对齐（首份快照确定本地槽位后调用）。</summary>
         void AlignLocal(long entityId);
 
         /// <summary>推入权威快照（视图插值源轮转；完整捕获而非增量）。</summary>
-        void OnAuthoritativeSnapshot(SimWorldStateSnapshot snapshot);
+        void OnAuthoritativeSnapshot(WorldSnapshot snapshot);
 
         /// <summary>写入房级快照频率（Hz；JoinAck 权威值，插值窗口随之派生）。</summary>
         void SetSnapshotHz(int hz);

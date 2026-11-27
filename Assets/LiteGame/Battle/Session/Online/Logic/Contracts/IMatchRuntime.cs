@@ -24,7 +24,7 @@ namespace LiteGame.Battle.Session.Online.Logic.Contracts
         MatchTestRules Rules { get; }
 
         /// <summary>地图提供委托（行键 → 判定图；装配根从 Map 域投影，LiteSim 类型过端口）。</summary>
-        Func<int, SimMapData> Maps { get; }
+        Func<int, MapData> Maps { get; }
 
         /// <summary>地图行键裁决委托（JoinAck 的 MapId → 表行键；装配根绑单源裁决）。</summary>
         Func<int, int> ResolveMapId { get; }

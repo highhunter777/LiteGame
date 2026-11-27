@@ -11,10 +11,7 @@ namespace LiteFramework.Core.Tests
     public sealed class DevStaticReadAllowlistTests
     {
         /// <summary>存量直读基线（只减不增；新增文件必须改经 <c>IDevSession</c>）。</summary>
-        private static readonly HashSet<string> Allowed = new HashSet<string>(StringComparer.Ordinal)
-        {
-            "Assets/LiteGame/Editor/Baking/Body/HeadHitLineTuner.cs",
-        };
+        private static readonly HashSet<string> Allowed = new HashSet<string>(StringComparer.Ordinal);
 
         [Fact]
         public void TestModeRuntime直读仅限基线文件()

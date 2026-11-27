@@ -38,7 +38,7 @@ namespace LiteGame.Battle.Session.Online.Logic.Network
         event Action<OwnerChanged> OwnerChanged;
         event Action<RoomSeats> RoomSeatsChanged;
         event Action<StartGame> StartGameReceived;
-        event Action<StateSnapshot> SnapshotReceived;
+        event Action<ArraySegment<byte>> SnapshotReceived;
         event Action<CombatEventBatch> CombatEventsReceived;
         event Action<MatchEnded> MatchEndedReceived;
         event Action<ReconnectResponse> ReconnectResponseReceived;

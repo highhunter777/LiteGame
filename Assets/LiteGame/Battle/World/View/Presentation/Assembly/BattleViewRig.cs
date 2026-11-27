@@ -1,4 +1,5 @@
 using LiteGame.App.Contracts;
+using LiteGame.Battle.Combat.Weapons.Presentation;
 using LiteGame.Battle.World.Camera.Presentation;
 using LiteGame.Battle.Combat.Characters.Presentation;
 using LiteGame.Battle.Combat.Characters.Presentation.RootMotion;
@@ -10,6 +11,7 @@ using LiteGame.Battle.Hud.Presentation.Crosshair;
 using LiteGame.Battle.Hud.Presentation.Model;
 using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.Battle.Combat.Input.Presentation;
+using LiteGame.Battle.ShootingRange.Presentation;
 using LiteGame.Battle.Session.Local.Logic;
 using LiteGame.Battle.Session.Logic;
 using LiteGame.Battle.Session.Logic.Contracts;
@@ -35,7 +37,8 @@ using LiteFramework.Services.Content.Loading;
 using LiteGame.HotFramework.Vfx;
 using LiteSim.World;
 using LiteSim.Map;
-using LiteSim.Weapons;
+using LiteSim.Pipeline;
+using LiteSim.Weapon;
 using LiteFramework.Core.Event;
 using LiteNet.Quality;
 
@@ -51,7 +54,8 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
         private readonly InputService _input;       // 输入服务（设备源注入/清派发状态）
         private readonly ICameraService _camera;     // 相机服务（Cinemachine 适配器；装配根建、跨对局复用）
         private readonly CommandBus _commands;    // 命令总线（传送命令化：撤销/重做/排队派发）
-        private readonly global::LiteGame.Battle.Session.Local.Logic.Contracts.IDevSession _dev;  // 开发会话端口（激光/飘字开关；可空 = 测试装配）
+        private readonly Func<bool?> _laserSightOverride;
+        private readonly Func<bool> _damageNumbersEnabled;
         private readonly ClientScope _viewScope;     // 视图资源（prefab 租约/视图根）自有作用域
 
         private readonly BattleViewAssets _assets;
@@ -65,10 +69,12 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
         private GameObject _viewRootGo;
         private IDisposable _teleportReg;            // 传送命令处理器注册（进房登记 / 离场注销）
         private readonly Action<SimVector3> _teleportDispatch;   // 传送分发（产品侧注入本地服宿主钩子）
-        private IBattleDevOverlay _devOverlay;             // 开发叠加层（爆头绘制/自瞄验证；开发装配提供，发布 = null）
+        private IBattleDevOverlay _devOverlay;
+        private ShootingRangePanelDriver _rangePanel;             // 开发叠加层（爆头绘制/自瞄验证；开发装配提供，发布 = null）
         private WeaponGripCatalog _gripCatalog;            // 持枪数据（grip.bin 装载；null = 降级）
         private readonly RootMotionDigestHolder _rootMotionDigest;   // 根位移摘要登记口（容器装配期注册；null = 测试装配）
         private readonly BattleStrategyProfile _strategy;             // 策略表投影（HUD 排行/伤害数字参数）
+        private readonly WeaponPresentationCatalog _weaponPresentation; // 武器表现目录投影
         private RootMotionCatalog _rootMotionCatalog;                // 根位移数据（rootmotion.bin 装载；对局必备）
         private bool _disposed;
 
@@ -77,10 +83,10 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
         internal BattleViewRig(IContentService content, InputService input, ICameraService camera,
             ClientScope account, IVfxService vfx = null, global::LiteFramework.Core.Clock.IWorldClock worldClock = null,
             AudioService audio = null, CommandBus commands = null, CrosshairFeelProfile crosshairFeel = null,
-            global::LiteGame.Battle.Session.Local.Logic.Contracts.IDevSession dev = null,
+            Func<bool?> laserSightOverride = null, Func<bool> damageNumbersEnabled = null,
             IBattleDevOverlay devOverlay = null, Action<SimVector3> teleportDispatch = null,
             IBattleLookPreferences lookPreferences = null, RootMotionDigestHolder rootMotionDigest = null,
-            BattleStrategyProfile? strategy = null)
+            BattleStrategyProfile? strategy = null, WeaponPresentationCatalog weaponPresentation = null)
         {
             if (content == null) throw new ArgumentNullException(nameof(content));
             if (account == null) throw new ArgumentNullException(nameof(account));
@@ -88,11 +94,13 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
             _input = input;
             _camera = camera;
             _commands = commands;
-            _dev = dev;
+            _laserSightOverride = laserSightOverride;
+            _damageNumbersEnabled = damageNumbersEnabled;
             _devOverlay = devOverlay;
             _teleportDispatch = teleportDispatch;
             _rootMotionDigest = rootMotionDigest;
             _strategy = strategy ?? BattleStrategyProfile.Default;
+            _weaponPresentation = weaponPresentation ?? WeaponPresentationCatalog.Default;
 
             _viewScope = account.CreateChild("BattleView");
             try
@@ -101,10 +109,10 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
                 if (Application.isPlaying) UnityEngine.Object.DontDestroyOnLoad(_viewRootGo);
                 _viewRoot = _viewRootGo.transform;
 
-                _assets = new BattleViewAssets(content, _viewScope, _viewRoot);
+                _assets = new BattleViewAssets(content, _viewScope, _viewRoot, _weaponPresentation);
                 _hudAssembler = new BattleHudAssembler(crosshairFeel, _strategy);
-                _feedbackAssembler = new BattleFeedbackAssembler(vfx, audio, worldClock, camera, _assets, _viewRoot, dev,
-                    _strategy);
+                _feedbackAssembler = new BattleFeedbackAssembler(vfx, audio, worldClock, camera, _assets, _viewRoot, damageNumbersEnabled,
+                    _strategy, _weaponPresentation);
                 _lookController = new BattleLookController(input, camera, lookPreferences);   // 视角偏好（可空 = 纯机制常量）
             }
             catch (Exception failure)
@@ -236,10 +244,11 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
         {
             if (_disposed) throw new ObjectDisposedException(nameof(BattleViewRig));
             _context = context ?? throw new ArgumentNullException(nameof(context));
-            SimWorldState state = context.Sim.State;
+            WorldState state = context.Sim.State;
             AttachCore(state, context.Weapons, context.Events, context.AttachView, context.AimMoveSpeed,
                 context.Map, context.CombatFeed, () => context.AuthorityState ?? state,
                 () => context.NetworkQuality, openBattleMenu);
+            _devOverlay?.SetAimPointSource(() => _lookController.AimPoint);
             _devOverlay?.Attach(context.Sim, context.LocalEntityId, _input,
                 consumer => _feedbackAssembler.Register(consumer));
             context.AttachInput(_input);
@@ -255,21 +264,28 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
         internal void AttachOffline(OfflineTrainingSession session, Action openBattleMenu)
         {
             if (_disposed) throw new ObjectDisposedException(nameof(BattleViewRig));
-            SimWorldState state = session.State;
+            WorldState state = session.State;
             AttachCore(state, session.Weapons, session.Events, session.AttachView, session.AimMoveSpeed,
                 session.Map, session.CombatFeed, () => state, null, openBattleMenu);
+            _devOverlay?.SetAimPointSource(() => _lookController.AimPoint);
+            _devOverlay?.AttachOffline(state, _viewAssembler.EntityView.LocalEntityId, _input,
+                consumer => _feedbackAssembler.Register(consumer));
+            if (session.IsTrainingRange)
+                _rangePanel = new ShootingRangePanelDriver(session, _input, _assets.HudView?.ShootingRangePanel);
         }
 
-        private void AttachCore(SimWorldState state, WeaponTable weapons, IEventBus events,
-            Action<IBattleView> attachView, float aimMoveSpeed, SimMapData map, PublicCombatFeed feed,
-            Func<SimWorldState> publicState, Func<NetworkQuality> quality, Action openBattleMenu)
+        private void AttachCore(WorldState state, WeaponCatalog weapons, IEventBus events,
+            Action<IBattleView> attachView, float aimMoveSpeed, MapData map, PublicCombatFeed feed,
+            Func<WorldState> publicState, Func<NetworkQuality> quality, Action openBattleMenu)
         {
             UnityEngine.Events.UnityAction menuClick =
                 openBattleMenu != null ? new UnityEngine.Events.UnityAction(openBattleMenu) : null;
 
             _viewAssembler.AttachEntityView(state, weapons, events, attachView,
                 _viewRoot, _assets.Prefab, _camera, aimMoveSpeed,
-                aimPointOf: () => _lookController.AimPoint, gripCatalog: _gripCatalog);
+                aimPointOf: () => _lookController.AimPoint, gripCatalog: _gripCatalog,
+                weaponPresentation: _weaponPresentation, weaponPrefabs: _assets.WeaponPrefabs,
+                archetypeControllers: _assets.ArchetypeControllers, map: map);
 
             HitFeedbackDispatcher dispatcher = _feedbackAssembler.CreateDispatcher(_viewAssembler.EntityView);
             Func<long> localEntityIdOf = () => _viewAssembler.EntityView.LocalEntityId;
@@ -278,13 +294,17 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
             var respawnFacts = new BattleReadModel(publicState, localEntityIdOf, _viewAssembler.IsLocalDead);
             var hudModel = new BattleHudModel(predictedFacts, publicFacts, respawnFacts, localEntityIdOf, quality, feed);
             _hudAssembler.Attach(_viewAssembler.EntityView, _input,
-                _assets.HudView, _assets.TakeHudInstance(), menuClick, dispatcher, hudModel);
+                _assets.HudView, _assets.TakeHudInstance(), menuClick, dispatcher, hudModel,
+                weaponNameOf: WeaponDisplayNameOf,
+                resolveKillWeaponDefId: (killerId, weaponSlot) => ResolveKillWeaponDefId(state, weapons, killerId, weaponSlot));
 
-            _viewAssembler.AttachLaser(_input, _assets.LaserBeam, state, map, _dev);
-            _viewAssembler.AttachProtectionFx(_assets.ProtectionShellLease);
+            _input?.SetAimMap(map);
+            _viewAssembler.AttachLaser(_input, _assets.LaserBeam, state, map, _laserSightOverride, _weaponPresentation);
+            _viewAssembler.AttachProtectionFx(_assets.BodyGlowMaterialLease);
             _hudAssembler.AttachRespawnHud(dispatcher);
-            _lookController.Attach(_viewAssembler.EntityView);
-            _feedbackAssembler.AttachConsumers(feed, _viewAssembler.EntityView);
+            _lookController.Attach(_viewAssembler.EntityView, _weaponPresentation, _hudAssembler.ScopeOverlay);
+            _feedbackAssembler.AttachConsumers(feed, _viewAssembler.EntityView,
+                _viewAssembler.ActiveMuzzleOf, _viewAssembler.NotifyWeaponFire);
             AttachInputWiring();
             Log.Info($"view-attached prefab={BattleViewAssets.EntityPrefab}", GameLogTags.Battle);
         }
@@ -299,7 +319,9 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
             _hudAssembler.Tick(elapseSeconds);
             _viewAssembler.TickWorldFx();
             _feedbackAssembler.TickVisual();
+            _rangePanel?.Tick();
             _lookController.Tick(elapseSeconds);
+            _hudAssembler.Crosshair?.SetScoped(_lookController.IsScoped);
         }
 
         /// <summary>渲染帧采样**之前**的诊断件驱动（编辑器专用；release 空实现）：自瞄验证件要替换输入源，
@@ -329,6 +351,34 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
             _camera?.Reset();                                     // 镜头重新落位（不从上一局位置飞过来）
         }
 
+        private static int ResolveKillWeaponDefId(WorldState state, WeaponCatalog weapons, long killerId, int weaponSlot)
+        {
+            if (state != null && killerId != 0L && state.TryResolve(killerId, out int entitySlot)
+                && weaponSlot >= 0 && weaponSlot < SimConstants.WeaponSlotsPerEntity)
+            {
+                int defId = state.Weapons[entitySlot * SimConstants.WeaponSlotsPerEntity + weaponSlot].WeaponDefId;
+                if (defId >= 0) return defId;
+            }
+            if (weapons != null && weaponSlot >= 0 && weapons.TryGetSlotDefault(weaponSlot, out int fallback))
+                return fallback;
+            return weaponSlot;
+        }
+
+        private static string WeaponDisplayNameOf(int weaponDefId) => weaponDefId switch
+        {
+            0 => "M4A1",
+            1 => "BENELLI M4",
+            2 => "AK-74",
+            3 => "M249 SAW",
+            4 => "M107 DMR",
+            5 => "AWM SNIPER",
+            6 => "KRISS VECTOR",
+            7 => "UZI",
+            8 => "KNIFE",
+            9 => "M1911",
+            _ => weaponDefId >= 0 ? $"WPN-{weaponDefId}" : string.Empty,
+        };
+
         /// <summary>拆视图（按相位逆序：消费者 → 分发器 → 视图 → 根件 → 作用域）。不触发对局结束——那是流程层的裁决。</summary>
         public void Dispose()
         {
@@ -345,6 +395,7 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
             cleanup.Try(_hudAssembler.DisposeMatchTimer, nameof(BattleHudAssembler.DisposeMatchTimer));
             cleanup.Try(_hudAssembler.DisposePanel, nameof(BattleHudAssembler.DisposePanel));
             cleanup.Try(_hudAssembler.DisposeRespawnHud, nameof(BattleHudAssembler.DisposeRespawnHud));
+            cleanup.Try(_hudAssembler.DisposeLoadoutPanel, nameof(BattleHudAssembler.DisposeLoadoutPanel));
             cleanup.Try(_hudAssembler.DisposeCrosshair, nameof(BattleHudAssembler.DisposeCrosshair));
             cleanup.Try(_viewAssembler.DisposeLaser, nameof(BattleViewSceneAssembler.DisposeLaser));
             cleanup.Try(_viewAssembler.DisposeProtectionFx, nameof(BattleViewSceneAssembler.DisposeProtectionFx));
@@ -359,8 +410,12 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
             IBattleDevOverlay devOverlay = _devOverlay;
             _devOverlay = null;
             cleanup.Try(() => devOverlay?.Detach(), nameof(_devOverlay));
+            ShootingRangePanelDriver rangePanel = _rangePanel;
+            _rangePanel = null;
+            cleanup.Try(() => rangePanel?.Dispose(), nameof(_rangePanel));
             cleanup.Try(_feedbackAssembler.DisposeDispatcher, nameof(BattleFeedbackAssembler.DisposeDispatcher));
             cleanup.Try(_lookController.Dispose, nameof(BattleLookController));
+            cleanup.Try(() => _input?.ClearAimMap(), nameof(InputService.ClearAimMap));
             BattleContext context = _context;
             _context = null;
             cleanup.Try(() => context?.AttachInput(null), nameof(BattleContext.AttachInput));

@@ -13,44 +13,70 @@ namespace cfg
 {
 public partial class Tables
 {
-    public Tbmap Tbmap {get; }
-    public Tbbattlestrategy Tbbattlestrategy {get; }
-    public Tbcombatgeom Tbcombatgeom {get; }
-    public Tbcombatnum Tbcombatnum {get; }
-    public Tbcontententry Tbcontententry {get; }
-    public Tbcrosshair Tbcrosshair {get; }
-    public Tbentityconfig Tbentityconfig {get; }
-    public Tbitemconfig Tbitemconfig {get; }
-    public Tbltext Tbltext {get; }
-    public Tbmovementconfig Tbmovementconfig {get; }
-    public Tbstrategy Tbstrategy {get; }
-    public Tbweapon Tbweapon {get; }
+    public TbMap TbMap {get; }
+    /// <summary>
+    /// 道具表（类型 + 刷新/拾取/携带/使用 + 各类型效果数值）
+    /// </summary>
+    public TbItem TbItem {get; }
+    /// <summary>
+    /// 移动数值表（重力唯一表源；走跑冲/滑铲/跳跃/位移数值）
+    /// </summary>
+    public TbMovement TbMovement {get; }
+    /// <summary>
+    /// 实体配置表（默认角色出生生命值；按实体定义扩展）
+    /// </summary>
+    public TbEntity TbEntity {get; }
+    /// <summary>
+    /// LText 文案表（key→zh/en；BindLocale 数据源——表现层）
+    /// </summary>
+    public TbLText TbLText {get; }
+    /// <summary>
+    /// 准心调参表（表现域：静态满张/连发张开/后坐——按武器一行）
+    /// </summary>
+    public TbCrosshair TbCrosshair {get; }
+    /// <summary>
+    /// B3 战斗策略键值表（规则四值/排行/伤害数字参数；缺行回落 C# 默认）
+    /// </summary>
+    public TbBattleStrategy TbBattleStrategy {get; }
+    /// <summary>
+    /// 战斗数值表（移速/射程/伤害；重力归移动表，出生 HP 归实体表）
+    /// </summary>
+    public TbCombat TbCombat {get; }
+    /// <summary>
+    /// 判定几何 13 列（身位/命中/枪口/规则；两端同源）
+    /// </summary>
+    public TbCombatGeom TbCombatGeom {get; }
+    /// <summary>
+    /// 人形多胶囊受击盒（7 胶囊——头/胸/腹/双臂/双腿）
+    /// </summary>
+    public TbHitbox TbHitbox {get; }
+    /// <summary>
+    /// 武器表（射速/弹药/换弹/伤害/射程/散布）
+    /// </summary>
+    public TbWeapon TbWeapon {get; }
 
     public Tables(System.Func<string, ByteBuf> loader)
     {
-        Tbmap = new Tbmap(loader("tbmap"));
-        Tbbattlestrategy = new Tbbattlestrategy(loader("tbbattlestrategy"));
-        Tbcombatgeom = new Tbcombatgeom(loader("tbcombatgeom"));
-        Tbcombatnum = new Tbcombatnum(loader("tbcombatnum"));
-        Tbcontententry = new Tbcontententry(loader("tbcontententry"));
-        Tbcrosshair = new Tbcrosshair(loader("tbcrosshair"));
-        Tbentityconfig = new Tbentityconfig(loader("tbentityconfig"));
-        Tbitemconfig = new Tbitemconfig(loader("tbitemconfig"));
-        Tbltext = new Tbltext(loader("tbltext"));
-        Tbmovementconfig = new Tbmovementconfig(loader("tbmovementconfig"));
-        Tbstrategy = new Tbstrategy(loader("tbstrategy"));
-        Tbweapon = new Tbweapon(loader("tbweapon"));
+        TbMap = new TbMap(loader("tbmap"));
+        TbItem = new TbItem(loader("tbitem"));
+        TbMovement = new TbMovement(loader("tbmovement"));
+        TbEntity = new TbEntity(loader("tbentity"));
+        TbLText = new TbLText(loader("tbltext"));
+        TbCrosshair = new TbCrosshair(loader("tbcrosshair"));
+        TbBattleStrategy = new TbBattleStrategy(loader("tbbattlestrategy"));
+        TbCombat = new TbCombat(loader("tbcombat"));
+        TbCombatGeom = new TbCombatGeom(loader("tbcombatgeom"));
+        TbHitbox = new TbHitbox(loader("tbhitbox"));
+        TbWeapon = new TbWeapon(loader("tbweapon"));
         ResolveRef();
     }
     
     private void ResolveRef()
     {
-        Tbcontententry.ResolveRef(this);
-        Tbcrosshair.ResolveRef(this);
-        Tbitemconfig.ResolveRef(this);
-        Tbltext.ResolveRef(this);
-        Tbstrategy.ResolveRef(this);
-        Tbweapon.ResolveRef(this);
+        TbItem.ResolveRef(this);
+        TbLText.ResolveRef(this);
+        TbCrosshair.ResolveRef(this);
+        TbWeapon.ResolveRef(this);
     }
 }
 

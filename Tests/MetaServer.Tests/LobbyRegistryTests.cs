@@ -136,6 +136,10 @@ namespace Server.Apps.Meta.Tests
                 Reject(registry, Command("r1", address: "host:0")));
             Assert.Equal("address",
                 Reject(registry, Command("r1", address: "host:70000")));
+            Assert.Equal("address", Reject(registry, Command("r1", address: "::1")));
+            Assert.Equal("address", Reject(registry, Command("r1", address: "2001:db8::1:7777")));
+            Assert.Equal("address", Reject(registry, Command("r1", address: "[127.0.0.1]:7777")));
+            Assert.Equal(InstanceRegistry.RegisterResult.Accepted, registry.Register(Command("ipv6-ok", address: "[::1]:7777"), out _));
             Assert.Equal("maxRooms",
                 Reject(registry, Command("r1", maxRooms: 0)));
             Assert.Equal("roomCount",

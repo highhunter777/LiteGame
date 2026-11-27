@@ -1,5 +1,6 @@
 using LiteGame.App.Content.Projections;
 using LiteGame.Battle.Combat.Feedback.Presentation;
+using LiteGame.Battle.Combat.Weapons.Presentation;
 using LiteGame.App.Contracts;
 using LiteSim.Combat.Config;
 using LiteSim.Config;
@@ -13,7 +14,7 @@ using LiteFramework;
 
 using LiteSim;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Movement;
 using Luban;
 using cfg;
@@ -51,7 +52,7 @@ namespace LiteGame.App.Content.Config
 
         /// <param name="combatOverrides">判定参数覆写合并（可空；null = 不合并，数值即表值）。</param>
         public ConfigService(Func<string, CancellationToken, UniTask<byte[]>> bytesProvider,
-            Func<CombatValues, CombatValues> combatOverrides = null,
+            Func<CombatConfig, CombatConfig> combatOverrides = null,
             ICandidateConfigSource candidateConfig = null)
         {
             _bytesProvider = bytesProvider ?? throw new ArgumentNullException(nameof(bytesProvider));
@@ -97,7 +98,7 @@ namespace LiteGame.App.Content.Config
         }
 
         /// <summary>表装载的判定数值（合并前保存；不含覆写）。未装载即访问抛——与 <see cref="Tables"/> 同判据。</summary>
-        public WeaponTable Weapons
+        public WeaponCatalog Weapons
         {
             get
             {
@@ -106,7 +107,17 @@ namespace LiteGame.App.Content.Config
             }
         }
 
-        public CombatValues TableCombatValues
+        /// <summary>表装载的客户端武器表现目录（Prefab/音效/激光/后坐参数）。</summary>
+        public WeaponPresentationCatalog WeaponPresentation
+        {
+            get
+            {
+                if (!Loaded) throw new InvalidOperationException("配置未加载，武器表现目录不可读");
+                return _battle.WeaponPresentation;
+            }
+        }
+
+        public CombatConfig TableCombatValues
         {
             get
             {
@@ -161,7 +172,7 @@ namespace LiteGame.App.Content.Config
             // 策略表投影先于发布构建：非法值在"触碰已发布状态"之前 fail-fast。
             BattleStrategyProfile strategy = _battle.Prepare(candidate);
 
-            // ③ 校验 + 原子发布 + 回填（顺序钉死：发布失败 → Loaded 保持 false、CombatConfig 不动）。
+            // ③ 校验 + 原子发布 + 回填（顺序钉死：发布失败 → Loaded 保持 false、CombatConfigPort 不动）。
             _snapshots.Publish(candidate);                 // 校验失败抛（保留旧版/空态），版本 +1
             GameplayDigestBase = TableLayout.ComputeGameplayDigestBase(cache);   // 数据身份基摘要（与本次装载同一批字节；发布后同刻绑定）
             _battle.Publish(candidate, strategy);

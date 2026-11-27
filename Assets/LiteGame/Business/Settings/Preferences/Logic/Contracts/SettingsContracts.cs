@@ -26,6 +26,8 @@ namespace LiteGame.Business.Settings.Preferences.Logic.Contracts
         int FrameRate { get; }
         int VSync { get; }
         bool InvertLookY { get; }
+        int AdsMode { get; }
+        int ShoulderSide { get; }
 
         // ---- 写/动作 ----
 
@@ -41,6 +43,8 @@ namespace LiteGame.Business.Settings.Preferences.Logic.Contracts
         void SetLookSensitivity(float multiplier);
         void SetAdsSensitivity(float multiplier);
         void SetInvertLookY(bool on);
+        void SetAdsMode(int mode);
+        void SetShoulderSide(int side);
         void ResetDefaults();
         void Save();
     }
@@ -62,5 +66,46 @@ namespace LiteGame.Business.Settings.Preferences.Logic.Contracts
             => string.Equals(code, English, StringComparison.Ordinal) ? 1 : 0;
 
         public static string Normalize(string code) => CodeAt(IndexOf(code));
+    }
+
+    /// <summary>视角偏好变更领域事件；由设置模块发布，战斗视角投影订阅刷新。</summary>
+    public sealed class LookPreferencesChangedEvent
+    {
+        public float LookSensitivity { get; }
+        public float AdsSensitivity { get; }
+        public bool InvertLookY { get; }
+        public bool ToggleAds { get; }
+        public bool LeftShoulder { get; }
+
+        public LookPreferencesChangedEvent(float lookSensitivity, float adsSensitivity, bool invertLookY,
+            bool toggleAds = false, bool leftShoulder = false)
+        {
+            LookSensitivity = lookSensitivity;
+            AdsSensitivity = adsSensitivity;
+            InvertLookY = invertLookY;
+            ToggleAds = toggleAds;
+            LeftShoulder = leftShoulder;
+        }
+    }
+
+    /// <summary>音频设置变更领域事件；由设置模块发布，音频生效器订阅应用。</summary>
+    public sealed class AudioSettingsChangedEvent
+    {
+        public float MasterVolume { get; }
+        public bool SoundEnabled { get; }
+
+        public AudioSettingsChangedEvent(float masterVolume, bool soundEnabled)
+        {
+            MasterVolume = masterVolume;
+            SoundEnabled = soundEnabled;
+        }
+    }
+
+    /// <summary>语言设置变更领域事件；由设置模块发布，本地化服务订阅切换语言。</summary>
+    public sealed class LanguageSettingsChangedEvent
+    {
+        public string Language { get; }
+
+        public LanguageSettingsChangedEvent(string language) => Language = language ?? LanguageOptions.Default;
     }
 }

@@ -1,4 +1,5 @@
 using LiteGame.Battle.Session.Local.Logic.Contracts;
+using LiteGame.Battle.Combat.Weapons.Presentation;
 using LiteGame.Battle.Combat.Weapons.Presentation.Fx;
 using LiteGame.App.Contracts;
 using LiteGame.Battle.World.Camera.Presentation;
@@ -33,8 +34,9 @@ namespace LiteGame.Battle.Combat.Feedback.Presentation
         private readonly ICameraService _camera;
         private readonly BattleViewAssets _assets;
         private readonly Transform _viewRoot;
-        private readonly IDevSession _dev;            // 开发会话端口（伤害数字开关；可空 = 测试装配）
+        private readonly Func<bool> _damageNumbersEnabled; // 可选伤害数字显隐开关（可空 = 恒显）
         private readonly BattleStrategyProfile _strategy;   // 策略表投影（伤害数字样式/轨道参数）
+        private readonly WeaponPresentationCatalog _weaponPresentation;
 
         private HitFeedbackDispatcher _dispatcher;
         private AuthoritativeCombatFeedback _authority;
@@ -45,12 +47,13 @@ namespace LiteGame.Battle.Combat.Feedback.Presentation
 
         private BattleMuzzleFlashDriver _muzzleFlash;
         private BattleImpactFxDriver _impactFx;
+        private BattleTracerDriver _tracers;
         private BattleRemoteMuzzleFlashDriver _remoteFire;
         private BattleAudioDriver _battleAudio;
 
         public BattleFeedbackAssembler(IVfxService vfx, AudioService audio, IWorldClock worldClock,
-            ICameraService camera, BattleViewAssets assets, Transform viewRoot, IDevSession dev = null,
-            BattleStrategyProfile? strategy = null)
+            ICameraService camera, BattleViewAssets assets, Transform viewRoot, Func<bool> damageNumbersEnabled = null,
+            BattleStrategyProfile? strategy = null, WeaponPresentationCatalog weaponPresentation = null)
         {
             _vfx = vfx;
             _audio = audio;
@@ -58,8 +61,9 @@ namespace LiteGame.Battle.Combat.Feedback.Presentation
             _camera = camera;
             _assets = assets ?? throw new ArgumentNullException(nameof(assets));
             _viewRoot = viewRoot ?? throw new ArgumentNullException(nameof(viewRoot));
-            _dev = dev;
+            _damageNumbersEnabled = damageNumbersEnabled;
             _strategy = strategy ?? BattleStrategyProfile.Default;   // 缺省 = 常量档（测试/降级装配）
+            _weaponPresentation = weaponPresentation ?? WeaponPresentationCatalog.Default;
         }
 
         public HitFeedbackDispatcher Dispatcher => _dispatcher;
@@ -75,23 +79,26 @@ namespace LiteGame.Battle.Combat.Feedback.Presentation
         public void Register(IHitFeedbackConsumer consumer) => _dispatcher?.Register(consumer);
 
         /// <summary>建反馈消费者并接线（伤害数字 → 战斗特效 → 远端火光 → 对局音效 → 权威反馈）。</summary>
-        public void AttachConsumers(PublicCombatFeed feed, BattleEntityView view)
+        public void AttachConsumers(PublicCombatFeed feed, BattleEntityView view,
+            Func<int, Transform> activeMuzzleOf = null, Action<int> onFireSlot = null)
         {
             AttachDamageNumbers(view);
-            AttachCombatFx(view);
-            AttachRemoteFireFx(feed, view);
-            AttachAudio();
+            AttachCombatFx(view, activeMuzzleOf, onFireSlot);
+            AttachRemoteFireFx(feed, view, activeMuzzleOf, onFireSlot);
+            AttachAudio(view);
             _authority = new AuthoritativeCombatFeedback(feed, view, _dispatcher);
         }
 
         /// <summary>权威命中/击杀队列 → 分发器（先于 HUD/消费者）。</summary>
         public void TickAuthority() => _authority?.Tick();
 
-        /// <summary>帧事件消费者：伤害数字 → 远端火光（同帧顺序固定）。</summary>
+        /// <summary>帧事件消费者：伤害数字 → 体积曳光弹 → 远端火光 → 切枪音效（同帧顺序固定）。</summary>
         public void TickVisual()
         {
             _damageNumbers?.Tick();
+            _tracers?.Tick(Time.unscaledDeltaTime);
             _remoteFire?.Tick();
+            _battleAudio?.Tick();
         }
 
         public void DisposeRemoteFire()
@@ -112,6 +119,8 @@ namespace LiteGame.Battle.Combat.Feedback.Presentation
             _muzzleFlash = null;
             _impactFx?.Dispose();
             _impactFx = null;
+            _tracers?.Dispose();
+            _tracers = null;
         }
 
         public void DisposeAuthority()
@@ -154,7 +163,7 @@ namespace LiteGame.Battle.Combat.Feedback.Presentation
             _damageNumbers = new BattleDamageNumberDriver(view, NewDamageNumber, _worldClock,
                 cameraOf: RenderCameraOf(),       // billboard 面对局渲染相机（非 Camera.main——叠加形态会拿错）
                 materials: _assets.DamageNumberMaterials,   // 逐档材质（四档不齐 = null 走底件默认，取件处已警告）
-                dev: _dev,                         // 开发会话端口（飘字开关；null = 恒显）
+                damageNumbersEnabled: _damageNumbersEnabled,
                 style: new DamageNumberStyleResolver(_strategy.DamageStyle),   // 表驱动四档 + 按值分带
                 motion: _strategy.DamageMotion);   // 表驱动轨道参数
             _dispatcher?.Register(_damageNumbers);
@@ -162,29 +171,32 @@ namespace LiteGame.Battle.Combat.Feedback.Presentation
         }
 
         /// <summary>战斗特效装配（帧事件路由的 VFX 消费者）：火光吃 Fire、命中特效吃本地 Caused 的 Hit/Crit。</summary>
-        private void AttachCombatFx(BattleEntityView view)
+        private void AttachCombatFx(BattleEntityView view, Func<int, Transform> activeMuzzleOf, Action<int> onFireSlot)
         {
             if (_vfx == null)
             {
                 Log.Warning("VFX 服务未注入——枪口火光/命中特效降级（装配缺口，见 ContainerModule）", GameLogTags.Battle);
                 return;
             }
-            _muzzleFlash = new BattleMuzzleFlashDriver(view, _vfx);
-            _impactFx = new BattleImpactFxDriver(_vfx);
+            _muzzleFlash = new BattleMuzzleFlashDriver(view, _vfx, _weaponPresentation, activeMuzzleOf, onFireSlot);
+            _impactFx = new BattleImpactFxDriver(_vfx, activeMuzzleOf);
+            _tracers = new BattleTracerDriver(view, activeMuzzleOf);
             _dispatcher?.Register(_muzzleFlash);
             _dispatcher?.Register(_impactFx);
+            _dispatcher?.Register(_tracers);
         }
 
         /// <summary>挂远端开火火光：消费会话公共战斗事件面的开火队列，把他人开火落到其枪口挂点。</summary>
-        private void AttachRemoteFireFx(PublicCombatFeed feed, BattleEntityView view)
+        private void AttachRemoteFireFx(PublicCombatFeed feed, BattleEntityView view,
+            Func<int, Transform> activeMuzzleOf, Action<int> onFireSlot)
         {
             if (_vfx == null) return;                      // VFX 已整体降级（AttachCombatFx 处已警告）
-            _remoteFire = new BattleRemoteMuzzleFlashDriver(view, feed, _vfx);
+            _remoteFire = new BattleRemoteMuzzleFlashDriver(view, feed, _vfx, _weaponPresentation, activeMuzzleOf, onFireSlot);
             Log.Info("remote-fire-attached", GameLogTags.Battle);
         }
 
         /// <summary>挂对局音效（命中反馈消费者；并发预算归 AudioService Effect 组）。</summary>
-        private void AttachAudio()
+        private void AttachAudio(BattleEntityView view)
         {
             if (_audio == null)
             {
@@ -197,7 +209,10 @@ namespace LiteGame.Battle.Combat.Feedback.Presentation
                 fire: _assets.LeasedClip(BattleAudioDriver.FireClipLocation),
                 hit: _assets.LeasedClip(BattleAudioDriver.HitClipLocation),
                 crit: _assets.LeasedClip(BattleAudioDriver.CritClipLocation),
-                death: _assets.LeasedClip(BattleAudioDriver.DeathClipLocation));
+                death: _assets.LeasedClip(BattleAudioDriver.DeathClipLocation),
+                view: view,
+                weaponPresentation: _weaponPresentation,
+                clipResolver: _assets.LeasedClip);
             _dispatcher?.Register(_battleAudio);
         }
 

@@ -3,7 +3,7 @@ using LiteSim.Determinism;
 namespace LiteSim.Combat.Config
 {
     /// <summary>
-    /// 判定几何（表 `#combatgeom` 的 13 列投影）：随 <see cref="CombatValues"/> 按值传递，
+    /// 判定几何（表 `#combatgeom` 的 13 列投影）：随 <see cref="CombatConfig"/> 按值传递，
     /// 机制面只读实例，不读任何静态读口。字段来源与顺序见 `TableLayout`/`#combatgeom`。
     /// </summary>
     public readonly struct CombatGeometry

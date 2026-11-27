@@ -4,7 +4,7 @@ namespace LiteGame.Editor.Toolchain.Pages
 {
     /// <summary>
     /// 开发工具页件契约：一页一职责，生命周期由 Hub 壳驱动。
-    /// 原 IGMPage 继承本接口，GM 六页无需改业务即可被 Hub 宿主。
+    /// 编辑器离线配置页与外部薄入口页实现本接口即可被 Hub 宿主承载。
     /// </summary>
     public interface IEditorToolPage
     {

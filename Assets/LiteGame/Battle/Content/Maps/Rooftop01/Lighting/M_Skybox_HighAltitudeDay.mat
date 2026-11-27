@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Skybox_HighAltitudeDay
+  m_Shader: {fileID: 4800000, guid: cad9c2b1ef3396447b054bc113429283, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords:
+  - _STAR_TYPE_NOISE
+  - _SUN_TYPE_A
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _CloudsTexture:
+        m_Texture: {fileID: 2800000, guid: 8cac5ae9537669649a11b57df09f817e, type: 3}
+        m_Scale: {x: 2.2, y: 1.4}
+        m_Offset: {x: 0, y: 0}
+    - _Stars:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _CloudsSmoothness: 0.12
+    - _CloudsThreshold: 0.06
+    - _MiddleOffset: -0.08
+    - _MiddleSmoothness: 0.9
+    - _MoonPhase: 0
+    - _MoonSize: 0
+    - _PanningSpeedX: 0.002
+    - _PanningSpeedY: 0
+    - _STAR_TYPE: 0
+    - _SUN_TYPE: 0
+    - _SkyBoxRotX: 0
+    - _StarAppearPos: 0.5
+    - _StarIntensityBase: 0
+    - _StarPosPower: 1
+    - _StarsIntensity: 0
+    - _SunCloudIntensity: 0.4
+    - _SunSize: 0.06
+    - _TopOffset: -0.05
+    - _TopSmoothness: 0.92
+    m_Colors:
+    - _CloudsColor: {r: 1, g: 1, b: 1, a: 0.92}
+    - _ColorBottom: {r: 0.78431374, g: 0.91764706, b: 1, a: 1}
+    - _ColorMiddle: {r: 0.2784314, g: 0.7058824, b: 1, a: 1}
+    - _ColorTop: {r: 0.043137256, g: 0.33333334, b: 0.84705883, a: 1}
+    - _MoonColor: {r: 1, g: 1, b: 1, a: 1}
+    - _SunColor: {r: 1.65, g: 1.6, b: 1.48, a: 1}
+  m_BuildTextureStacks: []

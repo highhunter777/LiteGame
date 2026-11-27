@@ -22,7 +22,7 @@ namespace Server.Features.Room.Kernel.Diagnostics
         private readonly int _maxCommands;
         private readonly int _maxSteps;
         private readonly List<RoomRunEvent> _events = new List<RoomRunEvent>();
-        private readonly SimWorldState[] _worldRing;
+        private readonly WorldState[] _worldRing;
         private readonly int[] _worldRingFrames;
         private readonly Action<RoomRunRecord> _onSnapshot;
         private int _snapshotRequested;
@@ -55,11 +55,11 @@ namespace Server.Features.Room.Kernel.Diagnostics
             _onSnapshot = onSnapshot;
             if (worldRingCapacity > 0)
             {
-                _worldRing = new SimWorldState[worldRingCapacity];
+                _worldRing = new WorldState[worldRingCapacity];
                 _worldRingFrames = new int[worldRingCapacity];
                 for (int i = 0; i < worldRingCapacity; i++)
                 {
-                    _worldRing[i] = new SimWorldState();   // 预分配：录制期零 new
+                    _worldRing[i] = new WorldState();   // 预分配：录制期零 new
                     _worldRingFrames[i] = -1;
                 }
             }
@@ -97,7 +97,7 @@ namespace Server.Features.Room.Kernel.Diagnostics
             _commandCount++;
         }
 
-        public void RecordStep(int frame, uint checksum, SimWorldState world = null)
+        public void RecordStep(int frame, uint checksum, WorldState world = null)
         {
             if (!CanRecord()) return;
             if (_stepCount >= _maxSteps)
@@ -174,17 +174,17 @@ namespace Server.Features.Room.Kernel.Diagnostics
         /// <summary>当前进度的独立拷贝（录制继续，互不影响终态封印）。</summary>
         public RoomRunRecord BuildSnapshot()
         {
-            SimWorldState[] ring = null;
+            WorldState[] ring = null;
             int[] ringFrames = null;
             if (_worldRing != null)
             {
-                ring = new SimWorldState[_worldRing.Length];
+                ring = new WorldState[_worldRing.Length];
                 ringFrames = new int[_worldRingFrames.Length];
                 for (int i = 0; i < _worldRing.Length; i++)
                 {
                     ringFrames[i] = _worldRingFrames[i];
-                    if (_worldRingFrames[i] < 0) { ring[i] = new SimWorldState(); continue; }
-                    ring[i] = new SimWorldState();
+                    if (_worldRingFrames[i] < 0) { ring[i] = new WorldState(); continue; }
+                    ring[i] = new WorldState();
                     _worldRing[i].CopyTo(ring[i]);
                 }
             }

@@ -132,6 +132,7 @@ namespace LiteGame.App.GameFlow.Battle
                 || _runningSession.HasEnded) return;
             try
             {
+                _runningView.TickPreSample();
                 _runningSession.Tick(deltaSeconds, _input);
                 _runningView.Tick(deltaSeconds);
             }

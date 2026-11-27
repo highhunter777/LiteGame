@@ -1,28 +1,25 @@
 using System;
-using System.Collections.Generic;
-using LiteProtocol;
 using LiteCodec.Snapshot;
-using LiteSim.World.Aoi;
-using LiteProtocol.Proto;
-using LiteSim;
+using LiteProtocol;
 using LiteSim.Determinism;
-using Server.Features.Room.Kernel;
-using Proto = LiteProtocol.Proto;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.World;
-
+using LiteSim.World.Aoi;
+using Server.Features.Room.Kernel;
 
 namespace Server.Features.Room.Hosting
 {
     /// <summary>
-    /// 快照广播管线（R1：自 <c>RoomBroadcaster</c> 迁入 App 层——**只负责"把权威态发给各客户端"**： 30Hz 抽帧编排 / SnapshotDiffer 两段式差分 / AOI 可见裁剪 。）。
+    /// 快照广播管线：30Hz 抽帧编排 / Ack-Baseline 字段级二进制差分 / AOI 可见裁剪 / 背压降级。
     /// </summary>
     public sealed class SnapshotPipeline
     {
         private readonly IBroadcastSeat[] _seats;
-        private readonly SnapshotDiffer _differ;
-        private readonly AoiSettings _aoi;          // 房级 AOI 参数（基础/节流半径都由它派生）
-        private readonly int _snapshotHz;           // 房级快照频率（stride = TickRate / 本值）
+        private readonly BinarySnapshotEncoder _encoder;
+        private readonly ClientVisibilityHistory[] _visibilities;
+        private readonly AoiConfig _aoi;
+        private readonly int _snapshotHz;
+        private Action<IBroadcastSeat, ArraySegment<byte>, DeliveryChannel> _sendTo;
         private int _broadcastOrdinal;
         private bool _forceFullPending;
 
@@ -30,79 +27,53 @@ namespace Server.Features.Room.Hosting
         public long SnapshotSent;
         public long SnapshotFullSent;
         public long BackpressureThrottled;
-
-        /// <summary>超出不可靠通道载荷预算而放弃的快照数。</summary>
         public long SnapshotDropped;
-
-        /// <summary>最近一份快照的 proto 载荷字节（Ops 观测：与 <see cref="WireBudget.ProtoPayload"/> 的余量）。</summary>
         public int LastSnapshotBytes;
-
-        /// <summary>最近一份快照的 wire 字节（含信封与类型字节——真正的线上尺寸）。</summary>
         public int LastSnapshotWireBytes;
 
-        /// <summary>上一次 <see cref="BroadcastIfDue"/> 是否真的广播了（= 命中 30Hz 抽帧节拍）。
-        /// 事件面据此与状态面**严格同节拍**（<see cref="CombatEventPipeline.Publish"/> 只在为 true 时调）。</summary>
-        public bool BroadcastedThisFrame;
+        /// <summary>编码器只读暴露（Ops 快照尺寸与增量槽位统计用）。</summary>
+        public BinarySnapshotEncoder Encoder => _encoder;
 
-        /// <summary>快照发送出口（装配方注入：宿主 owner 形态直发会话；Worker 执行形态入 Outbound 回传）。
-        /// 载荷为席位视图——发送方按 <see cref="IBroadcastSeat.ConnectionId"/> / 代次定位连接。</summary>
-        public Action<IBroadcastSeat, PacketType, Google.Protobuf.IMessage, bool> SendTo;
-
-        /// <summary>差分器只读暴露（Ops 快照尺寸统计用）。</summary>
-        public SnapshotDiffer Differ => _differ;
-
-        /// <param name="differ">差分器（null = 按本管线的 <paramref name="aoi"/> 新建——每房一份网格）。</param>
-        /// <param name="aoi">房级 AOI 参数（null = 缺省 <see cref="AoiSettings.Default"/>）。</param>
-        /// <param name="snapshotHz">房级快照频率（Hz；范围 1..120，越界抛）。</param>
-        public SnapshotPipeline(IBroadcastSeat[] seats, SnapshotDiffer differ = null, AoiSettings aoi = null,
-            int snapshotHz = ProtocolConstants.DefaultSnapshotHz)
+        public SnapshotPipeline(IBroadcastSeat[] seats, BinarySnapshotEncoder encoder = null, AoiConfig aoi = null,
+            int snapshotHz = ProtocolConstants.DefaultSnapshotHz,
+            Action<IBroadcastSeat, ArraySegment<byte>, DeliveryChannel> sendTo = null)
         {
             if (snapshotHz < ProtocolConstants.MinSnapshotHz || snapshotHz > ProtocolConstants.MaxSnapshotHz)
                 throw new ArgumentOutOfRangeException(nameof(snapshotHz), snapshotHz,
                     $"快照频率越界（允许 {ProtocolConstants.MinSnapshotHz}..{ProtocolConstants.MaxSnapshotHz}）");
 
             _seats = seats;
-            _aoi = aoi ?? AoiSettings.Default;
+            _aoi = aoi ?? AoiConfig.Default;
             _snapshotHz = snapshotHz;
-            _differ = differ ?? new SnapshotDiffer(_aoi);
+            _encoder = encoder ?? new BinarySnapshotEncoder(_aoi);
+            _sendTo = sendTo;
+            _visibilities = new ClientVisibilityHistory[seats?.Length ?? 0];
+            for (int i = 0; i < _visibilities.Length; i++)
+                _visibilities[i] = new ClientVisibilityHistory();
         }
 
-        /// <summary>
-        /// 下一次广播整帧强制全量。
-        /// </summary>
+        /// <summary>绑定预编码二进制快照发送出口（已含 1B PacketType.StateSnapshot 信封头）。</summary>
+        public void BindSender(Action<IBroadcastSeat, ArraySegment<byte>, DeliveryChannel> sendTo) => _sendTo = sendTo;
+
         public void RequestFullSnapshot() => _forceFullPending = true;
 
-        /// <summary>
-        /// 到点广播（30Hz：每 TickRate/SnapshotHz 帧一次）。
-        /// </summary>
-        public void BroadcastIfDue(int frame, SimWorldState authSim, InputGate gate, Func<int, long> entityIdOf,
+        /// <summary>按节拍向可播席位发送状态快照；若本帧执行了广播返回 <c>true</c>。</summary>
+        public bool BroadcastIfDue(int frame, WorldState authSim, InputGate gate, Func<int, long> entityIdOf,
             Func<int, bool> seatBroadcastable = null)
         {
-            BroadcastedThisFrame = false;
-            if (frame <= 0) return;
-            int stride = SimConfig.TickRate / _snapshotHz;
+            if (frame <= 0) return false;
+            int stride = SimConstants.TickRate / _snapshotHz;
             if (stride < 1) stride = 1;
             _broadcastOrdinal++;
-            if (_broadcastOrdinal % stride != 0) return;
-            BroadcastedThisFrame = true;
+            if (_broadcastOrdinal % stride != 0) return false;
 
-            int broadcastIndex = _broadcastOrdinal / stride;   // 第几次广播（抽帧档按它取模）
-
+            int broadcastIndex = _broadcastOrdinal / stride;
             bool Suppressed(int p) => seatBroadcastable != null && !seatBroadcastable(p);
 
-            // ① 每广播帧**算一次差分**（推进金标）——多客户端共享同一份，各自只做 AOI 过滤（纯读）。
-            bool forceFull = _forceFullPending;
-            for (int p = 0; p < _seats.Length; p++)
-            {
-                IBroadcastSeat seat = _seats[p];
-                if (seat == null || seat.Disconnected || Suppressed(p)) continue;
-                if (_differ.NeedsFull(seat.Account.LastAckSnapshot)) forceFull = true;
-            }
+            bool roomForceFull = _forceFullPending;
             _forceFullPending = false;
-            // 事件面已独立成包（CombatEventPipeline），此处不再灌 MatchStateDelta 的公共窗口。
-            _differ.BeginFrame(frame, authSim, forceFull);
+            _encoder.BeginFrame(frame, in authSim);
 
-            // ② 每客户端各取可见部分（背压档位只影响该客户端；Restoring 席位抑制——§9.3 步骤 6）
             for (int p = 0; p < _seats.Length; p++)
             {
                 IBroadcastSeat seat = _seats[p];
@@ -111,83 +82,59 @@ namespace Server.Features.Room.Hosting
                 UpdateBackpressureTier(seat.Account, frame);
                 if (seat.Account.BackpressureTier >= 1 && broadcastIndex % ProtocolConstants.ThrottledStride != 0)
                 {
-                    BackpressureThrottled++;      // 档位 1+：抽帧（该客户端本次不发；其余客户端不受影响）
+                    BackpressureThrottled++;
                     continue;
                 }
 
-                SendSnapshot(seat, p, frame, authSim, gate, entityIdOf);
+                bool seatFull = roomForceFull || _encoder.NeedsFull(seat.Account.LastAckSnapshot);
+                SendSnapshot(seat, p, frame, authSim, gate, entityIdOf, seatFull);
             }
+            return true;
         }
 
-        private void SendSnapshot(IBroadcastSeat seat, int playerId, int frame, SimWorldState authSim, InputGate gate,
-            Func<int, long> entityIdOf)
+        private void SendSnapshot(IBroadcastSeat seat, int playerId, int frame, WorldState authSim, InputGate gate,
+            Func<int, long> entityIdOf, bool forceFull)
         {
             BroadcastAccount account = seat.Account;
             long entityId = entityIdOf(playerId);
             SimVector3 viewPos = ResolvePosition(authSim, entityId);
             float radius = account.BackpressureTier >= 2 ? _aoi.ThrottleRadius : _aoi.Radius;
-
-            // 输入确认帧不得超过当前快照帧。
             int ackInput = Math.Min(gate.LastAcceptedFrame(playerId), frame);
-            Proto.StateSnapshot snapshot = _differ.BuildFor(frame, authSim, ackInput, viewPos, radius, entityId);
-            if (account.BackpressureTier >= 3) TrimFarthest(snapshot, viewPos);   // 档位 3：低优先级实体丢弃（仅增量帧）
-            if (snapshot.IsFull) SnapshotFullSent++;
+            ClientVisibilityHistory vis = playerId >= 0 && playerId < _visibilities.Length ? _visibilities[playerId] : null;
+            bool trim = account.BackpressureTier >= 3;
 
-            // 发送前检查载荷预算，避免传输层丢弃超限快照。
-            int protoBytes = snapshot.CalculateSize();
-            LastSnapshotBytes = protoBytes;
-            LastSnapshotWireBytes = protoBytes + WireBudget.EnvelopeBytes + WireBudget.TypeBytes;
+            ArraySegment<byte> packet = _encoder.EncodeForClient(
+                frame, authSim, ackInput, account.LastAckSnapshot, viewPos, radius, entityId, vis,
+                forceFull: forceFull, trimFarthest: trim);
 
-            if (WireBudget.RequiresFallback(protoBytes))
+            int payloadBytes = Math.Max(0, packet.Count - WireBudget.TypeBytes);
+            LastSnapshotBytes = payloadBytes;
+            LastSnapshotWireBytes = packet.Count + WireBudget.EnvelopeBytes;
+
+            if (WireBudget.RequiresFallback(payloadBytes) && !forceFull && !trim)
             {
-                // 降级阶梯：① 先裁到 AOI 最远的一半（仅增量帧；全量帧的"缺席判死"不允许裁）→ ② 仍超则放弃本席位本帧。
-                if (!snapshot.IsFull) TrimFarthest(snapshot, viewPos);
-                protoBytes = snapshot.CalculateSize();
-                LastSnapshotBytes = protoBytes;
-                LastSnapshotWireBytes = protoBytes + WireBudget.EnvelopeBytes + WireBudget.TypeBytes;
+                packet = _encoder.EncodeForClient(
+                    frame, authSim, ackInput, account.LastAckSnapshot, viewPos, radius, entityId, vis,
+                    forceFull: false, trimFarthest: true);
+                payloadBytes = Math.Max(0, packet.Count - WireBudget.TypeBytes);
+                LastSnapshotBytes = payloadBytes;
+                LastSnapshotWireBytes = packet.Count + WireBudget.EnvelopeBytes;
             }
 
-            if (WireBudget.RequiresFallback(protoBytes))
+            if (WireBudget.RequiresFallback(payloadBytes))
             {
-                SnapshotDropped++;                 // 留痕：长期非 0 = 有人把快照撑爆了（查槽位数/新增字段）
-                return;                            // 不发——比发一个必被丢弃的包诚实（不虚增 SnapshotSent）
+                SnapshotDropped++;
+                return;
             }
 
-            account.RecordSnapshotSend(frame, protoBytes);   // R0-P0-4：发送 ledger 记账（ACK 释放的唯一依据）
+            if (BinarySnapshotDecoder.TryPeekHeader(packet, out var hdr) && hdr.IsFull)
+                SnapshotFullSent++;
+
+            account.RecordSnapshotSend(frame, payloadBytes);
             SnapshotSent++;
-            if (SendTo != null) SendTo(seat, PacketType.StateSnapshot, snapshot, false);
+            _sendTo?.Invoke(seat, packet, DeliveryChannel.Unreliable);
         }
 
-        /// <summary>
-        /// 档位 3：裁掉"距视点最远的"一半实体（低优先级丢弃，§10-E1 第三级）。
-        /// </summary>
-        private static void TrimFarthest(Proto.StateSnapshot snapshot, SimVector3 viewPos)
-        {
-            if (snapshot.IsFull) return;           // 全量整帧保留（缺席判死只在全图全量下成立）
-            if (snapshot.Slots.Count <= 1) return;
-            int keep = (int)(snapshot.Slots.Count * ProtocolConstants.ThrottleEntityKeepRatio);
-            if (keep >= snapshot.Slots.Count) return;
-            if (keep < 1) keep = 1;                // 至少留自己（否则客户端连自己都没有）
-
-            // 按 XZ 距离升序（稳定：距离相等时保持原序——确定性），保留前 keep 个
-            var pairs = new List<KeyValuePair<float, int>>(snapshot.Slots.Count);
-            for (int i = 0; i < snapshot.Slots.Count; i++)
-            {
-                Proto.SlotDelta d = snapshot.Slots[i];
-                float dx = d.PosX - viewPos.X;
-                float dz = d.PosZ - viewPos.Z;
-                float d2 = SimMath.MulAdd2(dx, dx, dz, dz);
-                pairs.Add(new KeyValuePair<float, int>(d2, i));
-            }
-            pairs.Sort((a, b) => a.Key != b.Key ? a.Key.CompareTo(b.Key) : a.Value.CompareTo(b.Value));
-
-            var kept = new List<Proto.SlotDelta>(keep);
-            for (int i = 0; i < keep; i++) kept.Add(snapshot.Slots[pairs[i].Value]);
-            snapshot.Slots.Clear();
-            snapshot.Slots.AddRange(kept);
-        }
-
-        /// <summary>E1 水位判定与档位升降（滞回：水位超限即升档；低于 40% 且持续 2s 才逐档降）。</summary>
         private static void UpdateBackpressureTier(BroadcastAccount account, int frame)
         {
             long queued = account.SendQueueBytes - account.AckedBytes;
@@ -195,7 +142,6 @@ namespace Server.Features.Room.Hosting
 
             if (queued > ProtocolConstants.BackpressureQueueLimitBytes)
             {
-                // 升档是一个完整事件（档位+1 封顶 / 降级计数 / 退出恢复观察）——写面收在 BroadcastAccount 内
                 account.RaiseBackpressureTier();
                 return;
             }
@@ -205,7 +151,7 @@ namespace Server.Features.Room.Hosting
                 if (queued <= ProtocolConstants.BackpressureQueueLimitBytes * ProtocolConstants.BackpressureRecoverRatio)
                 {
                     if (account.RecoverSinceFrame < 0) account.MarkRecoverObservation(frame);
-                    else if (frame - account.RecoverSinceFrame >= ProtocolConstants.RecoverHoldMillis * SimConfig.TickRate / 1000)
+                    else if (frame - account.RecoverSinceFrame >= ProtocolConstants.RecoverHoldMillis * SimConstants.TickRate / 1000)
                         account.LowerBackpressureTier();
                 }
                 else
@@ -215,7 +161,7 @@ namespace Server.Features.Room.Hosting
             }
         }
 
-        private static SimVector3 ResolvePosition(SimWorldState authSim, long entityId)
+        private static SimVector3 ResolvePosition(WorldState authSim, long entityId)
         {
             if (authSim.TryResolve(entityId, out int slot)) return authSim.Entities[slot].Pos;
             return SimVector3.Zero;

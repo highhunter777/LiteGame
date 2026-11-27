@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using LiteGame.HotFramework.UI.Widgets;
@@ -16,16 +17,16 @@ namespace LiteGame.Battle.Settlement.Presentation
     {
         [SerializeField] private Button _backLobbyButton;
         [SerializeField] private RectTransform _scoreboardContainer;
-        [SerializeField] private Text _backLobbyText;
-        [SerializeField] private Text _deathCountText;
-        [SerializeField] private Text _headerDeathsText;
-        [SerializeField] private Text _headerKillsText;
-        [SerializeField] private Text _headerPlayerText;
-        [SerializeField] private Text _headerRankText;
-        [SerializeField] private Text _killCountText;
-        [SerializeField] private Text _myRankText;
-        [SerializeField] private Text _rankEmptyText;
-        [SerializeField] private Text _resultTitleText;
+        [SerializeField] private TMP_Text _backLobbyText;
+        [SerializeField] private TMP_Text _deathCountText;
+        [SerializeField] private TMP_Text _headerDeathsText;
+        [SerializeField] private TMP_Text _headerKillsText;
+        [SerializeField] private TMP_Text _headerPlayerText;
+        [SerializeField] private TMP_Text _headerRankText;
+        [SerializeField] private TMP_Text _killCountText;
+        [SerializeField] private TMP_Text _myRankText;
+        [SerializeField] private TMP_Text _rankEmptyText;
+        [SerializeField] private TMP_Text _resultTitleText;
         [SerializeField] private SimpleListView _rankboardList;
 
         public override void ValidateBindings(Action<string> reportMissing)

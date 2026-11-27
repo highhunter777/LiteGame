@@ -2,6 +2,7 @@ using System;
 using LiteSim;
 using LiteSim.Input;
 using LiteSim.Determinism;
+using LiteSim.Map;
 using LiteSim.World;
 
 
@@ -19,6 +20,17 @@ namespace LiteGame.Battle.Combat.Input.Logic
         private bool _sampledThisRenderFrame;          // 本渲染帧已有确定的输入结论（采到/被拦零/未采到零——上行据此开闸）
         private SimInputFrame _pending;
         private int _lastPredictedFrame = -1;
+        private bool _hasQueuedLoadout;
+        private int _queuedLoadoutSlot;
+        private int _queuedLoadoutDefId;
+
+        /// <summary>排入一次死斗局内选枪离散意图（UI 点击调用；即使输入门因面板打开而拦截移动/开火，仍在下一次采样时随 action_seq 上行）。</summary>
+        public void EnqueueLoadoutSelect(int weaponSlot, int weaponDefId)
+        {
+            _hasQueuedLoadout = true;
+            _queuedLoadoutSlot = weaponSlot;
+            _queuedLoadoutDefId = weaponDefId;
+        }
 
         /// <summary>当前设备源；null 是合法的无设备状态，采样结果为空意图。</summary>
         public IIntentSource Source => _source;
@@ -49,11 +61,23 @@ namespace LiteGame.Battle.Combat.Input.Logic
 
         /// <summary>
         /// 采样前逐渲染帧注入只读预测世界与本地槽位，供瞄准求交。
-        /// 设备源未实现 <see cref="IAimWorldSink"/> 时为空操作，维持二维瞄准口径。
+        /// 设备源未实现 <see cref="IAimWorldSink"/> 时为空操作。
         /// </summary>
-        public void SetAimWorld(SimWorldState world, int localSlot)
+        public void SetAimWorld(WorldState world, int localSlot)
         {
             if (_source is IAimWorldSink sink) sink.SetAimWorld(world, localSlot);
+        }
+
+        /// <summary>注入当前对局地图（供屏心射线与障碍物求交）。</summary>
+        public void SetAimMap(MapData map)
+        {
+            if (_source is IAimMapSink sink) sink.SetAimMap(map);
+        }
+
+        /// <summary>离场清地图引用。</summary>
+        public void ClearAimMap()
+        {
+            if (_source is IAimMapSink sink) sink.ClearAimMap();
         }
 
         /// <summary>登记或覆盖同名拦截源；返回 true 表示新增，false 表示覆盖，不因重名抛错。</summary>
@@ -86,6 +110,7 @@ namespace LiteGame.Battle.Combat.Input.Logic
                 SampleDiposedByGate++;
                 // 拦下即写空意图并照常置位，与服务端空输入同值。
                 _pending = default;
+                ApplyQueuedLoadout(ref _pending);
                 _hasPending = true;
                 _sampledThisRenderFrame = true;
                 return;
@@ -97,6 +122,7 @@ namespace LiteGame.Battle.Combat.Input.Logic
             {
                 SampleWithNoSource++;
                 _pending = default;                      // 无设备 = 空意图（触屏源未接线时的合法形态）
+                ApplyQueuedLoadout(ref _pending);
                 _hasPending = true;
                 _sampledThisRenderFrame = true;
                 return;
@@ -118,6 +144,7 @@ namespace LiteGame.Battle.Combat.Input.Logic
 
             // 设备返回值的契约兜底（移动/瞄准长度 ≤ 1 归设备源自己保证，这里不重复做）： 只挡 NaN/Infinity —— 非法值会经 Step 污染整个 Sim。
             Sanitize(ref _pending);
+            ApplyQueuedLoadout(ref _pending, assignSeqNow: false);
 
             // **离散意图 action_seq 产生**（《游戏业务系统总设计》§3.2：离散位必须携带逐玩家单调递增的 seq——服务器按 (playerId, seq) 去重防重放）。
             if ((_pending.Buttons & SimInputFrame.DiscreteIntentButtons) != 0u)
@@ -158,12 +185,24 @@ namespace LiteGame.Battle.Combat.Input.Logic
         }
 
         /// <summary>清空待用意图与派发状态；设备源与拦截源保持登记。</summary>
+        private void ApplyQueuedLoadout(ref SimInputFrame frame, bool assignSeqNow = true)
+        {
+            if (!_hasQueuedLoadout) return;
+            _hasQueuedLoadout = false;
+            frame.Buttons |= SimInputFrame.ButtonSelectLoadout;
+            frame.SelectedWeaponSlot = _queuedLoadoutSlot;
+            frame.SelectedWeaponDefId = _queuedLoadoutDefId;
+            if (assignSeqNow)
+                frame.ActionSeq = ++_actionSeq;
+        }
+
         public void Reset()
         {
             _pending = default;
             _hasPending = false;
             _sampledThisRenderFrame = false;
             _lastPredictedFrame = -1;
+            _hasQueuedLoadout = false;
         }
 
         /// <summary>离散意图序号（会话内单调；见采样处的产生口径）。</summary>

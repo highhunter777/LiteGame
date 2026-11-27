@@ -7,7 +7,7 @@ using TMPro;
 using UnityEngine;
 using LiteGame;
 
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 
 
 namespace LiteGame.Battle.Hud.Presentation.Drivers
@@ -19,6 +19,10 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
     {
         /// <summary>格数（= <c>eight</c> 房间模板上限——>8 人裁剪，见审计登记）。</summary>
         public const int CellCount = 8;
+
+        private static readonly Color NormalNameColor = new Color(0.949f, 0.961f, 0.973f, 1f);
+        private static readonly Color NormalKillsColor = new Color(1f, 0.353f, 0.122f, 1f);
+        private static readonly Color LocalCardTextColor = new Color(0.055f, 0.067f, 0.086f, 1f);
 
         private readonly IBattleReadModel _readModel;
         private readonly Func<long> _localEntityId;
@@ -71,7 +75,7 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
             _teamScore = teamScore;                       // null = 无预留节点（静默跳过）
             _order = order;                               // default = 历史全序（策略表缺行同值）
 
-            int capacity = SimConfig.MaxEntities;
+            int capacity = SimConstants.MaxEntities;
             _ids = new long[capacity];
             _killCounts = new int[capacity];
             _display = new int[capacity];
@@ -158,7 +162,10 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
                     _cellName[cell] = name;
                     _cells[cell].SetActive(true);                        // 单元级显隐：只关/开格根
                     SetText(_names[cell], name);
-                    _highlights[cell].SetActive(id == localId);          // 自己那格点亮（格内子件按位开关）
+                    bool isLocal = id == localId;
+                    _highlights[cell].SetActive(isLocal);                // 自己那格点亮（橙底配深墨字保证高对比度）
+                    _names[cell].color = isLocal ? LocalCardTextColor : NormalNameColor;
+                    _kills[cell].color = isLocal ? LocalCardTextColor : NormalKillsColor;
                 }
                 if (_cellKills[cell] != kills)
                 {
@@ -170,12 +177,13 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
 
         private void HideCell(int cell)
         {
-            if (_cellId[cell] == 0L && !_cells[cell].activeSelf) return;
+            bool cellAlive = _cells[cell] != null;
+            if (_cellId[cell] == 0L && (!cellAlive || !_cells[cell].activeSelf)) return;
             _cellId[cell] = 0L;
             _cellName[cell] = null;
             _cellKills[cell] = int.MinValue;
-            _highlights[cell].SetActive(false);              // 高亮件按位归零（格根关掉前先清，防复用残留）
-            _cells[cell].SetActive(false);                   // 单元级隐藏：只关格根，子件保持激活
+            if (_highlights[cell] != null) _highlights[cell].SetActive(false);              // 高亮件按位归零（格根关掉前先清，防复用残留）
+            if (cellAlive) _cells[cell].SetActive(false);                   // 单元级隐藏：只关格根，子件保持激活
         }
 
         private void ClearAllCells()

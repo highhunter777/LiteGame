@@ -17,7 +17,7 @@ namespace Server.Apps.GameRoom.Rooms
 
         private readonly int _capacity;
 
-        /// <param name="capacity">房间容量上限（达上限拒绝新建——来源 RoomServerConfig.MaxRooms，
+        /// <param name="capacity">房间容量上限（达上限拒绝新建——来源 GameRoomConfig.MaxRooms，
         /// 装载期定值；嵌入式单房形态为 1）。</param>
         public RoomRegistry(int capacity)
         {

@@ -6,7 +6,7 @@ using LiteSim.Combat;
 namespace LiteGame.Battle.Combat.Config.Logic
 {
     /// <summary>
-    /// 判定几何参数覆写（`#combatgeom` 13 列的调参面）：只记"被改动过的列"，合并时按列重建 CombatGeometry，未覆写的字段原样取源值（CombatValues 其余字段一律不动）。
+    /// 判定几何参数覆写（`#combatgeom` 13 列的调参面）：只记"被改动过的列"，合并时按列重建 CombatGeometry，未覆写的字段原样取源值（CombatConfig 其余字段一律不动）。
     /// </summary>
     public sealed class SimParamsOverrides
     {
@@ -82,10 +82,10 @@ namespace LiteGame.Battle.Combat.Config.Logic
         }
 
         /// <summary>
-        /// 把覆写叠到源值上：只重建 <see cref="CombatValues.Geometry"/>，其余字段（含测试规则位）原样保留。
+        /// 把覆写叠到源值上：只重建 <see cref="CombatConfig.Geometry"/>，其余字段（含测试规则位）原样保留。
         /// 返回 true = 至少一列被覆写；false = 无覆写（<paramref name="result"/> 与源值逐字段相同）。
         /// </summary>
-        public bool TryApply(in CombatValues source, out CombatValues result)
+        public bool TryApply(in CombatConfig source, out CombatConfig result)
         {
             CombatGeometry geometry = source.Geometry;
             result = source;
@@ -181,10 +181,10 @@ namespace LiteGame.Battle.Combat.Config.Logic
         /// 与服务端进程同一份 `.bytes`）。</param>
         /// <param name="table">表装载值（<c>IConfigService.TableCombatValues</c>，**不含覆写**）。</param>
         /// <param name="overrides">覆写实例（null = 该装配没有调参面，按无覆写处理）。</param>
-        public static CombatValues Resolve(bool applyOverrides, in CombatValues table, SimParamsOverrides overrides)
+        public static CombatConfig Resolve(bool applyOverrides, in CombatConfig table, SimParamsOverrides overrides)
         {
             if (!applyOverrides || overrides == null || !overrides.HasAny) return table;
-            return overrides.TryApply(table, out CombatValues merged) ? merged : table;
+            return overrides.TryApply(table, out CombatConfig merged) ? merged : table;
         }
     }
 }

@@ -1,6 +1,7 @@
-﻿using LiteSim;
+using LiteSim;
 using LiteSim.Input;
 using LiteSim.Determinism;
+using LiteSim.Map;
 using LiteSim.World;
 
 
@@ -29,7 +30,14 @@ namespace LiteGame.Battle.Combat.Input.Logic
         /// <summary>
         /// 注入本地预测世界与本地玩家槽位（供瞄准解算求交用）。
         /// </summary>
-        void SetAimWorld(SimWorldState world, int localSlot);
+        void SetAimWorld(WorldState world, int localSlot);
+    }
+
+    /// <summary>瞄准地图注入口（可选能力，供屏心射线与地图障碍求交，确保准心落点与墙体一致）。</summary>
+    public interface IAimMapSink
+    {
+        void SetAimMap(MapData map);
+        void ClearAimMap();
     }
 
     /// <summary>

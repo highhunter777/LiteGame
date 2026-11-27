@@ -12,6 +12,7 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteGame;
 using LiteProtocol.MetaWire;
+using LiteProtocol.MetaWire.Join;
 using LiteProtocol.MetaWire.Lobby;
 using LiteProtocol.MetaWire.Login;
 using LiteProtocol.MetaWire.Match;

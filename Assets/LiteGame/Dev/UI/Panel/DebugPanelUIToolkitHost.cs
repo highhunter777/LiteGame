@@ -5,7 +5,8 @@ using LiteFramework;
 using UnityEngine;
 using UnityEngine.TextCore.Text;
 using UnityEngine.UIElements;
-using LiteGame.Battle.Dev.Session;
+using LiteGame.Dev.Cheats;
+using LiteGame.Dev.LocalTest;
 using LiteGame.Dev.Tunables;
 using LiteGame.Dev.UI;
 using LiteFramework.Core.Logging;
@@ -141,18 +142,8 @@ namespace LiteGame.Dev.UI.Panel
             _panel.Add(_tunablesSection);
             _tunablesSection.style.display = DisplayStyle.None;
 
-            AddLabel(_panel, "客户端调试开关", MutedColor, HintFontSize, true);
-            for (int i = 0; i < options.Count; i++)
-            {
-                TestModeOptions.Info option = options[i];
-                Button button = CreateButton(onToggle == null ? (Action)null : () => onToggle(option.Id));
-                button.text = "☐ " + ShortLabel(option.Label);
-                button.tooltip = option.Label;
-                button.style.color = NormalColor;
-                button.style.marginBottom = 2f;
-                _panel.Add(button);
-                _toggleButtons[option.Id] = button;
-            }
+            AddOptionSection(options, TestModeOptions.Category.VisualDebug, "可视化调试（只读渲染）", onToggle);
+            AddOptionSection(options, TestModeOptions.Category.Cheat, "作弊与输入覆写（Cheats）", onToggle);
 
             var hint = AddLabel(_panel, "F2 关闭 · F3 控制台", MutedColor, HintFontSize, false);
             hint.style.marginTop = 6f;
@@ -397,6 +388,33 @@ namespace LiteGame.Dev.UI.Panel
             button.style.borderBottomColor = new Color(0.25f, 0.3f, 0.36f, 1f);
             if (_font != null) button.style.unityFontDefinition = FontDefinition.FromSDFFont(_font);
             return button;
+        }
+
+        private void AddOptionSection(IReadOnlyList<TestModeOptions.Info> options,
+            TestModeOptions.Category category, string title, Action<TestModeOptions.Id> onToggle)
+        {
+            if (options == null) return;
+            bool hasAny = false;
+            for (int i = 0; i < options.Count; i++)
+            {
+                if (options[i].Category == category) { hasAny = true; break; }
+            }
+            if (!hasAny) return;
+
+            Label header = AddLabel(_panel, title, MutedColor, HintFontSize, true);
+            header.style.marginTop = 4f;
+            for (int i = 0; i < options.Count; i++)
+            {
+                TestModeOptions.Info option = options[i];
+                if (option.Category != category) continue;
+                Button button = CreateButton(onToggle == null ? (Action)null : () => onToggle(option.Id));
+                button.text = "☐ " + ShortLabel(option.Label);
+                button.tooltip = option.Label;
+                button.style.color = NormalColor;
+                button.style.marginBottom = 2f;
+                _panel.Add(button);
+                _toggleButtons[option.Id] = button;
+            }
         }
 
         private TestModeOptions.Info FindInfo(TestModeOptions.Id id)

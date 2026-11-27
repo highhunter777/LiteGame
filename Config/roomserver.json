@@ -11,7 +11,9 @@
       "match_duration_frames": 0,
       "kill_limit": 0,
       "respawn_delay_frames": 60,
-      "spawn_protection_frames": 120
+      "spawn_protection_frames": 120,
+      "warmup_frames": 0,
+      "loadout_window_frames": 0
     }
   },
   "default_template": "default",

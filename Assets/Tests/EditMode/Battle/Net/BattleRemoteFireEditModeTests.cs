@@ -6,7 +6,7 @@ using LiteSim.Determinism;
 using System.Collections.Generic;
 using LiteFramework;
 using LiteSim;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
@@ -115,13 +115,13 @@ namespace LiteGame.Tests.EditMode
         // ---- ② BattleRemoteMuzzleFlashDriver ----
 
         /// <summary>本地实体槽 0 + bot 槽 1（视图已建——枪口挂点依赖视图层级）。</summary>
-        private (SimWorldState World, BattleEntityView View, long Self, long Bot) Build()
+        private (WorldState World, BattleEntityView View, long Self, long Bot) Build()
         {
-            var world = new SimWorldState { RngState = 1UL };
-            long self = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 1f, 0f) }, out _);
-            long bot = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(5f, 0f, 0f) }, out _);
+            var world = new WorldState { RngState = 1UL };
+            long self = world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(0f, 1f, 0f) }, out _);
+            long bot = world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(5f, 0f, 0f) }, out _);
 
-            BattleEntityView view = new BattleEntityView(world, WeaponConfig.Loaded, null,
+            BattleEntityView view = new BattleEntityView(world, WeaponCatalogPort.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),
                 recycler: null);
             view.AlignLocal(self);

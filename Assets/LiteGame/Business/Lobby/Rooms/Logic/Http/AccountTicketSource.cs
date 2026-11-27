@@ -4,6 +4,7 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteProtocol.MetaWire;
+using LiteProtocol.MetaWire.Join;
 
 namespace LiteGame.Business.Lobby.Rooms.Logic.Http
 {

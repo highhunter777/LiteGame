@@ -84,23 +84,23 @@ jobs:
       - name: 配置生成物新鲜度（仅 Windows 跑一次）
         if: matrix.os == 'windows-latest'
         shell: pwsh
-        run: python scripts/toolchain.py generate config --check
+        run: python Scripts/toolchain.py generate config --check
 
       - name: L0 依赖与秘密扫描（仅 windows 跑一次）
         if: matrix.os == 'windows-latest'
         shell: pwsh
-        run: python scripts/gate/l0-dep-scan.py --project-path ${{ github.workspace }}
+        run: python Scripts/gate/l0-dep-scan.py --project-path ${{ github.workspace }}
 
       - name: L1 快速测试
         shell: pwsh
-        run: python scripts/gate/test.py --suite L1 --profile PullRequest
+        run: python Scripts/gate/test.py --suite L1 --profile PullRequest
 
       - name: Upload L1 results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: l1-${{ matrix.os }}-${{ github.run_attempt }}
-          path: TestResults/**
+          path: Artifacts/TestResults/**
           if-no-files-found: warn
 
   l3-network-test:
@@ -123,14 +123,14 @@ jobs:
 
       - name: L3 网络与无头集成测试
         shell: pwsh
-        run: python scripts/gate/test.py --suite L3 --profile PullRequest
+        run: python Scripts/gate/test.py --suite L3 --profile PullRequest
 
       - name: Upload L3 results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: l3-${{ matrix.os }}-${{ github.run_attempt }}
-          path: TestResults/**
+          path: Artifacts/TestResults/**
           if-no-files-found: warn
 
   # ── L2（Unity 侧）门禁 ────────────────────────────────────────────────────
@@ -157,15 +157,15 @@ jobs:
       - name: L2 门禁（非法 meta 扫描 + Unity 编译/测试状态）
         shell: powershell
         # 编辑器在跑 → 经 Unity Pipeline 查询（无需关闭编辑器）；未跑 → batchmode EditMode 测试
-        run: python scripts/gate/l2-unity-gate.py --project-path ${{ github.workspace }}
+        run: python Scripts/gate/l2-unity-gate.py --project-path ${{ github.workspace }}
 
       - name: C0 Player 构建（Windows x64 IL2CPP）
         shell: powershell
-        run: python scripts/build/build-player.py --project-path ${{ github.workspace }} --profile BuildProfiles/windows-x64.json --skip-restore-check
+        run: python Scripts/build/build-player.py --project-path ${{ github.workspace }} --profile BuildProfiles/windows-x64.json --skip-restore-check
 
       - name: C0 Player 启动冒烟
         shell: powershell
-        run: python scripts/build/player-smoke.py --project-path ${{ github.workspace }} --timeout-sec 30
+        run: python Scripts/build/player-smoke.py --project-path ${{ github.workspace }} --timeout-sec 30
 
   # ── 夜间回归层（M10 长跑）─────────────────────────────────────────────
   # 5 分钟全量对跑（HeadlessRunTests.全量对跑_5分钟）由环境变量 M10_LONGRUN=1 门控：
@@ -191,16 +191,16 @@ jobs:
 
       - name: 夜间 L1
         shell: pwsh
-        run: python scripts/gate/test.py --suite L1 --profile Nightly
+        run: python Scripts/gate/test.py --suite L1 --profile Nightly
 
       - name: 夜间 L3（含 5 分钟长跑）
         shell: pwsh
-        run: python scripts/gate/test.py --suite L3 --profile Nightly
+        run: python Scripts/gate/test.py --suite L3 --profile Nightly
 
       - name: Upload nightly results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: nightly-${{ matrix.os }}-${{ github.run_attempt }}
-          path: TestResults/**
+          path: Artifacts/TestResults/**
           if-no-files-found: warn

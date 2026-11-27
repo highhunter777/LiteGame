@@ -100,7 +100,7 @@ namespace LiteFramework.Core.Tests
         {
             private readonly string _root = Path.Combine(Path.GetTempPath(), "litegame-ar1-" + Guid.NewGuid().ToString("N"));
             public string Report => Path.Combine(_root, "report.json");
-            public string BaselinePath => Path.Combine(_root, "arch/namespace-path-baseline.json");
+            public string BaselinePath => Path.Combine(_root, "Config/namespace-path-baseline.json");
             public Fixture() { Directory.CreateDirectory(_root); }
             public void Source(string relative, string ns, string prefix = "")
             {

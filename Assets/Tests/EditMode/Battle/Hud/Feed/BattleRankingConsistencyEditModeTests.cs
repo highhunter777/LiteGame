@@ -53,8 +53,8 @@ namespace LiteGame.Tests.EditMode
             return board;
         }
 
-        private static long SpawnPlayer(SimWorldState world, int kills, int deaths = 0)
-            => world.Spawn(new EntitySlot
+        private static long SpawnPlayer(WorldState world, int kills, int deaths = 0)
+            => world.Spawn(new EntityState
             {
                 Hp = 100,
                 Pos = new SimVector3(0f, 0f, 0f),
@@ -63,13 +63,13 @@ namespace LiteGame.Tests.EditMode
                 Deaths = deaths,
             }, out _);
 
-        private static List<PlayerMatchResult> FrozenRows(SimWorldState world)
+        private static List<PlayerMatchResult> FrozenRows(WorldState world)
         {
             var rows = new List<PlayerMatchResult>();
-            EntitySlot[] entities = world.Entities;
+            EntityState[] entities = world.Entities;
             for (int slot = 0; slot < entities.Length; slot++)
             {
-                ref EntitySlot e = ref entities[slot];
+                ref EntityState e = ref entities[slot];
                 if (!PlayerIdentity.IsPlayer(in e)) continue;
                 rows.Add(new PlayerMatchResult
                 {
@@ -86,7 +86,7 @@ namespace LiteGame.Tests.EditMode
         [Category(TestCategory.Contract)]
         public void 局内排行榜与结算排行_同全序同名次()
         {
-            var world = new SimWorldState { RngState = 7UL };
+            var world = new WorldState { RngState = 7UL };
             long localId = SpawnPlayer(world, 2);      // 同分：EntityId 升序
             SpawnPlayer(world, 2);
             SpawnPlayer(world, 5);                     // 第一

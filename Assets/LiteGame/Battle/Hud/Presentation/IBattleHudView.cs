@@ -17,6 +17,10 @@ namespace LiteGame.Battle.Hud.Presentation
         RectTransform CrosshairRoot { get; }
         GameObject HipForm { get; }
         GameObject AdsForm { get; }
+        RectTransform HitmarkerRoot => null;
+        Image[] HitmarkerTicks => null;
+        GameObject SniperScopeRoot => null;
+        TextMeshProUGUI SniperScopeZoomText => null;
 
         CanvasGroup PanelGroup { get; }
         HpBar HpBar { get; }
@@ -24,7 +28,11 @@ namespace LiteGame.Battle.Hud.Presentation
         TextMeshProUGUI ReserveAmmoText { get; }
         GameObject SlashSeparator { get; }
         GameObject ReloadLabel { get; }
+        Image CurrentWeaponIcon => null;
+        TextMeshProUGUI CurrentWeaponName => null;
         Button SettingsButton { get; }
+        LiteGame.Battle.ShootingRange.Presentation.ShootingRangePanelView ShootingRangePanel => null;
+        LiteGame.Battle.Hud.Presentation.Drivers.BattleLoadoutPanelView LoadoutPanel => null;
 
         bool HasRankboard { get; }
         GameObject[] RankCells { get; }

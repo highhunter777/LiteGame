@@ -17,9 +17,11 @@ using LiteSim;
 using NUnit.Framework;
 using LiteGame.Battle.Session;
 using LiteGame.Battle.World.Map;
-using LiteGame.Battle.Dev;
-using LiteGame.Battle.Dev.Diagnostics;
-using LiteGame.Battle.Session.Online.Logic.Transport;
+using LiteGame.Dev.Cheats;
+using LiteGame.Dev.Diagnostics;
+using LiteGame.Dev.Diagnostics;
+using LiteGame.Battle.Session.Online.Logic.Transport;
+
 using LiteFramework.Core.Scope;
 using LiteFramework.Hosting.Identity;
 using LiteSim.Match;
@@ -75,10 +77,10 @@ namespace LiteGame.Tests.EditMode
         /// <summary>地图提供者替身（单图灰盒——与 BattleSessionEditModeTests 同值就地构建）。</summary>
         private sealed class FakeMapProvider : IMapProvider
         {
-            private readonly SimMapData _map = GreyboxMap();
+            private readonly MapData _map = GreyboxMap();
             private const string ScenePathValue = "Assets/Scenes/Greybox.unity";
 
-            public SimMapData GetMap(int mapId = 0) => _map;
+            public MapData GetMap(int mapId = 0) => _map;
             public string ScenePath(int mapId) => ScenePathValue;
             public IReadOnlyList<string> ScenePaths() => new[] { ScenePathValue };
             public IReadOnlyList<MapOption> Options => Array.Empty<MapOption>();
@@ -153,20 +155,20 @@ namespace LiteGame.Tests.EditMode
         }
 
         /// <summary>灰盒地图夹具（与 BattleSessionEditModeTests.GreyboxMap 同值：±100 边界 / 围墙 / 测试方块 / 16 网格出生点）。</summary>
-        private static SimMapData GreyboxMap()
+        private static MapData GreyboxMap()
         {
-            var obstacles = new SimObstacle[5];
-            obstacles[0] = new SimObstacle { Kind = SimObstacleKind.Box, Center = new SimVector3(0f, 0f, -69f), HalfX = 70f, HalfZ = 1f, Height = 20f };
-            obstacles[1] = new SimObstacle { Kind = SimObstacleKind.Box, Center = new SimVector3(0f, 0f, 69f), HalfX = 70f, HalfZ = 1f, Height = 20f };
-            obstacles[2] = new SimObstacle { Kind = SimObstacleKind.Box, Center = new SimVector3(-69f, 0f, 0f), HalfX = 1f, HalfZ = 70f, Height = 20f };
-            obstacles[3] = new SimObstacle { Kind = SimObstacleKind.Box, Center = new SimVector3(69f, 0f, 0f), HalfX = 1f, HalfZ = 70f, Height = 20f };
-            obstacles[4] = new SimObstacle { Kind = SimObstacleKind.Box, Center = new SimVector3(5f, 0f, 0f), HalfX = 0.5f, HalfZ = 0.5f, Height = 1f };
+            var obstacles = new MapObstacle[5];
+            obstacles[0] = new MapObstacle { Kind = MapObstacleKind.Box, Center = new SimVector3(0f, 0f, -69f), HalfX = 70f, HalfZ = 1f, Height = 20f };
+            obstacles[1] = new MapObstacle { Kind = MapObstacleKind.Box, Center = new SimVector3(0f, 0f, 69f), HalfX = 70f, HalfZ = 1f, Height = 20f };
+            obstacles[2] = new MapObstacle { Kind = MapObstacleKind.Box, Center = new SimVector3(-69f, 0f, 0f), HalfX = 1f, HalfZ = 70f, Height = 20f };
+            obstacles[3] = new MapObstacle { Kind = MapObstacleKind.Box, Center = new SimVector3(69f, 0f, 0f), HalfX = 1f, HalfZ = 70f, Height = 20f };
+            obstacles[4] = new MapObstacle { Kind = MapObstacleKind.Box, Center = new SimVector3(5f, 0f, 0f), HalfX = 0.5f, HalfZ = 0.5f, Height = 1f };
 
-            var spawns = new SimVector3[SimMapData.MaxSpawnPoints];
+            var spawns = new SimVector3[MapData.MaxSpawnPoints];
             for (int i = 0; i < spawns.Length; i++)
                 spawns[i] = new SimVector3(((i % 4) - 1.5f) * 10f, 0f, ((i / 4) - 1.5f) * 10f);
 
-            return SimMapBuilder.Build(0f, 100f, 100f, obstacles, obstacles.Length, spawns, spawns.Length);
+            return MapBuilder.Build(0f, 100f, 100f, obstacles, obstacles.Length, spawns, spawns.Length);
         }
     }
 }

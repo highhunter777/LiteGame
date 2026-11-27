@@ -3,28 +3,28 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using LiteFramework.Core.Logging;
+using LiteFramework.Core.Event;
 using LiteGame.App.Contracts.BattleLifecycle;
 using LiteProtocol.Proto;
 
 namespace LiteGame.Battle.Session.Online.Logic.Room
 {
-    /// <summary>在客户端主循环投影候战状态，并关联当前会话的开局裁决。</summary>
+    /// <summary>在客户端主循环投影候战状态，经事件总线领域队列广播变更，并关联当前会话的开局裁决。</summary>
     public sealed class RoomBridge : IRoomSessionBridge, IRoomWaitingSession
     {
+        private readonly IEventBus _events;
         private readonly TimeSpan _startMatchTimeout;
         private Binding _binding;
-        private uint _snapshotVersion;
 
-        public RoomBridge(TimeSpan? startMatchTimeout = null)
+        public RoomBridge(IEventBus events = null, TimeSpan? startMatchTimeout = null)
         {
+            _events = events;
             _startMatchTimeout = startMatchTimeout ?? TimeSpan.FromSeconds(5);
             if (_startMatchTimeout < TimeSpan.Zero)
                 throw new ArgumentOutOfRangeException(nameof(startMatchTimeout));
         }
 
         public RoomWaitingSnapshot Snapshot { get; private set; }
-        public event Action<RoomWaitingChangedEvent> Changed;
 
         public void BindSession(IRoomSessionFace session)
         {
@@ -121,16 +121,8 @@ namespace LiteGame.Battle.Session.Online.Logic.Room
         {
             if (ReferenceEquals(Snapshot, snapshot)) return;
             Snapshot = snapshot;
-            uint version = ++_snapshotVersion;
-            Action<RoomWaitingChangedEvent> changed = Changed;
-            if (changed == null) return;
-            foreach (Action<RoomWaitingChangedEvent> handler in changed.GetInvocationList())
-            {
-                // 前一个订阅者可能已在回调中换房或摘除会话。
-                if (version != _snapshotVersion) break;
-                try { handler(default); }
-                catch (Exception ex) { Log.Error("RoomBridge 订阅者异常:" + ex.Message, LogTag.UI); }
-            }
+            if (_events != null && !_events.IsDisposed)
+                _events.PublishDomain(new RoomWaitingChangedEvent(snapshot));
         }
 
         private sealed class Binding

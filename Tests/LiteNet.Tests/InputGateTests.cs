@@ -4,7 +4,7 @@ using LiteProtocol;
 using LiteSim;
 using Server.Features.Room.Kernel;
 using Xunit;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 
 
 namespace LiteNet.Tests
@@ -199,7 +199,7 @@ namespace LiteNet.Tests
 
             // 伪造武器槽（§5.4：范围是传输层可见事实）→ 整条丢弃
             ClientInputBatch bad = Packet(11, 1f, 0f, 0f, 0f, buttons: SimInputFrame.ButtonSwitchWeapon, actionSeq: 1);
-            bad.Frames[0].SelectedWeaponSlot = SimConfig.WeaponSlotsPerEntity;   // 越界
+            bad.Frames[0].SelectedWeaponSlot = SimConstants.WeaponSlotsPerEntity;   // 越界
             Assert.False(gate.Store(bad, PlayerId, EntityId, 10, out _, out _));
             Assert.Equal(1, gate.DroppedIllegalWeaponSlot);
 
@@ -366,7 +366,8 @@ namespace LiteNet.Tests
                 SimInputFrame.ButtonFire | SimInputFrame.ButtonReload | SimInputFrame.ButtonSwitchWeapon
                 | SimInputFrame.ButtonSkill1 | SimInputFrame.ButtonSkill2 | SimInputFrame.ButtonSkill3
                 | SimInputFrame.ButtonPickup | SimInputFrame.ButtonUseItem
-                | SimInputFrame.ButtonDodge | SimInputFrame.ButtonAim;
+                | SimInputFrame.ButtonDodge | SimInputFrame.ButtonAim | SimInputFrame.ButtonJump
+                | SimInputFrame.ButtonSelectLoadout;
 
             Assert.Equal(playerReportable, InputGate.AllowedButtons);
 
@@ -380,7 +381,7 @@ namespace LiteNet.Tests
         private static float FloatBits(int bits) => System.BitConverter.ToSingle(System.BitConverter.GetBytes(bits), 0);
 
         /// <summary>构造一条窗口 [frame, frame-1, frame-2, frame-3] 的输入包（每帧 MoveX 各不相同、
-        /// 瞄准点固定合法非零点——AimPoint 单口径，《固定斜视角射击方案专项设计》§4）。</summary>
+        /// 瞄准点固定合法非零点——AimPoint 单口径）。</summary>
         private static ClientInputBatch Packet(int frame, float m0, float m1, float m2, float m3,
             int ackSnapshot = 0, uint buttons = 0, uint actionSeq = 0, long target = 0)
         {

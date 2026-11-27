@@ -36,6 +36,10 @@ namespace LiteGame.Business.Settings.Preferences.Logic
         public Setting<float> LookSensitivity { get; }
         public Setting<float> AdsSensitivity { get; }
         public Setting<bool> InvertLookY { get; }
+        /// <summary>开镜方式（0=长按 / 1=点按；见 <see cref="ControlOptions"/>）。</summary>
+        public Setting<int> AdsMode { get; }
+        /// <summary>越肩视角（0=右肩 / 1=左肩；见 <see cref="ControlOptions"/>）。</summary>
+        public Setting<int> ShoulderSide { get; }
         /// <summary>输入绑定覆盖（`InputActionAsset.SaveBindingOverridesAsJson` 原样串；空＝全默认）。P2 消费者。</summary>
         public Setting<string> Bindings { get; }
 
@@ -74,6 +78,8 @@ namespace LiteGame.Business.Settings.Preferences.Logic
             AdsSensitivity = new Setting<float>(svc, "adsSens", ControlOptions.DefaultAdsSensitivity,
                 ControlOptions.ClampAdsSensitivity);
             InvertLookY = new Setting<bool>(svc, "invertY", false);
+            AdsMode = new Setting<int>(svc, "adsMode", ControlOptions.DefaultAdsMode, ControlOptions.SnapAdsMode);
+            ShoulderSide = new Setting<int>(svc, "shoulderSide", ControlOptions.DefaultShoulderSide, ControlOptions.SnapShoulderSide);
             Bindings = new Setting<string>(svc, "bindings", string.Empty);
 
             Language = new Setting<string>(svc, "lang", LanguageOptions.Default, LanguageOptions.Normalize);
@@ -84,7 +90,7 @@ namespace LiteGame.Business.Settings.Preferences.Logic
                 MasterVolume, SoundEnabled,
                 Quality, RenderScale, AntiAliasing, ShadowQuality,
                 DisplayMode, Resolution, FrameRate, VSync,
-                LookSensitivity, AdsSensitivity, InvertLookY, Bindings,
+                LookSensitivity, AdsSensitivity, InvertLookY, AdsMode, ShoulderSide, Bindings,
                 Language, LastTab,
             };
         }

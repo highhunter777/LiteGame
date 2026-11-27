@@ -31,7 +31,7 @@ namespace LiteGame.Battle.Session.Entry.Logic
         IBattleClient IMatchRuntime.Client => Battle;
 
         /// <summary>地图提供委托（行键 → 判定图；装配根从 <c>IMapProvider</c> 投影，Battle 不认 Map 域）。</summary>
-        public Func<int, SimMapData> Maps { get; }
+        public Func<int, MapData> Maps { get; }
 
         /// <summary>地图行键裁决委托（JoinAck 的 MapId → 表行键；装配根绑单源裁决）。</summary>
         public Func<int, int> ResolveMapId { get; }
@@ -61,7 +61,7 @@ namespace LiteGame.Battle.Session.Entry.Logic
         private bool _disposed;
 
         public MatchSession(ClientScope scope, IBattleClient battle,
-            Func<int, SimMapData> maps, Func<int, int> resolveMapId, bool testRoom = false,
+            Func<int, MapData> maps, Func<int, int> resolveMapId, bool testRoom = false,
             MatchTestRules rules = null)
         {
             Scope = scope ?? throw new ArgumentNullException(nameof(scope));
@@ -87,7 +87,7 @@ namespace LiteGame.Battle.Session.Entry.Logic
         private readonly Func<bool, MatchTransport> _transportFactory;
         private readonly HandshakeIdentity _handshake;
         private readonly IBattleClientFactory _battleClients;
-        private readonly Func<int, SimMapData> _maps;
+        private readonly Func<int, MapData> _maps;
         private readonly Func<int, int> _resolveMapId;
         private readonly Func<ClientScope> _parentScopeProvider;
 
@@ -96,7 +96,7 @@ namespace LiteGame.Battle.Session.Entry.Logic
         /// <param name="resolveMapId">地图行键裁决委托（装配根绑单源裁决，与场景装载同键）。</param>
         public MatchSessionFactory(ClientScope rootScope,
             Func<bool, MatchTransport> transportFactory, HandshakeIdentity handshake,
-            IBattleClientFactory battleClients, Func<int, SimMapData> maps, Func<int, int> resolveMapId,
+            IBattleClientFactory battleClients, Func<int, MapData> maps, Func<int, int> resolveMapId,
             Func<ClientScope> parentScopeProvider = null)
         {
             _rootScope = rootScope ?? throw new ArgumentNullException(nameof(rootScope));

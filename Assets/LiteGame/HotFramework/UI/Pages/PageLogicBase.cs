@@ -7,6 +7,7 @@ using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Localization;
 using LiteGame.HotFramework.UI.Navigation;
 using LiteGame.HotFramework.UI.Widgets;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -16,7 +17,7 @@ namespace LiteGame.HotFramework.UI.Pages
     public abstract class PageLogicBase : MonoBehaviour, IUIFormLogic, ILocaleBound
     {
         private readonly List<Action> _unsubscribe = new List<Action>();
-        private readonly Dictionary<Text, Action> _localizedText = new Dictionary<Text, Action>();
+        private readonly Dictionary<TMP_Text, Action> _localizedText = new Dictionary<TMP_Text, Action>();
         private IEventSubscription _localeSub;
         private bool _showing;
 
@@ -131,7 +132,7 @@ namespace LiteGame.HotFramework.UI.Pages
 
         protected void OnButtonClick(Button button, UnityAction handler) => Listen(button.onClick, handler);
 
-        protected void SetTextKey(Text label, string key, params object[] args)
+        protected void SetTextKey(TMP_Text label, string key, params object[] args)
         {
             void Refresh() => label.text = Translate(key, args);
             _localizedText[label] = Refresh;
@@ -147,7 +148,7 @@ namespace LiteGame.HotFramework.UI.Pages
         protected string Translate(string key, params object[] args)
             => Locale == null ? key : args.Length == 0 ? Locale.Get(key) : Locale.Format(key, args);
 
-        protected void SetText(Text label, string value)
+        protected void SetText(TMP_Text label, string value)
         {
             _localizedText.Remove(label);
             if (label.TryGetComponent(out LTextLabel reveal)) reveal.Reveal(value);

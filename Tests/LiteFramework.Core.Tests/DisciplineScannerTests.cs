@@ -174,32 +174,32 @@ namespace LiteFramework.Tests
         [Fact]
         public void 纪律_R13_数值读口被命中()
         {
-            Assert.Equal(1, Count("var v = CombatConfig.MoveSpeed;", LintRule.R13StaticConfigPort));
-            Assert.Equal(1, Count("var v = CombatConfig.AimMoveSpeed;", LintRule.R13StaticConfigPort));
-            Assert.Equal(1, Count("var f = CombatConfig.FireStanceFrames;", LintRule.R13StaticConfigPort));   // 表化后由常量面转入可变读口
-            Assert.Equal(1, Count("var v = CombatConfig.Loaded;", LintRule.R13StaticConfigPort));
-            Assert.Equal(1, Count("CombatConfig.Publish(values);", LintRule.R13StaticConfigPort));
-            Assert.Equal(1, Count("var v = MovementConfig.WalkSpeed;", LintRule.R13StaticConfigPort));
-            Assert.Equal(1, Count("MovementConfig.Publish(mv);", LintRule.R13StaticConfigPort));
-            Assert.Equal(1, Count("var d = WeaponConfig.Default;", LintRule.R13StaticConfigPort));
-            Assert.Equal(1, Count("WeaponConfig.TryGet(0, out var d);", LintRule.R13StaticConfigPort));
-            Assert.Equal(1, Count("WeaponConfig.Publish(t);", LintRule.R13StaticConfigPort));
+            Assert.Equal(1, Count("var v = CombatConfigPort.MoveSpeed;", LintRule.R13StaticConfigPort));
+            Assert.Equal(1, Count("var v = CombatConfigPort.AimMoveSpeed;", LintRule.R13StaticConfigPort));
+            Assert.Equal(1, Count("var f = CombatConfigPort.FireStanceFrames;", LintRule.R13StaticConfigPort));   // 表化后由常量面转入可变读口
+            Assert.Equal(1, Count("var v = CombatConfigPort.Loaded;", LintRule.R13StaticConfigPort));
+            Assert.Equal(1, Count("CombatConfigPort.Publish(values);", LintRule.R13StaticConfigPort));
+            Assert.Equal(1, Count("var v = MovementConfigPort.WalkSpeed;", LintRule.R13StaticConfigPort));
+            Assert.Equal(1, Count("MovementConfigPort.Publish(mv);", LintRule.R13StaticConfigPort));
+            Assert.Equal(1, Count("var d = WeaponCatalogPort.Default;", LintRule.R13StaticConfigPort));
+            Assert.Equal(1, Count("WeaponCatalogPort.TryGet(0, out var d);", LintRule.R13StaticConfigPort));
+            Assert.Equal(1, Count("WeaponCatalogPort.Publish(t);", LintRule.R13StaticConfigPort));
         }
 
         [Fact]
         public void 纪律_R13_常量面与实例不误报()
         {
             // 常量面豁免（两端编译期同值——机制可读）
-            Assert.Equal(0, Count("var f = CombatConfig.FaceTurnRadPerSec;", LintRule.R13StaticConfigPort));
-            Assert.Equal(0, Count("var x = CombatConfig.AimMoveSpeedFactor;", LintRule.R13StaticConfigPort));   // 词边界：AimMoveSpeed 不吞更长后缀名（历史成员名示例）
-            Assert.Equal(0, Count("var r = CombatConfig.HitscanRadius;", LintRule.R13StaticConfigPort));
-            Assert.Equal(0, Count("var id = WeaponConfig.DefaultRifleId;", LintRule.R13StaticConfigPort));      // Default 词边界不吞 DefaultRifleId
+            Assert.Equal(0, Count("var f = CombatConfigPort.FaceTurnRadPerSec;", LintRule.R13StaticConfigPort));
+            Assert.Equal(0, Count("var x = CombatConfigPort.AimMoveSpeedFactor;", LintRule.R13StaticConfigPort));   // 词边界：AimMoveSpeed 不吞更长后缀名（历史成员名示例）
+            Assert.Equal(0, Count("var r = CombatConfigPort.HitscanRadius;", LintRule.R13StaticConfigPort));
+            Assert.Equal(0, Count("var id = WeaponCatalogPort.DefaultRifleId;", LintRule.R13StaticConfigPort));      // Default 词边界不吞 DefaultRifleId
             // 实例参数面不误报
             Assert.Equal(0, Count("var v = values.MoveSpeed;", LintRule.R13StaticConfigPort));
-            Assert.Equal(0, Count("var c = CombatValues.Default;", LintRule.R13StaticConfigPort));
-            Assert.Equal(0, Count("var t = WeaponTable.Default;", LintRule.R13StaticConfigPort));
+            Assert.Equal(0, Count("var c = CombatConfig.Default;", LintRule.R13StaticConfigPort));
+            Assert.Equal(0, Count("var t = WeaponCatalog.Default;", LintRule.R13StaticConfigPort));
             // 注释剔除
-            Assert.Equal(0, Count("// CombatConfig.MoveSpeed 机制禁读（注释不算）", LintRule.R13StaticConfigPort));
+            Assert.Equal(0, Count("// CombatConfigPort.MoveSpeed 机制禁读（注释不算）", LintRule.R13StaticConfigPort));
         }
 
         [Fact]
@@ -695,20 +695,14 @@ namespace LiteFramework.Tests
         [Fact]
         public void 纪律_R14_受守根已登记()
         {
-            bool devTool = false, editorGm = false;
+            bool devTool = false;
             for (int i = 0; i < ScanTargets.Default.Length; i++)
             {
                 ScanTarget t = ScanTargets.Default[i];
                 if (Array.IndexOf(t.Rules, LintRule.R14ProjectionDebugPort) < 0) continue;
                 if (t.Root == "Assets/LiteGame/Dev/UI") devTool = true;
-                if (t.Root == "Assets/LiteGame/Editor/Gm")
-                {
-                    editorGm = true;
-                    Assert.True(t.IncludeEditorDirs, "Editor/Gm 受守根必须 IncludeEditorDirs——默认排除面会静默吞掉整个根");
-                }
             }
             Assert.True(devTool, "R14 缺 Assets/LiteGame/Dev/UI 受守根——运行期投影将不受把守");
-            Assert.True(editorGm, "R14 缺 Assets/LiteGame/Editor/Gm 受守根——编辑器 GM 页将不受把守");
         }
 
         // ---- R15 平台特判收敛（平台差异只走 profile 与收敛点，不堆 #if）----

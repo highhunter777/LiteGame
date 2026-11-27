@@ -13,7 +13,7 @@ using Luban;
 using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Config;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.World;
 using Server.Apps.GameRoom;
 using Server.Features.Room.Tables;
@@ -25,35 +25,35 @@ namespace LiteNet.Tests
         [Fact]
         public void 移动表改重力_直达权威积分与摘要()
         {
-            CombatValues values = Parse(MovementBytes(-9.8f), Read("tbentityconfig"));
+            CombatConfig values = Parse(MovementBytes(-9.8f), Read("tbentity"));
             Assert.Equal(-9.8f, values.Gravity);
             // 批 E：身份按**表字节**算——改重力字节即摘要变（不再是值投影进摘要）
             uint original = CombatConfigDigest.ComputeBase(
-                new[] { new CombatConfigDigest.Entry("Movement/tbmovementconfig", Read("tbmovementconfig")) });
+                new[] { new CombatConfigDigest.Entry("Movement/tbmovement", Read("tbmovement")) });
             uint changed = CombatConfigDigest.ComputeBase(
-                new[] { new CombatConfigDigest.Entry("Movement/tbmovementconfig", MovementBytes(-9.8f)) });
+                new[] { new CombatConfigDigest.Entry("Movement/tbmovement", MovementBytes(-9.8f)) });
             Assert.NotEqual(original, changed);
 
-            var world = new SimWorldState();
-            long id = world.Spawn(new EntitySlot { Hp = values.EntityHp, Pos = new SimVector3(0f, 10f, 0f) }, out _);
+            var world = new WorldState();
+            long id = world.Spawn(new EntityState { Hp = values.EntityHp, Pos = new SimVector3(0f, 10f, 0f) }, out _);
             Assert.True(world.TryResolve(id, out int slot));
             MovementSystem.Run(world.Entities, world.AliveBitmap, TestMaps.Greybox(), values);
-            Assert.Equal(-9.8f * SimConfig.Dt, world.Entities[slot].Vel.Y);
+            Assert.Equal(-9.8f * SimConstants.Dt, world.Entities[slot].Vel.Y);
         }
 
         [Fact]
         public void 实体表改生命_直达房间出生与固定快照()
         {
-            CombatValues values = Parse(Read("tbmovementconfig"), EntityBytes(1, 240));
+            CombatConfig values = Parse(Read("tbmovement"), EntityBytes(1, 240));
             uint baseDigest = CombatConfigDigest.ComputeBase(
-                new[] { new CombatConfigDigest.Entry("Entity/tbentityconfig", EntityBytes(1, 240)) });
+                new[] { new CombatConfigDigest.Entry("Entity/tbentity", EntityBytes(1, 240)) });
             var room = new RoomRuntime(new RoomConfig { Map = TestMaps.Greybox(), RoomId = "EntitySource", ExpectedPlayers = 1, Seed = 9 }, values,
                 gameplayDigestBase: baseDigest);
             room.Execute(RoomCommand.Join(1), new List<RoomOutput>());
             room.Execute(RoomCommand.StartEarly(0), new List<RoomOutput>());   // 房主开局（满员不再自动开局）
             Assert.True(room.AuthSim.TryResolve(room.EntityIdOf(0), out int slot));
             Assert.Equal(240, room.AuthSim.Entities[slot].Hp);
-            Assert.Equal(240, room.FixedConfig.Values.EntityHp);
+            Assert.Equal(240, room.FixedConfig.Config.EntityHp);
             // 房间身份 = 装载基摘要 + 本局规则初值（规则位由 values 盖章——此处常规房 = false/false）
             Assert.Equal(CombatConfigDigest.WithTestRules(baseDigest, false, false), room.FixedConfig.Digest);
         }
@@ -87,14 +87,14 @@ namespace LiteNet.Tests
         }
 
         [Theory]
-        [InlineData("tbcombatnum")]
-        [InlineData("tbmovementconfig")]
-        [InlineData("tbentityconfig")]
+        [InlineData("tbcombat")]
+        [InlineData("tbmovement")]
+        [InlineData("tbentity")]
         public void 必要来源缺行_拒绝默认兜底(string emptyTable)
         {
-            byte[] combat = emptyTable == "tbcombatnum" ? new byte[] { 0 } : Read("tbcombatnum");
-            byte[] movement = emptyTable == "tbmovementconfig" ? new byte[] { 0 } : Read("tbmovementconfig");
-            byte[] entity = emptyTable == "tbentityconfig" ? new byte[] { 0 } : Read("tbentityconfig");
+            byte[] combat = emptyTable == "tbcombat" ? new byte[] { 0 } : Read("tbcombat");
+            byte[] movement = emptyTable == "tbmovement" ? new byte[] { 0 } : Read("tbmovement");
+            byte[] entity = emptyTable == "tbentity" ? new byte[] { 0 } : Read("tbentity");
             var ex = Assert.Throws<InvalidDataException>(() => ServerTableLoader.Parse(combat, movement, entity, Read("tbcombatgeom")));
             Assert.Contains(emptyTable, ex.Message);
         }
@@ -102,11 +102,11 @@ namespace LiteNet.Tests
         [Fact]
         public void 实体表缺默认定义_共用校验与服务端同样拒绝()
         {
-            var combat = new cfg.Tbcombatnum(new ByteBuf(Read("tbcombatnum")));
-            var movement = new cfg.Tbmovementconfig(new ByteBuf(Read("tbmovementconfig")));
-            var entity = new cfg.Tbentityconfig(new ByteBuf(EntityBytes(2, 100)));
-            var geometry = new cfg.Tbcombatgeom(new ByteBuf(Read("tbcombatgeom")));
-            Assert.Contains("tbentityconfig", SimConfigMapper.Validate(combat, movement, entity, geometry));
+            var combat = new cfg.TbCombat(new ByteBuf(Read("tbcombat")));
+            var movement = new cfg.TbMovement(new ByteBuf(Read("tbmovement")));
+            var entity = new cfg.TbEntity(new ByteBuf(EntityBytes(2, 100)));
+            var geometry = new cfg.TbCombatGeom(new ByteBuf(Read("tbcombatgeom")));
+            Assert.Contains("tbentity", SimConfigMapper.Validate(combat, movement, entity, geometry));
             Assert.Throws<InvalidDataException>(() => SimConfigMapper.BuildCombatValues(combat, movement, entity, geometry));
         }
 
@@ -115,7 +115,7 @@ namespace LiteNet.Tests
         [InlineData(-1)]
         public void 出生生命非法_拒绝装载(int hp)
         {
-            var ex = Assert.Throws<InvalidDataException>(() => Parse(Read("tbmovementconfig"), EntityBytes(1, hp)));
+            var ex = Assert.Throws<InvalidDataException>(() => Parse(Read("tbmovement"), EntityBytes(1, hp)));
             Assert.Contains("initial_hp", ex.Message);
         }
 
@@ -125,20 +125,20 @@ namespace LiteNet.Tests
         [InlineData(float.NegativeInfinity)]
         public void 重力非有限值_拒绝装载(float gravity)
         {
-            var ex = Assert.Throws<InvalidDataException>(() => Parse(MovementBytes(gravity), Read("tbentityconfig")));
+            var ex = Assert.Throws<InvalidDataException>(() => Parse(MovementBytes(gravity), Read("tbentity")));
             Assert.Contains("gravity", ex.Message);
         }
 
         [Fact]
         public void 实体表截断_拒绝装载()
         {
-            byte[] bytes = Read("tbentityconfig");
+            byte[] bytes = Read("tbentity");
             Array.Resize(ref bytes, bytes.Length - 1);
-            Assert.ThrowsAny<Exception>(() => Parse(Read("tbmovementconfig"), bytes));
+            Assert.ThrowsAny<Exception>(() => Parse(Read("tbmovement"), bytes));
         }
 
-        private static CombatValues Parse(byte[] movement, byte[] entity)
-            => ServerTableLoader.Parse(Read("tbcombatnum"), movement, entity, Read("tbcombatgeom")).ToValues();
+        private static CombatConfig Parse(byte[] movement, byte[] entity)
+            => ServerTableLoader.Parse(Read("tbcombat"), movement, entity, Read("tbcombatgeom")).ToConfig();
 
         private static byte[] EntityBytes(int id, int hp)
         {
@@ -151,7 +151,7 @@ namespace LiteNet.Tests
 
         private static byte[] MovementBytes(float gravity)
         {
-            byte[] bytes = Read("tbmovementconfig");
+            byte[] bytes = Read("tbmovement");
             var reader = new ByteBuf(bytes);
             Assert.Equal(1, reader.ReadSize());
             Assert.Equal(1, reader.ReadInt());

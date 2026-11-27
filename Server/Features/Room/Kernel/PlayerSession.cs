@@ -12,7 +12,7 @@ namespace Server.Features.Room.Kernel
     }
 
     /// <summary>
-    /// 玩家席位（§9.2 Connection 与 PlayerSession 分离的席位侧）： **与传输连接解耦**——连接断了席位仍在（重连窗口内）。
+    /// 玩家席位（§9.2 Connection 与 PlayerSession 分离的席位侧）：与传输连接解耦——连接断了席位仍在（重连窗口内）。
     /// </summary>
     public sealed class PlayerSession
     {
@@ -20,26 +20,48 @@ namespace Server.Features.Room.Kernel
         public readonly int PlayerId;
 
         /// <summary>玩家实体 Id（StartMatch 分配；重连/重绑不变）。</summary>
-        public long EntityId;
+        public long EntityId { get; private set; }
 
-        public SeatPhase Phase;
+        public SeatPhase Phase { get; private set; }
 
         /// <summary>当前绑定的传输连接 Id（-1 = 未绑定，如已在重连窗口内等待）。</summary>
-        public int ConnectionId = -1;
+        public int ConnectionId { get; private set; } = -1;
 
         /// <summary>重绑代数（每次 Rebind 递增；用于拒绝旧连接的迟到命令——R1 重连批启用校验）。</summary>
-        public int RebindGeneration;
+        public int RebindGeneration { get; private set; }
 
-        /// <summary>房主位（开房裁决：**开房者 = 首个入座者**，随 JoinAck.is_owner 下发）。
-        /// 原房主离席时位子迁移（转最低在线其余席位，见 RoomRuntime 的 owner 位迁移）；
-        /// 旧房主断线重连**不夺回**——确定性优先。开局（仅 owner 可发起）以迁移后的位子为准。</summary>
-        public bool IsOwner;
+        /// <summary>房主位（开房者 = 首个入座者；原房主离席时迁移，旧房主断线重连不夺回）。</summary>
+        public bool IsOwner { get; private set; }
 
         public PlayerSession(int playerId, int connectionId)
         {
             PlayerId = playerId;
             ConnectionId = connectionId;
             Phase = SeatPhase.Active;
+        }
+
+        internal void SetOwner(bool isOwner) => IsOwner = isOwner;
+
+        internal void AssignEntity(long entityId) => EntityId = entityId;
+
+        internal void MarkDisconnected()
+        {
+            Phase = SeatPhase.Disconnected;
+            ConnectionId = -1;
+        }
+
+        internal void Rebind(int newConnectionId)
+        {
+            ConnectionId = newConnectionId;
+            Phase = SeatPhase.Restoring;
+            RebindGeneration++;
+        }
+
+        internal bool TryCompleteRestore()
+        {
+            if (Phase != SeatPhase.Restoring) return false;
+            Phase = SeatPhase.Active;
+            return true;
         }
     }
 }

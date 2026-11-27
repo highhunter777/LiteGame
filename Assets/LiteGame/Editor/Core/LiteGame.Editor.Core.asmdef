@@ -1,17 +1,7 @@
 {
   "name": "LiteGame.Editor.Core",
-  "rootNamespace": "LiteGame",
-  "references": [
-    "LiteFramework",
-    "LiteGame.App",
-    "Unity.TextMeshPro",
-    "LiteFramework.Core",
-    "LiteGame.HotFramework",
-    "LiteGame.Logic.Battle",
-    "LiteGame.Presentation.Battle",
-    "LiteGame.Logic.Business",
-    "LiteGame.Presentation.Business"
-  ],
+  "rootNamespace": "LiteGame.Editor.Core",
+  "references": [],
   "includePlatforms": [
     "Editor"
   ],

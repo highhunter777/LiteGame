@@ -10,13 +10,17 @@ namespace LiteGame.App.Contracts.BattleLifecycle
         /// <summary>Current waiting-room facts, or null when there is no waiting room.</summary>
         RoomWaitingSnapshot Snapshot { get; }
 
-        event Action<RoomWaitingChangedEvent> Changed;
-
         /// <summary>Waits for the server decision. Cancellation ends the caller's wait.</summary>
         UniTask<StartMatchResult> StartMatchAsync(CancellationToken ct = default);
     }
 
-    public readonly struct RoomWaitingChangedEvent { }
+    /// <summary>候战状态变更领域事件；由战斗会话投影经事件总线领域队列广播。</summary>
+    public sealed class RoomWaitingChangedEvent
+    {
+        public RoomWaitingSnapshot Snapshot { get; }
+
+        public RoomWaitingChangedEvent(RoomWaitingSnapshot snapshot = null) => Snapshot = snapshot;
+    }
 
     public sealed class RoomWaitingSnapshot
     {

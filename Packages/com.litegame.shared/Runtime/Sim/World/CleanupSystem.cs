@@ -1,4 +1,4 @@
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 namespace LiteSim.World
 {
     /// <summary>
@@ -6,9 +6,9 @@ namespace LiteSim.World
     /// </summary>
     public static class CleanupSystem
     {
-        public static void Run(SimWorldState s)
+        public static void Run(WorldState s)
         {
-            for (int i = 0; i < SimConfig.MaxEntities; i++)
+            for (int i = 0; i < SimConstants.MaxEntities; i++)
             {
                 if (!s.IsAlive(i) || s.Entities[i].Hp > 0) continue;
                 if (s.Entities[i].CorpseFrames > 0) { s.Entities[i].CorpseFrames--; continue; }

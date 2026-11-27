@@ -109,7 +109,7 @@ namespace LiteGame.Battle.Session.Online.Logic.Network.Session
 
         public event Action<Proto.JoinAck> OnJoinAck;
         public event Action<Proto.StartGame> OnStartGame;
-        public event Action<Proto.StateSnapshot> OnSnapshot;
+        public event Action<ArraySegment<byte>> OnSnapshot;
 
         /// <summary>公共战斗事件批（独立包，与快照同节拍；《状态同步专项设计》§5.2 CombatEvent 面）。
         /// **独立于 <see cref="OnSnapshot"/>**：事件面有自己的包型与预算，状态流不再被事件量拖累
@@ -137,7 +137,7 @@ namespace LiteGame.Battle.Session.Online.Logic.Network.Session
         public Proto.RoomSeats Seats => _session.Seats;
 
         /// <summary>重连响应（§5.6/§9.3：版本确认 + 权威快照[公共全量+比赛状态+本人私有] + 输入历史）。
-        /// 应用原语见 <see cref="Protocol.SnapshotReassembler"/>（镜像 Apply + 输入历史喂 RollbackSim）。
+        /// 应用原语见 <see cref="Protocol.SnapshotApplier"/>（镜像 Apply + 输入历史喂 RollbackSim）。
         /// 契约：只有 <see cref="Phase"/> == <see cref="ClientSessionPhase.Restoring"/> 时本响应可应用——
         /// 应用完毕调用 <see cref="CompleteRestore"/>（否则服务器持续抑制本席位增量广播）。</summary>
         public event Action<Proto.ReconnectResponse> OnReconnectResponse;

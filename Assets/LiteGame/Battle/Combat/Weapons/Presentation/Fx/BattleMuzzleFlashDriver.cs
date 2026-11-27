@@ -2,39 +2,40 @@ using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteGame.Battle.World.View.Presentation.Entities;
 using LiteSim.Combat.Events;
 using System;
-using LiteSim;
 using UnityEngine;
-using LiteFramework;
-
 using LiteGame.HotFramework.Vfx;
-using LiteSim.Combat;
-
 
 namespace LiteGame.Battle.Combat.Weapons.Presentation.Fx
 {
     /// <summary>
-    /// 枪口火光驱动（《动作与特效专项设计》表现件）。
+    /// 枪口火光驱动（《动作与特效专项设计》表现件）：动态查询当前激活武器的 <c>Muzzle</c> 并按表播放火光，
+    /// 同拍触发武器程序化后坐/部件微动。
     /// </summary>
     public sealed class BattleMuzzleFlashDriver : IHitFeedbackConsumer, IDisposable
     {
-        /// <summary>火光资源名（VfxCatalog"命名即引用"→ `Assets/LiteGame/Battle/Content/FX/fx_muzzle_flash.prefab`）。</summary>
+        /// <summary>默认火光资源名（缺表回落）。</summary>
         public const string EffectName = "fx_muzzle_flash";
 
-        /// <summary>观感缩放（KriptoFX 件按整枪尺度作者化——单点常量，美术可调；换件归构建器）。
-        /// 本地/远端火光共用同一缩放单源（<see cref="BattleRemoteMuzzleFlashDriver"/> 引用）。</summary>
+        /// <summary>观感缩放（本地/远端火光共用同一缩放单源）。</summary>
         public const float EffectScale = 1f;
 
         private readonly BattleEntityView _view;
         private readonly IVfxService _vfx;
-
-        private GameObject _mountView;      // 挂载点缓存键：所属视图实例（视图回收/重建 → 重解析）
-        private Transform _mount;
+        private readonly WeaponPresentationCatalog _weaponPresentation;
+        private readonly Func<int, Transform> _activeMuzzleOf;
+        private readonly Action<int> _onFireSlot;
         private bool _disposed;
 
-        public BattleMuzzleFlashDriver(BattleEntityView view, IVfxService vfx)
+        public BattleMuzzleFlashDriver(BattleEntityView view, IVfxService vfx,
+            WeaponPresentationCatalog weaponPresentation = null,
+            Func<int, Transform> activeMuzzleOf = null,
+            Action<int> onFireSlot = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _vfx = vfx ?? throw new ArgumentNullException(nameof(vfx));
+            _weaponPresentation = weaponPresentation ?? WeaponPresentationCatalog.Default;
+            _activeMuzzleOf = activeMuzzleOf;
+            _onFireSlot = onFireSlot;
         }
 
         /// <summary>已播出火光的开火次数（诊断面——"开了几枪就该闪几下"）。</summary>
@@ -46,30 +47,33 @@ namespace LiteGame.Battle.Combat.Weapons.Presentation.Fx
             if (ctx.Kind != FrameEventKind.Fire) return;
             if (ctx.Slot < 0 || !_view.TryGetView(ctx.Slot, out var view) || view == null) return;
 
-            Transform mount = ResolveMount(view);
-            if (mount == null) return;                                  // 灰盒无武器挂载点 → 诚实退化
+            _onFireSlot?.Invoke(ctx.Slot);
 
-            _vfx.Play(EffectName, mount, follow: true, EffectScale, owner: this);   // 归属本件：离场一次收回
+            Transform mount = _activeMuzzleOf != null ? _activeMuzzleOf(ctx.Slot) : null;
+            if (mount == null) mount = WeaponMounts.FindMuzzle(view.transform);
+            if (mount == null) return;
+
+            string vfxName = ResolveVfxName(ctx.Slot);
+            _vfx.Play(vfxName, mount, follow: true, EffectScale, owner: this);
             FlashCount++;
         }
 
-        /// <summary>武器激光挂载点（按视图实例缓存——视图回收/重建后重解析；与激光同源解析件）。</summary>
-        private Transform ResolveMount(GameObject view)
+        private string ResolveVfxName(int slot)
         {
-            if (_mount != null && _mountView == view) return _mount;
-
-            _mountView = view;
-            _mount = WeaponMounts.FindMuzzle(view.transform);
-            return _mount;
+            if (_view.TryGetWeaponDefId(slot, out int defId)
+                && _weaponPresentation.TryGet(defId, out WeaponVisualSpec spec)
+                && !string.IsNullOrEmpty(spec.VfxName))
+            {
+                return spec.VfxName;
+            }
+            return EffectName;
         }
 
         public void Dispose()
         {
             if (_disposed) return;
             _disposed = true;
-            _vfx.StopAll(this);                     // 本件播过的火光整体收回（不等自然到期——离场计数须归零）
-            _mount = null;
-            _mountView = null;
+            _vfx.StopAll(this);
         }
     }
 }

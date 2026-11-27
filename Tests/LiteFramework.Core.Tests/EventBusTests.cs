@@ -222,6 +222,70 @@ namespace LiteFramework.Tests
             Assert.Equal(2, received);
         }
 
+        [Fact]
+        public void EventBus_领域事件队列_FIFO排空且支持同轮级联入队()
+        {
+            var events = new EventBus();
+            var order = new List<int>();
+            events.Subscribe<NumberedEvent>(e =>
+            {
+                order.Add(e.Value);
+                if (e.Value == 1) events.PublishDomain(new NumberedEvent { Value = 3 });
+            });
+
+            events.PublishDomain(new NumberedEvent { Value = 1 });
+            events.PublishDomain(new NumberedEvent { Value = 2 });
+            Assert.Equal(2, events.DomainQueuedCount);
+            Assert.Empty(order);
+
+            int drained = events.DrainDomainEvents();
+            Assert.Equal(3, drained);
+            Assert.Equal(0, events.DomainQueuedCount);
+            Assert.Equal(new[] { 1, 2, 3 }, order);
+        }
+
+        [Fact]
+        public void EventBus_领域事件队列_Tick自动排空且超出MaxQueued不丢弃()
+        {
+            var events = new EventBus(maxQueued: 1);
+            var order = new List<int>();
+            events.Subscribe<NumberedEvent>(e => order.Add(e.Value));
+
+            events.PublishDomain(new NumberedEvent { Value = 1 });
+            events.PublishDomain(new NumberedEvent { Value = 2 });
+            events.PublishDomain(new NumberedEvent { Value = 3 });
+
+            var stats = new Dictionary<string, string>();
+            ((IModuleStats)events).Snapshot(stats);
+            Assert.Equal("3", stats["DomainQueued"]);
+            Assert.Equal("3", stats["DomainPeak"]);
+
+            events.Tick(0.016f);
+            Assert.Equal(new[] { 1, 2, 3 }, order);
+            ((IModuleStats)events).Snapshot(stats);
+            Assert.Equal("0", stats["DomainQueued"]);
+            Assert.Equal("3", stats["DomainDispatched"]);
+        }
+
+        [Fact]
+        public void EventBus_领域事件队列_达到排空上限停止防死循环()
+        {
+            var events = new EventBus();
+            int count = 0;
+            events.Subscribe<ProbeEvent>(_ =>
+            {
+                count++;
+                events.PublishDomain(new ProbeEvent());
+            });
+
+            events.PublishDomain(new ProbeEvent());
+            int drained = events.DrainDomainEvents(maxSteps: 5);
+
+            Assert.Equal(5, drained);
+            Assert.Equal(5, count);
+            Assert.Equal(1, events.DomainQueuedCount);
+        }
+
         private sealed class NumberedEvent
         {
             public int Value;

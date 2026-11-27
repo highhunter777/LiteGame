@@ -12,31 +12,34 @@ using Luban;
 
 namespace cfg
 {
-public partial class Tbltext
+/// <summary>
+/// LText 文案表（key→zh/en；BindLocale 数据源——表现层）
+/// </summary>
+public partial class TbLText
 {
-    private readonly System.Collections.Generic.Dictionary<string, ltext> _dataMap;
-    private readonly System.Collections.Generic.List<ltext> _dataList;
+    private readonly System.Collections.Generic.Dictionary<string, LTextEntry> _dataMap;
+    private readonly System.Collections.Generic.List<LTextEntry> _dataList;
     
-    public Tbltext(ByteBuf _buf)
+    public TbLText(ByteBuf _buf)
     {
         int n = _buf.ReadSize();
-        _dataMap = new System.Collections.Generic.Dictionary<string, ltext>(n);
-        _dataList = new System.Collections.Generic.List<ltext>(n);
+        _dataMap = new System.Collections.Generic.Dictionary<string, LTextEntry>(n);
+        _dataList = new System.Collections.Generic.List<LTextEntry>(n);
         for(int i = n ; i > 0 ; --i)
         {
-            ltext _v;
-            _v = global::cfg.ltext.Deserializeltext(_buf);
+            LTextEntry _v;
+            _v = global::cfg.LTextEntry.DeserializeLTextEntry(_buf);
             _dataList.Add(_v);
             _dataMap.Add(_v.Key, _v);
         }
     }
 
-    public System.Collections.Generic.IReadOnlyDictionary<string, ltext> DataMap => _dataMap;
-    public System.Collections.Generic.IReadOnlyList<ltext> DataList => _dataList;
+    public System.Collections.Generic.IReadOnlyDictionary<string, LTextEntry> DataMap => _dataMap;
+    public System.Collections.Generic.IReadOnlyList<LTextEntry> DataList => _dataList;
 
-    public ltext GetOrDefault(string key) => _dataMap.TryGetValue(key, out var v) ? v : default;
-    public ltext Get(string key) => _dataMap[key];
-    public ltext this[string key] => _dataMap[key];
+    public LTextEntry GetOrDefault(string key) => _dataMap.TryGetValue(key, out var v) ? v : default;
+    public LTextEntry Get(string key) => _dataMap[key];
+    public LTextEntry this[string key] => _dataMap[key];
 
     public void ResolveRef(Tables tables)
     {

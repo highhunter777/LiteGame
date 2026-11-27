@@ -6,7 +6,7 @@ using System.Text.Json;
 using LiteNet;
 using LiteSim;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Map;
 
 using Server.Features.Diagnostics;
@@ -16,7 +16,7 @@ using Server.Features.Room.Kernel;
 using Server.Features.Room.Tables;
 
 
-namespace ReplayTool
+namespace Server.ReplayTool
 {
     /// <summary>
     /// 房间记录重放 CLI：退出码 0=一致 / 2=首分歧 / 3=身份或格式 / 4=IO / 5=记录截断。
@@ -60,7 +60,7 @@ namespace ReplayTool
             {
                 byte[] bytes = File.ReadAllBytes(file);
                 RoomRunEnvelope envelope = RoomRunCodec.Decode(bytes);
-                SimMapData map = envelope.Map?.ToMap();
+                MapData map = envelope.Map?.ToMap();
                 if (map == null)
                     throw new InvalidDataException("记录缺地图快照（Map）——本刀只支持自包含记录");
 
@@ -74,13 +74,13 @@ namespace ReplayTool
                         Map = map,
                     };
 
-                CombatValues values;
-                WeaponTable weapons;
+                CombatConfig values;
+                WeaponCatalog weapons;
                 uint baseDigest = envelope.GameplayDigestBase;
                 if (useDefaults)
                 {
-                    values = CombatValues.Default;
-                    weapons = WeaponTable.Default;
+                    values = CombatConfig.Default;
+                    weapons = WeaponCatalog.Default;
                 }
                 else
                 {
@@ -89,7 +89,7 @@ namespace ReplayTool
                     ServerTableLoad load = tablesDir != null
                         ? ServerTableLoader.LoadTableBytes(tablesDir)
                         : ServerTableLoader.LoadFromRepo();
-                    values = load.Combat.ToValues();
+                    values = load.Combat.ToConfig();
                     weapons = load.Weapons;
                     baseDigest = load.Digest;
                     if (load.Digest != envelope.GameplayDigestBase)
@@ -99,7 +99,7 @@ namespace ReplayTool
 
                 RoomReplayResult result = RoomReplayRunner.ReplayEnvelope(
                     envelope, config, map, values, weapons,
-                    LiteProtocol.BuildHash.Value, SimMapDigest.Compute(map), baseDigest);
+                    LiteProtocol.BuildHash.Value, MapDigest.Compute(map), baseDigest);
 
                 if (json) Console.WriteLine(ToJson(result));
                 else Console.WriteLine(result.Message);
@@ -143,7 +143,7 @@ namespace ReplayTool
 
         private static string ToJson(RoomReplayResult r)
         {
-            SimWorldDiff.Report diff = r.DivergenceReport;
+            WorldDiff.Report diff = r.DivergenceReport;
             string[] diffLines = diff == null
                 ? Array.Empty<string>()
                 : diff.Differences.Take(32).Select(d => d.ToString()).ToArray();

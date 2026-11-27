@@ -1,4 +1,5 @@
 using LiteGame.App.Contracts;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using LiteGame.HotFramework.UI.Widgets;
@@ -31,26 +32,27 @@ namespace LiteGame.Business.Lobby.Rooms.Presentation
         [SerializeField] private Button _roomsButton;
         [SerializeField] private Button _roomsCloseButton;
         [SerializeField] private Button _settingsButton;
+        [SerializeField] private Button _trainingRangeButton;
         [SerializeField] private RectTransform _bubbleContainer;
         [SerializeField] private RectTransform _createParamsContainer;
         [SerializeField] private RectTransform _roomsContainer;
         [SerializeField] private Dropdown _mapDropdown;
         [SerializeField] private Dropdown _playersDropdown;
-        [SerializeField] private Text _bubbleText;
-        [SerializeField] private Text _cancelCreateText;
-        [SerializeField] private Text _confirmCreateText;
-        [SerializeField] private Text _createRoomText;
-        [SerializeField] private Text _createTitleText;
-        [SerializeField] private Text _mapLabelText;
-        [SerializeField] private Text _playerNameText;
-        [SerializeField] private Text _playersLabelText;
-        [SerializeField] private Text _quickEnterText;
-        [SerializeField] private Text _recordsText;
-        [SerializeField] private Text _roomListStatusText;
-        [SerializeField] private Text _roomsText;
-        [SerializeField] private Text _roomsCloseText;
-        [SerializeField] private Text _roomsTitleText;
-        [SerializeField] private Text _settingsText;
+        [SerializeField] private TMP_Text _bubbleText;
+        [SerializeField] private TMP_Text _cancelCreateText;
+        [SerializeField] private TMP_Text _confirmCreateText;
+        [SerializeField] private TMP_Text _createRoomText;
+        [SerializeField] private TMP_Text _createTitleText;
+        [SerializeField] private TMP_Text _mapLabelText;
+        [SerializeField] private TMP_Text _playerNameText;
+        [SerializeField] private TMP_Text _playersLabelText;
+        [SerializeField] private TMP_Text _quickEnterText;
+        [SerializeField] private TMP_Text _recordsText;
+        [SerializeField] private TMP_Text _roomListStatusText;
+        [SerializeField] private TMP_Text _roomsText;
+        [SerializeField] private TMP_Text _roomsCloseText;
+        [SerializeField] private TMP_Text _roomsTitleText;
+        [SerializeField] private TMP_Text _settingsText;
         [SerializeField] private SimpleListView _roomsList;
 
         public override void ValidateBindings(Action<string> reportMissing)
@@ -111,6 +113,9 @@ namespace LiteGame.Business.Lobby.Rooms.Presentation
         private bool _hasCharacterAnimation;
         private bool _greetQueued;
         private bool _warnedCharacterAnimation;
+        private string _matchmakingTicketId;
+        private bool _matchPollPending;
+        private float _matchPollAccum;
 
         protected override void OnShow(IUIData data)
         {
@@ -140,7 +145,7 @@ namespace LiteGame.Business.Lobby.Rooms.Presentation
             _roomsContainer.gameObject.SetActive(false);
             _createParamsContainer.gameObject.SetActive(false);
 
-            OnButtonClick(_quickEnterButton, () => Enter(string.Empty));
+            OnButtonClick(_quickEnterButton, OnQuickMatchClicked);
             OnButtonClick(_roomsButton, () => ShowRooms(true));
             OnButtonClick(_roomsCloseButton, () => ShowRooms(false));
             OnButtonClick(_createRoomButton, () => ShowCreate(true));
@@ -148,6 +153,7 @@ namespace LiteGame.Business.Lobby.Rooms.Presentation
             OnButtonClick(_confirmCreateButton, CreateRoom);
             OnButtonClick(_recordsButton, () => Go(PageIds.Page_Records));
             OnButtonClick(_settingsButton, () => Go(PageIds.Page_Settings));
+            if (_trainingRangeButton != null) OnButtonClick(_trainingRangeButton, () => TryStartTrainingRange());
             OnButtonClick(_characterButton, Tap);
 
             SetupCreateParams(services.Maps());
@@ -158,6 +164,9 @@ namespace LiteGame.Business.Lobby.Rooms.Presentation
             _createOpen = false;
             PageListSource.Clear(_roomsList);
             _refreshAccum = 0;
+            _matchmakingTicketId = null;
+            _matchPollPending = false;
+            _matchPollAccum = 0f;
             RefreshRooms();
         }
 
@@ -170,6 +179,15 @@ namespace LiteGame.Business.Lobby.Rooms.Presentation
             }
             if (_greetQueued && !CharacterIsIdle()) _greetQueued = false;
             if (_closed) return;
+            if (!string.IsNullOrEmpty(_matchmakingTicketId))
+            {
+                _matchPollAccum += deltaTime;
+                if (_matchPollAccum >= RefreshIntervalSeconds)
+                {
+                    _matchPollAccum = 0f;
+                    PollMatchmaking();
+                }
+            }
             _refreshAccum += deltaTime;
             if (_refreshAccum < RefreshIntervalSeconds) return;
             _refreshAccum = 0f;
@@ -425,28 +443,128 @@ namespace LiteGame.Business.Lobby.Rooms.Presentation
         {
             _entering = false;
             _closed = true;
+            _matchmakingTicketId = null;
+            _matchPollPending = false;
             ResetCharacterInteraction();
             PageListSource.Clear(_roomsList);
+        }
+
+        public bool TryStartTrainingRange() => Context.TryStartTraining?.Invoke() == true;
+
+        private void OnQuickMatchClicked()
+        {
+            if (_entering) return;
+            IMatchmakingSession mm = Context.Matchmaking;
+            if (mm == null)
+            {
+                Enter(string.Empty);
+                return;
+            }
+            if (!Meta.IsConfigured)
+            {
+                SetStatus("UI.Login.NoServer");
+                return;
+            }
+            if (!string.IsNullOrEmpty(_matchmakingTicketId))
+            {
+                CancelMatchmakingAsync(mm, _matchmakingTicketId).ForgetLogged("Page_Lobby.matchCancel");
+                return;
+            }
+            EnqueueQuickMatchAsync(mm).ForgetLogged("Page_Lobby.quickMatch");
+        }
+
+        private async UniTask EnqueueQuickMatchAsync(IMatchmakingSession mm)
+        {
+            int generation = Form.DisplayGeneration;
+            _quickEnterButton.interactable = false;
+            var call = await mm.EnqueueAsync(modeId: 1, partyId: null, Form.DisplayToken);
+            if (_closed || !Form.IsDisplayCurrent(generation)) return;
+            _quickEnterButton.interactable = true;
+            if (!call.Ok)
+            {
+                ShowToast(MetaFailure.GetReason(call.Failure));
+                return;
+            }
+            HandleMatchmakingStatus(call.Value);
+        }
+
+        private async UniTask CancelMatchmakingAsync(IMatchmakingSession mm, string ticketId)
+        {
+            int generation = Form.DisplayGeneration;
+            _quickEnterButton.interactable = false;
+            await mm.CancelAsync(ticketId, Form.DisplayToken);
+            if (_closed || !Form.IsDisplayCurrent(generation)) return;
+            _matchmakingTicketId = null;
+            _quickEnterButton.interactable = true;
+            SetTextKey(_quickEnterText, "UI.Lobby.QuickEnter");
+        }
+
+        private void PollMatchmaking()
+        {
+            if (_closed || _entering || _matchPollPending || string.IsNullOrEmpty(_matchmakingTicketId)) return;
+            IMatchmakingSession mm = Context.Matchmaking;
+            if (mm == null) return;
+            _matchPollPending = true;
+            PollMatchmakingAsync(mm).ForgetLogged("Page_Lobby.matchPoll");
+        }
+
+        private async UniTask PollMatchmakingAsync(IMatchmakingSession mm)
+        {
+            int generation = Form.DisplayGeneration;
+            try
+            {
+                var call = await mm.PollStatusAsync(Form.DisplayToken);
+                if (_closed || !Form.IsDisplayCurrent(generation)) return;
+                if (call.Ok)
+                    HandleMatchmakingStatus(call.Value);
+            }
+            finally { _matchPollPending = false; }
+        }
+
+        private void HandleMatchmakingStatus(MatchStatusView status)
+        {
+            if (string.Equals(status.Status, "matched", StringComparison.Ordinal) && !string.IsNullOrEmpty(status.RoomId))
+            {
+                _matchmakingTicketId = null;
+                SetTextKey(_quickEnterText, "UI.Lobby.QuickEnter");
+                Enter(status.RoomId);
+                return;
+            }
+            if (string.Equals(status.Status, "queued", StringComparison.Ordinal))
+            {
+                _matchmakingTicketId = status.TicketId;
+                _matchPollAccum = 0f;
+                SetText(_quickEnterText, "取消匹配 (排队中...)");
+                return;
+            }
+            _matchmakingTicketId = null;
+            SetTextKey(_quickEnterText, "UI.Lobby.QuickEnter");
         }
     }
 
     public sealed class LobbyPageServices : PageServices
     {
         public LobbyPageServices(UINavigationController nav, UIService ui, ILobbySession meta,
-            Func<IReadOnlyList<LobbyMapOption>> maps) : base(nav, ui)
+            Func<IReadOnlyList<LobbyMapOption>> maps, IMatchmakingSession matchmaking = null,
+            Func<bool> tryStartTraining = null) : base(nav, ui)
         {
             Meta = meta ?? throw new ArgumentNullException(nameof(meta));
             Maps = maps ?? throw new ArgumentNullException(nameof(maps));
+            Matchmaking = matchmaking;
+            TryStartTraining = tryStartTraining;
         }
         public ILobbySession Meta { get; }
         public Func<IReadOnlyList<LobbyMapOption>> Maps { get; }
+        public IMatchmakingSession Matchmaking { get; }
+        public Func<bool> TryStartTraining { get; }
 
         public static void RegisterPages(Action<int, PageServices> bind, UINavigationController nav,
             UIService ui, ILobbySession lobby, Func<IReadOnlyList<LobbyMapOption>> maps, IBattleTerminator battleTerminator,
-            IRoomWaitingSession waitingSession)
+            IRoomWaitingSession waitingSession, IMatchmakingSession matchmaking = null,
+            Func<bool> tryStartTraining = null)
         {
             if (bind == null) throw new ArgumentNullException(nameof(bind));
-            bind(PageIds.Page_Lobby, new LobbyPageServices(nav, ui, lobby, maps));
+            bind(PageIds.Page_Lobby, new LobbyPageServices(nav, ui, lobby, maps, matchmaking, tryStartTraining));
             bind(PageIds.Page_Room, new RoomPageServices(nav, ui, battleTerminator, waitingSession));
         }
     }

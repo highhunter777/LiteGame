@@ -101,15 +101,14 @@ namespace LiteGame.App.Startup
         private ITimelineRunner _timelineRunner;
         private StageMachine<ProcedureId, ProcedureArgs> _machine;
         private Action<float>[] _frameSteps;
+        private IDevDecoration _devDecoration;
 
         internal CompositionRoot(
             Func<IFileStore, (IContentService Content, ISceneService Scenes)> createContent = null,
-            Func<IIntentSource> createInput = null,
-            IDevSession devSession = null)
+            Func<IIntentSource> createInput = null)
         {
             _createContent = createContent ?? CreateContent;
-            _createInput = createInput ?? (() => new NewInputIntentSource());
-            DevSession = devSession ?? NullDevSession.Instance;
+            _createInput = createInput ?? (() => new NewInputIntentSource(lookPreferences: Look));
         }
 
         private static (IContentService, ISceneService) CreateContent(IFileStore files)
@@ -145,7 +144,6 @@ namespace LiteGame.App.Startup
 
         private DeployBake DeployBake { get; } = new DeployBake();
         private ActivationTransactionStore Activation => _content.Activation;
-        private IDevSession DevSession { get; }
         private IdentityContext Identity { get; set; }
         private GameSettings GameSettings { get; set; }
         private IMapProvider Map { get; set; }
@@ -194,7 +192,7 @@ namespace LiteGame.App.Startup
                 ThrowIfUnavailable(ct);
 
                 _steps.Add("Map");
-                Map = new MapProvider(() => Config.Tables?.Tbmap);
+                Map = new MapProvider(() => Config.Tables?.TbMap);
 
                 BuildMeta();
                 BuildInput();
@@ -226,8 +224,13 @@ namespace LiteGame.App.Startup
 
             _stats.Capture(_rootScope.Token, Infrastructure.Commands, Infrastructure.Dispatcher as IModuleStats,
                 Events, WorldClock, UIClock, _timelineRunner, UI, Entities, _battle.Audio, _battle.Vfx, _machine);
-            Own(DevHooks.Current?.Decorate(Infrastructure.Commands, DevSession, Scenes, Input, _simParamsOverrides,
-                _battleLogContext, _stats.View));
+            _devDecoration = DevHooks.Current?.Decorate(Infrastructure.Commands, Scenes, Input, _simParamsOverrides,
+                _battleLogContext, _stats.View,
+                startLocalBattle: request => _procedureFlow.StartLocal(request),
+                leaveMatch: () => _procedureFlow.LeaveMatch(),
+                isInLocalBattle: () => _procedureFlow.HasLocalBattle,
+                isInMain: () => _machine.Current == ProcedureId.Main);
+            Own(_devDecoration);
             ThrowIfUnavailable(ct);
             _frameSteps = new Action<float>[]
             {
@@ -253,7 +256,7 @@ namespace LiteGame.App.Startup
             if (_frameSteps == null || _machine.Started)
                 throw new InvalidOperationException("首屏必须在帧驱动就绪后、运行期流程启动前打开");
 
-            PageFlow.Landing landing = DevSession.DirectToTrainingEnabled
+            PageFlow.Landing landing = (DevHooks.Current?.IsDirectLocalBattleEnabled ?? false)
                 ? PageFlow.Landing.None
                 : MetaLogin.IsConfigured ? PageFlow.Landing.Login : PageFlow.Landing.Offline;
             return _pageFlow.OpenLandingAsync(landing, ct);
@@ -289,8 +292,9 @@ namespace LiteGame.App.Startup
 
             GameSettings = new GameSettings(Settings, Application.isMobilePlatform);
 
-            // 视角偏好单实例：设置门面 Refresh 与战斗域只读共用。
-            Look = new LookPreferences(GameSettings);
+            // 视角偏好单实例：订阅设置变更领域事件，战斗域只读共用。
+            Look = new LookPreferences(GameSettings, Events);
+            Own(Look);
 
             _lifetime.OnShutdown(Settings.Save);
         }
@@ -363,17 +367,21 @@ namespace LiteGame.App.Startup
             _battle = new BattleServices();
             Own(_battle);
             _lifetime.OnShutdown(_battle.Dispose);
+            IDevAssembly devAssembly = DevHooks.Current;
             _battle.Build(_rootScope, Content, WorldClock, UIClock, Infrastructure.Commands,
-                Input, Camera, Config, Identity.Diagnostics, _battleLogContext, DevSession, Look,
-                () => DevHooks.Diagnostics, () => DevHooks.Current?.CreateBattleOverlay());
+                Input, Camera, Config, Identity.Diagnostics, _battleLogContext, Look,
+                () => DevHooks.Diagnostics, () => devAssembly?.CreateBattleOverlay(),
+                devAssembly?.LaserSightOverride, devAssembly?.DamageNumbersEnabled,
+                devAssembly != null ? (Action<LiteSim.Match.MatchTestRules>)devAssembly.AttachMatchRules : null,
+                devAssembly != null ? (Action<LiteSim.Match.MatchTestRules>)devAssembly.DetachMatchRules : null);
         }
 
         private void BuildSession()
         {
             _steps.Add("Session");
-            var transport = new ProductTransportFactory(MetaEntry, DevSession, Config);
+            var transport = new ProductTransportFactory(MetaEntry, Config);
 
-            Func<int, SimMapData> mapsFn = id => Map.GetMap(id);
+            Func<int, MapData> mapsFn = id => Map.GetMap(id);
             Func<int, int> resolveMapId = BattleScenes.ResolveMapId;
             MatchSessions = new MatchSessionFactory(
                 _rootScope, transport.Create, Identity.Handshake,
@@ -385,7 +393,7 @@ namespace LiteGame.App.Startup
         {
             _steps.Add("Procedure");
             CancellationToken rootToken = _rootScope.Token;
-            _roomBridge = new RoomBridge();
+            _roomBridge = new RoomBridge(Events);
 
             _pageFlow = new PageFlow(_ui.Nav, UI, _battle.Settlement);
             var recovery = new ErrorRecoveryService(
@@ -409,7 +417,9 @@ namespace LiteGame.App.Startup
             }
 
             _procedureFlow = flow;
-            _accountReentry = new AccountReentry(flow, flow, Accounts, _pageFlow);
+            var reentry = new AccountReentry(flow, flow, Accounts, _pageFlow, Events);
+            Own(reentry);
+            _accountReentry = reentry;
 
             // 退出时使在途恢复代次失效（不触发导航）；后登记 = 逆序执行时更早跑。
             _lifetime.OnShutdown(_pageFlow.InvalidateRecovery);
@@ -433,12 +443,11 @@ namespace LiteGame.App.Startup
                 Scenes = Scenes,
                 Maps = Map,
                 Feedback = _ui.Feedback,
-                DevSession = DevSession,
                 OfflineTraining = new OfflineTrainingFactory(_rootScope, Map, Config.TableCombatValues,
                     Config.Weapons, Config.Strategy.Rules, DevHooks.Current?.CreateLocalBattleSimulation),
             });
             return new StageMachine<ProcedureId, ProcedureArgs>("Procedure",
-                (ProcedureId.Main, new ProcedureMain(rootToken, DevSession, request => _procedureFlow.StartLocal(request))),
+                (ProcedureId.Main, new ProcedureMain(rootToken)),
                 (ProcedureId.Match, new ProcedureMatch(MatchSessions,
                     lifetime, _ui.Feedback, rootToken)),
                 (ProcedureId.Battle, _procedureBattle),
@@ -457,14 +466,13 @@ namespace LiteGame.App.Startup
                 ? new MetaHttpClient(deploy.MetaUrl, deploy.TimeoutSeconds, Infrastructure.Json)
                 : null;
             IAccountMetaClient accountClient = http != null
-                ? new AccountMetaClient(http, Infrastructure.Json)
+                ? new AccountMetaClient(http, Infrastructure.Json, inviteCode: deploy.InviteCode)
                 : null;
             ILobbyMetaClient lobbyClient = http != null
                 ? new LobbyMetaClient(http, Infrastructure.Json)
                 : null;
             _metaLogin = new MetaLoginService(accountClient, accountDeviceId, deploy.MetaUrl, Identity);
-            _accountDomain = new AccountDomain(_rootScope, _metaLogin,
-                reentryProvider: () => _accountReentry);
+            _accountDomain = new AccountDomain(_rootScope, _metaLogin, Events);
             _rootScope.Register(_accountDomain);
             _accountLogin = new AccountLogin(_accountDomain, _metaLogin);
             _lobbyAccount = new LobbyAccountSession(lobbyClient, Identity, _accountDomain,
@@ -487,15 +495,19 @@ namespace LiteGame.App.Startup
         {
             var nav = _ui.Nav;
             var ui = UI;
-            var settings = new ProductSettings(GameSettings, Settings, _battle.Audio, Look);
+            var audioApplier = new AudioSettingsApplier(_battle.Audio, Events);
+            Own(audioApplier);
+            audioApplier.Apply(GameSettings);
+            var settings = new ProductSettings(GameSettings, Settings, Events, Look);
             var lobby = new LobbySession(Accounts, MetaLogin, _lobbyAccount,
-                _procedureFlow, id => Config.Tables.Tbmap?.GetOrDefault(id)?.Name);
+                _procedureFlow, id => Config.Tables.TbMap?.GetOrDefault(id)?.Name);
             var pageContexts = new Dictionary<int, PageServices>();
             Action<int, PageServices> bind = pageContexts.Add;
 
             LoginPageServices.RegisterPage(bind, nav, ui, _accountLogin);
             OfflinePageServices.RegisterPage(bind, nav, ui, _accountLogin.IsConfigured, TryStartOfflineTraining);
-            LobbyPageServices.RegisterPages(bind, nav, ui, lobby, GetLobbyMaps, _procedureFlow, _roomBridge);
+            LobbyPageServices.RegisterPages(bind, nav, ui, lobby, GetLobbyMaps, _procedureFlow, _roomBridge,
+                _lobbyAccount, TryStartOfflineTraining);
             bind(PageIds.Page_Records, new RecordsPageServices(nav, ui, RecordsModule.CreateQuery(MetaLogin, _lobbyAccount)));
             SettingsPageServices.RegisterPage(bind, nav, ui, settings, _accountLogin, _ui.ConfirmRouter,
                 _procedureFlow);
@@ -521,9 +533,7 @@ namespace LiteGame.App.Startup
         public void Tick(float realDelta)
         {
             if (!CanTick) return;
-            if (_procedureFlow.HasLocalBattle && DevSession.TakeExitRequest()) _procedureFlow.LeaveMatch();
-            if (DevSession.Active && !_procedureFlow.HasLocalBattle && _machine.Current == ProcedureId.Main)
-                DevSession.SetActive(false);
+            _devDecoration?.Tick();
             foreach (var tick in _frameSteps)
             {
                 if (!CanTick) return;

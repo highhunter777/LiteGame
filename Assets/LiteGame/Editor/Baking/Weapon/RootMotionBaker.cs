@@ -6,7 +6,7 @@ using LiteSim;
 using UnityEditor;
 using UnityEngine;
 using LiteGame.Editor.Baking.Targets;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 
 
 
@@ -80,7 +80,7 @@ namespace LiteGame.Editor.Baking.Weapon
             if (errors.Length > 0)
                 return "ABORT 烘焙中止，失败清单：\n" + errors;
 
-            int tickRate = SimConfig.TickRate;
+            int tickRate = SimConstants.TickRate;
             byte[] bytes;
             RootMotionCatalog catalog;
             try
@@ -122,7 +122,7 @@ namespace LiteGame.Editor.Baking.Weapon
             if (cx == null || cy == null || cz == null)
                 return $"ActionId {item.ActionId}: 片段「{item.Clip.name}」缺 RootT 曲线（导入未烘焙根运动）";
 
-            int tickRate = SimConfig.TickRate;
+            int tickRate = SimConstants.TickRate;
             int sampleCount = Math.Max(1, (int)Math.Round(item.Clip.length * tickRate,
                 MidpointRounding.AwayFromZero) - 1);
             var dxz = new short[sampleCount * 2];

@@ -191,6 +191,8 @@ msbuild_preprocessed.xml
 __pycache__/
 AgentScripts/
 Tests/LiteNet.Tests/TempProtoReflection.cs
+BuildOut/
+AgentScripts/
 TestResults/
 
 # RoomServer 结算 Outbox 日志（本地持久介质，运行产物不入库；且不得移入 RoomServer/Data——
@@ -285,29 +287,12 @@ LocalPackages/
 .dsh-artifacts/
 
 # ===== 第三方归拢（Assets/ThirdParty；付费/非再分发包不入 VCS）=====
-Assets/ThirdParty/Synty/
-Assets/ThirdParty/Synty.meta
-Assets/ThirdParty/MagicaCloth2/
-Assets/ThirdParty/MagicaCloth2.meta
-Assets/ThirdParty/DamageNumbersPro/
-Assets/ThirdParty/DamageNumbersPro.meta
-Assets/ThirdParty/KriptoFX/
-Assets/ThirdParty/KriptoFX.meta
-Assets/ThirdParty/CombatGirlsCharacterPack/
-Assets/ThirdParty/CombatGirlsCharacterPack.meta
-Assets/ThirdParty/Plugins/Sirenix/
-Assets/ThirdParty/Plugins/Sirenix.meta
-Assets/ThirdParty/Plugins/UniRx/
-Assets/ThirdParty/Plugins/UniRx.meta
-Assets/ThirdParty/Plugins/VContainer/
-Assets/ThirdParty/Plugins/VContainer.meta
-
-# xLua 构建期热更注入产物（HOTFIX_ENABLE：Player 构建后 IPostBuildPlayerScriptDLLs 写入
-# GeneratorConfig.common_path；B4-5 已把该路径从已迁走的 Assets/XLua 改指 ThirdParty）
-Assets/ThirdParty/XLua/Src/Gen/hotfix_cfg_in_editor.data
-Assets/ThirdParty/XLua/Src/Gen/hotfix_cfg_in_editor.data.meta
-Assets/ThirdParty/XLua/Src/Gen/Resources/
-Assets/ThirdParty/XLua/Src/Gen/Resources.meta
+# 整目录忽略：含 Synty、MagicaCloth2、DamageNumbersPro、KriptoFX、CombatGirlsCharacterPack、
+# SimpleFPS_Deathmatch、Plugins/Sirenix|UniRx|VContainer、IGVFXToolkit、Mixamo、Reload、
+# UIEffect、Universal Animation Library、ZoroiscryingShaderLibrary、XLua 生成物等。
+# 按 `Docs/规范/06-资源入库与第三方引用.md` §3 由打包环境还原，不入库。
+Assets/ThirdParty/
+Assets/ThirdParty.meta
 
 # CombatGirls paid animation copies; rebuild locally with NativeAnimatorAssetBuilder.
 Assets/LiteGame/Battle/Content/Characters/Clips/
@@ -316,3 +301,11 @@ Assets/LiteGame/Battle/Content/Characters/Clips.meta
 # Lobby display copies of licensed source assets (restored in Unity Editor).
 Assets/LiteGame/Lobby/Content/Stage/LocalVisuals/
 Assets/LiteGame/Lobby/Content/Stage/LocalVisuals.meta
+
+# Low Poly Weapons VOL.1 copies & derived weapon prefabs (rebuild locally with WeaponAssetBuilder).
+Assets/LiteGame/Battle/Content/Weapons/
+Assets/LiteGame/Battle/Content/Weapons.meta
+
+# Rooftop01 third-party mesh/texture copies (sourced from SimpleFPS_Deathmatch; never committed to VCS).
+Assets/LiteGame/Battle/Content/Maps/Rooftop01/Models/ThirdPartyCopies/
+Assets/LiteGame/Battle/Content/Maps/Rooftop01/Models/ThirdPartyCopies.meta

@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using LiteSim;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Map;
 using LiteSim.Determinism;
 using Server.Features.Room.Kernel;
@@ -32,7 +32,7 @@ namespace Server.Features.Diagnostics
         /// 分歧帧的字段级差异报告（录制世界 vs 重放世界）。null = 记录未启用世界环，
         /// 或分歧帧已被环窗口覆盖——此时只有帧号与 checksum（<see cref="Message"/> 会提示）。
         /// </summary>
-        public SimWorldDiff.Report DivergenceReport { get; set; }
+        public WorldDiff.Report DivergenceReport { get; set; }
 
         public string Message { get; set; } = string.Empty;
     }
@@ -42,8 +42,8 @@ namespace Server.Features.Diagnostics
     /// </summary>
     public static class RoomReplayRunner
     {
-        public static RoomReplayResult Replay(RoomRunRecord record, RoomConfig config, SimMapData map,
-            CombatValues values, WeaponTable weapons, uint gameplayDigestBase = 0,
+        public static RoomReplayResult Replay(RoomRunRecord record, RoomConfig config, MapData map,
+            CombatConfig values, WeaponCatalog weapons, uint gameplayDigestBase = 0,
             uint? expectedFixedConfigDigest = null)
         {
             if (record == null) throw new ArgumentNullException(nameof(record));
@@ -132,11 +132,11 @@ namespace Server.Features.Diagnostics
                         if (actualFrame != e.Step.Frame || actualChecksum != e.Step.Checksum)
                         {
                             // 分歧帧的字段级报告：录制世界（环内）vs 重放世界（当前 AuthSim）。
-                            SimWorldDiff.Report divergenceReport = null;
+                            WorldDiff.Report divergenceReport = null;
                             string diffNote;
-                            if (record.TryGetWorld(e.Step.Frame, out SimWorldState recordedWorld))
+                            if (record.TryGetWorld(e.Step.Frame, out WorldState recordedWorld))
                             {
-                                divergenceReport = SimWorldDiff.Compare(recordedWorld, runtime.AuthSim);
+                                divergenceReport = WorldDiff.Compare(recordedWorld, runtime.AuthSim);
                                 diffNote = "\n" + divergenceReport.ToText();
                             }
                             else
@@ -181,7 +181,7 @@ namespace Server.Features.Diagnostics
         }
 
         public static RoomReplayResult ReplayEnvelope(RoomRunEnvelope envelope, RoomConfig config,
-            SimMapData map, CombatValues values, WeaponTable weapons, string currentBuildHash,
+            MapData map, CombatConfig values, WeaponCatalog weapons, string currentBuildHash,
             string currentMapDigest, uint? gameplayDigestBase = null)
         {
             if (envelope == null) throw new ArgumentNullException(nameof(envelope));

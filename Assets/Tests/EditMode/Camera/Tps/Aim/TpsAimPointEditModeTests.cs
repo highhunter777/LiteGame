@@ -68,7 +68,7 @@ namespace LiteGame.Tests.EditMode
             bool has = _source.TryGetAimPoint(out Vector3 point);
 
             Assert.IsTrue(has, "瞄天也要有射程截断点（开火帧恒有有效点——无点开火在服务器是非法帧）");
-            Assert.LessOrEqual(Vector3.Distance(point, ToWorld(shooter)), CombatConfig.HitscanRange * 1.1f,
+            Assert.LessOrEqual(Vector3.Distance(point, ToWorld(shooter)), CombatConfigPort.HitscanRange * 1.1f,
                 "截断点在服务器距离闸内（HitscanRange×1.1）");
             Assert.Greater(point.y, _camera.transform.position.y, "截断点沿上行射线（瞄天方向保留——所见即所打）");
         }
@@ -85,7 +85,7 @@ namespace LiteGame.Tests.EditMode
             bool has = _source.TryGetAimPoint(out Vector3 point);
 
             Assert.IsTrue(has, "超程地面点也要有截断值（不产生无点帧）");
-            Assert.LessOrEqual(Vector3.Distance(point, ToWorld(shooter)), CombatConfig.HitscanRange * 1.1f,
+            Assert.LessOrEqual(Vector3.Distance(point, ToWorld(shooter)), CombatConfigPort.HitscanRange * 1.1f,
                 "截断到服务器距离闸内（消灭 InputGate 超程整帧丢弃——丢的是含 Move 的整帧）");
         }
 

@@ -9,6 +9,7 @@
     "LiteGame.Adapters.Dev",
     "LiteGame.Dev.WeakNet",
     "LiteGame.Editor.Core",
+    "LiteGame.Editor.Toolchain",
     "HybridCLR.Editor",
     "LiteNet",
     "LiteProtocol",

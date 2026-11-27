@@ -1,4 +1,5 @@
 using LiteGame.App.Contracts;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using LiteGame.HotFramework.UI.Anim;
@@ -19,11 +20,11 @@ namespace LiteGame.Business.Account.Login.Presentation
         [SerializeField] private Button _guestLoginButton;
         [SerializeField] private Button _offlineButton;
         [SerializeField] private Button _settingsButton;
-        [SerializeField] private Text _guestLoginText;
-        [SerializeField] private Text _settingsText;
-        [SerializeField] private Text _statusText;
-        [SerializeField] private Text _titleText;
-        [SerializeField] private Text _versionText;
+        [SerializeField] private TMP_Text _guestLoginText;
+        [SerializeField] private TMP_Text _settingsText;
+        [SerializeField] private TMP_Text _statusText;
+        [SerializeField] private TMP_Text _titleText;
+        [SerializeField] private TMP_Text _versionText;
 
         public override void ValidateBindings(Action<string> reportMissing)
         {

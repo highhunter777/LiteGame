@@ -18,11 +18,11 @@ namespace LiteGame.Battle.Simulation.Prediction.Logic
     /// </summary>
     internal static class MatchWorldFactory
     {
-        public static SimWorldState Build(StartGame start, SimMapData map, CombatValues values,
+        public static WorldState Build(StartGame start, MapData map, CombatConfig values,
             int expectedPlayers, out SimInputFrame[] inputTemplate)
         {
-            var world = new SimWorldState { RngState = (ulong)start.Seed };
-            if (start.Match != null) world.Match = SnapshotReassembler.FromProto(start.Match);
+            var world = new WorldState { RngState = (ulong)start.Seed };
+            if (start.Match != null) world.Match = SnapshotCodec.MatchFromProto(start.Match);
 
             uint used = 0u;
             for (int i = 0; i < expectedPlayers; i++)
@@ -31,7 +31,7 @@ namespace LiteGame.Battle.Simulation.Prediction.Logic
                     SpawnPointSelector.InitialHash((ulong)start.Seed, start.MatchId, i));
                 used |= 1u << spawnIndex;
                 SimVector3 spawn = map.SpawnPoints[spawnIndex];
-                world.Spawn(new EntitySlot
+                world.Spawn(new EntityState
                 {
                     Hp = values.EntityHp,
                     Pos = spawn,

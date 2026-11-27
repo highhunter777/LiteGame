@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
+using LiteFramework.Core.Event;
 using LiteGame.HotFramework.Localization;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Navigation;
@@ -33,6 +34,7 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
     public sealed class LobbyPagePlayModeTests
     {
         private PlayModeTestScope _scope;
+        private EventBus _events;
         private UIService _ui;
         private UINavigationController _nav;
         private FakeLobby _lobby;
@@ -46,10 +48,11 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
         {
             _scope = new PlayModeTestScope(nameof(LobbyPagePlayModeTests));
             _inputLease = _scope.Core.Track(new PlayModeInputLease());
+            _events = _scope.Core.Track(new EventBus());
             var init = TestContent.InitAsync();
             yield return Wait(init, 60f);
             _lobby = new FakeLobby();
-            _room = new FakeRoom();
+            _room = new FakeRoom(_events);
             _toasts.Clear();
             _ui = new UIService(UIPageDirectory.Instance, loadPrefab: LoadPrefab,
                 localeProvider: () => new EchoLocale(),
@@ -57,7 +60,8 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
                 pageContextProvider: page => page.Id == PageIds.Page_Lobby
                     ? (object)new LobbyPageServices(_nav, _ui, _lobby,
                         () => new[] { new LobbyMapOption(11, "Test map A"), new LobbyMapOption(42, "Test map B") })
-                    : new RoomPageServices(_nav, _ui, _room, _room));
+                    : new RoomPageServices(_nav, _ui, _room, _room),
+                events: _events);
             _nav = new UINavigationController(_ui);
             PlayModeTicker.Attach(_scope.CreateGameObject("LobbyPageHost"), _ui.Tick);
             _inputLease.IsolateNativePointers();
@@ -251,7 +255,7 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
 
         private sealed class FakeMaps : IMapProvider
         {
-            public SimMapData GetMap(int mapId = 0) => null;
+            public MapData GetMap(int mapId = 0) => null;
             public string ScenePath(int mapId) => string.Empty;
             public IReadOnlyList<string> ScenePaths() => Array.Empty<string>();
             public IReadOnlyList<MapOption> Options { get; } = new[] { new MapOption(11, "Test map A"), new MapOption(42, "Test map B") };
@@ -275,20 +279,30 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
 
         private sealed class FakeRoom : IRoomWaitingSession, IBattleTerminator
         {
-            private Action<RoomWaitingChangedEvent> _changed;
+            private readonly EventBus _events;
             private UniTaskCompletionSource<StartMatchResult> _pending;
+
+            public FakeRoom(EventBus events) => _events = events;
 
             public RoomWaitingSnapshot Snapshot { get; private set; } =
                 new RoomWaitingSnapshot(false, 6, new[] { new RoomWaitingSeat(1, "Pointer player", true) });
             public int StartCalls, LeaveCalls;
             public CancellationToken StartToken { get; private set; }
-            public int WaitingListeners => _changed?.GetInvocationList().Length ?? 0;
-            public event Action<RoomWaitingChangedEvent> Changed { add => _changed += value; remove => _changed -= value; }
+            public int WaitingListeners
+            {
+                get
+                {
+                    foreach (EventChannelInfo info in _events.GetChannelInfos())
+                        if (info.EventType == typeof(RoomWaitingChangedEvent)) return info.Subscribers;
+                    return 0;
+                }
+            }
 
             public void SetOwner(bool owner)
             {
                 Snapshot = new RoomWaitingSnapshot(owner, Snapshot.ExpectedPlayers, Snapshot.Seats);
-                _changed?.Invoke(default);
+                _events.PublishDomain(new RoomWaitingChangedEvent(Snapshot));
+                _events.DrainDomainEvents();
             }
 
             public UniTask<StartMatchResult> StartMatchAsync(CancellationToken ct = default)

@@ -6,7 +6,7 @@ using LiteSim.Combat.Events;
 using System;
 using LiteFramework;
 using LiteSim;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Determinism;
 using UnityEngine;
 using LiteGame;
@@ -48,7 +48,7 @@ namespace LiteGame.Battle.World.View.Presentation.Entities
             SnapshotInterval = 1f / hz;
         }
 
-        private readonly SimWorldState _sim;
+        private readonly WorldState _sim;
         private readonly ICameraService _camera;
         private readonly EntityViewMap _views;
         private readonly EntityViewBinder _binder;
@@ -129,8 +129,8 @@ namespace LiteGame.Battle.World.View.Presentation.Entities
         /// <summary>已派发的帧事件数（诊断）。</summary>
         public int DeliveredEvents => _silence.DeliveredEvents;
 
-        public BattleEntityView(SimWorldState sim, WeaponTable weapons, Transform root, ViewFactory factory, ViewRecycler recycler = null,
-            ICameraService camera = null, Func<EntitySlot, string> prefabLocationOf = null, IEventBus events = null)
+        public BattleEntityView(WorldState sim, WeaponCatalog weapons, Transform root, ViewFactory factory, ViewRecycler recycler = null,
+            ICameraService camera = null, Func<EntityState, string> prefabLocationOf = null, IEventBus events = null)
         {
             _sim = sim ?? throw new ArgumentNullException(nameof(sim));
             _camera = camera;
@@ -144,7 +144,7 @@ namespace LiteGame.Battle.World.View.Presentation.Entities
         }
 
         /// <summary>权威快照到达：入帧号有序缓冲；旧帧/重复帧丢弃。</summary>
-        public void OnAuthoritativeSnapshot(SimWorldStateSnapshot snapshot) => _snapshots.OnSnapshot(snapshot);
+        public void OnAuthoritativeSnapshot(WorldSnapshot snapshot) => _snapshots.OnSnapshot(snapshot);
 
         /// <summary>重连恢复：清空插值缓冲（旧快照属于上一条时间线），下一份快照重新起锚。</summary>
         public void ResetInterpolation() => _snapshots.Reset();
@@ -182,7 +182,7 @@ namespace LiteGame.Battle.World.View.Presentation.Entities
         }
 
         /// <summary>帧事件交付（逻辑帧边界）：静默门内的帧丢弃，放行的发布到 <see cref="Events"/>。</summary>
-        public void OnFrameEvents(SimWorldState state) => _silence.Deliver(state, PublishFrameEvent);
+        public void OnFrameEvents(WorldState state) => _silence.Deliver(state, PublishFrameEvent);
 
         private void PublishFrameEvent(in FrameEvent e)
         {
@@ -196,6 +196,14 @@ namespace LiteGame.Battle.World.View.Presentation.Entities
 
         public bool IsDead(int slotIndex) => _facts.IsDead(slotIndex);
 
+        public bool IsGrounded(int slotIndex) => _facts.IsGrounded(slotIndex);
+
+        public bool IsClimbing(int slotIndex) => _facts.IsClimbing(slotIndex);
+
+        public float VerticalSpeed(int slotIndex) => _facts.VerticalSpeed(slotIndex);
+
+        public int MeleeActionId(int slotIndex) => _facts.MeleeActionId(slotIndex);
+
         public bool IsProtected(int slotIndex) => _facts.IsProtected(slotIndex);
 
         public bool TryGetLifeStartFrame(int slotIndex, out int lifeStartFrame)
@@ -206,12 +214,23 @@ namespace LiteGame.Battle.World.View.Presentation.Entities
 
         public bool IsReloading(int slotIndex) => _facts.IsReloading(slotIndex);
 
+        public bool IsSwitchingWeapon(int slotIndex) => _facts.IsSwitchingWeapon(slotIndex);
+
+        public bool IsInFireCooldown(int slotIndex) => _facts.IsInFireCooldown(slotIndex);
+
         public bool TryGetSpreadDegrees(int slotIndex, out float degrees)
             => _facts.TryGetSpreadDegrees(slotIndex, out degrees);
+
+        public bool TryGetEffectiveSpreadDegrees(int slotIndex, out float degrees)
+            => _facts.TryGetEffectiveSpreadDegrees(slotIndex, out degrees);
 
         /// <summary>当前表现武器的实例换弹时长；与本地/远端事实采用同一时点。</summary>
         public bool TryGetReloadSeconds(int slotIndex, out float seconds)
             => _facts.TryGetReloadSeconds(slotIndex, out seconds);
+
+        /// <summary>当前表现武器的切枪锁定窗时长；与本地/远端事实采用同一时点。</summary>
+        public bool TryGetSwitchSeconds(int slotIndex, out float seconds)
+            => _facts.TryGetSwitchSeconds(slotIndex, out seconds);
 
         public bool TryGetWeaponDefId(int slotIndex, out int weaponDefId)
             => _facts.TryGetWeaponDefId(slotIndex, out weaponDefId);

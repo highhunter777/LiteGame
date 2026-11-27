@@ -35,7 +35,7 @@ using LiteSim.Combat;
 using LiteSim.Determinism;
 using LiteSim.Input;
 using LiteSim.Map;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteProtocol;
 using LiteProtocol.Proto;
 using NUnit.Framework;
@@ -86,7 +86,6 @@ namespace LiteGame.Tests.EditMode.Battle.Lifetime
         {
             public string Name => nameof(Device);
             public Vector2 LookDelta => Vector2.zero;
-            public bool ShoulderSwapPressed => false;
             public bool FreeLookHeld => true;
             public readonly List<bool> Frozen = new List<bool>();
             public Exception ThawFailure;
@@ -175,7 +174,7 @@ namespace LiteGame.Tests.EditMode.Battle.Lifetime
         private static void AssertLookDetached(BattleLookController look)
         {
             Assert.IsNull(look.AimPoint);
-            foreach (string field in new[] { "_view", "_lookDevice", "_lookDeltaOf", "_shoulderSwapOf", "_aimPointOf" })
+            foreach (string field in new[] { "_view", "_lookDevice", "_lookDeltaOf", "_aimPointOf" })
                 Assert.IsNull(Observe<object>(look, field), field);
             Assert.AreEqual(CursorLockMode.None, Cursor.lockState);
             Assert.IsTrue(Cursor.visible);
@@ -192,9 +191,9 @@ namespace LiteGame.Tests.EditMode.Battle.Lifetime
             input.SetSource(device);
             input.SampleOnRenderFrame(default);
             var camera = new CameraPort();
-            var world = new SimWorldState();
-            long id = world.Spawn(new EntitySlot { Hp = 100 }, out int slot);
-            var view = new BattleEntityView(world, new WeaponTable(), null, (path, parent) => Template("look-body"));
+            var world = new WorldState();
+            long id = world.Spawn(new EntityState { Hp = 100 }, out int slot);
+            var view = new BattleEntityView(world, new WeaponCatalog(), null, (path, parent) => Template("look-body"));
             view.AlignLocal(id);
             view.Tick(FrameSeconds);
             Assert.IsTrue(view.HasLocalDisplay);
@@ -272,14 +271,14 @@ namespace LiteGame.Tests.EditMode.Battle.Lifetime
         [TestCase(3)]
         public void AttachedRigDisposesRemainingPhasesAfterOverlayOrCameraFailure(int failures)
         {
-            bool published = CombatConfig.TryGetLoaded(out CombatValues previous);
+            bool published = CombatConfigPort.TryGetLoaded(out CombatConfig previous);
             try
             {
-                CombatConfig.Publish(CombatValues.Default);
+                CombatConfigPort.Publish(CombatConfig.Default);
                 using var account = new ClientScope("view-account");
                 var wire = new Transport();
                 using var battle = new BattleClient("127.0.0.1", 17777, "view-lifetime", "test", BuildHash.Value, wire);
-                var map = SimMapBuilder.Build(0f, 100f, 100f, Array.Empty<SimObstacle>(), 0,
+                var map = MapBuilder.Build(0f, 100f, 100f, Array.Empty<MapObstacle>(), 0,
                     new[] { new SimVector3(0f, 0f, 0f), new SimVector3(10f, 0f, 0f) }, 2);
                 using var context = new BattleContext(battle, account, new BattleLogContext(), map: map);
                 wire.Deliver(new JoinAck { PlayerId = 0 }, PacketType.JoinAck);
@@ -341,7 +340,7 @@ namespace LiteGame.Tests.EditMode.Battle.Lifetime
             }
             finally
             {
-                if (published) CombatConfig.Publish(previous);
+                if (published) CombatConfigPort.Publish(previous);
             }
         }
 

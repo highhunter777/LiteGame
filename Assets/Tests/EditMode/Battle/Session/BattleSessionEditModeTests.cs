@@ -9,7 +9,7 @@ using LiteGame.Battle.Simulation.Prediction.Logic;
 using LiteCodec;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using System;
@@ -32,7 +32,7 @@ using LiteGame.Battle.World.Map;
 
 using LiteFramework.Core.Scope;
 using LiteSim.Match;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.World;
 
 namespace LiteGame.Tests.EditMode
@@ -47,12 +47,12 @@ namespace LiteGame.Tests.EditMode
         private const string RoomId = "Room-A";
         private const string Token = "c2-dev-token";
 
-        /// <summary>对局上下文开局读装载实例（<see cref="CombatConfig.Loaded"/> 受发布闸门把守）——
+        /// <summary>对局上下文开局读装载实例（<see cref="CombatConfigPort.Loaded"/> 受发布闸门把守）——
         /// 本 fixture 用默认值发布；未发布态断言归 L1（`LiteSim` 的 internal 复位口只对 L1 开放）。</summary>
         [SetUp]
         public void PublishCombatValues()
         {
-            CombatConfig.Publish(CombatValues.Default);
+            CombatConfigPort.Publish(CombatConfig.Default);
         }
 
         /// <summary>
@@ -104,6 +104,9 @@ namespace LiteGame.Tests.EditMode
 
             public void Deliver(IMessage message, PacketType type)
                 => OnData?.Invoke(new ArraySegment<byte>(PacketCodec.Encode(type, message)), true);
+
+            public void DeliverRaw(byte[] packet, bool reliable = false)
+                => OnData?.Invoke(new ArraySegment<byte>(packet), reliable);
 
             public int CountOf(PacketType type) => Sent.FindAll(s => s.type == type).Count;
         }
@@ -265,17 +268,17 @@ namespace LiteGame.Tests.EditMode
                     Assert.That(context.Sim.State.Frame, Is.EqualTo(0));
 
                     // 权威快照：实体位于出生点（与客户端同构世界一致——预测成立，不该误报和解）
-                    var authoritative = new SimWorldState { RngState = 12345UL };
-                    SimMapData map = GreyboxMap();
+                    var authoritative = new WorldState { RngState = 12345UL };
+                    MapData map = GreyboxMap();
                     for (int i = 0; i < 2; i++)
-                        authoritative.Spawn(new EntitySlot
+                        authoritative.Spawn(new EntityState
                         {
-                            Hp = CombatConfig.EntityHp,
+                            Hp = CombatConfigPort.EntityHp,
                             Pos = map.SpawnPoints[i % map.SpawnPointCount],
                             Yaw = 0f,
                         }, out int _);
-                    StateSnapshot snapshot = SnapshotCodec.PackFull(1, authoritative, 0);
-                    _transport.Deliver(snapshot, PacketType.StateSnapshot);
+                    byte[] snapshot = BinarySnapshotEncoder.EncodeFullCopy(1, authoritative, 0, 0L);
+                    _transport.DeliverRaw(snapshot);
 
                     Assert.That(context.LocalEntityId, Is.Not.EqualTo(0), "首份快照按 Slot==PlayerId 对齐本地实体");
                     Assert.That(context.LastSnapshotFrame, Is.EqualTo(1));
@@ -299,9 +302,9 @@ namespace LiteGame.Tests.EditMode
                 var context = new BattleContext(battle, account, new BattleLogContext(), map: GreyboxMap());
                 try
                 {
-                    var sim = new SimWorldState { RngState = 1UL };
-                    sim.Spawn(new EntitySlot { Hp = 100 }, out int _);
-                    _transport.Deliver(SnapshotCodec.PackFull(3, sim, 0), PacketType.StateSnapshot);
+                    var sim = new WorldState { RngState = 1UL };
+                    sim.Spawn(new EntityState { Hp = 100 }, out int _);
+                    _transport.DeliverRaw(BinarySnapshotEncoder.EncodeFullCopy(3, sim, 0, 0L));
 
                     Assert.That(context.Sim, Is.Null, "StartGame 未达：快照丢弃（Reliable 信令随后即到）");
                     Assert.That(context.LastSnapshotFrame, Is.EqualTo(3));   // 帧号照常记录（诊断面）
@@ -457,25 +460,25 @@ namespace LiteGame.Tests.EditMode
 
         /// <summary>灰盒地图夹具（与 .NET 侧 TestMaps.Greybox 同值：±100 边界 / 围墙 ±69 厚 2 高 20 /
         /// 测试方块 (5,0,0) / 16 网格出生点）——Unity 侧测试无法源链接 Tests/ 下夹具文件，本处就地构建同值。</summary>
-        private static SimMapData GreyboxMap()
+        private static MapData GreyboxMap()
         {
-            var obstacles = new SimObstacle[5];
-            obstacles[0] = new SimObstacle { Kind = SimObstacleKind.Box, Center = new SimVector3(0f, 0f, -69f), HalfX = 70f, HalfZ = 1f, Height = 20f };
-            obstacles[1] = new SimObstacle { Kind = SimObstacleKind.Box, Center = new SimVector3(0f, 0f, 69f), HalfX = 70f, HalfZ = 1f, Height = 20f };
-            obstacles[2] = new SimObstacle { Kind = SimObstacleKind.Box, Center = new SimVector3(-69f, 0f, 0f), HalfX = 1f, HalfZ = 70f, Height = 20f };
-            obstacles[3] = new SimObstacle { Kind = SimObstacleKind.Box, Center = new SimVector3(69f, 0f, 0f), HalfX = 1f, HalfZ = 70f, Height = 20f };
-            obstacles[4] = new SimObstacle { Kind = SimObstacleKind.Box, Center = new SimVector3(5f, 0f, 0f), HalfX = 0.5f, HalfZ = 0.5f, Height = 1f };
+            var obstacles = new MapObstacle[5];
+            obstacles[0] = new MapObstacle { Kind = MapObstacleKind.Box, Center = new SimVector3(0f, 0f, -69f), HalfX = 70f, HalfZ = 1f, Height = 20f };
+            obstacles[1] = new MapObstacle { Kind = MapObstacleKind.Box, Center = new SimVector3(0f, 0f, 69f), HalfX = 70f, HalfZ = 1f, Height = 20f };
+            obstacles[2] = new MapObstacle { Kind = MapObstacleKind.Box, Center = new SimVector3(-69f, 0f, 0f), HalfX = 1f, HalfZ = 70f, Height = 20f };
+            obstacles[3] = new MapObstacle { Kind = MapObstacleKind.Box, Center = new SimVector3(69f, 0f, 0f), HalfX = 1f, HalfZ = 70f, Height = 20f };
+            obstacles[4] = new MapObstacle { Kind = MapObstacleKind.Box, Center = new SimVector3(5f, 0f, 0f), HalfX = 0.5f, HalfZ = 0.5f, Height = 1f };
 
-            var spawns = new SimVector3[SimMapData.MaxSpawnPoints];
+            var spawns = new SimVector3[MapData.MaxSpawnPoints];
             for (int i = 0; i < spawns.Length; i++)
                 spawns[i] = new SimVector3(((i % 4) - 1.5f) * 10f, 0f, ((i / 4) - 1.5f) * 10f);
 
-            return SimMapBuilder.Build(0f, 100f, 100f, obstacles, obstacles.Length, spawns, spawns.Length);
+            return MapBuilder.Build(0f, 100f, 100f, obstacles, obstacles.Length, spawns, spawns.Length);
         }
 
-        private static WeaponTable SessionWeapons(int id, int magazine)
+        private static WeaponCatalog SessionWeapons(int id, int magazine)
         {
-            var table = new WeaponTable();
+            var table = new WeaponCatalog();
             Assert.IsTrue(table.SetRow(id, 16, 480, magazine, 21, 21, 12, 100f, 1.25f, 1, 3, true));
             Assert.IsTrue(table.SetSlotDefault(0, id));
             return table;
@@ -485,10 +488,10 @@ namespace LiteGame.Tests.EditMode
         [Category(TestCategory.Contract)]
         public void WeaponsLifetimeBeforeStartAfterRejectedStartAndDisposeStaysEmpty()
         {
-            WeaponTable original = WeaponConfig.Loaded;
+            WeaponCatalog original = WeaponCatalogPort.Loaded;
             try
             {
-                WeaponConfig.Publish(SessionWeapons(3, 7));
+                WeaponCatalogPort.Publish(SessionWeapons(3, 7));
                 BattleClient battle = JoinedClient();
                 using (var account = new ClientScope("Account"))
                 {
@@ -513,21 +516,21 @@ namespace LiteGame.Tests.EditMode
                     finally { context.Dispose(); }
                 }
             }
-            finally { WeaponConfig.Publish(original); }
-            Assert.AreSame(original, WeaponConfig.Loaded);
+            finally { WeaponCatalogPort.Publish(original); }
+            Assert.AreSame(original, WeaponCatalogPort.Loaded);
         }
 
         [Test]
         [Category(TestCategory.Contract)]
         public void StartCapturesCurrentTableOnceAndDuplicateStartDoesNotReplaceSimOrWeapons()
         {
-            WeaponTable original = WeaponConfig.Loaded;
+            WeaponCatalog original = WeaponCatalogPort.Loaded;
             try
             {
-                WeaponTable before = SessionWeapons(2, 5);
-                WeaponTable a = SessionWeapons(3, 7);
-                WeaponTable b = SessionWeapons(4, 13);
-                WeaponConfig.Publish(before);
+                WeaponCatalog before = SessionWeapons(2, 5);
+                WeaponCatalog a = SessionWeapons(3, 7);
+                WeaponCatalog b = SessionWeapons(4, 13);
+                WeaponCatalogPort.Publish(before);
                 BattleClient battle = JoinedClient();
                 using (var account = new ClientScope("Account"))
                 {
@@ -536,17 +539,17 @@ namespace LiteGame.Tests.EditMode
                     try
                     {
                         Assert.IsNull(context.Weapons);
-                        WeaponConfig.Publish(a);
+                        WeaponCatalogPort.Publish(a);
                         _transport.Deliver(StartGameMessage(12345), PacketType.StartGame);
                         RollbackSim captured = context.Sim;
                         Assert.IsNotNull(captured);
                         Assert.AreSame(a, context.Weapons, "读表时点是 StartGame，非 Context 构造");
-                        WeaponConfig.Publish(b);
+                        WeaponCatalogPort.Publish(b);
                         _transport.Deliver(StartGameMessage(67890), PacketType.StartGame);
                         Assert.AreSame(captured, context.Sim);
                         Assert.AreSame(a, context.Weapons);
                         Assert.IsTrue(a.SetRow(3, 16, 480, 11, 21, 21, 12, 100f, 2.5f, 1, 3, true));
-                        captured.Tick(1f / SimConfig.TickRate);
+                        captured.Tick(1f / SimConstants.TickRate);
                         Assert.AreEqual(1, captured.State.Frame);
                         Assert.AreEqual(3, captured.State.Weapons[0].WeaponDefId);
                         Assert.AreEqual(11, captured.State.Weapons[0].MagAmmo,
@@ -558,23 +561,23 @@ namespace LiteGame.Tests.EditMode
                     finally { context.Dispose(); }
                 }
             }
-            finally { WeaponConfig.Publish(original); }
-            Assert.AreSame(original, WeaponConfig.Loaded);
+            finally { WeaponCatalogPort.Publish(original); }
+            Assert.AreSame(original, WeaponCatalogPort.Loaded);
         }
 
         [Test]
         [Category(TestCategory.Contract)]
         public void OldAndNewContextsRetainIndependentTablesAndDisposingOldDoesNotClearNew()
         {
-            WeaponTable original = WeaponConfig.Loaded;
+            WeaponCatalog original = WeaponCatalogPort.Loaded;
             try
             {
-                WeaponTable a = SessionWeapons(3, 7);
-                WeaponTable b = SessionWeapons(4, 13);
+                WeaponCatalog a = SessionWeapons(3, 7);
+                WeaponCatalog b = SessionWeapons(4, 13);
                 using (var oldAccount = new ClientScope("OldAccount"))
                 using (var newAccount = new ClientScope("NewAccount"))
                 {
-                    WeaponConfig.Publish(a);
+                    WeaponCatalogPort.Publish(a);
                     BattleClient oldBattle = JoinedClient();
                     oldAccount.Register(oldBattle);
                     var oldContext = new BattleContext(oldBattle, oldAccount, new BattleLogContext(), map: GreyboxMap());
@@ -582,15 +585,15 @@ namespace LiteGame.Tests.EditMode
                     try
                     {
                         _transport.Deliver(StartGameMessage(1), PacketType.StartGame);
-                        WeaponConfig.Publish(b);
+                        WeaponCatalogPort.Publish(b);
                         BattleClient newBattle = JoinedClient();
                         newAccount.Register(newBattle);
                         newContext = new BattleContext(newBattle, newAccount, new BattleLogContext(), map: GreyboxMap());
                         _transport.Deliver(StartGameMessage(2), PacketType.StartGame);
                         Assert.AreSame(a, oldContext.Weapons);
                         Assert.AreSame(b, newContext.Weapons);
-                        oldContext.Sim.Tick(1f / SimConfig.TickRate);
-                        newContext.Sim.Tick(1f / SimConfig.TickRate);
+                        oldContext.Sim.Tick(1f / SimConstants.TickRate);
+                        newContext.Sim.Tick(1f / SimConstants.TickRate);
                         Assert.AreEqual(3, oldContext.Sim.State.Weapons[0].WeaponDefId);
                         Assert.AreEqual(7, oldContext.Sim.State.Weapons[0].MagAmmo);
                         Assert.AreEqual(4, newContext.Sim.State.Weapons[0].WeaponDefId);
@@ -605,8 +608,8 @@ namespace LiteGame.Tests.EditMode
                     Assert.IsNull(newContext.Sim);
                 }
             }
-            finally { WeaponConfig.Publish(original); }
-            Assert.AreSame(original, WeaponConfig.Loaded);
+            finally { WeaponCatalogPort.Publish(original); }
+            Assert.AreSame(original, WeaponCatalogPort.Loaded);
         }
 
     }

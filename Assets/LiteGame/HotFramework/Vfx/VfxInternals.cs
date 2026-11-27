@@ -112,6 +112,12 @@ namespace LiteGame.HotFramework.Vfx
         /// <summary>是否带显式世界落点（落位时写一次；非跟随特效的"打哪留哪"）。</summary>
         public bool HasPosition;
 
+        /// <summary>显式世界朝向（方向性弹着特效沿入射反方向落位）。</summary>
+        public UnityEngine.Quaternion Rotation;
+
+        /// <summary>是否带显式世界朝向。</summary>
+        public bool HasRotation;
+
         public float Scale;
 
         /// <summary>实例对象。**null 有两种语义**：加载在途（pending，`ExpireAt` = +∞）与

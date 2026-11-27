@@ -20,7 +20,7 @@ namespace LiteGame.Editor.Baking.Map
     public static class CombatGeomTableWriter
     {
         /// <summary>判定几何表源（单行 id=1；13 列与 <see cref="LiteSim.CombatGeometry"/> 一一对应）。</summary>
-        public const string CombatGeomTablePath = "Luban/Data/#combatgeom.xlsx";
+        public const string CombatGeomTablePath = "Luban/Data/combat_geom.xlsx";
 
         /// <summary>单行表主键。</summary>
         public const int RowId = 1;

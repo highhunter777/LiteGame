@@ -7,6 +7,12 @@ using LiteGame.Editor.Toolchain.Pages;
 
 namespace LiteGame.Editor.Toolchain.Registry
 {
+    /// <summary>编辑器功能程序集向工具链平台注册页件、窗口与动作的扩展契约。</summary>
+    public interface IEditorToolContributor
+    {
+        void Register(EditorToolRegistry registry);
+    }
+
     public sealed class EditorToolRegistry
     {
         private readonly Dictionary<string, Func<IEditorToolPage>> _pages =

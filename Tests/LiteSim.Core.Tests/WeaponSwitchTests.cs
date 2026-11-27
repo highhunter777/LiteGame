@@ -2,13 +2,13 @@ using LiteSim.Combat.Config;
 using LiteSim.Combat.Events;
 using LiteSim.Combat.Shooting;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Input;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using LiteSim;
 using Xunit;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.World;
 
 
@@ -19,12 +19,12 @@ namespace LiteSim.Tests
     /// </summary>
     public sealed class WeaponSwitchTests
     {
-        private static readonly SimMapData NoObstacles = new SimMapData();
+        private static readonly MapData NoObstacles = new MapData();
 
         /// <summary>双槽表：槽 0 = 步兵枪（快切 30 帧）、槽 1 = 霰弹（慢切 40 帧——区分切枪时长来源）。</summary>
-        private static WeaponTable TwoSlotTable()
+        private static WeaponCatalog TwoSlotTable()
         {
-            var t = new WeaponTable();
+            var t = new WeaponCatalog();
             t.SetRow(0, damage: 16, rpm: 600, magazineSize: 30, reserveAmmo: 90, maxReserveAmmo: 90, reloadFrames: 132,
                 range: 100f, spread: 0f, pellets: 1, switchFrames: 30, automatic: true);
             t.SetRow(1, damage: 8, rpm: 75, magazineSize: 8, reserveAmmo: 24, maxReserveAmmo: 24, reloadFrames: 168,
@@ -34,15 +34,15 @@ namespace LiteSim.Tests
             return t;
         }
 
-        private static (SimWorldState world, long id, int slot) Spawn()
+        private static (WorldState world, long id, int slot) Spawn()
         {
-            var world = new SimWorldState { RngState = 1UL };
-            long id = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f) }, out int slot);
+            var world = new WorldState { RngState = 1UL };
+            long id = world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(0f, 0f, 0f) }, out int slot);
             WeaponSystem.Run(world, new[] { new SimInputFrame { EntityId = id } }, TwoSlotTable());   // 懒装备槽 0
             return (world, id, slot);
         }
 
-        private static void Switch(SimWorldState world, long id, int to, uint seq = 1u)
+        private static void Switch(WorldState world, long id, int to, uint seq = 1u)
             => WeaponSystem.Run(world, new[]
             {
                 new SimInputFrame
@@ -52,7 +52,7 @@ namespace LiteSim.Tests
                 },
             }, TwoSlotTable());
 
-        private static void FireOnce(SimWorldState world, long id, int frame)
+        private static void FireOnce(WorldState world, long id, int frame)
         {
             world.Frame = frame;
             WeaponSystem.Run(world, new[]
@@ -62,10 +62,10 @@ namespace LiteSim.Tests
             ShootingSystem.Run(world, NoObstacles, new[]
             {
                 new SimInputFrame { EntityId = id, AimPointX = 50f, AimPointY = 1f, AimPointZ = 0f, Buttons = SimInputFrame.ButtonFire },
-            }, CombatValues.Default, TwoSlotTable());
+            }, CombatConfig.Default, TwoSlotTable());
         }
 
-        private static int FireEvents(SimWorldState s)
+        private static int FireEvents(WorldState s)
         {
             int n = 0;
             for (int i = 0; i < s.Events.Count; i++)
@@ -73,8 +73,8 @@ namespace LiteSim.Tests
             return n;
         }
 
-        private static ref WeaponRuntime WeaponAt(SimWorldState s, int slot, int weaponSlot)
-            => ref s.Weapons[slot * SimConfig.WeaponSlotsPerEntity + weaponSlot];
+        private static ref WeaponState WeaponAt(WorldState s, int slot, int weaponSlot)
+            => ref s.Weapons[slot * SimConstants.WeaponSlotsPerEntity + weaponSlot];
 
         [Fact]
         public void 切枪_选中槽公共面立即翻_目标槽Switching锁定_到帧Ready()
@@ -84,8 +84,8 @@ namespace LiteSim.Tests
             Switch(world, id, to: 1);
 
             Assert.Equal(1, world.Entities[slot].SelectedWeapon);              // 公共面立即翻（远端武器外观随快照）
-            ref WeaponRuntime sg = ref WeaponAt(world, slot, 1);
-            Assert.Equal(WeaponSlotState.Switching, sg.State);
+            ref WeaponState sg = ref WeaponAt(world, slot, 1);
+            Assert.Equal(WeaponPhase.Switching, sg.State);
             Assert.Equal(0 + 40, sg.EquipEndFrame);                            // 切枪时长 = 目标武器表值（40 帧）
             Assert.Equal(1, sg.WeaponDefId);                                   // 首切：即刻满弹装备（数据面）
             Assert.Equal(8, sg.MagAmmo);
@@ -99,10 +99,10 @@ namespace LiteSim.Tests
             // 到帧前 1 帧仍锁定；到帧解除
             world.Frame = 39;
             WeaponSystem.Run(world, new[] { new SimInputFrame { EntityId = id } }, TwoSlotTable());
-            Assert.Equal(WeaponSlotState.Switching, sg.State);
+            Assert.Equal(WeaponPhase.Switching, sg.State);
             world.Frame = 40;
             WeaponSystem.Run(world, new[] { new SimInputFrame { EntityId = id } }, TwoSlotTable());
-            Assert.Equal(WeaponSlotState.Ready, sg.State);
+            Assert.Equal(WeaponPhase.Ready, sg.State);
             Assert.Equal(0, sg.EquipEndFrame);
         }
 
@@ -116,21 +116,21 @@ namespace LiteSim.Tests
 
             FireOnce(world, id, frame: 40);                                    // 霰弹击发（8 弹丸共享一发弹药）
             Assert.Equal(1, FireEvents(world));
-            ref WeaponRuntime sg = ref WeaponAt(world, slot, 1);
+            ref WeaponState sg = ref WeaponAt(world, slot, 1);
             Assert.Equal(7, sg.MagAmmo);
             Assert.Equal(1, sg.ShotSeq);
 
             Switch(world, id, to: 0, seq: 2u);                                 // 切回步枪
             world.Frame = 40 + 30;                                             // 步枪切枪 30 帧
             WeaponSystem.Run(world, new[] { new SimInputFrame { EntityId = id } }, TwoSlotTable());
-            Assert.Equal(WeaponSlotState.Ready, WeaponAt(world, slot, 0).State);
+            Assert.Equal(WeaponPhase.Ready, WeaponAt(world, slot, 0).State);
             Assert.Equal(30, WeaponAt(world, slot, 0).MagAmmo);                // 步枪弹药保持（全程未开火——切枪不动弹药）
 
             Switch(world, id, to: 1, seq: 3u);                                 // 再切回霰弹——弹药保持延续
             world.Frame = 40 + 30 + 40;
             WeaponSystem.Run(world, new[] { new SimInputFrame { EntityId = id } }, TwoSlotTable());
             sg = ref WeaponAt(world, slot, 1);
-            Assert.Equal(WeaponSlotState.Ready, sg.State);
+            Assert.Equal(WeaponPhase.Ready, sg.State);
             Assert.Equal(7, sg.MagAmmo);                                        // 只打过一发——切走切回不动弹药
             Assert.Equal(1, sg.ShotSeq);
         }
@@ -142,12 +142,12 @@ namespace LiteSim.Tests
 
             Switch(world, id, to: 0);                                          // 同槽 = no-op
             Assert.Equal(0, world.Entities[slot].SelectedWeapon);
-            Assert.Equal(WeaponSlotState.Ready, WeaponAt(world, slot, 0).State);
+            Assert.Equal(WeaponPhase.Ready, WeaponAt(world, slot, 0).State);
 
             Switch(world, id, to: 1);
             Switch(world, id, to: 0, seq: 2u);                                  // 举起窗内再切 = 拒绝（防连按刷窗）
             Assert.Equal(1, world.Entities[slot].SelectedWeapon);
-            Assert.Equal(WeaponSlotState.Switching, WeaponAt(world, slot, 1).State);
+            Assert.Equal(WeaponPhase.Switching, WeaponAt(world, slot, 1).State);
 
             world.Entities[slot].Hp = 0;                                       // 死亡实体切枪拒绝（尸体不受操控）
             world.Frame = 100;
@@ -159,20 +159,20 @@ namespace LiteSim.Tests
         public void 切枪_打断换弹_旧槽回Ready换弹窗清零()
         {
             var (world, id, slot) = Spawn();
-            ref WeaponRuntime rifle = ref WeaponAt(world, slot, 0);
+            ref WeaponState rifle = ref WeaponAt(world, slot, 0);
             rifle.MagAmmo = 10;                                                 // 半弹仓
             world.Frame = 50;
             WeaponSystem.Run(world, new[]
             {
                 new SimInputFrame { EntityId = id, Buttons = SimInputFrame.ButtonReload, ActionSeq = 1u },
             }, TwoSlotTable());
-            Assert.Equal(WeaponSlotState.Reloading, rifle.State);
+            Assert.Equal(WeaponPhase.Reloading, rifle.State);
 
             Switch(world, id, to: 1);                                          // 切枪打断换弹（"换弹中途取消"）
-            Assert.Equal(WeaponSlotState.Ready, rifle.State);
+            Assert.Equal(WeaponPhase.Ready, rifle.State);
             Assert.Equal(0, rifle.ReloadEndFrame);
             Assert.Equal(10, rifle.MagAmmo);                                    // 已装填的不回退——中止即保持原弹匣
-            Assert.Equal(WeaponSlotState.Switching, WeaponAt(world, slot, 1).State);
+            Assert.Equal(WeaponPhase.Switching, WeaponAt(world, slot, 1).State);
         }
 
         [Fact]
@@ -180,8 +180,8 @@ namespace LiteSim.Tests
         {
             // 单槽表：槽 1 无默认行（旧表形态）——切枪请求被拒
             var t = TestWeapons.NoSpread();
-            var world = new SimWorldState { RngState = 1UL };
-            long id = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f) }, out int slot);
+            var world = new WorldState { RngState = 1UL };
+            long id = world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(0f, 0f, 0f) }, out int slot);
             WeaponSystem.Run(world, new[] { new SimInputFrame { EntityId = id } }, t);
 
             WeaponSystem.Run(world, new[]
@@ -194,8 +194,8 @@ namespace LiteSim.Tests
             }, t);
 
             Assert.Equal(0, world.Entities[slot].SelectedWeapon);              // 拒绝面：选中槽不动
-            Assert.Equal(WeaponSlotState.Ready, WeaponAt(world, slot, 0).State);
-            Assert.Equal(WeaponSlotState.Unequipped, WeaponAt(world, slot, 1).State);
+            Assert.Equal(WeaponPhase.Ready, WeaponAt(world, slot, 0).State);
+            Assert.Equal(WeaponPhase.Unequipped, WeaponAt(world, slot, 1).State);
         }
 
         [Fact]

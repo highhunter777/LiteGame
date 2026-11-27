@@ -12,31 +12,34 @@ using Luban;
 
 namespace cfg
 {
-public partial class Tbweapon
+/// <summary>
+/// 武器表（射速/弹药/换弹/伤害/射程/散布）
+/// </summary>
+public partial class TbWeapon
 {
-    private readonly System.Collections.Generic.Dictionary<int, weapon> _dataMap;
-    private readonly System.Collections.Generic.List<weapon> _dataList;
+    private readonly System.Collections.Generic.Dictionary<int, Weapon> _dataMap;
+    private readonly System.Collections.Generic.List<Weapon> _dataList;
     
-    public Tbweapon(ByteBuf _buf)
+    public TbWeapon(ByteBuf _buf)
     {
         int n = _buf.ReadSize();
-        _dataMap = new System.Collections.Generic.Dictionary<int, weapon>(n);
-        _dataList = new System.Collections.Generic.List<weapon>(n);
+        _dataMap = new System.Collections.Generic.Dictionary<int, Weapon>(n);
+        _dataList = new System.Collections.Generic.List<Weapon>(n);
         for(int i = n ; i > 0 ; --i)
         {
-            weapon _v;
-            _v = global::cfg.weapon.Deserializeweapon(_buf);
+            Weapon _v;
+            _v = global::cfg.Weapon.DeserializeWeapon(_buf);
             _dataList.Add(_v);
             _dataMap.Add(_v.Id, _v);
         }
     }
 
-    public System.Collections.Generic.IReadOnlyDictionary<int, weapon> DataMap => _dataMap;
-    public System.Collections.Generic.IReadOnlyList<weapon> DataList => _dataList;
+    public System.Collections.Generic.IReadOnlyDictionary<int, Weapon> DataMap => _dataMap;
+    public System.Collections.Generic.IReadOnlyList<Weapon> DataList => _dataList;
 
-    public weapon GetOrDefault(int key) => _dataMap.TryGetValue(key, out var v) ? v : default;
-    public weapon Get(int key) => _dataMap[key];
-    public weapon this[int key] => _dataMap[key];
+    public Weapon GetOrDefault(int key) => _dataMap.TryGetValue(key, out var v) ? v : default;
+    public Weapon Get(int key) => _dataMap[key];
+    public Weapon this[int key] => _dataMap[key];
 
     public void ResolveRef(Tables tables)
     {

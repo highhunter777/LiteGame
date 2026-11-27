@@ -57,7 +57,7 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
         {
             if (_disposed) return;
             _disposed = true;
-            _root.SetActive(false);
+            if (_root != null) _root.SetActive(false);
         }
     }
 }

@@ -4,8 +4,8 @@ using LiteSim.Determinism;
 using LiteSim.Input;
 using LiteSim.Map;
 using LiteSim.Match;
-using LiteSim.Simulation;
-using LiteSim.Weapons;
+using LiteSim.Pipeline;
+using LiteSim.Weapon;
 using LiteSim.World;
 
 namespace LiteSim.Combat.Shooting
@@ -19,23 +19,55 @@ namespace LiteSim.Combat.Shooting
         /// <paramref name="resolveCombat"/> = false 时进入**预测模式**：武器消费/开火窗/Fire/ObstacleHit
         /// 与 RNG 推进照常，但不写 Damage 命令、不产 Hit/Crit 事件——客户端不能自行决定命中/伤害/
         /// 死亡（《状态同步专项设计》§6.1/§6.2，权威结果只由快照与权威反馈面驱动）。</summary>
-        public static void Run(SimWorldState s, in SimMapData map, SimInputFrame[] inputs, in CombatValues values,
-            WeaponTable weapons, MatchTestRules rules = null, bool resolveCombat = true)
+        public static void Run(WorldState s, in MapData map, SimInputFrame[] inputs, in CombatConfig values,
+            WeaponCatalog weapons, MatchTestRules rules = null, bool resolveCombat = true)
         {
-            if (s.Match.Phase == SimMatchPhase.Finished) return; // lint-allow R3（整数阶段）
+            if (s.Match.Phase == MatchPhase.Finished) return; // lint-allow R3（整数阶段）
+
+            // 每帧回缩全部活体的动态散布热度（停火约 0.6s 归零，恢复静止首发必中）。
+            if (s.SpreadBloom != null)
+            {
+                for (int slot = 0; slot < SimConstants.MaxEntities; slot++)
+                {
+                    byte b = s.SpreadBloom[slot];
+                    if (b == 0) continue;
+                    s.SpreadBloom[slot] = b > SimSpread.BloomDecayPerFrame
+                        ? (byte)(b - SimSpread.BloomDecayPerFrame) : (byte)0;
+                }
+            }
+
             for (int i = 0; i < inputs.Length; i++)
             {
-                if ((inputs[i].Buttons & SimInputFrame.ButtonFire) == 0u) continue;
+                bool wantFire = (inputs[i].Buttons & SimInputFrame.ButtonFire) != 0u;
+                bool wantRight = (inputs[i].Buttons & SimInputFrame.ButtonAim) != 0u;
+                if (!wantFire && !wantRight) continue;
                 if (!s.TryResolve(inputs[i].EntityId, out int shooterSlot)) continue;
 
-                ref EntitySlot shooter = ref s.Entities[shooterSlot];
+                ref EntityState shooter = ref s.Entities[shooterSlot];
 
-                // 死亡射手不开火（Hp≤0：窗/事件/命中判定全跳过——尸体不受操控）
+                // 死亡射手与攀爬态不开火（Hp≤0 尸体不受操控；攀爬期间禁开火，跳跃滞空允许正常开火）
                 if (shooter.Hp <= 0) continue;
+                if ((shooter.Flags & EntityFlags.Climbing) != 0u) continue;
 
                 // **武器门**（WeaponSystem 单源）：已装备实体需过"节拍 ∧ 弹匣 ∧ 非换弹/切枪 ∧ 半自动扳机"—— 拦截发生在**一切副作用之前**（不写 Fire 事件、不置开火窗、不消费 RngState）； 该帧不开火 = 整条跳过。
                 bool fireFlag = (inputs[i].Buttons & SimInputFrame.ButtonFireFlag) != 0u;
                 bool equipped = WeaponSystem.IsEquipped(s, shooterSlot, weapons, out WeaponDef wdef, out _);
+
+                // 近战匕首分支：左键轻挥连击（ComboA/B，45伤，2.2m，宽扇形），右键重击突刺（75伤，2.5m，窄扇形）
+                if (equipped && wdef.IsMelee)
+                {
+                    bool heavy = !wantFire && wantRight;
+                    if (!fireFlag && !WeaponSystem.TryConsumeMelee(s, shooterSlot, s.Frame, weapons, heavy, out wdef, out _))
+                        continue;
+                    if (!fireFlag) shooter.InvulnerableUntilFrame = 0;
+                    shooter.FireStanceFrames = (byte)values.FireStanceFrames;
+                    s.Events.Write(FrameEventKind.Fire, shooter.Id, 0L, 0, shooter.Pos);
+                    if (resolveCombat && (inputs[i].Buttons & SimInputFrame.ButtonDeferHit) == 0u)
+                        ResolveMeleeHit(s, in map, shooterSlot, in shooter, in inputs[i], in wdef, heavy, in values, rules);
+                    continue;
+                }
+
+                if (!wantFire) continue;
                 if (equipped && !fireFlag && !WeaponSystem.TryConsumeShot(s, shooterSlot, s.Frame, weapons, out wdef, rules)) continue;
                 if (!fireFlag) shooter.InvulnerableUntilFrame = 0;
                 float range = equipped ? wdef.Range : values.HitscanRange;
@@ -69,13 +101,25 @@ namespace LiteSim.Combat.Shooting
 
                 s.Events.Write(FrameEventKind.Fire, shooter.Id, 0L, 0, shooter.Pos);
 
+                // 本发先采样击发瞬间瞄准态，栓动大狙随后立即退出瞄准/开镜（不可开镜连射）。
+                bool aiming = (shooter.Flags & EntityFlags.Aiming) != 0u;
+                if (equipped && wdef.BoltAction)
+                    shooter.Flags &= ~EntityFlags.Aiming;
+
                 // 无效开火（无点/与枪口重合）：窗与 Fire 事件照写（节奏/表现语义不变），不产命中
                 if (!hasPoint) continue;
 
-                // **散布**（一次扣扳机算一次口径——每弹丸各自偏转；瞄准态取本帧 Flags，回溯取历史帧）： 表值 = 瞄准态最大偏转角；腰射 × HipSpreadFactor（"瞄准降低散布，腰射反之"）。
-                float spreadDeg = equipped ? wdef.Spread : 0f;
-                if ((shooter.Flags & EntityFlags.Aiming) == 0u) spreadDeg *= values.Geometry.HipSpreadFactor;
+                // **动态散布 + 首发精度**：静止且热度归零时单弹丸首发严格 0° 必中；连发递增热度、移动叠加底噪。
+                float baseSpreadDeg = equipped ? wdef.Spread : 0f;
+                byte currentBloom = s.SpreadBloom != null ? s.SpreadBloom[shooterSlot] : (byte)0;
+                float spreadDeg = SimSpread.ComputeEffectiveSpreadDegrees(baseSpreadDeg, aiming,
+                    in shooter.Vel, values.MoveSpeed, currentBloom, values.Geometry.HipSpreadFactor, pellets);
                 float spreadRad = spreadDeg * SimSpread.DegToRad;
+                if (s.SpreadBloom != null)
+                {
+                    int nextBloom = currentBloom + SimSpread.BloomStepPerShot;
+                    s.SpreadBloom[shooterSlot] = nextBloom > 255 ? (byte)255 : (byte)nextBloom;
+                }
 
                 // **弹丸环**（pellets=1 即单弹丸原口径）：每弹丸独立「偏转 → 求交 → 伤害」；
                 // 弹丸序恒定（0..pellets-1）⇒ 随机流逐位确定。
@@ -92,9 +136,10 @@ namespace LiteSim.Combat.Shooting
                         dir = SimSpread.Deflect(in aimDir, angle, azimuth);
                     }
 
-                    // 判定单源（SimRaycast）：实体圆柱最近者 + 障碍最近者取近—— 障碍更近 ⇒ 截停（实体命中与并列时实体优先：障碍仅以严格更近获胜）。
+                    // 判定单源（SimRaycast）：人形多胶囊最近者 + 障碍最近者取近——障碍更近 ⇒ 截停。
                     SimRaycast.RaycastEntities(s, shooterSlot, in muzzle,
-                        in dir, range, out int hitSlot, out float hitT, values.Geometry);
+                        in dir, range, out int hitSlot, out float hitT, out HitboxZone hitZone,
+                        values.Geometry);
                     bool blockedByObstacle = SimRaycast.RaycastObstacles(map, in muzzle, in dir, range, out float obstacleT)
                         && (hitSlot < 0 || obstacleT < hitT);
 
@@ -112,7 +157,7 @@ namespace LiteSim.Combat.Shooting
                         continue;                                     // 该弹丸未命中实体（截停/脱靶）
                     }
 
-                    ref EntitySlot hit = ref s.Entities[hitSlot];
+                    ref EntityState hit = ref s.Entities[hitSlot];
                     if (s.Frame < hit.InvulnerableUntilFrame) continue; // 保护目标挡子弹，但不产命中/伤害
 
                     // 伤害浮动 ±DamageSpread（消费 RngState——局部副本推进后写回，SimRng 使用约定）；
@@ -127,20 +172,8 @@ namespace LiteSim.Combat.Shooting
                         muzzle.Y + dir.Y * hitT,
                         muzzle.Z + dir.Z * hitT);
 
-                    // **爆头判定高度 = 准心射线命中点 AimPoint.Y**（"准心指到哪就按哪判"）， 而非子弹射线交点 hitPos.Y。
-                    float judgeY = hitPos.Y;
-                    if (hasPoint)
-                    {
-                        float ddx = inputs[i].AimPointX - hit.Pos.X;
-                        float ddz = inputs[i].AimPointZ - hit.Pos.Z;
-                        if (SimMath.MulAdd2(ddx, ddx, ddz, ddz)
-                            <= values.Geometry.HitscanRadius * values.Geometry.HitscanRadius)
-                            judgeY = inputs[i].AimPointY;
-                    }
-
-                    // 判定高度落在头部带则产 Crit；命中实体仍以双柱几何为准。
-                    float relY = judgeY - hit.Pos.Y;
-                    bool headshot = relY >= values.Geometry.HeadHitLine;
+                    // 命中部位直出爆头裁定（命中 Head 胶囊即 Crit），命中点取精确三维胶囊交点。
+                    bool headshot = hitZone == HitboxZone.Head;   // lint-allow R3（枚举判等，非浮点精度比较）
                     if (headshot) dmg <<= values.Geometry.HeadshotDamageShift;
 
                     // 回溯请求只延后命中副作用；权威帧的散布/随机流仍正常推进一次。
@@ -148,12 +181,87 @@ namespace LiteSim.Combat.Shooting
                     // 客户端预测模式：散布/伤害随机流已按上方消费（与服务端前向步进同序），但
                     // 命中/伤害/死亡是权威事实——不写命令、不产 Hit/Crit 事件（权威反馈面另行下发）。
                     if (!resolveCombat) continue;
-                    s.Cmds.Write(SimCommandKind.Damage, hit.Id, shooter.Id, dmg);
+                    s.Cmds.Write(WorldCommandKind.Damage, hit.Id, shooter.Id, dmg);
                     // 命中事件为帧内瞬态，不参与状态校验或快照。
                     s.Events.Write(headshot ? FrameEventKind.Crit : FrameEventKind.Hit,
-                        hit.Id, shooter.Id, dmg, new SimVector3(hitPos.X, judgeY, hitPos.Z));
+                        hit.Id, shooter.Id, dmg, hitPos);
                 }
             }
+        }
+
+        /// <summary>近战扇形挥砍判定：取近战射程与扇形角内最近且无障碍遮挡的活体目标。</summary>
+        private static void ResolveMeleeHit(WorldState s, in MapData map, int shooterSlot, in EntityState shooter,
+            in SimInputFrame input, in WeaponDef wdef, bool heavy, in CombatConfig values, MatchTestRules rules)
+        {
+            float range = heavy ? wdef.Range + 0.35f : wdef.Range;
+            float maxDist = range + values.Geometry.BodyRadius;
+            float maxDistSq = maxDist * maxDist;
+            float minCos = heavy ? 0.65f : 0.35f;
+
+            float fwdX = SimTrig.Cos(shooter.Yaw);
+            float fwdZ = SimTrig.Sin(shooter.Yaw);
+            float adx = input.AimPointX - shooter.Pos.X;
+            float adz = input.AimPointZ - shooter.Pos.Z;
+            float ad2 = SimMath.MulAdd2(adx, adx, adz, adz);
+            if (ad2 > 0.01f)
+            {
+                float inv = 1f / SimMath.Sqrt(ad2);
+                fwdX = adx * inv;
+                fwdZ = adz * inv;
+            }
+
+            float chestH = values.Geometry.HitscanHeight * 0.6f;
+            var origin = new SimVector3(shooter.Pos.X, shooter.Pos.Y + chestH, shooter.Pos.Z);
+
+            int bestSlot = -1;
+            float bestDistSq = maxDistSq + 1f;
+            SimVector3 bestHitPos = default;
+
+            for (int targetSlot = 0; targetSlot < SimConstants.MaxEntities; targetSlot++)
+            {
+                if (targetSlot == shooterSlot) continue; // lint-allow R3（整型槽位比较）
+                if ((s.AliveBitmap[targetSlot >> 5] & (1u << (targetSlot & 31))) == 0u) continue;
+                ref EntityState target = ref s.Entities[targetSlot];
+                if (target.Hp <= 0 || s.Frame < target.InvulnerableUntilFrame) continue;
+
+                float dy = target.Pos.Y - shooter.Pos.Y;
+                if (dy < -1.2f || dy > values.Geometry.HitscanHeight + 0.6f) continue;
+
+                float dx = target.Pos.X - shooter.Pos.X;
+                float dz = target.Pos.Z - shooter.Pos.Z;
+                float d2 = SimMath.MulAdd2(dx, dx, dz, dz);
+                if (d2 > maxDistSq || d2 >= bestDistSq) continue;
+
+                if (d2 > 0.0001f)
+                {
+                    float dist = SimMath.Sqrt(d2);
+                    float dot = SimMath.MulAdd2(dx / dist, fwdX, dz / dist, fwdZ);
+                    if (dot < minCos) continue;
+                }
+
+                float rayDistSq = SimMath.MulAdd3(dx, dx, dy, dy, dz, dz);
+                if (rayDistSq > 0.0001f)
+                {
+                    float rayDist = SimMath.Sqrt(rayDistSq);
+                    float invRayDist = 1f / rayDist;
+                    var dir = new SimVector3(dx * invRayDist, dy * invRayDist, dz * invRayDist);
+                    if (SimRaycast.RaycastObstacles(map, in origin, in dir, rayDist, out float obT) && obT < rayDist)
+                        continue;
+                }
+
+                bestSlot = targetSlot;
+                bestDistSq = d2;
+                bestHitPos = new SimVector3(target.Pos.X, target.Pos.Y + chestH, target.Pos.Z);
+            }
+
+            if (bestSlot < 0) return;
+
+            int baseDmg = MatchTestRules.ResolveWeaponDamage(rules, wdef.Damage);
+            int dmg = heavy ? baseDmg * 2 : baseDmg; // 45 轻挥 / 90 重击
+            ref EntityState hit = ref s.Entities[bestSlot];
+            s.Cmds.Write(WorldCommandKind.Damage, hit.Id, shooter.Id, dmg);
+            s.Events.Write(heavy ? FrameEventKind.Crit : FrameEventKind.Hit,
+                hit.Id, shooter.Id, dmg, bestHitPos);
         }
     }
 }

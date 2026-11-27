@@ -132,7 +132,8 @@ namespace LiteNet.Tests
             t.RaiseData(PacketCodec.Encode(PacketType.ReconnectResponse, new Proto.ReconnectResponse
             {
                 Ok = true, Seed = 77, ConfigHash = 42, BuildHash = "hash-1",
-                Snapshot = new Proto.StateSnapshot { Frame = 100, IsFull = true },
+                SnapshotPayload = Google.Protobuf.ByteString.CopyFrom(
+                    LiteCodec.Snapshot.BinarySnapshotEncoder.EncodeFullCopy(100, new LiteSim.World.WorldState { Frame = 100 }, 0, 0L)),
             }));
             Assert.Equal(ClientSessionPhase.Restoring, c.Phase);
             Assert.Equal(1, responses);

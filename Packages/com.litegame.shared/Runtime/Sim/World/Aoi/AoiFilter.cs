@@ -1,5 +1,5 @@
 using LiteSim.Determinism;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.World;
 using System;
 using System.Collections.Generic;
@@ -14,7 +14,7 @@ namespace LiteSim.World.Aoi
         private readonly List<int>[] _buckets;
         private readonly List<int> _outside = new List<int>();   // 网格外：按视点距离兜底（见类注释）
 
-        /// <summary>格边长（米）——实例持有，来自构造注入的 <see cref="AoiSettings"/>。</summary>
+        /// <summary>格边长（米）——实例持有，来自构造注入的 <see cref="AoiConfig"/>。</summary>
         private readonly float _cell;
 
         /// <summary>每轴格数——由 extent/cell 派生，不手写。</summary>
@@ -23,7 +23,7 @@ namespace LiteSim.World.Aoi
         /// <summary>原点格号（含负数侧）。</summary>
         private readonly int _gridOrigin;
 
-        private SimWorldState _cachedState;
+        private WorldState _cachedState;
         private int _cachedFrame = int.MinValue;
 
         /// <summary>
@@ -35,7 +35,7 @@ namespace LiteSim.World.Aoi
         /// 用房间级 AOI 参数构造（null 抛——参数只能显式给，不给进程级兜底）。
         /// 格数/原点在此算一次，此后只读。
         /// </summary>
-        public AoiFilter(AoiSettings settings)
+        public AoiFilter(AoiConfig settings)
         {
             if (settings == null) throw new ArgumentNullException(nameof(settings));
 
@@ -50,7 +50,7 @@ namespace LiteSim.World.Aoi
         }
 
         /// <summary>帧级网格缓存（同帧重复调用零成本；换世界或换帧自动重建）。</summary>
-        public void EnsureGrid(in SimWorldState s)
+        public void EnsureGrid(in WorldState s)
         {
             if (ReferenceEquals(_cachedState, s) && _cachedFrame.Equals(s.Frame)) return;
             _cachedState = s;
@@ -59,7 +59,7 @@ namespace LiteSim.World.Aoi
             for (int i = 0; i < _buckets.Length; i++) _buckets[i].Clear();
             _outside.Clear();
 
-            for (int i = 0; i < SimConfig.MaxEntities; i++)
+            for (int i = 0; i < SimConstants.MaxEntities; i++)
             {
                 if (!s.IsAlive(i)) continue;
 
@@ -77,11 +77,11 @@ namespace LiteSim.World.Aoi
         /// 收集视点可见的活体槽位（写入 <paramref name="result"/>，调用方负责 Clear）。
         /// <paramref name="radius"/> ≤ 0 = 关闭 AOI（全部活体）。集合按槽位升序（确定性广播序）。
         /// </summary>
-        public void CollectVisible(in SimWorldState s, SimVector3 viewerPos, float radius, List<int> result)
+        public void CollectVisible(in WorldState s, SimVector3 viewerPos, float radius, List<int> result)
         {
             if (radius <= 0f)
             {
-                for (int i = 0; i < SimConfig.MaxEntities; i++)
+                for (int i = 0; i < SimConstants.MaxEntities; i++)
                     if (s.IsAlive(i)) result.Add(i);
                 return;
             }

@@ -99,6 +99,12 @@ namespace Server.Features.Contracts.Lobby
 
         /// <summary>本房地图行键（多图批；0 = 未标注——房间列表/详情据此显示与选房，不是判定来源）。</summary>
         public int MapId { get; set; }
+
+        /// <summary>玩法模式行键（<c>LiteSim.Match.GameModeId</c>；0 = 未标注/默认死斗）。</summary>
+        public int ModeId { get; set; }
+
+        /// <summary>入口类别（<c>LiteSim.Match.EntryKind</c>；0 = CustomRoom）。</summary>
+        public int EntryKind { get; set; }
     }
 
 
@@ -127,6 +133,12 @@ namespace Server.Features.Contracts.Lobby
         /// 房间端按表校验（缺行/未知图拒建房），既有房间图不一致则拒进房。</summary>
         public int MapId { get; set; }
 
+        /// <summary>玩法模式行键（<c>LiteSim.Match.GameModeId</c>；0 = 未标注/默认死斗）。</summary>
+        public int ModeId { get; set; }
+
+        /// <summary>入口类别（<c>LiteSim.Match.EntryKind</c>；0 = CustomRoom）。</summary>
+        public int EntryKind { get; set; }
+
         /// <summary>请求期望人数（开房参数批；0 = 未指定＝按房间模板 `expected_players`）。正值盖章进票据——
         /// 只作用于**新建房**；房间端按内核席位容量校验（越界拒建房），既有房间以房事实为准。</summary>
         public int ExpectedPlayers { get; set; }
@@ -154,6 +166,12 @@ namespace Server.Features.Contracts.Lobby
 
         /// <summary>请求地图行键（多图批；0 = 未指定 = 宿主默认图）。正值盖章进票据——房间端建房时按表校验。</summary>
         public int MapId { get; set; }
+
+        /// <summary>玩法模式行键（<c>LiteSim.Match.GameModeId</c>；0 = 未标注/默认死斗）。</summary>
+        public int ModeId { get; set; }
+
+        /// <summary>入口类别（<c>LiteSim.Match.EntryKind</c>；0 = CustomRoom）。</summary>
+        public int EntryKind { get; set; }
 
         /// <summary>请求期望人数（开房参数批；0 = 未指定 = 按房间模板）。正值盖章进票据——
         /// 房间端建房时按内核席位容量校验，越界拒建房。</summary>

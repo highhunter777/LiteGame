@@ -41,7 +41,7 @@ namespace LiteFramework.Core.Tests
             {
                 string trimmed = line.TrimStart();
                 if (trimmed.StartsWith("//", StringComparison.Ordinal)) continue;   // 含 XML 文档注释
-                if (line.Contains("SimWorldState")) return true;
+                if (line.Contains("WorldState")) return true;
             }
             return false;
         }

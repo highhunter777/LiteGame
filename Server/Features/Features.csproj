@@ -2,7 +2,7 @@
     全局唯一三层 · 第二层：Features（功能聚合层）。
     只允许向下依赖 Core，禁止依赖 Apps（编译器强制）；对外只暴露端口与契约实现。
 
-    共享库按 NuGet 包消费（LocalPackages/ 本地 feed，版本写精确字面量，
+    共享库按 NuGet 包消费（BuildOut/LocalPackages/ 本地 feed，版本写精确字面量，
     与 SharedPackages.props 单源一致性由 SharedPackageVersionPinTests 守卫）。
   -->
   <PropertyGroup>

@@ -2,43 +2,39 @@
 
 轻量自研游戏框架：确定性 Sim ＋ 服务器权威状态同步 ＋ 客户端框架（生命周期/作用域/内容事务/UI/热更）＋ 联机射击 Demo 与云侧服务端。
 
-> 文档分四层：**规范**（必须遵守）、**说明**（是什么/怎么跑）、**设计文档**（应该怎样）、**施工进度**（实际怎样）。入口：[Docs/README.md](Docs/README.md)。
-
 ## 文档入口
 
 | 目的 | 去 |
 |---|---|
-| 动代码前：红线与流程 | [AGENTS.md](AGENTS.md) ＋ [规范 02 代码与修改规范](Docs/规范/02-代码与修改规范.md) |
-| 想改 X 去哪改 | [代码地图](Docs/说明/14-代码地图与根目录.md) |
-| 项目是什么、怎么跑 | [说明 01 项目定位](Docs/说明/01-项目定位与技术栈.md) · [说明 02 架构](Docs/说明/02-架构总览与程序集分层.md) · [说明索引](Docs/说明/README.md) |
-| 测试、构建、联测、云侧 | [说明 10](Docs/说明/10-测试与门禁.md) · [说明 11](Docs/说明/11-构建与本地联测.md) · [说明 12](Docs/说明/12-云侧部署与联机测试.md) |
-| 代码地图与根目录 | [说明 14 代码地图与根目录](Docs/说明/14-代码地图与根目录.md) |
-| 目标架构 | [设计文档中心](Docs/设计文档/README.md) |
-| 当前进度与剩余面 | [待办总览](Docs/待办总览.md) · [施工进度](Docs/施工进度/README.md) |
+| 动代码前红线与流程 | [AGENTS.md](AGENTS.md) · [规范索引](Docs/规范/README.md) |
+| 现状、代码地图、联测、部署与排障 | [说明索引](Docs/说明/README.md) · [工具索引](Docs/说明/工具索引.md) |
+| 目标设计、G2–G6 关口与待办 | [设计文档索引](Docs/设计文档/README.md) · [待办总览](Docs/待办总览.md) |
+| 活跃进度、质量债与历史归档 | [施工进度](Docs/施工进度/README.md) · [审计台账](Docs/审计/README.md) · [归档](Docs/归档/README.md) |
 
 ## 目录结构
 
 | 目录 | 说明 |
 | --- | --- |
-| `Packages/com.litegame.framework/Runtime` | `LiteFramework.Runtime`：Host、Modules（UI/内容/动画/相机/输入/音频/实体/对局/本地化…）、Core（DI/Scope/Event/Command/Fsm/Pool/Clock/IO/Logging） |
-| `Packages/com.litegame.framework/Editor` | 编辑器侧（工具页件、诊断） |
-| `Packages/com.litegame.shared/Runtime` | 同源共编的 `LiteNet`、`LiteSim`、`LiteProtocol` 和 `LiteCodec`，客户端将 `LiteNet` 编入 AOT，其余可热更 |
-| `Assets/LiteGame/Battle/Session` | 客户端独有的预测、和解、房间会话和收发编排 |
-| `Assets/LiteView/Modules` | 表现层：SimView、角色/动画、VFX、相机驱动 |
-| `Assets/LiteView/Core` · `Adapters` | 表现纯件（伤害数字/命中反馈/变换）与引擎适配 |
-| `Assets/LiteBattle/Abstractions` | 对局接口（`IBattleView`/`IIntentSource` 等端口） |
-| `Server/Features/Room/{Kernel,Hosting}` | 独立 `GameRoom` 使用的权威房间内核与房间编排，由 `Server.Features` 编译 |
-| `Assets/LiteGame/{App,Dev,Editor,Lua,LuaBridge}` | 业务：引导/流程/UI 逻辑/开发调试面/Lua 注册表与桥 |
-| `Assets/ShareResource` | 跨模块共享收集目录（UI 模板、字体、角色、FX） |
-| `Assets/Tests` | Unity EditMode/PlayMode 用例 |
-| `Server/{Apps,Features,Core,ReplayTool}` | .NET 服务端入口、共用能力、基础机制与回放工具 |
-| `Tests` | dotnet 测试工程（xUnit，`Tests.slnx`） |
-| `scripts` | 门禁/生成/构建/部署（全 Python） |
-| `Docs` | 文档中心：`说明/`、`规范/`、`设计文档/`、`施工进度/`、`审计/`、`归档记录/` |
+| `Assets/LiteFramework` | AOT 客户端基础框架（`Core` 纯 C# 与 `Hosting`/`Services`/`Adapters` 宿主） |
+| `Packages/com.litegame.shared/Runtime` | 双端同源共编的 `LiteNet`（AOT）、`LiteSim`、`LiteProtocol` 与 `LiteCodec`（hot） |
+| `Assets/LiteGame/Bootstrap` | AOT 启动层、候选校验与热更装载 |
+| `Assets/LiteGame/HotFramework` | hot 公共运行机制（UI 导航/动效、反馈、弹窗、音频、VFX、本地化） |
+| `Assets/LiteGame/App` | 产品入口、`CompositionRoot`、主流程与跨域交接契约（`App/Contracts`） |
+| `Assets/LiteGame/{Business,Battle}` | 业务域（账号/大厅/战绩/设置）与战斗域（会话/预测/世界/战斗/HUD/结算/靶场） |
+| `Assets/LiteGame/{Dev,Editor}` | 开发运行内调试投影（F1/F2/F3、弱网、作弊，不进发布包）与离线编辑器工具 |
+| `Assets/ShareResource` | 跨功能共享收集目录（UI 控件/模板/动效预设、字体、音效） |
+| `Assets/Tests` | Unity EditMode / PlayMode 用例 |
+| `Server/{Core,Features,Apps,ReplayTool}` | .NET 服务端（`GameRoom`、`Meta`、`LocalDev`、`Features/Room`、`ReplayTool`） |
+| `Tests` | dotnet xUnit 测试工程（`Tests.slnx`） |
+| `scripts` | 门禁、生成、构建、本地联测与云端部署脚本（Python） |
+| `Docs` | 文档中心：`规范/`、`说明/`、`设计文档/`、`施工进度/`、`审计/`、`归档/` |
 
 ## 运行测试
 
 ```powershell
+# 文档门禁
+python scripts/gate/test.py --suite Doc
+
 # 纯逻辑（秒级，无需 Unity）
 python scripts/gate/test.py --suite L1 --profile PullRequest
 
@@ -48,5 +44,3 @@ python scripts/gate/test.py --suite L3 --profile PullRequest
 # Unity 编译 + EditMode 门禁（需运行中的编辑器/CI 机器）
 python scripts/gate/l2-unity-gate.py
 ```
-
-客户端商业化与发布门槛见 [商业级通用客户端框架总设计](Docs/设计文档/架构/商业级通用客户端框架总设计.md)；测试分层与完成定义见 [测试开发框架总设计](Docs/设计文档/测试与性能/测试开发框架总设计.md)。

@@ -1,6 +1,6 @@
 using LiteSim.Combat.Events;
 using LiteSim.Match;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.World;
 namespace LiteSim.Combat
 {
@@ -11,16 +11,16 @@ namespace LiteSim.Combat
     {
         /// <summary>结算 [commandStart, commandEnd) 区段内的 Damage 命令（轮次窗口，见 SimStep.FlushCommands）。
         /// <paramref name="rules"/> = 本局测试规则（null = 无规则）。</summary>
-        public static void Run(SimWorldState s, int commandStart, int commandEnd, MatchTestRules rules = null)
+        public static void Run(WorldState s, int commandStart, int commandEnd, MatchTestRules rules = null)
         {
-            if (s.Match.Phase == SimMatchPhase.Finished) return; // lint-allow R3（整数阶段）
+            if (s.Match.Phase == MatchPhase.Finished) return; // lint-allow R3（整数阶段）
             for (int i = commandStart; i < commandEnd; i++)
             {
-                SimCommand cmd = s.Cmds.Items[i];
+                WorldCommand cmd = s.Cmds.Items[i];
 
                 switch (cmd.Kind)
                 {
-                    case SimCommandKind.Damage:
+                    case WorldCommandKind.Damage:
                         ApplyDamage(s, cmd, rules);
                         break;
                     // Kill 归 ScoreSystem；SpawnPickup/AddScore 由后续道具/团队规则消费。
@@ -28,12 +28,12 @@ namespace LiteSim.Combat
             }
         }
 
-        private static void ApplyDamage(SimWorldState s, in SimCommand cmd, MatchTestRules rules)
+        private static void ApplyDamage(WorldState s, in WorldCommand cmd, MatchTestRules rules)
         {
             // 目标已死 = 引用失效 = 正常路径（#7），命令作废
             if (!s.TryResolve(cmd.Target, out int slotIndex)) return;
 
-            ref EntitySlot e = ref s.Entities[slotIndex];
+            ref EntityState e = ref s.Entities[slotIndex];
             if (cmd.Amount <= 0 || e.Hp <= 0 || s.Frame < e.InvulnerableUntilFrame) return;
             int hpBefore = e.Hp;
             e.Hp = cmd.Amount >= e.Hp ? 0 : e.Hp - cmd.Amount;
@@ -52,15 +52,18 @@ namespace LiteSim.Combat
                 e.Vel.X = 0f;                                       // 尸体定身：清水平速度（InputSystem 已不再写 Vel——
                 e.Vel.Z = 0f;                                       //   不清则按末速度滑行整个尸体期）；竖直分量留重力沉降
                 e.FireStanceFrames = 0;
-                e.FaceExitTurning = 0;
+                s.Internals[slotIndex].FaceExitTurning = 0;
                 e.Flags &= ~EntityFlags.Aiming;
                 e.Shield = 0;
                 s.ResetCombatRuntime(slotIndex);
                 int before = s.Cmds.Count;
-                s.Cmds.Write(SimCommandKind.Kill, cmd.Target, cmd.Source, 0);
+                s.Cmds.Write(WorldCommandKind.Kill, cmd.Target, cmd.Source, 0);
                 // 命令缓冲满时死亡事实仍必须登记；与正常 Kill 消费者共用幂等入口。
                 if (s.Cmds.Count == before) ScoreSystem.RecordKill(s, cmd.Target, cmd.Source); // lint-allow R3（整数计数）
-                s.Events.Write(FrameEventKind.Death, cmd.Target, cmd.Source, 0, e.Pos);
+                int killerWeaponSlot = cmd.Source != 0L && s.TryResolve(cmd.Source, out int killerIdx)
+                    ? s.Entities[killerIdx].SelectedWeapon
+                    : -1;
+                s.Events.Write(FrameEventKind.Death, cmd.Target, cmd.Source, killerWeaponSlot, e.Pos);
             }
         }
     }

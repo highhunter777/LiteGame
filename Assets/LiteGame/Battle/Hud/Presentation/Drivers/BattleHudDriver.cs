@@ -3,10 +3,12 @@ using System;
 using LiteFramework;
 using LiteSim;
 using LiteSim.Combat;
+using LiteSim.Weapon;
 using LiteGame.HotFramework.UI.Pages;
 using LiteGame.HotFramework.UI.Widgets;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using LiteGame;
 
 
@@ -27,16 +29,25 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
         private readonly GameObject _reloadLabel;
         private readonly TextMeshProUGUI _reserveAmmoText;         // 可缺（缺件静默降级：不显示备弹读出）
         private readonly GameObject _slashSeparator;              // 可缺（同上；与备弹件同显隐）
+        private readonly Image _currentWeaponIcon;                // 可缺（当前武器图标；缺件静默降级）
+        private readonly TextMeshProUGUI _currentWeaponName;      // 可缺（当前武器名；缺件静默降级）
+        private readonly Sprite[] _weaponIcons;                   // 下标 = WeaponDefId（或退回装备槽）
+        private readonly Func<int> _weaponDefIdOf;                // 可选：当前装备武器定义 Id 读口
+        private readonly Func<int, string> _weaponNameOf;         // 可选：WeaponDefId → 展示名
         private int _lastHp = int.MinValue;
         private int _lastAmmo = int.MinValue;
         private int _lastReserve = int.MinValue;
+        private int _lastWeaponIconKey = int.MinValue;
         private bool _lastReload;
         private bool _lastVisible = true;
         private bool _disposed;
 
         public BattleHudDriver(IBattleReadModel readModel,
             CanvasGroup panel, HpBar hpBar, TextMeshProUGUI ammoText, GameObject reloadLabel,
-            TextMeshProUGUI reserveAmmoText = null, GameObject slashSeparator = null)
+            TextMeshProUGUI reserveAmmoText = null, GameObject slashSeparator = null,
+            Image currentWeaponIcon = null, Sprite[] weaponIcons = null,
+            Func<int> weaponDefIdOf = null,
+            TextMeshProUGUI currentWeaponName = null, Func<int, string> weaponNameOf = null)
         {
             _readModel = readModel ?? throw new ArgumentNullException(nameof(readModel));
             _panel = panel ?? throw new ArgumentNullException(nameof(panel));
@@ -45,6 +56,11 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
             _reloadLabel = reloadLabel;                    // null = 场景缺标签件（静默降级：不显示换弹态）
             _reserveAmmoText = reserveAmmoText;            // null = 缺备弹件（静默降级：只显当前弹匣）
             _slashSeparator = slashSeparator;              // null = 缺分隔符件（同上）
+            _currentWeaponIcon = currentWeaponIcon;        // null = 缺武器图标件（静默降级）
+            _currentWeaponName = currentWeaponName;        // null = 缺武器名件（静默降级）
+            _weaponIcons = weaponIcons;
+            _weaponDefIdOf = weaponDefIdOf;
+            _weaponNameOf = weaponNameOf;
         }
 
         void IHudDriver.Tick(float deltaSeconds) => Tick();
@@ -65,11 +81,13 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
             if (local.Hp != _lastHp)
             {
                 _lastHp = local.Hp;
-                _hpBar.Set(local.Hp, CombatConfig.EntityHp);   // HpBar 控件 API（前条瞬时 + 后条延迟滑落）
+                _hpBar.Set(local.Hp, CombatConfigPort.EntityHp);   // HpBar 控件 API（前条瞬时 + 后条延迟滑落）
             }
 
             if (local.WeaponSlot < 0)
             {
+                UpdateWeaponIcon(-1);
+                SetAmmoVisible(true);
                 if (_lastAmmo != -1)
                 {
                     _lastAmmo = -1;
@@ -80,6 +98,20 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
                 return;
             }
 
+            UpdateWeaponIcon(local.WeaponSlot);
+            int activeDefId = _weaponDefIdOf != null ? _weaponDefIdOf() : local.WeaponSlot;
+            bool isMelee = activeDefId >= 0
+                && WeaponCatalogPort.Loaded.TryGet(activeDefId, out WeaponDef activeDef)
+                && activeDef.IsMelee;
+            if (isMelee)
+            {
+                SetAmmoVisible(false);
+                SetReserveSuffix(false);
+                SetReload(false);
+                return;
+            }
+
+            SetAmmoVisible(true);
             if (local.MagAmmo != _lastAmmo)
             {
                 _lastAmmo = local.MagAmmo;
@@ -89,7 +121,13 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
             SetReload(local.Reloading);
         }
 
-        /// <summary>剩余备弹读出（本人私有面 <see cref="WeaponRuntime.ReserveAmmo"/>——换弹从备弹扣、
+        private void SetAmmoVisible(bool on)
+        {
+            if (_ammoText != null && _ammoText.gameObject.activeSelf != on)
+                _ammoText.gameObject.SetActive(on);
+        }
+
+        /// <summary>剩余备弹读出（本人私有面 <see cref="WeaponState.ReserveAmmo"/>——换弹从备弹扣、
         /// 随消耗递减）：值变化才写，装备态显示「/ 备弹」。</summary>
         private void UpdateReserve(int reserve)
         {
@@ -114,7 +152,7 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
         {
             if (_disposed) return;
             _disposed = true;
-            _panel.alpha = 0f;                             // 离场归零（不残留半透明面板）
+            if (_panel != null) _panel.alpha = 0f;                             // 离场归零（不残留半透明面板）
         }
 
         private void SetReload(bool reloading)
@@ -122,6 +160,30 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
             if (_reloadLabel == null || reloading == _lastReload) return;
             _lastReload = reloading;
             _reloadLabel.SetActive(reloading);
+        }
+
+        private void UpdateWeaponIcon(int weaponSlot)
+        {
+            int key = weaponSlot < 0 ? -1 : (_weaponDefIdOf != null ? _weaponDefIdOf() : weaponSlot);
+            if (key == _lastWeaponIconKey) return;
+            _lastWeaponIconKey = key;
+
+            if (_currentWeaponName != null)
+                _currentWeaponName.text = key >= 0 && _weaponNameOf != null ? (_weaponNameOf(key) ?? string.Empty) : string.Empty;
+
+            if (_currentWeaponIcon == null) return;
+            Sprite sprite = key >= 0 && _weaponIcons != null && key < _weaponIcons.Length
+                ? _weaponIcons[key]
+                : null;
+            if (sprite != null)
+            {
+                _currentWeaponIcon.sprite = sprite;
+                _currentWeaponIcon.enabled = true;
+            }
+            else
+            {
+                _currentWeaponIcon.enabled = false;
+            }
         }
     }
 }

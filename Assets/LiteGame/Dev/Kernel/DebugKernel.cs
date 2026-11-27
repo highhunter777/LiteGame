@@ -10,9 +10,10 @@ using LiteProtocol.Diagnostics;
 using LiteGame;
 
 
-using LiteGame.Battle.Dev.Diagnostics;
+using LiteGame.Dev.Diagnostics;
 using LiteGame.Dev.NetDebug;
-using LiteGame.Battle.Dev.Session;
+using LiteGame.Dev.Cheats;
+using LiteGame.Dev.LocalTest;
 using LiteGame.Dev.Tunables;
 using LiteGame.Dev.WeakNet.Commands;
 using LiteGame.Dev.WeakNet.Profile;
@@ -41,10 +42,10 @@ namespace LiteGame.Dev.Kernel
         private readonly DebugPerfSampler _perf = new DebugPerfSampler();
         private readonly WeakNetRuntime _weakNet;
         private readonly NetworkDebug _network;
-        private readonly global::LiteGame.Battle.Session.Local.Logic.Contracts.IDevSession _devSession;
+        private readonly DevSession _devSession;
         public DebugKernel(CommandBus commands, InputService input, BattleLogContext battleLogContext,
             IEnumerable<IDebugTunableProvider> tunableProviders = null, WeakNetRuntime weakNet = null,
-            NetworkDebug network = null, global::LiteGame.Battle.Session.Local.Logic.Contracts.IDevSession devSession = null,
+            NetworkDebug network = null, DevSession devSession = null,
             global::LiteGame.Battle.Combat.Config.Logic.SimParamsOverrides simParams = null,
             IReadOnlyList<IModuleStats> stats = null)
         {

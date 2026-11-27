@@ -13,6 +13,7 @@
         "LiteCodec",
         "UniTask",
         "Cinemachine",
+        "Unity.Animation.Rigging",
         "Unity.InputSystem",
         "Unity.TextMeshPro"
     ],

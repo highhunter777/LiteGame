@@ -1,7 +1,7 @@
 using LiteSim.Combat.Config;
 using LiteSim.Determinism;
 using LiteSim.Map;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.World;
 
 namespace LiteSim.Combat.Shooting
@@ -22,93 +22,114 @@ namespace LiteSim.Combat.Shooting
         public const float TouchEpsilon = 1e-5f;
 
         /// <summary>
-        /// 以单位方向求最近的活体双柱交点，跳过指定槽位。未命中时返回槽位 -1 和距离 maxT。
+        /// 以单位方向求最近的活体人形受击盒交点，跳过指定槽位。未命中时返回槽位 -1 和距离 maxT。
         /// </summary>
-        public static bool RaycastEntities(SimWorldState state, int skipSlot,
+        public static bool RaycastEntities(WorldState state, int skipSlot,
             in SimVector3 origin, in SimVector3 direction, float maxT,
             out int hitSlot, out float t, in CombatGeometry geometry)
+            => RaycastEntities(state, skipSlot, in origin, in direction, maxT,
+                out hitSlot, out t, out _, in geometry);
+
+        /// <summary>
+        /// 以单位方向求最近的活体人形多胶囊交点及命中部位（Broad-Phase 外包圆柱粗筛 + Narrow-Phase 局部多胶囊精测）。
+        /// </summary>
+        public static bool RaycastEntities(WorldState state, int skipSlot,
+            in SimVector3 origin, in SimVector3 direction, float maxT,
+            out int hitSlot, out float t, out HitboxZone hitZone, in CombatGeometry geometry,
+            HumanoidHitboxProfile hitbox = null)
         {
             float ox = origin.X, oy = origin.Y, oz = origin.Z;
             float dx = direction.X, dy = direction.Y, dz = direction.Z;
             hitSlot = -1;
+            hitZone = HitboxZone.Torso;
             float hitT = maxT;
 
-            // 双柱几何（几何来自本局 CombatValues.Geometry；机制面零静态读）
-            float bodyR2 = geometry.HitscanRadius * geometry.HitscanRadius;
-            float headR = geometry.HeadshotRadius;
-            float headR2 = headR * headR;
-            float headLine = geometry.HeadHitLine;
-            float bodyTop = geometry.HitscanHeight;
+            HitboxCapsule[] stateCapsules = hitbox == null && state.HitboxCapsules != null && state.HitboxCapsules.Length > 0
+                ? state.HitboxCapsules : null;
+            if (hitbox == null && stateCapsules == null) hitbox = HumanoidHitboxProfile.Default;
+            float outerR = stateCapsules != null ? state.HitboxOuterRadius : hitbox.OuterRadius;
+            float outerH = stateCapsules != null ? state.HitboxOuterHeight : hitbox.OuterHeight;
+            float broadR = geometry.HitscanRadius > outerR ? geometry.HitscanRadius : outerR;
+            float broadR2 = broadR * broadR;
+            float broadTop = geometry.HitscanHeight > outerH ? geometry.HitscanHeight : outerH;
 
-            // 三维化关键：**XZ 平面内的参数化被 dy 拉伸**。
             float h2 = SimMath.MulAdd2(dx, dx, dz, dz);
             float h = SimMath.Sqrt(h2);
             bool vertical = h <= ParallelEpsilon;
+            float invH = vertical ? 0f : 1f / h;
+            float ndx = dx * invH;
+            float ndz = dz * invH;
 
-            for (int j = 0; j < SimConfig.MaxEntities; j++)
+            for (int j = 0; j < SimConstants.MaxEntities; j++)
             {
                 if (j == skipSlot) continue;                                  // lint-allow R3（整型等值，非浮点精度比较）
                 if ((state.AliveBitmap[j >> 5] & (1u << (j & 31))) == 0u) continue;
 
-                ref EntitySlot tgt = ref state.Entities[j];
+                ref EntityState tgt = ref state.Entities[j];
                 if (tgt.Hp <= 0) continue;                                    // 死亡目标不可命中（尸体非有效目标）
 
-                // 垂直射线：XZ 位置恒定 ⇒ 水平距离 = 原点到目标轴的垂距；逐柱判 Y 带内是否有交点。
+                // 1. Broad-Phase：外包圆柱快速过滤，不碰外包柱的射线零开销跳过。
                 if (vertical)
                 {
                     float vx = tgt.Pos.X - ox;
                     float vz = tgt.Pos.Z - oz;
-                    float flat2 = SimMath.MulAdd2(vx, vx, vz, vz);
+                    if (!VerticalCylinderHit(SimMath.MulAdd2(vx, vx, vz, vz) <= broadR2,
+                            tgt.Pos.Y, tgt.Pos.Y + broadTop, oy, dy, out float broadT) || broadT > hitT)
+                        continue;
+                }
+                else
+                {
+                    float mx = tgt.Pos.X - ox;
+                    float mz = tgt.Pos.Z - oz;
+                    float b = SimMath.MulAdd2(mx, ndx, mz, ndz);
+                    float m2 = SimMath.MulAdd2(mx, mx, mz, mz);
+                    if (b < 0f && m2 > broadR2) continue;
 
-                    // 双柱分别求交（爆头柱=上带 [line, top]，身体柱=下带 [0, line)）；
-                    // 只比较真实命中的柱（未命中柱的 out t 是占位 0，不得参与取早）。
-                    bool vh = VerticalCylinderHit(flat2 <= headR2, tgt.Pos.Y + headLine, tgt.Pos.Y + bodyTop, oy, dy, out float tHeadV);
-                    bool vb = VerticalCylinderHit(flat2 <= bodyR2, tgt.Pos.Y, tgt.Pos.Y + headLine, oy, dy, out float tBodyV);
-                    if (vh | vb)
-                        PickTwoCylinders(j, ref hitSlot, ref hitT, vh, tHeadV, vb, tBodyV);
-                    continue;
+                    float px = mx - b * ndx;
+                    float pz = mz - b * ndz;
+                    float c2 = SimMath.MulAdd2(px, px, pz, pz);
+                    if (!SlabCylinderHit(c2, broadR2, b, tgt.Pos.Y, tgt.Pos.Y + broadTop, oy, dy, invH, out float broadT)
+                        || broadT > hitT)
+                        continue;
                 }
 
-                // XZ 平面射线-圆求交（沿**水平距离**参数化）：m = C-O；b = m·D̂；垂距平方 c2。
-                float invH = 1f / h;
-                float ndx = dx * invH;
-                float ndz = dz * invH;
-                float mx = tgt.Pos.X - ox;
-                float mz = tgt.Pos.Z - oz;
-                float b = SimMath.MulAdd2(mx, ndx, mz, ndz);
-                // **目标在身后**判定只在**两柱外**成立：起点已在命中形状内（|m| ≤ 命中柱半径）时水平投影 朝哪都算命中（近距枪口贴到目标柱内、准心压近弧下方点时，P−muzzle 的水平分量可能朝 "身后"——旧式一律 b<0 整条拒 = 贴脸打脚落空）。
-                float m2 = SimMath.MulAdd2(mx, mx, mz, mz);
-                if (b < 0f && m2 > bodyR2) continue;                          // 目标在身后且起点在两柱外
+                // 2. Narrow-Phase：将射线转入目标局部系（X=右、Y=上、Z=前，与 MuzzleOrigin 同 Yaw 口径）逐胶囊求交。
+                float cy = SimTrig.Cos(tgt.Yaw);
+                float sy = SimTrig.Sin(tgt.Yaw);
+                float relOx = ox - tgt.Pos.X;
+                float relOy = oy - tgt.Pos.Y;
+                float relOz = oz - tgt.Pos.Z;
 
-                float px = mx - b * ndx;
-                float pz = mz - b * ndz;
-                float c2 = SimMath.MulAdd2(px, px, pz, pz);
+                var localOrigin = new SimVector3(
+                    SimMath.MulAdd2(relOx, sy, -relOz, cy),
+                    relOy,
+                    SimMath.MulAdd2(relOx, cy, relOz, sy));
+                var localDir = new SimVector3(
+                    SimMath.MulAdd2(dx, sy, -dz, cy),
+                    dy,
+                    SimMath.MulAdd2(dx, cy, dz, sy));
 
-                // 双柱分别求 Y 带交集（XZ 圆区间 [tIn,tOut] 与该柱 Y 参数区间交叠）——
-                // 爆头柱=上带 [line, top]、身体柱=下带 [0, line)（贴界射线两柱同刻命中时 Crit 语义优先）。
-                float tHead, tBody;
-                bool hitHead = SlabCylinderHit(c2, headR2, b, tgt.Pos.Y + headLine, tgt.Pos.Y + bodyTop, oy, dy, invH, out tHead);
-                bool hitBody = SlabCylinderHit(c2, bodyR2, b, tgt.Pos.Y, tgt.Pos.Y + headLine, oy, dy, invH, out tBody);
-                if (hitHead | hitBody)
-                    PickTwoCylinders(j, ref hitSlot, ref hitT, hitHead, tHead, hitBody, tBody);
+                int capsuleCount = stateCapsules != null ? stateCapsules.Length : hitbox.Count;
+                for (int k = 0; k < capsuleCount; k++)
+                {
+                    ref readonly HitboxCapsule cap = ref (stateCapsules != null ? ref stateCapsules[k] : ref hitbox[k]);
+                    if (!SimCapsuleRaycast.Intersect(in localOrigin, in localDir, in cap.LocalA, in cap.LocalB, cap.Radius, hitT, out float capT))
+                        continue;
+
+                    // 更近交点胜出；同距贴界时按 Head > Torso > Limb 优先。
+                    bool better = hitSlot < 0 || capT < hitT - 1e-5f
+                        || (SimMath.Abs(capT - hitT) <= 1e-5f && (byte)cap.Zone < (byte)hitZone);
+                    if (better)
+                    {
+                        hitT = capT;
+                        hitSlot = j;
+                        hitZone = cap.Zone;
+                    }
+                }
             }
 
             t = hitT;
             return hitSlot >= 0;
-        }
-
-        /// <summary>两柱命中归属：只比较真实命中的柱，取更早 t；同刻（贴界射线）判爆头柱
-        /// （Crit 优先——与判定侧 relY ≥ 线闭区间一致）。</summary>
-        private static void PickTwoCylinders(int slot, ref int hitSlot, ref float hitT,
-            bool hitHead, float tHead, bool hitBody, float tBody)
-        {
-            bool headWins = hitHead && (!hitBody || tHead <= tBody);           // 爆头柱在双柱堆叠位上方——先撞即更早
-            float best = headWins ? tHead : tBody;
-            if (best < hitT)
-            {
-                hitT = best;
-                hitSlot = slot;
-            }
         }
 
         /// <summary>
@@ -129,8 +150,8 @@ namespace LiteSim.Combat.Shooting
             float k = dy * invH;                                             // dy / h：每单位水平距离的高度增量
             if (k == 0f)
             {
-                // **水平射线**：高度恒为 oy —— 沿用"原点高度在带内"的旧闸，与二维旧实现
-                // 逐位一致（这一支**不做区间化**，否则会放过"整条射线都在带外"的情形）。
+                // **水平射线**：高度恒为 oy —— 直接判定原点高度是否在带内
+                // （不做区间化，避免放过"整条射线都在带外"的情形）。
                 if (oy < yBot || oy > yTop) return false;
                 tHit = tIn * invH;
                 return true;
@@ -167,7 +188,7 @@ namespace LiteSim.Combat.Shooting
         }
 
         /// <summary>以单位方向求最近的三维障碍交点。起点在障碍内时距离为零。</summary>
-        public static bool RaycastObstacles(in SimMapData map,
+        public static bool RaycastObstacles(in MapData map,
             in SimVector3 origin, in SimVector3 direction, float maxT, out float t)
         {
             float nearest = maxT;
@@ -175,13 +196,13 @@ namespace LiteSim.Combat.Shooting
             float horizontalSq = SimMath.MulAdd2(direction.X, direction.X, direction.Z, direction.Z);
             for (int i = 0; i < map.ObstacleCount; i++)
             {
-                ref readonly SimObstacle obstacle = ref map.Obstacles[i];
+                ref readonly MapObstacle obstacle = ref map.Obstacles[i];
                 float enter = 0f;
                 float leave = nearest;
                 if (!ClipAxis(origin.Y, direction.Y, obstacle.Center.Y,
                         obstacle.Center.Y + obstacle.Height, ref enter, ref leave)) continue;
 
-                bool intersects = obstacle.Kind is SimObstacleKind.Circle
+                bool intersects = obstacle.Kind is MapObstacleKind.Circle
                     ? ClipCircle(in origin, in direction, in obstacle, horizontalSq, ref enter, ref leave)
                     : ClipAxis(origin.X, direction.X, obstacle.Center.X - obstacle.HalfX,
                           obstacle.Center.X + obstacle.HalfX, ref enter, ref leave)
@@ -208,7 +229,7 @@ namespace LiteSim.Combat.Shooting
             return ClipInterval(first, last, ref enter, ref leave);
         }
 
-        private static bool ClipCircle(in SimVector3 origin, in SimVector3 direction, in SimObstacle obstacle,
+        private static bool ClipCircle(in SimVector3 origin, in SimVector3 direction, in MapObstacle obstacle,
             float horizontalSq, ref float enter, ref float leave)
         {
             float x = obstacle.Center.X - origin.X;

@@ -4,7 +4,7 @@ using LiteGame.Battle.World.View.Presentation.Entities;
 using LiteGame.Battle.Combat.Weapons.Presentation.Fx;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Input;
 using LiteSim.Determinism;
 using LiteSim.Map;
@@ -17,7 +17,8 @@ using LiteFramework;
 using LiteGame;
 using LiteGame.Battle.Combat.Input;
 using LiteGame.Battle.World.View;
-using LiteGame.Battle.Dev.Session;
+using LiteGame.Dev.Cheats;
+using LiteGame.Dev.LocalTest;
 using LiteSim.World;
 
 
@@ -38,15 +39,15 @@ namespace LiteGame.Tests.EditMode
             TestModeRuntime.Current.LaserSight = true;
         }
 
-        private static SimMapData NoObstacleMap() => new SimMapData();
+        private static MapData NoObstacleMap() => new MapData();
 
         /// <summary>横墙（覆盖 z 向通道）：近面 = x − 0.5。</summary>
-        private static SimMapData WallAt(float x, float height = 20f)
+        private static MapData WallAt(float x, float height = 20f)
         {
-            var m = new SimMapData();
-            m.Obstacles[0] = new SimObstacle
+            var m = new MapData();
+            m.Obstacles[0] = new MapObstacle
             {
-                Kind = SimObstacleKind.Box, Center = new SimVector3(x, 0f, 0f),
+                Kind = MapObstacleKind.Box, Center = new SimVector3(x, 0f, 0f),
                 HalfX = 0.5f, HalfZ = 20f, Height = height,
             };
             m.ObstacleCount = 1;
@@ -54,15 +55,15 @@ namespace LiteGame.Tests.EditMode
         }
 
         /// <summary>本地实体 (0,0,0) + 逐参数追加目标；灰盒视图 + 本地对齐（同准心 EditMode 形态）。</summary>
-        private (SimWorldState World, RollbackSim Sim, BattleEntityView View, GameObject LocalView) BuildBattle(
-            SimMapData map, params Vector3[] others)
+        private (WorldState World, RollbackSim Sim, BattleEntityView View, GameObject LocalView) BuildBattle(
+            MapData map, params Vector3[] others)
         {
-            var world = new SimWorldState { RngState = 1UL };
-            long self = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f) }, out _);
+            var world = new WorldState { RngState = 1UL };
+            long self = world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(0f, 0f, 0f) }, out _);
             foreach (Vector3 o in others)
-                world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(o.x, o.y, o.z) }, out _);
-            var sim = new RollbackSim(world, map, new[] { new SimInputFrame { EntityId = self } }, CombatValues.Default, WeaponTable.Default);
-            BattleEntityView view = new BattleEntityView(world, WeaponConfig.Loaded, null,
+                world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(o.x, o.y, o.z) }, out _);
+            var sim = new RollbackSim(world, map, new[] { new SimInputFrame { EntityId = self } }, CombatConfig.Default, WeaponCatalog.Default);
+            BattleEntityView view = new BattleEntityView(world, WeaponCatalogPort.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),
                 recycler: null);
             view.AlignLocal(self);
@@ -94,14 +95,14 @@ namespace LiteGame.Tests.EditMode
         }
 
         private (InputService Input, BattleLaserDriver Driver, LineRenderer Beam) BuildDriver(
-            BattleEntityView view, RollbackSim sim, SimMapData map,
-            global::LiteGame.Battle.Session.Local.Logic.Contracts.IDevSession dev = null)
+            BattleEntityView view, RollbackSim sim, MapData map,
+            System.Func<bool?> laserSightOverride = null)
         {
             var input = new InputService();
             input.SetSource(new FixedAimSource());           // 只用被拦门；激光不读瞄准输入
             var beamGo = Scope.CreateGameObject("Beam", typeof(LineRenderer));
             LineRenderer beam = beamGo.GetComponent<LineRenderer>();
-            var driver = new BattleLaserDriver(view, input, sim, map, beam, dev);
+            var driver = new BattleLaserDriver(view, input, sim, map, beam, laserSightOverride);
             return (input, driver, beam);
         }
         /// <summary>生产序：渲染帧采样（门在此裁决）→ 上行取值（帧边界清）→ 供 Tick 消费。</summary>
@@ -127,7 +128,7 @@ namespace LiteGame.Tests.EditMode
             Assert.IsTrue(beam.gameObject.activeSelf, "支持武器 + 有挂载点 → 显示");
             Assert.AreSame(mount, beam.transform.parent, "束实例挂在武器挂载点下（做在武器上）");
             Assert.AreEqual(Vector3.zero, beam.GetPosition(0));                 // 起点 = 挂载点本位
-            AssertLocal(beam.GetPosition(1), new Vector3(0f, 0f, CombatConfig.HitscanRange), 1e-3f, "本地 +Z × 射程");
+            AssertLocal(beam.GetPosition(1), new Vector3(0f, 0f, CombatConfigPort.HitscanRange), 1e-3f, "本地 +Z × 射程");
             driver.Dispose();
         }
 
@@ -145,7 +146,7 @@ namespace LiteGame.Tests.EditMode
             driver.Tick();
 
             // 遇玩家截停：近弧 = 圆心距 − 命中半径 = 10 − 0.5
-            AssertLocal(beam.GetPosition(1), new Vector3(0f, 0f, 10f - CombatConfig.Geometry.HitscanRadius), 1e-3f);
+            AssertLocal(beam.GetPosition(1), new Vector3(0f, 0f, 10f - CombatConfigPort.Geometry.HitscanRadius), 1e-3f);
             driver.Dispose();
         }
 
@@ -179,7 +180,7 @@ namespace LiteGame.Tests.EditMode
 
             SampleInput(input);
             driver.Tick();
-            AssertLocal(beam.GetPosition(1), new Vector3(0f, 0f, 10f - CombatConfig.Geometry.HitscanRadius), 1e-3f);
+            AssertLocal(beam.GetPosition(1), new Vector3(0f, 0f, 10f - CombatConfigPort.Geometry.HitscanRadius), 1e-3f);
             driver.Dispose();
         }
         [Test]
@@ -194,7 +195,7 @@ namespace LiteGame.Tests.EditMode
             SampleInput(input);
             driver.Tick();
             Vector3 barrel = beam.GetPosition(1);
-            AssertLocal(barrel, new Vector3(0f, 0f, 10f - CombatConfig.Geometry.HitscanRadius), 1e-3f, "待机：枪管截停目标");
+            AssertLocal(barrel, new Vector3(0f, 0f, 10f - CombatConfigPort.Geometry.HitscanRadius), 1e-3f, "待机：枪管截停目标");
 
             world.Entities[0].Flags |= EntityFlags.Aiming;
             SampleInput(input);
@@ -202,7 +203,7 @@ namespace LiteGame.Tests.EditMode
             AssertLocal(beam.GetPosition(1), barrel, 1e-3f, "瞄准位不改变端点（不收敛准心）");
 
             world.Entities[0].Flags &= ~EntityFlags.Aiming;
-            world.Entities[0].FireStanceFrames = (byte)CombatConfig.FireStanceFrames;
+            world.Entities[0].FireStanceFrames = (byte)CombatConfigPort.FireStanceFrames;
             SampleInput(input);
             driver.Tick();
             AssertLocal(beam.GetPosition(1), barrel, 1e-3f, "开火窗不改变端点（不收敛准心）");
@@ -227,7 +228,7 @@ namespace LiteGame.Tests.EditMode
             driver.Tick();                                // 无输入服务：不拦、不读瞄准——照样出束
             Assert.IsTrue(beamGo.activeSelf, "无输入形态也显示（方向来自枪，不来自输入/鼠标）");
             AssertLocal(beamGo.GetComponent<LineRenderer>().GetPosition(1),
-                new Vector3(0f, 0f, 10f - CombatConfig.Geometry.HitscanRadius), 1e-3f, "枪口朝 +X → 截停 +X 侧目标");
+                new Vector3(0f, 0f, 10f - CombatConfigPort.Geometry.HitscanRadius), 1e-3f, "枪口朝 +X → 截停 +X 侧目标");
             driver.Dispose();
 
             BuildMount(localView, new Vector3(0f, 1f, 0f), worldYawDeg: -90f);     // 转锚点即转向 −X
@@ -236,7 +237,7 @@ namespace LiteGame.Tests.EditMode
 
             driver2.Tick();
             AssertLocal(beamGo2.GetComponent<LineRenderer>().GetPosition(1),
-                new Vector3(0f, 0f, 10f - CombatConfig.Geometry.HitscanRadius), 1e-3f, "枪口朝 −X → 截停 −X 侧目标（端点随挂载点朝向，与鼠标无关）");
+                new Vector3(0f, 0f, 10f - CombatConfigPort.Geometry.HitscanRadius), 1e-3f, "枪口朝 −X → 截停 −X 侧目标（端点随挂载点朝向，与鼠标无关）");
             driver2.Dispose();
         }
         [Test]
@@ -278,7 +279,8 @@ namespace LiteGame.Tests.EditMode
             var (world, sim, view, localView) = BuildBattle(map);
             BuildMount(localView, new Vector3(0f, 1f, 0f));
             world.Weapons[0].WeaponDefId = 999;
-            var (input, driver, beam) = BuildDriver(view, sim, map, dev: new DevSession());   // 开发端口读 TestModeRuntime 快照
+            var (input, driver, beam) = BuildDriver(view, sim, map,
+                laserSightOverride: () => TestModeRuntime.Current.Active ? (bool?)TestModeRuntime.Current.LaserSight : null);
 
             try
             {
@@ -361,10 +363,10 @@ namespace LiteGame.Tests.EditMode
         public void 激光_本地表现未建_隐藏()
         {
             var map = NoObstacleMap();
-            var world = new SimWorldState { RngState = 1UL };
-            long self = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f) }, out _);
-            var sim = new RollbackSim(world, map, new[] { new SimInputFrame { EntityId = self } }, CombatValues.Default, WeaponTable.Default);
-            BattleEntityView view = new BattleEntityView(world, WeaponConfig.Loaded, null,
+            var world = new WorldState { RngState = 1UL };
+            long self = world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(0f, 0f, 0f) }, out _);
+            var sim = new RollbackSim(world, map, new[] { new SimInputFrame { EntityId = self } }, CombatConfig.Default, WeaponCatalog.Default);
+            BattleEntityView view = new BattleEntityView(world, WeaponCatalogPort.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),
                 recycler: null);                           // 未 AlignLocal：LocalEntityId=0、HasLocalDisplay=false
             var (input, driver, beam) = BuildDriver(view, sim, map);
@@ -387,7 +389,7 @@ namespace LiteGame.Tests.EditMode
 
             var wideGeometry = new CombatGeometry(0.32f, 1.8f, 0.45f, 0f, 1.5f,
                 0.7739859f, 0.0829204246f, 1.29482734f, 1, 4f, 180, 25f, 12f);
-            CombatConfig.Publish(new CombatValues(5f, -9.8f, 100f, 25, 1, 100, 2.5f, 60, wideGeometry));
+            CombatConfigPort.Publish(new CombatConfig(5f, -9.8f, 100f, 25, 1, 100, 2.5f, 60, wideGeometry));
             try
             {
                 var (input1, driver1, beam1) = BuildDriver(view, sim, map);
@@ -397,17 +399,17 @@ namespace LiteGame.Tests.EditMode
                     "Published 宽爆头柱生效——端点不是射程上限");
                 driver1.Dispose();
 
-                CombatConfig.Publish(CombatValues.Default);
+                CombatConfigPort.Publish(CombatConfig.Default);
                 var (input2, driver2, beam2) = BuildDriver(view, sim, map);
                 SampleInput(input2);
                 driver2.Tick();
-                AssertLocal(beam2.GetPosition(1), new Vector3(0f, 0f, CombatConfig.HitscanRange), 1e-2f,
+                AssertLocal(beam2.GetPosition(1), new Vector3(0f, 0f, CombatConfigPort.HitscanRange), 1e-2f,
                     "默认几何 → 射程上限");
                 driver2.Dispose();
             }
             finally
             {
-                CombatConfig.Publish(CombatValues.Default);
+                CombatConfigPort.Publish(CombatConfig.Default);
             }
         }
 

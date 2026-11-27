@@ -53,18 +53,18 @@ namespace LiteGame.Tests.EditMode.Battle.Hud
         public void 倒计时_进行中上取整显示mmss_整秒才写()
         {
             var (root, text) = BuildTimer();
-            var stub = new ClockStub { Clock = new BattleMatchClockFacts(SimMatchPhase.Running, 10800) };
+            var stub = new ClockStub { Clock = new BattleMatchClockFacts(MatchPhase.Running, 10800) };
             var driver = new BattleMatchTimerDriver(stub, root, text);
 
             driver.Tick();
             Assert.IsTrue(root.gameObject.activeSelf, "进行中且 Timer>0 → 显示");
             Assert.AreEqual("03:00", text.text, "满局长显示 03:00（上取整，不是 02:59）");
 
-            stub.Clock = new BattleMatchClockFacts(SimMatchPhase.Running, 10799);   // 同秒内
+            stub.Clock = new BattleMatchClockFacts(MatchPhase.Running, 10799);   // 同秒内
             driver.Tick();
             Assert.AreEqual("03:00", text.text, "同秒内不跳秒");
 
-            stub.Clock = new BattleMatchClockFacts(SimMatchPhase.Running, 1);       // 剩最后一帧仍在 1 秒
+            stub.Clock = new BattleMatchClockFacts(MatchPhase.Running, 1);       // 剩最后一帧仍在 1 秒
             driver.Tick();
             Assert.AreEqual("00:01", text.text, "剩 1 帧显示 00:01");
 
@@ -78,7 +78,7 @@ namespace LiteGame.Tests.EditMode.Battle.Hud
         public void 倒计时_Timer归零且进行中_视为不限时隐藏()
         {
             var (root, text) = BuildTimer();
-            var stub = new ClockStub { Clock = new BattleMatchClockFacts(SimMatchPhase.Running, 0) };
+            var stub = new ClockStub { Clock = new BattleMatchClockFacts(MatchPhase.Running, 0) };
             var driver = new BattleMatchTimerDriver(stub, root, text);
 
             driver.Tick();
@@ -92,13 +92,13 @@ namespace LiteGame.Tests.EditMode.Battle.Hud
         public void 倒计时_未托管隐藏_结束后保持0000()
         {
             var (root, text) = BuildTimer();
-            var stub = new ClockStub { Clock = new BattleMatchClockFacts(SimMatchPhase.Unmanaged, 100) };
+            var stub = new ClockStub { Clock = new BattleMatchClockFacts(MatchPhase.Unmanaged, 100) };
             var driver = new BattleMatchTimerDriver(stub, root, text);
 
             driver.Tick();
             Assert.IsFalse(root.gameObject.activeSelf, "未托管 → 隐藏");
 
-            stub.Clock = new BattleMatchClockFacts(SimMatchPhase.Finished, 0);
+            stub.Clock = new BattleMatchClockFacts(MatchPhase.Finished, 0);
             driver.Tick();
             Assert.IsTrue(root.gameObject.activeSelf, "已结束 → 显示（保持到离场）");
             Assert.AreEqual("00:00", text.text, "已结束冻结 00:00");
@@ -125,17 +125,17 @@ namespace LiteGame.Tests.EditMode.Battle.Hud
         public void 倒计时_隐藏后再显按新读数重写()
         {
             var (root, text) = BuildTimer();
-            var stub = new ClockStub { Clock = new BattleMatchClockFacts(SimMatchPhase.Running, 3600) };
+            var stub = new ClockStub { Clock = new BattleMatchClockFacts(MatchPhase.Running, 3600) };
             var driver = new BattleMatchTimerDriver(stub, root, text);
 
             driver.Tick();
             Assert.AreEqual("01:00", text.text);
 
-            stub.Clock = new BattleMatchClockFacts(SimMatchPhase.Unmanaged, 0);
+            stub.Clock = new BattleMatchClockFacts(MatchPhase.Unmanaged, 0);
             driver.Tick();
             Assert.IsFalse(root.gameObject.activeSelf, "隐藏阶段");
 
-            stub.Clock = new BattleMatchClockFacts(SimMatchPhase.Running, 1800);
+            stub.Clock = new BattleMatchClockFacts(MatchPhase.Running, 1800);
             driver.Tick();
             Assert.IsTrue(root.gameObject.activeSelf, "再显");
             Assert.AreEqual("00:30", text.text, "再显必按新秒值重写（隐藏期间旧值是脏的）");

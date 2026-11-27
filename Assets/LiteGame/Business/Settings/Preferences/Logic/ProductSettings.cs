@@ -1,16 +1,14 @@
-using LiteGame.Business.Settings.Preferences.Logic.Contracts;
 using System;
 using System.Collections.Generic;
-using LiteFramework;
-using UnityEngine;
-using LiteGame.HotFramework.Audio;
+using LiteFramework.Core.Event;
 using LiteFramework.Services.Settings;
-
+using LiteGame.Business.Settings.Preferences.Logic.Contracts;
+using UnityEngine;
 
 namespace LiteGame.Business.Settings.Preferences.Logic
 {
     /// <summary>
-    /// 设置门面本体：**四组设置的读写 + 立即生效**。
+    /// 设置门面本体：四组设置的读写，跨模块生效（音频/视角/语言）经事件总线领域队列广播。
     /// </summary>
     public sealed class ProductSettings : ISettingsPagePort
     {
@@ -19,7 +17,7 @@ namespace LiteGame.Business.Settings.Preferences.Logic
 
         private readonly GameSettings _settings;
         private readonly SettingService _store;
-        private readonly AudioSettingsApplier _audio;
+        private readonly IEventBus _events;
         private readonly GraphicsSettingsApplier _graphics;
         private readonly DisplaySettingsApplier _display;
         private readonly LookPreferences _look;
@@ -27,15 +25,15 @@ namespace LiteGame.Business.Settings.Preferences.Logic
 
         private IReadOnlyList<DisplayResolution> _resolutionSnapshot;   // 一次页面会话内复用（Screen.resolutions 每次都分配）
 
-        /// <param name="look">视角偏好**单实例**（由设置段产出；本件只刷新不重建——改灵敏度后对局立即生效）。</param>
-        public ProductSettings(GameSettings settings, SettingService store, AudioService audio, LookPreferences look)
+        /// <param name="look">视角偏好单实例（订阅 <see cref="LookPreferencesChangedEvent"/> 同步刷新）。</param>
+        public ProductSettings(GameSettings settings, SettingService store, IEventBus events, LookPreferences look = null)
         {
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
             _store = store ?? throw new ArgumentNullException(nameof(store));
-            _audio = new AudioSettingsApplier(audio);
+            _events = events ?? throw new ArgumentNullException(nameof(events));
             _graphics = new GraphicsSettingsApplier();
             _display = new DisplaySettingsApplier();
-            _look = look ?? throw new ArgumentNullException(nameof(look));
+            _look = look;
             _isMobilePlatform = Application.isMobilePlatform;
             ApplyAll();
         }
@@ -50,7 +48,7 @@ namespace LiteGame.Business.Settings.Preferences.Logic
         public void SetVolume(float value01)
         {
             _settings.MasterVolume.Set(value01);            // 值域 clamp 在 Setting<float> 内（0..1）
-            _audio.Apply(_settings);
+            PublishAudioChanged();
         }
 
         public bool SoundEnabled => _settings.SoundEnabled.Get();
@@ -58,7 +56,7 @@ namespace LiteGame.Business.Settings.Preferences.Logic
         public void SetSoundEnabled(bool on)
         {
             _settings.SoundEnabled.Set(on);
-            _audio.Apply(_settings);
+            PublishAudioChanged();
         }
 
         // ---- 图形 ----。
@@ -122,7 +120,7 @@ namespace LiteGame.Business.Settings.Preferences.Logic
         public void SetLookSensitivity(float multiplier)
         {
             _settings.LookSensitivity.Set(multiplier);      // 值域 clamp 在 Setting<float> 内
-            _look.Refresh();
+            PublishLookChanged();
         }
 
         public float AdsSensitivity => _settings.AdsSensitivity.Get();
@@ -130,7 +128,7 @@ namespace LiteGame.Business.Settings.Preferences.Logic
         public void SetAdsSensitivity(float multiplier)
         {
             _settings.AdsSensitivity.Set(multiplier);
-            _look.Refresh();
+            PublishLookChanged();
         }
 
         public bool InvertLookY => _settings.InvertLookY.Get();
@@ -138,25 +136,46 @@ namespace LiteGame.Business.Settings.Preferences.Logic
         public void SetInvertLookY(bool on)
         {
             _settings.InvertLookY.Set(on);
-            _look.Refresh();
+            PublishLookChanged();
+        }
+
+        public int AdsMode => ControlOptions.SnapAdsMode(_settings.AdsMode.Get());
+
+        public void SetAdsMode(int mode)
+        {
+            _settings.AdsMode.Set(ControlOptions.SnapAdsMode(mode));
+            PublishLookChanged();
+        }
+
+        public int ShoulderSide => ControlOptions.SnapShoulderSide(_settings.ShoulderSide.Get());
+
+        public void SetShoulderSide(int side)
+        {
+            _settings.ShoulderSide.Set(ControlOptions.SnapShoulderSide(side));
+            PublishLookChanged();
         }
 
         // ---- 常规 ----。
 
         public string Language => _settings.Language.Get();
 
-        public void SetLanguage(string language) => _settings.Language.Set(language);
+        public void SetLanguage(string language)
+        {
+            _settings.Language.Set(language);
+            PublishLanguageChanged();
+        }
 
         /// <summary>上次停留的页签（0..4；越界由 <see cref="GameSettings.LastTab"/> 钳制）。</summary>
         public int LastTab => _settings.LastTab.Get();
 
         public void SetLastTab(int index) => _settings.LastTab.Set(index);
 
-        /// <summary>全部设置回默认并立即应用（页面刷新与语言重建由调用方负责——门面不做本地化）。</summary>
+        /// <summary>全部设置回默认并立即应用（跨模块消费方经领域事件刷新）。</summary>
         public void ResetDefaults()
         {
             _settings.ResetAll();
             ApplyAll();
+            PublishLanguageChanged();
         }
 
         /// <summary>落盘（SettingService 脏标记协议——未改则零写入）。设置页 OnHide / 退出路径调用。</summary>
@@ -167,8 +186,29 @@ namespace LiteGame.Business.Settings.Preferences.Logic
         {
             _graphics.Apply(_settings);
             _display.Apply(_settings);
-            _audio.Apply(_settings);
-            _look.Refresh();
+            PublishAudioChanged();
+            PublishLookChanged();
+        }
+
+        private void PublishAudioChanged()
+        {
+            if (!_events.IsDisposed)
+                _events.PublishDomain(new AudioSettingsChangedEvent(_settings.MasterVolume.Get(), _settings.SoundEnabled.Get()));
+        }
+
+        private void PublishLookChanged()
+        {
+            if (!_events.IsDisposed)
+                _events.PublishDomain(new LookPreferencesChangedEvent(
+                    _settings.LookSensitivity.Get(), _settings.AdsSensitivity.Get(),
+                    _settings.InvertLookY.Get(), AdsMode == ControlOptions.AdsModeToggle,
+                    ShoulderSide == ControlOptions.ShoulderLeft));
+        }
+
+        private void PublishLanguageChanged()
+        {
+            if (!_events.IsDisposed)
+                _events.PublishDomain(new LanguageSettingsChangedEvent(_settings.Language.Get()));
         }
     }
 }

@@ -31,7 +31,11 @@ namespace LiteGame.Editor.Toolchain.Registry
             var registry = new EditorToolRegistry();
             try
             {
-                EditorToolHandlers.RegisterAll(registry);
+                foreach (Type contributorType in UnityEditor.TypeCache.GetTypesDerivedFrom<IEditorToolContributor>())
+                {
+                    if (contributorType.IsAbstract || contributorType.IsInterface) continue;
+                    ((IEditorToolContributor)Activator.CreateInstance(contributorType)).Register(registry);
+                }
             }
             catch (Exception exception)
             {

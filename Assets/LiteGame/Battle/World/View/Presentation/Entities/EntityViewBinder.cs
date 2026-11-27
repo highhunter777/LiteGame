@@ -3,7 +3,7 @@ using LiteGame.Battle.World.View.Presentation.Catalog;
 using LiteSim;
 using UnityEngine;
 
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.World;
 
 
@@ -26,16 +26,16 @@ namespace LiteGame.Battle.World.View.Presentation.Entities
 
         public bool TryGet(int slotIndex, out GameObject view) => _views.TryGet(slotIndex, out view);
 
-        public void Sync(SimWorldState sim, long localEntityId)
+        public void Sync(WorldState sim, long localEntityId)
         {
-            for (int i = 0; i < SimConfig.MaxEntities; i++)
+            for (int i = 0; i < SimConstants.MaxEntities; i++)
             {
                 bool alive = sim.IsAlive(i);
                 bool hasView = _views.TryGet(i, out _);
 
                 if (alive && !hasView)
                 {
-                    ref EntitySlot slot = ref sim.Entities[i];
+                    ref EntityState slot = ref sim.Entities[i];
                     var view = _views.Create(i, slot);
                     if (view != null)
                     {
@@ -52,14 +52,14 @@ namespace LiteGame.Battle.World.View.Presentation.Entities
             }
         }
 
-        public void UpdateRemote(SimWorldState sim, long localEntityId,
+        public void UpdateRemote(WorldState sim, long localEntityId,
             SnapshotInterpolationBuffer snapshots, float snapDistance)
         {
-            for (int i = 0; i < SimConfig.MaxEntities; i++)
+            for (int i = 0; i < SimConstants.MaxEntities; i++)
             {
                 if (!_views.TryGet(i, out var view)) continue;
 
-                ref EntitySlot slot = ref sim.Entities[i];
+                ref EntityState slot = ref sim.Entities[i];
                 if (slot.Id != 0 && slot.Id == localEntityId) continue;
 
                 if (!snapshots.TryInterpolate(slot.Id, snapDistance, out var pos, out float yaw))

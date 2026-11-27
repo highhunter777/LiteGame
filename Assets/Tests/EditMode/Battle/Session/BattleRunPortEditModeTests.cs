@@ -39,12 +39,12 @@ namespace LiteGame.Tests.EditMode
         private const string RoomId = "Room-Run";
         private const string Token = "c2-dev-token";
 
-        /// <summary>对局上下文开局读装载实例（<see cref="CombatConfig.Loaded"/> 受发布闸门把守）——
+        /// <summary>对局上下文开局读装载实例（<see cref="CombatConfigPort.Loaded"/> 受发布闸门把守）——
         /// 本 fixture 用默认值发布；未发布态断言归 L1（复位口只对 L1 开放）。</summary>
         [SetUp]
         public void PublishCombatValues()
         {
-            CombatConfig.Publish(CombatValues.Default);
+            CombatConfigPort.Publish(CombatConfig.Default);
         }
 
         private sealed class FakeClientTransport : IClientTransport
@@ -274,7 +274,7 @@ namespace LiteGame.Tests.EditMode
             public event Action<OwnerChanged> OwnerChanged { add { } remove { } }
             public event Action<RoomSeats> RoomSeatsChanged { add { } remove { } }
             public event Action<StartGame> StartGameReceived;
-            public event Action<StateSnapshot> SnapshotReceived;
+            public event Action<ArraySegment<byte>> SnapshotReceived;
             public event Action<CombatEventBatch> CombatEventsReceived;
             public event Action<MatchEnded> MatchEndedReceived;
             public event Action<ReconnectResponse> ReconnectResponseReceived;
@@ -300,18 +300,18 @@ namespace LiteGame.Tests.EditMode
             public void Dispose() { }
         }
 
-        private static SimMapData GreyboxMap()
+        private static MapData GreyboxMap()
         {
-            var obstacles = new SimObstacle[5];
-            obstacles[0] = new SimObstacle { Kind = SimObstacleKind.Box, Center = new SimVector3(0f, 0f, -69f), HalfX = 70f, HalfZ = 1f, Height = 20f };
-            obstacles[1] = new SimObstacle { Kind = SimObstacleKind.Box, Center = new SimVector3(0f, 0f, 69f), HalfX = 70f, HalfZ = 1f, Height = 20f };
-            obstacles[2] = new SimObstacle { Kind = SimObstacleKind.Box, Center = new SimVector3(-69f, 0f, 0f), HalfX = 1f, HalfZ = 70f, Height = 20f };
-            obstacles[3] = new SimObstacle { Kind = SimObstacleKind.Box, Center = new SimVector3(69f, 0f, 0f), HalfX = 1f, HalfZ = 70f, Height = 20f };
-            obstacles[4] = new SimObstacle { Kind = SimObstacleKind.Box, Center = new SimVector3(5f, 0f, 0f), HalfX = 0.5f, HalfZ = 0.5f, Height = 1f };
-            var spawns = new SimVector3[SimMapData.MaxSpawnPoints];
+            var obstacles = new MapObstacle[5];
+            obstacles[0] = new MapObstacle { Kind = MapObstacleKind.Box, Center = new SimVector3(0f, 0f, -69f), HalfX = 70f, HalfZ = 1f, Height = 20f };
+            obstacles[1] = new MapObstacle { Kind = MapObstacleKind.Box, Center = new SimVector3(0f, 0f, 69f), HalfX = 70f, HalfZ = 1f, Height = 20f };
+            obstacles[2] = new MapObstacle { Kind = MapObstacleKind.Box, Center = new SimVector3(-69f, 0f, 0f), HalfX = 1f, HalfZ = 70f, Height = 20f };
+            obstacles[3] = new MapObstacle { Kind = MapObstacleKind.Box, Center = new SimVector3(69f, 0f, 0f), HalfX = 1f, HalfZ = 70f, Height = 20f };
+            obstacles[4] = new MapObstacle { Kind = MapObstacleKind.Box, Center = new SimVector3(5f, 0f, 0f), HalfX = 0.5f, HalfZ = 0.5f, Height = 1f };
+            var spawns = new SimVector3[MapData.MaxSpawnPoints];
             for (int i = 0; i < spawns.Length; i++)
                 spawns[i] = new SimVector3(((i % 4) - 1.5f) * 10f, 0f, ((i / 4) - 1.5f) * 10f);
-            return SimMapBuilder.Build(0f, 100f, 100f, obstacles, obstacles.Length, spawns, spawns.Length);
+            return MapBuilder.Build(0f, 100f, 100f, obstacles, obstacles.Length, spawns, spawns.Length);
         }
     }
 }

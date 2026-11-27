@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using LiteSim;
 using LiteSim.Map;
@@ -7,7 +7,7 @@ using LiteSim.Determinism;
 namespace LiteSim.Config
 {
     /// <summary>
-    /// 地图表行 → SimMapData 的**共享投影**（服务端源链接共编同一物理文件—— 同 SimConfigMapper/TableLayout 先例）。
+    /// 地图表行 → MapData 的**共享投影**（服务端源链接共编同一物理文件—— 同 SimConfigMapper/TableLayout 先例）。
     /// </summary>
     public static class MapTableProjection
     {
@@ -18,44 +18,47 @@ namespace LiteSim.Config
         /// 烘焙目标 `BakeTargets.TrainingMap` 与运行期选行（`BattleScenes.MapIdFor`）都引本常量）。</summary>
         public const int TrainingMapId = 2;
 
+        /// <summary>都市天台竞技场行键（第三张地图：`Luban/Data/Map/map_rooftop01.json` → `tbmap` 行 3）。</summary>
+        public const int RooftopMapId = 3;
+
         /// <summary>表数据文件（域相对路径，不带扩展名）——须在 <see cref="TableLayout.Files"/> 内
         /// （一致性由 L1 守卫测试钉住；服务端取盘与域归位都按它拼路径）。</summary>
         public const string TableFile = "Map/tbmap";
 
         /// <summary>从已装载的地图表中选择 <paramref name="mapId"/> 并投影。</summary>
-        public static SimMapData Project(cfg.Tbmap table, int mapId = DefaultMapId)
+        public static MapData Project(cfg.TbMap table, int mapId = DefaultMapId)
         {
             if (table == null)
                 throw new InvalidDataException("tbmap 未装载——表链缺 Map 域（TableLayout.Files 应含 " + TableFile + "）");
-            cfg.map row = table.GetOrDefault(mapId);
+            cfg.Map row = table.GetOrDefault(mapId);
             if (row == null)
                 throw new InvalidDataException($"tbmap 缺 map_id={mapId} 行——地图数据未生成/行键漂移（跑 python scripts/codegen/toolbox.py luban）");
             return Project(row);
         }
 
         /// <summary>行 → 判定图（核心投影；坏值 fail-fast）。</summary>
-        public static SimMapData Project(cfg.map row)
+        public static MapData Project(cfg.Map row)
         {
             if (row == null) throw new ArgumentNullException(nameof(row));
             if (row.Obstacles == null) throw new InvalidDataException("tbmap 行缺 obstacles 列表");
             if (row.Spawns == null) throw new InvalidDataException("tbmap 行缺 spawns 列表");
-            if (row.Obstacles.Count > SimMapData.MaxObstacles)
+            if (row.Obstacles.Count > MapData.MaxObstacles)
                 throw new InvalidDataException(
-                    $"tbmap obstacles 超上限：{row.Obstacles.Count} > {SimMapData.MaxObstacles}——重烘（烘焙器超限截断）");
-            if (row.Spawns.Count == 0 || row.Spawns.Count > SimMapData.MaxSpawnPoints)
+                    $"tbmap obstacles 超上限：{row.Obstacles.Count} > {MapData.MaxObstacles}——重烘（烘焙器超限截断）");
+            if (row.Spawns.Count == 0 || row.Spawns.Count > MapData.MaxSpawnPoints)
                 throw new InvalidDataException(
-                    $"tbmap spawns 数量非法：{row.Spawns.Count}（须 1..{SimMapData.MaxSpawnPoints}）——重烘");
+                    $"tbmap spawns 数量非法：{row.Spawns.Count}（须 1..{MapData.MaxSpawnPoints}）——重烘");
 
-            var obstacles = new SimObstacle[row.Obstacles.Count];
+            var obstacles = new MapObstacle[row.Obstacles.Count];
             for (int i = 0; i < obstacles.Length; i++)
             {
-                cfg.mapobstacle o = row.Obstacles[i];
-                SimObstacleKind kind;
-                if (o.Kind == 0) kind = SimObstacleKind.Circle;
-                else if (o.Kind == 1) kind = SimObstacleKind.Box;
+                cfg.MapObstacle o = row.Obstacles[i];
+                MapObstacleKind kind;
+                if (o.Kind == 0) kind = MapObstacleKind.Circle;
+                else if (o.Kind == 1) kind = MapObstacleKind.Box;
                 else throw new InvalidDataException($"tbmap obstacles[{i}].kind 未定义：{o.Kind}（0=圆/1=盒）");
 
-                obstacles[i] = new SimObstacle
+                obstacles[i] = new MapObstacle
                 {
                     Kind = kind,
                     Center = new SimVector3(o.X, o.Y, o.Z),
@@ -63,20 +66,20 @@ namespace LiteSim.Config
                     HalfX = o.HalfX,
                     HalfZ = o.HalfZ,
                     Height = o.Height,
-                    Surface = (SimObstacleSurface)o.Surface,   // 越界（>Wood）由 SimMapBuilder 拒
+                    Surface = (MapObstacleSurface)o.Surface,   // 越界（>Wood）由 MapBuilder 拒
                 };
             }
             var spawns = new SimVector3[row.Spawns.Count];
             for (int i = 0; i < spawns.Length; i++)
             {
-                cfg.mapspawn s = row.Spawns[i];
+                cfg.MapSpawn s = row.Spawns[i];
                 spawns[i] = new SimVector3(s.X, s.Y, s.Z);
             }
 
-            SimMapData map = SimMapBuilder.Build(row.GroundY, row.HalfWidth, row.HalfDepth,
+            MapData map = MapBuilder.Build(row.GroundY, row.HalfWidth, row.HalfDepth,
                 obstacles, obstacles.Length, spawns, spawns.Length);
 
-            string digest = SimMapDigest.Compute(map);
+            string digest = MapDigest.Compute(map);
             if (!string.Equals(digest, row.ContentDigest, StringComparison.Ordinal))
                 throw new InvalidDataException(
                     $"tbmap content_digest 不符：行内={row.ContentDigest ?? "(null)"} 复算={digest}"

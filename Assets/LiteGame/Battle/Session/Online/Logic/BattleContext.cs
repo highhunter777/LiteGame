@@ -19,7 +19,7 @@ using LiteProtocol;
 using LiteCodec.Snapshot;
 using LiteSim;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Map;
 using LiteSim.Determinism;
 using LiteGame;
@@ -35,7 +35,7 @@ using LiteSim.World;
 namespace LiteGame.Battle.Session.Online.Logic
 {
     /// <summary>
-    /// 对局上下文：一局对局的**运行态编排**——网络事件 → 持久镜像重建（协议单源 SnapshotReassembler）→ 预测/和解（RollbackSim）→ 表现视图（BattleEntityView/相机/动画）→ 输入上行。
+    /// 对局上下文：一局对局的**运行态编排**——网络事件 → 持久镜像重建（协议单源 SnapshotApplier）→ 预测/和解（RollbackSim）→ 表现视图（BattleEntityView/相机/动画）→ 输入上行。
     /// </summary>
     public sealed class BattleContext : IDisposable
     {
@@ -69,18 +69,18 @@ namespace LiteGame.Battle.Session.Online.Logic
         public RollbackSim Sim => _state.Sim;
 
         /// <summary>本局预测与表现共用的武器表引用；StartGame 成功建 Sim 后可用，建局前或 Dispose 后为 null。</summary>
-        public WeaponTable Weapons => _state.Weapons;
+        public WeaponCatalog Weapons => _state.Weapons;
         public float AimMoveSpeed => _state.AimMoveSpeed;
 
         /// <summary>权威快照镜像（首份快照落地前为 null）。**公共事实 HUD 的读源**（排行榜 KDA/
         /// 阵亡复活帧/保护期等）——预测态只服务本地手感，不得回灌公共展示（否则预测击杀会先上板、
         /// 预测死亡会驱动阵亡面板）。</summary>
-        public SimWorldState AuthorityState => _state.AuthorityState;
+        public WorldState AuthorityState => _state.AuthorityState;
 
         /// <summary>判定用地图（两端单源：同一份 `Map/tbmap.bytes` 经共享投影 `MapTableProjection` 产出
         /// ——服务端 `ServerMapLoader`／客户端 `IMatchRuntime.Maps` 同代码同数据；表现消费者读它——
         /// 瞄准激光的障碍射线等 View 侧判定共享同一份，不另建第二事实源）。</summary>
-        public SimMapData Map => _state.Map;
+        public MapData Map => _state.Map;
 
         /// <summary>本局规则持有件（进房装配带入的种子规则；StartGame 绑定后同实例；null = 无测试规则）。
         /// **表现消费者经构造注入本引用**（如瞄准激光的爆头带覆写）——不读静态读口，
@@ -124,7 +124,7 @@ namespace LiteGame.Battle.Session.Online.Logic
 
         private IBattleView _wiredView;                    // 已接线的视图（重复绑定先摘旧——event 叠加防重）
 
-        /// <summary>本局规则实例绑定/更新通知（Session 据此把实例绑定到 `IDevSession`，供调试投影读）。</summary>
+        /// <summary>本局规则实例绑定/更新通知（供运行内调试观察钩子消费）。</summary>
         public event Action<MatchTestRules> RulesBound;
 
         private bool _disposed;
@@ -144,7 +144,7 @@ namespace LiteGame.Battle.Session.Online.Logic
         /// <param name="map">判定地图（**必填**——装配点经 `IMatchRuntime.Maps` 注入；D22：无回退地图，
         /// <param name="gameplayDigestBase">本地装载产物的玩法数据身份**基摘要**
         public BattleContext(IBattleClient battle, ClientScope accountScope, BattleLogContext battleLogContext,
-            InputService inputProvider = null, SimMapData map = null, uint gameplayDigestBase = 0,
+            InputService inputProvider = null, MapData map = null, uint gameplayDigestBase = 0,
             MatchTestRules rules = null, IEventBus events = null,
             IMatchIdentity matchIdentity = null, DiagnosticIdentity? diagnosticsIdentity = null)
         {
@@ -320,14 +320,14 @@ namespace LiteGame.Battle.Session.Online.Logic
         }
 
         /// <summary>快照：镜像重建 → 和解（比对/覆盖/重放）→ 视图插值源推进。首份快照对齐本地实体 Id。</summary>
-        private void OnSnapshot(LiteProtocol.Proto.StateSnapshot snapshot)
+        private void OnSnapshot(ArraySegment<byte> packet)
         {
             if (_disposed || _state.Sim == null) return;   // Sim 未建：丢弃（Reliable StartGame 随后即到）
 
-            if (_state.ApplySnapshot(snapshot, PlayerId, View, _publishRules))
+            if (_state.ApplySnapshot(packet, PlayerId, View, _publishRules, out int frame))
             {
-                _battle.SendMismatch(snapshot.Frame);
-                CaptureDiagnosticsBundle(snapshot.Frame, "checksum-mismatch");
+                _battle.SendMismatch(frame);
+                CaptureDiagnosticsBundle(frame, "checksum-mismatch");
             }
             _state.PushToView(View);
         }
@@ -366,7 +366,8 @@ namespace LiteGame.Battle.Session.Online.Logic
             // 重连：不重播断线前事件（恢复后的第一份事件批按"首份"处理——只标记已见）。
             _combatFeed.Reset();
 
-            _state.Restore(response.Snapshot, PlayerId, View);
+            byte[] payload = response.SnapshotPayload.ToByteArray();
+            _state.Restore(new ArraySegment<byte>(payload), PlayerId, View);
 
             _battle.CompleteRestore();
         }

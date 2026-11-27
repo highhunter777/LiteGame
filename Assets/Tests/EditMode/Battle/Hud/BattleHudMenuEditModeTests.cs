@@ -83,7 +83,7 @@ namespace LiteGame.Tests.EditMode
             Assert.IsFalse(exit.gameObject.activeSelf, "缺省隐藏（显隐归页面逻辑门控——非对局入口不闪现）");
             Assert.IsNotNull(exit.GetComponent<Button>(), "Button 组件在位（克隆 Button_Close 形态）");
 
-            var label = exit.GetComponentInChildren<Text>(true);
+            var label = exit.GetComponentInChildren<TMP_Text>(true);
             Assert.IsNotNull(label, "退场钮标签在位");
             Assert.AreEqual("Txt_ExitMatch", label.gameObject.name, "标签名随克隆同文改名");
         }
@@ -98,7 +98,7 @@ namespace LiteGame.Tests.EditMode
             Assert.IsNotNull(start, "房主开局钮在位（克隆 Button_Leave 形态）");
             Assert.IsNotNull(start.GetComponent<Button>(), "Button 组件在位");
 
-            var label = start.GetComponentInChildren<Text>(true);
+            var label = start.GetComponentInChildren<TMP_Text>(true);
             Assert.IsNotNull(label, "开局钮标签在位");
             Assert.AreEqual("Txt_StartMatch", label.gameObject.name, "标签名随克隆同文改名");
         }
@@ -110,28 +110,41 @@ namespace LiteGame.Tests.EditMode
             Assert.IsNotNull(root, "Page_Lobby.prefab 在库");
 
             Transform create = FindDeep(root.transform, "Btn_CreateRoom");
-            Assert.IsNotNull(create, "创房钮在位（克隆 Btn_QuickEnter 形态）");
+            Assert.IsNotNull(create, "创房钮在位");
             Assert.IsTrue(create.gameObject.activeSelf, "创房钮缺省可见（大厅常驻入口——无房主式门控）");
             Assert.IsNotNull(create.GetComponent<Button>(), "Button 组件在位");
 
-            var label = create.GetComponentInChildren<Text>(true);
+            var label = create.GetComponentInChildren<TMP_Text>(true);
             Assert.IsNotNull(label, "创房钮标签在位");
             Assert.AreEqual("Txt_CreateRoom", label.gameObject.name, "标签名随克隆同文改名");
 
             var entrances = new[] { "Btn_QuickEnter", "Btn_Rooms", "Btn_CreateRoom", "Btn_Records" };
-            RectTransform previous = null;
-            foreach (string name in entrances)
+            var rects = new Rect[entrances.Length];
+            var corners = new Vector3[4];
+            for (int i = 0; i < entrances.Length; i++)
             {
+                string name = entrances[i];
                 var current = (RectTransform)FindDeep(root.transform, name);
                 Assert.IsNotNull(current, name + " 入口在位");
-                Assert.AreSame(create.parent, current.parent, name + " 归同一操作栏");
                 Assert.IsTrue(current.gameObject.activeSelf, name + " 缺省可见");
                 Assert.IsNotNull(current.GetComponent<Button>(), name + " 可操作");
-                Assert.AreEqual(0f, current.anchoredPosition.x, 0.01f, name + " 在栏内居中");
-                if (previous != null)
-                    Assert.Greater(previous.anchoredPosition.y - current.anchoredPosition.y,
-                        (previous.rect.height + current.rect.height) / 2f, "相邻入口不得重叠");
-                previous = current;
+                current.GetWorldCorners(corners);
+                float minX = Mathf.Min(corners[0].x, corners[1].x, corners[2].x, corners[3].x);
+                float maxX = Mathf.Max(corners[0].x, corners[1].x, corners[2].x, corners[3].x);
+                float minY = Mathf.Min(corners[0].y, corners[1].y, corners[2].y, corners[3].y);
+                float maxY = Mathf.Max(corners[0].y, corners[1].y, corners[2].y, corners[3].y);
+                rects[i] = Rect.MinMaxRect(minX, minY, maxX, maxY);
+                Assert.Greater(rects[i].width, 32f, name + " 宽度达标");
+                Assert.Greater(rects[i].height, 32f, name + " 高度达标");
+            }
+
+            for (int i = 0; i < rects.Length; i++)
+            {
+                for (int j = i + 1; j < rects.Length; j++)
+                {
+                    Assert.IsFalse(rects[i].Overlaps(rects[j]),
+                        $"大厅入口 {entrances[i]}({rects[i]}) 与 {entrances[j]}({rects[j]}) 不得重叠");
+                }
             }
         }
 
@@ -145,7 +158,7 @@ namespace LiteGame.Tests.EditMode
             Assert.IsNotNull(row, "开房参数行在位（选图/选人数）");
 
             foreach (string name in new[] { "Txt_MapLabel", "Txt_PlayersLabel" })
-                Assert.IsNotNull(FindDeep(row, name)?.GetComponent<Text>(), $"{name} 标签在位");
+                Assert.IsNotNull(FindDeep(row, name)?.GetComponent<TMP_Text>(), $"{name} 标签在位");
 
             foreach (string name in new[] { "Ddl_Map", "Ddl_Players" })
                 Assert.IsNotNull(FindDeep(row, name)?.GetComponent<Dropdown>(), $"{name} 下拉在位");

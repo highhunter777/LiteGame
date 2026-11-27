@@ -2,9 +2,9 @@ using LiteSim.Combat.Config;
 using LiteSim.Combat.Events;
 using LiteSim.Combat.Shooting;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Input;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.Determinism;
 using System;
 using Xunit;
@@ -20,31 +20,31 @@ namespace LiteSim.Tests
     {
         private static readonly SimInputFrame[] Empty = Array.Empty<SimInputFrame>();
 
-        private static SimWorldState World(MatchRules? rules = null)
+        private static WorldState World(MatchRules? rules = null)
         {
-            var s = new SimWorldState { RngState = 42UL };
+            var s = new WorldState { RngState = 42UL };
             MatchSystem.Start(s, rules ?? new MatchRules(0, 0, 3, 2));
             for (int i = 0; i < 2; i++)
-                s.Spawn(new EntitySlot { Hp = 100, Flags = EntityFlags.Player, SpawnPointIndex = i }, out _);
+                s.Spawn(new EntityState { Hp = 100, Flags = EntityFlags.Player, SpawnPointIndex = i }, out _);
             return s;
         }
 
-        private static void Step(SimWorldState s) => SimStep.Step(s, TestMaps.Greybox(), Empty,
-            CombatValues.Default, WeaponTable.Default);
+        private static void Step(WorldState s) => SimStep.Step(s, TestMaps.Greybox(), Empty,
+            CombatConfig.Default, WeaponCatalog.Default);
 
-        private static void Kill(SimWorldState s, int target = 1, int source = 0)
+        private static void Kill(WorldState s, int target = 1, int source = 0)
         {
-            s.Cmds.Write(SimCommandKind.Damage, s.Entities[target].Id, source >= 0 ? s.Entities[source].Id : 0L, 1000);
+            s.Cmds.Write(WorldCommandKind.Damage, s.Entities[target].Id, source >= 0 ? s.Entities[source].Id : 0L, 1000);
             SimStep.FlushCommands(s);
         }
 
         [Fact]
         public void DeathPreservesPlayerIdAndRegistersOneKill()
         {
-            var s = World(new MatchRules(0, 0, CombatValues.Default.Geometry.CorpseFrames + 5, 2));
+            var s = World(new MatchRules(0, 0, CombatConfig.Default.Geometry.CorpseFrames + 5, 2));
             long id = s.Entities[1].Id;
             Kill(s);
-            for (int i = 0; i <= CombatValues.Default.Geometry.CorpseFrames; i++) Step(s);
+            for (int i = 0; i <= CombatConfig.Default.Geometry.CorpseFrames; i++) Step(s);
             Assert.True(s.TryResolve(id, out int slot));
             Assert.Equal(1, slot);
             Assert.Equal(0, s.Entities[slot].Hp);
@@ -57,7 +57,7 @@ namespace LiteSim.Tests
         public void RespawnOccursAtExactFrameAndKeepsScoreAndBag()
         {
             var s = World();
-            s.MatchBag[SimConfig.MatchBagSlotsPerEntity] = new MatchBagSlot { ItemDefId = 701, Count = 2 };
+            s.MatchBag[SimConstants.MatchBagSlotsPerEntity] = new BagSlotState { ItemDefId = 701, Count = 2 };
             long id = s.Entities[1].Id;
             s.Entities[1].Kills = 4;
             Kill(s);
@@ -65,9 +65,9 @@ namespace LiteSim.Tests
             while (s.Frame < respawn) Step(s);
             Assert.Equal(0, s.Entities[1].Hp);
             Step(s);
-            ref EntitySlot e = ref s.Entities[1];
+            ref EntityState e = ref s.Entities[1];
             Assert.Equal(id, e.Id);
-            Assert.Equal(CombatValues.Default.EntityHp, e.Hp);
+            Assert.Equal(CombatConfig.Default.EntityHp, e.Hp);
             Assert.Equal(4, e.Kills);
             Assert.Equal(1, e.Deaths);
             Assert.Equal(0, e.RespawnFrame);
@@ -77,8 +77,8 @@ namespace LiteSim.Tests
             Assert.InRange(e.SpawnPointIndex, 0, map.SpawnPointCount - 1);
             Assert.NotEqual(s.Entities[0].SpawnPointIndex, e.SpawnPointIndex);   // 存活玩家占用的点不重复
             Assert.Equal(map.SpawnPoints[e.SpawnPointIndex], e.Pos);
-            Assert.Equal(2, s.MatchBag[SimConfig.MatchBagSlotsPerEntity].Count);
-            Assert.Equal(WeaponSlotState.Ready, s.Weapons[SimConfig.WeaponSlotsPerEntity].State);
+            Assert.Equal(2, s.MatchBag[SimConstants.MatchBagSlotsPerEntity].Count);
+            Assert.Equal(WeaponPhase.Ready, s.Weapons[SimConstants.WeaponSlotsPerEntity].State);
             Assert.Contains(s.Events.Items, ev => ev.Kind == FrameEventKind.Respawn && ev.EntityId == id);
         }
 
@@ -93,7 +93,7 @@ namespace LiteSim.Tests
             }
             s.Frame += 1;
 
-            RespawnSystem.Run(s, TestMaps.Greybox(), CombatValues.Default);
+            RespawnSystem.Run(s, TestMaps.Greybox(), CombatConfig.Default);
 
             var seen = new System.Collections.Generic.HashSet<int>();
             for (int i = 0; i < 4; i++)
@@ -117,7 +117,7 @@ namespace LiteSim.Tests
                     s.Entities[i].RespawnFrame = s.Frame + 1;
                 }
                 s.Frame += 1;
-                RespawnSystem.Run(s, TestMaps.Greybox(), CombatValues.Default);
+                RespawnSystem.Run(s, TestMaps.Greybox(), CombatConfig.Default);
                 return new[]
                 {
                     s.Entities[0].SpawnPointIndex, s.Entities[1].SpawnPointIndex,
@@ -126,12 +126,12 @@ namespace LiteSim.Tests
             }
         }
 
-        private static SimWorldState NewWorldWithPlayers(int count)
+        private static WorldState NewWorldWithPlayers(int count)
         {
-            var s = new SimWorldState { RngState = 42UL };
+            var s = new WorldState { RngState = 42UL };
             MatchSystem.Start(s, new MatchRules(0, 0, 3, 2));
             for (int i = 0; i < count; i++)
-                s.Spawn(new EntitySlot { Hp = 100, Flags = EntityFlags.Player, SpawnPointIndex = i }, out _);
+                s.Spawn(new EntityState { Hp = 100, Flags = EntityFlags.Player, SpawnPointIndex = i }, out _);
             return s;
         }
 
@@ -139,25 +139,25 @@ namespace LiteSim.Tests
         public void DeathCancelsCombatStateAndRespawnUsesConfiguredHp()
         {
             var s = World();
-            s.Actions[SimConfig.ActionSlotsPerEntity].ActionId = 300;
-            s.Status[SimConfig.StatusSlotsPerEntity].EffectId = 5;
+            s.Actions[SimConstants.ActionSlotsPerEntity].ActionId = 300;
+            s.Status[SimConstants.StatusSlotsPerEntity].EffectId = 5;
             s.Resources[1] = 80;
             s.Entities[1].Shield = 30;
             s.Entities[1].FireStanceFrames = 10;
             s.Entities[1].Vel = new SimVector3(5, 0, 5);
             Kill(s);
-            Assert.Equal(0, s.Actions[SimConfig.ActionSlotsPerEntity].ActionId);
-            Assert.Equal(0, s.Status[SimConfig.StatusSlotsPerEntity].EffectId);
+            Assert.Equal(0, s.Actions[SimConstants.ActionSlotsPerEntity].ActionId);
+            Assert.Equal(0, s.Status[SimConstants.StatusSlotsPerEntity].EffectId);
             Assert.Equal(0, s.Resources[1]);
             Assert.Equal(0, s.Entities[1].Shield);
             Assert.Equal(0, s.Entities[1].FireStanceFrames);
             Assert.Equal(0f, s.Entities[1].Vel.X);
-            var values = CombatValues.Default;
+            var values = CombatConfig.Default;
             values.EntityHp = 175;
             s.Frame = s.Entities[1].RespawnFrame;
             RespawnSystem.Run(s, TestMaps.Greybox(), values);
             Assert.Equal(175, s.Entities[1].Hp);
-            Assert.Equal(WeaponSlotState.Unequipped, s.Weapons[SimConfig.WeaponSlotsPerEntity].State);
+            Assert.Equal(WeaponPhase.Unequipped, s.Weapons[SimConstants.WeaponSlotsPerEntity].State);
         }
 
         [Fact]
@@ -165,10 +165,10 @@ namespace LiteSim.Tests
         {
             var s = World();
             for (int i = 0; i < 3; i++)
-                s.Cmds.Write(SimCommandKind.Damage, s.Entities[1].Id, s.Entities[0].Id, 1000);
+                s.Cmds.Write(WorldCommandKind.Damage, s.Entities[1].Id, s.Entities[0].Id, 1000);
             SimStep.FlushCommands(s);
             for (int i = 0; i < 3; i++)
-                s.Cmds.Write(SimCommandKind.Kill, s.Entities[1].Id, s.Entities[0].Id, 0);
+                s.Cmds.Write(WorldCommandKind.Kill, s.Entities[1].Id, s.Entities[0].Id, 0);
             SimStep.FlushCommands(s);
             Assert.Equal(1, s.Entities[0].Kills);
             Assert.Equal(1, s.Entities[1].Deaths);
@@ -190,11 +190,11 @@ namespace LiteSim.Tests
         public void InvalidSourceAndNonPlayerVictimDoNotAwardKills()
         {
             var s = World();
-            s.Cmds.Write(SimCommandKind.Damage, s.Entities[1].Id, long.MaxValue, 1000);
+            s.Cmds.Write(WorldCommandKind.Damage, s.Entities[1].Id, long.MaxValue, 1000);
             SimStep.FlushCommands(s);
             Assert.Equal(1, s.Entities[1].Deaths);
-            long dummy = s.Spawn(new EntitySlot { Hp = 1 }, out _);
-            s.Cmds.Write(SimCommandKind.Damage, dummy, s.Entities[0].Id, 5);
+            long dummy = s.Spawn(new EntityState { Hp = 1 }, out _);
+            s.Cmds.Write(WorldCommandKind.Damage, dummy, s.Entities[0].Id, 5);
             SimStep.FlushCommands(s);
             Assert.Equal(0, s.Entities[0].Kills);
         }
@@ -204,7 +204,7 @@ namespace LiteSim.Tests
         {
             var s = World();
             for (int i = 0; i < CommandBuffer.Capacity; i++)
-                s.Cmds.Write(SimCommandKind.Damage, s.Entities[1].Id, s.Entities[0].Id, 1000);
+                s.Cmds.Write(WorldCommandKind.Damage, s.Entities[1].Id, s.Entities[0].Id, 1000);
             SimStep.FlushCommands(s);
             Assert.Equal(1, s.Entities[0].Kills);
             Assert.Equal(1, s.Entities[1].Deaths);
@@ -229,14 +229,14 @@ namespace LiteSim.Tests
         public void AcceptedShotCancelsProtectionButBlockedWeaponDoesNot()
         {
             var s = World();
-            WeaponTable weapons = TestWeapons.NoSpread();
+            WeaponCatalog weapons = TestWeapons.NoSpread();
             WeaponSystem.Run(s, Empty, weapons);
             s.Entities[0].InvulnerableUntilFrame = 10;
             var input = new[] { new SimInputFrame { EntityId = s.Entities[0].Id, Buttons = SimInputFrame.ButtonFire } };
-            ShootingSystem.Run(s, TestMaps.Greybox(), input, CombatValues.Default, weapons);
+            ShootingSystem.Run(s, TestMaps.Greybox(), input, CombatConfig.Default, weapons);
             Assert.Equal(0, s.Entities[0].InvulnerableUntilFrame);
             s.Entities[0].InvulnerableUntilFrame = 10;
-            ShootingSystem.Run(s, TestMaps.Greybox(), input, CombatValues.Default, weapons);
+            ShootingSystem.Run(s, TestMaps.Greybox(), input, CombatConfig.Default, weapons);
             Assert.Equal(10, s.Entities[0].InvulnerableUntilFrame);
         }
 
@@ -246,7 +246,7 @@ namespace LiteSim.Tests
         public void NonPositiveDamageIsIgnored(int damage)
         {
             var s = World();
-            s.Cmds.Write(SimCommandKind.Damage, s.Entities[1].Id, s.Entities[0].Id, damage);
+            s.Cmds.Write(WorldCommandKind.Damage, s.Entities[1].Id, s.Entities[0].Id, damage);
             SimStep.FlushCommands(s);
             Assert.Equal(100, s.Entities[1].Hp);
         }
@@ -255,7 +255,7 @@ namespace LiteSim.Tests
         public void MaximumDamageDoesNotOverflowHp()
         {
             var s = World();
-            s.Cmds.Write(SimCommandKind.Damage, s.Entities[1].Id, s.Entities[0].Id, int.MaxValue);
+            s.Cmds.Write(WorldCommandKind.Damage, s.Entities[1].Id, s.Entities[0].Id, int.MaxValue);
             SimStep.FlushCommands(s);
             Assert.Equal(0, s.Entities[1].Hp);
             Assert.Equal(1, s.Entities[0].Kills);
@@ -267,11 +267,11 @@ namespace LiteSim.Tests
             var s = World(new MatchRules(100, 1, 3, 2));
             Kill(s);
             Step(s);
-            Assert.Equal(SimMatchPhase.Finished, s.Match.Phase);
+            Assert.Equal(MatchPhase.Finished, s.Match.Phase);
             Assert.Equal(MatchEndReason.KillLimit, s.Match.EndReason);
             Assert.Equal(s.Entities[0].Id, s.Match.Winner);
             uint checksum = SimChecksum.ComputeChecksum(s);
-            s.Cmds.Write(SimCommandKind.Damage, s.Entities[0].Id, s.Entities[1].Id, 1000);
+            s.Cmds.Write(WorldCommandKind.Damage, s.Entities[0].Id, s.Entities[1].Id, 1000);
             Step(s);
             SimStep.FlushCommands(s);
             Assert.Equal(checksum, SimChecksum.ComputeChecksum(s));
@@ -281,14 +281,14 @@ namespace LiteSim.Tests
         public void SameFrameMutualKillsProduceDraw()
         {
             var s = World(new MatchRules(100, 1, 3, 2));
-            s.Cmds.Write(SimCommandKind.Damage, s.Entities[0].Id, s.Entities[1].Id, 1000);
-            s.Cmds.Write(SimCommandKind.Damage, s.Entities[1].Id, s.Entities[0].Id, 1000);
+            s.Cmds.Write(WorldCommandKind.Damage, s.Entities[0].Id, s.Entities[1].Id, 1000);
+            s.Cmds.Write(WorldCommandKind.Damage, s.Entities[1].Id, s.Entities[0].Id, 1000);
             Step(s);
             Assert.Equal(1, s.Entities[0].Kills);
             Assert.Equal(1, s.Entities[1].Kills);
             Assert.Equal(1, s.Entities[0].Deaths);
             Assert.Equal(1, s.Entities[1].Deaths);
-            Assert.Equal(SimMatchPhase.Finished, s.Match.Phase);
+            Assert.Equal(MatchPhase.Finished, s.Match.Phase);
             Assert.Equal(0L, s.Match.Winner);
         }
 
@@ -303,7 +303,7 @@ namespace LiteSim.Tests
             s.Entities[1].Kills = second;
             Step(s);
             Assert.Equal(1, s.Match.Timer);
-            Assert.Equal(SimMatchPhase.Running, s.Match.Phase);
+            Assert.Equal(MatchPhase.Running, s.Match.Phase);
             Step(s);
             Assert.Equal(2, s.Frame);
             Assert.Equal(MatchEndReason.TimeLimit, s.Match.EndReason);
@@ -315,7 +315,7 @@ namespace LiteSim.Tests
         {
             var s = World();
             for (int i = 0; i < 5; i++) Step(s);
-            Assert.Equal(SimMatchPhase.Running, s.Match.Phase);
+            Assert.Equal(MatchPhase.Running, s.Match.Phase);
             MatchSystem.Finish(s, MatchEndReason.External);
             uint checksum = SimChecksum.ComputeChecksum(s);
             MatchSystem.Finish(s, MatchEndReason.KillLimit);
@@ -338,7 +338,7 @@ namespace LiteSim.Tests
             Kill(s);
             Step(s);
             ring.Capture(s.Frame, s);
-            var replay = new SimWorldState();
+            var replay = new WorldState();
             Assert.True(ring.TryRestore(s.Frame, replay));
             for (int i = 0; i < 12; i++)
             {

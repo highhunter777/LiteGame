@@ -133,7 +133,9 @@ namespace Server.Apps.Meta.Lobby
                     if (r.ExpectedPlayers < 0 || r.ExpectedPlayers > MaxPlayersCeiling) { reason = "rooms[" + i + "].expectedPlayers"; return RegisterResult.InvalidFields; }
                     // 地图行键（多图批）：0 = 未标注合法；负值 = 上报错误（值域上界归房间端表校验，Meta 不查表）
                     if (r.MapId < 0) { reason = "rooms[" + i + "].mapId"; return RegisterResult.InvalidFields; }
-                    rooms.Add(new RoomView { RoomId = r.RoomId, Phase = r.Phase, Players = r.Players, ExpectedPlayers = r.ExpectedPlayers, MapId = r.MapId });
+                    if (r.ModeId < 0) { reason = "rooms[" + i + "].modeId"; return RegisterResult.InvalidFields; }
+                    if (r.EntryKind < 0) { reason = "rooms[" + i + "].entryKind"; return RegisterResult.InvalidFields; }
+                    rooms.Add(new RoomView { RoomId = r.RoomId, Phase = r.Phase, Players = r.Players, ExpectedPlayers = r.ExpectedPlayers, MapId = r.MapId, ModeId = r.ModeId, EntryKind = r.EntryKind });
                 }
             }
 
@@ -334,6 +336,8 @@ namespace Server.Apps.Meta.Lobby
                     Players = room.Players,
                     ExpectedPlayers = room.ExpectedPlayers,
                     MapId = room.MapId,
+                    ModeId = room.ModeId,
+                    EntryKind = room.EntryKind,
                 });
             }
             return copy;
@@ -360,11 +364,24 @@ namespace Server.Apps.Meta.Lobby
             Interlocked.Add(ref _sweptExpired, dead.Count);
         }
 
-        /// <summary>地址形状：<c>host:port</c>（host 非空、port 十进制 1..65535）。</summary>
+        /// <summary>地址形状：<c>host:port</c> 或 <c>[ipv6]:port</c>（host 非空、port 十进制 1..65535）。</summary>
         private static bool TryParseHostPort(string address)
         {
             int sep = address.LastIndexOf(':');
             if (sep <= 0 || sep == address.Length - 1) return false;
+            string host = address.Substring(0, sep);
+            if (string.IsNullOrWhiteSpace(host)) return false;
+            if (host.StartsWith("[", StringComparison.Ordinal))
+            {
+                if (!host.EndsWith("]", StringComparison.Ordinal) || host.Length <= 2) return false;
+                string inner = host.Substring(1, host.Length - 2);
+                if (Uri.CheckHostName(inner) != UriHostNameType.IPv6)
+                    return false;
+            }
+            else if (host.IndexOf(':') >= 0 || host.IndexOf('[') >= 0 || host.IndexOf(']') >= 0)
+            {
+                return false;
+            }
             if (!int.TryParse(address.Substring(sep + 1), System.Globalization.NumberStyles.None,
                     System.Globalization.CultureInfo.InvariantCulture, out int port)) return false;
             return port >= 1 && port <= 65535;

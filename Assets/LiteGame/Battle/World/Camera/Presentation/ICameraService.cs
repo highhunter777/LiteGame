@@ -18,14 +18,18 @@ namespace LiteGame.Battle.World.Camera.Presentation
         /// </summary>
         void Follow(in Vector3 target, in Quaternion facing, float deltaSeconds);
 
-        /// <summary>
-        /// 瞄准态通知：本地玩家处于 ADS（右键瞄准）时传 true——期望**瞄准视角 接管**。
-        /// </summary>
+        /// <summary>瞄准态通知：本地玩家处于 ADS（右键瞄准）时传 true——期望**瞄准视角 接管**。</summary>
         void SetAiming(bool aiming);
+
+        /// <summary>狙击镜倍率 FOV 覆写（verticalFov &gt; 0 时进入开镜低 FOV；&lt;= 0 还原默认瞄准机 FOV）。</summary>
+        void SetScopeFov(float verticalFov) { }
 
         /// <summary>左/右肩切换（本地视角构图语义口）：实现按场景肩偏的镜像表达，不改
         /// 距离/俯仰/FOV；无肩偏配置时如实 no-op。左/右的具体宽度归场景配置单源。</summary>
         void ToggleShoulder();
+
+        /// <summary>设置越肩侧（false=右肩，true=左肩；幂等，同值不重复写相机）。</summary>
+        void SetShoulderSide(bool leftShoulder) { }
 
         /// <summary>绝对视角角（弧度；yaw 环绕、pitch 按实现限位钳制）——自由观察回正/强制退出落位用；
         /// 避免用 AddLookDelta 反复逼近留下残差。</summary>

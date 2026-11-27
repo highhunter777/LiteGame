@@ -6,7 +6,7 @@ using LiteSim.Determinism;
 using System.Collections.Generic;
 using LiteFramework;
 using LiteSim;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
@@ -40,15 +40,15 @@ namespace LiteGame.Tests.EditMode
         }
 
         /// <summary>本地实体 (0,1,0) + 逐参数追加 bot；视图对齐并落位（跟随/锚点依赖视图建立）。</summary>
-        private (SimWorldState World, BattleEntityView View, long Self, long BotA) Build(params Vector3[] bots)
+        private (WorldState World, BattleEntityView View, long Self, long BotA) Build(params Vector3[] bots)
         {
-            var world = new SimWorldState { RngState = 1UL };
-            long self = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 1f, 0f) }, out _);
+            var world = new WorldState { RngState = 1UL };
+            long self = world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(0f, 1f, 0f) }, out _);
             long botA = 0;
             if (bots.Length > 0)
-                botA = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(bots[0].x, bots[0].y, bots[0].z) }, out _);
+                botA = world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(bots[0].x, bots[0].y, bots[0].z) }, out _);
 
-            BattleEntityView view = new BattleEntityView(world, WeaponConfig.Loaded, null,
+            BattleEntityView view = new BattleEntityView(world, WeaponCatalogPort.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),
                 recycler: null);
             view.AlignLocal(self);

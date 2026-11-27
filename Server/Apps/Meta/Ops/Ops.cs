@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using System.Threading;
 
@@ -9,6 +10,9 @@ namespace Server.Apps.Meta.Ops
     /// </summary>
     public sealed class Ops
     {
+        private readonly object _limitersGate = new object();
+        private readonly List<(string Name, FixedWindowRateLimiter Limiter)> _rateLimiters =
+            new List<(string Name, FixedWindowRateLimiter Limiter)>();
         /// <summary>进程启动时刻（UTC，UTC 口径见 §5.2"时间字段一律 UTC"）。</summary>
         public readonly DateTime StartedUtc;
 
@@ -99,12 +103,19 @@ namespace Server.Apps.Meta.Ops
         /// <summary>对局结果重复提交命中总数（读面；稳定增长 = 提交管道重试在幂等面上收敛）。</summary>
         public long MatchResultsDuplicates => Interlocked.Read(ref _matchResultsDuplicates);
 
+        internal void RegisterRateLimiter(string name, FixedWindowRateLimiter limiter)
+        {
+            if (string.IsNullOrEmpty(name)) throw new ArgumentNullException(nameof(name));
+            if (limiter == null) throw new ArgumentNullException(nameof(limiter));
+            lock (_limitersGate) _rateLimiters.Add((name, limiter));
+        }
+
         /// <summary>
         /// 指标文本出口（/metrics）。
         /// </summary>
         public string FormatMetrics()
         {
-            return new StringBuilder(512)
+            var sb = new StringBuilder(512)
                 .Append("# TYPE meta_http_request_total counter\n")
                 .Append("meta_http_request_total ").Append(HttpRequests).Append('\n')
                 .Append("# TYPE meta_http_rejected_total counter\n")
@@ -129,8 +140,31 @@ namespace Server.Apps.Meta.Ops
                 .Append("meta_draining ").Append(Draining ? 1 : 0).Append('\n')
                 .Append("# TYPE meta_uptime_seconds gauge\n")
                 .Append("meta_uptime_seconds ")
-                .Append((long)(_utcNow() - StartedUtc).TotalSeconds).Append('\n')
-                .ToString();
+                .Append((long)(_utcNow() - StartedUtc).TotalSeconds).Append('\n');
+
+            (string Name, FixedWindowRateLimiter Limiter)[] limiters;
+            lock (_limitersGate) limiters = _rateLimiters.ToArray();
+            if (limiters.Length > 0)
+            {
+                sb.Append("# TYPE meta_rate_limit_permit_limit gauge\n");
+                foreach (var entry in limiters)
+                    sb.Append("meta_rate_limit_permit_limit{limiter=\"").Append(entry.Name).Append("\"} ")
+                        .Append(entry.Limiter.PermitLimit).Append('\n');
+                sb.Append("# TYPE meta_rate_limit_window_ms gauge\n");
+                foreach (var entry in limiters)
+                    sb.Append("meta_rate_limit_window_ms{limiter=\"").Append(entry.Name).Append("\"} ")
+                        .Append(entry.Limiter.WindowMs).Append('\n');
+                sb.Append("# TYPE meta_rate_limit_rejected_total counter\n");
+                foreach (var entry in limiters)
+                    sb.Append("meta_rate_limit_rejected_total{limiter=\"").Append(entry.Name).Append("\"} ")
+                        .Append(entry.Limiter.Rejected).Append('\n');
+                sb.Append("# TYPE meta_rate_limit_key_count gauge\n");
+                foreach (var entry in limiters)
+                    sb.Append("meta_rate_limit_key_count{limiter=\"").Append(entry.Name).Append("\"} ")
+                        .Append(entry.Limiter.KeyCount).Append('\n');
+            }
+
+            return sb.ToString();
         }
     }
 }

@@ -24,7 +24,7 @@ namespace LiteGame.Tests.EditMode
         public void 未装载即取图_抛()
         {
             var config = new ConfigService((loc, ct) => throw new InvalidOperationException("不该取字节：未装载即取图路径"));
-            var provider = new MapProvider(() => config.Tables?.Tbmap);
+            var provider = new MapProvider(() => config.Tables?.TbMap);
             Assert.Throws<InvalidOperationException>(() => provider.GetMap());
         }
     }

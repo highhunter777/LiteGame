@@ -2,21 +2,21 @@ using LiteGame.Battle.Combat.Characters.Logic;
 using System;
 using LiteFramework;
 using LiteSim;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteGame;
 
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.World;
 
 
 namespace LiteGame.Battle.Hud.Presentation.Model
 {
     /// <summary>
-    /// 对局只读事实端口的实现（适配器）：把 SimWorldState 的槽位/武器数组翻译成 IBattleReadModel 事实——本类是**唯一**把 Sim 布局暴露给表现层驱动的翻译点。
+    /// 对局只读事实端口的实现（适配器）：把 WorldState 的槽位/武器数组翻译成 IBattleReadModel 事实——本类是**唯一**把 Sim 布局暴露给表现层驱动的翻译点。
     /// </summary>
     public sealed class BattleReadModel : IBattleReadModel
     {
-        private readonly Func<SimWorldState> _stateOf;
+        private readonly Func<WorldState> _stateOf;
         private readonly Func<long> _localEntityId;
         private readonly Func<bool> _isLocalDead;
         private readonly long[] _ids;
@@ -24,13 +24,13 @@ namespace LiteGame.Battle.Hud.Presentation.Model
         private int _count;
 
         /// <param name="isLocalDead">本地阵亡判据（表现侧锁存；null = 不提供复活事实）。</param>
-        public BattleReadModel(Func<SimWorldState> stateOf, Func<long> localEntityId, Func<bool> isLocalDead = null)
+        public BattleReadModel(Func<WorldState> stateOf, Func<long> localEntityId, Func<bool> isLocalDead = null)
         {
             _stateOf = stateOf ?? throw new ArgumentNullException(nameof(stateOf));
             _localEntityId = localEntityId ?? throw new ArgumentNullException(nameof(localEntityId));
             _isLocalDead = isLocalDead;
-            _ids = new long[SimConfig.MaxEntities];
-            _kills = new int[SimConfig.MaxEntities];
+            _ids = new long[SimConstants.MaxEntities];
+            _kills = new int[SimConstants.MaxEntities];
         }
 
         public int Frame => _stateOf()?.Frame ?? 0;
@@ -43,41 +43,41 @@ namespace LiteGame.Battle.Hud.Presentation.Model
 
         public string DisplayName(long entityId)
         {
-            SimWorldState state = _stateOf();
+            WorldState state = _stateOf();
             return state != null ? PlayerIdentity.PlaceholderName(state, entityId) : string.Empty;
         }
 
         public bool TryGetLocalPlayer(out BattleLocalPlayerFacts local)
         {
             local = default;
-            SimWorldState state = _stateOf();
+            WorldState state = _stateOf();
             if (state == null) return false;
             long id = _localEntityId();
             if (id == 0L || !state.TryResolve(id, out int slot)) return false;
 
-            ref EntitySlot e = ref state.Entities[slot];
+            ref EntityState e = ref state.Entities[slot];
             int selected = e.SelectedWeapon;
-            if (selected < 0 || selected >= SimConfig.WeaponSlotsPerEntity)
+            if (selected < 0 || selected >= SimConstants.WeaponSlotsPerEntity)
             {
                 local = new BattleLocalPlayerFacts(e.Hp, -1, 0, 0, false);
                 return true;
             }
 
-            ref WeaponRuntime weapon = ref state.Weapons[slot * SimConfig.WeaponSlotsPerEntity + selected];
+            ref WeaponState weapon = ref state.Weapons[slot * SimConstants.WeaponSlotsPerEntity + selected];
             local = new BattleLocalPlayerFacts(e.Hp, selected, weapon.MagAmmo, weapon.ReserveAmmo,
-                weapon.State == WeaponSlotState.Reloading);
+                weapon.State == WeaponPhase.Reloading);
             return true;
         }
 
         public bool TryGetLocalRespawn(out BattleRespawnFacts respawn)
         {
             respawn = default;
-            SimWorldState state = _stateOf();
+            WorldState state = _stateOf();
             if (state == null) return false;
             long id = _localEntityId();
             if (id == 0L || !state.TryResolve(id, out int slot)) return false;
 
-            ref EntitySlot e = ref state.Entities[slot];
+            ref EntityState e = ref state.Entities[slot];
             bool dead = _isLocalDead != null && _isLocalDead();
             respawn = new BattleRespawnFacts(dead, e.RespawnFrame - state.Frame,
                 state.Frame < e.InvulnerableUntilFrame);       // 端点不含
@@ -87,9 +87,28 @@ namespace LiteGame.Battle.Hud.Presentation.Model
         public bool TryGetMatchClock(out BattleMatchClockFacts clock)
         {
             clock = default;
-            SimWorldState state = _stateOf();
+            WorldState state = _stateOf();
             if (state == null) return false;
             clock = new BattleMatchClockFacts(state.Match.Phase, state.Match.Timer);
+            return true;
+        }
+
+        public bool TryGetLocalLoadout(out BattleLoadoutFacts loadout)
+        {
+            loadout = default;
+            WorldState state = _stateOf();
+            if (state == null) return false;
+            long id = _localEntityId();
+            if (id == 0L || !state.TryResolve(id, out int slot)) return false;
+
+            ref EntityState e = ref state.Entities[slot];
+            bool canChange = WeaponSystem.CanChangeLoadout(state, slot);
+            int remaining = WeaponSystem.RemainingLoadoutFrames(state, slot);
+            bool isWarmup = state.Match.Phase == LiteSim.Match.MatchPhase.Warmup;
+            bool isDead = e.Hp <= 0;
+            int primaryId = state.Loadouts[slot].TryGetWeaponId(0, out int pId) ? pId : WeaponCatalogPort.DefaultRifleId;
+            int secondaryId = state.Loadouts[slot].TryGetWeaponId(1, out int sId) ? sId : 1;
+            loadout = new BattleLoadoutFacts(canChange, remaining, isWarmup, isDead, primaryId, secondaryId);
             return true;
         }
 
@@ -116,18 +135,18 @@ namespace LiteGame.Battle.Hud.Presentation.Model
         /// <summary>重建规范序（EntityId 升序；玩家数 ≤ MaxEntities，插入排序足够）。</summary>
         private void RebuildPlayers()
         {
-            SimWorldState state = _stateOf();
+            WorldState state = _stateOf();
             if (state == null)
             {
                 _count = 0;
                 return;
             }
 
-            EntitySlot[] entities = state.Entities;
+            EntityState[] entities = state.Entities;
             int count = 0;
             for (int slot = 0; slot < entities.Length; slot++)
             {
-                ref EntitySlot e = ref entities[slot];
+                ref EntityState e = ref entities[slot];
                 if (!PlayerIdentity.IsPlayer(in e)) continue;
 
                 int j = count - 1;

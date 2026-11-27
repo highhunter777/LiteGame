@@ -80,7 +80,7 @@ namespace LiteGame.Battle.Session.Online.Logic.Network
             remove => _client.OnStartGame -= value;
         }
 
-        public event Action<StateSnapshot> SnapshotReceived
+        public event Action<ArraySegment<byte>> SnapshotReceived
         {
             add => _client.OnSnapshot += value;
             remove => _client.OnSnapshot -= value;

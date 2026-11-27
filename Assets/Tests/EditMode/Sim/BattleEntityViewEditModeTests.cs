@@ -5,7 +5,7 @@ using LiteSim.Combat.Events;
 using LiteSim.Determinism;
 using System.Collections.Generic;
 using LiteSim;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
@@ -31,8 +31,8 @@ namespace LiteGame.Tests.EditMode.Sim
         [Test]
         public void Combat_六类型唯一限定名及程序集归属()
         {
-            System.Type[] types = { typeof(LiteSim.Combat.Config.CombatConfig), typeof(LiteSim.Combat.Config.CombatValues), typeof(LiteSim.Combat.Config.CombatGeometry), typeof(LiteSim.Combat.Config.CombatConfigDigest), typeof(LiteSim.Combat.Shooting.ShootingSystem), typeof(LiteSim.Combat.DamageSystem) };
-            string[] expectedNames = { "LiteSim.Combat.Config.CombatConfig", "LiteSim.Combat.Config.CombatValues", "LiteSim.Combat.Config.CombatGeometry", "LiteSim.Combat.Config.CombatConfigDigest", "LiteSim.Combat.Shooting.ShootingSystem", "LiteSim.Combat.DamageSystem" };
+            System.Type[] types = { typeof(LiteSim.Combat.Config.CombatConfigPort), typeof(LiteSim.Combat.Config.CombatConfig), typeof(LiteSim.Combat.Config.CombatGeometry), typeof(LiteSim.Combat.Config.CombatConfigDigest), typeof(LiteSim.Combat.Shooting.ShootingSystem), typeof(LiteSim.Combat.DamageSystem) };
+            string[] expectedNames = { "LiteSim.Combat.Config.CombatConfigPort", "LiteSim.Combat.Config.CombatConfig", "LiteSim.Combat.Config.CombatGeometry", "LiteSim.Combat.Config.CombatConfigDigest", "LiteSim.Combat.Shooting.ShootingSystem", "LiteSim.Combat.DamageSystem" };
             for (int index = 0; index < types.Length; index++)
             {
                 var type = types[index];
@@ -53,8 +53,8 @@ namespace LiteGame.Tests.EditMode.Sim
         {
             const string root = "Packages/com.litegame.shared/Runtime/Sim/Combat";
             const string folderGuid = "ab77cfd7873555a4b886dd2da875c62e";
-            string[] paths = { "Packages/com.litegame.shared/Runtime/Sim/Combat/Config/CombatConfig.cs", "Packages/com.litegame.shared/Runtime/Sim/Combat/Config/CombatValues.cs", "Packages/com.litegame.shared/Runtime/Sim/Combat/Config/CombatGeometry.cs", "Packages/com.litegame.shared/Runtime/Sim/Combat/Config/CombatConfigDigest.cs", "Packages/com.litegame.shared/Runtime/Sim/Combat/Shooting/ShootingSystem.cs", "Packages/com.litegame.shared/Runtime/Sim/Combat/DamageSystem.cs" };
-            string[] previousPaths = { "Packages/com.litegame.shared/Runtime/Sim/Actions/CombatConfig.cs", "Packages/com.litegame.shared/Runtime/Sim/Actions/CombatValues.cs", "Packages/com.litegame.shared/Runtime/Sim/Actions/CombatGeometry.cs", "Packages/com.litegame.shared/Runtime/Sim/Actions/CombatConfigDigest.cs", "Packages/com.litegame.shared/Runtime/Sim/Systems/Combat/ShootingSystem.cs", "Packages/com.litegame.shared/Runtime/Sim/Systems/Combat/DamageSystem.cs" };
+            string[] paths = { "Packages/com.litegame.shared/Runtime/Sim/Combat/Config/CombatConfigPort.cs", "Packages/com.litegame.shared/Runtime/Sim/Combat/Config/CombatConfig.cs", "Packages/com.litegame.shared/Runtime/Sim/Combat/Config/CombatGeometry.cs", "Packages/com.litegame.shared/Runtime/Sim/Combat/Config/CombatConfigDigest.cs", "Packages/com.litegame.shared/Runtime/Sim/Combat/Shooting/ShootingSystem.cs", "Packages/com.litegame.shared/Runtime/Sim/Combat/DamageSystem.cs" };
+            string[] previousPaths = { "Packages/com.litegame.shared/Runtime/Sim/Actions/CombatConfigPort.cs", "Packages/com.litegame.shared/Runtime/Sim/Actions/CombatConfig.cs", "Packages/com.litegame.shared/Runtime/Sim/Actions/CombatGeometry.cs", "Packages/com.litegame.shared/Runtime/Sim/Actions/CombatConfigDigest.cs", "Packages/com.litegame.shared/Runtime/Sim/Systems/Combat/ShootingSystem.cs", "Packages/com.litegame.shared/Runtime/Sim/Systems/Combat/DamageSystem.cs" };
             string[] guids = { "1c7c2fab37389394fbbf5ab3d9e08e90", "eab75183f4b442c1bdf3706a07d727b8", "ea6816baf4d992948ba63ef08d003047", "f209437b21b31584e8265d0b92f7481a", "1b1514197f6d1309f7219532d2f06e7f", "9325fe3221a03011b7ce9b9a288e750b" };
             string[] metas = { "9fed6363d7a9b7d480b603e9c766b6562b8e18258b3bf903017cd777dc4043d9", "6feaac942fcdb5015a2428546c1d4138c04f9a3615fcfc6aaecb00c76adedc36", "3eea0e0edc92f6cde324284729a5ee86d5ba83fe0bae6829d16a44b45e3a82c8", "7a15f8e8789eb8395776016c16629d8cfb744df9bc3c81a31acbd701e2a85753", "86d41360ef55ceb338053dc47bfb908daaf17614191c2879a4b03e787448cfc5", "9f254782e5e50d5cdaf82b524a0104464947ac7e701f0e4b88c59701c584b029" };
             Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder(root));
@@ -92,10 +92,10 @@ namespace LiteGame.Tests.EditMode.Sim
         [Test]
         public void Simulation_帧执行类型唯一限定名及程序集归属()
         {
-            System.Type[] types = { typeof(LiteSim.Simulation.FrameDriver), typeof(LiteSim.Simulation.FramePump), typeof(LiteSim.Simulation.SimStep) };
+            System.Type[] types = { typeof(LiteSim.Pipeline.FrameDriver), typeof(LiteSim.Pipeline.FramePump), typeof(LiteSim.Pipeline.SimStep) };
             foreach (System.Type type in types)
             {
-                Assert.AreEqual("LiteSim.Simulation." + type.Name, type.FullName);
+                Assert.AreEqual("LiteSim.Pipeline." + type.Name, type.FullName);
                 Assert.AreEqual("LiteSim", type.Assembly.GetName().Name);
                 int owners = 0;
                 foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
@@ -148,7 +148,7 @@ namespace LiteGame.Tests.EditMode.Sim
         [Test]
         public void Movement_三类型唯一限定名及程序集归属()
         {
-            System.Type[] types = { typeof(LiteSim.Movement.MovementConfig), typeof(LiteSim.Movement.MovementValues), typeof(LiteSim.Movement.MovementSystem) };
+            System.Type[] types = { typeof(LiteSim.Movement.MovementConfigPort), typeof(LiteSim.Movement.MovementConfig), typeof(LiteSim.Movement.MovementSystem) };
             foreach (System.Type type in types)
             {
                 Assert.AreEqual("LiteSim.Movement." + type.Name, type.FullName);
@@ -169,7 +169,7 @@ namespace LiteGame.Tests.EditMode.Sim
             const string root = "Packages/com.litegame.shared/Runtime/Sim/Movement";
             const string previousRoot = "Packages/com.litegame.shared/Runtime/Sim/Scripts/Config/Movement";
             const string rootGuid = "4797702cc6634b548ad91c2f5be2fea2";
-            string[] names = { "MovementConfig", "MovementValues", "MovementSystem" };
+            string[] names = { "MovementConfigPort", "MovementConfig", "MovementSystem" };
             string[] guids = { "b13d2c18ba87a7046a5335d9f106e6c0", "25830edc0541402b98881b559949ca86", "8af286a669ce8796e87000bf3bc2d203" };
             string[] metas = { "c10e768e065f1496c598391dc1e8cf9f7d55fe4fa31b8997bfbe67c7db63ff9a", "0c2a3601edb86cb165854bd816fa641bdea950b0371eb2fd69c4d961612b3cdc", "a73eb2c975a4d36d27b8925449f794129e820c626327b7398fe7341d72a81047" };
             Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder(root));
@@ -208,10 +208,10 @@ namespace LiteGame.Tests.EditMode.Sim
         [Test]
         public void Weapons_六类型唯限定名及程序集归属()
         {
-            System.Type[] types = { typeof(LiteSim.Weapons.WeaponConfig), typeof(LiteSim.Weapons.WeaponDef), typeof(LiteSim.Weapons.WeaponTable), typeof(LiteSim.Weapons.WeaponRuntime), typeof(LiteSim.Weapons.WeaponSlotState), typeof(LiteSim.Weapons.WeaponSystem) };
+            System.Type[] types = { typeof(LiteSim.Weapon.WeaponCatalogPort), typeof(LiteSim.Weapon.WeaponDef), typeof(LiteSim.Weapon.WeaponCatalog), typeof(LiteSim.Weapon.WeaponState), typeof(LiteSim.Weapon.WeaponPhase), typeof(LiteSim.Weapon.WeaponSystem) };
             foreach (var type in types)
             {
-                Assert.AreEqual("LiteSim.Weapons." + type.Name, type.FullName);
+                Assert.AreEqual("LiteSim.Weapon." + type.Name, type.FullName);
                 Assert.AreEqual("LiteSim", type.Assembly.GetName().Name);
                 int owners = 0;
                 foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
@@ -228,8 +228,8 @@ namespace LiteGame.Tests.EditMode.Sim
         {
             const string root = "Packages/com.litegame.shared/Runtime/Sim/Weapons";
             const string folderGuid = "fb4db877bf9bfa544b22b879faa2a55f";
-            string[] paths = { "Packages/com.litegame.shared/Runtime/Sim/Weapons/WeaponConfig.cs", "Packages/com.litegame.shared/Runtime/Sim/Weapons/WeaponTable.cs", "Packages/com.litegame.shared/Runtime/Sim/Weapons/WeaponRuntime.cs", "Packages/com.litegame.shared/Runtime/Sim/Weapons/WeaponSlotState.cs", "Packages/com.litegame.shared/Runtime/Sim/Weapons/WeaponSystem.cs" };
-            string[] previousPaths = { "Packages/com.litegame.shared/Runtime/Sim/Simulation/WeaponConfig.cs", "Packages/com.litegame.shared/Runtime/Sim/Simulation/WeaponTable.cs", "Packages/com.litegame.shared/Runtime/Sim/Actions/WeaponRuntime.cs", "Packages/com.litegame.shared/Runtime/Sim/Actions/WeaponSlotState.cs", "Packages/com.litegame.shared/Runtime/Sim/Systems/Combat/WeaponSystem.cs" };
+            string[] paths = { "Packages/com.litegame.shared/Runtime/Sim/Weapons/WeaponCatalogPort.cs", "Packages/com.litegame.shared/Runtime/Sim/Weapons/WeaponCatalog.cs", "Packages/com.litegame.shared/Runtime/Sim/Weapons/WeaponState.cs", "Packages/com.litegame.shared/Runtime/Sim/Weapons/WeaponPhase.cs", "Packages/com.litegame.shared/Runtime/Sim/Weapons/WeaponSystem.cs" };
+            string[] previousPaths = { "Packages/com.litegame.shared/Runtime/Sim/Simulation/WeaponCatalogPort.cs", "Packages/com.litegame.shared/Runtime/Sim/Simulation/WeaponCatalog.cs", "Packages/com.litegame.shared/Runtime/Sim/Actions/WeaponState.cs", "Packages/com.litegame.shared/Runtime/Sim/Actions/WeaponPhase.cs", "Packages/com.litegame.shared/Runtime/Sim/Systems/Combat/WeaponSystem.cs" };
             string[] guids = { "ef1cde6e71e886b489c30ec04d348383", "43df22835db843b0b17d577ea5fd4e03", "cb9e08149927b2d44ad1c6a1cf35a303", "909750b09aa61dd43ba470ca2d889c1c", "cd185f0354a232c4b8e1f290382c714a" };
             string[] metas = { "fdeac102847620b1e6a28410bccd3b65380366504997d9d87b1e73b1b2e1aec5", "6dcbddd76ce6a8521048d6260434de57bad4d9dcf1eb770b728cdf5e05f65651", "98fb20de03c8d0128af20abc6615a68f13d5622a78caa3cdd7f8a4d43aa85941", "deaee73542d96389538568daf3be84c4e633afb6983b76292b180b8382b87920", "408888d620e57375dec687524326f92bfa75e65a04e0a0d234e06d53224be676" };
             Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder(root));
@@ -258,7 +258,7 @@ namespace LiteGame.Tests.EditMode.Sim
                 Assert.IsFalse(System.IO.File.Exists("Packages/com.litegame.shared/Runtime/Sim/Scripts/Config/Weapon.meta"));
             }
             Assert.IsTrue(UnityEditor.AssetDatabase.IsValidFolder("Packages/com.litegame.shared/Runtime/Sim/Simulation"));
-            Assert.IsTrue(System.IO.File.Exists("Packages/com.litegame.shared/Runtime/Sim/Simulation/SimConfig.cs"));
+            Assert.IsTrue(System.IO.File.Exists("Packages/com.litegame.shared/Runtime/Sim/Simulation/SimConstants.cs"));
         }
 
         private sealed class ViewCounter
@@ -288,23 +288,23 @@ namespace LiteGame.Tests.EditMode.Sim
                 return go;
             };
 
-        private static SimWorldState NewWorld(params SimVector3[] positions)
+        private static WorldState NewWorld(params SimVector3[] positions)
         {
-            var world = new SimWorldState { RngState = 1UL };
+            var world = new WorldState { RngState = 1UL };
             foreach (var p in positions)
-                world.Spawn(new EntitySlot { Hp = 100, Pos = p, Yaw = 0f }, out int _);
+                world.Spawn(new EntityState { Hp = 100, Pos = p, Yaw = 0f }, out int _);
             return world;
         }
 
-        private static BattleEntityView NewView(SimWorldState world, ViewCounter counter,
-            ICameraService camera = null, System.Func<EntitySlot, string> locationOf = null,
+        private static BattleEntityView NewView(WorldState world, ViewCounter counter,
+            ICameraService camera = null, System.Func<EntityState, string> locationOf = null,
             IEventBus events = null)
-            => new BattleEntityView(world, WeaponConfig.Loaded, null, Factory(counter), counter.Recycled.Add, camera, locationOf, events);
+            => new BattleEntityView(world, WeaponCatalogPort.Loaded, null, Factory(counter), counter.Recycled.Add, camera, locationOf, events);
 
         /// <summary>无回收方形态：EntityViewMap 走**自有池**（生产接 EntityService 时池归它所有，
         /// 两份池不重复记账——这是设计口径）。</summary>
-        private static BattleEntityView NewViewOwnPool(SimWorldState world, ViewCounter counter)
-            => new BattleEntityView(world, WeaponConfig.Loaded, null, Factory(counter), recycler: null);
+        private static BattleEntityView NewViewOwnPool(WorldState world, ViewCounter counter)
+            => new BattleEntityView(world, WeaponCatalogPort.Loaded, null, Factory(counter), recycler: null);
 
         // ---- 槽位镜像 ----
 
@@ -352,7 +352,7 @@ namespace LiteGame.Tests.EditMode.Sim
             view.Tick(1f / 60f);
 
             // 新实体（同 prefab）——回收方为 null 时走自有池，不再新建视图
-            world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(9f, 0f, 9f) }, out int slot);
+            world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(9f, 0f, 9f) }, out int slot);
             view.Tick(1f / 60f);
             Assert.AreEqual(1, view.ViewCount, "回收的视图被新实体复用");
             Assert.AreEqual(1, counter.Created, "池命中不重新建视图");
@@ -420,11 +420,11 @@ namespace LiteGame.Tests.EditMode.Sim
 
             // 两份快照：帧 1 在 x=0，帧 2 在 x=2——间距 < 默认 SnapDistance(3m)，本用例只测平滑；
             // 超阈值的硬切另有专测《远端插值_前后快照跳变超SnapDistance硬切_不播成飞人》
-            var snapA = new SimWorldStateSnapshot();
+            var snapA = new WorldSnapshot();
             var simA = NewWorld(new SimVector3(0f, 0f, 0f));
             simA.Frame = 10;
             snapA.CaptureFull(simA);
-            var snapB = new SimWorldStateSnapshot();
+            var snapB = new WorldSnapshot();
             var simB = NewWorld(new SimVector3(2f, 0f, 0f));
             simB.Frame = 12;
             snapB.CaptureFull(simB);
@@ -459,11 +459,11 @@ namespace LiteGame.Tests.EditMode.Sim
             Assert.IsTrue(view.TryGetView(0, out var go));
 
             // 前后快照：x=0 → x=50（权威侧传送/复活级跳变；两份世界同序 Spawn → 同实体 Id 可互相找到）
-            var snapA = new SimWorldStateSnapshot();
+            var snapA = new WorldSnapshot();
             var simA = NewWorld(new SimVector3(0f, 0f, 0f));
             simA.Frame = 10;
             snapA.CaptureFull(simA);
-            var snapB = new SimWorldStateSnapshot();
+            var snapB = new WorldSnapshot();
             var simB = NewWorld(new SimVector3(50f, 0f, 0f));
             simB.Frame = 12;
             snapB.CaptureFull(simB);
@@ -495,11 +495,11 @@ namespace LiteGame.Tests.EditMode.Sim
             view.Tick(1f / 60f);                                   // 建视图
             Assert.IsTrue(view.TryGetView(0, out var go));
 
-            var snapA = new SimWorldStateSnapshot();
+            var snapA = new WorldSnapshot();
             var simA = NewWorld(new SimVector3(0f, 0f, 0f));       // 上一条命：死点 (0,0)
             simA.Frame = 10;
             snapA.CaptureFull(simA);
-            var snapB = new SimWorldStateSnapshot();
+            var snapB = new WorldSnapshot();
             var simB = NewWorld(new SimVector3(1f, 0f, 0f));       // 复活点仅 1m 外（< SnapDistance=3m）
             simB.Frame = 12;
             simB.Entities[0].Hp = 100;
@@ -734,7 +734,7 @@ namespace LiteGame.Tests.EditMode.Sim
             // 会在中间有障碍时把视图拦在墙上——复活必须无条件硬切 + 关 CC 直写（与地图几何无关）。
             var world = NewWorld(new SimVector3(0f, 0f, 0f));
             var counter = new ViewCounter();
-            var view = new BattleEntityView(world, WeaponConfig.Loaded, null, BodyFactory(counter), counter.Recycled.Add);
+            var view = new BattleEntityView(world, WeaponCatalogPort.Loaded, null, BodyFactory(counter), counter.Recycled.Add);
             view.AlignLocal(world.Entities[0].Id);
             view.Tick(1f / 60f);
             int teleports = view.LocalTeleportCount;
@@ -772,7 +772,7 @@ namespace LiteGame.Tests.EditMode.Sim
             Assert.IsFalse(view.TryGetLifeStartFrame(99, out _), "越界槽位为假");
 
             Assert.IsFalse(view.TryGetLifeStartFrame(1, out _), "远端首快照未到 → 假（不得误判新生命）");
-            var snap = new SimWorldStateSnapshot();
+            var snap = new WorldSnapshot();
             snap.CaptureFull(world);
             view.OnAuthoritativeSnapshot(snap);
             Assert.IsTrue(view.TryGetLifeStartFrame(1, out int remoteLife), "快照到达后远端槽位可读");
@@ -793,7 +793,7 @@ namespace LiteGame.Tests.EditMode.Sim
             var view = NewView(world, counter);
             Assert.IsFalse(view.TryGetRenderPosition(0, out _), "无快照源 ⇒ 假（调用方退回视图位）");
 
-            var snapshot = new SimWorldStateSnapshot();
+            var snapshot = new WorldSnapshot();
             var sim = NewWorld(new SimVector3(2f, 0f, 0f), new SimVector3(6f, 0f, 0f));
             sim.Frame = 10;
             snapshot.CaptureFull(sim);
@@ -824,7 +824,7 @@ namespace LiteGame.Tests.EditMode.Sim
             Assert.IsFalse(view.IsProtected(99), "越界槽位为假");
 
             world.Entities[1].InvulnerableUntilFrame = 30;
-            var snap = new SimWorldStateSnapshot();
+            var snap = new WorldSnapshot();
             snap.CaptureFull(world);                          // 快照帧 = 10，远端保护至 30
             view.OnAuthoritativeSnapshot(snap);
             Assert.IsTrue(view.IsProtected(1), "远端保护读权威快照");

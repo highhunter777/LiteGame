@@ -45,13 +45,13 @@ namespace LiteGame.Battle.World.View.Presentation.Reconcile
             _cc = null;
         }
 
-        public LocalStep Step(SimWorldState sim, long localEntityId, EntityViewMap views,
+        public LocalStep Step(WorldState sim, long localEntityId, EntityViewMap views,
             float snapDistance, float sharpness, float dt)
         {
             if (localEntityId == 0) return Snapshot(hasDisplay: _hasDisplay, cameraReset: false);
             if (!sim.TryResolve(localEntityId, out int slotIndex)) return Snapshot(hasDisplay: _hasDisplay, cameraReset: false);
 
-            ref EntitySlot slot = ref sim.Entities[slotIndex];
+            ref EntityState slot = ref sim.Entities[slotIndex];
 
             bool hardCut = false;
             int lifeStart = slot.LifeStartFrame;

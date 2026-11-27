@@ -9,7 +9,7 @@ using LiteGame.HotFramework.Localization;
 namespace LiteGame.App.Content.Config
 {
     /// <summary>
-    /// LText 文案目录投射器（装配层投影件——与生成页面目录同层）：cfg.Tables.Tbltext 行 （key/zh/en 三列）平铺为 key→(locale→text) 的 LocalizationCatalo。
+    /// LText 文案目录投射器（装配层投影件——与生成页面目录同层）：cfg.Tables.TbLText 行 （key/zh/en 三列）平铺为 key→(locale→text) 的 LocalizationCatalo。
     /// </summary>
     public static class LTextCatalog
     {
@@ -18,7 +18,7 @@ namespace LiteGame.App.Content.Config
         {
             if (tables == null) throw new ArgumentNullException(nameof(tables));
             var catalog = new LocalizationCatalog(LanguageOptions.Default, LanguageOptions.Default);
-            foreach (cfg.ltext row in tables.Tbltext.DataList)
+            foreach (cfg.LTextEntry row in tables.TbLText.DataList)
             {
                 if (row == null || string.IsNullOrEmpty(row.Key)) continue;
                 catalog.Add(row.Key, LanguageOptions.Default, row.Zh ?? string.Empty);

@@ -1,8 +1,8 @@
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Input;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using System;
@@ -10,19 +10,20 @@ using System.Collections.Generic;
 using LiteSim;
 using Xunit;
 using LiteSim.Diagnostics;
+using LiteSim.Replay;
 using LiteSim.World;
 
 
 namespace LiteSim.Tests
 {
     /// <summary>
-    /// 确定性回放与分歧定位（<see cref="SimRunRecord"/> / <see cref="SimReplayRunner"/> / <see cref="SimWorldDiff"/>）用例。
+    /// 确定性回放与分歧定位（<see cref="ReplayRecord"/> / <see cref="ReplayRunner"/> / <see cref="WorldDiff"/>）用例。
     /// </summary>
     public class SimReplayDiagnosticsTests
     {
-        private static SimMapData Map()
+        private static MapData Map()
         {
-            var m = new SimMapData { GroundY = 0f, HalfWidth = 100f, HalfDepth = 100f };
+            var m = new MapData { GroundY = 0f, HalfWidth = 100f, HalfDepth = 100f };
             m.SpawnPoints[0] = new SimVector3(-10f, 0f, 0f);
             m.SpawnPoints[1] = new SimVector3(10f, 0f, 0f);
             m.SpawnPointCount = 2;
@@ -30,11 +31,11 @@ namespace LiteSim.Tests
         }
 
         /// <summary>两玩家对峙世界（同种子同初始态——回放一致性的前提）。</summary>
-        private static SimWorldState NewWorld(out long id0, out long id1)
+        private static WorldState NewWorld(out long id0, out long id1)
         {
-            var s = new SimWorldState { RngState = 0xABCDEF01UL };
-            id0 = s.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(-10f, 0f, 0f), Yaw = 0f }, out _);
-            id1 = s.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(10f, 0f, 0f), Yaw = SimTrig.Pi }, out _);
+            var s = new WorldState { RngState = 0xABCDEF01UL };
+            id0 = s.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(-10f, 0f, 0f), Yaw = 0f }, out _);
+            id1 = s.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(10f, 0f, 0f), Yaw = SimTrig.Pi }, out _);
             return s;
         }
 
@@ -67,19 +68,19 @@ namespace LiteSim.Tests
         }
 
         /// <summary>跑一段并录制（Step 会就地排序输入，故每次喂一份拷贝）。</summary>
-        private static SimRunRecord RecordScripted(int frames, out ulong seed)
+        private static ReplayRecord RecordScripted(int frames, out ulong seed)
         {
             var map = Map();
             var world = NewWorld(out long id0, out long id1);
             seed = world.RngState;
-            var record = SimRunRecord.Begin(world, map, playerCount: 2, label: "scripted");
+            var record = ReplayRecord.Begin(world, map, playerCount: 2, label: "scripted");
             var scripted = ScriptedInputs(id0, id1, frames);
             var buffer = new SimInputFrame[2];
 
             for (int f = 0; f < frames; f++)
             {
                 Array.Copy(scripted[f], buffer, 2);
-                SimStep.Step(world, map, buffer, CombatValues.Default, WeaponTable.Default);
+                SimStep.Step(world, map, buffer, CombatConfig.Default, WeaponCatalog.Default);
                 record.Capture(world, buffer);
             }
             return record;
@@ -91,7 +92,7 @@ namespace LiteSim.Tests
         public void 记录_同输入重放_逐帧一致()
         {
             var record = RecordScripted(120, out _);
-            var result = SimReplayRunner.Replay(record, CombatValues.Default, WeaponTable.Default);
+            var result = ReplayRunner.Replay(record, CombatConfig.Default, WeaponCatalog.Default);
 
             Assert.True(result.Matches, result.ToText());
             Assert.Equal(-1, result.FirstDivergenceFrame);
@@ -118,8 +119,8 @@ namespace LiteSim.Tests
             // 记录会被改写——第二次回放结论可能不同。这条用例钉死这个坑。
             var record = RecordScripted(60, out _);
 
-            var first = SimReplayRunner.Replay(record, CombatValues.Default, WeaponTable.Default);
-            var second = SimReplayRunner.Replay(record, CombatValues.Default, WeaponTable.Default);
+            var first = ReplayRunner.Replay(record, CombatConfig.Default, WeaponCatalog.Default);
+            var second = ReplayRunner.Replay(record, CombatConfig.Default, WeaponCatalog.Default);
 
             Assert.True(first.Matches);
             Assert.True(second.Matches);
@@ -134,7 +135,7 @@ namespace LiteSim.Tests
         public void 差异报告_float按位型判_附十六进制证据()
         {
             var worldA = NewWorld(out _, out _);
-            var worldB = new SimWorldState();
+            var worldB = new WorldState();
             worldA.CopyTo(worldB);
 
             // 1-ulp 偏差：字面量看起来一样，位型不同——这正是跨运行时分歧的典型形态
@@ -143,7 +144,7 @@ namespace LiteSim.Tests
             float nudged = BitConverter.Int32BitsToSingle(bits + 1);
 
             worldB.Entities[0].Pos.X = nudged;
-            var report = SimWorldDiff.Compare(worldA, worldB);
+            var report = WorldDiff.Compare(worldA, worldB);
 
             var diff = Assert.Single(report.Differences);
             Assert.Equal("Entities[0].Pos.X", diff.Path);
@@ -157,21 +158,21 @@ namespace LiteSim.Tests
         {
             // 私有面差异（弹药）——不进公共口径，线上不触发和解
             var worldA = NewWorld(out _, out _);
-            var worldB = new SimWorldState();
+            var worldB = new WorldState();
             worldA.CopyTo(worldB);
-            worldB.Weapons[0 * SimConfig.WeaponSlotsPerEntity].MagAmmo = 30;
+            worldB.Weapons[0 * SimConstants.WeaponSlotsPerEntity].MagAmmo = 30;
 
-            var priv = SimWorldDiff.Compare(worldA, worldB);
+            var priv = WorldDiff.Compare(worldA, worldB);
             Assert.False(priv.FullEqual);
             Assert.True(priv.PublicEqual);                  // 公共口径相同
             Assert.Contains("私有面分歧", priv.ToText());
 
             // 公共面差异（Hp）——线上逐帧和解，必须修
-            var worldC = new SimWorldState();
+            var worldC = new WorldState();
             worldA.CopyTo(worldC);
             worldC.Entities[0].Hp = 42;
 
-            var pub = SimWorldDiff.Compare(worldA, worldC);
+            var pub = WorldDiff.Compare(worldA, worldC);
             Assert.False(pub.PublicEqual);
             Assert.Contains("公共面分歧", pub.ToText());
             Assert.Contains("必须修", pub.ToText());
@@ -181,11 +182,11 @@ namespace LiteSim.Tests
         public void 差异报告_上限截断_显式标记不静默()
         {
             var worldA = NewWorld(out _, out _);
-            var worldB = new SimWorldState();
+            var worldB = new WorldState();
             worldA.CopyTo(worldB);
 
             // 制造**足够多**的差异（两个槽位各改多个字段——单改一个字段凑不出"超出上限"）
-            for (int i = 0; i < SimConfig.MaxEntities; i++)
+            for (int i = 0; i < SimConstants.MaxEntities; i++)
             {
                 if (!worldB.IsAlive(i)) continue;
                 worldB.Entities[i].Pos.X += 1f;
@@ -194,12 +195,12 @@ namespace LiteSim.Tests
                 worldB.Entities[i].Hp = 7;
             }
 
-            var report = SimWorldDiff.Compare(worldA, worldB, maxDifferences: 2);
+            var report = WorldDiff.Compare(worldA, worldB, maxDifferences: 2);
             Assert.True(report.Truncated);                  // 有差异被丢弃 → 必须显式标记
             Assert.Contains("已达上限", report.ToText());
 
             // 反向：上限足够大时不标截断（"恰好等于上限"不算截断——没有差异被丢）
-            var full = SimWorldDiff.Compare(worldA, worldB, maxDifferences: 64);
+            var full = WorldDiff.Compare(worldA, worldB, maxDifferences: 64);
             Assert.False(full.Truncated);
         }
 
@@ -210,20 +211,20 @@ namespace LiteSim.Tests
         {
             var map = Map();
             var world = NewWorld(out long id0, out long id1);
-            var record = SimRunRecord.Begin(world, map, playerCount: 2);
+            var record = ReplayRecord.Begin(world, map, playerCount: 2);
             var scripted = ScriptedInputs(id0, id1, 60);
             var buffer = new SimInputFrame[2];
 
             // 录制，同时把第 30 帧的世界留一份（模拟"记录方导出该帧世界"）
-            SimWorldState worldAt30 = null;
+            WorldState worldAt30 = null;
             for (int f = 0; f < 60; f++)
             {
                 Array.Copy(scripted[f], buffer, 2);
-                SimStep.Step(world, map, buffer, CombatValues.Default, WeaponTable.Default);
+                SimStep.Step(world, map, buffer, CombatConfig.Default, WeaponCatalog.Default);
                 record.Capture(world, buffer);
                 if (f + 1 == 30)
                 {
-                    worldAt30 = new SimWorldState();
+                    worldAt30 = new WorldState();
                     world.CopyTo(worldAt30);
                 }
             }
@@ -232,8 +233,8 @@ namespace LiteSim.Tests
             record.TryGetFrame(29, out SimInputFrame[] inputs, out _);
             inputs[0].MoveZ = 1f;
 
-            var result = SimReplayRunner.ReplayAndCompare(record, frame =>
-                frame == 30 ? worldAt30 : null, CombatValues.Default, WeaponTable.Default);
+            var result = ReplayRunner.ReplayAndCompare(record, frame =>
+                frame == 30 ? worldAt30 : null, CombatConfig.Default, WeaponCatalog.Default);
 
             Assert.False(result.Matches);
             Assert.Equal(30, result.FirstDivergenceFrame);
@@ -250,14 +251,14 @@ namespace LiteSim.Tests
         {
             var map = Map();
             var world = NewWorld(out long id0, out long id1);
-            var record = SimRunRecord.BeginWithWorlds(world, map, playerCount: 2, worldRingCapacity: 128);
+            var record = ReplayRecord.BeginWithWorlds(world, map, playerCount: 2, worldRingCapacity: 128);
             var scripted = ScriptedInputs(id0, id1, 50);
             var buffer = new SimInputFrame[2];
 
             for (int f = 0; f < 50; f++)
             {
                 Array.Copy(scripted[f], buffer, 2);
-                SimStep.Step(world, map, buffer, CombatValues.Default, WeaponTable.Default);
+                SimStep.Step(world, map, buffer, CombatConfig.Default, WeaponCatalog.Default);
                 record.Capture(world, buffer);
             }
 
@@ -266,7 +267,7 @@ namespace LiteSim.Tests
             inputs[0].MoveZ = 1f;
 
             // 一键：不需要调用方另外导出"记录方该帧的世界"
-            var result = SimReplayRunner.ReplayWithRecordedWorlds(record, CombatValues.Default, WeaponTable.Default);
+            var result = ReplayRunner.ReplayWithRecordedWorlds(record, CombatConfig.Default, WeaponCatalog.Default);
 
             Assert.False(result.Matches);
             Assert.Equal(20, result.FirstDivergenceFrame);
@@ -282,14 +283,14 @@ namespace LiteSim.Tests
             var map = Map();
             var world = NewWorld(out long id0, out long id1);
             // 小环（4 帧）跑 10 帧 → 只有最近 4 帧可查
-            var record = SimRunRecord.BeginWithWorlds(world, map, playerCount: 2, worldRingCapacity: 4);
+            var record = ReplayRecord.BeginWithWorlds(world, map, playerCount: 2, worldRingCapacity: 4);
             var scripted = ScriptedInputs(id0, id1, 10);
             var buffer = new SimInputFrame[2];
 
             for (int f = 0; f < 10; f++)
             {
                 Array.Copy(scripted[f], buffer, 2);
-                SimStep.Step(world, map, buffer, CombatValues.Default, WeaponTable.Default);
+                SimStep.Step(world, map, buffer, CombatConfig.Default, WeaponCatalog.Default);
                 record.Capture(world, buffer);
             }
 
@@ -303,8 +304,8 @@ namespace LiteSim.Tests
         public void 记录_空记录回放_拒绝而非静默通过()
         {
             var world = NewWorld(out _, out _);
-            var record = SimRunRecord.Begin(world, Map(), playerCount: 2);
-            Assert.Throws<ArgumentException>(() => SimReplayRunner.Replay(record, CombatValues.Default, WeaponTable.Default));
+            var record = ReplayRecord.Begin(world, Map(), playerCount: 2);
+            Assert.Throws<ArgumentException>(() => ReplayRunner.Replay(record, CombatConfig.Default, WeaponCatalog.Default));
         }
     }
 }

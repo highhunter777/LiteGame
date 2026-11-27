@@ -14,7 +14,7 @@ namespace LiteGame.Battle.World.Map.Logic.Contracts
     public interface IMapProvider
     {
         /// <summary>取判定图（表未装载/缺行/坏值即抛——fail-fast，不静默兜底）。</summary>
-        SimMapData GetMap(int mapId = MapTableProjection.DefaultMapId);
+        MapData GetMap(int mapId = MapTableProjection.DefaultMapId);
 
         /// <summary>取地图场景路径（表行 <c>scene</c> 列；缺行/空值即抛——"视觉＝判定同图"不可回落）。</summary>
         string ScenePath(int mapId);

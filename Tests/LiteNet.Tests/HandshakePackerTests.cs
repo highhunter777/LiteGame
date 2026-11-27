@@ -2,7 +2,7 @@ using LiteSim;
 using Server.Features.Room.Kernel;
 using Xunit;
 using LiteSim.Match;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using Server.Features.Room.Hosting;
 
 
@@ -31,13 +31,13 @@ namespace LiteNet.Tests
             Assert.Equal("ticket-1", ack.ReconnectToken);
             Assert.Equal(300, ack.ReconnectWindowSeconds);
             Assert.Equal(global::LiteProtocol.ProtocolConstants.DefaultSnapshotHz, ack.SnapshotHz);
-            Assert.Equal(SimConfig.TickRate, ack.TickRate);
+            Assert.Equal(SimConstants.TickRate, ack.TickRate);
         }
 
         [Fact]
         public void StartGame_字段面_携带比赛身份与状态()
         {
-            var started = new MatchStarted(123L, 9, 77u, new MatchStateData { Phase = 1, Timer = 100 }, "match-abc");
+            var started = new MatchStarted(123L, 9, 77u, new MatchState { Phase = 1, Timer = 100 }, "match-abc");
 
             var game = HandshakePacker.BuildStartGame(started);
 

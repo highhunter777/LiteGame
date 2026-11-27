@@ -16,9 +16,11 @@ using Google.Protobuf;
 using LiteFramework;
 using LiteGame.Battle.Session;
 using LiteGame.Battle.World.View;
-using LiteGame.Battle.Dev.Session;
-using LiteGame.Battle.Dev;
-using LiteGame.Battle.Dev.Diagnostics;
+using LiteGame.Dev.Cheats;
+using LiteGame.Dev.LocalTest;
+using LiteGame.Dev.Cheats;
+using LiteGame.Dev.Diagnostics;
+using LiteGame.Dev.Diagnostics;
 using LiteNet.Transport;
 using LiteSim;
 using LiteSim.Combat;
@@ -98,6 +100,7 @@ namespace LiteGame.Tests.EditMode.Battle.Session
             public Exception Failure;
             public bool IsDisposed => _inner.IsDisposed;
             public int MaxQueued => _inner.MaxQueued;
+            public int DomainQueuedCount => _inner.DomainQueuedCount;
             public bool StrictMode { get => _inner.StrictMode; set => _inner.StrictMode = value; }
             public void Tick(float dt) => _inner.Tick(dt);
             public void Publish<T>(T value) where T : class => _inner.Publish(value);
@@ -105,6 +108,8 @@ namespace LiteGame.Tests.EditMode.Battle.Session
             public void PublishSignal<T>(in T value) where T : struct => _inner.PublishSignal(in value);
             public IEventSubscription SubscribeSignal<T>(SignalHandler<T> handler, int priority = 0) where T : struct => _inner.SubscribeSignal(handler, priority);
             public void PublishQueued<T>(T value, int delayFrames = 1) where T : class => _inner.PublishQueued(value, delayFrames);
+            public void PublishDomain<T>(T value) where T : class => _inner.PublishDomain(value);
+            public int DrainDomainEvents(int maxSteps = 1024) => _inner.DrainDomainEvents(maxSteps);
             public void Dispose() { DisposeCalls++; _inner.Dispose(); ThrowCleanupFailure(Failure); }
         }
 
@@ -139,7 +144,7 @@ namespace LiteGame.Tests.EditMode.Battle.Session
             public BattleClient Battle { get; }
             public IBattleClient Client => Battle;
             public MatchTestRules Rules { get; }
-            public Func<int, SimMapData> Maps => _ => Map();
+            public Func<int, MapData> Maps => _ => Map();
             public Func<int, int> ResolveMapId => id => id;
             public Events Bus { get; } = new Events();
             public BattleContext Context { get; }
@@ -160,20 +165,20 @@ namespace LiteGame.Tests.EditMode.Battle.Session
             public void Dispose() { Bus.Failure = null; Domain.Dispose(); Battle.Dispose(); Scope.Dispose(); }
         }
 
-        private static SimMapData Map()
-            => SimMapBuilder.Build(0f, 100f, 100f, Array.Empty<SimObstacle>(), 0,
+        private static MapData Map()
+            => MapBuilder.Build(0f, 100f, 100f, Array.Empty<MapObstacle>(), 0,
                 new[] { new SimVector3(0f, 0f, 0f), new SimVector3(10f, 0f, 0f) }, 2);
 
         private bool _wasPublished;
-        private CombatValues _previousValues;
+        private CombatConfig _previousValues;
         [SetUp]
         public void PublishValues()
         {
-            _wasPublished = CombatConfig.TryGetLoaded(out _previousValues);
-            CombatConfig.Publish(CombatValues.Default);
+            _wasPublished = CombatConfigPort.TryGetLoaded(out _previousValues);
+            CombatConfigPort.Publish(CombatConfig.Default);
         }
         [TearDown]
-        public void RestoreValues() { if (_wasPublished) CombatConfig.Publish(_previousValues); }
+        public void RestoreValues() { if (_wasPublished) CombatConfigPort.Publish(_previousValues); }
 
         [Test]
         public void DirectConstructionDevAttachFailureRollsBackBindingsButNotOwnedMatch()
@@ -181,7 +186,7 @@ namespace LiteGame.Tests.EditMode.Battle.Session
             using var f = new Fixture();
             var dev = new DevPort { AttachFailure = new InvalidOperationException("dev attach") };
             var diagnostics = new Diagnostics();
-            Assert.AreSame(dev.AttachFailure, Assert.Throws<InvalidOperationException>(() => new BattleSession(f.Domain, dev, diagnostics)));
+            Assert.AreSame(dev.AttachFailure, Assert.Throws<InvalidOperationException>(() => new BattleSession(f.Domain, dev.AttachMatchRules, dev.DetachMatchRules, diagnostics)));
             Assert.IsNull(dev.MatchRules);
             Assert.AreEqual(1, dev.DetachCalls);
             Assert.AreEqual(0, diagnostics.AttachCalls);
@@ -198,10 +203,10 @@ namespace LiteGame.Tests.EditMode.Battle.Session
             var original = new InvalidOperationException("diagnostics attach");
             var dev = new DevPort { DetachFailure = new ApplicationException("dev detach") };
             var diagnostics = new Diagnostics { AttachFailure = original, DetachFailure = new ApplicationException("diagnostics detach") };
-            Assert.AreSame(original, Assert.Throws<InvalidOperationException>(() => new BattleSession(f.Domain, dev, diagnostics)));
+            Assert.AreSame(original, Assert.Throws<InvalidOperationException>(() => new BattleSession(f.Domain, dev.AttachMatchRules, dev.DetachMatchRules, diagnostics)));
             Assert.IsNull(dev.MatchRules);
             Assert.IsNull(diagnostics.Current);
-            Assert.AreSame(dev.DetachFailure, original.Data[nameof(IDevSession)]);
+            Assert.AreSame(dev.DetachFailure, original.Data[nameof(MatchTestRules)]);
             Assert.AreSame(diagnostics.DetachFailure, original.Data[nameof(IBattleDevDiagnostics)]);
             Assert.AreEqual(1, diagnostics.DetachCalls);
             Assert.AreEqual(0, f.Bus.DisposeCalls);
@@ -212,7 +217,7 @@ namespace LiteGame.Tests.EditMode.Battle.Session
         {
             using var f = new Fixture(false);
             var dev = new DevPort { AttachFailure = new InvalidOperationException("late attach") };
-            var run = new BattleSession(f.Domain, dev);
+            var run = new BattleSession(f.Domain, dev.AttachMatchRules, dev.DetachMatchRules);
             Assert.AreSame(dev.AttachFailure, Assert.Throws<InvalidOperationException>(f.StartWithRules));
             Assert.IsNull(f.Context.MatchRules, "事件回调抛错发生在 Context 写回之前");
             Assert.IsNotNull(dev.MatchRules, "外部 Attach 已产生副作用");
@@ -235,7 +240,7 @@ namespace LiteGame.Tests.EditMode.Battle.Session
             var diagnostics = new Diagnostics { DetachFailure = (failing & 2) != 0 ? errors[1] : null };
             var view = new View { Failure = (failing & 4) != 0 ? errors[2] : null };
             f.Bus.Failure = (failing & 8) != 0 ? errors[3] : null;
-            var run = new BattleSession(f.Domain, dev, diagnostics);
+            var run = new BattleSession(f.Domain, dev.AttachMatchRules, dev.DetachMatchRules, diagnostics);
             run.AttachView(view);
             Exception first = null;
             for (int i = 0; i < errors.Length; i++) if ((failing & (1 << i)) != 0) { first = errors[i]; break; }
@@ -268,7 +273,7 @@ namespace LiteGame.Tests.EditMode.Battle.Session
             using var f = new Fixture();
             var dev = new DevPort { AttachFailure = new InvalidOperationException("construct") };
             f.Bus.Failure = new ApplicationException("match cleanup");
-            var factory = new BattleRunFactory(f, dev);
+            var factory = new BattleRunFactory(f, dev.AttachMatchRules, dev.DetachMatchRules);
             var actual = Assert.Throws<InvalidOperationException>(() => factory.Create(f));
             Assert.AreSame(dev.AttachFailure, actual);
             Assert.AreSame(f.Bus.Failure, actual.Data[nameof(BattleDomain)]);
@@ -286,8 +291,8 @@ namespace LiteGame.Tests.EditMode.Battle.Session
             var dev = new DevSession();
             var diagnostics = new DevBattleDiagnostics();
             BattleContext previous = BattleDiagnostics.Current;
-            var first = new BattleSession(old.Domain, dev, diagnostics);
-            var second = new BattleSession(next.Domain, dev, diagnostics);
+            var first = new BattleSession(old.Domain, dev.AttachMatchRules, dev.DetachMatchRules, diagnostics);
+            var second = new BattleSession(next.Domain, dev.AttachMatchRules, dev.DetachMatchRules, diagnostics);
             try
             {
                 first.Dispose();
@@ -300,43 +305,13 @@ namespace LiteGame.Tests.EditMode.Battle.Session
             finally { first.Dispose(); second.Dispose(); BattleDiagnostics.Attach(previous); }
         }
 
-        private sealed class DevPort : IDevSession
+        private sealed class DevPort
         {
             public int AttachCalls, DetachCalls;
             public Exception AttachFailure, DetachFailure;
             public MatchTestRules MatchRules { get; private set; }
             public void AttachMatchRules(MatchTestRules rules) { AttachCalls++; MatchRules = rules; if (AttachFailure != null) throw AttachFailure; }
             public void DetachMatchRules(MatchTestRules rules) { DetachCalls++; if (ReferenceEquals(MatchRules, rules)) MatchRules = null; ThrowCleanupFailure(DetachFailure); }
-            public bool Active => false;
-            public bool IsDevelopmentBuild => true;
-            public bool DirectToTrainingEnabled => false;
-            public bool NoDeath => false;
-            public bool InfiniteAmmo => false;
-            public bool LaserSight => false;
-            public bool DamageNumbers => false;
-            public bool AutoHeadshot => false;
-            public bool TeleportEnabled => false;
-            public bool BotFrozen => false;
-            public bool BotInfiniteHp => false;
-            public int BotCount => 0;
-            public float HeadHitLineOverride => -1f;
-            public float HeadshotRadiusOverride => -1f;
-            public int WeaponDamageOverride => -1;
-            public int WeaponRpmOverride => -1;
-            public bool DrawHeadshotDebug => false;
-            public ILocalTestHooks LocalTest => null;
-            public void SetActive(bool active) { }
-            public void ApplyEnterDefaults() { }
-            public void RequestEnter() { }
-            public void RequestExit() { }
-            public void RequestTeleport() { }
-            public bool TakeEnterRequest(out LocalBattleRequest request)
-            {
-                request = default;
-                return false;
-            }
-            public bool TakeExitRequest() => false;
-            public bool TakeTeleportRequest() => false;
         }
     }
 }

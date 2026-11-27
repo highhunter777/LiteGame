@@ -1,9 +1,6 @@
 using LiteGame.Battle.Combat.Characters.Presentation.Drivers.Aim;
-using LiteFramework;
-using UnityEngine;
-
 using LiteFramework.Core.Logging;
-
+using UnityEngine;
 
 namespace LiteGame.Battle.Combat.Characters.Presentation.Drivers.Grip
 {
@@ -25,11 +22,20 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.Drivers.Grip
         }
 
         /// <summary>
-        /// 按视图骨架建立三项约束：任一约束的骨路径/映射在骨架上不存在 → 该项不建并留一条警告 （调用方据此走"片段曲线驱动"降级）。
+        /// 按视图骨架建立三项约束：动态挂点模式走右手 Socket，不依赖 grip.bin；旧模型模式按 grip.bin 解析。
         /// </summary>
         public static SlotWeaponConstraints Create(Animator animator, WeaponGripCatalog catalog,
-            int slot, GameObject view, ref bool warnedMissingCatalog)
+            int slot, GameObject view, ref bool warnedMissingCatalog, bool hasWeaponSocket = false)
         {
+            if (hasWeaponSocket)
+            {
+                AimPitchPostureDriver socketPosture = new AimPitchPostureDriver(animator);
+                if (!socketPosture.IsValid) socketPosture = null;
+
+                WeaponAimConstraint socketAim = new WeaponAimConstraint(animator);
+                return new SlotWeaponConstraints(null, socketPosture, socketAim);
+            }
+
             if (catalog == null)
             {
                 if (!warnedMissingCatalog)
@@ -41,7 +47,6 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.Drivers.Grip
                 return default;
             }
 
-            // 持枪约束：换弹叠加层在场时武器骨跟随持枪手。骨路径在当前模型族上解析不到 → 不建。
             WeaponGripConstraint grip = new WeaponGripConstraint(animator, catalog);
             if (!grip.IsValid)
             {
@@ -50,8 +55,6 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.Drivers.Grip
                 grip = null;
             }
 
-            // 俯仰姿态（TPS 自由视角）：射击语境内上半身随相机 pitch——Chest 骨经人形映射解析
-            // （任意人形 Rig 通用）。缺映射 → 不建（显性跳过，与持枪约束同失败面）。
             AimPitchPostureDriver posture = new AimPitchPostureDriver(animator, catalog);
             if (!posture.IsValid)
             {
@@ -59,7 +62,6 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.Drivers.Grip
                 posture = null;
             }
 
-            // 枪口对齐（TPS ADS）：只补枪骨残余下偏，不改手/臂动画；缺枪骨或 Muzzle → 不建。
             WeaponAimConstraint weaponAim = new WeaponAimConstraint(animator, catalog);
             if (!weaponAim.IsValid)
             {

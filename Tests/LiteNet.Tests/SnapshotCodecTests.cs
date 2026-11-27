@@ -1,44 +1,38 @@
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Determinism;
-using Proto = LiteProtocol.Proto;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
 using LiteCodec.Snapshot;
 using LiteSim;
-using Xunit;
-using LiteSim.Actions;
+using Xunit;
+using LiteSim.Action;
 using LiteSim.Inventory;
 using LiteSim.Match;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.Status;
 using LiteSim.World;
-using Server.Apps.GameRoom.Monitor;
-
 
 namespace LiteNet.Tests
 {
-    /// <summary>快照编解码用例（《M10 实施指导》§3：SlotDelta 位级一致 / 全量快照对账；
-    /// P0 扩：公共战斗面 + 主动作摘要往返、比赛状态层、本人私有面打包/应用单源）。</summary>
+    /// <summary>二进制快照编解码用例（位级一致 / 公共校验 / 反射守卫 / 私有面单源往返）。</summary>
     public class SnapshotCodecTests
     {
-        private static SimWorldState BuildWorld()
+        private static WorldState BuildWorld()
         {
-            var s = new SimWorldState { RngState = 0x5EEDBEEF12345678UL };
-            s.Spawn(new EntitySlot { Hp = CombatConfig.EntityHp, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0.5f }, out int slot0);
-            s.Spawn(new EntitySlot { Hp = 75, Pos = new SimVector3(10f, 0f, -3.25f), Vel = new SimVector3(-1.5f, 0f, 2.25f), Yaw = 3.1f, Flags = 2u }, out int slot1);
+            var s = new WorldState { Frame = 1, RngState = 0x5EEDBEEF12345678UL };
+            s.Spawn(new EntityState { Hp = CombatConfigPort.EntityHp, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0.5f }, out int slot0);
+            s.Spawn(new EntityState { Hp = 75, Pos = new SimVector3(10f, 0f, -3.25f), Vel = new SimVector3(-1.5f, 0f, 2.25f), Yaw = 3.1f, Flags = 2u }, out int slot1);
 
-            // P0 公共战斗面 + 主动作摘要（差分/校验/往返三处共用同一批字段——用例必须覆盖到位）
             s.Entities[slot0].Shield = 60;
             s.Entities[slot0].Kills = 3;
             s.Entities[slot0].Deaths = 1;
             s.Entities[slot0].SelectedWeapon = 1;
-            s.Entities[slot1].FireStanceFrames = (byte)CombatConfig.FireStanceFrames;   // 开火驻留窗往返覆盖（公共面——回滚基线重建面）
-            s.Entities[slot1].CorpseFrames = (byte)CombatValues.Default.Geometry.CorpseFrames;           // 尸体期往返覆盖（corpse_frames=20——
-            // 公共面且**进公共口径 checksum**：wire 缺失 ⇒ 客户端重建恒 0 ⇒ 尸体期内每帧假和解）
-            s.Actions[slot0 * SimConfig.ActionSlotsPerEntity] = new ActionRuntime
+            s.Entities[slot1].FireStanceFrames = (byte)CombatConfigPort.FireStanceFrames;
+            s.Entities[slot1].CorpseFrames = (byte)CombatConfig.Default.Geometry.CorpseFrames;
+            s.Actions[slot0 * SimConstants.ActionSlotsPerEntity] = new ActionState
             {
                 ActionId = 301, StartFrame = 120, Phase = ActionPhase.Active, CastToken = 7,
             };
@@ -49,17 +43,21 @@ namespace LiteNet.Tests
         public void SlotDelta_活体槽位往返位级一致_含公共战斗面与主动作摘要()
         {
             var s = BuildWorld();
+            byte[] raw = BinarySnapshotEncoder.EncodeFullCopy(s.Frame, s, 0, 0L);
 
-            for (int i = 0; i < SimConfig.MaxEntities; i++)
+            var mirror = new WorldState();
+            var decoder = new BinarySnapshotDecoder();
+            Assert.True(decoder.TryDecodeAndApply(new ArraySegment<byte>(raw), mirror, out _, null, null, out _));
+
+            for (int i = 0; i < SimConstants.MaxEntities; i++)
             {
                 if (!s.IsAlive(i)) continue;
-                ref EntitySlot e = ref s.Entities[i];
-                ref ActionRuntime active = ref s.Actions[i * SimConfig.ActionSlotsPerEntity];
+                ref EntityState e = ref s.Entities[i];
+                ref ActionState active = ref s.Actions[i * SimConstants.ActionSlotsPerEntity];
+                ref EntityState back = ref mirror.Entities[i];
+                ref ActionState action = ref mirror.Actions[i * SimConstants.ActionSlotsPerEntity];
 
-                Proto.SlotDelta wire = SnapshotCodec.ToDelta(i, in e, in active);
-                SnapshotCodec.FromDelta(wire, out int slot, out EntitySlot back);
-
-                Assert.Equal(i, slot);
+                Assert.True(mirror.IsAlive(i));
                 Assert.Equal(e.Id, back.Id);
                 Assert.Equal(BitConverter.SingleToInt32Bits(e.Pos.X), BitConverter.SingleToInt32Bits(back.Pos.X));
                 Assert.Equal(BitConverter.SingleToInt32Bits(e.Pos.Y), BitConverter.SingleToInt32Bits(back.Pos.Y));
@@ -74,15 +72,13 @@ namespace LiteNet.Tests
                 Assert.Equal(e.Kills, back.Kills);
                 Assert.Equal(e.Deaths, back.Deaths);
                 Assert.Equal(e.SelectedWeapon, back.SelectedWeapon);
-                Assert.Equal(e.FireStanceFrames, back.FireStanceFrames);   // 开火驻留窗（公共面往返）
-                Assert.Equal(e.CorpseFrames, back.CorpseFrames);           // 尸体期（公共面往返——公共口径 checksum 覆盖它）
+                Assert.Equal(e.FireStanceFrames, back.FireStanceFrames);
+                Assert.Equal(e.CorpseFrames, back.CorpseFrames);
 
-                // 主动作摘要（公共面——技能槽冷却/充能不在此，那是私有面）
-                ActionRuntime action = SnapshotCodec.ActiveActionFromDelta(wire);
                 Assert.Equal(active.ActionId, action.ActionId);
                 Assert.Equal(active.StartFrame, action.StartFrame);
                 Assert.Equal(active.Phase, action.Phase);
-                Assert.Equal(0, action.CastToken);          // 摘要不含私有令牌
+                Assert.Equal(0, action.CastToken);
                 Assert.Equal(0, action.CooldownEnd);
             }
         }
@@ -91,45 +87,56 @@ namespace LiteNet.Tests
         public void SlotDelta_逐槽公共校验_单槽折法一致_公共面变化即翻转()
         {
             var s = BuildWorld();
-            for (int i = 0; i < SimConfig.MaxEntities; i++)
+            byte[] raw = BinarySnapshotEncoder.EncodeFullCopy(s.Frame, s, 0, 0L);
+
+            var mirror = new WorldState();
+            var decoder = new BinarySnapshotDecoder();
+            var slots = new int[SimConstants.MaxEntities];
+            var chks = new uint[SimConstants.MaxEntities];
+            Assert.True(decoder.TryDecodeAndApply(new ArraySegment<byte>(raw), mirror, out _, slots, chks, out int count));
+            Assert.Equal(s.AliveCount(), count);
+
+            for (int k = 0; k < count; k++)
             {
-                if (!s.IsAlive(i)) continue;
-                ref EntitySlot e = ref s.Entities[i];
-                ref ActionRuntime active = ref s.Actions[i * SimConfig.ActionSlotsPerEntity];
-                Proto.SlotDelta wire = SnapshotCodec.ToDelta(i, in e, in active);
-                // P2-A：逐槽 wire 值 == 单槽公共面折法单源（SimChecksum.ComputeEntityPublicChecksum）
-                Assert.Equal(SimChecksum.ComputeEntityPublicChecksum(in e, in active), wire.Checksum);
+                int slot = slots[k];
+                ref EntityState e = ref s.Entities[slot];
+                ref ActionState active = ref s.Actions[slot * SimConstants.ActionSlotsPerEntity];
+                Assert.Equal(SimChecksum.ComputeEntityPublicChecksum(in e, in active), chks[k]);
             }
 
-            // 公共面微改（Hp）→ 逐槽校验翻转（增量部分和解的定位锚必须对变化敏感）
-            ref EntitySlot e0 = ref s.Entities[0];
-            ref ActionRuntime a0 = ref s.Actions[0];
-            uint before = SnapshotCodec.ToDelta(0, in e0, in a0).Checksum;
-            e0.Hp -= 1;
-            Assert.NotEqual(before, SnapshotCodec.ToDelta(0, in e0, in a0).Checksum);
+            uint before = chks[0];
+            s.Entities[slots[0]].Hp -= 1;
+            byte[] raw2 = BinarySnapshotEncoder.EncodeFullCopy(s.Frame, s, 0, 0L);
+            Assert.True(decoder.TryDecodeAndApply(new ArraySegment<byte>(raw2), mirror, out _, slots, chks, out _));
+            Assert.NotEqual(before, chks[0]);
         }
 
         [Fact]
         public void 全量快照_活体数与公共口径checksum与比赛状态对账()
         {
             var s = BuildWorld();
-            s.Spawn(new EntitySlot { Hp = 1, Pos = new SimVector3(20f, 0f, 10f) }, out _); // 第 3 个活体
-            s.Match = new MatchStateData { Phase = 1, Team = 0, Score = 0, Timer = 10800, Round = 1, Winner = 0 };
+            s.Frame = 42;
+            s.Spawn(new EntityState { Hp = 1, Pos = new SimVector3(20f, 0f, 10f) }, out _);
+            s.Match = new MatchState { Phase = 1, Team = 0, Score = 0, Timer = 10800, Round = 1, Winner = 0 };
 
-            Proto.StateSnapshot msg = SnapshotCodec.PackFull(frame: 42, s: s, ackInput: 40);
+            byte[] raw = BinarySnapshotEncoder.EncodeFullCopy(frame: 42, state: s, ackInput: 40, viewerEntityId: 0L);
+            var mirror = new WorldState();
+            var decoder = new BinarySnapshotDecoder();
+            var slots = new int[SimConstants.MaxEntities];
+            var chks = new uint[SimConstants.MaxEntities];
+            Assert.True(decoder.TryDecodeAndApply(new ArraySegment<byte>(raw), mirror, out BinarySnapshotHeader hdr, slots, chks, out int slotCount));
 
-            Assert.True(msg.IsFull);
-            Assert.Equal(42, msg.Frame);
-            Assert.Equal(40, msg.AckInput);
-            Assert.Equal(s.AliveCount(), msg.Slots.Count);
-            Assert.Equal(SimChecksum.ComputePublicChecksum(s), msg.Checksum);   // 和解判定的位级锚点（公共口径）
-            Assert.Null(msg.PrivateState);                                     // 私有面按会话另附——全量包不带
+            Assert.True(hdr.IsFull);
+            Assert.Equal(42, hdr.Frame);
+            Assert.Equal(40, hdr.AckInput);
+            Assert.Equal(s.AliveCount(), slotCount);
+            Assert.Equal(SimChecksum.ComputePublicChecksum(s), hdr.Checksum);
+            Assert.False(hdr.HasPrivateState);
 
-            // 比赛状态层随全量快照
-            Assert.NotNull(msg.Match);
-            Assert.Equal(1, msg.Match.Phase);
-            Assert.Equal(10800, msg.Match.Timer);
-            Assert.Equal(1, msg.Match.Round);
+            Assert.True(hdr.HasMatchDelta);
+            Assert.Equal(1, mirror.Match.Phase);
+            Assert.Equal(10800, mirror.Match.Timer);
+            Assert.Equal(1, mirror.Match.Round);
         }
 
         /// <summary>
@@ -140,36 +147,35 @@ namespace LiteNet.Tests
         {
             const BindingFlags Instance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             var checkedFields = new List<string>();
+            var decoder = new BinarySnapshotDecoder();
 
-            foreach (FieldInfo f in typeof(EntitySlot).GetFields(Instance))
+            foreach (FieldInfo f in typeof(EntityState).GetFields(Instance))
             {
                 if (f.GetCustomAttribute<StateLayerAttribute>()?.Layer != StateLayer.Public) continue;
                 if (!f.FieldType.IsValueType) continue;
                 checkedFields.Add(f.Name);
 
-                var world = new SimWorldState();
-                world.Spawn(new EntitySlot
+                var world = new WorldState { Frame = 1 };
+                world.Spawn(new EntityState
                 {
                     Hp = 100, Pos = new SimVector3(1f, 2f, 3f), Vel = new SimVector3(0.5f, 0f, -0.5f),
                     Yaw = 0.25f, Flags = 3u, Shield = 10, Kills = 2, Deaths = 1,
                     SelectedWeapon = 1, FireStanceFrames = 30, CorpseFrames = 12,
                 }, out int slot);
 
-                // 扰动该字段（值必须非默认，否则往返"零到零"会假绿）
                 object boxed = world.Entities[slot];
                 f.SetValue(boxed, Nudged(f, f.GetValue(boxed)));
-                world.Entities[slot] = (EntitySlot)boxed;
+                world.Entities[slot] = (EntityState)boxed;
 
-                ref EntitySlot e = ref world.Entities[slot];
-                ref ActionRuntime active = ref world.Actions[slot * SimConfig.ActionSlotsPerEntity];
-                Proto.SlotDelta wire = SnapshotCodec.ToDelta(slot, in e, in active);
-                SnapshotCodec.FromDelta(wire, out _, out EntitySlot back);
+                byte[] raw = BinarySnapshotEncoder.EncodeFullCopy(world.Frame, world, 0, 0L);
+                var mirror = new WorldState();
+                Assert.True(decoder.TryDecodeAndApply(new ArraySegment<byte>(raw), mirror, out _, null, null, out _));
 
-                object before = f.GetValue(e);
-                object after = f.GetValue(back);
+                object before = f.GetValue(world.Entities[slot]);
+                object after = f.GetValue(mirror.Entities[slot]);
                 Assert.True(SameValue(f.FieldType, before, after),
-                    $"公共面字段 {f.Name} 经 wire 往返后值变了（{before} -> {after}）——"
-                    + "SlotDelta/ToDelta/FromDelta 漏了它，客户端重建会恒为默认值");
+                    $"公共面字段 {f.Name} 经二进制快照往返后值变了（{before} -> {after}）——"
+                    + "BinarySnapshotCodec 漏了它，客户端重建会恒为默认值");
             }
 
             Assert.True(checkedFields.Count >= 12, $"公共面字段数异常（{checkedFields.Count}）——标注体系可能被破坏");
@@ -205,25 +211,22 @@ namespace LiteNet.Tests
         [Fact]
         public void 尸体期_经wire往返后公共口径checksum不变_否则尸体期内每帧假和解()
         {
-            // 回归用例：corpse_frames 未进 wire 时，客户端 FromDelta 重建的 CorpseFrames 恒 0。
             var s = BuildWorld();
-            s.Frame = 7;                                       // 公共口径 checksum 含 Frame——两端须同帧号
+            s.Frame = 7;
             int dead = 0;
             s.Entities[dead].Hp = 0;
-            s.Entities[dead].CorpseFrames = (byte)CombatValues.Default.Geometry.CorpseFrames;   // 死亡帧置满（DamageSystem 同点）
+            s.Entities[dead].CorpseFrames = (byte)CombatConfig.Default.Geometry.CorpseFrames;
 
-            Proto.StateSnapshot msg = SnapshotCodec.PackFull(frame: s.Frame, s: s, ackInput: 6);
-            var mirror = new SimWorldState();
-            SnapshotReassembler.Apply(msg, mirror, out uint authoritativeChecksum);
+            byte[] raw = BinarySnapshotEncoder.EncodeFullCopy(frame: s.Frame, state: s, ackInput: 6, viewerEntityId: 0L);
+            var mirror = new WorldState();
+            var decoder = new BinarySnapshotDecoder();
+            Assert.True(decoder.TryDecodeAndApply(new ArraySegment<byte>(raw), mirror, out BinarySnapshotHeader hdr, null, null, out _));
 
-            // 镜像必须真带上尸体期（否则下面两条 checksum 等式会靠"两端都是 0"侥幸成立，
-            // 测不出 wire 缺字段——这正是原缺陷的伪装形态）
-            Assert.Equal((byte)CombatValues.Default.Geometry.CorpseFrames, mirror.Entities[dead].CorpseFrames);
-            Assert.True(mirror.IsAlive(dead));   // 尸体期未满：死者仍占槽位（期内零交互，期满才回收）
+            Assert.Equal((byte)CombatConfig.Default.Geometry.CorpseFrames, mirror.Entities[dead].CorpseFrames);
+            Assert.True(mirror.IsAlive(dead));
 
-            // 和解锚点的真实判据：本地预测态与权威镜像的公共口径 checksum 必须相等
-            Assert.Equal(SimChecksum.ComputePublicChecksum(s), authoritativeChecksum);
-            Assert.Equal(SimChecksum.ComputePublicChecksum(mirror), authoritativeChecksum);
+            Assert.Equal(SimChecksum.ComputePublicChecksum(s), hdr.Checksum);
+            Assert.Equal(SimChecksum.ComputePublicChecksum(mirror), hdr.Checksum);
         }
 
         [Fact]
@@ -234,44 +237,36 @@ namespace LiteNet.Tests
             int slot = 0;
 
             s.Resources[slot] = 42;
-            s.Weapons[slot * SimConfig.WeaponSlotsPerEntity + 0] = new WeaponRuntime
+            s.Weapons[slot * SimConstants.WeaponSlotsPerEntity + 0] = new WeaponState
             {
                 WeaponDefId = 9001, MagAmmo = 30, ReserveAmmo = 90, NextFireFrame = 500,
-                ReloadEndFrame = 0, EquipEndFrame = 12, State = WeaponSlotState.Ready, ShotSeq = 3,
+                ReloadEndFrame = 0, EquipEndFrame = 12, State = WeaponPhase.Ready, ShotSeq = 3,
             };
-            s.Weapons[slot * SimConfig.WeaponSlotsPerEntity + 1] = new WeaponRuntime
+            s.Weapons[slot * SimConstants.WeaponSlotsPerEntity + 1] = new WeaponState
             {
-                WeaponDefId = 9002, MagAmmo = 8, ReserveAmmo = 32, State = WeaponSlotState.Reloading, ReloadEndFrame = 480,
+                WeaponDefId = 9002, MagAmmo = 8, ReserveAmmo = 32, State = WeaponPhase.Reloading, ReloadEndFrame = 480,
             };
-            s.Actions[slot * SimConfig.ActionSlotsPerEntity + 1] = new ActionRuntime { ActionId = 301, CooldownEnd = 600, Charges = 1 };
-            s.Actions[slot * SimConfig.ActionSlotsPerEntity + 3] = new ActionRuntime { ActionId = 305, CooldownEnd = 180, Charges = 2 };
-            s.Status[slot * SimConfig.StatusSlotsPerEntity + 0] = new StatusSlotData { EffectId = 51, EndFrame = 900, Param = 60 };
-            s.MatchBag[slot * SimConfig.MatchBagSlotsPerEntity + 11] = new MatchBagSlot { ItemDefId = 701, Count = 3, QuickSlot = 4 };
+            s.Actions[slot * SimConstants.ActionSlotsPerEntity + 1] = new ActionState { ActionId = 301, CooldownEnd = 600, Charges = 1 };
+            s.Actions[slot * SimConstants.ActionSlotsPerEntity + 3] = new ActionState { ActionId = 305, CooldownEnd = 180, Charges = 2 };
+            s.Status[slot * SimConstants.StatusSlotsPerEntity + 0] = new StatusState { EffectId = 51, EndFrame = 900, Param = 60 };
+            s.MatchBag[slot * SimConstants.MatchBagSlotsPerEntity + 11] = new BagSlotState { ItemDefId = 701, Count = 3, QuickSlot = 4 };
 
-            Proto.PrivateStateDelta wire = SnapshotCodec.PackPrivate(s, id);
-            Assert.Equal(id, wire.EntityId);
-            Assert.Equal(42, wire.Resource);
-            Assert.Equal(SimConfig.WeaponSlotsPerEntity, wire.Weapons.Count);
-            Assert.Equal(SimConfig.ActionSlotsPerEntity - 1, wire.Skills.Count);   // Skill1..3（主动作槽走公共面）
-            Assert.Equal(SimConfig.StatusSlotsPerEntity, wire.Status.Count);
-            Assert.Equal(SimConfig.MatchBagSlotsPerEntity, wire.Bag.Count);
-
-            var dst = new SimWorldState();
-            dst.Entities[0] = new EntitySlot { Id = id };                       // 槽位活体（应用需解析归属）
-            dst.AliveBitmap[0] = 1u;
-            dst.SetAllocatorIdleSlot(0);                                        // 版本表由 Id>>16 反推——否则 TryResolve 必失败
-            SnapshotCodec.ApplyPrivate(wire, dst);
+            byte[] raw = BinarySnapshotEncoder.EncodeFullCopy(s.Frame, s, 0, id);
+            var dst = new WorldState();
+            var decoder = new BinarySnapshotDecoder();
+            Assert.True(decoder.TryDecodeAndApply(new ArraySegment<byte>(raw), dst, out BinarySnapshotHeader hdr, null, null, out _));
+            Assert.True(hdr.HasPrivateState);
 
             Assert.Equal(42, dst.Resources[0]);
             Assert.Equal(9001, dst.Weapons[0].WeaponDefId);
             Assert.Equal(30, dst.Weapons[0].MagAmmo);
-            Assert.Equal(WeaponSlotState.Ready, dst.Weapons[0].State);
+            Assert.Equal(WeaponPhase.Ready, dst.Weapons[0].State);
             Assert.Equal(9002, dst.Weapons[1].WeaponDefId);
-            Assert.Equal(WeaponSlotState.Reloading, dst.Weapons[1].State);
+            Assert.Equal(WeaponPhase.Reloading, dst.Weapons[1].State);
             Assert.Equal(480, dst.Weapons[1].ReloadEndFrame);
-            Assert.Equal(301, dst.Actions[0 * SimConfig.ActionSlotsPerEntity + 1].ActionId);
-            Assert.Equal(600, dst.Actions[0 * SimConfig.ActionSlotsPerEntity + 1].CooldownEnd);
-            Assert.Equal(305, dst.Actions[0 * SimConfig.ActionSlotsPerEntity + 3].ActionId);
+            Assert.Equal(301, dst.Actions[0 * SimConstants.ActionSlotsPerEntity + 1].ActionId);
+            Assert.Equal(600, dst.Actions[0 * SimConstants.ActionSlotsPerEntity + 1].CooldownEnd);
+            Assert.Equal(305, dst.Actions[0 * SimConstants.ActionSlotsPerEntity + 3].ActionId);
             Assert.Equal(51, dst.Status[0].EffectId);
             Assert.Equal(60, dst.Status[0].Param);
             Assert.Equal(701, dst.MatchBag[11].ItemDefId);
@@ -279,16 +274,19 @@ namespace LiteNet.Tests
         }
 
         [Fact]
-        public void 私有面_实体已死打包为null_应用静默忽略()
+        public void 私有面_实体已死打包为无私有段_应用静默忽略()
         {
             var s = BuildWorld();
-            Assert.Null(SnapshotCodec.PackPrivate(s, entityId: 0L));             // Id 0 = 无效实体
-            Assert.Null(SnapshotCodec.PackPrivate(s, entityId: 12345L));        // 不存在的实体
+            var decoder = new BinarySnapshotDecoder();
 
-            // 应用侧：EntityId 解析失败的包不抛、不写（本人已死：下份公共快照即权威事实）
-            var dst = new SimWorldState();
-            var wire = new Proto.PrivateStateDelta { EntityId = 12345L, Resource = 9 };
-            SnapshotCodec.ApplyPrivate(wire, dst);
+            byte[] rawZero = BinarySnapshotEncoder.EncodeFullCopy(s.Frame, s, 0, viewerEntityId: 0L);
+            Assert.True(BinarySnapshotDecoder.TryPeekHeader(new ArraySegment<byte>(rawZero), out var hdr0));
+            Assert.False(hdr0.HasPrivateState);
+
+            byte[] rawMissing = BinarySnapshotEncoder.EncodeFullCopy(s.Frame, s, 0, viewerEntityId: 12345L);
+            var dst = new WorldState();
+            Assert.True(decoder.TryDecodeAndApply(new ArraySegment<byte>(rawMissing), dst, out var hdr1, null, null, out _));
+            Assert.False(hdr1.HasPrivateState);
             Assert.Equal(0, dst.Resources[0]);
         }
     }

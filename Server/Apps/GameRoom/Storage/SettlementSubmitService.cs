@@ -31,7 +31,7 @@ namespace Server.Apps.GameRoom.Storage
     /// </summary>
     public sealed class SettlementSubmitService : HttpSubmitWorker
     {
-        /// <summary>管道参数（Program 从 RoomServerConfig + 环境密钥组装）。</summary>
+        /// <summary>管道参数（Program 从 GameRoomConfig + 环境密钥组装）。</summary>
         public sealed class Settings
         {
             /// <summary>独立部署的 Meta 结算端点完整 URL；同进程不使用。</summary>

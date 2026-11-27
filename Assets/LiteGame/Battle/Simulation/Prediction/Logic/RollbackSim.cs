@@ -6,8 +6,8 @@ using LiteSim.Input;
 using LiteSim.Map;
 using LiteSim.Match;
 using LiteSim.Replay;
-using LiteSim.Simulation;
-using LiteSim.Weapons;
+using LiteSim.Pipeline;
+using LiteSim.Weapon;
 using LiteSim.World;
 using LiteCodec.Snapshot;
 using System;
@@ -16,11 +16,11 @@ using System;
 namespace LiteGame.Battle.Simulation.Prediction.Logic
 {
     /// <summary>
-    /// 客户端输入预测与权威纠偏协调：确认输入、决定回滚或和解，并委托 SimReplay 保存、恢复与重演世界。
+    /// 客户端输入预测与权威纠偏协调：确认输入、决定回滚或和解，并委托 ReplaySession 保存、恢复与重演世界。
     /// </summary>
     public sealed class RollbackSim
     {
-        private readonly SimReplay _replay;
+        private readonly ReplaySession _replay;
         private readonly int _playerCount;
         private readonly BattleInputHistory _history;
         private readonly SimInputFrame[] _tickInputs;   // 当前逻辑帧使用的输入（帧间经 OnLogicalFrame 刷新）
@@ -31,7 +31,7 @@ namespace LiteGame.Battle.Simulation.Prediction.Logic
         private int _deferredCount;
         private int _haltCount;
         private int _reconcileCount;
-        private SimWorldState _probe;           // 和解比对探针态（惰性创建，复用——低频事件不违预分配精神）
+        private WorldState _probe;           // 和解比对探针态（惰性创建，复用——低频事件不违预分配精神）
 
         /// <summary>回滚回调（View.Realign 接缝：参数 = 重放到的帧号）。同步协调器不做 IO——订阅方自理；
         /// event 形态：多家订阅互不覆盖（解订阅对称）。</summary>
@@ -43,23 +43,23 @@ namespace LiteGame.Battle.Simulation.Prediction.Logic
         /// <summary>
         /// 帧事件交付（**消费帧事件的唯一时机**——<see cref="FrameDriver"/> 在回调返回后立即清空 事件缓冲，事后轮询永远读不到；参数 = 本逻辑帧的状态，事件在 <c>s.Events</c>）。
         /// </summary>
-        public event Action<SimWorldState> OnFrameEvents;
+        public event Action<WorldState> OnFrameEvents;
 
         /// <summary><paramref name="rules"/> = 本局测试规则持有件（null = 无规则）——绑定后随每一次
         /// 步进/重放注入（含回滚重放段，两端同一实例口径见 <see cref="MatchTestRules"/>）。</summary>
-        public RollbackSim(SimWorldState initialState, SimMapData map, SimInputFrame[] inputTemplate,
-            in CombatValues values, WeaponTable weapons, MatchTestRules rules = null, bool resolveCombat = true)
+        public RollbackSim(WorldState initialState, MapData map, SimInputFrame[] inputTemplate,
+            in CombatConfig values, WeaponCatalog weapons, MatchTestRules rules = null, bool resolveCombat = true)
         {
-            _replay = new SimReplay(initialState, map, values, weapons,
-                SimConfig.MaxRollbackFrames + 1, rules, resolveCombat);
+            _replay = new ReplaySession(initialState, map, values, weapons,
+                SimConstants.MaxRollbackFrames + 1, rules, resolveCombat);
             _playerCount = inputTemplate.Length;
-            _history = new BattleInputHistory(SimConfig.MaxInputHistory, inputTemplate.Length);
+            _history = new BattleInputHistory(SimConstants.MaxInputHistory, inputTemplate.Length);
             _tickInputs = new SimInputFrame[inputTemplate.Length];
             Array.Copy(inputTemplate, _tickInputs, inputTemplate.Length); // 身份基线（EntityId 必带、控制量建议零）——冷启动预测起点
             _tickPredicted = new bool[inputTemplate.Length];
         }
 
-        public SimWorldState State => _replay.State;
+        public WorldState State => _replay.State;
         public bool Halted => _halted;
         public int RollbackCount => _rollbackCount;
         public int DeferredRollbacks => _deferredCount;
@@ -121,7 +121,7 @@ namespace LiteGame.Battle.Simulation.Prediction.Logic
 
             if (!differs) return;                            // 预测正确：零回滚（§5.4 自检；重复确认幂等）
             if (_halted) return;                              // 停预测期不回滚（真实值已入史）
-            if (_rollbacksThisFrame >= SimConfig.MaxRollbacksPerFrame)
+            if (_rollbacksThisFrame >= SimConstants.MaxRollbacksPerFrame)
             {
                 _deferredCount++;                            // 丢弃（权威快照覆盖兜底）
                 return;
@@ -130,7 +130,7 @@ namespace LiteGame.Battle.Simulation.Prediction.Logic
             ExecuteRollback(frame);
         }
 
-        private void OnLogicalFrame(SimWorldState s)
+        private void OnLogicalFrame(WorldState s)
         {
             _history.Record(s.Frame, _tickInputs, _tickPredicted);
             PrepareNext(s.Frame + 1);                         // 下一逻辑帧输入（多逻辑帧各自决议）
@@ -189,20 +189,20 @@ namespace LiteGame.Battle.Simulation.Prediction.Logic
         /// <summary>
         /// **全量口径**和解入口（保留）：比对本地预测@frame 的 <see cref="SimChecksum.ComputePublicChecksum"/> 与权威值。
         /// </summary>
-        public bool OnAuthoritativeSnapshot(int frame, SimWorldState authoritative, uint authoritativeChecksum)
+        public bool OnAuthoritativeSnapshot(int frame, WorldState authoritative, uint authoritativeChecksum)
             => Reconcile(frame, authoritative, isFull: true, authoritativeChecksum, 0u, 0u, null, null, 0);
 
         /// <summary>
         /// **增量感知**和解入口（P2-A）：全量帧走全图口径；增量帧只按**消息携带的槽位集合**做部分和解—— 视野外实体的变化不再导致每快照失配和解（全图 checksum 不再为 AOI 增量当裁判）。
         /// </summary>
-        public bool OnAuthoritativeSnapshot(int frame, SimWorldState authoritative, in AuthoritativeFrameInfo info)
+        public bool OnAuthoritativeSnapshot(int frame, WorldState authoritative, in ReconcileFrameInfo info)
             => Reconcile(frame, authoritative, info.IsFull, info.FullChecksum, info.VisibleChecksum,
                 info.MatchChecksum, info.Slots, info.SlotChecksums, info.SlotCount);
 
         /// <summary>
         /// 权威快照和解核心（《状态同步实施方案》§5 章头："回退源=权威快照、重放范围=本地输入"）。
         /// </summary>
-        private bool Reconcile(int frame, SimWorldState authoritative, bool isFull, uint fullChecksum,
+        private bool Reconcile(int frame, WorldState authoritative, bool isFull, uint fullChecksum,
             uint visibleChecksum, uint matchChecksum, int[] slots, uint[] slotChecksums, int slotCount)
         {
             if (frame < 0 || authoritative == null) return false;
@@ -218,11 +218,11 @@ namespace LiteGame.Battle.Simulation.Prediction.Logic
             }
 
             // 环内：本地预测@frame 的探针态（比对材料）
-            _probe = _probe ?? new SimWorldState();
+            _probe = _probe ?? new WorldState();
             _replay.Ring.TryRestore(frame, _probe);
 
             int last = _replay.State.Frame;
-            int replayEnd = last < frame + SimConfig.MaxPredictionLead ? last : frame + SimConfig.MaxPredictionLead;
+            int replayEnd = last < frame + SimConstants.MaxPredictionLead ? last : frame + SimConstants.MaxPredictionLead;
 
             if (isFull)
             {
@@ -245,11 +245,11 @@ namespace LiteGame.Battle.Simulation.Prediction.Logic
             {
                 int slot = slots[k];
                 uint localSlot = SimChecksum.ComputeEntityPublicChecksum(
-                    in _probe.Entities[slot], in _probe.Actions[slot * SimConfig.ActionSlotsPerEntity]);
+                    in _probe.Entities[slot], in _probe.Actions[slot * SimConstants.ActionSlotsPerEntity]);
                 if (localSlot == slotChecksums[k]) continue;   // 该槽一致，不动（lint-allow R3）
                 _probe.Entities[slot] = authoritative.Entities[slot];
-                _probe.Actions[slot * SimConfig.ActionSlotsPerEntity] =
-                    authoritative.Actions[slot * SimConfig.ActionSlotsPerEntity];
+                _probe.Actions[slot * SimConstants.ActionSlotsPerEntity] =
+                    authoritative.Actions[slot * SimConstants.ActionSlotsPerEntity];
             }
             _probe.Match = authoritative.Match;
 

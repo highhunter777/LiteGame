@@ -35,9 +35,16 @@ namespace LiteSim.Input
         /// <summary>瞄准（ADS，连续意图——长按右键期间每帧置位，松开清零；不带 action_seq）。</summary>
         public const uint ButtonAim = 1u << 9;
 
+        /// <summary>跳跃 / 攀爬（空格键，连续意图——边沿触发跳跃，贴台按住可攀爬；不带 action_seq）。</summary>
+        public const uint ButtonJump = 1u << 10;
+
+        /// <summary>死斗局内选枪（离散意图——带 action_seq + SelectedWeaponSlot + SelectedWeaponDefId）。</summary>
+        public const uint ButtonSelectLoadout = 1u << 11;
+
         /// <summary>离散意图位集（需携带 action_seq 的按钮）。</summary>
         public const uint DiscreteIntentButtons =
-            ButtonReload | ButtonSwitchWeapon | ButtonSkill1 | ButtonSkill2 | ButtonSkill3 | ButtonPickup | ButtonUseItem;
+            ButtonReload | ButtonSwitchWeapon | ButtonSkill1 | ButtonSkill2 | ButtonSkill3 | ButtonPickup | ButtonUseItem
+            | ButtonSelectLoadout;
 
         /// <summary>
         /// **预测帧保留位集**（沿用上一帧输入时的玩法规则）：连续意图可预测（与移动同性质）， 开火与离散意图不预测（猜错代价极大）。
@@ -57,7 +64,7 @@ namespace LiteSim.Input
         /// <summary>移动向量 X（长度 ≤ 1 由采集侧保证）。</summary>
         public float MoveX;
 
-        /// <summary>移动向量 Z（2.5D：XZ 平面移动）。</summary>
+        /// <summary>移动向量 Z（XZ 平面移动）。</summary>
         public float MoveZ;
 
         /// <summary>
@@ -76,9 +83,12 @@ namespace LiteSim.Input
 
         // ---- P0 动作意图面（《状态同步专项设计》§5.1 追加；《游戏业务系统总设计》§3.2）----
 
-        /// <summary>SwitchWeapon 的目标武器槽（0..<see cref="SimConfig.WeaponSlotsPerEntity"/>-1）。
-        /// 仅 Buttons 含 <see cref="ButtonSwitchWeapon"/> 时有效；服务器传输层做范围校验。</summary>
+        /// <summary>SwitchWeapon / SelectLoadout 的目标武器槽（0..<see cref="SimConstants.WeaponSlotsPerEntity"/>-1）。
+        /// 仅 Buttons 含 <see cref="ButtonSwitchWeapon"/> 或 <see cref="ButtonSelectLoadout"/> 时有效；服务器传输层做范围校验。</summary>
         public int SelectedWeaponSlot;
+
+        /// <summary>SelectLoadout 的目标武器定义 Id（tb_weapon 主键）；仅 Buttons 含 <see cref="ButtonSelectLoadout"/> 时有效。</summary>
+        public int SelectedWeaponDefId;
 
         /// <summary>意图目标实体 Id（Pickup 的拾取物 / Skill 的指向目标等；0 = 无目标）。
         /// 数值合法性（是否解析得到活体）归 Sim 语义层——失效即意图作废，正常路径。</summary>

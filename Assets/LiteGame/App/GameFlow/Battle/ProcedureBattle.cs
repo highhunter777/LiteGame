@@ -67,7 +67,6 @@ namespace LiteGame.App.GameFlow.Battle
         public ISceneService Scenes;
         public IMapProvider Maps;
         public FeedbackService Feedback;
-        public IDevSession DevSession;
         public OfflineTrainingFactory OfflineTraining;
     }
 
@@ -92,7 +91,6 @@ namespace LiteGame.App.GameFlow.Battle
         private readonly BattleSceneGroup _battleScenes;
         private readonly LocalBattleFlow _offlineTraining;
         private readonly FeedbackService _feedback;  // 开局入场加载遮罩（可空 = 测试装配不接 UI）
-        private readonly IDevSession _devSession;    // 开发会话端口（dev 投影读本局规则；可空 = 测试装配）
 
         private IBattleRun _run;                     // 对局运行端口（Battle 域实现；流程唯一状态入口）
 
@@ -114,7 +112,6 @@ namespace LiteGame.App.GameFlow.Battle
             _pages = deps.Pages;
             _battleScenes = new BattleSceneGroup(deps.Scenes, deps.Maps, deps.Feedback);
             _feedback = deps.Feedback;
-            _devSession = deps.DevSession ?? NullDevSession.Instance;   // 发布/测试装配 = 全关端口
             if (deps.OfflineTraining != null)
             {
                 if (deps.Views is not IOfflineBattleViewGroupFactory viewFactory)
@@ -426,17 +423,6 @@ namespace LiteGame.App.GameFlow.Battle
         {
             _offlineTraining?.Tick(elapseSeconds);
             if (_offlineTraining is { IsActive: true } || _run == null) return;
-
-            // 主动离场热键（开发入口）：Leave → Ended(Leave) → 收尾回 Main。
-            if (_devSession.TakeExitRequest())                                              // GM 面板退出：离场并关模式（读即清）
-            {
-                _devSession.SetActive(false);
-                _run.Leave();
-            }
-
-            // Leave() 会在本调用栈内同步走完 Ended → finally 收尾（_run 置空）——
-            // 上面的顶门检过后本帧仍可能已被拆空，此处必须复检，否则本帧余下驱动面读空引用。
-            if (_run == null) return;
 
             // ① 渲染帧采样（上下文门在此裁决：登记源任一成立 → 本帧输入为空，见 InputService）。
             _rig?.TickPreSample();

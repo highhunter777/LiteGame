@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using LiteFramework.Core.Event;
 using LiteGame.App.Contracts.BattleLifecycle;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Navigation;
@@ -16,20 +17,21 @@ namespace LiteGame.Business.Lobby.Rooms.Presentation
         void ShowStartUnconfirmed();
     }
 
-    /// <summary>候战房间页 Presenter：持有开局/离房临时态，消费候战只读快照与窄操作端口，驱动纯 View 渲染。</summary>
+    /// <summary>候战房间页 Presenter：持有开局/离房临时态，订阅候战变更领域事件并消费只读快照与窄操作端口，驱动纯 View 渲染。</summary>
     internal sealed class RoomPresenter : IDisposable
     {
         private readonly IRoomPageView _view;
         private readonly IRoomWaitingSession _waitingSession;
         private readonly IBattleTerminator _terminator;
         private readonly Func<int, bool> _isDisplayCurrent;
+        private readonly IEventSubscription _waitingChangedSub;
 
         private bool _starting;
         private bool _leaving;
         private bool _disposed;
 
         public RoomPresenter(IRoomPageView view, IRoomWaitingSession waitingSession,
-            IBattleTerminator terminator, Func<int, bool> isDisplayCurrent)
+            IBattleTerminator terminator, Func<int, bool> isDisplayCurrent, IEventBus events)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _waitingSession = waitingSession ?? throw new ArgumentNullException(nameof(waitingSession));
@@ -37,7 +39,7 @@ namespace LiteGame.Business.Lobby.Rooms.Presentation
             _isDisplayCurrent = isDisplayCurrent ?? throw new ArgumentNullException(nameof(isDisplayCurrent));
 
             _view.SetStartInteractable(true);
-            _waitingSession.Changed += OnWaitingChanged;
+            _waitingChangedSub = events?.Subscribe<RoomWaitingChangedEvent>(OnWaitingChanged);
             _view.RenderWaitingRoom(_waitingSession.Snapshot);
         }
 
@@ -93,7 +95,7 @@ namespace LiteGame.Business.Lobby.Rooms.Presentation
         {
             if (_disposed) return;
             _disposed = true;
-            _waitingSession.Changed -= OnWaitingChanged;
+            _waitingChangedSub?.Dispose();
         }
 
         private void OnWaitingChanged(RoomWaitingChangedEvent _)

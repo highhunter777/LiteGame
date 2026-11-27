@@ -4,7 +4,7 @@
     共享包版本单源：LiteGame.Net / LiteGame.Sim / LiteGame.Protocol / LiteGame.Codec
     打成 NuGet 包供服务端消费；客户端仍按 Unity asmdef 编同一份源码（双轨不变）。
 
-    - 打包：python scripts/build/pack-shared.py（读本文件取版本，产物落 LocalPackages/）
+    - 打包：python Scripts/build/pack-shared.py（读本文件取版本，产物落 BuildOut/LocalPackages/）
     - 消费：服务端 PackageReference 的固定版本需与本值一致
   -->
   <PropertyGroup>

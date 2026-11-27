@@ -30,6 +30,7 @@ namespace LiteGame.App.UI
         private readonly IUIClock _clock;
         private readonly IEventBus _events;
         private ILocalizationService _locale;
+        private IEventSubscription _languageSub;
         private Func<int, PageServices> _pageContextFor;
         private bool _buildStarted;
         private bool _disposed;
@@ -65,7 +66,7 @@ namespace LiteGame.App.UI
 
             var ui = new UIService(Directory,
                 loadPrefab: LoadPrefabLeaseAsync,
-                transitionStrategy: new FadeSlideTransition(),
+                transitionStrategy: new TacticalAdaptiveTransition(),
                 localeProvider: GetLocale,
                 pageContextProvider: info => _pageContextFor?.Invoke(info.Id),
                 showToast: text => (Feedback ?? throw new InvalidOperationException("反馈服务尚未装配")).ShowToast(text),
@@ -84,6 +85,10 @@ namespace LiteGame.App.UI
             ToastTicker = new ToastTicker(() => feedback.ToastHost);
             ConfirmRouter.Bind((title, message, okText, cancelText)
                 => feedback.ConfirmAsync(title, message, okText, cancelText));
+            _languageSub = _events.Subscribe<LanguageSettingsChangedEvent>(evt =>
+            {
+                if (!_disposed && evt != null) GetLocale()?.SetLocale(evt.Language);
+            });
         }
 
         internal void RegisterModals()
@@ -107,6 +112,8 @@ namespace LiteGame.App.UI
             _disposed = true;
 
             // 页面关闭会通知弹窗服务。反馈服务须保持到页面关完。
+            _languageSub?.Dispose();
+            _languageSub = null;
             using var dialogs = Dialogs;
             using var feedback = Feedback;
             var ui = UI;

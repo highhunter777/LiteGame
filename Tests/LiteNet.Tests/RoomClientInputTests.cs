@@ -184,8 +184,7 @@ namespace LiteNet.Tests
             var c = new RoomClient(t);
 
             // 服务器快照：Frame=100（快照帧），AckInput=57（已接受的输入帧）——两者语义不同
-            var snap = new LiteProtocol.Proto.StateSnapshot { Frame = 100, AckInput = 57, IsFull = true };
-            t.RaiseData(LiteCodec.PacketCodec.Encode(LiteProtocol.PacketType.StateSnapshot, snap));
+            t.RaiseData(LiteCodec.Snapshot.BinarySnapshotEncoder.EncodeFullCopy(100, new LiteSim.World.WorldState { Frame = 100 }, 57, 0L));
 
             Assert.Equal(100, c.LastSnapshotFrame);   // 视点帧推导要用这个（§3.4.1）
             Assert.Equal(57, c.LastAckSnapshot);      // 诊断字段：这是"输入已到达服务器"，别当快照帧用
@@ -248,8 +247,7 @@ namespace LiteNet.Tests
 
             /// <summary>注入一份权威快照（未确认段锚点来源）：Frame = 服务器已广播帧号。</summary>
             public void RaiseSnapshot(int frame)
-                => RaiseData(LiteCodec.PacketCodec.Encode(LiteProtocol.PacketType.StateSnapshot,
-                    new LiteProtocol.Proto.StateSnapshot { Frame = frame }));
+                => RaiseData(LiteCodec.Snapshot.BinarySnapshotEncoder.EncodeFullCopy(frame, new LiteSim.World.WorldState { Frame = frame }, 0, 0L));
 
             public Proto.InputMessage LastInput()
             {

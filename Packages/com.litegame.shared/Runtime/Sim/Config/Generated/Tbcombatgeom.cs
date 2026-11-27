@@ -12,31 +12,34 @@ using Luban;
 
 namespace cfg
 {
-public partial class Tbcombatgeom
+/// <summary>
+/// 判定几何 13 列（身位/命中/枪口/规则；两端同源）
+/// </summary>
+public partial class TbCombatGeom
 {
-    private readonly System.Collections.Generic.Dictionary<int, combatgeom> _dataMap;
-    private readonly System.Collections.Generic.List<combatgeom> _dataList;
+    private readonly System.Collections.Generic.Dictionary<int, CombatGeom> _dataMap;
+    private readonly System.Collections.Generic.List<CombatGeom> _dataList;
     
-    public Tbcombatgeom(ByteBuf _buf)
+    public TbCombatGeom(ByteBuf _buf)
     {
         int n = _buf.ReadSize();
-        _dataMap = new System.Collections.Generic.Dictionary<int, combatgeom>(n);
-        _dataList = new System.Collections.Generic.List<combatgeom>(n);
+        _dataMap = new System.Collections.Generic.Dictionary<int, CombatGeom>(n);
+        _dataList = new System.Collections.Generic.List<CombatGeom>(n);
         for(int i = n ; i > 0 ; --i)
         {
-            combatgeom _v;
-            _v = global::cfg.combatgeom.Deserializecombatgeom(_buf);
+            CombatGeom _v;
+            _v = global::cfg.CombatGeom.DeserializeCombatGeom(_buf);
             _dataList.Add(_v);
             _dataMap.Add(_v.Id, _v);
         }
     }
 
-    public System.Collections.Generic.IReadOnlyDictionary<int, combatgeom> DataMap => _dataMap;
-    public System.Collections.Generic.IReadOnlyList<combatgeom> DataList => _dataList;
+    public System.Collections.Generic.IReadOnlyDictionary<int, CombatGeom> DataMap => _dataMap;
+    public System.Collections.Generic.IReadOnlyList<CombatGeom> DataList => _dataList;
 
-    public combatgeom GetOrDefault(int key) => _dataMap.TryGetValue(key, out var v) ? v : default;
-    public combatgeom Get(int key) => _dataMap[key];
-    public combatgeom this[int key] => _dataMap[key];
+    public CombatGeom GetOrDefault(int key) => _dataMap.TryGetValue(key, out var v) ? v : default;
+    public CombatGeom Get(int key) => _dataMap[key];
+    public CombatGeom this[int key] => _dataMap[key];
 
 }
 

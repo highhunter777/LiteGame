@@ -4,7 +4,7 @@ using System.Globalization;
 namespace LiteSim.Determinism
 {
     /// <summary>
-    /// Sim 三维向量（x, y, z；y 轴 = 2.5D 向上）。
+    /// Sim 三维向量（x, y, z；y 轴向上）。
     /// </summary>
     public struct SimVector3
     {

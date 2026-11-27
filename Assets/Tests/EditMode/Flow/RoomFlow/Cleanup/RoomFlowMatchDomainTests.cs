@@ -6,6 +6,7 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 
 using LiteProtocol.MetaWire;
+using LiteProtocol.MetaWire.Join;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 using LiteGame.App.GameFlow.Stages;

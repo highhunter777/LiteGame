@@ -2,7 +2,7 @@ using LiteGame.Battle.Hud.Presentation.Crosshair;
 using LiteGame.Battle.World.View.Presentation.Entities;
 using LiteSim.Determinism;
 using LiteSim;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
@@ -22,8 +22,8 @@ namespace LiteGame.Tests.EditMode
         [Category(TestCategory.Contract)]
         public void 准心_位置恒屏心()
         {
-            var world = new SimWorldState { RngState = 1UL };
-            long selfId = world.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
+            var world = new WorldState { RngState = 1UL };
+            long selfId = world.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(0f, 0f, 0f), Yaw = 0f }, out _);
             BattleEntityView view = BuildLocalView(world, selfId);
             var (plane, reticle) = BuildCanvasRects();
             var (hip, ads) = BuildFormObjects(reticle);
@@ -39,9 +39,9 @@ namespace LiteGame.Tests.EditMode
 
         // ---- 底座（与 BattleCrosshairEditModeTests 同形态：灰盒视图 + 画布几何）----
 
-        private BattleEntityView BuildLocalView(SimWorldState world, long selfId)
+        private BattleEntityView BuildLocalView(WorldState world, long selfId)
         {
-            BattleEntityView view = new BattleEntityView(world, WeaponConfig.Loaded, null,
+            BattleEntityView view = new BattleEntityView(world, WeaponCatalogPort.Loaded, null,
                 factory: (loc, parent) => Scope.CreateGameObject(loc),
                 recycler: null);
             view.AlignLocal(selfId);

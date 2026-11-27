@@ -121,7 +121,7 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
 
         private void HideAll()
         {
-            if (_respawnRoot.gameObject.activeSelf) _respawnRoot.gameObject.SetActive(false);
+            if (_respawnRoot != null && _respawnRoot.gameObject.activeSelf) _respawnRoot.gameObject.SetActive(false);
             if (_protectionRoot != null && _protectionRoot.gameObject.activeSelf) _protectionRoot.gameObject.SetActive(false);
             _lastDead = false;
             _lastProtected = false;

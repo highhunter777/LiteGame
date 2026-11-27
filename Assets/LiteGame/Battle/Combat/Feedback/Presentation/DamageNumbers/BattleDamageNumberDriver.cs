@@ -72,7 +72,7 @@ namespace LiteGame.Battle.Combat.Feedback.Presentation.DamageNumbers
         private readonly DamageNumberMotionProfile _motion;   // 轨道参数（表驱动；缺省 = 代码常量档）
         private readonly DamageNumberMaterialSet _materials;   // 逐档材质（null = 不换材质——底件默认档；测试/降级形态）
         private readonly Func<UnityEngine.Camera> _cameraOf;         // **对局渲染相机**（billboard 面——不是 Camera.main，见下）
-        private readonly IDevSession _dev;               // 开发会话端口（飘字开关；null = 测试装配 = 恒显）
+        private readonly Func<bool> _damageNumbersEnabled;           // 可选飘字显隐开关（null = 恒显）
         private readonly ObjectPool<GameObject> _pool;
         private readonly DamageNumberAggregator _aggregator;   // 合并窗/寿命随表驱动轨道参数
         private readonly Dictionary<(long TargetId, HitLocalRole Role, bool Crit), Active> _active =
@@ -107,7 +107,7 @@ namespace LiteGame.Battle.Combat.Feedback.Presentation.DamageNumbers
 
         public BattleDamageNumberDriver(BattleEntityView view, Func<TextMeshPro> factory, IWorldClock clock,
             DamageNumberStyleResolver style = null, Func<UnityEngine.Camera> cameraOf = null,
-            DamageNumberMaterialSet materials = null, IDevSession dev = null,
+            DamageNumberMaterialSet materials = null, Func<bool> damageNumbersEnabled = null,
             DamageNumberMotionProfile? motion = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
@@ -121,7 +121,7 @@ namespace LiteGame.Battle.Combat.Feedback.Presentation.DamageNumbers
             _materials = materials;
             // **相机来源可注入**（billboard 面）：优先由装配点给对局渲染相机（Cinemachine brain 的 OutputCamera）。
             _cameraOf = cameraOf;
-            _dev = dev;
+            _damageNumbersEnabled = damageNumbersEnabled;
             _pool = new ObjectPool<GameObject>(
                 () => _factory().gameObject,
                 onGet: go => go.SetActive(true),
@@ -138,7 +138,7 @@ namespace LiteGame.Battle.Combat.Feedback.Presentation.DamageNumbers
             if (ctx.Kind != FrameEventKind.Hit && ctx.Kind != FrameEventKind.Crit) return;   // 死亡/开火不进飘字
             if (ctx.LocalRole == HitLocalRole.Bystander) return;                             // 口径：只显本地造成/承受
             // 开发形态开关：飘字是正式特性（非开发模式恒显），测试房内可由 GM 面板现场开合。
-            if (_dev != null && _dev.Active && !_dev.DamageNumbers) return;
+            if (_damageNumbersEnabled != null && !_damageNumbersEnabled()) return;
 
             // **同键旧代际收口（账实一致，必须在 `MergeOrSpawn` 之前）**：`_active` 的键是 (目标, 角色, 爆头档)， **同目标同角色同档的条目共用一键**（爆头与普通各成一条——用户裁决"连击合并区分爆头/普通"）。
             bool crit = ctx.Kind == FrameEventKind.Crit;

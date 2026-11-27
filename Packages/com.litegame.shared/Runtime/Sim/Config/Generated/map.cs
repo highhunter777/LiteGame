@@ -12,9 +12,9 @@ using Luban;
 
 namespace cfg
 {
-public sealed partial class map : Luban.BeanBase
+public sealed partial class Map : Luban.BeanBase
 {
-    public map(ByteBuf _buf) 
+    public Map(ByteBuf _buf) 
     {
         MapId = _buf.ReadInt();
         Name = _buf.ReadString();
@@ -23,13 +23,13 @@ public sealed partial class map : Luban.BeanBase
         GroundY = _buf.ReadFloat();
         HalfWidth = _buf.ReadFloat();
         HalfDepth = _buf.ReadFloat();
-        {int n0 = _buf.ReadSize(); Obstacles = new System.Collections.Generic.List<mapobstacle>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { mapobstacle _e0;  _e0 = global::cfg.mapobstacle.Deserializemapobstacle(_buf); Obstacles.Add(_e0);}}
-        {int n0 = _buf.ReadSize(); Spawns = new System.Collections.Generic.List<mapspawn>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { mapspawn _e0;  _e0 = global::cfg.mapspawn.Deserializemapspawn(_buf); Spawns.Add(_e0);}}
+        {int n0 = _buf.ReadSize(); Obstacles = new System.Collections.Generic.List<MapObstacle>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { MapObstacle _e0;  _e0 = global::cfg.MapObstacle.DeserializeMapObstacle(_buf); Obstacles.Add(_e0);}}
+        {int n0 = _buf.ReadSize(); Spawns = new System.Collections.Generic.List<MapSpawn>(n0);for(var i0 = 0 ; i0 < n0 ; i0++) { MapSpawn _e0;  _e0 = global::cfg.MapSpawn.DeserializeMapSpawn(_buf); Spawns.Add(_e0);}}
     }
 
-    public static map Deserializemap(ByteBuf _buf)
+    public static Map DeserializeMap(ByteBuf _buf)
     {
-        return new map(_buf);
+        return new Map(_buf);
     }
 
     public readonly int MapId;
@@ -39,10 +39,10 @@ public sealed partial class map : Luban.BeanBase
     public readonly float GroundY;
     public readonly float HalfWidth;
     public readonly float HalfDepth;
-    public readonly System.Collections.Generic.List<mapobstacle> Obstacles;
-    public readonly System.Collections.Generic.List<mapspawn> Spawns;
+    public readonly System.Collections.Generic.List<MapObstacle> Obstacles;
+    public readonly System.Collections.Generic.List<MapSpawn> Spawns;
    
-    public const int __ID__ = 107868;
+    public const int __ID__ = 77116;
     public override int GetTypeId() => __ID__;
 
     public override string ToString()

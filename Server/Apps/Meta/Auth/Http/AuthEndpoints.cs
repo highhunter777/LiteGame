@@ -1,17 +1,19 @@
 using System;
 using System.Globalization;
-using Server.Features.Contracts.Auth;
-using Server.Apps.Meta.Auth;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Server.Apps.Meta.Auth;
+using Server.Apps.Meta.Endpoints;
 using Server.Apps.Meta.Ops;
+using Server.Features.Contracts.Auth;
 
 using GuestLoginResponse = LiteProtocol.MetaWire.Login.GuestLoginInfo;
-
 using LiteProtocol.MetaWire.Core;
-using Server.Apps.Meta.Endpoints;
+using MetaOps = Server.Apps.Meta.Ops.Ops;
 
 namespace Server.Apps.Meta.Auth.Http
 {
@@ -29,6 +31,7 @@ namespace Server.Apps.Meta.Auth.Http
 
             var limiter = new FixedWindowRateLimiter(effective.GuestLoginPerMinute, windowMs: 60_000,
                 capacity: GuestRateLimitKeyCapacity, nowMs: () => Environment.TickCount64);
+            app.Services.GetRequiredService<MetaOps>().RegisterRateLimiter("guest_ip", limiter);
 
             app.Use(async (context, next) =>
             {
@@ -36,15 +39,7 @@ namespace Server.Apps.Meta.Auth.Http
                     && string.Equals(context.Request.Path.Value, MetaWireEndpoints.GuestLogin, StringComparison.Ordinal))
                 {
                     string key = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-                    if (!limiter.TryAcquire(key, out long retryAfterMs))
-                    {
-                        context.Response.Headers.RetryAfter =
-                            ((retryAfterMs + 999) / 1000).ToString(CultureInfo.InvariantCulture);
-                        await MetaResults.WriteAsync(context,
-                            MetaResults.Error(AuthErrorCodes.RateLimited, AuthErrorCodes.MessageKeyRateLimited),
-                            StatusCodes.Status429TooManyRequests);
-                        return;
-                    }
+                    if (!await HttpAuth.TryEnforceRateLimitAsync(context, limiter, key)) return;
                 }
                 await next();
             });
@@ -73,6 +68,21 @@ namespace Server.Apps.Meta.Auth.Http
                         AuthErrorCodes.InvalidRequest, AuthErrorCodes.MessageKeyInvalidRequest);
                 }
 
+                string expectedInvite = context.RequestServices.GetService<IOptions<MetaConfig>>()?.Value?.InviteCode;
+                if (!string.IsNullOrEmpty(expectedInvite))
+                {
+                    string supplied = !string.IsNullOrEmpty(command.InviteCode)
+                        ? command.InviteCode
+                        : context.Request.Headers["X-Invite-Code"].ToString();
+                    if (!InviteMatches(expectedInvite, supplied))
+                    {
+                        return MetaResults.Error(
+                            StatusCodes.Status403Forbidden,
+                            AuthErrorCodes.InvalidInviteCode,
+                            AuthErrorCodes.MessageKeyInvalidInviteCode);
+                    }
+                }
+
                 GuestLoginUseCase.Result result = await useCase.ExecuteAsync(command, context.RequestAborted);
                 switch (result)
                 {
@@ -92,6 +102,14 @@ namespace Server.Apps.Meta.Auth.Http
                             AuthErrorCodes.StoreUnavailable, AuthErrorCodes.MessageKeyUnavailable);
                 }
             });
+        }
+
+        private static bool InviteMatches(string expected, string supplied)
+        {
+            if (string.IsNullOrEmpty(supplied)) return false;
+            byte[] a = Encoding.UTF8.GetBytes(expected);
+            byte[] b = Encoding.UTF8.GetBytes(supplied);
+            return a.Length == b.Length && CryptographicOperations.FixedTimeEquals(a, b);
         }
     }
 }

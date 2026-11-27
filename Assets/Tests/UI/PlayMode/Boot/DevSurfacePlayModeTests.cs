@@ -27,9 +27,8 @@ namespace LiteGame.Tests.UI.PlayMode
             var host = new GameObject(nameof(DevSurfacePlayModeTests));
             try
             {
-                IDevSession session = DevHooks.Current.CreateSession(host);
-                Assert.IsNotNull(session, "开发会话工厂返回 null");
-                Assert.IsTrue(session.IsDevelopmentBuild, "Play 会话里应拿到开发版会话");
+                DevHooks.Current.BindHost(host);
+                Assert.IsNotNull(DevHooks.Current.SeedClientMatchRules(), "Play 装配应可播种开发客户端规则");
                 Assert.IsNotNull(DevHooks.Diagnostics, "对局诊断端口未提供（Dev 装配未就位）");
             }
             finally { Object.Destroy(host); }

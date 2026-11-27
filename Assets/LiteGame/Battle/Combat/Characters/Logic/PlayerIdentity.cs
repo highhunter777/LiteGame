@@ -15,16 +15,16 @@ namespace LiteGame.Battle.Combat.Characters.Logic
         public const string PlaceholderNamePrefix = "玩家";
 
         /// <summary>参赛玩家身份序号（1-based；0 = 非参赛 / 不在册）。零分配（单趟计数，不做排序）。</summary>
-        public static int OrdinalOf(SimWorldState state, long entityId)
+        public static int OrdinalOf(WorldState state, long entityId)
         {
             if (state == null || entityId == 0L) return 0;
 
-            EntitySlot[] entities = state.Entities;
+            EntityState[] entities = state.Entities;
             bool found = false;
             int rank = 0;
             for (int slot = 0; slot < entities.Length; slot++)
             {
-                ref EntitySlot e = ref entities[slot];
+                ref EntityState e = ref entities[slot];
                 if (!IsPlayer(in e)) continue;
                 if (e.Id == entityId) found = true;      // 目标自身不算在"更小者"里
                 else if (e.Id < entityId) rank++;
@@ -55,11 +55,11 @@ namespace LiteGame.Battle.Combat.Characters.Logic
             => ordinal > 0 ? PlaceholderNamePrefix + ordinal : string.Empty;
 
         /// <summary>占位名（<c>玩家{k}</c>；非参赛/不在册 → 空串——调用方据此不写文本）。</summary>
-        public static string PlaceholderName(SimWorldState state, long entityId)
+        public static string PlaceholderName(WorldState state, long entityId)
             => PlaceholderNameFor(OrdinalOf(state, entityId));
 
         /// <summary>参赛玩家判据（<c>EntityFlags.Player</c> 且槽位在册；阵亡/断线保留槽位故不看存活）。</summary>
-        public static bool IsPlayer(in EntitySlot e)
+        public static bool IsPlayer(in EntityState e)
             => e.Id != 0L && (e.Flags & EntityFlags.Player) != 0u;
     }
 }

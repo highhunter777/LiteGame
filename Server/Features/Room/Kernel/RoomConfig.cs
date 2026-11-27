@@ -37,12 +37,18 @@ namespace Server.Features.Room.Kernel
         /// <summary>
         /// 判定地图（**必填注入**——D22：回退位已删）。
         /// </summary>
-        public LiteSim.Map.SimMapData Map;
+        public LiteSim.Map.MapData Map;
 
         /// <summary>
         /// 本房地图行键（多图批；`Map/tbmap` 行键）。
         /// </summary>
         public int MapId;
+
+        /// <summary>本房玩法模式（三轴正交之一；缺省为个人死斗）。</summary>
+        public global::LiteSim.Match.GameModeId ModeId = global::LiteSim.Match.GameModeCatalog.DefaultOnlineModeId;
+
+        /// <summary>本房组局入口类别（三轴正交之一；缺省为自定义房）。</summary>
+        public global::LiteSim.Match.EntryKind EntryKind = global::LiteSim.Match.EntryKind.CustomRoom;
 
         /// <summary>
         /// 快照广播频率（Hz，房级参数）：权威循环每 <c>TickRate / 本值</c> 个逻辑帧广播一次。
@@ -51,9 +57,9 @@ namespace Server.Features.Room.Kernel
 
         /// <summary>
         /// AOI 广播裁剪参数（房级，只影响广播、不影响判定与回滚重放）。
-        /// 缺省 = <see cref="AoiSettings.Default"/>；按房间覆盖时经构造校验（坏值裸抛）。
+        /// 缺省 = <see cref="AoiConfig.Default"/>；按房间覆盖时经构造校验（坏值裸抛）。
         /// </summary>
-        public AoiSettings Aoi = AoiSettings.Default;
+        public AoiConfig Aoi = AoiConfig.Default;
 
         public static RoomConfig Default() => new RoomConfig();
     }

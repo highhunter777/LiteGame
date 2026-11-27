@@ -23,7 +23,8 @@ namespace LiteGame.Battle.Session.Online.Logic
     /// </summary>
     internal sealed class BattleSession : IBattleRun
     {
-        private readonly IDevSession _dev;
+        private readonly Action<MatchTestRules> _onMatchRulesAttached;
+        private readonly Action<MatchTestRules> _onMatchRulesDetached;
         private readonly IBattleDevDiagnostics _diagnostics;
         private readonly IBattleClient _battle;
         private readonly CancellationTokenSource _waitCancellation;
@@ -69,12 +70,13 @@ namespace LiteGame.Battle.Session.Online.Logic
 
         public event Action<BattleRunOutcome> Ended;
 
-        public BattleSession(BattleDomain match, IDevSession dev = null,
-            IBattleDevDiagnostics diagnostics = null)
+        public BattleSession(BattleDomain match, Action<MatchTestRules> onMatchRulesAttached = null,
+            Action<MatchTestRules> onMatchRulesDetached = null, IBattleDevDiagnostics diagnostics = null)
         {
             Match = match ?? throw new ArgumentNullException(nameof(match));
             _battle = Context.SessionClient;
-            _dev = dev;
+            _onMatchRulesAttached = onMatchRulesAttached;
+            _onMatchRulesDetached = onMatchRulesDetached;
             _diagnostics = diagnostics;
             _waitCancellation = new CancellationTokenSource();
             try
@@ -177,7 +179,7 @@ namespace LiteGame.Battle.Session.Online.Logic
         {
             // Attach 即使部分成功后抛错，仍按同实例契约补偿。
             _devRules = rules;
-            _dev?.AttachMatchRules(rules);
+            _onMatchRulesAttached?.Invoke(rules);
         }
 
         private void OnContextEnded(BattleRunOutcome reason) => Ended?.Invoke(reason);
@@ -204,8 +206,8 @@ namespace LiteGame.Battle.Session.Online.Logic
             _devRules = null;
             cleanup.Try(() =>
             {
-                if (rules != null) _dev?.DetachMatchRules(rules);
-            }, nameof(IDevSession));
+                if (rules != null) _onMatchRulesDetached?.Invoke(rules);
+            }, nameof(MatchTestRules));
             bool detachDiagnostics = _diagnosticsAttachAttempted;
             _diagnosticsAttachAttempted = false;
             cleanup.Try(() =>

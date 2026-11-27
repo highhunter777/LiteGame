@@ -9,44 +9,21 @@ using Server.Apps.GameRoom.Storage;
 namespace Server.Apps.GameRoom
 {
     /// <summary>
-    /// 宿主运行期调参（P2 批二：审计点名的一批**魔法超时/容量进配置**）。
+    /// 宿主运行期调参（排空宽限/Ops 间隔/入包上限/会话清理与静默/重连票据/压实阈值/GM 队列容量）。
     /// </summary>
     public sealed class HostTuning
     {
-        // ---- 宿主调参默认值 ----
-
-        /// <summary>排空宽限：收到停止信号后等对局自然收敛的时长（§12 第 3 步"在配置时限内完成对局"）。</summary>
         public const int DefaultDrainGraceMs = 5_000;
-
-        /// <summary>排空看门狗宽限：排空循环在 <c>DrainGraceMs</c> 之上额外等待的时长。</summary>
         public const int DefaultDrainWatchdogExtraMs = 2_000;
-
-        /// <summary>Ops 周期行间隔（毫秒）。</summary>
         public const int DefaultOpsIntervalMs = 5_000;
-
-        /// <summary>入包长度上限（字节；protobuf 解析**之前**的硬边界，《服务端总设计》§5 P0-3）。</summary>
         public const int DefaultMaxInboundPacketBytes = 4096;
-
-        /// <summary>会话周期清理节拍（tick；600 ≈ 10s @60Hz）。</summary>
         public const int DefaultSessionCleanupIntervalTicks = 600;
-
-        /// <summary>未进房连接的静默上限（毫秒）：连上但从不 Join/发包的会话（探测/半开）到期清理。</summary>
         public const int DefaultSessionUnseatedIdleTtlMs = 60 * 1000;
-
-        /// <summary>Lobby 注册/心跳单次请求超时（毫秒）。</summary>
         public const int DefaultLobbyRequestTimeoutMs = 5_000;
-
-        /// <summary>重连票据有效期（毫秒）：5 分钟（《联机Demo设计》断线宽容窗口）。</summary>
         public const long DefaultReconnectTicketTtlMs = ReconnectService.TicketTtlMs;
-
-        /// <summary>重连票据表容量上限（超限淘汰最老——票据本是短期凭证）。</summary>
         public const int DefaultReconnectCapacity = ReconnectService.DefaultCapacity;
-
-        /// <summary>结算 Outbox 自动压实阈值（连续完成标记达该数即重写日志）。</summary>
         public const int DefaultOutboxCompactThresholdMarks = FileSettlementOutbox.DefaultCompactThresholdMarks;
-
-        /// <summary>宿主 GM 暂存队列容量上限。</summary>
-        public const int DefaultGmQueueCapacity = 64;
+        public const int DefaultGMQueueCapacity = 64;
 
         public readonly int DrainGraceMs;
         public readonly int DrainWatchdogExtraMs;
@@ -58,14 +35,13 @@ namespace Server.Apps.GameRoom
         public readonly long ReconnectTicketTtlMs;
         public readonly int ReconnectCapacity;
         public readonly int OutboxCompactThresholdMarks;
-        public readonly int GmQueueCapacity;
+        public readonly int GMQueueCapacity;
 
-        /// <summary>全缺省形态（配置文件无 <c>host_tuning</c> 分区时用）。</summary>
         public static readonly HostTuning Default = new HostTuning(
             DefaultDrainGraceMs, DefaultDrainWatchdogExtraMs, DefaultOpsIntervalMs, DefaultMaxInboundPacketBytes,
             DefaultSessionCleanupIntervalTicks, DefaultSessionUnseatedIdleTtlMs, DefaultLobbyRequestTimeoutMs,
             DefaultReconnectTicketTtlMs, DefaultReconnectCapacity, DefaultOutboxCompactThresholdMarks,
-            DefaultGmQueueCapacity);
+            DefaultGMQueueCapacity);
 
         private HostTuning(int drainGraceMs, int drainWatchdogExtraMs, int opsIntervalMs,
             int maxInboundPacketBytes, int sessionCleanupIntervalTicks, int sessionUnseatedIdleTtlMs,
@@ -82,13 +58,9 @@ namespace Server.Apps.GameRoom
             ReconnectTicketTtlMs = reconnectTicketTtlMs;
             ReconnectCapacity = reconnectCapacity;
             OutboxCompactThresholdMarks = outboxCompactThresholdMarks;
-            GmQueueCapacity = gmQueueCapacity;
+            GMQueueCapacity = gmQueueCapacity;
         }
 
-        /// <summary>
-        /// 解析 <c>host_tuning</c> 分区（可选；逐字段范围校验，越界**装载期即拒**——
-        /// 与 rooms/rate_limit 同款：半段配置与越界值不让它活到运行期）。
-        /// </summary>
         public static HostTuning Parse(JsonElement el, string sourcePath)
         {
             if (el.ValueKind != JsonValueKind.Object)
@@ -105,7 +77,7 @@ namespace Server.Apps.GameRoom
                 Long(el, "reconnect_ticket_ttl_ms", DefaultReconnectTicketTtlMs, 1_000, 86_400_000, sourcePath),
                 Int(el, "reconnect_capacity", DefaultReconnectCapacity, 1, 1_000_000, sourcePath),
                 Int(el, "outbox_compact_threshold_marks", DefaultOutboxCompactThresholdMarks, 1, 1_000_000, sourcePath),
-                Int(el, "gm_queue_capacity", DefaultGmQueueCapacity, 1, 1024, sourcePath));
+                Int(el, "gm_queue_capacity", DefaultGMQueueCapacity, 1, 1024, sourcePath));
         }
 
         private static int Int(JsonElement el, string name, int fallback, int min, int max, string where)
@@ -128,7 +100,6 @@ namespace Server.Apps.GameRoom
             return v;
         }
 
-        /// <summary>规范化文本（启动日志/诊断；无密钥）。</summary>
         public string Describe()
         {
             return string.Format(CultureInfo.InvariantCulture,
@@ -136,7 +107,7 @@ namespace Server.Apps.GameRoom
                 + "reconnect=[ttlMs={7} capacity={8}] outboxCompactMarks={9} gmQueueCapacity={10}",
                 DrainGraceMs, DrainWatchdogExtraMs, OpsIntervalMs, MaxInboundPacketBytes,
                 SessionCleanupIntervalTicks, SessionUnseatedIdleTtlMs, LobbyRequestTimeoutMs,
-                ReconnectTicketTtlMs, ReconnectCapacity, OutboxCompactThresholdMarks, GmQueueCapacity);
+                ReconnectTicketTtlMs, ReconnectCapacity, OutboxCompactThresholdMarks, GMQueueCapacity);
         }
     }
 }

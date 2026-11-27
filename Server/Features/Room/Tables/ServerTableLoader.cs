@@ -4,10 +4,10 @@ using System.Collections.Generic;
 using System.IO;
 using LiteSim;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Config;
 using LiteSim.Match;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using Server.Features.Logging;
 using Server.Features.Room.Kernel;
 
@@ -28,7 +28,7 @@ namespace Server.Features.Room.Tables
         /// 从仓库根装载客户端 .bytes 表目录（定位失败或缺表 → 抛，fail-fast）；返回装载实例。
         /// </summary>
         /// <param name="combatOverrides">判定参数覆写合并（**唯一合并点**：表值之后、`ToValues`/摘要之前）。
-        public static ServerTableLoad LoadFromRepo(Func<CombatValues, CombatValues> combatOverrides = null)
+        public static ServerTableLoad LoadFromRepo(Func<CombatConfig, CombatConfig> combatOverrides = null)
         {
             string root = FindRepoRoot()
                           ?? throw new InvalidOperationException(
@@ -41,7 +41,7 @@ namespace Server.Features.Room.Tables
         /// 从指定表目录装载并返回**装载实例**（表目录 = 客户端 GameData/Config 根，文件按 <c>TableLayout.Files</c> 的领域相对路径取——源链接共编单源。）。
         /// </summary>
         public static ServerTableLoad LoadTableBytes(string configDir,
-            Func<CombatValues, CombatValues> combatOverrides = null)
+            Func<CombatConfig, CombatConfig> combatOverrides = null)
         {
             if (!Directory.Exists(configDir))
                 throw new DirectoryNotFoundException($"表数据目录缺失：{configDir}（跑 Luban/gen.bat Pass 1）");
@@ -57,20 +57,20 @@ namespace Server.Features.Room.Tables
 
             var tables = new cfg.Tables(file => new Luban.ByteBuf(cache[file]));
 
-            CombatValues combatValues = SimConfigMapper.BuildCombatValues(tables.Tbcombatnum,
-                tables.Tbmovementconfig, tables.Tbentityconfig, tables.Tbcombatgeom);
+            CombatConfig combatValues = SimConfigMapper.BuildCombatValues(tables.TbCombat,
+                tables.TbMovement, tables.TbEntity, tables.TbCombatGeom, tables.TbHitbox);
             // 唯一合并点（服务端）：表值之后、`ToValues`/摘要之前。委托由组合根按 SimParamsGate 求值后给入，
             // 常规联机为 null——两端判定几何必须同源，覆写只服务进程内本地服调参。
             if (combatOverrides != null) combatValues = combatOverrides(combatValues);
-            var values = ToValues(combatValues);
+            var values = ToConfig(combatValues);
             HostLog.Info("Tables",
                 $"玩法数值（bin 表）：move={values.MoveSpeed} gravity={values.Gravity} " +
                 $"hitscan={values.HitscanRange} hit={combatValues.Geometry.HitscanRadius}(表) body={combatValues.Geometry.BodyRadius}:{combatValues.Geometry.HitscanHeight}(表) " +
                 $"dmg={values.BaseDamage}±{values.DamageSpread} hp={values.EntityHp}");
 
-            WeaponTable weapons = BuildWeaponTable(tables);
+            WeaponCatalog weapons = BuildWeaponTable(tables);
             // 规则四值：与客户端本地测试房同一读取口（BattleStrategyTableReader）——表驱动，缺行回落默认。
-            MatchRules rules = BattleStrategyTableReader.ReadRules(tables.Tbbattlestrategy, MatchRules.Default);
+            MatchRules rules = BattleStrategyTableReader.ReadRules(tables.TbBattleStrategy, MatchRules.Default);
             // 判定面表字节基摘要（批 E）：与客户端同一清单/同一顺序/同一份字节 → 同摘要；
             // 房间摘要 = 它 + 本局规则初值（`FixedCombatConfig.Capture`）——客户端据此复算拒局。
             uint digest = TableLayout.ComputeGameplayDigestBase(cache);
@@ -83,21 +83,21 @@ namespace Server.Features.Room.Tables
         /// <summary>
         /// 纯解析（可测）：玩法、移动与实体表字节 → 固定对局数值。
         /// </summary>
-        public static ServerCombatValues Parse(byte[] combatnumBytes, byte[] movementconfigBytes,
+        public static ServerCombatConfig Parse(byte[] combatnumBytes, byte[] movementconfigBytes,
             byte[] entityconfigBytes, byte[] combatgeomBytes,
-            Func<CombatValues, CombatValues> combatOverrides = null)
+            Func<CombatConfig, CombatConfig> combatOverrides = null)
         {
-            var combat = new cfg.Tbcombatnum(new Luban.ByteBuf(combatnumBytes));
-            var movement = new cfg.Tbmovementconfig(new Luban.ByteBuf(movementconfigBytes));
-            var entity = new cfg.Tbentityconfig(new Luban.ByteBuf(entityconfigBytes));
-            var geometry = new cfg.Tbcombatgeom(new Luban.ByteBuf(combatgeomBytes));
-            CombatValues values = SimConfigMapper.BuildCombatValues(combat, movement, entity, geometry);
+            var combat = new cfg.TbCombat(new Luban.ByteBuf(combatnumBytes));
+            var movement = new cfg.TbMovement(new Luban.ByteBuf(movementconfigBytes));
+            var entity = new cfg.TbEntity(new Luban.ByteBuf(entityconfigBytes));
+            var geometry = new cfg.TbCombatGeom(new Luban.ByteBuf(combatgeomBytes));
+            CombatConfig values = SimConfigMapper.BuildCombatValues(combat, movement, entity, geometry);
             if (combatOverrides != null) values = combatOverrides(values);   // 同一条合并点（纯解析入口亦同口径）
-            return ToValues(values);
+            return ToConfig(values);
         }
 
         /// <summary>共用映射产物 → 宿主载体；字段含跨表投影，非单张 combatnum 表行。</summary>
-        private static ServerCombatValues ToValues(CombatValues row) => new ServerCombatValues
+        private static ServerCombatConfig ToConfig(CombatConfig row) => new ServerCombatConfig
         {
             Id = SingleRowId,
             MoveSpeed = row.MoveSpeed,
@@ -112,35 +112,36 @@ namespace Server.Features.Room.Tables
         };
 
         /// <summary>武器表装载（服务端与客户端同链——权威 Sim 的武器系统必须拿到同一份武器定义；
-        /// 缺默认步枪行即抛，fail-fast 与 tbcombatnum 同纪律）。产出 <see cref="WeaponTable"/> 实例。
-        /// fire_mode 合法集 {auto, semi}、slot 须在 <see cref="LiteSim.SimConfig.WeaponSlotsPerEntity"/> 内
+        /// 缺默认步枪行即抛，fail-fast 与 tbcombat 同纪律）。产出 <see cref="WeaponCatalog"/> 实例。
+        /// fire_mode 合法集 {auto, semi}、slot 须在 <see cref="LiteSim.SimConstants.WeaponSlotsPerEntity"/> 内
         /// ——越界即抛（错表必两端分叉，宁可起不来）。</summary>
-        private static WeaponTable BuildWeaponTable(cfg.Tables tables)
+        private static WeaponCatalog BuildWeaponTable(cfg.Tables tables)
         {
-            if (tables.Tbweapon == null || tables.Tbweapon.GetOrDefault(WeaponConfig.DefaultRifleId) == null)
+            if (tables.TbWeapon == null || tables.TbWeapon.GetOrDefault(WeaponCatalogPort.DefaultRifleId) == null)
                 throw new InvalidDataException("tbweapon 缺默认步枪行（id=0）——武器系统懒装备依赖它");
 
-            var table = new WeaponTable();
+            var table = new WeaponCatalog();
             int count = 0;
-            foreach (cfg.weapon row in tables.Tbweapon.DataList)
+            foreach (cfg.Weapon row in tables.TbWeapon.DataList)
             {
-                if (row.FireMode != WeaponConfig.FireModeAuto && row.FireMode != WeaponConfig.FireModeSemi)
+                if (row.FireMode != WeaponCatalogPort.FireModeAuto && row.FireMode != WeaponCatalogPort.FireModeSemi)
                     throw new InvalidDataException($"tbweapon id={row.Id} 非法 fire_mode：'{row.FireMode}'（合法集 auto/semi）");
-                if (row.Slot < 0 || row.Slot >= SimConfig.WeaponSlotsPerEntity)
-                    throw new InvalidDataException($"tbweapon id={row.Id} slot 越界：{row.Slot}（槽数 {SimConfig.WeaponSlotsPerEntity}）");
+                if (row.Slot < 0 || row.Slot >= SimConstants.WeaponSlotsPerEntity)
+                    throw new InvalidDataException($"tbweapon id={row.Id} slot 越界：{row.Slot}（槽数 {SimConstants.WeaponSlotsPerEntity}）");
                 if (row.Pellets < 1)
                     throw new InvalidDataException($"tbweapon id={row.Id} pellets 非法：{row.Pellets}（≥1——零弹丸＝哑枪，错表必两端分叉）");
                 if (row.MaxReserveAmmo != 0 && row.MaxReserveAmmo < row.ReserveAmmo)
                     throw new InvalidDataException($"tbweapon id={row.Id} max_reserve_ammo 非法：{row.MaxReserveAmmo}（0=无限；否则 ≥ reserve_ammo {row.ReserveAmmo}）");
-                bool automatic = row.FireMode == WeaponConfig.FireModeAuto;
+                bool automatic = row.FireMode == WeaponCatalogPort.FireModeAuto;
+                bool isMelee = string.Equals(row.Archetype, WeaponCatalogPort.ArchetypeMelee, StringComparison.OrdinalIgnoreCase);
                 if (table.SetRow(row.Id, row.Damage, row.Rpm, row.MagazineSize, row.ReserveAmmo, row.MaxReserveAmmo,
-                        row.ReloadFrames, row.Range, row.Spread, row.Pellets, row.SwitchFrames, automatic))
+                        row.ReloadFrames, row.Range, row.Spread, row.Pellets, row.SwitchFrames, automatic, row.BoltAction, isMelee, row.Slot))
                 {
                     table.SetSlotDefault(row.Slot, row.Id);
                     count++;
                 }
             }
-            if (!table.TryGet(WeaponConfig.DefaultRifleId, out WeaponDef rifle))
+            if (!table.TryGet(WeaponCatalogPort.DefaultRifleId, out WeaponDef rifle))
                 throw new InvalidDataException("tbweapon 默认步枪行未入表（id 越界？）");
             table.TryGetSlotDefault(1, out int slot1Id);
             HostLog.Info("Tables",
@@ -165,11 +166,11 @@ namespace Server.Features.Room.Tables
     /// <summary>装载产物（数值行 + 武器表实例 + 判定面表字节基摘要 + 规则默认值；由装配方持有并显式传递——无静态面）。</summary>
     public readonly struct ServerTableLoad
     {
-        /// <summary>玩法数值行（`ToValues()` → <see cref="CombatValues"/> 实例）。</summary>
-        public readonly ServerCombatValues Combat;
+        /// <summary>玩法数值行（`ToConfig()` → <see cref="CombatConfig"/> 实例）。</summary>
+        public readonly ServerCombatConfig Combat;
 
         /// <summary>武器表实例（tb_weapon 行）。</summary>
-        public readonly WeaponTable Weapons;
+        public readonly WeaponCatalog Weapons;
 
         /// <summary>判定面表字节基摘要（批 E——`TableLayout.ComputeGameplayDigestBase`；
         /// 经 `HostAssembly.Inputs.GameplayDigestBase` 显式传入宿主/房间）。</summary>
@@ -178,7 +179,7 @@ namespace Server.Features.Room.Tables
         /// <summary>房间规则默认值（battlestrategy 的 match.* 行；未显式配置规则的房间模板用它）</summary>
         public readonly MatchRules Rules;
 
-        public ServerTableLoad(ServerCombatValues combat, WeaponTable weapons, uint digest, MatchRules rules)
+        public ServerTableLoad(ServerCombatConfig combat, WeaponCatalog weapons, uint digest, MatchRules rules)
         {
             Combat = combat;
             Weapons = weapons;
@@ -188,7 +189,7 @@ namespace Server.Features.Room.Tables
     }
 
     /// <summary>组合数值载体，包含移动表重力与实体表出生生命的固定对局投影。</summary>
-    public struct ServerCombatValues
+    public struct ServerCombatConfig
     {
         public int Id;
         public float MoveSpeed;
@@ -201,14 +202,14 @@ namespace Server.Features.Room.Tables
         public int FireStanceFrames;
 
         /// <summary>判定几何（`#combatgeom` 13 列的表值投影）。必须随装载产物传递——服务端判定与
-        /// 客户端预测同源；不得在 <see cref="ToValues"/> 回落默认几何。</summary>
+        /// 客户端预测同源；不得在 <see cref="ToConfig"/> 回落默认几何。</summary>
         public CombatGeometry Geometry;
 
         /// <summary>表行 → 玩法数值实例（装载产物；由调用方**显式传入**宿主/房间——
         /// 技术债 #1：不再回填全局静态面）。</summary>
-        public CombatValues ToValues()
+        public CombatConfig ToConfig()
         {
-            return new CombatValues(MoveSpeed, Gravity, HitscanRange, BaseDamage, DamageSpread, EntityHp,
+            return new CombatConfig(MoveSpeed, Gravity, HitscanRange, BaseDamage, DamageSpread, EntityHp,
                 AimMoveSpeed, FireStanceFrames, Geometry);
         }
     }

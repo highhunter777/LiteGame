@@ -57,7 +57,7 @@ namespace LiteGame.Tests.EditMode
             Assert.IsTrue(svc.Loaded);
             Assert.AreEqual(1UL, svc.Version, "首次成功发布版本 = 1（单调起点）");
             Assert.IsNotNull(svc.CurrentSnapshot);
-            Assert.IsNotNull(svc.Tables.Tbcombatnum.Get(1));
+            Assert.IsNotNull(svc.Tables.TbCombat.Get(1));
         }
 
         [Test]
@@ -65,7 +65,7 @@ namespace LiteGame.Tests.EditMode
         public void 坏表_建表失败_保留空态_无半发布()
         {
             var cache = ReadTableBytes();
-            cache["tbcombatnum"] = new byte[] { 0x01, 0x02, 0x03 };   // 损坏字节——Luban 解析必炸
+            cache["tbcombat"] = new byte[] { 0x01, 0x02, 0x03 };   // 损坏字节——Luban 解析必炸
 
             var svc = new ConfigService((loc, ct) => FromCache(cache, loc, ct));
             Assert.Catch<Exception>(() => svc.LoadAsync(CancellationToken.None).GetAwaiter().GetResult());
@@ -81,13 +81,13 @@ namespace LiteGame.Tests.EditMode
         public void 缺表_fail_fast_报错含location_保留空态()
         {
             var cache = ReadTableBytes();
-            cache.Remove("tbcombatnum");                             // 删一张表——缺表路径
+            cache.Remove("tbcombat");                             // 删一张表——缺表路径
 
             var svc = new ConfigService((loc, ct) => FromCache(cache, loc, ct));
             var ex = Assert.Throws<InvalidOperationException>(
                 () => svc.LoadAsync(CancellationToken.None).GetAwaiter().GetResult());
 
-            StringAssert.Contains("tbcombatnum", ex.Message, "报错必须带完整 location（缺哪张表可定位）");
+            StringAssert.Contains("tbcombat", ex.Message, "报错必须带完整 location（缺哪张表可定位）");
             Assert.IsFalse(svc.Loaded);
             Assert.AreEqual(0UL, svc.Version);
         }

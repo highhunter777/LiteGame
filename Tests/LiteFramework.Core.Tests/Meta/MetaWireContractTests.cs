@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Text.Json.Nodes;
 using LiteGame;
 using LiteProtocol.MetaWire;
+using LiteProtocol.MetaWire.Join;
 using LiteProtocol.MetaWire.Lobby;
 using LiteProtocol.MetaWire.Login;
 using LiteProtocol.MetaWire.Match;
@@ -54,7 +55,7 @@ namespace LiteFramework.Core.Tests.Meta
                 "BuildHash", "MaxRooms", "RoomCount", "MaxPlayers", "PlayerCount", "Draining",
                 "LastSeenAgeMs", "Rooms",
             },
-            ["LobbyRoomEntry"] = new[] { "Phase", "Players", "ExpectedPlayers", "MapId" },
+            ["LobbyRoomEntry"] = new[] { "Phase", "Players", "ExpectedPlayers", "MapId", "ModeId", "EntryKind" },
             ["MatchesResponse"] = Array.Empty<string>(),
             ["MatchRecordInfo"] = new[] { "Kills", "Deaths", "EndReason", "GameplayEndReason" },
         };
@@ -69,7 +70,7 @@ namespace LiteFramework.Core.Tests.Meta
             "{\"rooms\":[{\"instanceId\":\"ins-1\",\"buildHash\":\"h\",\"address\":\"127.0.0.1:17777\"," +
             "\"maxRooms\":1,\"roomCount\":1,\"maxPlayers\":2,\"playerCount\":1,\"draining\":false," +
             "\"lastSeenAgeMs\":10,\"rooms\":[{\"roomId\":\"room-1\",\"phase\":1,\"players\":1," +
-            "\"expectedPlayers\":2,\"mapId\":0}]}]}";
+            "\"expectedPlayers\":2,\"mapId\":0,\"modeId\":1,\"entryKind\":0}]}]}";
 
         private const string MatchesSample =
             "{\"matches\":[{\"matchId\":\"m-1\",\"kills\":3,\"deaths\":1,\"endReason\":1," +

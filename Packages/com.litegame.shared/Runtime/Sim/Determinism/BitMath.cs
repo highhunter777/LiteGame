@@ -8,5 +8,8 @@ namespace LiteSim.Determinism
 
         /// <summary>位型视图（int32）——哈希折叠、差异报告等需要位面证据的场合取位的唯一入口。</summary>
         public static int Bits(float v) => System.BitConverter.SingleToInt32Bits(v);
+
+        /// <summary>从 int32 位型精确还原 float（IEEE 754 逐位往返）。</summary>
+        public static float FromBits(int bits) => System.BitConverter.Int32BitsToSingle(bits);
     }
 }

@@ -11,6 +11,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteProtocol.MetaWire;
+using LiteProtocol.MetaWire.Join;
 using LiteFramework.Adapters.Unity;
 using LiteFramework.Core.Fsm;
 using LiteGame.App.GameFlow.Stages;

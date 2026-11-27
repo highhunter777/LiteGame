@@ -7,7 +7,7 @@ namespace Server.Features.Hosting
 {
     public sealed class Pump
     {
-        /// <summary>逻辑帧率默认值（与 <c>SimConfig.TickRate</c> 同源约定；Pump 不引 LiteSim，故本地复述）。</summary>
+        /// <summary>逻辑帧率默认值（与 <c>SimConstants.TickRate</c> 同源约定；Pump 不引 LiteSim，故本地复述）。</summary>
         public const int SimTickHz = 60;
 
         /// <summary>单轮最多补帧数（防"落后 → 补跑 → 更落后"的雪崩；超出即丢弃时间债）。</summary>

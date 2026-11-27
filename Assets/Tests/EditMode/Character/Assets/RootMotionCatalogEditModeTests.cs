@@ -30,7 +30,7 @@ namespace LiteGame.Tests.EditMode
             byte[] bytes = ReadArtifactOrFail();
             RootMotionCatalog catalog = RootMotionCatalog.Load(bytes);
 
-            Assert.AreEqual(global::LiteSim.Simulation.SimConfig.TickRate, catalog.TickRate, "采样率锁定 Sim 逻辑帧率");
+            Assert.AreEqual(global::LiteSim.Pipeline.SimConstants.TickRate, catalog.TickRate, "采样率锁定 Sim 逻辑帧率");
             Assert.Greater(catalog.Entries.Count, 0, "条目表不得为空");
 
             var ids = new System.Collections.Generic.List<int>();
@@ -70,7 +70,7 @@ namespace LiteGame.Tests.EditMode
         public void tickRate不符_抛InvalidDataException()
         {
             byte[] bytes = Minimal();
-            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(8, 4), global::LiteSim.Simulation.SimConfig.TickRate + 1);
+            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(8, 4), global::LiteSim.Pipeline.SimConstants.TickRate + 1);
             Assert.Throws<InvalidDataException>(() => RootMotionCatalog.Load(bytes));
         }
 
@@ -149,7 +149,7 @@ namespace LiteGame.Tests.EditMode
                 },
             };
 
-            byte[] encoded = RootMotionCatalog.Encode(global::LiteSim.Simulation.SimConfig.TickRate, entries);
+            byte[] encoded = RootMotionCatalog.Encode(global::LiteSim.Pipeline.SimConstants.TickRate, entries);
             RootMotionCatalog catalog = RootMotionCatalog.Load(encoded);
             Assert.AreEqual(2, catalog.Entries.Count);
             Assert.AreEqual(101, catalog.Entries[0].ActionId);
@@ -197,7 +197,7 @@ namespace LiteGame.Tests.EditMode
             var bytes = new byte[size];
             Encoding.ASCII.GetBytes("RMO1").CopyTo(bytes, 0);
             BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(4, 4), RootMotionCatalog.FormatVersion);
-            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(8, 4), global::LiteSim.Simulation.SimConfig.TickRate);
+            BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(8, 4), global::LiteSim.Pipeline.SimConstants.TickRate);
             BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(12, 4), entries.Length);
             int offset = HeaderSize;
             foreach (RootMotionEntry entry in entries)

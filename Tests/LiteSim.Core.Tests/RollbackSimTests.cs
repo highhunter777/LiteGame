@@ -1,15 +1,15 @@
 using LiteGame.Battle.Simulation.Prediction.Logic;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Input;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using System;
 using LiteSim;
 using Xunit;
-using LiteSim.Actions;
+using LiteSim.Action;
 using LiteSim.World;
 
 
@@ -69,14 +69,14 @@ namespace LiteSim.Tests
         }
 
         /// <summary>真值直跑：全程真实输入、无预测无回滚；seq[f] = 执行完第 f 步的 checksum。</summary>
-        private static (uint[] Checksums, SimWorldState Final) RunTruth(SimInputFrame[][] script, SimMapData map, SimWorldState world)
+        private static (uint[] Checksums, WorldState Final) RunTruth(SimInputFrame[][] script, MapData map, WorldState world)
         {
             int n = script.Length - 1;
             var seq = new uint[n + 1];
             for (int f = 1; f <= n; f++)
             {
                 var inputs = (SimInputFrame[])script[f].Clone(); // Step 就地排序——不污染脚本
-                SimStep.Step(world, map, inputs, CombatValues.Default, WeaponTable.Default);
+                SimStep.Step(world, map, inputs, CombatConfig.Default, WeaponCatalog.Default);
                 seq[f] = SimChecksum.ComputeChecksum(world);
             }
             return (seq, world);
@@ -91,16 +91,16 @@ namespace LiteSim.Tests
         }
 
         /// <summary>延迟确认驱动：tick t 开头确认步 k = t-delay+1（k≥1）；尾部 delay 步逐帧排水。</summary>
-        private static RollbackSim RunDelayed(SimInputFrame[][] script, SimMapData map, long[] players, int delay)
+        private static RollbackSim RunDelayed(SimInputFrame[][] script, MapData map, long[] players, int delay)
         {
             int n = script.Length - 1;
-            var sim = new RollbackSim(SimChecksumBaselineSpec.BuildWorld(), map, IdentityTemplate(players), CombatValues.Default, WeaponTable.Default);
+            var sim = new RollbackSim(SimChecksumBaselineSpec.BuildWorld(), map, IdentityTemplate(players), CombatConfig.Default, WeaponCatalog.Default);
 
             for (int t = 0; t < n; t++)
             {
                 int k = t - delay + 1;
                 if (k >= 1) sim.OnRealInput(k, script[k]);
-                sim.Tick(SimConfig.Dt);
+                sim.Tick(SimConstants.Dt);
             }
             for (int k = n - delay + 1; k <= n; k++) // 尾部排水：剩余 delay 步逐帧确认（Tick(0) 重置回滚窗口）
             {
@@ -110,7 +110,7 @@ namespace LiteSim.Tests
             return sim;
         }
 
-        private static (SimMapData Map, long[] Players) Scenario()
+        private static (MapData Map, long[] Players) Scenario()
         {
             var map = SimChecksumBaselineSpec.BuildMap();
             var world = SimChecksumBaselineSpec.BuildWorld();
@@ -133,7 +133,7 @@ namespace LiteSim.Tests
             AssertWorldsElementWiseEqual(sim.State, truthFinal);   // 终态逐元素一致（§9 验收）
 
             // 决策⑨：重放段逐帧修正——环内最近 9 帧 checksum 与真值逐帧对齐
-            var probe = new SimWorldState();
+            var probe = new WorldState();
             for (int f = StepCount - Delay; f <= StepCount; f++)
             {
                 Assert.True(sim.Ring.TryRestore(f, probe));
@@ -162,7 +162,7 @@ namespace LiteSim.Tests
             // 预发契约（客户端在步进前上行"即将执行的沿用帧"）：本渲染帧走 2 步时—— 第 1 步执行真实输入、第 2 步执行沿用形（Buttons 只留连续意图位）。
             var (map, players) = Scenario();
             var sim = new RollbackSim(SimChecksumBaselineSpec.BuildWorld(), map, IdentityTemplate(players),
-                CombatValues.Default, WeaponTable.Default);
+                CombatConfig.Default, WeaponCatalog.Default);
 
             var want = new SimInputFrame
             {
@@ -176,8 +176,8 @@ namespace LiteSim.Tests
             row[1] = new SimInputFrame { EntityId = players[1] };
             sim.OnRealInput(1, row);                               // 第 1 帧真实输入（含开火位与瞄准）
 
-            Assert.Equal(2, sim.PeekSteps(2.5f * SimConfig.Dt));   // 预发帧数口径：本渲染帧 2 步
-            sim.Tick(2.5f * SimConfig.Dt);
+            Assert.Equal(2, sim.PeekSteps(2.5f * SimConstants.Dt));   // 预发帧数口径：本渲染帧 2 步
+            sim.Tick(2.5f * SimConstants.Dt);
 
             Assert.True(sim.TryGetExecutedInput(1, players[0], out SimInputFrame f1));
             Assert.True(sim.TryGetExecutedInput(2, players[0], out SimInputFrame f2));
@@ -196,12 +196,12 @@ namespace LiteSim.Tests
             var (map, players) = Scenario();
             var script = MakeScript(ScriptSeed, 30, players);
 
-            var sim = new RollbackSim(SimChecksumBaselineSpec.BuildWorld(), map, IdentityTemplate(players), CombatValues.Default, WeaponTable.Default);
+            var sim = new RollbackSim(SimChecksumBaselineSpec.BuildWorld(), map, IdentityTemplate(players), CombatConfig.Default, WeaponCatalog.Default);
             for (int t = 0; t <= 10; t++)
             {
                 int k = t - Delay;                                 // 延迟 9：tick t 确认步 k = t-8（Frame==t）
                 if (k >= 1) sim.OnRealInput(k, script[k]);
-                sim.Tick(SimConfig.Dt);
+                sim.Tick(SimConstants.Dt);
             }
 
             // tick 9 确认步 1：target = 帧 0 已被帧 9 逐出（容量 9 持帧 1..9）→ 越界 → 停预测
@@ -209,14 +209,14 @@ namespace LiteSim.Tests
             Assert.Equal(1, sim.HaltCount);
 
             int frozen = sim.State.Frame;                           // = 9
-            sim.Tick(SimConfig.Dt);
-            sim.Tick(SimConfig.Dt);
+            sim.Tick(SimConstants.Dt);
+            sim.Tick(SimConstants.Dt);
             Assert.Equal(frozen, sim.State.Frame);                  // 停预测期间不推进
 
             // 决策④恢复语义：未来步真实输入到达 → 解锁续跑（不可恢复的过去由 M10 权威快照覆盖兜底）
             sim.OnRealInput(frozen + 5, script[30]);
             Assert.False(sim.Halted);
-            sim.Tick(SimConfig.Dt);
+            sim.Tick(SimConstants.Dt);
             Assert.Equal(frozen + 1, sim.State.Frame);               // 续跑推进
         }
 
@@ -228,8 +228,8 @@ namespace LiteSim.Tests
             var (map, players) = Scenario();
             var script = MakeScript(ScriptSeed, 10, players);
 
-            var sim = new RollbackSim(SimChecksumBaselineSpec.BuildWorld(), map, IdentityTemplate(players), CombatValues.Default, WeaponTable.Default);
-            for (int t = 0; t < 5; t++) sim.Tick(SimConfig.Dt);     // 步 1..5 全预测推进（Frame=5，环持帧 0..5）
+            var sim = new RollbackSim(SimChecksumBaselineSpec.BuildWorld(), map, IdentityTemplate(players), CombatConfig.Default, WeaponCatalog.Default);
+            for (int t = 0; t < 5; t++) sim.Tick(SimConstants.Dt);     // 步 1..5 全预测推进（Frame=5，环持帧 0..5）
 
             // 同一渲染帧内 3 次不符确认 → 恰回滚 2 次、第 3 次丢弃
             sim.OnRealInput(1, OtherThan(script[1]));
@@ -259,7 +259,7 @@ namespace LiteSim.Tests
 
         /// <summary>逐元素比较两个世界（含全部槽位逻辑字段与平面数组——"完全一致"的可执行形态；
         /// 覆盖公共战斗面与全部运行态数组/Match）。</summary>
-        private static void AssertWorldsElementWiseEqual(SimWorldState a, SimWorldState b)
+        private static void AssertWorldsElementWiseEqual(WorldState a, WorldState b)
         {
             Assert.Equal(b.Frame, a.Frame);
             Assert.Equal(b.RngState, a.RngState);
@@ -270,7 +270,7 @@ namespace LiteSim.Tests
             Assert.Equal(b.Match.Round, a.Match.Round);
             Assert.Equal(b.Match.Winner, a.Match.Winner);
 
-            for (int i = 0; i < SimConfig.MaxEntities; i++)
+            for (int i = 0; i < SimConstants.MaxEntities; i++)
             {
                 Assert.Equal(b.Entities[i].Id, a.Entities[i].Id);
                 Assert.Equal(b.Entities[i].Pos.X, a.Entities[i].Pos.X);
@@ -332,20 +332,20 @@ namespace LiteSim.Tests
         public void 和解口径_私有面差异不触发和解()
         {
             var (map, players) = Scenario();
-            var sim = new RollbackSim(SimChecksumBaselineSpec.BuildWorld(), map, IdentityTemplate(players), CombatValues.Default, WeaponTable.Default);
-            for (int t = 0; t < 5; t++) sim.Tick(SimConfig.Dt);   // 帧 0..5（环内）
+            var sim = new RollbackSim(SimChecksumBaselineSpec.BuildWorld(), map, IdentityTemplate(players), CombatConfig.Default, WeaponCatalog.Default);
+            for (int t = 0; t < 5; t++) sim.Tick(SimConstants.Dt);   // 帧 0..5（环内）
             int frame = sim.State.Frame;
 
-            var authoritative = new SimWorldState();
+            var authoritative = new WorldState();
             sim.State.CopyTo(authoritative);
 
             // 服务器侧私有面推进（开火扣弹/技能 CD/拾取/资源/随机数）——客户端**永远无法重建**：
             // 全量口径必变，和解锚点（公共口径）不得包含，否则每份快照必假和解
             int slot = (int)(players[0] & 0xFFFFL);
-            authoritative.Weapons[slot * SimConfig.WeaponSlotsPerEntity].MagAmmo = 29;
-            authoritative.Actions[slot * SimConfig.ActionSlotsPerEntity + 2].CooldownEnd = 600;
-            authoritative.Status[slot * SimConfig.StatusSlotsPerEntity].Param = 60;
-            authoritative.MatchBag[slot * SimConfig.MatchBagSlotsPerEntity].ItemDefId = 701;
+            authoritative.Weapons[slot * SimConstants.WeaponSlotsPerEntity].MagAmmo = 29;
+            authoritative.Actions[slot * SimConstants.ActionSlotsPerEntity + 2].CooldownEnd = 600;
+            authoritative.Status[slot * SimConstants.StatusSlotsPerEntity].Param = 60;
+            authoritative.MatchBag[slot * SimConstants.MatchBagSlotsPerEntity].ItemDefId = 701;
             authoritative.Resources[slot] = 5;
             authoritative.RngState ^= 0xABUL;
             Assert.NotEqual(SimChecksum.ComputeChecksum(sim.State), SimChecksum.ComputeChecksum(authoritative));
@@ -358,17 +358,17 @@ namespace LiteSim.Tests
         public void 和解口径_公共面差异触发和解并采纳权威()
         {
             var (map, players) = Scenario();
-            var sim = new RollbackSim(SimChecksumBaselineSpec.BuildWorld(), map, IdentityTemplate(players), CombatValues.Default, WeaponTable.Default);
-            for (int t = 0; t < 5; t++) sim.Tick(SimConfig.Dt);
+            var sim = new RollbackSim(SimChecksumBaselineSpec.BuildWorld(), map, IdentityTemplate(players), CombatConfig.Default, WeaponCatalog.Default);
+            for (int t = 0; t < 5; t++) sim.Tick(SimConstants.Dt);
             int frame = sim.State.Frame;
 
-            var authoritative = new SimWorldState();
+            var authoritative = new WorldState();
             sim.State.CopyTo(authoritative);
             int slot = (int)(players[0] & 0xFFFFL);
             authoritative.Entities[slot].Shield = 60;          // 服务器护盾事实（公共面）
             authoritative.Entities[slot].Kills = 3;
-            authoritative.Actions[slot * SimConfig.ActionSlotsPerEntity].ActionId = 301;
-            authoritative.Actions[slot * SimConfig.ActionSlotsPerEntity].Phase = ActionPhase.Active;
+            authoritative.Actions[slot * SimConstants.ActionSlotsPerEntity].ActionId = 301;
+            authoritative.Actions[slot * SimConstants.ActionSlotsPerEntity].Phase = ActionPhase.Active;
             authoritative.Match.Timer = 10800;
 
             Assert.True(sim.OnAuthoritativeSnapshot(frame, authoritative, SimChecksum.ComputePublicChecksum(authoritative)));
@@ -384,7 +384,7 @@ namespace LiteSim.Tests
         public void 补发读取_真实输入帧与追帧沿用帧都取得到_值与执行时一致()
         {
             var (map, players) = Scenario();
-            var sim = new RollbackSim(SimChecksumBaselineSpec.BuildWorld(), map, IdentityTemplate(players), CombatValues.Default, WeaponTable.Default);
+            var sim = new RollbackSim(SimChecksumBaselineSpec.BuildWorld(), map, IdentityTemplate(players), CombatConfig.Default, WeaponCatalog.Default);
 
             // 第 1 帧真实输入（早到入史）——含开火位，验证沿用帧的开火不预测掩码
             var real = new SimInputFrame[players.Length];
@@ -396,13 +396,13 @@ namespace LiteSim.Tests
             };
             real[1] = new SimInputFrame { EntityId = players[1] };
             sim.OnRealInput(1, real);
-            sim.Tick(SimConfig.Dt);                       // 执行第 1 帧（真实输入）
+            sim.Tick(SimConstants.Dt);                       // 执行第 1 帧（真实输入）
 
             Assert.True(sim.TryGetExecutedInput(1, players[0], out var usedReal));
             Assert.Equal(0.5f, usedReal.MoveX);
             Assert.Equal(SimInputFrame.ButtonFire | SimInputFrame.ButtonAim, usedReal.Buttons);
 
-            sim.Tick(SimConfig.Dt * 2f);                  // 一个渲染帧跑 2 个逻辑帧（第 2、3 帧沿用推进）
+            sim.Tick(SimConstants.Dt * 2f);                  // 一个渲染帧跑 2 个逻辑帧（第 2、3 帧沿用推进）
             Assert.Equal(3, sim.State.Frame);
 
             // 沿用帧读回的就是本地实际执行的那份：移动沿用、开火被 PredictedButtons 掩掉——
@@ -420,8 +420,8 @@ namespace LiteSim.Tests
         public void 补发读取_未执行帧与未知实体一律拒绝()
         {
             var (map, players) = Scenario();
-            var sim = new RollbackSim(SimChecksumBaselineSpec.BuildWorld(), map, IdentityTemplate(players), CombatValues.Default, WeaponTable.Default);
-            sim.Tick(SimConfig.Dt);                       // 执行第 1 帧（沿用零输入）
+            var sim = new RollbackSim(SimChecksumBaselineSpec.BuildWorld(), map, IdentityTemplate(players), CombatConfig.Default, WeaponCatalog.Default);
+            sim.Tick(SimConstants.Dt);                       // 执行第 1 帧（沿用零输入）
             Assert.Equal(1, sim.State.Frame);
 
             Assert.False(sim.TryGetExecutedInput(0, players[0], out _), "帧 0 是初始锚定，不是已执行步");

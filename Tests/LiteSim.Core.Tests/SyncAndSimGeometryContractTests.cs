@@ -1,4 +1,4 @@
-﻿using LiteSim.Combat.Config;
+using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using System;
 using System.Collections.Generic;
@@ -28,7 +28,7 @@ namespace LiteSim.Tests
 
         // ---- UT-04：LiteNet 不得再反向依赖判定内核 ----
 
-        // ---- UT-05：CombatValues 新增 Geometry 字段与 9 参构造 ----
+        // ---- UT-05：CombatConfig 新增 Geometry 字段与 9 参构造 ----
 
         // ---- UT-06：发布闸门——未 Publish 读 Loaded 必须抛 ----
 
@@ -38,11 +38,11 @@ namespace LiteSim.Tests
             ResetCombatConfigForTest();
             try
             {
-                Assert.Throws<InvalidOperationException>(() => { _ = CombatConfig.Loaded; });
+                Assert.Throws<InvalidOperationException>(() => { _ = CombatConfigPort.Loaded; });
 
-                CombatValues published = CombatValues.Default;
-                CombatConfig.Publish(published);
-                Assert.Equal(published.MoveSpeed, CombatConfig.Loaded.MoveSpeed);
+                CombatConfig published = CombatConfig.Default;
+                CombatConfigPort.Publish(published);
+                Assert.Equal(published.MoveSpeed, CombatConfigPort.Loaded.MoveSpeed);
             }
             finally
             {
@@ -50,9 +50,9 @@ namespace LiteSim.Tests
             }
         }
 
-        // ---- UT-07：CombatConfig.Geometry 非判定投影存在 ----
+        // ---- UT-07：CombatConfigPort.Geometry 非判定投影存在 ----
 
-        // ---- UT-08：旧几何常量与 MuzzleOrigin 必须从 CombatConfig 退役 ----
+        // ---- UT-08：旧几何常量与 MuzzleOrigin 必须从 CombatConfigPort 退役 ----
 
         // ---- UT-09：MatchTestRules 只删几何覆写，保留非几何 dev 覆写 ----
 
@@ -68,16 +68,16 @@ namespace LiteSim.Tests
             ResetCombatConfigForTest();
             try
             {
-                Assert.False(CombatConfig.HasPublished);
-                Assert.False(CombatConfig.TryGetLoaded(out _));
-                Assert.Equal(CombatValues.Default.Geometry.BodyRadius, CombatConfig.Geometry.BodyRadius);
+                Assert.False(CombatConfigPort.HasPublished);
+                Assert.False(CombatConfigPort.TryGetLoaded(out _));
+                Assert.Equal(CombatConfig.Default.Geometry.BodyRadius, CombatConfigPort.Geometry.BodyRadius);
 
-                var values = new CombatValues(5f, -9.8f, 100f, 25, 1, 100, 2.5f, 60, CombatGeometry.Default);
-                CombatConfig.Publish(values);
-                Assert.True(CombatConfig.HasPublished);
-                Assert.True(CombatConfig.TryGetLoaded(out CombatValues loaded));
+                var values = new CombatConfig(5f, -9.8f, 100f, 25, 1, 100, 2.5f, 60, CombatGeometry.Default);
+                CombatConfigPort.Publish(values);
+                Assert.True(CombatConfigPort.HasPublished);
+                Assert.True(CombatConfigPort.TryGetLoaded(out CombatConfig loaded));
                 Assert.Equal(values.MoveSpeed, loaded.MoveSpeed);
-                Assert.Equal(values.Geometry.HitscanRadius, CombatConfig.Geometry.HitscanRadius);
+                Assert.Equal(values.Geometry.HitscanRadius, CombatConfigPort.Geometry.HitscanRadius);
             }
             finally
             {
@@ -90,7 +90,7 @@ namespace LiteSim.Tests
         private static void ResetCombatConfigForTest()
         {
             // 施工后应为 internal static ResetForTests()（InternalsVisibleTo）；基线没有 → 反射为 null，跳过。
-            MethodInfo reset = typeof(CombatConfig).GetMethod("ResetForTests",
+            MethodInfo reset = typeof(CombatConfigPort).GetMethod("ResetForTests",
                 BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
             reset?.Invoke(null, null);
         }

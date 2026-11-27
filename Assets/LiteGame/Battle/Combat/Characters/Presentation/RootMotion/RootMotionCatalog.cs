@@ -5,7 +5,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using LiteSim;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 
 
 namespace LiteGame.Battle.Combat.Characters.Presentation.RootMotion
@@ -48,7 +48,7 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.RootMotion
         /// <summary>条目表（按 ActionId 升序；只读视图——装载结果不再变更）。</summary>
         public IReadOnlyList<RootMotionEntry> Entries => _entries;
 
-        /// <summary>产物声明的采样率（装载期已断言等于 <see cref="SimConfig.TickRate"/>）。</summary>
+        /// <summary>产物声明的采样率（装载期已断言等于 <see cref="SimConstants.TickRate"/>）。</summary>
         public int TickRate => _tickRate;
 
         /// <summary>整段输入字节的 SHA-256（小写十六进制，64 字符）——对局准入/发布对账用。</summary>
@@ -70,9 +70,9 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.RootMotion
                 throw new InvalidDataException("根位移产物格式版本不支持：" + version + "（期望 " + FormatVersion + "）");
 
             int tickRate = ReadInt32(bytes, ref offset, "tickRate");
-            if (tickRate != SimConfig.TickRate)
+            if (tickRate != SimConstants.TickRate)
                 throw new InvalidDataException("根位移产物 tickRate=" + tickRate
-                    + " 与 Sim 逻辑帧率 " + SimConfig.TickRate + " 不一致");
+                    + " 与 Sim 逻辑帧率 " + SimConstants.TickRate + " 不一致");
 
             int entryCount = ReadInt32(bytes, ref offset, "entryCount");
             if (entryCount <= 0 || entryCount > MaxEntries)
@@ -143,9 +143,9 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.RootMotion
         /// <see cref="InvalidDataException"/> 混用）。</summary>
         public static byte[] Encode(int tickRate, IReadOnlyList<RootMotionEntry> entries)
         {
-            if (tickRate != SimConfig.TickRate)
+            if (tickRate != SimConstants.TickRate)
                 throw new ArgumentOutOfRangeException(nameof(tickRate), tickRate,
-                    "根位移产物采样率必须等于 Sim 逻辑帧率 " + SimConfig.TickRate);
+                    "根位移产物采样率必须等于 Sim 逻辑帧率 " + SimConstants.TickRate);
             if (entries == null) throw new ArgumentNullException(nameof(entries));
             if (entries.Count <= 0 || entries.Count > MaxEntries)
                 throw new ArgumentException("根位移条目数须在 1.." + MaxEntries + "：" + entries.Count, nameof(entries));

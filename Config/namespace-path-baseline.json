@@ -1,0 +1,695 @@
+{
+ "rule": "AR1 路径 = 命名空间：目录逐段等于 namespace（零例外）；存量棘轮只减不增",
+ "guard": "python scripts/gate/namespace-path.py",
+ "generator": "python scripts/gate/namespace-path.py --update-baseline",
+ "version": 1,
+ "generatedAt": "2026-11-27T12:48:08+08:00",
+ "gitHead": "2dceebbaab0b7d05f751f11bf59d5263f293584c",
+ "dirty": true,
+ "scope": [
+  "Assets/LiteGame",
+  "Assets/LiteTesting",
+  "Assets/Tests",
+  "Assets/LiteFramework",
+  "Packages/com.litegame.shared/Runtime/Net",
+  "Packages/com.litegame.shared/Runtime/Sim",
+  "Packages/com.litegame.shared/Runtime/Protocol",
+  "Packages/com.litegame.shared/Runtime/Codec",
+  "Packages/com.litegame.shared/Editor",
+  "Server/Core",
+  "Server/Features",
+  "Server/Apps",
+  "Server/ReplayTool"
+ ],
+ "dirNameReportOnly": [
+  "Services"
+ ],
+ "noIntentReportOnly": {
+  "Core": 36,
+  "Services": 30
+ },
+ "counts": {
+  "filesScanned": 730,
+  "total": 109,
+  "namespace": 103,
+  "no-namespace": 6,
+  "dir-name": 0,
+  "path-segment": 0
+ },
+ "items": [
+  {
+   "kind": "namespace",
+   "file": "Assets/LiteTesting/Core/DeterministicRandom.cs",
+   "expected": "LiteTesting.Core",
+   "actual": "LiteTesting"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/LiteTesting/Core/Eventually.cs",
+   "expected": "LiteTesting.Core",
+   "actual": "LiteTesting"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/LiteTesting/Core/TestCategory.cs",
+   "expected": "LiteTesting.Core",
+   "actual": "LiteTesting"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/LiteTesting/Core/TestRunSettings.cs",
+   "expected": "LiteTesting.Core",
+   "actual": "LiteTesting"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/LiteTesting/Core/TestScope.cs",
+   "expected": "LiteTesting.Core",
+   "actual": "LiteTesting"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/LiteTesting/Editor/UnityTestBase.cs",
+   "expected": "LiteTesting",
+   "actual": "LiteTesting.Unity"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/LiteTesting/Editor/UnityTestScope.cs",
+   "expected": "LiteTesting",
+   "actual": "LiteTesting.Unity"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/LiteTesting/Runtime/PlayModeTestScope.cs",
+   "expected": "LiteTesting",
+   "actual": "LiteTesting.Unity"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/LiteTesting/Runtime/PlayModeTicker.cs",
+   "expected": "LiteTesting",
+   "actual": "LiteTesting.Unity"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Battle/Crosshair/BattleCrosshairEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Battle.Crosshair",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Battle/Fx/BattleLaserEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Battle.Fx",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Battle/Fx/VfxServiceEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Battle.Fx",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Battle/Hud/BattleHudMenuEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Battle.Hud",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Battle/Hud/BattleViewAssetsEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Battle.Hud",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Battle/Hud/Feed/BattleDamageNumberEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Battle.Hud.Feed",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Battle/Hud/Feed/BattleRankingConsistencyEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Battle.Hud.Feed",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Battle/Net/BattleRemoteFireEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Battle.Net",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Battle/Net/MatchLoopLeakEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Battle.Net",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Battle/Session/BattleRunPortEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Battle.Session",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Battle/Session/BattleSessionEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Battle.Session",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Battle/Weapon/WeaponGripCatalogEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Battle.Weapon",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Battle/Weapon/WeaponGripConstraintEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Battle.Weapon",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Build/DeployBakeEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Build",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Build/SymbolArchiverEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Build",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Camera/CameraAspectLetterboxEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Camera",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Camera/Tps/Aim/TpsAimPointEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Camera.Tps.Aim",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Camera/Tps/Aim/TpsCrosshairCenterEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Camera.Tps.Aim",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Camera/Tps/Rig/TpsBattleRigEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Camera.Tps.Rig",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Camera/Tps/Rig/TpsCameraLookEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Camera.Tps.Rig",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Camera/Tps/Rig/TpsPointerLockEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Camera.Tps.Rig",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Character/Anim/CharacterLocomotionEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Character.Anim",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Character/Anim/DeathAnimEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Character.Anim",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Character/Assets/CharacterAssetEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Character.Assets",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Character/Assets/RootMotionCatalogEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Character.Assets",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Config/ConfigCandidateConfigEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Config",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Config/ConfigSnapshotEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Config",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Config/MatchRulesSeederEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Config",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Content/Activation/ActivationRecordEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Content.Activation",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Content/Activation/BundleDevIsolationEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Content.Activation",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Content/Candidate/CandidateBundleRootResolverEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Content.Candidate",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Content/Candidate/HttpCandidateFetcherEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Content.Candidate",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Content/Candidate/HttpCandidateProviderEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Content.Candidate",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Content/Release/ContentDeployConfigEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Content.Release",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Content/Release/ReleaseLayoutEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Content.Release",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Content/Release/SignedCandidateEnvelopeEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Content.Release",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Content/Runtime/ContentRuntimeAdaptersEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Content.Runtime",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Content/Runtime/YooAssetContentServiceEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Content.Runtime",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Debug/ClientDiagnosticsBundleTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Debug",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Debug/DebugKernelEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Debug",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Debug/DevHotkeyEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Debug",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Debug/LogContextEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Debug",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Debug/Net/NetworkDebugEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Debug.Net",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Debug/Net/WeakNetWiringEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Debug.Net",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Flow/RoomFlow/Cleanup/RoomFlowCleanupDoubles.cs",
+   "expected": "LiteGame.Tests.EditMode.Flow.RoomFlow.Cleanup",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Flow/RoomFlow/Cleanup/RoomFlowCleanupFailureTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Flow.RoomFlow.Cleanup",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Flow/RoomFlow/Cleanup/RoomFlowLeaveMatchAsyncTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Flow.RoomFlow.Cleanup",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Flow/RoomFlow/Cleanup/RoomFlowLoadingCancelTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Flow.RoomFlow.Cleanup",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Flow/RoomFlow/Cleanup/RoomFlowMatchDomainTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Flow.RoomFlow.Cleanup",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Flow/RoomFlow/Failure/RoomFlowBridgeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Flow.RoomFlow.Failure",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Flow/RoomFlow/Failure/RoomFlowFailureTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Flow.RoomFlow.Failure",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Flow/RoomFlow/RoomFlowEntryTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Flow.RoomFlow",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Flow/RoomFlow/RoomFlowLifecycleTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Flow.RoomFlow",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Flow/RoomFlow/RoomFlowRig.cs",
+   "expected": "LiteGame.Tests.EditMode.Flow.RoomFlow",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Flow/RoomFlow/RoomFlowTestDoubles.cs",
+   "expected": "LiteGame.Tests.EditMode.Flow.RoomFlow",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Flow/RoomFlow/RoomFlowTicketTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Flow.RoomFlow",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Framework/Presentation/PresentationLifecycleEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Framework.Presentation",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Framework/Presentation/PresentationOwnershipEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Framework.Presentation",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Map/MapProviderEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Map",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Map/MapSceneReconciliationEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Map",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Meta/MetaClientEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Meta",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Meta/MetaDeployConfigEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Meta",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Meta/MetaEntryEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Meta",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Platform/AndroidPlatformSettingsEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Platform",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Platform/AppLifetimeEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Platform",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Platform/GameEntryEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Platform",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Platform/InputServiceSamplingEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Platform",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Shared/GameObjectPoolEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Shared",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Shared/LiteTestingFrameworkEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Shared",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Shared/LocalHttpTestServer.cs",
+   "expected": "LiteGame.Tests.EditMode.Shared",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Sim/IeeeBaselineEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Sim",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Sim/SimMapBakerEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Sim",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/Tooling/ToolWriteScopeEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.Tooling",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/UI/Acceptance/UIU1EditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.UI.Acceptance",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/UI/Dialog/ConfirmDialogRouterEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.UI.Dialog",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/UI/Dialog/DialogServiceEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.UI.Dialog",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/UI/Feedback/FeedbackServiceEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.UI.Feedback",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/UI/Navigation/UIFocusEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.UI.Navigation",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/UI/Navigation/UINavModalEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.UI.Navigation",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/UI/Navigation/UITransitionEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.UI.Navigation",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/UI/Visual/SpriteReferenceHygieneEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.UI.Visual",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/UI/Visual/VisualSingleSourceEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.UI.Visual",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/EditMode/UI/Widget/Runtime/SafeAreaEditModeTests.cs",
+   "expected": "LiteGame.Tests.EditMode.UI.Widget.Runtime",
+   "actual": "LiteGame.Tests.EditMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/UI/PlayMode/Battle/BattleSmokePlayModeTests.cs",
+   "expected": "LiteGame.Tests.UI.PlayMode.Battle",
+   "actual": "LiteGame.Tests.UI.PlayMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/UI/PlayMode/Battle/SampleTripleChainPlayModeTests.cs",
+   "expected": "LiteGame.Tests.UI.PlayMode.Battle",
+   "actual": "LiteGame.Tests.UI.PlayMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/UI/PlayMode/Boot/DevSurfacePlayModeTests.cs",
+   "expected": "LiteGame.Tests.UI.PlayMode.Boot",
+   "actual": "LiteGame.Tests.UI.PlayMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/UI/PlayMode/Presentation/AnimationResourcePlayModeTests.cs",
+   "expected": "LiteGame.Tests.UI.PlayMode.Presentation",
+   "actual": "LiteGame.Tests.UI.PlayMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/UI/PlayMode/Presentation/EntityLifecyclePlayModeTests.cs",
+   "expected": "LiteGame.Tests.UI.PlayMode.Presentation",
+   "actual": "LiteGame.Tests.UI.PlayMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/UI/PlayMode/Presentation/FeedbackSurfacePlayModeTests.cs",
+   "expected": "LiteGame.Tests.UI.PlayMode.Presentation",
+   "actual": "LiteGame.Tests.UI.PlayMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/UI/PlayMode/Presentation/SceneAndPresentationPlayModeTests.cs",
+   "expected": "LiteGame.Tests.UI.PlayMode.Presentation",
+   "actual": "LiteGame.Tests.UI.PlayMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/UI/PlayMode/UI/Page/CSharpPagePlayModeTests.cs",
+   "expected": "LiteGame.Tests.UI.PlayMode.UI.Page",
+   "actual": "LiteGame.Tests.UI.PlayMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/UI/PlayMode/UI/SettingsPagePlayModeTests.cs",
+   "expected": "LiteGame.Tests.UI.PlayMode.UI",
+   "actual": "LiteGame.Tests.UI.PlayMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/UI/PlayMode/UI/State/NavigationPlayModeTests.cs",
+   "expected": "LiteGame.Tests.UI.PlayMode.UI.State",
+   "actual": "LiteGame.Tests.UI.PlayMode"
+  },
+  {
+   "kind": "namespace",
+   "file": "Assets/Tests/UI/PlayMode/UI/Widget/UIBehaviorPlayModeTests.cs",
+   "expected": "LiteGame.Tests.UI.PlayMode.UI.Widget",
+   "actual": "LiteGame.Tests.UI.PlayMode"
+  },
+  {
+   "kind": "no-namespace",
+   "file": "Assets/LiteFramework/Core/AssemblyInfo.cs",
+   "expected": "LiteFramework.Core",
+   "actual": ""
+  },
+  {
+   "kind": "no-namespace",
+   "file": "Assets/LiteGame/App/AssemblyInfo.cs",
+   "expected": "LiteGame.App",
+   "actual": ""
+  },
+  {
+   "kind": "no-namespace",
+   "file": "Assets/LiteGame/Editor/AssemblyInfo.cs",
+   "expected": "LiteGame.Editor",
+   "actual": ""
+  },
+  {
+   "kind": "no-namespace",
+   "file": "Server/Apps/GameRoom/Properties/AssemblyInfo.cs",
+   "expected": "Server.Apps.GameRoom.Properties",
+   "actual": ""
+  },
+  {
+   "kind": "no-namespace",
+   "file": "Server/Apps/Meta/Properties/AssemblyInfo.cs",
+   "expected": "Server.Apps.Meta.Properties",
+   "actual": ""
+  },
+  {
+   "kind": "no-namespace",
+   "file": "Server/Features/Properties/AssemblyInfo.cs",
+   "expected": "Server.Features.Properties",
+   "actual": ""
+  }
+ ]
+}

@@ -146,9 +146,9 @@ namespace Tools.DisciplineScan
         /// R13：数值读口禁读（机制面）——技术债 #1 防复辟（见枚举注释）。
         /// </summary>
         private static readonly Regex R13Regex = new Regex(
-            @"\bCombatConfig\s*\.\s*(?:MoveSpeed|Gravity|HitscanRange|BaseDamage|DamageSpread|EntityHp|AimMoveSpeed|FireStanceFrames|Loaded|Publish)\b" +
-            @"|\bMovementConfig\s*\.\s*\w+" +
-            @"|\bWeaponConfig\s*\.\s*(?:Default|TryGet|Loaded|Publish)\b",
+            @"\bCombatConfigPort\s*\.\s*(?:MoveSpeed|Gravity|HitscanRange|BaseDamage|DamageSpread|EntityHp|AimMoveSpeed|FireStanceFrames|Loaded|Publish)\b" +
+            @"|\bMovementConfigPort\s*\.\s*\w+" +
+            @"|\bWeaponCatalogPort\s*\.\s*(?:Default|TryGet|Loaded|Publish)\b",
             RegexOptions.Compiled);
 
         /// <summary>

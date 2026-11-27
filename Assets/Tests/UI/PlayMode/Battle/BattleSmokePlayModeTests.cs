@@ -12,7 +12,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using LiteGame.Battle.World.View;
-using LiteGame.Battle.Dev.Session;
+using LiteGame.Dev.Cheats;
+using LiteGame.Dev.LocalTest;
 using LiteGame.App;
 using LiteGame.App.GameFlow.Stages;
 using LiteGame.App.GameFlow.Recovery;
@@ -187,7 +188,7 @@ namespace LiteGame.Tests.UI.PlayMode
             _originalScenes.Clear(); _ownsBoot = false;
             for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
                 _originalScenes.Add(UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).handle);
-            _originalTestModeActive = global::LiteGame.Battle.Dev.Session.TestModeRuntime.Current.Active;
+            _originalTestModeActive = global::LiteGame.Dev.Cheats.TestModeRuntime.Current.Active;
             yield return null;
         }
 
@@ -213,7 +214,7 @@ namespace LiteGame.Tests.UI.PlayMode
                     var unload = UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(scene);
                     if (unload != null) yield return unload;
                 }
-            global::LiteGame.Battle.Dev.Session.TestModeRuntime.Current.Active = _originalTestModeActive;
+            global::LiteGame.Dev.Cheats.TestModeRuntime.Current.Active = _originalTestModeActive;
             for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
                 Assert.IsTrue(_originalScenes.Contains(UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).handle), "Test-owned scene leaked");
         }
@@ -527,7 +528,7 @@ namespace LiteGame.Tests.UI.PlayMode
                     { row.actionEnabled = _aim.enabled; row.actionPressed = _aim.IsPressed(); row.actionValue = _aim.ReadValue<float>(); row.activeDevice = _aim.activeControl?.device.deviceId ?? 0; }
                     if (_root?.Input != null)
                     { row.pendingAim = (_root.Input.Pending.Buttons & LiteSim.Input.SimInputFrame.ButtonAim) != 0; row.blocked = _root.Input.IsBlocked; }
-                    var context = LiteGame.Battle.Dev.Diagnostics.BattleDiagnostics.Current;
+                    var context = LiteGame.Dev.Diagnostics.BattleDiagnostics.Current;
                     row.simFrame = row.authorityFrame = row.snapshotFrame = row.viewFrame = -1;
                     if (context != null)
                     {

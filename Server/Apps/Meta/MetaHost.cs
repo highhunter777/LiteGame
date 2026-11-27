@@ -10,6 +10,7 @@ using Microsoft.Extensions.Options;
 using Server.Apps.Meta.Endpoints;
 using Server.Apps.Meta.Auth.Http;
 using Server.Apps.Meta.Lobby.Http;
+using Server.Apps.Meta.Matchmaking.Http;
 using Server.Apps.Meta.Profile.Http;
 using MetaOps = Server.Apps.Meta.Ops.Ops;
 
@@ -48,6 +49,7 @@ namespace Server.Apps.Meta
 
             app.Use(CountRequestsAsync);
             AuthEndpoints.UseGuestLoginRateLimit(app);
+            HttpAuth.UsePlayerAccountRateLimit(app);
             // 挂载形态统一（P2 批二）：健康端点与业务端点同走 XxxEndpoints.Map——
             // 宿主只留挂载序，不再有"私有方法挂载的一类端点"。
             HealthEndpoints.Map(app);
@@ -56,6 +58,7 @@ namespace Server.Apps.Meta
             if (boot.EnableSampleEndpoints) SampleEndpoints.Map(app);
             AuthEndpoints.Map(app);
             LobbyEndpoints.Map(app);
+            MatchmakingEndpoints.Map(app);
             SettlementEndpoints.Map(app);
             return app;
         }

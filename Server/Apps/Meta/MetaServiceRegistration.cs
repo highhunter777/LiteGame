@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 using Server.Apps.Meta.Auth;
 using Server.Apps.Meta.Lobby;
+using Server.Apps.Meta.Matchmaking;
 using Server.Apps.Meta.Ops;
 using Server.Apps.Meta.Profile;
 using Server.Apps.Meta.Storage;
@@ -106,6 +107,9 @@ namespace Server.Apps.Meta
             });
             services.AddSingleton<IInstanceRegistration, ActorInstanceRegistration>();
             services.AddSingleton<ILobbyRequests>(sp => sp.GetRequiredService<LobbyMailbox>());
+            services.AddSingleton(sp => new MatchmakingService(
+                sp.GetRequiredService<ILobbyRequests>(),
+                () => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
             services.AddHostedService<LobbyMailbox>(sp => sp.GetRequiredService<LobbyMailbox>());
         }
 

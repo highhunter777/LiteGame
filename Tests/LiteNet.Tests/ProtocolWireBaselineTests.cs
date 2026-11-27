@@ -127,13 +127,13 @@ namespace LiteNet.Tests
 
             foreach (PacketType type in Enum.GetValues(typeof(PacketType)))
             {
-                if (type == PacketType.None)
+                if (type == PacketType.None || type == PacketType.StateSnapshot)
                     continue;
                 for (int variant = 0; variant <= 2; variant++)
                     Assert.Contains((type, variant), covered);
             }
 
-            Assert.Equal(51, covered.Count);
+            Assert.Equal(48, covered.Count);
         }
 
         [Fact]

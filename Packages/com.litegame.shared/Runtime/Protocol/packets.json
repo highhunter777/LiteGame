@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "reservedIds": [7],
+  "packets": [
+    { "id": 1,  "name": "Join",               "proto": "JoinRequest",        "channel": "Reliable",   "direction": "C2S" },
+    { "id": 2,  "name": "JoinAck",            "proto": "JoinAck",            "channel": "Reliable",   "direction": "S2C" },
+    { "id": 3,  "name": "StartGame",          "proto": "StartGame",          "channel": "Reliable",   "direction": "S2C" },
+    { "id": 4,  "name": "Input",              "proto": "InputMessage",       "channel": "Unreliable", "direction": "C2S" },
+    { "id": 5,  "name": "StateSnapshot",      "binary": true,                  "channel": "Unreliable", "direction": "S2C" },
+    { "id": 6,  "name": "MismatchReport",     "proto": "MismatchReport",     "channel": "Reliable",   "direction": "C2S" },
+    { "id": 8,  "name": "Leave",              "proto": "Leave",              "channel": "Reliable",   "direction": "C2S" },
+    { "id": 9,  "name": "ReconnectRequest",   "proto": "ReconnectRequest",   "channel": "Reliable",   "direction": "C2S" },
+    { "id": 10, "name": "ReconnectResponse",  "proto": "ReconnectResponse",  "channel": "Reliable",   "direction": "S2C" },
+    { "id": 11, "name": "RestoreComplete",    "proto": "RestoreComplete",    "channel": "Reliable",   "direction": "C2S" },
+    { "id": 12, "name": "MatchEnded",         "proto": "MatchEnded",         "channel": "Reliable",   "direction": "S2C" },
+    { "id": 13, "name": "StartMatchRequest",  "proto": "StartMatchRequest",  "channel": "Reliable",   "direction": "C2S" },
+    { "id": 14, "name": "StartMatchResponse", "proto": "StartMatchResponse", "channel": "Reliable",   "direction": "S2C" },
+    { "id": 15, "name": "OwnerChanged",       "proto": "OwnerChanged",       "channel": "Reliable",   "direction": "S2C" },
+    { "id": 16, "name": "Heartbeat",          "proto": "Heartbeat",          "channel": "Unreliable", "direction": "Both" },
+    { "id": 17, "name": "RoomSeats",          "proto": "RoomSeats",          "channel": "Reliable",   "direction": "S2C" },
+    { "id": 18, "name": "CombatEvents",       "proto": "CombatEventBatch",   "channel": "Unreliable", "direction": "S2C" }
+  ]
+}

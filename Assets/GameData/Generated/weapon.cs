@@ -12,9 +12,12 @@ using Luban;
 
 namespace cfg
 {
-public sealed partial class weapon : Luban.BeanBase
+/// <summary>
+/// 武器表（射速/弹药/换弹/伤害/射程/散布）
+/// </summary>
+public sealed partial class Weapon : Luban.BeanBase
 {
-    public weapon(ByteBuf _buf) 
+    public Weapon(ByteBuf _buf) 
     {
         Id = _buf.ReadInt();
         Name = _buf.ReadString();
@@ -35,11 +38,20 @@ public sealed partial class weapon : Luban.BeanBase
         Sfx = _buf.ReadString();
         MaxReserveAmmo = _buf.ReadInt();
         Icon = _buf.ReadString();
+        ViewPrefab = _buf.ReadString();
+        EquipSfx = _buf.ReadString();
+        ReloadFreeHand = _buf.ReadString();
+        LaserSight = _buf.ReadBool();
+        RecoilBack = _buf.ReadFloat();
+        RecoilPitchDeg = _buf.ReadFloat();
+        PartTravel = _buf.ReadFloat();
+        ScopeMaxZoom = _buf.ReadInt();
+        BoltAction = _buf.ReadBool();
     }
 
-    public static weapon Deserializeweapon(ByteBuf _buf)
+    public static Weapon DeserializeWeapon(ByteBuf _buf)
     {
-        return new weapon(_buf);
+        return new Weapon(_buf);
     }
 
     /// <summary>
@@ -118,8 +130,44 @@ public sealed partial class weapon : Luban.BeanBase
     /// 图标资源名（表现后置）
     /// </summary>
     public readonly string Icon;
+    /// <summary>
+    /// 武器视图Prefab名
+    /// </summary>
+    public readonly string ViewPrefab;
+    /// <summary>
+    /// 切枪音效资源名
+    /// </summary>
+    public readonly string EquipSfx;
+    /// <summary>
+    /// 换弹松手策略(right/left/both)
+    /// </summary>
+    public readonly string ReloadFreeHand;
+    /// <summary>
+    /// 是否开启瞄准激光
+    /// </summary>
+    public readonly bool LaserSight;
+    /// <summary>
+    /// 视觉后坐后退距离(m)
+    /// </summary>
+    public readonly float RecoilBack;
+    /// <summary>
+    /// 视觉后坐上跳角(度)
+    /// </summary>
+    public readonly float RecoilPitchDeg;
+    /// <summary>
+    /// 枪栓/护木微动行程(m)
+    /// </summary>
+    public readonly float PartTravel;
+    /// <summary>
+    /// 狙击镜最大倍率（0=无镜，4=仅4倍，8=4/8倍滚轮切换）
+    /// </summary>
+    public readonly int ScopeMaxZoom;
+    /// <summary>
+    /// 栓动大狙（true=开火后强制退镜拉栓，冷却期间不可开镜连射）
+    /// </summary>
+    public readonly bool BoltAction;
    
-    public const int __ID__ = -791821796;
+    public const int __ID__ = -1707954628;
     public override int GetTypeId() => __ID__;
 
     public  void ResolveRef(Tables tables)
@@ -148,6 +196,15 @@ public sealed partial class weapon : Luban.BeanBase
         + "sfx:" + Sfx + ","
         + "maxReserveAmmo:" + MaxReserveAmmo + ","
         + "icon:" + Icon + ","
+        + "viewPrefab:" + ViewPrefab + ","
+        + "equipSfx:" + EquipSfx + ","
+        + "reloadFreeHand:" + ReloadFreeHand + ","
+        + "laserSight:" + LaserSight + ","
+        + "recoilBack:" + RecoilBack + ","
+        + "recoilPitchDeg:" + RecoilPitchDeg + ","
+        + "partTravel:" + PartTravel + ","
+        + "scopeMaxZoom:" + ScopeMaxZoom + ","
+        + "boltAction:" + BoltAction + ","
         + "}";
     }
 }

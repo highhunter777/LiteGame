@@ -4,7 +4,7 @@ namespace LiteSim.Combat.Events
 {
     /// <summary>
     /// 帧事件缓冲（§3.7）：与 CommandBuffer 同构，Capacity = 256；满则丢弃并计数。
-    /// 可变结构体，字段不可 readonly（防御性拷贝丢写）；由 SimWorldState 构造期分配 Items。
+    /// 可变结构体，字段不可 readonly（防御性拷贝丢写）；由 WorldState 构造期分配 Items。
     /// </summary>
     public struct FrameEventBuffer
     {

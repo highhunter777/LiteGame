@@ -11,8 +11,8 @@ namespace Server.Apps.GameRoom.Rooms
 
         private readonly object _gate = new object();
         private readonly int _capacity;
-        private readonly List<(GmAction Action, RoomAddress Address)> _items =
-            new List<(GmAction Action, RoomAddress Address)>();
+        private readonly List<(GMAction Action, RoomAddress Address)> _items =
+            new List<(GMAction Action, RoomAddress Address)>();
         private int _inFlight;
         private bool _closed;
 
@@ -39,7 +39,7 @@ namespace Server.Apps.GameRoom.Rooms
 
         private int OutstandingLocked => _items.Count + _inFlight;
 
-        public Admission TryEnqueue(in GmAction action, RoomAddress address)
+        public Admission TryEnqueue(in GMAction action, RoomAddress address)
         {
             lock (_gate)
             {
@@ -51,11 +51,11 @@ namespace Server.Apps.GameRoom.Rooms
         }
 
         // Taking a batch transfers ownership; the consumer releases its slots with FinishBatch.
-        public (GmAction Action, RoomAddress Address)[] TakeAll()
+        public (GMAction Action, RoomAddress Address)[] TakeAll()
         {
             lock (_gate)
             {
-                if (_items.Count == 0) return Array.Empty<(GmAction, RoomAddress)>();
+                if (_items.Count == 0) return Array.Empty<(GMAction, RoomAddress)>();
                 var taken = _items.ToArray();
                 _inFlight += taken.Length;
                 _items.Clear();

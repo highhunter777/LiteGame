@@ -98,4 +98,50 @@ namespace LiteGame.Business.Account.Login.Logic.Contracts
         /// <summary>是否配置了联机入口（false = 一切入口显性失败——页面据此显示"未配置服务器"）。</summary>
         bool IsConfigured { get; }
     }
+
+    /// <summary>账号域开启事实（登录成功后经领域事件队列广播）。</summary>
+    public sealed class AccountOpenedEvent
+    {
+        public string AccountId { get; }
+        public AccountOpenedEvent(string accountId) => AccountId = accountId ?? string.Empty;
+    }
+
+    /// <summary>账号域软关闭事实（令牌已吊销、等待在途对局清理）。</summary>
+    public sealed class AccountRevokedEvent
+    {
+        public string AccountId { get; }
+        public AccountCloseReason Reason { get; }
+
+        public AccountRevokedEvent(string accountId, AccountCloseReason reason)
+        {
+            AccountId = accountId ?? string.Empty;
+            Reason = reason;
+        }
+    }
+
+    /// <summary>账号域硬关闭事实（会话与子作用域已释放）。</summary>
+    public sealed class AccountClosedEvent
+    {
+        public string AccountId { get; }
+        public AccountCloseReason Reason { get; }
+
+        public AccountClosedEvent(string accountId, AccountCloseReason reason)
+        {
+            AccountId = accountId ?? string.Empty;
+            Reason = reason;
+        }
+    }
+
+    /// <summary>账号鉴权失效事实（如 Meta 返回 401；由流程层订阅触发重入登录）。</summary>
+    public sealed class AccountAuthLostEvent
+    {
+        public string AccountId { get; }
+        public string Reason { get; }
+
+        public AccountAuthLostEvent(string accountId, string reason)
+        {
+            AccountId = accountId ?? string.Empty;
+            Reason = reason ?? string.Empty;
+        }
+    }
 }

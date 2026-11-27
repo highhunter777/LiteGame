@@ -1,14 +1,14 @@
 using System;
 using LiteGame.HotFramework.UI.Pages;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace LiteGame.Business.Lobby.Rooms.Presentation
 {
     public sealed class RoomSeatRow : PageListRow
     {
-        [SerializeField] private Text _name;
-        [SerializeField] private Text _state;
+        [SerializeField] private TMP_Text _name;
+        [SerializeField] private TMP_Text _state;
 
         public override void ValidateBindings(Action<string> reportMissing)
         {

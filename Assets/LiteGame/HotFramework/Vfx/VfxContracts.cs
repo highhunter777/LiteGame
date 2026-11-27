@@ -26,6 +26,10 @@ namespace LiteGame.HotFramework.Vfx
         /// 返回无效句柄的语义同 <see cref="Play"/>；<paramref name="owner"/> 语义同 <see cref="Play"/>。</summary>
         VfxHandle PlayAt(string name, Vector3 position, float scale = 1f, object owner = null);
 
+        /// <summary>带朝向的世界位播放（方向性命中特效沿入射反方向喷射）。</summary>
+        VfxHandle PlayAt(string name, Vector3 position, Quaternion rotation, float scale = 1f, object owner = null)
+            => PlayAt(name, position, scale, owner);
+
         /// <summary>停止并回收（**幂等**：无效句柄、已回收、从未存在都静默 no-op）。</summary>
         void Stop(VfxHandle handle);
 

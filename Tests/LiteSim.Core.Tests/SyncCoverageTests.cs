@@ -1,5 +1,5 @@
-using LiteSim.Combat.State;
-using LiteSim.Weapons;
+using LiteSim.World;
+using LiteSim.Weapon;
 using LiteSim.Determinism;
 using System;
 using System.Collections.Generic;
@@ -8,11 +8,11 @@ using LiteSim;
 using Xunit;
 
 using LiteCodec.Snapshot;
-using LiteSim.Actions;
+using LiteSim.Action;
 using LiteSim.Combat;
 using LiteSim.Inventory;
 using LiteSim.Match;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.Status;
 using LiteSim.World;
 namespace LiteSim.Tests
@@ -31,21 +31,21 @@ namespace LiteSim.Tests
         {
             // 逐类型逐字段扰动：改一个字段 → 全量 checksum 必变。
             // 漏了任何一个 = 该字段的分叉在重放对账中不可见（回滚/重放静默漂移）。
-            AssertArrayCovered("Weapons", typeof(WeaponRuntime));
-            AssertArrayCovered("Actions", typeof(ActionRuntime));
-            AssertArrayCovered("Status", typeof(StatusSlotData));
-            AssertArrayCovered("MatchBag", typeof(MatchBagSlot));
+            AssertArrayCovered("Weapons", typeof(WeaponState));
+            AssertArrayCovered("Actions", typeof(ActionState));
+            AssertArrayCovered("Status", typeof(StatusState));
+            AssertArrayCovered("MatchBag", typeof(BagSlotState));
         }
 
         [Fact]
         public void 生成物_覆盖全部标注字段_防漏跑生成器()
         {
             // 第三档的收口断言：每个标了 [StateLayer] 的字段都必须能经生成物影响 checksum。
-            AssertAllAnnotatedFieldsAffectFull(typeof(EntitySlot), "Entities");
-            AssertAllAnnotatedFieldsAffectFull(typeof(WeaponRuntime), "Weapons");
-            AssertAllAnnotatedFieldsAffectFull(typeof(ActionRuntime), "Actions");
-            AssertAllAnnotatedFieldsAffectFull(typeof(StatusSlotData), "Status");
-            AssertAllAnnotatedFieldsAffectFull(typeof(MatchBagSlot), "MatchBag");
+            AssertAllAnnotatedFieldsAffectFull(typeof(EntityState), "Entities");
+            AssertAllAnnotatedFieldsAffectFull(typeof(WeaponState), "Weapons");
+            AssertAllAnnotatedFieldsAffectFull(typeof(ActionState), "Actions");
+            AssertAllAnnotatedFieldsAffectFull(typeof(StatusState), "Status");
+            AssertAllAnnotatedFieldsAffectFull(typeof(BagSlotState), "MatchBag");
             AssertAllAnnotatedFieldsAffectFull(typeof(ItemState), "Items");
             AssertAllAnnotatedFieldsAffectFull(typeof(ProjectileState), "Projectiles");
             AssertAllAnnotatedFieldsAffectFull(typeof(ZoneState), "Zones");
@@ -54,7 +54,7 @@ namespace LiteSim.Tests
         /// <summary>逐字段扰动：改了它，全量 checksum 必变（= 确实被生成物折叠进去了）。</summary>
         private static void AssertAllAnnotatedFieldsAffectFull(Type elementType, string arrayName)
         {
-            FieldInfo arrField = typeof(SimWorldState).GetField(arrayName, Instance);
+            FieldInfo arrField = typeof(WorldState).GetField(arrayName, Instance);
             Assert.NotNull(arrField);
 
             foreach (FieldInfo f in elementType.GetFields(Instance))
@@ -79,7 +79,7 @@ namespace LiteSim.Tests
         /// <summary>逐字段扰动：改了它，公共口径 checksum 必变（= 分型表公共面字段逐个可观测）。</summary>
         private static void AssertAnnotatedFieldsAffectPublic(Type elementType, string arrayName)
         {
-            FieldInfo arrField = typeof(SimWorldState).GetField(arrayName, Instance);
+            FieldInfo arrField = typeof(WorldState).GetField(arrayName, Instance);
             Assert.NotNull(arrField);
 
             foreach (FieldInfo f in elementType.GetFields(Instance))
@@ -146,8 +146,8 @@ namespace LiteSim.Tests
             // 私有面全改一遍——公共口径**必须不变**（客户端重建不了，进比对口径 = 永假和解）
             world.Weapons[0].MagAmmo = 30;
             world.Weapons[0].NextFireFrame = 45;
-            world.Actions[SimConfig.ActionSlotsPerEntity + 1].CooldownEnd = 600;
-            world.Actions[SimConfig.ActionSlotsPerEntity + 1].Charges = 2;
+            world.Actions[SimConstants.ActionSlotsPerEntity + 1].CooldownEnd = 600;
+            world.Actions[SimConstants.ActionSlotsPerEntity + 1].Charges = 2;
             world.Status[0].EffectId = 51;
             world.Status[0].Param = 60;
             world.MatchBag[0].ItemDefId = 701;
@@ -165,12 +165,12 @@ namespace LiteSim.Tests
             var world = NewWorld();
             uint before = SimChecksum.ComputePublicChecksum(world);
 
-            world.Actions[0 * SimConfig.ActionSlotsPerEntity].ActionId = 301;
+            world.Actions[0 * SimConstants.ActionSlotsPerEntity].ActionId = 301;
             Assert.True(before != SimChecksum.ComputePublicChecksum(world),   // lint-allow R3
                 "主动作摘要未进公共口径——远端看不到他人的动作表现");
 
             uint before2 = SimChecksum.ComputePublicChecksum(world);
-            world.Actions[0 * SimConfig.ActionSlotsPerEntity].Phase = ActionPhase.Active;
+            world.Actions[0 * SimConstants.ActionSlotsPerEntity].Phase = ActionPhase.Active;
             Assert.True(before2 != SimChecksum.ComputePublicChecksum(world),   // lint-allow R3
                 "主动作 Phase 未进公共口径");
         }
@@ -203,7 +203,7 @@ namespace LiteSim.Tests
         {
             // 全量口径是公共口径的超集：公共面变了，两套都必须变。
             // 反过来说：只有全量变、公共不变 = 私有面（正确）；两套都不变 = 漏进 checksum（错误）。
-            foreach (FieldInfo f in typeof(EntitySlot).GetFields(Instance))
+            foreach (FieldInfo f in typeof(EntityState).GetFields(Instance))
             {
                 if (f.GetCustomAttribute<StateLayerAttribute>()?.Layer != StateLayer.Public) continue;
 
@@ -213,7 +213,7 @@ namespace LiteSim.Tests
 
                 object boxed = world.Entities[1];
                 f.SetValue(boxed, Nudged(f, f.GetValue(boxed)));
-                world.Entities[1] = (EntitySlot)boxed;
+                world.Entities[1] = (EntityState)boxed;
 
                 Assert.True(pubBefore != SimChecksum.ComputePublicChecksum(world),   // lint-allow R3
                     $"公共面 {f.Name} 未进公共口径");
@@ -227,23 +227,23 @@ namespace LiteSim.Tests
         [Fact]
         public void 快照摘要_公共面字段全覆盖_漏一个即差分漏发()
         {
-            // EntitySnapshotEntry 是差分基线的金标——它漏字段 = 该字段变化不被判为"变了" = 增量漏发；
+            // EntitySnapshot 是差分基线的金标——它漏字段 = 该字段变化不被判为"变了" = 增量漏发；
             // 而 proto 有该字段 ⇒ 客户端永远收不到更新 = 静默分叉。
-            var snap = new SimWorldStateSnapshot();
+            var snap = new WorldSnapshot();
             var world = NewWorld();
             snap.CaptureFull(world);
 
-            foreach (FieldInfo f in typeof(EntitySlot).GetFields(Instance))
+            foreach (FieldInfo f in typeof(EntityState).GetFields(Instance))
             {
                 if (f.GetCustomAttribute<StateLayerAttribute>()?.Layer != StateLayer.Public) continue;
 
                 var mutated = NewWorld();
                 object boxed = mutated.Entities[1];
                 f.SetValue(boxed, Nudged(f, f.GetValue(boxed)));
-                mutated.Entities[1] = (EntitySlot)boxed;
+                mutated.Entities[1] = (EntityState)boxed;
 
                 Assert.False(snap.Matches(1, mutated),
-                    $"EntitySnapshotEntry 漏了公共面 {f.Name}——差分器不会判它'变了'，"
+                    $"EntitySnapshot 漏了公共面 {f.Name}——差分器不会判它'变了'，"
                     + "该字段的更新永远发不出去（客户端静默分叉）");
             }
         }
@@ -252,13 +252,13 @@ namespace LiteSim.Tests
         public void 快照摘要_私有面字段不进_防无谓流量()
         {
             // 快照摘要只服务公共面差分；私有面进它 = 每帧判"变了"却发不出对应字段 = 白白转全量
-            var snap = new SimWorldStateSnapshot();
+            var snap = new WorldSnapshot();
             var world = NewWorld();
             snap.CaptureFull(world);
 
-            // 私有面字段变化不应影响 Matches 判定（它们不在 EntitySnapshotEntry 里）
+            // 私有面字段变化不应影响 Matches 判定（它们不在 EntitySnapshot 里）
             var mutated = NewWorld();
-            mutated.Entities[1].FaceExitTurning = (byte)(mutated.Entities[1].FaceExitTurning + 1);
+            mutated.Internals[1].FaceExitTurning = (byte)(mutated.Internals[1].FaceExitTurning + 1);
             Assert.True(snap.Matches(1, mutated),
                 "FaceExitTurning 是纯私有面（由输入历史可重建）——不应进差分摘要");
         }
@@ -267,8 +267,8 @@ namespace LiteSim.Tests
 
         private static void AssertArrayCovered(string arrayName, Type elementType)
         {
-            // 这些数组在 SimWorldState 上是**公开字段**（非属性）——反射取字段
-            FieldInfo arrField = typeof(SimWorldState).GetField(arrayName, Instance);
+            // 这些数组在 WorldState 上是**公开字段**（非属性）——反射取字段
+            FieldInfo arrField = typeof(WorldState).GetField(arrayName, Instance);
             Assert.NotNull(arrField);
 
             foreach (FieldInfo f in elementType.GetFields(Instance))
@@ -288,12 +288,12 @@ namespace LiteSim.Tests
             }
         }
 
-        private static SimWorldState NewWorld()
+        private static WorldState NewWorld()
         {
-            var w = new SimWorldState { RngState = 12345UL };
-            long id0 = w.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(-5f, 0f, 0f) }, out _);
-            w.Spawn(new EntitySlot { Hp = 100, Pos = new SimVector3(5f, 0f, 0f) }, out _);
-            w.Match = new MatchStateData { Phase = 1, Timer = 10800, Round = 1 };
+            var w = new WorldState { RngState = 12345UL };
+            long id0 = w.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(-5f, 0f, 0f) }, out _);
+            w.Spawn(new EntityState { Hp = 100, Pos = new SimVector3(5f, 0f, 0f) }, out _);
+            w.Match = new MatchState { Phase = 1, Timer = 10800, Round = 1 };
 
             // 分型表三行都置"行有效"以便扰动（kind 位与实际行数据配套）
             w.Items[2] = new ItemState { ItemDefId = 501, Count = 1, OwnerId = id0, AgeFrames = 0 };
@@ -301,10 +301,10 @@ namespace LiteSim.Tests
             w.Zones[0] = new ZoneState { ItemDefId = 701, Radius = 3f, OwnerId = id0 };
 
             // 私有面给非默认值（确保扰动有意义）
-            w.Weapons[0] = new WeaponRuntime { WeaponDefId = 1, MagAmmo = 10, ReserveAmmo = 30 };
-            w.Actions[SimConfig.ActionSlotsPerEntity + 1] = new ActionRuntime { ActionId = 305, CooldownEnd = 100 };
-            w.Status[0] = new StatusSlotData { EffectId = 51, Param = 30 };
-            w.MatchBag[0] = new MatchBagSlot { ItemDefId = 801, Count = 2 };
+            w.Weapons[0] = new WeaponState { WeaponDefId = 1, MagAmmo = 10, ReserveAmmo = 30 };
+            w.Actions[SimConstants.ActionSlotsPerEntity + 1] = new ActionState { ActionId = 305, CooldownEnd = 100 };
+            w.Status[0] = new StatusState { EffectId = 51, Param = 30 };
+            w.MatchBag[0] = new BagSlotState { ItemDefId = 801, Count = 2 };
             w.Resources[0] = 1;
             return w;
         }

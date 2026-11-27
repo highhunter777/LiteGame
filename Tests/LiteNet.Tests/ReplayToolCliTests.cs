@@ -7,7 +7,7 @@ using System.Linq;
 using LiteNet;
 using LiteSim;
 using LiteSim.Tests;
-using ReplayTool;
+using Server.ReplayTool;
 using Server.Features.Diagnostics;
 using Server.Features.Room.Kernel;
 using Server.Features.Room.Kernel.Diagnostics;
@@ -24,7 +24,7 @@ namespace LiteNet.Tests
         private const string MatchId = "CliTest:match";
         private const long Seed = 20261021L;
 
-        private static RoomConfig Config(SimMapData map) => new RoomConfig
+        private static RoomConfig Config(MapData map) => new RoomConfig
         {
             Map = map,
             RoomId = RoomId,
@@ -33,7 +33,7 @@ namespace LiteNet.Tests
             Rules = MatchRules.Default,
         };
 
-        private static RoomRunEnvelope BuildEnvelope(out SimMapData map)
+        private static RoomRunEnvelope BuildEnvelope(out MapData map)
         {
             map = TestMaps.Greybox();
             var recorder = new RoomRunRecorder(RoomId, MatchId, expectedPlayers: 2,
@@ -55,13 +55,13 @@ namespace LiteNet.Tests
             }
             RoomRunRecord record = room.TakeRunRecord();
             return RoomRunEnvelope.Create(record, LiteProtocol.BuildHash.Value, room.FixedConfig.Digest,
-                gameplayDigestBase: 0, mapId: 0, mapDigest: SimMapDigest.Compute(map),
+                gameplayDigestBase: 0, mapId: 0, mapDigest: MapDigest.Compute(map),
                 config: RoomRunConfigDto.From(Config(map)),
                 startedAtUtc: DateTime.UtcNow, endedAtUtc: DateTime.UtcNow, endReason: "test",
                 serverLogTail: "log", clientMismatch: null, map: RoomRunMapDto.From(map));
         }
 
-        private static int RunCli(string path) => ReplayTool.Program.Main(new[] { "replay", path, "--json", "--defaults" });
+        private static int RunCli(string path) => Server.ReplayTool.Program.Main(new[] { "replay", path, "--json", "--defaults" });
 
         [Fact]
         public void CLI_完整记录_退出码0()
@@ -108,7 +108,7 @@ namespace LiteNet.Tests
                 File.WriteAllBytes(path, RoomRunCodec.Encode(BuildRepoTableEnvelope(out _)));
 
                 // 不带 --defaults：CLI 走仓库真实表装载 + fixedConfigDigest 复算
-                Assert.Equal(0, ReplayTool.Program.Main(new[] { "replay", path, "--json" }));
+                Assert.Equal(0, Server.ReplayTool.Program.Main(new[] { "replay", path, "--json" }));
             }
             finally
             {
@@ -125,7 +125,7 @@ namespace LiteNet.Tests
                 File.WriteAllBytes(path, RoomRunCodec.Encode(BuildRepoTableEnvelope(out _)));
 
                 // --tables 显式指定表目录：部署机/非仓库目录的装载入口（与默认仓库装载同源同摘要）
-                Assert.Equal(0, ReplayTool.Program.Main(
+                Assert.Equal(0, Server.ReplayTool.Program.Main(
                     new[] { "replay", path, "--json", "--tables", FindRepoTablesDir() }));
             }
             finally
@@ -143,7 +143,7 @@ namespace LiteNet.Tests
                 File.WriteAllBytes(path, RoomRunCodec.Encode(BuildRepoTableEnvelope(out _)));
 
                 // 目录缺失走 IO 语义（DirectoryNotFound → 退出码 4），不静默回退仓库路径
-                Assert.Equal(4, ReplayTool.Program.Main(
+                Assert.Equal(4, Server.ReplayTool.Program.Main(
                     new[] { "replay", path, "--json", "--tables", Path.Combine(Path.GetTempPath(), "no-such-tables-" + Guid.NewGuid().ToString("N")) }));
             }
             finally
@@ -153,13 +153,13 @@ namespace LiteNet.Tests
         }
 
         /// <summary>仓库表装载链的信封（与 CLI 默认装载同一份表实例/摘要——退出码判定的前提）。</summary>
-        private static RoomRunEnvelope BuildRepoTableEnvelope(out SimMapData map)
+        private static RoomRunEnvelope BuildRepoTableEnvelope(out MapData map)
         {
             map = TestMaps.Greybox();
             ServerTableLoad load = ServerTableLoader.LoadFromRepo();
             var recorder = new RoomRunRecorder(RoomId, MatchId, expectedPlayers: 2,
                 maxCommands: 10_000, maxSteps: 10_000);
-            var room = new RoomRuntime(Config(map), load.Combat.ToValues(), load.Weapons, MatchId,
+            var room = new RoomRuntime(Config(map), load.Combat.ToConfig(), load.Weapons, MatchId,
                 testRules: null, gameplayDigestBase: load.Digest, recorder: recorder);
             var outputs = new List<RoomOutput>();
             room.Execute(RoomCommand.Join(1), outputs);
@@ -178,7 +178,7 @@ namespace LiteNet.Tests
 
             RoomRunRecord record = room.TakeRunRecord();
             return RoomRunEnvelope.Create(record, LiteProtocol.BuildHash.Value,
-                room.FixedConfig.Digest, load.Digest, mapId: 0, mapDigest: SimMapDigest.Compute(map),
+                room.FixedConfig.Digest, load.Digest, mapId: 0, mapDigest: MapDigest.Compute(map),
                 config: RoomRunConfigDto.From(Config(map)),
                 startedAtUtc: DateTime.UtcNow, endedAtUtc: DateTime.UtcNow, endReason: "test",
                 serverLogTail: "log", clientMismatch: null, map: RoomRunMapDto.From(map));

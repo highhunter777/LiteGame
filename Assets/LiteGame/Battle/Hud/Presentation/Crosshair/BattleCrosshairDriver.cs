@@ -8,7 +8,9 @@ using System;
 using LiteSim;
 using LiteSim.Combat;
 using UnityEngine;
+using UnityEngine.UI;
 using LiteFramework;
+using LiteFramework.Adapters.Unity;
 using LiteGame;
 
 
@@ -48,13 +50,25 @@ namespace LiteGame.Battle.Hud.Presentation.Crosshair
         private float _lastScale = MinSpreadScale;          // 准心缩放脏位（值变化才写 Transform）
         private float _burstOpen;                            // 连发临时张开残余（倍率增量，≥0）
         private float _kick;                                 // 后坐冲量残余（画布像素，≥0——上跳偏移）
+        private readonly RectTransform _hitmarkerRoot;       // 命中确认 X 标记（Hud_Battle.prefab 预制节点；缺件静默降级）
+        private readonly Image[] _hitmarkerTicks;
+        private Color _hitmarkerColor;
+        private float _hitmarkerTimer;
+        private float _hitmarkerDuration;
+        private float _hitmarkerBaseScale = 1f;
+        private bool _scoped;
         private bool _disposed;
+
+        /// <summary>狙击开镜状态通知（开镜时隐藏普通准心，交由狙击镜十字线接管）。</summary>
+        public void SetScoped(bool scoped) => _scoped = scoped;
 
         public BattleCrosshairDriver(BattleEntityView view, InputService input, RectTransform plane,
             RectTransform reticle, GameObject hip, GameObject ads,
             Action<bool> setCursorVisible = null,
             CrosshairFeelProfile feel = null,
-            Func<bool> isLocalDead = null)
+            Func<bool> isLocalDead = null,
+            RectTransform hitmarkerRoot = null,
+            Image[] hitmarkerTicks = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _input = input;
@@ -64,6 +78,9 @@ namespace LiteGame.Battle.Hud.Presentation.Crosshair
             _ads = ads;
             _feel = feel;
             _isLocalDead = isLocalDead;                       // 可选：装配侧有阵亡事实时注入
+            _hitmarkerRoot = hitmarkerRoot;
+            _hitmarkerTicks = hitmarkerTicks;
+            if (_hitmarkerRoot != null) _hitmarkerRoot.gameObject.SetActive(false);
             _setCursorVisible = setCursorVisible ?? NoCursorWrite;    // 光标实写收编 PointerLockService（TPS）；默认 no-op，注入位供测试
         }
 
@@ -79,10 +96,10 @@ namespace LiteGame.Battle.Hud.Presentation.Crosshair
             bool blocked = _input != null && _input.IsBlocked;
             bool localReady = _view.HasLocalDisplay && _view.LocalEntityId != 0;
             bool dead = _isLocalDead != null && _isLocalDead();   // 阵亡期间不显示准心（复活面板大数字占屏心）
-            bool show = localReady && !blocked && !dead;
+            bool show = localReady && !blocked && !dead && !_scoped;
 
             _reticle.gameObject.SetActive(show);
-            _setCursorVisible(!show);                        // 准心替代光标；被拦/未建局时还光标（模态要点按钮）
+            _setCursorVisible(!(localReady && !blocked && !dead)); // 狙击开镜期间仍保持锁定光标
 
             if (!show) return;
 
@@ -104,6 +121,7 @@ namespace LiteGame.Battle.Hud.Presentation.Crosshair
 
             // 位置：恒钉画布中心（TPS 屏心——全屏居中 Overlay 画布的局部原点即屏心）+ 后坐上跳残余。
             _reticle.localPosition = new Vector3(0f, _kick, 0f);
+            TickHitmarker(dt);
 
             // 缩放：静态散布张开（按武器行满张倍率）+ 连发增量，钳连发总上限（值变化才写 Transform）。
             CrosshairFeel feel = hasSlot ? FeelOf(slot) : CrosshairFeel.Default;
@@ -123,8 +141,25 @@ namespace LiteGame.Battle.Hud.Presentation.Crosshair
         public void OnHitFeedback(in HitFeedbackContext ctx)
         {
             if (_disposed) return;
-            if (ctx.Kind != FrameEventKind.Fire) return;
             if (ctx.LocalRole != HitLocalRole.Caused) return;
+
+            if (ctx.Kind == FrameEventKind.Death)
+            {
+                TriggerHitmarker(new Color(1.0f, 0.28f, 0.16f, 1.0f), duration: 0.26f, scale: 1.50f);
+                return;
+            }
+            if (ctx.Kind == FrameEventKind.Crit)
+            {
+                TriggerHitmarker(new Color(1.0f, 0.18f, 0.22f, 1.0f), duration: 0.18f, scale: 1.32f);
+                return;
+            }
+            if (ctx.Kind == FrameEventKind.Hit)
+            {
+                TriggerHitmarker(new Color(0.98f, 0.98f, 0.98f, 0.95f), duration: 0.12f, scale: 1.0f);
+                return;
+            }
+
+            if (ctx.Kind != FrameEventKind.Fire) return;
             if (ctx.Slot < 0) return;
 
             CrosshairFeel feel = FeelOf(ctx.Slot);
@@ -136,6 +171,43 @@ namespace LiteGame.Battle.Hud.Presentation.Crosshair
             ShotPulseCount++;
         }
 
+        private void TriggerHitmarker(Color color, float duration, float scale)
+        {
+            if (_hitmarkerRoot == null || _hitmarkerTicks == null || _hitmarkerTicks.Length == 0) return;
+            _hitmarkerColor = color;
+            _hitmarkerDuration = duration;
+            _hitmarkerTimer = duration;
+            _hitmarkerBaseScale = scale;
+            _hitmarkerRoot.gameObject.SetActive(true);
+            ApplyHitmarkerVisual(1f);
+        }
+
+        private void TickHitmarker(float dt)
+        {
+            if (_hitmarkerTimer <= 0f || _hitmarkerRoot == null) return;
+            _hitmarkerTimer -= dt;
+            if (_hitmarkerTimer <= 0f)
+            {
+                _hitmarkerTimer = 0f;
+                _hitmarkerRoot.gameObject.SetActive(false);
+                return;
+            }
+            float t = Mathf.Clamp01(_hitmarkerTimer / Mathf.Max(0.01f, _hitmarkerDuration));
+            ApplyHitmarkerVisual(t);
+        }
+
+        private void ApplyHitmarkerVisual(float remainNormalized)
+        {
+            // 命中瞬间外扩冲击后迅速回稳，alpha 平滑淡出；抵消父级 _reticle 缩放以保持屏心锐利清晰。
+            float invParent = _lastScale > 0.01f ? 1f / _lastScale : 1f;
+            float punch = _hitmarkerBaseScale * (0.92f + 0.28f * remainNormalized) * invParent;
+            _hitmarkerRoot.localScale = new Vector3(punch, punch, 1f);
+            Color c = _hitmarkerColor;
+            c.a *= remainNormalized;
+            for (int i = 0; i < _hitmarkerTicks.Length; i++)
+                if (_hitmarkerTicks[i] != null) _hitmarkerTicks[i].color = c;
+        }
+
         /// <summary>槽位当前武器行的手感（未装备/无表装配/表缺行 → <see cref="CrosshairFeel.Default"/>，不猜）。</summary>
         private CrosshairFeel FeelOf(int slot)
         {
@@ -143,12 +215,10 @@ namespace LiteGame.Battle.Hud.Presentation.Crosshair
             return _feel != null && _feel.TryGet(defId, out CrosshairFeel feel) ? feel : CrosshairFeel.Default;
         }
 
-        /// <summary>静态散布张开：有效散布角 → 准心缩放（线性钳制；满张倍率 = 当前武器行
-        /// static_max_scale——腰射倍率单源 <see cref="CombatConfig.Geometry.HipSpreadFactor"/>）。</summary>
+        /// <summary>动态散布张开：直接读取与 ShootingSystem 同源的实时有效散布角（静止首发 0° 紧收、连发/移动同拍张开）。</summary>
         private float StaticScaleOf(in CrosshairFeel feel, bool hasSlot, int slot, bool aiming)
         {
-            if (!hasSlot || !_view.TryGetSpreadDegrees(slot, out float degrees)) return MinSpreadScale;
-            float effective = aiming ? degrees : degrees * CombatConfig.Geometry.HipSpreadFactor;
+            if (!hasSlot || !_view.TryGetEffectiveSpreadDegrees(slot, out float effective)) return MinSpreadScale;
             float k = Mathf.Clamp01(effective / SpreadFullDegrees);
             float max = CrosshairTuning.StaticMaxOf(feel.StaticMaxScale);
             return MinSpreadScale + (max - MinSpreadScale) * k;
@@ -162,6 +232,8 @@ namespace LiteGame.Battle.Hud.Presentation.Crosshair
         {
             if (_disposed) return;
             _disposed = true;
+            _hitmarkerTimer = 0f;
+            if (_hitmarkerRoot != null) _hitmarkerRoot.gameObject.SetActive(false);
             _setCursorVisible(true);                          // 驱动意向（注入位供测试断言；光标实写归 PointerLockService）
         }
     }

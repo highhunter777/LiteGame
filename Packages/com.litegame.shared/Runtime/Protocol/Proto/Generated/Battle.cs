@@ -24,107 +24,70 @@ namespace LiteProtocol.Proto {
     static BattleReflection() {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
-            "CgxiYXR0bGUucHJvdG8SCmxpdGViYXR0bGUi7QEKCklucHV0RnJhbWUSEQoJ",
+            "CgxiYXR0bGUucHJvdG8SCmxpdGViYXR0bGUijQIKCklucHV0RnJhbWUSEQoJ",
             "ZW50aXR5X2lkGAEgASgDEg4KBm1vdmVfeBgCIAEoAhIOCgZtb3ZlX3oYAyAB",
             "KAISDwoHYnV0dG9ucxgGIAEoDRIcChRzZWxlY3RlZF93ZWFwb25fc2xvdBgH",
             "IAEoBRIYChB0YXJnZXRfZW50aXR5X2lkGAggASgDEhIKCmFjdGlvbl9zZXEY",
             "CSABKA0SEwoLYWltX3BvaW50X3gYCyABKAISEwoLYWltX3BvaW50X3kYDCAB",
-            "KAISEwoLYWltX3BvaW50X3oYDSABKAJKBAgEEAVKBAgFEAZKBAgKEAsibwoM",
-            "SW5wdXRNZXNzYWdlEg0KBWZyYW1lGAEgASgFEiYKBmZyYW1lcxgCIAMoCzIW",
-            "LmxpdGViYXR0bGUuSW5wdXRGcmFtZRIUCgxhY2tfc25hcHNob3QYAyABKAUS",
-            "EgoKdmlld19mcmFtZRgEIAEoBSLnAwoJU2xvdERlbHRhEgwKBHNsb3QYASAB",
-            "KAUSCgoCaWQYAiABKAMSDQoFcG9zX3gYAyABKAISDQoFcG9zX3kYBCABKAIS",
-            "DQoFcG9zX3oYBSABKAISDQoFdmVsX3gYBiABKAISDQoFdmVsX3kYByABKAIS",
-            "DQoFdmVsX3oYCCABKAISCwoDeWF3GAkgASgCEgoKAmhwGAogASgFEg0KBWZs",
-            "YWdzGAsgASgNEg4KBnNoaWVsZBgMIAEoBRINCgVraWxscxgNIAEoBRIOCgZk",
-            "ZWF0aHMYDiABKAUSFwoPc2VsZWN0ZWRfd2VhcG9uGA8gASgFEhEKCWFjdGlv",
-            "bl9pZBgQIAEoBRIUCgxhY3Rpb25fcGhhc2UYESABKAUSGgoSYWN0aW9uX3N0",
-            "YXJ0X2ZyYW1lGBIgASgFEhoKEmZpcmVfc3RhbmNlX2ZyYW1lcxgTIAEoDRIV",
-            "Cg1jb3Jwc2VfZnJhbWVzGBQgASgNEhkKEXNwYXduX3BvaW50X2luZGV4GBUg",
-            "ASgFEhUKDXJlc3Bhd25fZnJhbWUYFiABKAUSIAoYaW52dWxuZXJhYmxlX3Vu",
-            "dGlsX2ZyYW1lGBcgASgFEhgKEGxpZmVfc3RhcnRfZnJhbWUYGCABKAUSEAoI",
-            "Y2hlY2tzdW0YGSABKA0inwIKD01hdGNoU3RhdGVEZWx0YRINCgVwaGFzZRgB",
-            "IAEoBRIMCgR0ZWFtGAIgASgFEg0KBXNjb3JlGAMgASgFEg0KBXRpbWVyGAQg",
-            "ASgFEg0KBXJvdW5kGAUgASgFEg4KBndpbm5lchgGIAEoAxISCgpraWxsX2xp",
-            "bWl0GAcgASgFEhwKFHJlc3Bhd25fZGVsYXlfZnJhbWVzGAggASgFEh8KF3Nw",
-            "YXduX3Byb3RlY3Rpb25fZnJhbWVzGAkgASgFEhIKCmVuZF9yZWFzb24YCiAB",
-            "KAUSEAoIZ21fZmxhZ3MYDSABKAVKBAgLEAxKBAgMEA1KBAgOEA9SDHJlY2Vu",
-            "dF9raWxsc1IMcmVjZW50X2ZpcmVzUgtyZWNlbnRfaGl0cyJ1ChBDb21iYXRF",
-            "dmVudEVudHJ5EgwKBGtpbmQYASABKAUSCQoBYRgCIAEoAxIJCgFiGAMgASgD",
-            "Eg0KBWZyYW1lGAQgASgFEg0KBXZhbHVlGAUgASgFEgkKAXgYBiABKAISCQoB",
-            "eRgHIAEoAhIJCgF6GAggASgCIlAKEENvbWJhdEV2ZW50QmF0Y2gSDQoFZnJh",
-            "bWUYASABKAUSLQoHcmVjb3JkcxgCIAMoCzIcLmxpdGViYXR0bGUuQ29tYmF0",
-            "RXZlbnRFbnRyeSK5AQoLV2VhcG9uRGVsdGESFQoNd2VhcG9uX2RlZl9pZBgB",
-            "IAEoBRIQCghtYWdfYW1tbxgCIAEoBRIUCgxyZXNlcnZlX2FtbW8YAyABKAUS",
-            "DQoFc3RhdGUYBCABKAUSFwoPbmV4dF9maXJlX2ZyYW1lGAUgASgFEhgKEHJl",
-            "bG9hZF9lbmRfZnJhbWUYBiABKAUSFwoPZXF1aXBfZW5kX2ZyYW1lGAcgASgF",
-            "EhAKCHNob3Rfc2VxGAggASgFIkYKClNraWxsRGVsdGESEQoJYWN0aW9uX2lk",
-            "GAEgASgFEhQKDGNvb2xkb3duX2VuZBgCIAEoBRIPCgdjaGFyZ2VzGAMgASgF",
-            "IkIKC1N0YXR1c0RlbHRhEhEKCWVmZmVjdF9pZBgBIAEoBRIRCgllbmRfZnJh",
-            "bWUYAiABKAUSDQoFcGFyYW0YAyABKAUiRgoMQmFnU2xvdERlbHRhEhMKC2l0",
-            "ZW1fZGVmX2lkGAEgASgFEg0KBWNvdW50GAIgASgFEhIKCnF1aWNrX3Nsb3QY",
-            "AyABKAUi2gEKEVByaXZhdGVTdGF0ZURlbHRhEhEKCWVudGl0eV9pZBgBIAEo",
-            "AxIQCghyZXNvdXJjZRgCIAEoBRIoCgd3ZWFwb25zGAMgAygLMhcubGl0ZWJh",
-            "dHRsZS5XZWFwb25EZWx0YRImCgZza2lsbHMYBCADKAsyFi5saXRlYmF0dGxl",
-            "LlNraWxsRGVsdGESJwoGc3RhdHVzGAUgAygLMhcubGl0ZWJhdHRsZS5TdGF0",
-            "dXNEZWx0YRIlCgNiYWcYBiADKAsyGC5saXRlYmF0dGxlLkJhZ1Nsb3REZWx0",
-            "YSKOAgoNU3RhdGVTbmFwc2hvdBINCgVmcmFtZRgBIAEoBRIPCgdpc19mdWxs",
-            "GAIgASgIEiQKBXNsb3RzGAMgAygLMhUubGl0ZWJhdHRsZS5TbG90RGVsdGES",
-            "EAoIY2hlY2tzdW0YBCABKA0SEQoJYWNrX2lucHV0GAUgASgFEioKBW1hdGNo",
-            "GAYgASgLMhsubGl0ZWJhdHRsZS5NYXRjaFN0YXRlRGVsdGESNAoNcHJpdmF0",
-            "ZV9zdGF0ZRgHIAEoCzIdLmxpdGViYXR0bGUuUHJpdmF0ZVN0YXRlRGVsdGES",
-            "GAoQdmlzaWJsZV9jaGVja3N1bRgIIAEoDRIWCg5tYXRjaF9jaGVja3N1bRgJ",
-            "IAEoDSJBCgtKb2luUmVxdWVzdBIPCgdyb29tX2lkGAEgASgJEg0KBXRva2Vu",
-            "GAIgASgJEhIKCmJ1aWxkX2hhc2gYAyABKAkizAEKB0pvaW5BY2sSEQoJcGxh",
-            "eWVyX2lkGAEgASgFEg8KB21lbWJlcnMYAiADKAUSFwoPcmVjb25uZWN0X3Rv",
-            "a2VuGAMgASgJEiAKGHJlY29ubmVjdF93aW5kb3dfc2Vjb25kcxgEIAEoBRIT",
-            "CgtzbmFwc2hvdF9oehgFIAEoBRIRCgl0aWNrX3JhdGUYBiABKAUSEAoIaXNf",
-            "b3duZXIYByABKAgSDgoGbWFwX2lkGAggASgFEhgKEGV4cGVjdGVkX3BsYXll",
-            "cnMYCSABKAUiewoJU3RhcnRHYW1lEgwKBHNlZWQYASABKAMSEwoLY29uZmln",
-            "X2hhc2gYAiABKA0SDQoFZnJhbWUYAyABKAUSKgoFbWF0Y2gYBCABKAsyGy5s",
-            "aXRlYmF0dGxlLk1hdGNoU3RhdGVEZWx0YRIQCghtYXRjaF9pZBgFIAEoCSIH",
-            "CgVMZWF2ZSIgCglIZWFydGJlYXQSEwoLY2xpZW50X3RpbWUYASABKAMiKgoQ",
-            "UmVjb25uZWN0UmVxdWVzdBIWCg5vbmVfdGltZV90b2tlbhgBIAEoCSK+AQoR",
-            "UmVjb25uZWN0UmVzcG9uc2USCgoCb2sYASABKAgSDgoGcmVhc29uGAQgASgJ",
-            "EisKCHNuYXBzaG90GAIgASgLMhkubGl0ZWJhdHRsZS5TdGF0ZVNuYXBzaG90",
-            "EikKB2hpc3RvcnkYAyADKAsyGC5saXRlYmF0dGxlLklucHV0TWVzc2FnZRIM",
-            "CgRzZWVkGAUgASgDEhMKC2NvbmZpZ19oYXNoGAYgASgNEhIKCmJ1aWxkX2hh",
-            "c2gYByABKAkiEQoPUmVzdG9yZUNvbXBsZXRlIhMKEVN0YXJ0TWF0Y2hSZXF1",
-            "ZXN0IjAKElN0YXJ0TWF0Y2hSZXNwb25zZRIKCgJvaxgBIAEoCBIOCgZyZWFz",
-            "b24YAiABKAkiIQoMT3duZXJDaGFuZ2VkEhEKCXBsYXllcl9pZBgBIAEoBSJG",
-            "CghTZWF0SW5mbxIRCglwbGF5ZXJfaWQYASABKAUSFAoMZGlzcGxheV9uYW1l",
-            "GAIgASgJEhEKCWNvbm5lY3RlZBgDIAEoCCIwCglSb29tU2VhdHMSIwoFc2Vh",
-            "dHMYASADKAsyFC5saXRlYmF0dGxlLlNlYXRJbmZvIh8KDk1pc21hdGNoUmVw",
-            "b3J0Eg0KBWZyYW1lGAEgASgFIlgKEVBsYXllck1hdGNoUmVzdWx0EhEKCXBs",
-            "YXllcl9pZBgBIAEoBRIRCgllbnRpdHlfaWQYAiABKAMSDQoFa2lsbHMYAyAB",
-            "KAUSDgoGZGVhdGhzGAQgASgFIq4BCgpNYXRjaEVuZGVkEhAKCG1hdGNoX2lk",
-            "GAEgASgJEhMKC2ZpbmFsX2ZyYW1lGAIgASgFEhIKCmVuZF9yZWFzb24YAyAB",
-            "KAUSGwoTZ2FtZXBsYXlfZW5kX3JlYXNvbhgEIAEoBRIYChB3aW5uZXJfZW50",
-            "aXR5X2lkGAUgASgDEi4KB3BsYXllcnMYBiADKAsyHS5saXRlYmF0dGxlLlBs",
-            "YXllck1hdGNoUmVzdWx0QhWqAhJMaXRlUHJvdG9jb2wuUHJvdG9iBnByb3Rv",
-            "Mw=="));
+            "KAISEwoLYWltX3BvaW50X3oYDSABKAISHgoWc2VsZWN0ZWRfd2VhcG9uX2Rl",
+            "Zl9pZBgOIAEoBUoECAQQBUoECAUQBkoECAoQCyJvCgxJbnB1dE1lc3NhZ2US",
+            "DQoFZnJhbWUYASABKAUSJgoGZnJhbWVzGAIgAygLMhYubGl0ZWJhdHRsZS5J",
+            "bnB1dEZyYW1lEhQKDGFja19zbmFwc2hvdBgDIAEoBRISCgp2aWV3X2ZyYW1l",
+            "GAQgASgFItcCCg9NYXRjaFN0YXRlRGVsdGESDQoFcGhhc2UYASABKAUSDAoE",
+            "dGVhbRgCIAEoBRINCgVzY29yZRgDIAEoBRINCgV0aW1lchgEIAEoBRINCgVy",
+            "b3VuZBgFIAEoBRIOCgZ3aW5uZXIYBiABKAMSEgoKa2lsbF9saW1pdBgHIAEo",
+            "BRIcChRyZXNwYXduX2RlbGF5X2ZyYW1lcxgIIAEoBRIfChdzcGF3bl9wcm90",
+            "ZWN0aW9uX2ZyYW1lcxgJIAEoBRISCgplbmRfcmVhc29uGAogASgFEhAKCGdt",
+            "X2ZsYWdzGA0gASgFEhcKD2R1cmF0aW9uX2ZyYW1lcxgPIAEoBRIdChVsb2Fk",
+            "b3V0X3dpbmRvd19mcmFtZXMYECABKAVKBAgLEAxKBAgMEA1KBAgOEA9SDHJl",
+            "Y2VudF9raWxsc1IMcmVjZW50X2ZpcmVzUgtyZWNlbnRfaGl0cyJ1ChBDb21i",
+            "YXRFdmVudEVudHJ5EgwKBGtpbmQYASABKAUSCQoBYRgCIAEoAxIJCgFiGAMg",
+            "ASgDEg0KBWZyYW1lGAQgASgFEg0KBXZhbHVlGAUgASgFEgkKAXgYBiABKAIS",
+            "CQoBeRgHIAEoAhIJCgF6GAggASgCIlAKEENvbWJhdEV2ZW50QmF0Y2gSDQoF",
+            "ZnJhbWUYASABKAUSLQoHcmVjb3JkcxgCIAMoCzIcLmxpdGViYXR0bGUuQ29t",
+            "YmF0RXZlbnRFbnRyeSJBCgtKb2luUmVxdWVzdBIPCgdyb29tX2lkGAEgASgJ",
+            "Eg0KBXRva2VuGAIgASgJEhIKCmJ1aWxkX2hhc2gYAyABKAkizAEKB0pvaW5B",
+            "Y2sSEQoJcGxheWVyX2lkGAEgASgFEg8KB21lbWJlcnMYAiADKAUSFwoPcmVj",
+            "b25uZWN0X3Rva2VuGAMgASgJEiAKGHJlY29ubmVjdF93aW5kb3dfc2Vjb25k",
+            "cxgEIAEoBRITCgtzbmFwc2hvdF9oehgFIAEoBRIRCgl0aWNrX3JhdGUYBiAB",
+            "KAUSEAoIaXNfb3duZXIYByABKAgSDgoGbWFwX2lkGAggASgFEhgKEGV4cGVj",
+            "dGVkX3BsYXllcnMYCSABKAUiewoJU3RhcnRHYW1lEgwKBHNlZWQYASABKAMS",
+            "EwoLY29uZmlnX2hhc2gYAiABKA0SDQoFZnJhbWUYAyABKAUSKgoFbWF0Y2gY",
+            "BCABKAsyGy5saXRlYmF0dGxlLk1hdGNoU3RhdGVEZWx0YRIQCghtYXRjaF9p",
+            "ZBgFIAEoCSIHCgVMZWF2ZSIgCglIZWFydGJlYXQSEwoLY2xpZW50X3RpbWUY",
+            "ASABKAMiKgoQUmVjb25uZWN0UmVxdWVzdBIWCg5vbmVfdGltZV90b2tlbhgB",
+            "IAEoCSKrAQoRUmVjb25uZWN0UmVzcG9uc2USCgoCb2sYASABKAgSDgoGcmVh",
+            "c29uGAQgASgJEhgKEHNuYXBzaG90X3BheWxvYWQYAiABKAwSKQoHaGlzdG9y",
+            "eRgDIAMoCzIYLmxpdGViYXR0bGUuSW5wdXRNZXNzYWdlEgwKBHNlZWQYBSAB",
+            "KAMSEwoLY29uZmlnX2hhc2gYBiABKA0SEgoKYnVpbGRfaGFzaBgHIAEoCSIR",
+            "Cg9SZXN0b3JlQ29tcGxldGUiEwoRU3RhcnRNYXRjaFJlcXVlc3QiMAoSU3Rh",
+            "cnRNYXRjaFJlc3BvbnNlEgoKAm9rGAEgASgIEg4KBnJlYXNvbhgCIAEoCSIh",
+            "CgxPd25lckNoYW5nZWQSEQoJcGxheWVyX2lkGAEgASgFIkYKCFNlYXRJbmZv",
+            "EhEKCXBsYXllcl9pZBgBIAEoBRIUCgxkaXNwbGF5X25hbWUYAiABKAkSEQoJ",
+            "Y29ubmVjdGVkGAMgASgIIjAKCVJvb21TZWF0cxIjCgVzZWF0cxgBIAMoCzIU",
+            "LmxpdGViYXR0bGUuU2VhdEluZm8iHwoOTWlzbWF0Y2hSZXBvcnQSDQoFZnJh",
+            "bWUYASABKAUiWAoRUGxheWVyTWF0Y2hSZXN1bHQSEQoJcGxheWVyX2lkGAEg",
+            "ASgFEhEKCWVudGl0eV9pZBgCIAEoAxINCgVraWxscxgDIAEoBRIOCgZkZWF0",
+            "aHMYBCABKAUirgEKCk1hdGNoRW5kZWQSEAoIbWF0Y2hfaWQYASABKAkSEwoL",
+            "ZmluYWxfZnJhbWUYAiABKAUSEgoKZW5kX3JlYXNvbhgDIAEoBRIbChNnYW1l",
+            "cGxheV9lbmRfcmVhc29uGAQgASgFEhgKEHdpbm5lcl9lbnRpdHlfaWQYBSAB",
+            "KAMSLgoHcGxheWVycxgGIAMoCzIdLmxpdGViYXR0bGUuUGxheWVyTWF0Y2hS",
+            "ZXN1bHRCFaoCEkxpdGVQcm90b2NvbC5Qcm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.InputFrame), global::LiteProtocol.Proto.InputFrame.Parser, new[]{ "EntityId", "MoveX", "MoveZ", "Buttons", "SelectedWeaponSlot", "TargetEntityId", "ActionSeq", "AimPointX", "AimPointY", "AimPointZ" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.InputFrame), global::LiteProtocol.Proto.InputFrame.Parser, new[]{ "EntityId", "MoveX", "MoveZ", "Buttons", "SelectedWeaponSlot", "TargetEntityId", "ActionSeq", "AimPointX", "AimPointY", "AimPointZ", "SelectedWeaponDefId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.InputMessage), global::LiteProtocol.Proto.InputMessage.Parser, new[]{ "Frame", "Frames", "AckSnapshot", "ViewFrame" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.SlotDelta), global::LiteProtocol.Proto.SlotDelta.Parser, new[]{ "Slot", "Id", "PosX", "PosY", "PosZ", "VelX", "VelY", "VelZ", "Yaw", "Hp", "Flags", "Shield", "Kills", "Deaths", "SelectedWeapon", "ActionId", "ActionPhase", "ActionStartFrame", "FireStanceFrames", "CorpseFrames", "SpawnPointIndex", "RespawnFrame", "InvulnerableUntilFrame", "LifeStartFrame", "Checksum" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.MatchStateDelta), global::LiteProtocol.Proto.MatchStateDelta.Parser, new[]{ "Phase", "Team", "Score", "Timer", "Round", "Winner", "KillLimit", "RespawnDelayFrames", "SpawnProtectionFrames", "EndReason", "GmFlags" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.MatchStateDelta), global::LiteProtocol.Proto.MatchStateDelta.Parser, new[]{ "Phase", "Team", "Score", "Timer", "Round", "Winner", "KillLimit", "RespawnDelayFrames", "SpawnProtectionFrames", "EndReason", "GmFlags", "DurationFrames", "LoadoutWindowFrames" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.CombatEventEntry), global::LiteProtocol.Proto.CombatEventEntry.Parser, new[]{ "Kind", "A", "B", "Frame", "Value", "X", "Y", "Z" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.CombatEventBatch), global::LiteProtocol.Proto.CombatEventBatch.Parser, new[]{ "Frame", "Records" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.WeaponDelta), global::LiteProtocol.Proto.WeaponDelta.Parser, new[]{ "WeaponDefId", "MagAmmo", "ReserveAmmo", "State", "NextFireFrame", "ReloadEndFrame", "EquipEndFrame", "ShotSeq" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.SkillDelta), global::LiteProtocol.Proto.SkillDelta.Parser, new[]{ "ActionId", "CooldownEnd", "Charges" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.StatusDelta), global::LiteProtocol.Proto.StatusDelta.Parser, new[]{ "EffectId", "EndFrame", "Param" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.BagSlotDelta), global::LiteProtocol.Proto.BagSlotDelta.Parser, new[]{ "ItemDefId", "Count", "QuickSlot" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.PrivateStateDelta), global::LiteProtocol.Proto.PrivateStateDelta.Parser, new[]{ "EntityId", "Resource", "Weapons", "Skills", "Status", "Bag" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.StateSnapshot), global::LiteProtocol.Proto.StateSnapshot.Parser, new[]{ "Frame", "IsFull", "Slots", "Checksum", "AckInput", "Match", "PrivateState", "VisibleChecksum", "MatchChecksum" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.JoinRequest), global::LiteProtocol.Proto.JoinRequest.Parser, new[]{ "RoomId", "Token", "BuildHash" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.JoinAck), global::LiteProtocol.Proto.JoinAck.Parser, new[]{ "PlayerId", "Members", "ReconnectToken", "ReconnectWindowSeconds", "SnapshotHz", "TickRate", "IsOwner", "MapId", "ExpectedPlayers" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.StartGame), global::LiteProtocol.Proto.StartGame.Parser, new[]{ "Seed", "ConfigHash", "Frame", "Match", "MatchId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.Leave), global::LiteProtocol.Proto.Leave.Parser, null, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.Heartbeat), global::LiteProtocol.Proto.Heartbeat.Parser, new[]{ "ClientTime" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.ReconnectRequest), global::LiteProtocol.Proto.ReconnectRequest.Parser, new[]{ "OneTimeToken" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.ReconnectResponse), global::LiteProtocol.Proto.ReconnectResponse.Parser, new[]{ "Ok", "Reason", "Snapshot", "History", "Seed", "ConfigHash", "BuildHash" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.ReconnectResponse), global::LiteProtocol.Proto.ReconnectResponse.Parser, new[]{ "Ok", "Reason", "SnapshotPayload", "History", "Seed", "ConfigHash", "BuildHash" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.RestoreComplete), global::LiteProtocol.Proto.RestoreComplete.Parser, null, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.StartMatchRequest), global::LiteProtocol.Proto.StartMatchRequest.Parser, null, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::LiteProtocol.Proto.StartMatchResponse), global::LiteProtocol.Proto.StartMatchResponse.Parser, new[]{ "Ok", "Reason" }, null, null, null, null),
@@ -185,6 +148,7 @@ namespace LiteProtocol.Proto {
       aimPointX_ = other.aimPointX_;
       aimPointY_ = other.aimPointY_;
       aimPointZ_ = other.aimPointZ_;
+      selectedWeaponDefId_ = other.selectedWeaponDefId_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -339,6 +303,21 @@ namespace LiteProtocol.Proto {
       }
     }
 
+    /// <summary>Field number for the "selected_weapon_def_id" field.</summary>
+    public const int SelectedWeaponDefIdFieldNumber = 14;
+    private int selectedWeaponDefId_;
+    /// <summary>
+    /// SelectLoadout 意图的目标武器定义 Id（tb_weapon 主键）
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int SelectedWeaponDefId {
+      get { return selectedWeaponDefId_; }
+      set {
+        selectedWeaponDefId_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -364,6 +343,7 @@ namespace LiteProtocol.Proto {
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(AimPointX, other.AimPointX)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(AimPointY, other.AimPointY)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(AimPointZ, other.AimPointZ)) return false;
+      if (SelectedWeaponDefId != other.SelectedWeaponDefId) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -381,6 +361,7 @@ namespace LiteProtocol.Proto {
       if (AimPointX != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(AimPointX);
       if (AimPointY != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(AimPointY);
       if (AimPointZ != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(AimPointZ);
+      if (SelectedWeaponDefId != 0) hash ^= SelectedWeaponDefId.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -439,6 +420,10 @@ namespace LiteProtocol.Proto {
         output.WriteRawTag(109);
         output.WriteFloat(AimPointZ);
       }
+      if (SelectedWeaponDefId != 0) {
+        output.WriteRawTag(112);
+        output.WriteInt32(SelectedWeaponDefId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -489,6 +474,10 @@ namespace LiteProtocol.Proto {
         output.WriteRawTag(109);
         output.WriteFloat(AimPointZ);
       }
+      if (SelectedWeaponDefId != 0) {
+        output.WriteRawTag(112);
+        output.WriteInt32(SelectedWeaponDefId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -528,6 +517,9 @@ namespace LiteProtocol.Proto {
       }
       if (AimPointZ != 0F) {
         size += 1 + 4;
+      }
+      if (SelectedWeaponDefId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(SelectedWeaponDefId);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -570,6 +562,9 @@ namespace LiteProtocol.Proto {
       }
       if (other.AimPointZ != 0F) {
         AimPointZ = other.AimPointZ;
+      }
+      if (other.SelectedWeaponDefId != 0) {
+        SelectedWeaponDefId = other.SelectedWeaponDefId;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -630,6 +625,10 @@ namespace LiteProtocol.Proto {
             AimPointZ = input.ReadFloat();
             break;
           }
+          case 112: {
+            SelectedWeaponDefId = input.ReadInt32();
+            break;
+          }
         }
       }
     #endif
@@ -687,6 +686,10 @@ namespace LiteProtocol.Proto {
           }
           case 109: {
             AimPointZ = input.ReadFloat();
+            break;
+          }
+          case 112: {
+            SelectedWeaponDefId = input.ReadInt32();
             break;
           }
         }
@@ -1006,1140 +1009,6 @@ namespace LiteProtocol.Proto {
 
   }
 
-  /// <summary>
-  /// 公共实体面（PublicCombatState 层）：可见实体每人一条；私有面（弹药/CD/背包）只进 PrivateStateDelta
-  /// </summary>
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
-  public sealed partial class SlotDelta : pb::IMessage<SlotDelta>
-  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      , pb::IBufferMessage
-  #endif
-  {
-    private static readonly pb::MessageParser<SlotDelta> _parser = new pb::MessageParser<SlotDelta>(() => new SlotDelta());
-    private pb::UnknownFieldSet _unknownFields;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pb::MessageParser<SlotDelta> Parser { get { return _parser; } }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[2]; }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    pbr::MessageDescriptor pb::IMessage.Descriptor {
-      get { return Descriptor; }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public SlotDelta() {
-      OnConstruction();
-    }
-
-    partial void OnConstruction();
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public SlotDelta(SlotDelta other) : this() {
-      slot_ = other.slot_;
-      id_ = other.id_;
-      posX_ = other.posX_;
-      posY_ = other.posY_;
-      posZ_ = other.posZ_;
-      velX_ = other.velX_;
-      velY_ = other.velY_;
-      velZ_ = other.velZ_;
-      yaw_ = other.yaw_;
-      hp_ = other.hp_;
-      flags_ = other.flags_;
-      shield_ = other.shield_;
-      kills_ = other.kills_;
-      deaths_ = other.deaths_;
-      selectedWeapon_ = other.selectedWeapon_;
-      actionId_ = other.actionId_;
-      actionPhase_ = other.actionPhase_;
-      actionStartFrame_ = other.actionStartFrame_;
-      fireStanceFrames_ = other.fireStanceFrames_;
-      corpseFrames_ = other.corpseFrames_;
-      spawnPointIndex_ = other.spawnPointIndex_;
-      respawnFrame_ = other.respawnFrame_;
-      invulnerableUntilFrame_ = other.invulnerableUntilFrame_;
-      lifeStartFrame_ = other.lifeStartFrame_;
-      checksum_ = other.checksum_;
-      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public SlotDelta Clone() {
-      return new SlotDelta(this);
-    }
-
-    /// <summary>Field number for the "slot" field.</summary>
-    public const int SlotFieldNumber = 1;
-    private int slot_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int Slot {
-      get { return slot_; }
-      set {
-        slot_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "id" field.</summary>
-    public const int IdFieldNumber = 2;
-    private long id_;
-    /// <summary>
-    /// 槽位活体即持此 Id；全量下可重建分配器 version（id>>16）
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public long Id {
-      get { return id_; }
-      set {
-        id_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "pos_x" field.</summary>
-    public const int PosXFieldNumber = 3;
-    private float posX_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public float PosX {
-      get { return posX_; }
-      set {
-        posX_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "pos_y" field.</summary>
-    public const int PosYFieldNumber = 4;
-    private float posY_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public float PosY {
-      get { return posY_; }
-      set {
-        posY_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "pos_z" field.</summary>
-    public const int PosZFieldNumber = 5;
-    private float posZ_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public float PosZ {
-      get { return posZ_; }
-      set {
-        posZ_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "vel_x" field.</summary>
-    public const int VelXFieldNumber = 6;
-    private float velX_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public float VelX {
-      get { return velX_; }
-      set {
-        velX_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "vel_y" field.</summary>
-    public const int VelYFieldNumber = 7;
-    private float velY_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public float VelY {
-      get { return velY_; }
-      set {
-        velY_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "vel_z" field.</summary>
-    public const int VelZFieldNumber = 8;
-    private float velZ_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public float VelZ {
-      get { return velZ_; }
-      set {
-        velZ_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "yaw" field.</summary>
-    public const int YawFieldNumber = 9;
-    private float yaw_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public float Yaw {
-      get { return yaw_; }
-      set {
-        yaw_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "hp" field.</summary>
-    public const int HpFieldNumber = 10;
-    private int hp_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int Hp {
-      get { return hp_; }
-      set {
-        hp_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "flags" field.</summary>
-    public const int FlagsFieldNumber = 11;
-    private uint flags_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public uint Flags {
-      get { return flags_; }
-      set {
-        flags_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "shield" field.</summary>
-    public const int ShieldFieldNumber = 12;
-    private int shield_;
-    /// <summary>
-    /// ---- P0 公共战斗面追加（《状态同步专项设计》§5.2 PublicStateSnapshot：护盾/公开状态/动作摘要）----
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int Shield {
-      get { return shield_; }
-      set {
-        shield_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "kills" field.</summary>
-    public const int KillsFieldNumber = 13;
-    private int kills_;
-    /// <summary>
-    /// 击杀数（KDA/比分）
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int Kills {
-      get { return kills_; }
-      set {
-        kills_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "deaths" field.</summary>
-    public const int DeathsFieldNumber = 14;
-    private int deaths_;
-    /// <summary>
-    /// 死亡数
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int Deaths {
-      get { return deaths_; }
-      set {
-        deaths_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "selected_weapon" field.</summary>
-    public const int SelectedWeaponFieldNumber = 15;
-    private int selectedWeapon_;
-    /// <summary>
-    /// 当前装备武器槽（-1 = 未装备；渲染武器外观）
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int SelectedWeapon {
-      get { return selectedWeapon_; }
-      set {
-        selectedWeapon_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "action_id" field.</summary>
-    public const int ActionIdFieldNumber = 16;
-    private int actionId_;
-    /// <summary>
-    /// 主动作摘要：动作 Id（0 = 无动作）
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int ActionId {
-      get { return actionId_; }
-      set {
-        actionId_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "action_phase" field.</summary>
-    public const int ActionPhaseFieldNumber = 17;
-    private int actionPhase_;
-    /// <summary>
-    /// 主动作阶段（0 None / 1 Windup / 2 Active / 3 Recovery）
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int ActionPhase {
-      get { return actionPhase_; }
-      set {
-        actionPhase_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "action_start_frame" field.</summary>
-    public const int ActionStartFrameFieldNumber = 18;
-    private int actionStartFrame_;
-    /// <summary>
-    /// 主动作起始帧（进度/表现对齐）
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int ActionStartFrame {
-      get { return actionStartFrame_; }
-      set {
-        actionStartFrame_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "fire_stance_frames" field.</summary>
-    public const int FireStanceFramesFieldNumber = 19;
-    private uint fireStanceFrames_;
-    /// <summary>
-    /// ---- 开火驻留窗（批次D：《角色状态与动作专项设计》§7 限速——**只增字段号**追加）----
-    /// 私有判定输入公共化：开火窗改写 Vel/Yaw（限速+朝准星语境），回滚基线必须携带——否则重放丢窗
-    /// ⇒ 窗内限速/朝向分叉 ⇒ 逐快照纠偏（橡皮筋/移不动，实测 2026-10-01）。0 = 不在开火态。
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public uint FireStanceFrames {
-      get { return fireStanceFrames_; }
-      set {
-        fireStanceFrames_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "corpse_frames" field.</summary>
-    public const int CorpseFramesFieldNumber = 20;
-    private uint corpseFrames_;
-    /// <summary>
-    /// ---- 尸体期剩余（**只增字段号**追加；公共面——尸体期是死亡表现的权威载体窗）----
-    /// 死亡跨线后逐帧递减；非玩家归零回收，玩家保留槽位等待 respawn_frame。它进公共口径 checksum
-    /// （SimChecksum.ComputePublicChecksum），故 wire 必须携带——否则客户端 FromDelta 重建恒为 0，
-    /// 权威 checksum 与客户端预测值在尸体期内必不等 ⇒ 每帧假和解 + 重放。
-    /// 与 fire_stance_frames 同口径：公共化私有判定输入，保回滚/和解基线可重建。
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public uint CorpseFrames {
-      get { return corpseFrames_; }
-      set {
-        corpseFrames_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "spawn_point_index" field.</summary>
-    public const int SpawnPointIndexFieldNumber = 21;
-    private int spawnPointIndex_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int SpawnPointIndex {
-      get { return spawnPointIndex_; }
-      set {
-        spawnPointIndex_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "respawn_frame" field.</summary>
-    public const int RespawnFrameFieldNumber = 22;
-    private int respawnFrame_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int RespawnFrame {
-      get { return respawnFrame_; }
-      set {
-        respawnFrame_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "invulnerable_until_frame" field.</summary>
-    public const int InvulnerableUntilFrameFieldNumber = 23;
-    private int invulnerableUntilFrame_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int InvulnerableUntilFrame {
-      get { return invulnerableUntilFrame_; }
-      set {
-        invulnerableUntilFrame_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "life_start_frame" field.</summary>
-    public const int LifeStartFrameFieldNumber = 24;
-    private int lifeStartFrame_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int LifeStartFrame {
-      get { return lifeStartFrame_; }
-      set {
-        lifeStartFrame_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "checksum" field.</summary>
-    public const int ChecksumFieldNumber = 25;
-    private uint checksum_;
-    /// <summary>
-    /// ---- 逐槽位公共校验（P2-A《联机同步残差收敛专项设计》§2.2；**只增字段号**追加）----
-    /// 该槽位公共面（EntitySlot 公共字段 + 主动作摘要）的折叠值（SimChecksum.ComputeEntityPublicChecksum）。
-    /// 客户端用**本地预测态在同一快照帧的回滚环探针**同口径复算并比较——不一致即该槽位需要权威覆盖。
-    /// 增量帧的和解只覆盖携带槽位，不再让全图 checksum 为 AOI 增量当裁判（视野外变化不再每快照失配）。
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public uint Checksum {
-      get { return checksum_; }
-      set {
-        checksum_ = value;
-      }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override bool Equals(object other) {
-      return Equals(other as SlotDelta);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool Equals(SlotDelta other) {
-      if (ReferenceEquals(other, null)) {
-        return false;
-      }
-      if (ReferenceEquals(other, this)) {
-        return true;
-      }
-      if (Slot != other.Slot) return false;
-      if (Id != other.Id) return false;
-      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(PosX, other.PosX)) return false;
-      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(PosY, other.PosY)) return false;
-      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(PosZ, other.PosZ)) return false;
-      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(VelX, other.VelX)) return false;
-      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(VelY, other.VelY)) return false;
-      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(VelZ, other.VelZ)) return false;
-      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Yaw, other.Yaw)) return false;
-      if (Hp != other.Hp) return false;
-      if (Flags != other.Flags) return false;
-      if (Shield != other.Shield) return false;
-      if (Kills != other.Kills) return false;
-      if (Deaths != other.Deaths) return false;
-      if (SelectedWeapon != other.SelectedWeapon) return false;
-      if (ActionId != other.ActionId) return false;
-      if (ActionPhase != other.ActionPhase) return false;
-      if (ActionStartFrame != other.ActionStartFrame) return false;
-      if (FireStanceFrames != other.FireStanceFrames) return false;
-      if (CorpseFrames != other.CorpseFrames) return false;
-      if (SpawnPointIndex != other.SpawnPointIndex) return false;
-      if (RespawnFrame != other.RespawnFrame) return false;
-      if (InvulnerableUntilFrame != other.InvulnerableUntilFrame) return false;
-      if (LifeStartFrame != other.LifeStartFrame) return false;
-      if (Checksum != other.Checksum) return false;
-      return Equals(_unknownFields, other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override int GetHashCode() {
-      int hash = 1;
-      if (Slot != 0) hash ^= Slot.GetHashCode();
-      if (Id != 0L) hash ^= Id.GetHashCode();
-      if (PosX != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(PosX);
-      if (PosY != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(PosY);
-      if (PosZ != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(PosZ);
-      if (VelX != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(VelX);
-      if (VelY != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(VelY);
-      if (VelZ != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(VelZ);
-      if (Yaw != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Yaw);
-      if (Hp != 0) hash ^= Hp.GetHashCode();
-      if (Flags != 0) hash ^= Flags.GetHashCode();
-      if (Shield != 0) hash ^= Shield.GetHashCode();
-      if (Kills != 0) hash ^= Kills.GetHashCode();
-      if (Deaths != 0) hash ^= Deaths.GetHashCode();
-      if (SelectedWeapon != 0) hash ^= SelectedWeapon.GetHashCode();
-      if (ActionId != 0) hash ^= ActionId.GetHashCode();
-      if (ActionPhase != 0) hash ^= ActionPhase.GetHashCode();
-      if (ActionStartFrame != 0) hash ^= ActionStartFrame.GetHashCode();
-      if (FireStanceFrames != 0) hash ^= FireStanceFrames.GetHashCode();
-      if (CorpseFrames != 0) hash ^= CorpseFrames.GetHashCode();
-      if (SpawnPointIndex != 0) hash ^= SpawnPointIndex.GetHashCode();
-      if (RespawnFrame != 0) hash ^= RespawnFrame.GetHashCode();
-      if (InvulnerableUntilFrame != 0) hash ^= InvulnerableUntilFrame.GetHashCode();
-      if (LifeStartFrame != 0) hash ^= LifeStartFrame.GetHashCode();
-      if (Checksum != 0) hash ^= Checksum.GetHashCode();
-      if (_unknownFields != null) {
-        hash ^= _unknownFields.GetHashCode();
-      }
-      return hash;
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override string ToString() {
-      return pb::JsonFormatter.ToDiagnosticString(this);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void WriteTo(pb::CodedOutputStream output) {
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      output.WriteRawMessage(this);
-    #else
-      if (Slot != 0) {
-        output.WriteRawTag(8);
-        output.WriteInt32(Slot);
-      }
-      if (Id != 0L) {
-        output.WriteRawTag(16);
-        output.WriteInt64(Id);
-      }
-      if (PosX != 0F) {
-        output.WriteRawTag(29);
-        output.WriteFloat(PosX);
-      }
-      if (PosY != 0F) {
-        output.WriteRawTag(37);
-        output.WriteFloat(PosY);
-      }
-      if (PosZ != 0F) {
-        output.WriteRawTag(45);
-        output.WriteFloat(PosZ);
-      }
-      if (VelX != 0F) {
-        output.WriteRawTag(53);
-        output.WriteFloat(VelX);
-      }
-      if (VelY != 0F) {
-        output.WriteRawTag(61);
-        output.WriteFloat(VelY);
-      }
-      if (VelZ != 0F) {
-        output.WriteRawTag(69);
-        output.WriteFloat(VelZ);
-      }
-      if (Yaw != 0F) {
-        output.WriteRawTag(77);
-        output.WriteFloat(Yaw);
-      }
-      if (Hp != 0) {
-        output.WriteRawTag(80);
-        output.WriteInt32(Hp);
-      }
-      if (Flags != 0) {
-        output.WriteRawTag(88);
-        output.WriteUInt32(Flags);
-      }
-      if (Shield != 0) {
-        output.WriteRawTag(96);
-        output.WriteInt32(Shield);
-      }
-      if (Kills != 0) {
-        output.WriteRawTag(104);
-        output.WriteInt32(Kills);
-      }
-      if (Deaths != 0) {
-        output.WriteRawTag(112);
-        output.WriteInt32(Deaths);
-      }
-      if (SelectedWeapon != 0) {
-        output.WriteRawTag(120);
-        output.WriteInt32(SelectedWeapon);
-      }
-      if (ActionId != 0) {
-        output.WriteRawTag(128, 1);
-        output.WriteInt32(ActionId);
-      }
-      if (ActionPhase != 0) {
-        output.WriteRawTag(136, 1);
-        output.WriteInt32(ActionPhase);
-      }
-      if (ActionStartFrame != 0) {
-        output.WriteRawTag(144, 1);
-        output.WriteInt32(ActionStartFrame);
-      }
-      if (FireStanceFrames != 0) {
-        output.WriteRawTag(152, 1);
-        output.WriteUInt32(FireStanceFrames);
-      }
-      if (CorpseFrames != 0) {
-        output.WriteRawTag(160, 1);
-        output.WriteUInt32(CorpseFrames);
-      }
-      if (SpawnPointIndex != 0) {
-        output.WriteRawTag(168, 1);
-        output.WriteInt32(SpawnPointIndex);
-      }
-      if (RespawnFrame != 0) {
-        output.WriteRawTag(176, 1);
-        output.WriteInt32(RespawnFrame);
-      }
-      if (InvulnerableUntilFrame != 0) {
-        output.WriteRawTag(184, 1);
-        output.WriteInt32(InvulnerableUntilFrame);
-      }
-      if (LifeStartFrame != 0) {
-        output.WriteRawTag(192, 1);
-        output.WriteInt32(LifeStartFrame);
-      }
-      if (Checksum != 0) {
-        output.WriteRawTag(200, 1);
-        output.WriteUInt32(Checksum);
-      }
-      if (_unknownFields != null) {
-        _unknownFields.WriteTo(output);
-      }
-    #endif
-    }
-
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-      if (Slot != 0) {
-        output.WriteRawTag(8);
-        output.WriteInt32(Slot);
-      }
-      if (Id != 0L) {
-        output.WriteRawTag(16);
-        output.WriteInt64(Id);
-      }
-      if (PosX != 0F) {
-        output.WriteRawTag(29);
-        output.WriteFloat(PosX);
-      }
-      if (PosY != 0F) {
-        output.WriteRawTag(37);
-        output.WriteFloat(PosY);
-      }
-      if (PosZ != 0F) {
-        output.WriteRawTag(45);
-        output.WriteFloat(PosZ);
-      }
-      if (VelX != 0F) {
-        output.WriteRawTag(53);
-        output.WriteFloat(VelX);
-      }
-      if (VelY != 0F) {
-        output.WriteRawTag(61);
-        output.WriteFloat(VelY);
-      }
-      if (VelZ != 0F) {
-        output.WriteRawTag(69);
-        output.WriteFloat(VelZ);
-      }
-      if (Yaw != 0F) {
-        output.WriteRawTag(77);
-        output.WriteFloat(Yaw);
-      }
-      if (Hp != 0) {
-        output.WriteRawTag(80);
-        output.WriteInt32(Hp);
-      }
-      if (Flags != 0) {
-        output.WriteRawTag(88);
-        output.WriteUInt32(Flags);
-      }
-      if (Shield != 0) {
-        output.WriteRawTag(96);
-        output.WriteInt32(Shield);
-      }
-      if (Kills != 0) {
-        output.WriteRawTag(104);
-        output.WriteInt32(Kills);
-      }
-      if (Deaths != 0) {
-        output.WriteRawTag(112);
-        output.WriteInt32(Deaths);
-      }
-      if (SelectedWeapon != 0) {
-        output.WriteRawTag(120);
-        output.WriteInt32(SelectedWeapon);
-      }
-      if (ActionId != 0) {
-        output.WriteRawTag(128, 1);
-        output.WriteInt32(ActionId);
-      }
-      if (ActionPhase != 0) {
-        output.WriteRawTag(136, 1);
-        output.WriteInt32(ActionPhase);
-      }
-      if (ActionStartFrame != 0) {
-        output.WriteRawTag(144, 1);
-        output.WriteInt32(ActionStartFrame);
-      }
-      if (FireStanceFrames != 0) {
-        output.WriteRawTag(152, 1);
-        output.WriteUInt32(FireStanceFrames);
-      }
-      if (CorpseFrames != 0) {
-        output.WriteRawTag(160, 1);
-        output.WriteUInt32(CorpseFrames);
-      }
-      if (SpawnPointIndex != 0) {
-        output.WriteRawTag(168, 1);
-        output.WriteInt32(SpawnPointIndex);
-      }
-      if (RespawnFrame != 0) {
-        output.WriteRawTag(176, 1);
-        output.WriteInt32(RespawnFrame);
-      }
-      if (InvulnerableUntilFrame != 0) {
-        output.WriteRawTag(184, 1);
-        output.WriteInt32(InvulnerableUntilFrame);
-      }
-      if (LifeStartFrame != 0) {
-        output.WriteRawTag(192, 1);
-        output.WriteInt32(LifeStartFrame);
-      }
-      if (Checksum != 0) {
-        output.WriteRawTag(200, 1);
-        output.WriteUInt32(Checksum);
-      }
-      if (_unknownFields != null) {
-        _unknownFields.WriteTo(ref output);
-      }
-    }
-    #endif
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int CalculateSize() {
-      int size = 0;
-      if (Slot != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Slot);
-      }
-      if (Id != 0L) {
-        size += 1 + pb::CodedOutputStream.ComputeInt64Size(Id);
-      }
-      if (PosX != 0F) {
-        size += 1 + 4;
-      }
-      if (PosY != 0F) {
-        size += 1 + 4;
-      }
-      if (PosZ != 0F) {
-        size += 1 + 4;
-      }
-      if (VelX != 0F) {
-        size += 1 + 4;
-      }
-      if (VelY != 0F) {
-        size += 1 + 4;
-      }
-      if (VelZ != 0F) {
-        size += 1 + 4;
-      }
-      if (Yaw != 0F) {
-        size += 1 + 4;
-      }
-      if (Hp != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Hp);
-      }
-      if (Flags != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Flags);
-      }
-      if (Shield != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Shield);
-      }
-      if (Kills != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Kills);
-      }
-      if (Deaths != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Deaths);
-      }
-      if (SelectedWeapon != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(SelectedWeapon);
-      }
-      if (ActionId != 0) {
-        size += 2 + pb::CodedOutputStream.ComputeInt32Size(ActionId);
-      }
-      if (ActionPhase != 0) {
-        size += 2 + pb::CodedOutputStream.ComputeInt32Size(ActionPhase);
-      }
-      if (ActionStartFrame != 0) {
-        size += 2 + pb::CodedOutputStream.ComputeInt32Size(ActionStartFrame);
-      }
-      if (FireStanceFrames != 0) {
-        size += 2 + pb::CodedOutputStream.ComputeUInt32Size(FireStanceFrames);
-      }
-      if (CorpseFrames != 0) {
-        size += 2 + pb::CodedOutputStream.ComputeUInt32Size(CorpseFrames);
-      }
-      if (SpawnPointIndex != 0) {
-        size += 2 + pb::CodedOutputStream.ComputeInt32Size(SpawnPointIndex);
-      }
-      if (RespawnFrame != 0) {
-        size += 2 + pb::CodedOutputStream.ComputeInt32Size(RespawnFrame);
-      }
-      if (InvulnerableUntilFrame != 0) {
-        size += 2 + pb::CodedOutputStream.ComputeInt32Size(InvulnerableUntilFrame);
-      }
-      if (LifeStartFrame != 0) {
-        size += 2 + pb::CodedOutputStream.ComputeInt32Size(LifeStartFrame);
-      }
-      if (Checksum != 0) {
-        size += 2 + pb::CodedOutputStream.ComputeUInt32Size(Checksum);
-      }
-      if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
-      }
-      return size;
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(SlotDelta other) {
-      if (other == null) {
-        return;
-      }
-      if (other.Slot != 0) {
-        Slot = other.Slot;
-      }
-      if (other.Id != 0L) {
-        Id = other.Id;
-      }
-      if (other.PosX != 0F) {
-        PosX = other.PosX;
-      }
-      if (other.PosY != 0F) {
-        PosY = other.PosY;
-      }
-      if (other.PosZ != 0F) {
-        PosZ = other.PosZ;
-      }
-      if (other.VelX != 0F) {
-        VelX = other.VelX;
-      }
-      if (other.VelY != 0F) {
-        VelY = other.VelY;
-      }
-      if (other.VelZ != 0F) {
-        VelZ = other.VelZ;
-      }
-      if (other.Yaw != 0F) {
-        Yaw = other.Yaw;
-      }
-      if (other.Hp != 0) {
-        Hp = other.Hp;
-      }
-      if (other.Flags != 0) {
-        Flags = other.Flags;
-      }
-      if (other.Shield != 0) {
-        Shield = other.Shield;
-      }
-      if (other.Kills != 0) {
-        Kills = other.Kills;
-      }
-      if (other.Deaths != 0) {
-        Deaths = other.Deaths;
-      }
-      if (other.SelectedWeapon != 0) {
-        SelectedWeapon = other.SelectedWeapon;
-      }
-      if (other.ActionId != 0) {
-        ActionId = other.ActionId;
-      }
-      if (other.ActionPhase != 0) {
-        ActionPhase = other.ActionPhase;
-      }
-      if (other.ActionStartFrame != 0) {
-        ActionStartFrame = other.ActionStartFrame;
-      }
-      if (other.FireStanceFrames != 0) {
-        FireStanceFrames = other.FireStanceFrames;
-      }
-      if (other.CorpseFrames != 0) {
-        CorpseFrames = other.CorpseFrames;
-      }
-      if (other.SpawnPointIndex != 0) {
-        SpawnPointIndex = other.SpawnPointIndex;
-      }
-      if (other.RespawnFrame != 0) {
-        RespawnFrame = other.RespawnFrame;
-      }
-      if (other.InvulnerableUntilFrame != 0) {
-        InvulnerableUntilFrame = other.InvulnerableUntilFrame;
-      }
-      if (other.LifeStartFrame != 0) {
-        LifeStartFrame = other.LifeStartFrame;
-      }
-      if (other.Checksum != 0) {
-        Checksum = other.Checksum;
-      }
-      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(pb::CodedInputStream input) {
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      input.ReadRawMessage(this);
-    #else
-      uint tag;
-      while ((tag = input.ReadTag()) != 0) {
-      if ((tag & 7) == 4) {
-        // Abort on any end group tag.
-        return;
-      }
-      switch(tag) {
-          default:
-            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
-            break;
-          case 8: {
-            Slot = input.ReadInt32();
-            break;
-          }
-          case 16: {
-            Id = input.ReadInt64();
-            break;
-          }
-          case 29: {
-            PosX = input.ReadFloat();
-            break;
-          }
-          case 37: {
-            PosY = input.ReadFloat();
-            break;
-          }
-          case 45: {
-            PosZ = input.ReadFloat();
-            break;
-          }
-          case 53: {
-            VelX = input.ReadFloat();
-            break;
-          }
-          case 61: {
-            VelY = input.ReadFloat();
-            break;
-          }
-          case 69: {
-            VelZ = input.ReadFloat();
-            break;
-          }
-          case 77: {
-            Yaw = input.ReadFloat();
-            break;
-          }
-          case 80: {
-            Hp = input.ReadInt32();
-            break;
-          }
-          case 88: {
-            Flags = input.ReadUInt32();
-            break;
-          }
-          case 96: {
-            Shield = input.ReadInt32();
-            break;
-          }
-          case 104: {
-            Kills = input.ReadInt32();
-            break;
-          }
-          case 112: {
-            Deaths = input.ReadInt32();
-            break;
-          }
-          case 120: {
-            SelectedWeapon = input.ReadInt32();
-            break;
-          }
-          case 128: {
-            ActionId = input.ReadInt32();
-            break;
-          }
-          case 136: {
-            ActionPhase = input.ReadInt32();
-            break;
-          }
-          case 144: {
-            ActionStartFrame = input.ReadInt32();
-            break;
-          }
-          case 152: {
-            FireStanceFrames = input.ReadUInt32();
-            break;
-          }
-          case 160: {
-            CorpseFrames = input.ReadUInt32();
-            break;
-          }
-          case 168: {
-            SpawnPointIndex = input.ReadInt32();
-            break;
-          }
-          case 176: {
-            RespawnFrame = input.ReadInt32();
-            break;
-          }
-          case 184: {
-            InvulnerableUntilFrame = input.ReadInt32();
-            break;
-          }
-          case 192: {
-            LifeStartFrame = input.ReadInt32();
-            break;
-          }
-          case 200: {
-            Checksum = input.ReadUInt32();
-            break;
-          }
-        }
-      }
-    #endif
-    }
-
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
-      uint tag;
-      while ((tag = input.ReadTag()) != 0) {
-      if ((tag & 7) == 4) {
-        // Abort on any end group tag.
-        return;
-      }
-      switch(tag) {
-          default:
-            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
-            break;
-          case 8: {
-            Slot = input.ReadInt32();
-            break;
-          }
-          case 16: {
-            Id = input.ReadInt64();
-            break;
-          }
-          case 29: {
-            PosX = input.ReadFloat();
-            break;
-          }
-          case 37: {
-            PosY = input.ReadFloat();
-            break;
-          }
-          case 45: {
-            PosZ = input.ReadFloat();
-            break;
-          }
-          case 53: {
-            VelX = input.ReadFloat();
-            break;
-          }
-          case 61: {
-            VelY = input.ReadFloat();
-            break;
-          }
-          case 69: {
-            VelZ = input.ReadFloat();
-            break;
-          }
-          case 77: {
-            Yaw = input.ReadFloat();
-            break;
-          }
-          case 80: {
-            Hp = input.ReadInt32();
-            break;
-          }
-          case 88: {
-            Flags = input.ReadUInt32();
-            break;
-          }
-          case 96: {
-            Shield = input.ReadInt32();
-            break;
-          }
-          case 104: {
-            Kills = input.ReadInt32();
-            break;
-          }
-          case 112: {
-            Deaths = input.ReadInt32();
-            break;
-          }
-          case 120: {
-            SelectedWeapon = input.ReadInt32();
-            break;
-          }
-          case 128: {
-            ActionId = input.ReadInt32();
-            break;
-          }
-          case 136: {
-            ActionPhase = input.ReadInt32();
-            break;
-          }
-          case 144: {
-            ActionStartFrame = input.ReadInt32();
-            break;
-          }
-          case 152: {
-            FireStanceFrames = input.ReadUInt32();
-            break;
-          }
-          case 160: {
-            CorpseFrames = input.ReadUInt32();
-            break;
-          }
-          case 168: {
-            SpawnPointIndex = input.ReadInt32();
-            break;
-          }
-          case 176: {
-            RespawnFrame = input.ReadInt32();
-            break;
-          }
-          case 184: {
-            InvulnerableUntilFrame = input.ReadInt32();
-            break;
-          }
-          case 192: {
-            LifeStartFrame = input.ReadInt32();
-            break;
-          }
-          case 200: {
-            Checksum = input.ReadUInt32();
-            break;
-          }
-        }
-      }
-    }
-    #endif
-
-  }
-
-  /// <summary>
-  /// 比赛状态层（MatchStateSnapshot 层）：room 级、全体可见；随每份快照全量携带（自带收敛，无需差分）
-  /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class MatchStateDelta : pb::IMessage<MatchStateDelta>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -2155,7 +1024,7 @@ namespace LiteProtocol.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[3]; }
+      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[2]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2186,6 +1055,8 @@ namespace LiteProtocol.Proto {
       spawnProtectionFrames_ = other.spawnProtectionFrames_;
       endReason_ = other.endReason_;
       gmFlags_ = other.gmFlags_;
+      durationFrames_ = other.durationFrames_;
+      loadoutWindowFrames_ = other.loadoutWindowFrames_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -2357,6 +1228,36 @@ namespace LiteProtocol.Proto {
       }
     }
 
+    /// <summary>Field number for the "duration_frames" field.</summary>
+    public const int DurationFramesFieldNumber = 15;
+    private int durationFrames_;
+    /// <summary>
+    /// ---- 死斗热身与局内选枪批（只增字段号追加）----
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int DurationFrames {
+      get { return durationFrames_; }
+      set {
+        durationFrames_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "loadout_window_frames" field.</summary>
+    public const int LoadoutWindowFramesFieldNumber = 16;
+    private int loadoutWindowFrames_;
+    /// <summary>
+    /// 复活/开局后可换枪窗口（帧，默认 10s = 600 帧）
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int LoadoutWindowFrames {
+      get { return loadoutWindowFrames_; }
+      set {
+        loadoutWindowFrames_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -2383,6 +1284,8 @@ namespace LiteProtocol.Proto {
       if (SpawnProtectionFrames != other.SpawnProtectionFrames) return false;
       if (EndReason != other.EndReason) return false;
       if (GmFlags != other.GmFlags) return false;
+      if (DurationFrames != other.DurationFrames) return false;
+      if (LoadoutWindowFrames != other.LoadoutWindowFrames) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -2401,6 +1304,8 @@ namespace LiteProtocol.Proto {
       if (SpawnProtectionFrames != 0) hash ^= SpawnProtectionFrames.GetHashCode();
       if (EndReason != 0) hash ^= EndReason.GetHashCode();
       if (GmFlags != 0) hash ^= GmFlags.GetHashCode();
+      if (DurationFrames != 0) hash ^= DurationFrames.GetHashCode();
+      if (LoadoutWindowFrames != 0) hash ^= LoadoutWindowFrames.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -2463,6 +1368,14 @@ namespace LiteProtocol.Proto {
         output.WriteRawTag(104);
         output.WriteInt32(GmFlags);
       }
+      if (DurationFrames != 0) {
+        output.WriteRawTag(120);
+        output.WriteInt32(DurationFrames);
+      }
+      if (LoadoutWindowFrames != 0) {
+        output.WriteRawTag(128, 1);
+        output.WriteInt32(LoadoutWindowFrames);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -2517,6 +1430,14 @@ namespace LiteProtocol.Proto {
         output.WriteRawTag(104);
         output.WriteInt32(GmFlags);
       }
+      if (DurationFrames != 0) {
+        output.WriteRawTag(120);
+        output.WriteInt32(DurationFrames);
+      }
+      if (LoadoutWindowFrames != 0) {
+        output.WriteRawTag(128, 1);
+        output.WriteInt32(LoadoutWindowFrames);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2559,6 +1480,12 @@ namespace LiteProtocol.Proto {
       }
       if (GmFlags != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(GmFlags);
+      }
+      if (DurationFrames != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(DurationFrames);
+      }
+      if (LoadoutWindowFrames != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeInt32Size(LoadoutWindowFrames);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -2604,6 +1531,12 @@ namespace LiteProtocol.Proto {
       }
       if (other.GmFlags != 0) {
         GmFlags = other.GmFlags;
+      }
+      if (other.DurationFrames != 0) {
+        DurationFrames = other.DurationFrames;
+      }
+      if (other.LoadoutWindowFrames != 0) {
+        LoadoutWindowFrames = other.LoadoutWindowFrames;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -2666,6 +1599,14 @@ namespace LiteProtocol.Proto {
           }
           case 104: {
             GmFlags = input.ReadInt32();
+            break;
+          }
+          case 120: {
+            DurationFrames = input.ReadInt32();
+            break;
+          }
+          case 128: {
+            LoadoutWindowFrames = input.ReadInt32();
             break;
           }
         }
@@ -2731,6 +1672,14 @@ namespace LiteProtocol.Proto {
             GmFlags = input.ReadInt32();
             break;
           }
+          case 120: {
+            DurationFrames = input.ReadInt32();
+            break;
+          }
+          case 128: {
+            LoadoutWindowFrames = input.ReadInt32();
+            break;
+          }
         }
       }
     }
@@ -2761,7 +1710,7 @@ namespace LiteProtocol.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[4]; }
+      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[3]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3241,7 +2190,7 @@ namespace LiteProtocol.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[5]; }
+      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[4]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3456,2172 +2405,6 @@ namespace LiteProtocol.Proto {
 
   }
 
-  /// <summary>
-  /// 单武器槽运行态（0..WeaponSlots-1 顺序填充）
-  /// </summary>
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
-  public sealed partial class WeaponDelta : pb::IMessage<WeaponDelta>
-  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      , pb::IBufferMessage
-  #endif
-  {
-    private static readonly pb::MessageParser<WeaponDelta> _parser = new pb::MessageParser<WeaponDelta>(() => new WeaponDelta());
-    private pb::UnknownFieldSet _unknownFields;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pb::MessageParser<WeaponDelta> Parser { get { return _parser; } }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[6]; }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    pbr::MessageDescriptor pb::IMessage.Descriptor {
-      get { return Descriptor; }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public WeaponDelta() {
-      OnConstruction();
-    }
-
-    partial void OnConstruction();
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public WeaponDelta(WeaponDelta other) : this() {
-      weaponDefId_ = other.weaponDefId_;
-      magAmmo_ = other.magAmmo_;
-      reserveAmmo_ = other.reserveAmmo_;
-      state_ = other.state_;
-      nextFireFrame_ = other.nextFireFrame_;
-      reloadEndFrame_ = other.reloadEndFrame_;
-      equipEndFrame_ = other.equipEndFrame_;
-      shotSeq_ = other.shotSeq_;
-      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public WeaponDelta Clone() {
-      return new WeaponDelta(this);
-    }
-
-    /// <summary>Field number for the "weapon_def_id" field.</summary>
-    public const int WeaponDefIdFieldNumber = 1;
-    private int weaponDefId_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int WeaponDefId {
-      get { return weaponDefId_; }
-      set {
-        weaponDefId_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "mag_ammo" field.</summary>
-    public const int MagAmmoFieldNumber = 2;
-    private int magAmmo_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int MagAmmo {
-      get { return magAmmo_; }
-      set {
-        magAmmo_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "reserve_ammo" field.</summary>
-    public const int ReserveAmmoFieldNumber = 3;
-    private int reserveAmmo_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int ReserveAmmo {
-      get { return reserveAmmo_; }
-      set {
-        reserveAmmo_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "state" field.</summary>
-    public const int StateFieldNumber = 4;
-    private int state_;
-    /// <summary>
-    /// WeaponSlotState（0 Unequipped / 1 Ready / 2 Reloading / 3 Switching）
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int State {
-      get { return state_; }
-      set {
-        state_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "next_fire_frame" field.</summary>
-    public const int NextFireFrameFieldNumber = 5;
-    private int nextFireFrame_;
-    /// <summary>
-    /// 射速节拍（整数帧）
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int NextFireFrame {
-      get { return nextFireFrame_; }
-      set {
-        nextFireFrame_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "reload_end_frame" field.</summary>
-    public const int ReloadEndFrameFieldNumber = 6;
-    private int reloadEndFrame_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int ReloadEndFrame {
-      get { return reloadEndFrame_; }
-      set {
-        reloadEndFrame_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "equip_end_frame" field.</summary>
-    public const int EquipEndFrameFieldNumber = 7;
-    private int equipEndFrame_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int EquipEndFrame {
-      get { return equipEndFrame_; }
-      set {
-        equipEndFrame_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "shot_seq" field.</summary>
-    public const int ShotSeqFieldNumber = 8;
-    private int shotSeq_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int ShotSeq {
-      get { return shotSeq_; }
-      set {
-        shotSeq_ = value;
-      }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override bool Equals(object other) {
-      return Equals(other as WeaponDelta);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool Equals(WeaponDelta other) {
-      if (ReferenceEquals(other, null)) {
-        return false;
-      }
-      if (ReferenceEquals(other, this)) {
-        return true;
-      }
-      if (WeaponDefId != other.WeaponDefId) return false;
-      if (MagAmmo != other.MagAmmo) return false;
-      if (ReserveAmmo != other.ReserveAmmo) return false;
-      if (State != other.State) return false;
-      if (NextFireFrame != other.NextFireFrame) return false;
-      if (ReloadEndFrame != other.ReloadEndFrame) return false;
-      if (EquipEndFrame != other.EquipEndFrame) return false;
-      if (ShotSeq != other.ShotSeq) return false;
-      return Equals(_unknownFields, other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override int GetHashCode() {
-      int hash = 1;
-      if (WeaponDefId != 0) hash ^= WeaponDefId.GetHashCode();
-      if (MagAmmo != 0) hash ^= MagAmmo.GetHashCode();
-      if (ReserveAmmo != 0) hash ^= ReserveAmmo.GetHashCode();
-      if (State != 0) hash ^= State.GetHashCode();
-      if (NextFireFrame != 0) hash ^= NextFireFrame.GetHashCode();
-      if (ReloadEndFrame != 0) hash ^= ReloadEndFrame.GetHashCode();
-      if (EquipEndFrame != 0) hash ^= EquipEndFrame.GetHashCode();
-      if (ShotSeq != 0) hash ^= ShotSeq.GetHashCode();
-      if (_unknownFields != null) {
-        hash ^= _unknownFields.GetHashCode();
-      }
-      return hash;
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override string ToString() {
-      return pb::JsonFormatter.ToDiagnosticString(this);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void WriteTo(pb::CodedOutputStream output) {
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      output.WriteRawMessage(this);
-    #else
-      if (WeaponDefId != 0) {
-        output.WriteRawTag(8);
-        output.WriteInt32(WeaponDefId);
-      }
-      if (MagAmmo != 0) {
-        output.WriteRawTag(16);
-        output.WriteInt32(MagAmmo);
-      }
-      if (ReserveAmmo != 0) {
-        output.WriteRawTag(24);
-        output.WriteInt32(ReserveAmmo);
-      }
-      if (State != 0) {
-        output.WriteRawTag(32);
-        output.WriteInt32(State);
-      }
-      if (NextFireFrame != 0) {
-        output.WriteRawTag(40);
-        output.WriteInt32(NextFireFrame);
-      }
-      if (ReloadEndFrame != 0) {
-        output.WriteRawTag(48);
-        output.WriteInt32(ReloadEndFrame);
-      }
-      if (EquipEndFrame != 0) {
-        output.WriteRawTag(56);
-        output.WriteInt32(EquipEndFrame);
-      }
-      if (ShotSeq != 0) {
-        output.WriteRawTag(64);
-        output.WriteInt32(ShotSeq);
-      }
-      if (_unknownFields != null) {
-        _unknownFields.WriteTo(output);
-      }
-    #endif
-    }
-
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-      if (WeaponDefId != 0) {
-        output.WriteRawTag(8);
-        output.WriteInt32(WeaponDefId);
-      }
-      if (MagAmmo != 0) {
-        output.WriteRawTag(16);
-        output.WriteInt32(MagAmmo);
-      }
-      if (ReserveAmmo != 0) {
-        output.WriteRawTag(24);
-        output.WriteInt32(ReserveAmmo);
-      }
-      if (State != 0) {
-        output.WriteRawTag(32);
-        output.WriteInt32(State);
-      }
-      if (NextFireFrame != 0) {
-        output.WriteRawTag(40);
-        output.WriteInt32(NextFireFrame);
-      }
-      if (ReloadEndFrame != 0) {
-        output.WriteRawTag(48);
-        output.WriteInt32(ReloadEndFrame);
-      }
-      if (EquipEndFrame != 0) {
-        output.WriteRawTag(56);
-        output.WriteInt32(EquipEndFrame);
-      }
-      if (ShotSeq != 0) {
-        output.WriteRawTag(64);
-        output.WriteInt32(ShotSeq);
-      }
-      if (_unknownFields != null) {
-        _unknownFields.WriteTo(ref output);
-      }
-    }
-    #endif
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int CalculateSize() {
-      int size = 0;
-      if (WeaponDefId != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(WeaponDefId);
-      }
-      if (MagAmmo != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(MagAmmo);
-      }
-      if (ReserveAmmo != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(ReserveAmmo);
-      }
-      if (State != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(State);
-      }
-      if (NextFireFrame != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(NextFireFrame);
-      }
-      if (ReloadEndFrame != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(ReloadEndFrame);
-      }
-      if (EquipEndFrame != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(EquipEndFrame);
-      }
-      if (ShotSeq != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(ShotSeq);
-      }
-      if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
-      }
-      return size;
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(WeaponDelta other) {
-      if (other == null) {
-        return;
-      }
-      if (other.WeaponDefId != 0) {
-        WeaponDefId = other.WeaponDefId;
-      }
-      if (other.MagAmmo != 0) {
-        MagAmmo = other.MagAmmo;
-      }
-      if (other.ReserveAmmo != 0) {
-        ReserveAmmo = other.ReserveAmmo;
-      }
-      if (other.State != 0) {
-        State = other.State;
-      }
-      if (other.NextFireFrame != 0) {
-        NextFireFrame = other.NextFireFrame;
-      }
-      if (other.ReloadEndFrame != 0) {
-        ReloadEndFrame = other.ReloadEndFrame;
-      }
-      if (other.EquipEndFrame != 0) {
-        EquipEndFrame = other.EquipEndFrame;
-      }
-      if (other.ShotSeq != 0) {
-        ShotSeq = other.ShotSeq;
-      }
-      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(pb::CodedInputStream input) {
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      input.ReadRawMessage(this);
-    #else
-      uint tag;
-      while ((tag = input.ReadTag()) != 0) {
-      if ((tag & 7) == 4) {
-        // Abort on any end group tag.
-        return;
-      }
-      switch(tag) {
-          default:
-            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
-            break;
-          case 8: {
-            WeaponDefId = input.ReadInt32();
-            break;
-          }
-          case 16: {
-            MagAmmo = input.ReadInt32();
-            break;
-          }
-          case 24: {
-            ReserveAmmo = input.ReadInt32();
-            break;
-          }
-          case 32: {
-            State = input.ReadInt32();
-            break;
-          }
-          case 40: {
-            NextFireFrame = input.ReadInt32();
-            break;
-          }
-          case 48: {
-            ReloadEndFrame = input.ReadInt32();
-            break;
-          }
-          case 56: {
-            EquipEndFrame = input.ReadInt32();
-            break;
-          }
-          case 64: {
-            ShotSeq = input.ReadInt32();
-            break;
-          }
-        }
-      }
-    #endif
-    }
-
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
-      uint tag;
-      while ((tag = input.ReadTag()) != 0) {
-      if ((tag & 7) == 4) {
-        // Abort on any end group tag.
-        return;
-      }
-      switch(tag) {
-          default:
-            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
-            break;
-          case 8: {
-            WeaponDefId = input.ReadInt32();
-            break;
-          }
-          case 16: {
-            MagAmmo = input.ReadInt32();
-            break;
-          }
-          case 24: {
-            ReserveAmmo = input.ReadInt32();
-            break;
-          }
-          case 32: {
-            State = input.ReadInt32();
-            break;
-          }
-          case 40: {
-            NextFireFrame = input.ReadInt32();
-            break;
-          }
-          case 48: {
-            ReloadEndFrame = input.ReadInt32();
-            break;
-          }
-          case 56: {
-            EquipEndFrame = input.ReadInt32();
-            break;
-          }
-          case 64: {
-            ShotSeq = input.ReadInt32();
-            break;
-          }
-        }
-      }
-    }
-    #endif
-
-  }
-
-  /// <summary>
-  /// 单技能槽账本（Skill1..3 顺序填充）
-  /// </summary>
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
-  public sealed partial class SkillDelta : pb::IMessage<SkillDelta>
-  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      , pb::IBufferMessage
-  #endif
-  {
-    private static readonly pb::MessageParser<SkillDelta> _parser = new pb::MessageParser<SkillDelta>(() => new SkillDelta());
-    private pb::UnknownFieldSet _unknownFields;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pb::MessageParser<SkillDelta> Parser { get { return _parser; } }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[7]; }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    pbr::MessageDescriptor pb::IMessage.Descriptor {
-      get { return Descriptor; }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public SkillDelta() {
-      OnConstruction();
-    }
-
-    partial void OnConstruction();
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public SkillDelta(SkillDelta other) : this() {
-      actionId_ = other.actionId_;
-      cooldownEnd_ = other.cooldownEnd_;
-      charges_ = other.charges_;
-      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public SkillDelta Clone() {
-      return new SkillDelta(this);
-    }
-
-    /// <summary>Field number for the "action_id" field.</summary>
-    public const int ActionIdFieldNumber = 1;
-    private int actionId_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int ActionId {
-      get { return actionId_; }
-      set {
-        actionId_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "cooldown_end" field.</summary>
-    public const int CooldownEndFieldNumber = 2;
-    private int cooldownEnd_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int CooldownEnd {
-      get { return cooldownEnd_; }
-      set {
-        cooldownEnd_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "charges" field.</summary>
-    public const int ChargesFieldNumber = 3;
-    private int charges_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int Charges {
-      get { return charges_; }
-      set {
-        charges_ = value;
-      }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override bool Equals(object other) {
-      return Equals(other as SkillDelta);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool Equals(SkillDelta other) {
-      if (ReferenceEquals(other, null)) {
-        return false;
-      }
-      if (ReferenceEquals(other, this)) {
-        return true;
-      }
-      if (ActionId != other.ActionId) return false;
-      if (CooldownEnd != other.CooldownEnd) return false;
-      if (Charges != other.Charges) return false;
-      return Equals(_unknownFields, other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override int GetHashCode() {
-      int hash = 1;
-      if (ActionId != 0) hash ^= ActionId.GetHashCode();
-      if (CooldownEnd != 0) hash ^= CooldownEnd.GetHashCode();
-      if (Charges != 0) hash ^= Charges.GetHashCode();
-      if (_unknownFields != null) {
-        hash ^= _unknownFields.GetHashCode();
-      }
-      return hash;
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override string ToString() {
-      return pb::JsonFormatter.ToDiagnosticString(this);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void WriteTo(pb::CodedOutputStream output) {
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      output.WriteRawMessage(this);
-    #else
-      if (ActionId != 0) {
-        output.WriteRawTag(8);
-        output.WriteInt32(ActionId);
-      }
-      if (CooldownEnd != 0) {
-        output.WriteRawTag(16);
-        output.WriteInt32(CooldownEnd);
-      }
-      if (Charges != 0) {
-        output.WriteRawTag(24);
-        output.WriteInt32(Charges);
-      }
-      if (_unknownFields != null) {
-        _unknownFields.WriteTo(output);
-      }
-    #endif
-    }
-
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-      if (ActionId != 0) {
-        output.WriteRawTag(8);
-        output.WriteInt32(ActionId);
-      }
-      if (CooldownEnd != 0) {
-        output.WriteRawTag(16);
-        output.WriteInt32(CooldownEnd);
-      }
-      if (Charges != 0) {
-        output.WriteRawTag(24);
-        output.WriteInt32(Charges);
-      }
-      if (_unknownFields != null) {
-        _unknownFields.WriteTo(ref output);
-      }
-    }
-    #endif
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int CalculateSize() {
-      int size = 0;
-      if (ActionId != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(ActionId);
-      }
-      if (CooldownEnd != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(CooldownEnd);
-      }
-      if (Charges != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Charges);
-      }
-      if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
-      }
-      return size;
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(SkillDelta other) {
-      if (other == null) {
-        return;
-      }
-      if (other.ActionId != 0) {
-        ActionId = other.ActionId;
-      }
-      if (other.CooldownEnd != 0) {
-        CooldownEnd = other.CooldownEnd;
-      }
-      if (other.Charges != 0) {
-        Charges = other.Charges;
-      }
-      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(pb::CodedInputStream input) {
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      input.ReadRawMessage(this);
-    #else
-      uint tag;
-      while ((tag = input.ReadTag()) != 0) {
-      if ((tag & 7) == 4) {
-        // Abort on any end group tag.
-        return;
-      }
-      switch(tag) {
-          default:
-            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
-            break;
-          case 8: {
-            ActionId = input.ReadInt32();
-            break;
-          }
-          case 16: {
-            CooldownEnd = input.ReadInt32();
-            break;
-          }
-          case 24: {
-            Charges = input.ReadInt32();
-            break;
-          }
-        }
-      }
-    #endif
-    }
-
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
-      uint tag;
-      while ((tag = input.ReadTag()) != 0) {
-      if ((tag & 7) == 4) {
-        // Abort on any end group tag.
-        return;
-      }
-      switch(tag) {
-          default:
-            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
-            break;
-          case 8: {
-            ActionId = input.ReadInt32();
-            break;
-          }
-          case 16: {
-            CooldownEnd = input.ReadInt32();
-            break;
-          }
-          case 24: {
-            Charges = input.ReadInt32();
-            break;
-          }
-        }
-      }
-    }
-    #endif
-
-  }
-
-  /// <summary>
-  /// 单状态效果槽（0..3 顺序填充）
-  /// </summary>
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
-  public sealed partial class StatusDelta : pb::IMessage<StatusDelta>
-  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      , pb::IBufferMessage
-  #endif
-  {
-    private static readonly pb::MessageParser<StatusDelta> _parser = new pb::MessageParser<StatusDelta>(() => new StatusDelta());
-    private pb::UnknownFieldSet _unknownFields;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pb::MessageParser<StatusDelta> Parser { get { return _parser; } }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[8]; }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    pbr::MessageDescriptor pb::IMessage.Descriptor {
-      get { return Descriptor; }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public StatusDelta() {
-      OnConstruction();
-    }
-
-    partial void OnConstruction();
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public StatusDelta(StatusDelta other) : this() {
-      effectId_ = other.effectId_;
-      endFrame_ = other.endFrame_;
-      param_ = other.param_;
-      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public StatusDelta Clone() {
-      return new StatusDelta(this);
-    }
-
-    /// <summary>Field number for the "effect_id" field.</summary>
-    public const int EffectIdFieldNumber = 1;
-    private int effectId_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int EffectId {
-      get { return effectId_; }
-      set {
-        effectId_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "end_frame" field.</summary>
-    public const int EndFrameFieldNumber = 2;
-    private int endFrame_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int EndFrame {
-      get { return endFrame_; }
-      set {
-        endFrame_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "param" field.</summary>
-    public const int ParamFieldNumber = 3;
-    private int param_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int Param {
-      get { return param_; }
-      set {
-        param_ = value;
-      }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override bool Equals(object other) {
-      return Equals(other as StatusDelta);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool Equals(StatusDelta other) {
-      if (ReferenceEquals(other, null)) {
-        return false;
-      }
-      if (ReferenceEquals(other, this)) {
-        return true;
-      }
-      if (EffectId != other.EffectId) return false;
-      if (EndFrame != other.EndFrame) return false;
-      if (Param != other.Param) return false;
-      return Equals(_unknownFields, other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override int GetHashCode() {
-      int hash = 1;
-      if (EffectId != 0) hash ^= EffectId.GetHashCode();
-      if (EndFrame != 0) hash ^= EndFrame.GetHashCode();
-      if (Param != 0) hash ^= Param.GetHashCode();
-      if (_unknownFields != null) {
-        hash ^= _unknownFields.GetHashCode();
-      }
-      return hash;
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override string ToString() {
-      return pb::JsonFormatter.ToDiagnosticString(this);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void WriteTo(pb::CodedOutputStream output) {
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      output.WriteRawMessage(this);
-    #else
-      if (EffectId != 0) {
-        output.WriteRawTag(8);
-        output.WriteInt32(EffectId);
-      }
-      if (EndFrame != 0) {
-        output.WriteRawTag(16);
-        output.WriteInt32(EndFrame);
-      }
-      if (Param != 0) {
-        output.WriteRawTag(24);
-        output.WriteInt32(Param);
-      }
-      if (_unknownFields != null) {
-        _unknownFields.WriteTo(output);
-      }
-    #endif
-    }
-
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-      if (EffectId != 0) {
-        output.WriteRawTag(8);
-        output.WriteInt32(EffectId);
-      }
-      if (EndFrame != 0) {
-        output.WriteRawTag(16);
-        output.WriteInt32(EndFrame);
-      }
-      if (Param != 0) {
-        output.WriteRawTag(24);
-        output.WriteInt32(Param);
-      }
-      if (_unknownFields != null) {
-        _unknownFields.WriteTo(ref output);
-      }
-    }
-    #endif
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int CalculateSize() {
-      int size = 0;
-      if (EffectId != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(EffectId);
-      }
-      if (EndFrame != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(EndFrame);
-      }
-      if (Param != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Param);
-      }
-      if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
-      }
-      return size;
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(StatusDelta other) {
-      if (other == null) {
-        return;
-      }
-      if (other.EffectId != 0) {
-        EffectId = other.EffectId;
-      }
-      if (other.EndFrame != 0) {
-        EndFrame = other.EndFrame;
-      }
-      if (other.Param != 0) {
-        Param = other.Param;
-      }
-      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(pb::CodedInputStream input) {
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      input.ReadRawMessage(this);
-    #else
-      uint tag;
-      while ((tag = input.ReadTag()) != 0) {
-      if ((tag & 7) == 4) {
-        // Abort on any end group tag.
-        return;
-      }
-      switch(tag) {
-          default:
-            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
-            break;
-          case 8: {
-            EffectId = input.ReadInt32();
-            break;
-          }
-          case 16: {
-            EndFrame = input.ReadInt32();
-            break;
-          }
-          case 24: {
-            Param = input.ReadInt32();
-            break;
-          }
-        }
-      }
-    #endif
-    }
-
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
-      uint tag;
-      while ((tag = input.ReadTag()) != 0) {
-      if ((tag & 7) == 4) {
-        // Abort on any end group tag.
-        return;
-      }
-      switch(tag) {
-          default:
-            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
-            break;
-          case 8: {
-            EffectId = input.ReadInt32();
-            break;
-          }
-          case 16: {
-            EndFrame = input.ReadInt32();
-            break;
-          }
-          case 24: {
-            Param = input.ReadInt32();
-            break;
-          }
-        }
-      }
-    }
-    #endif
-
-  }
-
-  /// <summary>
-  /// 局内背包单格（0..11 顺序填充）
-  /// </summary>
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
-  public sealed partial class BagSlotDelta : pb::IMessage<BagSlotDelta>
-  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      , pb::IBufferMessage
-  #endif
-  {
-    private static readonly pb::MessageParser<BagSlotDelta> _parser = new pb::MessageParser<BagSlotDelta>(() => new BagSlotDelta());
-    private pb::UnknownFieldSet _unknownFields;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pb::MessageParser<BagSlotDelta> Parser { get { return _parser; } }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[9]; }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    pbr::MessageDescriptor pb::IMessage.Descriptor {
-      get { return Descriptor; }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public BagSlotDelta() {
-      OnConstruction();
-    }
-
-    partial void OnConstruction();
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public BagSlotDelta(BagSlotDelta other) : this() {
-      itemDefId_ = other.itemDefId_;
-      count_ = other.count_;
-      quickSlot_ = other.quickSlot_;
-      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public BagSlotDelta Clone() {
-      return new BagSlotDelta(this);
-    }
-
-    /// <summary>Field number for the "item_def_id" field.</summary>
-    public const int ItemDefIdFieldNumber = 1;
-    private int itemDefId_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int ItemDefId {
-      get { return itemDefId_; }
-      set {
-        itemDefId_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "count" field.</summary>
-    public const int CountFieldNumber = 2;
-    private int count_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int Count {
-      get { return count_; }
-      set {
-        count_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "quick_slot" field.</summary>
-    public const int QuickSlotFieldNumber = 3;
-    private int quickSlot_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int QuickSlot {
-      get { return quickSlot_; }
-      set {
-        quickSlot_ = value;
-      }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override bool Equals(object other) {
-      return Equals(other as BagSlotDelta);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool Equals(BagSlotDelta other) {
-      if (ReferenceEquals(other, null)) {
-        return false;
-      }
-      if (ReferenceEquals(other, this)) {
-        return true;
-      }
-      if (ItemDefId != other.ItemDefId) return false;
-      if (Count != other.Count) return false;
-      if (QuickSlot != other.QuickSlot) return false;
-      return Equals(_unknownFields, other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override int GetHashCode() {
-      int hash = 1;
-      if (ItemDefId != 0) hash ^= ItemDefId.GetHashCode();
-      if (Count != 0) hash ^= Count.GetHashCode();
-      if (QuickSlot != 0) hash ^= QuickSlot.GetHashCode();
-      if (_unknownFields != null) {
-        hash ^= _unknownFields.GetHashCode();
-      }
-      return hash;
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override string ToString() {
-      return pb::JsonFormatter.ToDiagnosticString(this);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void WriteTo(pb::CodedOutputStream output) {
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      output.WriteRawMessage(this);
-    #else
-      if (ItemDefId != 0) {
-        output.WriteRawTag(8);
-        output.WriteInt32(ItemDefId);
-      }
-      if (Count != 0) {
-        output.WriteRawTag(16);
-        output.WriteInt32(Count);
-      }
-      if (QuickSlot != 0) {
-        output.WriteRawTag(24);
-        output.WriteInt32(QuickSlot);
-      }
-      if (_unknownFields != null) {
-        _unknownFields.WriteTo(output);
-      }
-    #endif
-    }
-
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-      if (ItemDefId != 0) {
-        output.WriteRawTag(8);
-        output.WriteInt32(ItemDefId);
-      }
-      if (Count != 0) {
-        output.WriteRawTag(16);
-        output.WriteInt32(Count);
-      }
-      if (QuickSlot != 0) {
-        output.WriteRawTag(24);
-        output.WriteInt32(QuickSlot);
-      }
-      if (_unknownFields != null) {
-        _unknownFields.WriteTo(ref output);
-      }
-    }
-    #endif
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int CalculateSize() {
-      int size = 0;
-      if (ItemDefId != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(ItemDefId);
-      }
-      if (Count != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Count);
-      }
-      if (QuickSlot != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(QuickSlot);
-      }
-      if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
-      }
-      return size;
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(BagSlotDelta other) {
-      if (other == null) {
-        return;
-      }
-      if (other.ItemDefId != 0) {
-        ItemDefId = other.ItemDefId;
-      }
-      if (other.Count != 0) {
-        Count = other.Count;
-      }
-      if (other.QuickSlot != 0) {
-        QuickSlot = other.QuickSlot;
-      }
-      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(pb::CodedInputStream input) {
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      input.ReadRawMessage(this);
-    #else
-      uint tag;
-      while ((tag = input.ReadTag()) != 0) {
-      if ((tag & 7) == 4) {
-        // Abort on any end group tag.
-        return;
-      }
-      switch(tag) {
-          default:
-            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
-            break;
-          case 8: {
-            ItemDefId = input.ReadInt32();
-            break;
-          }
-          case 16: {
-            Count = input.ReadInt32();
-            break;
-          }
-          case 24: {
-            QuickSlot = input.ReadInt32();
-            break;
-          }
-        }
-      }
-    #endif
-    }
-
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
-      uint tag;
-      while ((tag = input.ReadTag()) != 0) {
-      if ((tag & 7) == 4) {
-        // Abort on any end group tag.
-        return;
-      }
-      switch(tag) {
-          default:
-            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
-            break;
-          case 8: {
-            ItemDefId = input.ReadInt32();
-            break;
-          }
-          case 16: {
-            Count = input.ReadInt32();
-            break;
-          }
-          case 24: {
-            QuickSlot = input.ReadInt32();
-            break;
-          }
-        }
-      }
-    }
-    #endif
-
-  }
-
-  /// <summary>
-  /// 本人私有状态全量（每份快照携带，自带丢包收敛）
-  /// </summary>
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
-  public sealed partial class PrivateStateDelta : pb::IMessage<PrivateStateDelta>
-  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      , pb::IBufferMessage
-  #endif
-  {
-    private static readonly pb::MessageParser<PrivateStateDelta> _parser = new pb::MessageParser<PrivateStateDelta>(() => new PrivateStateDelta());
-    private pb::UnknownFieldSet _unknownFields;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pb::MessageParser<PrivateStateDelta> Parser { get { return _parser; } }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[10]; }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    pbr::MessageDescriptor pb::IMessage.Descriptor {
-      get { return Descriptor; }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public PrivateStateDelta() {
-      OnConstruction();
-    }
-
-    partial void OnConstruction();
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public PrivateStateDelta(PrivateStateDelta other) : this() {
-      entityId_ = other.entityId_;
-      resource_ = other.resource_;
-      weapons_ = other.weapons_.Clone();
-      skills_ = other.skills_.Clone();
-      status_ = other.status_.Clone();
-      bag_ = other.bag_.Clone();
-      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public PrivateStateDelta Clone() {
-      return new PrivateStateDelta(this);
-    }
-
-    /// <summary>Field number for the "entity_id" field.</summary>
-    public const int EntityIdFieldNumber = 1;
-    private long entityId_;
-    /// <summary>
-    /// 归属实体（客户端据此定位槽位写入）
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public long EntityId {
-      get { return entityId_; }
-      set {
-        entityId_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "resource" field.</summary>
-    public const int ResourceFieldNumber = 2;
-    private int resource_;
-    /// <summary>
-    /// 技能资源
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int Resource {
-      get { return resource_; }
-      set {
-        resource_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "weapons" field.</summary>
-    public const int WeaponsFieldNumber = 3;
-    private static readonly pb::FieldCodec<global::LiteProtocol.Proto.WeaponDelta> _repeated_weapons_codec
-        = pb::FieldCodec.ForMessage(26, global::LiteProtocol.Proto.WeaponDelta.Parser);
-    private readonly pbc::RepeatedField<global::LiteProtocol.Proto.WeaponDelta> weapons_ = new pbc::RepeatedField<global::LiteProtocol.Proto.WeaponDelta>();
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<global::LiteProtocol.Proto.WeaponDelta> Weapons {
-      get { return weapons_; }
-    }
-
-    /// <summary>Field number for the "skills" field.</summary>
-    public const int SkillsFieldNumber = 4;
-    private static readonly pb::FieldCodec<global::LiteProtocol.Proto.SkillDelta> _repeated_skills_codec
-        = pb::FieldCodec.ForMessage(34, global::LiteProtocol.Proto.SkillDelta.Parser);
-    private readonly pbc::RepeatedField<global::LiteProtocol.Proto.SkillDelta> skills_ = new pbc::RepeatedField<global::LiteProtocol.Proto.SkillDelta>();
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<global::LiteProtocol.Proto.SkillDelta> Skills {
-      get { return skills_; }
-    }
-
-    /// <summary>Field number for the "status" field.</summary>
-    public const int StatusFieldNumber = 5;
-    private static readonly pb::FieldCodec<global::LiteProtocol.Proto.StatusDelta> _repeated_status_codec
-        = pb::FieldCodec.ForMessage(42, global::LiteProtocol.Proto.StatusDelta.Parser);
-    private readonly pbc::RepeatedField<global::LiteProtocol.Proto.StatusDelta> status_ = new pbc::RepeatedField<global::LiteProtocol.Proto.StatusDelta>();
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<global::LiteProtocol.Proto.StatusDelta> Status {
-      get { return status_; }
-    }
-
-    /// <summary>Field number for the "bag" field.</summary>
-    public const int BagFieldNumber = 6;
-    private static readonly pb::FieldCodec<global::LiteProtocol.Proto.BagSlotDelta> _repeated_bag_codec
-        = pb::FieldCodec.ForMessage(50, global::LiteProtocol.Proto.BagSlotDelta.Parser);
-    private readonly pbc::RepeatedField<global::LiteProtocol.Proto.BagSlotDelta> bag_ = new pbc::RepeatedField<global::LiteProtocol.Proto.BagSlotDelta>();
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<global::LiteProtocol.Proto.BagSlotDelta> Bag {
-      get { return bag_; }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override bool Equals(object other) {
-      return Equals(other as PrivateStateDelta);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool Equals(PrivateStateDelta other) {
-      if (ReferenceEquals(other, null)) {
-        return false;
-      }
-      if (ReferenceEquals(other, this)) {
-        return true;
-      }
-      if (EntityId != other.EntityId) return false;
-      if (Resource != other.Resource) return false;
-      if(!weapons_.Equals(other.weapons_)) return false;
-      if(!skills_.Equals(other.skills_)) return false;
-      if(!status_.Equals(other.status_)) return false;
-      if(!bag_.Equals(other.bag_)) return false;
-      return Equals(_unknownFields, other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override int GetHashCode() {
-      int hash = 1;
-      if (EntityId != 0L) hash ^= EntityId.GetHashCode();
-      if (Resource != 0) hash ^= Resource.GetHashCode();
-      hash ^= weapons_.GetHashCode();
-      hash ^= skills_.GetHashCode();
-      hash ^= status_.GetHashCode();
-      hash ^= bag_.GetHashCode();
-      if (_unknownFields != null) {
-        hash ^= _unknownFields.GetHashCode();
-      }
-      return hash;
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override string ToString() {
-      return pb::JsonFormatter.ToDiagnosticString(this);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void WriteTo(pb::CodedOutputStream output) {
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      output.WriteRawMessage(this);
-    #else
-      if (EntityId != 0L) {
-        output.WriteRawTag(8);
-        output.WriteInt64(EntityId);
-      }
-      if (Resource != 0) {
-        output.WriteRawTag(16);
-        output.WriteInt32(Resource);
-      }
-      weapons_.WriteTo(output, _repeated_weapons_codec);
-      skills_.WriteTo(output, _repeated_skills_codec);
-      status_.WriteTo(output, _repeated_status_codec);
-      bag_.WriteTo(output, _repeated_bag_codec);
-      if (_unknownFields != null) {
-        _unknownFields.WriteTo(output);
-      }
-    #endif
-    }
-
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-      if (EntityId != 0L) {
-        output.WriteRawTag(8);
-        output.WriteInt64(EntityId);
-      }
-      if (Resource != 0) {
-        output.WriteRawTag(16);
-        output.WriteInt32(Resource);
-      }
-      weapons_.WriteTo(ref output, _repeated_weapons_codec);
-      skills_.WriteTo(ref output, _repeated_skills_codec);
-      status_.WriteTo(ref output, _repeated_status_codec);
-      bag_.WriteTo(ref output, _repeated_bag_codec);
-      if (_unknownFields != null) {
-        _unknownFields.WriteTo(ref output);
-      }
-    }
-    #endif
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int CalculateSize() {
-      int size = 0;
-      if (EntityId != 0L) {
-        size += 1 + pb::CodedOutputStream.ComputeInt64Size(EntityId);
-      }
-      if (Resource != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Resource);
-      }
-      size += weapons_.CalculateSize(_repeated_weapons_codec);
-      size += skills_.CalculateSize(_repeated_skills_codec);
-      size += status_.CalculateSize(_repeated_status_codec);
-      size += bag_.CalculateSize(_repeated_bag_codec);
-      if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
-      }
-      return size;
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(PrivateStateDelta other) {
-      if (other == null) {
-        return;
-      }
-      if (other.EntityId != 0L) {
-        EntityId = other.EntityId;
-      }
-      if (other.Resource != 0) {
-        Resource = other.Resource;
-      }
-      weapons_.Add(other.weapons_);
-      skills_.Add(other.skills_);
-      status_.Add(other.status_);
-      bag_.Add(other.bag_);
-      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(pb::CodedInputStream input) {
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      input.ReadRawMessage(this);
-    #else
-      uint tag;
-      while ((tag = input.ReadTag()) != 0) {
-      if ((tag & 7) == 4) {
-        // Abort on any end group tag.
-        return;
-      }
-      switch(tag) {
-          default:
-            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
-            break;
-          case 8: {
-            EntityId = input.ReadInt64();
-            break;
-          }
-          case 16: {
-            Resource = input.ReadInt32();
-            break;
-          }
-          case 26: {
-            weapons_.AddEntriesFrom(input, _repeated_weapons_codec);
-            break;
-          }
-          case 34: {
-            skills_.AddEntriesFrom(input, _repeated_skills_codec);
-            break;
-          }
-          case 42: {
-            status_.AddEntriesFrom(input, _repeated_status_codec);
-            break;
-          }
-          case 50: {
-            bag_.AddEntriesFrom(input, _repeated_bag_codec);
-            break;
-          }
-        }
-      }
-    #endif
-    }
-
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
-      uint tag;
-      while ((tag = input.ReadTag()) != 0) {
-      if ((tag & 7) == 4) {
-        // Abort on any end group tag.
-        return;
-      }
-      switch(tag) {
-          default:
-            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
-            break;
-          case 8: {
-            EntityId = input.ReadInt64();
-            break;
-          }
-          case 16: {
-            Resource = input.ReadInt32();
-            break;
-          }
-          case 26: {
-            weapons_.AddEntriesFrom(ref input, _repeated_weapons_codec);
-            break;
-          }
-          case 34: {
-            skills_.AddEntriesFrom(ref input, _repeated_skills_codec);
-            break;
-          }
-          case 42: {
-            status_.AddEntriesFrom(ref input, _repeated_status_codec);
-            break;
-          }
-          case 50: {
-            bag_.AddEntriesFrom(ref input, _repeated_bag_codec);
-            break;
-          }
-        }
-      }
-    }
-    #endif
-
-  }
-
-  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
-  public sealed partial class StateSnapshot : pb::IMessage<StateSnapshot>
-  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      , pb::IBufferMessage
-  #endif
-  {
-    private static readonly pb::MessageParser<StateSnapshot> _parser = new pb::MessageParser<StateSnapshot>(() => new StateSnapshot());
-    private pb::UnknownFieldSet _unknownFields;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pb::MessageParser<StateSnapshot> Parser { get { return _parser; } }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[11]; }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    pbr::MessageDescriptor pb::IMessage.Descriptor {
-      get { return Descriptor; }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public StateSnapshot() {
-      OnConstruction();
-    }
-
-    partial void OnConstruction();
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public StateSnapshot(StateSnapshot other) : this() {
-      frame_ = other.frame_;
-      isFull_ = other.isFull_;
-      slots_ = other.slots_.Clone();
-      checksum_ = other.checksum_;
-      ackInput_ = other.ackInput_;
-      match_ = other.match_ != null ? other.match_.Clone() : null;
-      privateState_ = other.privateState_ != null ? other.privateState_.Clone() : null;
-      visibleChecksum_ = other.visibleChecksum_;
-      matchChecksum_ = other.matchChecksum_;
-      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public StateSnapshot Clone() {
-      return new StateSnapshot(this);
-    }
-
-    /// <summary>Field number for the "frame" field.</summary>
-    public const int FrameFieldNumber = 1;
-    private int frame_;
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int Frame {
-      get { return frame_; }
-      set {
-        frame_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "is_full" field.</summary>
-    public const int IsFullFieldNumber = 2;
-    private bool isFull_;
-    /// <summary>
-    /// 全量：快照丢包累积补偿/重连恢复用；增量：对比上一广播帧副本
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool IsFull {
-      get { return isFull_; }
-      set {
-        isFull_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "slots" field.</summary>
-    public const int SlotsFieldNumber = 3;
-    private static readonly pb::FieldCodec<global::LiteProtocol.Proto.SlotDelta> _repeated_slots_codec
-        = pb::FieldCodec.ForMessage(26, global::LiteProtocol.Proto.SlotDelta.Parser);
-    private readonly pbc::RepeatedField<global::LiteProtocol.Proto.SlotDelta> slots_ = new pbc::RepeatedField<global::LiteProtocol.Proto.SlotDelta>();
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public pbc::RepeatedField<global::LiteProtocol.Proto.SlotDelta> Slots {
-      get { return slots_; }
-    }
-
-    /// <summary>Field number for the "checksum" field.</summary>
-    public const int ChecksumFieldNumber = 4;
-    private uint checksum_;
-    /// <summary>
-    /// **全量口径**校验（SimChecksum.ComputePublicChecksum）——语义已**收窄**为仅全量帧/重连兜底
-    /// （P2-A《联机同步残差收敛专项设计》§2.2：全图 checksum 不再为 AOI 增量做和解裁判）。
-    /// 全量帧填公共全图值；增量帧填 0（和解锚点改走 visible_checksum/match_checksum）。
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public uint Checksum {
-      get { return checksum_; }
-      set {
-        checksum_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "ack_input" field.</summary>
-    public const int AckInputFieldNumber = 5;
-    private int ackInput_;
-    /// <summary>
-    /// 服务器已确认的最新输入帧号（下限口径）
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int AckInput {
-      get { return ackInput_; }
-      set {
-        ackInput_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "match" field.</summary>
-    public const int MatchFieldNumber = 6;
-    private global::LiteProtocol.Proto.MatchStateDelta match_;
-    /// <summary>
-    /// ---- P0 分层追加（《状态同步专项设计》§5.2：比赛状态层 + 本人私有层）----
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public global::LiteProtocol.Proto.MatchStateDelta Match {
-      get { return match_; }
-      set {
-        match_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "private_state" field.</summary>
-    public const int PrivateStateFieldNumber = 7;
-    private global::LiteProtocol.Proto.PrivateStateDelta privateState_;
-    /// <summary>
-    /// 仅本人快照携带（RoomServer 按会话填充）
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public global::LiteProtocol.Proto.PrivateStateDelta PrivateState {
-      get { return privateState_; }
-      set {
-        privateState_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "visible_checksum" field.</summary>
-    public const int VisibleChecksumFieldNumber = 8;
-    private uint visibleChecksum_;
-    /// <summary>
-    /// ---- P2-A 增量和解锚点（**只增字段号**追加）----
-    /// 本条消息**实际携带的槽位集合**的公共口径折叠（SimChecksum.ComputeVisibleChecksum）——增量帧和解锚点。
-    /// 客户端按消息槽位集合同口径复算：一致 ⇒ 零和解（短路）；不等 ⇒ 逐槽位比对 SlotDelta.checksum 定位差异槽。
-    /// 全量帧填 0（全量走 checksum）。
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public uint VisibleChecksum {
-      get { return visibleChecksum_; }
-      set {
-        visibleChecksum_ = value;
-      }
-    }
-
-    /// <summary>Field number for the "match_checksum" field.</summary>
-    public const int MatchChecksumFieldNumber = 9;
-    private uint matchChecksum_;
-    /// <summary>
-    /// 本条 `match` 的公共口径折叠（SimChecksum.ComputeMatchChecksum）——增量不含槽位（只带 Match/私有面）时的比对对象。
-    /// </summary>
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public uint MatchChecksum {
-      get { return matchChecksum_; }
-      set {
-        matchChecksum_ = value;
-      }
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override bool Equals(object other) {
-      return Equals(other as StateSnapshot);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public bool Equals(StateSnapshot other) {
-      if (ReferenceEquals(other, null)) {
-        return false;
-      }
-      if (ReferenceEquals(other, this)) {
-        return true;
-      }
-      if (Frame != other.Frame) return false;
-      if (IsFull != other.IsFull) return false;
-      if(!slots_.Equals(other.slots_)) return false;
-      if (Checksum != other.Checksum) return false;
-      if (AckInput != other.AckInput) return false;
-      if (!object.Equals(Match, other.Match)) return false;
-      if (!object.Equals(PrivateState, other.PrivateState)) return false;
-      if (VisibleChecksum != other.VisibleChecksum) return false;
-      if (MatchChecksum != other.MatchChecksum) return false;
-      return Equals(_unknownFields, other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override int GetHashCode() {
-      int hash = 1;
-      if (Frame != 0) hash ^= Frame.GetHashCode();
-      if (IsFull != false) hash ^= IsFull.GetHashCode();
-      hash ^= slots_.GetHashCode();
-      if (Checksum != 0) hash ^= Checksum.GetHashCode();
-      if (AckInput != 0) hash ^= AckInput.GetHashCode();
-      if (match_ != null) hash ^= Match.GetHashCode();
-      if (privateState_ != null) hash ^= PrivateState.GetHashCode();
-      if (VisibleChecksum != 0) hash ^= VisibleChecksum.GetHashCode();
-      if (MatchChecksum != 0) hash ^= MatchChecksum.GetHashCode();
-      if (_unknownFields != null) {
-        hash ^= _unknownFields.GetHashCode();
-      }
-      return hash;
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public override string ToString() {
-      return pb::JsonFormatter.ToDiagnosticString(this);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void WriteTo(pb::CodedOutputStream output) {
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      output.WriteRawMessage(this);
-    #else
-      if (Frame != 0) {
-        output.WriteRawTag(8);
-        output.WriteInt32(Frame);
-      }
-      if (IsFull != false) {
-        output.WriteRawTag(16);
-        output.WriteBool(IsFull);
-      }
-      slots_.WriteTo(output, _repeated_slots_codec);
-      if (Checksum != 0) {
-        output.WriteRawTag(32);
-        output.WriteUInt32(Checksum);
-      }
-      if (AckInput != 0) {
-        output.WriteRawTag(40);
-        output.WriteInt32(AckInput);
-      }
-      if (match_ != null) {
-        output.WriteRawTag(50);
-        output.WriteMessage(Match);
-      }
-      if (privateState_ != null) {
-        output.WriteRawTag(58);
-        output.WriteMessage(PrivateState);
-      }
-      if (VisibleChecksum != 0) {
-        output.WriteRawTag(64);
-        output.WriteUInt32(VisibleChecksum);
-      }
-      if (MatchChecksum != 0) {
-        output.WriteRawTag(72);
-        output.WriteUInt32(MatchChecksum);
-      }
-      if (_unknownFields != null) {
-        _unknownFields.WriteTo(output);
-      }
-    #endif
-    }
-
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-      if (Frame != 0) {
-        output.WriteRawTag(8);
-        output.WriteInt32(Frame);
-      }
-      if (IsFull != false) {
-        output.WriteRawTag(16);
-        output.WriteBool(IsFull);
-      }
-      slots_.WriteTo(ref output, _repeated_slots_codec);
-      if (Checksum != 0) {
-        output.WriteRawTag(32);
-        output.WriteUInt32(Checksum);
-      }
-      if (AckInput != 0) {
-        output.WriteRawTag(40);
-        output.WriteInt32(AckInput);
-      }
-      if (match_ != null) {
-        output.WriteRawTag(50);
-        output.WriteMessage(Match);
-      }
-      if (privateState_ != null) {
-        output.WriteRawTag(58);
-        output.WriteMessage(PrivateState);
-      }
-      if (VisibleChecksum != 0) {
-        output.WriteRawTag(64);
-        output.WriteUInt32(VisibleChecksum);
-      }
-      if (MatchChecksum != 0) {
-        output.WriteRawTag(72);
-        output.WriteUInt32(MatchChecksum);
-      }
-      if (_unknownFields != null) {
-        _unknownFields.WriteTo(ref output);
-      }
-    }
-    #endif
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public int CalculateSize() {
-      int size = 0;
-      if (Frame != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Frame);
-      }
-      if (IsFull != false) {
-        size += 1 + 1;
-      }
-      size += slots_.CalculateSize(_repeated_slots_codec);
-      if (Checksum != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Checksum);
-      }
-      if (AckInput != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeInt32Size(AckInput);
-      }
-      if (match_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Match);
-      }
-      if (privateState_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(PrivateState);
-      }
-      if (VisibleChecksum != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(VisibleChecksum);
-      }
-      if (MatchChecksum != 0) {
-        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(MatchChecksum);
-      }
-      if (_unknownFields != null) {
-        size += _unknownFields.CalculateSize();
-      }
-      return size;
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(StateSnapshot other) {
-      if (other == null) {
-        return;
-      }
-      if (other.Frame != 0) {
-        Frame = other.Frame;
-      }
-      if (other.IsFull != false) {
-        IsFull = other.IsFull;
-      }
-      slots_.Add(other.slots_);
-      if (other.Checksum != 0) {
-        Checksum = other.Checksum;
-      }
-      if (other.AckInput != 0) {
-        AckInput = other.AckInput;
-      }
-      if (other.match_ != null) {
-        if (match_ == null) {
-          Match = new global::LiteProtocol.Proto.MatchStateDelta();
-        }
-        Match.MergeFrom(other.Match);
-      }
-      if (other.privateState_ != null) {
-        if (privateState_ == null) {
-          PrivateState = new global::LiteProtocol.Proto.PrivateStateDelta();
-        }
-        PrivateState.MergeFrom(other.PrivateState);
-      }
-      if (other.VisibleChecksum != 0) {
-        VisibleChecksum = other.VisibleChecksum;
-      }
-      if (other.MatchChecksum != 0) {
-        MatchChecksum = other.MatchChecksum;
-      }
-      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
-    }
-
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public void MergeFrom(pb::CodedInputStream input) {
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-      input.ReadRawMessage(this);
-    #else
-      uint tag;
-      while ((tag = input.ReadTag()) != 0) {
-      if ((tag & 7) == 4) {
-        // Abort on any end group tag.
-        return;
-      }
-      switch(tag) {
-          default:
-            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
-            break;
-          case 8: {
-            Frame = input.ReadInt32();
-            break;
-          }
-          case 16: {
-            IsFull = input.ReadBool();
-            break;
-          }
-          case 26: {
-            slots_.AddEntriesFrom(input, _repeated_slots_codec);
-            break;
-          }
-          case 32: {
-            Checksum = input.ReadUInt32();
-            break;
-          }
-          case 40: {
-            AckInput = input.ReadInt32();
-            break;
-          }
-          case 50: {
-            if (match_ == null) {
-              Match = new global::LiteProtocol.Proto.MatchStateDelta();
-            }
-            input.ReadMessage(Match);
-            break;
-          }
-          case 58: {
-            if (privateState_ == null) {
-              PrivateState = new global::LiteProtocol.Proto.PrivateStateDelta();
-            }
-            input.ReadMessage(PrivateState);
-            break;
-          }
-          case 64: {
-            VisibleChecksum = input.ReadUInt32();
-            break;
-          }
-          case 72: {
-            MatchChecksum = input.ReadUInt32();
-            break;
-          }
-        }
-      }
-    #endif
-    }
-
-    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
-    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
-      uint tag;
-      while ((tag = input.ReadTag()) != 0) {
-      if ((tag & 7) == 4) {
-        // Abort on any end group tag.
-        return;
-      }
-      switch(tag) {
-          default:
-            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
-            break;
-          case 8: {
-            Frame = input.ReadInt32();
-            break;
-          }
-          case 16: {
-            IsFull = input.ReadBool();
-            break;
-          }
-          case 26: {
-            slots_.AddEntriesFrom(ref input, _repeated_slots_codec);
-            break;
-          }
-          case 32: {
-            Checksum = input.ReadUInt32();
-            break;
-          }
-          case 40: {
-            AckInput = input.ReadInt32();
-            break;
-          }
-          case 50: {
-            if (match_ == null) {
-              Match = new global::LiteProtocol.Proto.MatchStateDelta();
-            }
-            input.ReadMessage(Match);
-            break;
-          }
-          case 58: {
-            if (privateState_ == null) {
-              PrivateState = new global::LiteProtocol.Proto.PrivateStateDelta();
-            }
-            input.ReadMessage(PrivateState);
-            break;
-          }
-          case 64: {
-            VisibleChecksum = input.ReadUInt32();
-            break;
-          }
-          case 72: {
-            MatchChecksum = input.ReadUInt32();
-            break;
-          }
-        }
-      }
-    }
-    #endif
-
-  }
-
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class JoinRequest : pb::IMessage<JoinRequest>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -5637,7 +2420,7 @@ namespace LiteProtocol.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[12]; }
+      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[5]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5912,7 +2695,7 @@ namespace LiteProtocol.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[13]; }
+      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[6]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -6418,7 +3201,7 @@ namespace LiteProtocol.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[14]; }
+      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[7]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -6782,7 +3565,7 @@ namespace LiteProtocol.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[15]; }
+      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[8]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -6943,7 +3726,7 @@ namespace LiteProtocol.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[16]; }
+      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[9]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -7141,7 +3924,7 @@ namespace LiteProtocol.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[17]; }
+      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[10]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -7339,7 +4122,7 @@ namespace LiteProtocol.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[18]; }
+      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[11]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -7361,7 +4144,7 @@ namespace LiteProtocol.Proto {
     public ReconnectResponse(ReconnectResponse other) : this() {
       ok_ = other.ok_;
       reason_ = other.reason_;
-      snapshot_ = other.snapshot_ != null ? other.snapshot_.Clone() : null;
+      snapshotPayload_ = other.snapshotPayload_;
       history_ = other.history_.Clone();
       seed_ = other.seed_;
       configHash_ = other.configHash_;
@@ -7402,18 +4185,18 @@ namespace LiteProtocol.Proto {
       }
     }
 
-    /// <summary>Field number for the "snapshot" field.</summary>
-    public const int SnapshotFieldNumber = 2;
-    private global::LiteProtocol.Proto.StateSnapshot snapshot_;
+    /// <summary>Field number for the "snapshot_payload" field.</summary>
+    public const int SnapshotPayloadFieldNumber = 2;
+    private pb::ByteString snapshotPayload_ = pb::ByteString.Empty;
     /// <summary>
-    /// 权威快照（首选路径 §5.6）：公共全量 + 比赛状态 + 本人私有状态（P0 分层）
+    /// 权威全量二进制快照（与热路径 PacketType.StateSnapshot 同构，不留双路径）
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-    public global::LiteProtocol.Proto.StateSnapshot Snapshot {
-      get { return snapshot_; }
+    public pb::ByteString SnapshotPayload {
+      get { return snapshotPayload_; }
       set {
-        snapshot_ = value;
+        snapshotPayload_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
       }
     }
 
@@ -7493,7 +4276,7 @@ namespace LiteProtocol.Proto {
       }
       if (Ok != other.Ok) return false;
       if (Reason != other.Reason) return false;
-      if (!object.Equals(Snapshot, other.Snapshot)) return false;
+      if (SnapshotPayload != other.SnapshotPayload) return false;
       if(!history_.Equals(other.history_)) return false;
       if (Seed != other.Seed) return false;
       if (ConfigHash != other.ConfigHash) return false;
@@ -7507,7 +4290,7 @@ namespace LiteProtocol.Proto {
       int hash = 1;
       if (Ok != false) hash ^= Ok.GetHashCode();
       if (Reason.Length != 0) hash ^= Reason.GetHashCode();
-      if (snapshot_ != null) hash ^= Snapshot.GetHashCode();
+      if (SnapshotPayload.Length != 0) hash ^= SnapshotPayload.GetHashCode();
       hash ^= history_.GetHashCode();
       if (Seed != 0L) hash ^= Seed.GetHashCode();
       if (ConfigHash != 0) hash ^= ConfigHash.GetHashCode();
@@ -7534,9 +4317,9 @@ namespace LiteProtocol.Proto {
         output.WriteRawTag(8);
         output.WriteBool(Ok);
       }
-      if (snapshot_ != null) {
+      if (SnapshotPayload.Length != 0) {
         output.WriteRawTag(18);
-        output.WriteMessage(Snapshot);
+        output.WriteBytes(SnapshotPayload);
       }
       history_.WriteTo(output, _repeated_history_codec);
       if (Reason.Length != 0) {
@@ -7569,9 +4352,9 @@ namespace LiteProtocol.Proto {
         output.WriteRawTag(8);
         output.WriteBool(Ok);
       }
-      if (snapshot_ != null) {
+      if (SnapshotPayload.Length != 0) {
         output.WriteRawTag(18);
-        output.WriteMessage(Snapshot);
+        output.WriteBytes(SnapshotPayload);
       }
       history_.WriteTo(ref output, _repeated_history_codec);
       if (Reason.Length != 0) {
@@ -7606,8 +4389,8 @@ namespace LiteProtocol.Proto {
       if (Reason.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Reason);
       }
-      if (snapshot_ != null) {
-        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Snapshot);
+      if (SnapshotPayload.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeBytesSize(SnapshotPayload);
       }
       size += history_.CalculateSize(_repeated_history_codec);
       if (Seed != 0L) {
@@ -7637,11 +4420,8 @@ namespace LiteProtocol.Proto {
       if (other.Reason.Length != 0) {
         Reason = other.Reason;
       }
-      if (other.snapshot_ != null) {
-        if (snapshot_ == null) {
-          Snapshot = new global::LiteProtocol.Proto.StateSnapshot();
-        }
-        Snapshot.MergeFrom(other.Snapshot);
+      if (other.SnapshotPayload.Length != 0) {
+        SnapshotPayload = other.SnapshotPayload;
       }
       history_.Add(other.history_);
       if (other.Seed != 0L) {
@@ -7677,10 +4457,7 @@ namespace LiteProtocol.Proto {
             break;
           }
           case 18: {
-            if (snapshot_ == null) {
-              Snapshot = new global::LiteProtocol.Proto.StateSnapshot();
-            }
-            input.ReadMessage(Snapshot);
+            SnapshotPayload = input.ReadBytes();
             break;
           }
           case 26: {
@@ -7727,10 +4504,7 @@ namespace LiteProtocol.Proto {
             break;
           }
           case 18: {
-            if (snapshot_ == null) {
-              Snapshot = new global::LiteProtocol.Proto.StateSnapshot();
-            }
-            input.ReadMessage(Snapshot);
+            SnapshotPayload = input.ReadBytes();
             break;
           }
           case 26: {
@@ -7775,7 +4549,7 @@ namespace LiteProtocol.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[19]; }
+      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[12]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -7936,7 +4710,7 @@ namespace LiteProtocol.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[20]; }
+      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[13]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -8097,7 +4871,7 @@ namespace LiteProtocol.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[21]; }
+      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[14]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -8338,7 +5112,7 @@ namespace LiteProtocol.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[22]; }
+      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[15]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -8539,7 +5313,7 @@ namespace LiteProtocol.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[23]; }
+      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[16]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -8820,7 +5594,7 @@ namespace LiteProtocol.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[24]; }
+      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[17]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -9010,7 +5784,7 @@ namespace LiteProtocol.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[25]; }
+      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[18]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -9211,7 +5985,7 @@ namespace LiteProtocol.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[26]; }
+      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[19]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -9520,7 +6294,7 @@ namespace LiteProtocol.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[27]; }
+      get { return global::LiteProtocol.Proto.BattleReflection.Descriptor.MessageTypes[20]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

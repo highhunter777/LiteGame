@@ -25,6 +25,7 @@ using LiteSim;
 using LiteTesting;
 using LiteTesting.Unity;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -65,6 +66,8 @@ namespace LiteGame.Tests.UI.PlayMode
             ControlPath + "/Sld_LookSensitivity",
             ControlPath + "/Sld_AdsSensitivity",
             ControlPath + "/Tgl_InvertLookY",
+            ControlPath + "/Ddl_AdsMode",
+            ControlPath + "/Ddl_ShoulderSide",
             GeneralPath + "/Ddl_Language",
             GeneralPath + "/Btn_ResetDefaults",
         };
@@ -108,6 +111,8 @@ namespace LiteGame.Tests.UI.PlayMode
             public int FrameRate => 60;
             public int VSync => 1;
             public bool InvertLookY => false;
+            public int AdsMode => 0;
+            public int ShoulderSide => 0;
 
             public void SetLanguage(string language) => Language = LanguageOptions.Normalize(language);
             public void SetLastTab(int index) => LastTabWrites.Add(index);
@@ -121,6 +126,8 @@ namespace LiteGame.Tests.UI.PlayMode
             public void SetLookSensitivity(float multiplier) { }
             public void SetAdsSensitivity(float multiplier) { }
             public void SetInvertLookY(bool on) { }
+            public void SetAdsMode(int mode) { }
+            public void SetShoulderSide(int side) { }
             public void ResetDefaults() { ResetDefaultsCount++; Language = LanguageOptions.Default; }
             public void Save() => SaveCount++;
         }
@@ -136,7 +143,7 @@ namespace LiteGame.Tests.UI.PlayMode
         /// <summary>地图表替身：设置页不读地图，空表即可。</summary>
         private sealed class FakeMaps : IMapProvider
         {
-            public SimMapData GetMap(int mapId = 0) => null;
+            public MapData GetMap(int mapId = 0) => null;
             public string ScenePath(int mapId) => string.Empty;
             public IReadOnlyList<string> ScenePaths() => Array.Empty<string>();
             public IReadOnlyList<MapOption> Options => Array.Empty<MapOption>();
@@ -225,7 +232,7 @@ namespace LiteGame.Tests.UI.PlayMode
             Assert.IsNotNull(form, "打开返回页面实例");
             Assert.IsInstanceOf<Page_SettingsLogic>(form.Logic, "真 prefab 自带页面逻辑");
             Assert.IsTrue(_ui.IsOpen(PageIds.Page_Settings), "页面处于打开态");
-            Assert.AreEqual("Common.Settings", Control<Text>(form, HeaderPath + "/Txt_Title").text,
+            Assert.AreEqual("Common.Settings", Control<TMP_Text>(form, HeaderPath + "/Txt_Title").text,
                 "静态文案经 fake 语言服务落值（SetTextKey 已绑定）");
 
             Assert.AreEqual(0.4f, Control<Slider>(form, AudioPath + "/Sld_Volume").value, 1e-4f, "音量初值来自端口");

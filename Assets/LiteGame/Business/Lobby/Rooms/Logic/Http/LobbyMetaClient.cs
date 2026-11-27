@@ -9,9 +9,11 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using UnityEngine.Networking;
 using LiteProtocol.MetaWire;
+using LiteProtocol.MetaWire.Join;
 using LiteProtocol.MetaWire.Core;
 using LiteProtocol.MetaWire.Lobby;
 using LiteProtocol.MetaWire.Match;
+using LiteProtocol.MetaWire.Matchmaking;
 using LiteFramework.Core.Serialization;
 
 namespace LiteGame.Business.Lobby.Rooms.Logic.Http
@@ -19,7 +21,7 @@ namespace LiteGame.Business.Lobby.Rooms.Logic.Http
     /// <summary>
     /// 大厅 HTTP 能力：房间、票据与战绩；传输与错误分类复用 MetaHttpClient。
     /// </summary>
-    public sealed class LobbyMetaClient : ILobbyMetaClient
+    public sealed class LobbyMetaClient : ILobbyMetaClient, IMatchmakingMetaClient
     {
         private readonly MetaHttpClient _http;
         private readonly MetaJson _json;
@@ -61,10 +63,46 @@ namespace LiteGame.Business.Lobby.Rooms.Logic.Http
             return _http.SendAsync("GET", path, null, accessToken, _json.ParseMatches, ct);
         }
 
-        /// <summary>缺省请求标识：时间戳基 + 随机后缀（仅请求对数用途，不作身份）。</summary>
-        private static string DefaultRequestId()
-            => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString("x")
-               + "-" + UnityEngine.Random.Range(0, 1_000_000);
+        public UniTask<MetaCall<PartyInfo>> CreatePartyAsync(string accessToken, int modeId, CancellationToken ct = default)
+        {
+            string body = _json.BuildCreatePartyRequest(_requestIdFactory(), modeId);
+            return _http.SendAsync("POST", MetaWireEndpoints.PartyCreate, body, accessToken, _json.ParsePartyInfo, ct);
+        }
+
+        public UniTask<MetaCall<PartyInfo>> JoinPartyAsync(string accessToken, string partyCode, CancellationToken ct = default)
+        {
+            string body = _json.BuildJoinPartyRequest(_requestIdFactory(), partyCode);
+            return _http.SendAsync("POST", MetaWireEndpoints.PartyJoin, body, accessToken, _json.ParsePartyInfo, ct);
+        }
+
+        public UniTask<MetaCall<PartyInfo>> LeavePartyAsync(string accessToken, CancellationToken ct = default)
+        {
+            string body = _json.BuildLeavePartyRequest(_requestIdFactory());
+            return _http.SendAsync("POST", MetaWireEndpoints.PartyLeave, body, accessToken, _json.ParsePartyInfo, ct);
+        }
+
+        public UniTask<MetaCall<PartyInfo>> GetPartyAsync(string accessToken, CancellationToken ct = default)
+            => _http.SendAsync("GET", MetaWireEndpoints.PartyGet, null, accessToken, _json.ParsePartyInfo, ct);
+
+        public UniTask<MetaCall<MatchTicketStatus>> EnqueueMatchAsync(string accessToken, int modeId, string buildHash,
+            string partyId = null, CancellationToken ct = default)
+        {
+            string body = _json.BuildMatchEnqueueRequest(_requestIdFactory(), modeId, buildHash ?? "", partyId);
+            return _http.SendAsync("POST", MetaWireEndpoints.MatchEnqueue, body, accessToken, _json.ParseMatchTicketStatus, ct);
+        }
+
+        public UniTask<MetaCall<MatchTicketStatus>> CancelMatchAsync(string accessToken, string ticketId = null,
+            CancellationToken ct = default)
+        {
+            string body = _json.BuildMatchCancelRequest(_requestIdFactory(), ticketId);
+            return _http.SendAsync("POST", MetaWireEndpoints.MatchCancel, body, accessToken, _json.ParseMatchTicketStatus, ct);
+        }
+
+        public UniTask<MetaCall<MatchTicketStatus>> PollMatchStatusAsync(string accessToken, CancellationToken ct = default)
+            => _http.SendAsync("GET", MetaWireEndpoints.MatchPoll, null, accessToken, _json.ParseMatchTicketStatus, ct);
+
+        /// <summary>缺省请求标识（线程安全，与 AccountMetaClient 同源，不依赖 Unity 主线程）。</summary>
+        private static string DefaultRequestId() => Guid.NewGuid().ToString("N");
     }
 
     /// <summary>产品云端测试房模板标识；普通玩家建房不指定模板。</summary>

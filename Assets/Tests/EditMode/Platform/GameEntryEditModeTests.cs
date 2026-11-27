@@ -456,7 +456,7 @@ namespace LiteGame.Tests.EditMode
         private const string BattleContractsAssembly = "LiteGame.App.Contracts";
         private static readonly string[][] PreviousAssemblies =
         {
-            new[] { "LiteGame.SimConfig", "cf5360533825a6d4780c3a173c72e1bb" },
+            new[] { "LiteGame.SimConstants", "cf5360533825a6d4780c3a173c72e1bb" },
             new[] { "LiteGame.MetaWire", "3fe2b4c069a8674469865e2db4af2f03" },
             new[] { "LiteGame.Adapters.Luban", "21251c9ac07f3284d81dfea07c7226b1" },
             new[] { "LiteGame.Adapters.Unity", "ca7a309564cf1ac4eb9e8523bb9d3a39" },
@@ -554,7 +554,7 @@ namespace LiteGame.Tests.EditMode
             CollectionAssert.AreEqual(new[] { "UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG" }, dev.defineConstraints);
             CollectionAssert.Contains(dev.references, "LiteGame.App");
             var friends = System.Linq.Enumerable.Select(typeof(ClientEntry).Assembly.GetCustomAttributes<System.Runtime.CompilerServices.InternalsVisibleToAttribute>(), a => a.AssemblyName);
-            CollectionAssert.AreEquivalent(new[] { "LiteGame.Adapters.Dev", "LiteGame.EditModeTests", "LiteGame.Editor", "LiteGame.Editor.Core", "LiteGame.UI.PlayModeTests" }, friends);
+            CollectionAssert.AreEquivalent(new[] { "LiteGame.Adapters.Dev", "LiteGame.EditModeTests", "LiteGame.Editor", "LiteGame.UI.PlayModeTests" }, friends);
             Assert.IsFalse(typeof(LiteGame.App.Startup.CompositionRoot).IsPublic);
         }
 
@@ -641,9 +641,9 @@ namespace LiteGame.Tests.EditMode
         public void SharedRepresentativeTypesResolveFromTheirDedicatedAssemblies()
         {
             Type[] types = { typeof(LiteSim.Config.BattleStrategyTableReader), typeof(LiteSim.Config.MapTableProjection),
-                typeof(LiteSim.Config.SimConfigMapper), typeof(LiteSim.Config.TableLayout), typeof(cfg.Tbmap) };
+                typeof(LiteSim.Config.SimConfigMapper), typeof(LiteSim.Config.TableLayout), typeof(cfg.TbMap) };
             foreach (var type in types) Assert.AreEqual("LiteSim", type.Assembly.GetName().Name, type.FullName);
-            Assert.AreEqual("LiteProtocol", typeof(LiteProtocol.MetaWire.JoinTicketInfo).Assembly.GetName().Name);
+            Assert.AreEqual("LiteProtocol", typeof(LiteProtocol.MetaWire.Join.JoinTicketInfo).Assembly.GetName().Name);
             Assert.AreEqual("LiteProtocol", typeof(LiteProtocol.MetaWire.Core.MetaError).Assembly.GetName().Name);
             Assert.AreEqual("LiteCodec", typeof(LiteCodec.PacketCodec).Assembly.GetName().Name);
         }
@@ -840,7 +840,7 @@ namespace LiteGame.Tests.EditMode
             NUnit.Framework.Assert.AreEqual(1, input.SampleWithNoSource);
             NUnit.Framework.Assert.IsFalse(input.TryTakeForSend(out _));
 
-            var rig = new LiteGame.Battle.Dev.AutoHeadshotRig(new LiteSim.World.SimWorldState(), 1);
+            var rig = new LiteGame.Dev.Cheats.AutoHeadshotRig(new LiteSim.World.WorldState(), 1);
             rig.Enable(input);
             try
             {

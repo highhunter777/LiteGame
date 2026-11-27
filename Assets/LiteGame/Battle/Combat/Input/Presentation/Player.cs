@@ -91,6 +91,69 @@ namespace LiteGame.Battle.Combat.Input.Presentation
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""SwitchWeapon1"",
+                    ""type"": ""Button"",
+                    ""id"": ""3c7b4a21-8f92-4a13-b12e-9401d8f5a001"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""SwitchWeapon2"",
+                    ""type"": ""Button"",
+                    ""id"": ""3c7b4a21-8f92-4a13-b12e-9401d8f5a002"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""ScopeZoom"",
+                    ""type"": ""Value"",
+                    ""id"": ""3c7b4a21-8f92-4a13-b12e-9401d8f5a003"",
+                    ""expectedControlType"": ""Vector2"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
+                },
+                {
+                    ""name"": ""ToggleTrainingPanel"",
+                    ""type"": ""Button"",
+                    ""id"": ""3c7b4a21-8f92-4a13-b12e-9401d8f5a004"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""ToggleLoadoutPanel"",
+                    ""type"": ""Button"",
+                    ""id"": ""3c7b4a21-8f92-4a13-b12e-9401d8f5a005"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Jump"",
+                    ""type"": ""Button"",
+                    ""id"": ""7e4c4225-7d60-4fcd-850f-0c1a7c66e04c"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""SwitchWeapon3"",
+                    ""type"": ""Button"",
+                    ""id"": ""886bfac6-2b67-4a06-a850-3e7896dfa0dd"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
                 }
             ],
             ""bindings"": [
@@ -247,6 +310,83 @@ namespace LiteGame.Battle.Combat.Input.Presentation
                     ""action"": ""FreeLook"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""4d8c5b32-9a03-4b24-c23f-0512e9a6b001"",
+                    ""path"": ""<Keyboard>/1"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""SwitchWeapon1"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""4d8c5b32-9a03-4b24-c23f-0512e9a6b002"",
+                    ""path"": ""<Keyboard>/2"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""SwitchWeapon2"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""4d8c5b32-9a03-4b24-c23f-0512e9a6b003"",
+                    ""path"": ""<Mouse>/scroll"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""ScopeZoom"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""4d8c5b32-9a03-4b24-c23f-0512e9a6b004"",
+                    ""path"": ""<Keyboard>/capsLock"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""ToggleTrainingPanel"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""4d8c5b32-9a03-4b24-c23f-0512e9a6b005"",
+                    ""path"": ""<Keyboard>/b"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""ToggleLoadoutPanel"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""a8908f0f-5003-4d4d-ab17-40a093910cb1"",
+                    ""path"": ""<Keyboard>/space"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Jump"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""0035699a-8a7c-46db-b30b-a90922a74f33"",
+                    ""path"": ""<Keyboard>/3"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""SwitchWeapon3"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         },
@@ -307,6 +447,13 @@ namespace LiteGame.Battle.Combat.Input.Presentation
             m_GamePlay_Dash = m_GamePlay.FindAction("Dash", throwIfNotFound: true);
             m_GamePlay_Reload = m_GamePlay.FindAction("Reload", throwIfNotFound: true);
             m_GamePlay_FreeLook = m_GamePlay.FindAction("FreeLook", throwIfNotFound: true);
+            m_GamePlay_SwitchWeapon1 = m_GamePlay.FindAction("SwitchWeapon1", throwIfNotFound: true);
+            m_GamePlay_SwitchWeapon2 = m_GamePlay.FindAction("SwitchWeapon2", throwIfNotFound: true);
+            m_GamePlay_ScopeZoom = m_GamePlay.FindAction("ScopeZoom", throwIfNotFound: true);
+            m_GamePlay_ToggleTrainingPanel = m_GamePlay.FindAction("ToggleTrainingPanel", throwIfNotFound: true);
+            m_GamePlay_ToggleLoadoutPanel = m_GamePlay.FindAction("ToggleLoadoutPanel", throwIfNotFound: true);
+            m_GamePlay_Jump = m_GamePlay.FindAction("Jump", throwIfNotFound: true);
+            m_GamePlay_SwitchWeapon3 = m_GamePlay.FindAction("SwitchWeapon3", throwIfNotFound: true);
             // UI
             m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
             m_UI_Newaction = m_UI.FindAction("New action", throwIfNotFound: true);
@@ -384,6 +531,13 @@ namespace LiteGame.Battle.Combat.Input.Presentation
         private readonly InputAction m_GamePlay_Dash;
         private readonly InputAction m_GamePlay_Reload;
         private readonly InputAction m_GamePlay_FreeLook;
+        private readonly InputAction m_GamePlay_SwitchWeapon1;
+        private readonly InputAction m_GamePlay_SwitchWeapon2;
+        private readonly InputAction m_GamePlay_ScopeZoom;
+        private readonly InputAction m_GamePlay_ToggleTrainingPanel;
+        private readonly InputAction m_GamePlay_ToggleLoadoutPanel;
+        private readonly InputAction m_GamePlay_Jump;
+        private readonly InputAction m_GamePlay_SwitchWeapon3;
         public struct GamePlayActions
         {
             private @PlayerInputActions m_Wrapper;
@@ -395,6 +549,13 @@ namespace LiteGame.Battle.Combat.Input.Presentation
             public InputAction @Dash => m_Wrapper.m_GamePlay_Dash;
             public InputAction @Reload => m_Wrapper.m_GamePlay_Reload;
             public InputAction @FreeLook => m_Wrapper.m_GamePlay_FreeLook;
+            public InputAction @SwitchWeapon1 => m_Wrapper.m_GamePlay_SwitchWeapon1;
+            public InputAction @SwitchWeapon2 => m_Wrapper.m_GamePlay_SwitchWeapon2;
+            public InputAction @ScopeZoom => m_Wrapper.m_GamePlay_ScopeZoom;
+            public InputAction @ToggleTrainingPanel => m_Wrapper.m_GamePlay_ToggleTrainingPanel;
+            public InputAction @ToggleLoadoutPanel => m_Wrapper.m_GamePlay_ToggleLoadoutPanel;
+            public InputAction @Jump => m_Wrapper.m_GamePlay_Jump;
+            public InputAction @SwitchWeapon3 => m_Wrapper.m_GamePlay_SwitchWeapon3;
             public InputActionMap Get() { return m_Wrapper.m_GamePlay; }
             public void Enable() { Get().Enable(); }
             public void Disable() { Get().Disable(); }
@@ -425,6 +586,27 @@ namespace LiteGame.Battle.Combat.Input.Presentation
                 @FreeLook.started += instance.OnFreeLook;
                 @FreeLook.performed += instance.OnFreeLook;
                 @FreeLook.canceled += instance.OnFreeLook;
+                @SwitchWeapon1.started += instance.OnSwitchWeapon1;
+                @SwitchWeapon1.performed += instance.OnSwitchWeapon1;
+                @SwitchWeapon1.canceled += instance.OnSwitchWeapon1;
+                @SwitchWeapon2.started += instance.OnSwitchWeapon2;
+                @SwitchWeapon2.performed += instance.OnSwitchWeapon2;
+                @SwitchWeapon2.canceled += instance.OnSwitchWeapon2;
+                @ScopeZoom.started += instance.OnScopeZoom;
+                @ScopeZoom.performed += instance.OnScopeZoom;
+                @ScopeZoom.canceled += instance.OnScopeZoom;
+                @ToggleTrainingPanel.started += instance.OnToggleTrainingPanel;
+                @ToggleTrainingPanel.performed += instance.OnToggleTrainingPanel;
+                @ToggleTrainingPanel.canceled += instance.OnToggleTrainingPanel;
+                @ToggleLoadoutPanel.started += instance.OnToggleLoadoutPanel;
+                @ToggleLoadoutPanel.performed += instance.OnToggleLoadoutPanel;
+                @ToggleLoadoutPanel.canceled += instance.OnToggleLoadoutPanel;
+                @Jump.started += instance.OnJump;
+                @Jump.performed += instance.OnJump;
+                @Jump.canceled += instance.OnJump;
+                @SwitchWeapon3.started += instance.OnSwitchWeapon3;
+                @SwitchWeapon3.performed += instance.OnSwitchWeapon3;
+                @SwitchWeapon3.canceled += instance.OnSwitchWeapon3;
             }
 
             private void UnregisterCallbacks(IGamePlayActions instance)
@@ -450,6 +632,27 @@ namespace LiteGame.Battle.Combat.Input.Presentation
                 @FreeLook.started -= instance.OnFreeLook;
                 @FreeLook.performed -= instance.OnFreeLook;
                 @FreeLook.canceled -= instance.OnFreeLook;
+                @SwitchWeapon1.started -= instance.OnSwitchWeapon1;
+                @SwitchWeapon1.performed -= instance.OnSwitchWeapon1;
+                @SwitchWeapon1.canceled -= instance.OnSwitchWeapon1;
+                @SwitchWeapon2.started -= instance.OnSwitchWeapon2;
+                @SwitchWeapon2.performed -= instance.OnSwitchWeapon2;
+                @SwitchWeapon2.canceled -= instance.OnSwitchWeapon2;
+                @ScopeZoom.started -= instance.OnScopeZoom;
+                @ScopeZoom.performed -= instance.OnScopeZoom;
+                @ScopeZoom.canceled -= instance.OnScopeZoom;
+                @ToggleTrainingPanel.started -= instance.OnToggleTrainingPanel;
+                @ToggleTrainingPanel.performed -= instance.OnToggleTrainingPanel;
+                @ToggleTrainingPanel.canceled -= instance.OnToggleTrainingPanel;
+                @ToggleLoadoutPanel.started -= instance.OnToggleLoadoutPanel;
+                @ToggleLoadoutPanel.performed -= instance.OnToggleLoadoutPanel;
+                @ToggleLoadoutPanel.canceled -= instance.OnToggleLoadoutPanel;
+                @Jump.started -= instance.OnJump;
+                @Jump.performed -= instance.OnJump;
+                @Jump.canceled -= instance.OnJump;
+                @SwitchWeapon3.started -= instance.OnSwitchWeapon3;
+                @SwitchWeapon3.performed -= instance.OnSwitchWeapon3;
+                @SwitchWeapon3.canceled -= instance.OnSwitchWeapon3;
             }
 
             public void RemoveCallbacks(IGamePlayActions instance)
@@ -531,6 +734,13 @@ namespace LiteGame.Battle.Combat.Input.Presentation
             void OnDash(InputAction.CallbackContext context);
             void OnReload(InputAction.CallbackContext context);
             void OnFreeLook(InputAction.CallbackContext context);
+            void OnSwitchWeapon1(InputAction.CallbackContext context);
+            void OnSwitchWeapon2(InputAction.CallbackContext context);
+            void OnScopeZoom(InputAction.CallbackContext context);
+            void OnToggleTrainingPanel(InputAction.CallbackContext context);
+            void OnToggleLoadoutPanel(InputAction.CallbackContext context);
+            void OnJump(InputAction.CallbackContext context);
+            void OnSwitchWeapon3(InputAction.CallbackContext context);
         }
         public interface IUIActions
         {

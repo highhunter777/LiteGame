@@ -31,7 +31,7 @@ namespace LiteGame.Battle.World.View.Presentation.Reconcile
             if (untilFrame > SilenceUntilFrame) SilenceUntilFrame = untilFrame;
         }
 
-        public void Deliver(SimWorldState state, SignalHandler<FrameEvent> receiver)
+        public void Deliver(WorldState state, SignalHandler<FrameEvent> receiver)
         {
             if (state == null) return;
             FrameEventBuffer events = state.Events;

@@ -194,3 +194,17 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: ui
         UserData: 
+    - GroupName: Weapons
+      GroupDesc: "\u72EC\u7ACB\u6B66\u5668\u89C6\u56FE prefab\uFF08\u4ECE Low Poly
+        Weapons VOL.1 \u590D\u5236\u5236\u4F5C\uFF09"
+      AssetTags: 
+      ActiveRuleName: EnableGroup
+      Collectors:
+      - CollectPath: Assets/LiteGame/Battle/Content/Weapons
+        CollectorGUID: d97ab40bc56bb2e469ae46b3e9d983a5
+        CollectorType: 0
+        AddressRuleName: AddressByFileName
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 

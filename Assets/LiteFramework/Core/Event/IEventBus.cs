@@ -8,7 +8,7 @@ namespace LiteFramework.Core.Event
     public delegate void SignalHandler<T>(in T signal) where T : struct;
 
     /// <summary>
-    /// 事件总线主端口：事实通道（class）+ 值型信号通道 + 延迟/有界队列 + 生命周期。
+    /// 事件总线主端口：事实通道（class）+ 值型信号通道 + 领域事件队列 + 延迟/有界队列 + 生命周期。
     /// 作用域内由组合根持有并在 Scope 关闭时 Dispose。
     /// </summary>
     public interface IEventBus : ITickable, IDisposable
@@ -30,8 +30,17 @@ namespace LiteFramework.Core.Event
         /// <summary>排队上限；超出丢弃新事件并计数。</summary>
         int MaxQueued { get; }
 
+        /// <summary>当前待派发的领域事件数量。</summary>
+        int DomainQueuedCount { get; }
+
         /// <summary>延迟派发：到期帧由 Tick 驱动；delayFrames 最小 1。</summary>
         void PublishQueued<T>(T evt, int delayFrames = 1) where T : class;
+
+        /// <summary>入队领域事件（可靠 FIFO，不静默丢弃）；由 <see cref="DrainDomainEvents"/> 或帧 <see cref="ITickable.Tick"/> 顺序排空。</summary>
+        void PublishDomain<T>(T evt) where T : class;
+
+        /// <summary>按 FIFO 排空领域事件队列（含同轮级联入队，受 <paramref name="maxSteps"/> 防环上限约束）；重入调用返回 0。</summary>
+        int DrainDomainEvents(int maxSteps = 1024);
 
         /// <summary>默认按构建分流：编辑器/开发构建 true（未订阅事件告警），release false；运行时可覆盖。</summary>
         bool StrictMode { get; set; }

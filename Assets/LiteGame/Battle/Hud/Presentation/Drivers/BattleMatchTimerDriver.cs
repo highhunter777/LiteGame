@@ -5,7 +5,7 @@ using UnityEngine;
 
 using LiteSim;
 using LiteSim.Match;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 
 namespace LiteGame.Battle.Hud.Presentation.Drivers
 {
@@ -13,7 +13,7 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
     /// 局时倒计时驱动（局时批）：读预测态 <c>Match.Phase/Timer</c>，整秒变化才写 <c>mm:ss</c>。
     /// </summary>
     /// <remarks>真值源是逻辑帧轴（非墙钟、非权威镜像）：预测态每逻辑帧递减、快照到达即自愈；
-    /// 秒值按 <see cref="SimConfig.TickRate"/> 上取整（开局满秒显示 `03:00` 而非 `02:59`）。</remarks>
+    /// 秒值按 <see cref="SimConstants.TickRate"/> 上取整（开局满秒显示 `03:00` 而非 `02:59`）。</remarks>
     public sealed class BattleMatchTimerDriver : IDisposable, IHudDriver
     {
         /// <summary>不限时（<c>DurationFrames == 0</c>）与「已结束」在 <c>Timer==0</c> 上同值——靠 Phase 区分。</summary>
@@ -24,6 +24,7 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
 
         private bool _lastVisible;
         private int _lastSeconds = int.MinValue;
+        private int _lastPhase = -1;
         private bool _disposed;
 
         public BattleMatchTimerDriver(IBattleReadModel model, RectTransform root, TextMeshProUGUI text)
@@ -48,27 +49,29 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
             }
 
             SetVisible(true);
-            SetSeconds(SecondsOf(clock.RemainingFrames));
+            SetClock(clock.Phase, SecondsOf(clock.RemainingFrames));
         }
 
-        /// <summary>显示判据（设计 §对局倒计时）：未托管隐藏；Running 且 Timer&gt;0 显示；
+        /// <summary>显示判据（设计 §对局倒计时）：未托管隐藏；Warmup/Running 且 Timer&gt;0 显示；
         /// Running 且 Timer==0 视为不限时隐藏；Finished 显示 00:00 直至拆除。</summary>
         private static bool ShouldShow(in BattleMatchClockFacts clock)
         {
-            if (clock.Phase == SimMatchPhase.Finished) return true;      // 结束后冻结 00:00
-            if (clock.Phase != SimMatchPhase.Running) return false;      // 未托管/未开赛：如实隐藏
+            if (clock.Phase == MatchPhase.Finished) return true;      // 结束后冻结 00:00
+            if (!MatchPhase.IsActive(clock.Phase)) return false;      // 未托管/未开赛：如实隐藏
             return clock.RemainingFrames > 0;                            // Timer==0 ⇒ 不限时
         }
 
         /// <summary>逻辑帧 → 整秒（上取整：剩 1 帧仍显示 00:01，归零才 00:00）。</summary>
         private static int SecondsOf(int remainingFrames)
-            => remainingFrames <= 0 ? 0 : (remainingFrames + SimConfig.TickRate - 1) / SimConfig.TickRate;
+            => remainingFrames <= 0 ? 0 : (remainingFrames + SimConstants.TickRate - 1) / SimConstants.TickRate;
 
-        private void SetSeconds(int seconds)
+        private void SetClock(int phase, int seconds)
         {
-            if (seconds == _lastSeconds) return;            // 整秒未变不写（逐帧递减不逐帧写）
+            if (phase == _lastPhase && seconds == _lastSeconds) return; // 阶段与整秒均未变不写
+            _lastPhase = phase;
             _lastSeconds = seconds;
-            _text.text = Format(seconds);
+            string formatted = Format(seconds);
+            _text.text = phase == MatchPhase.Warmup ? "热身 " + formatted : formatted;
         }
 
         /// <summary>整秒 → <c>mm:ss</c>（超 99 分钟不截断——分钟位按实际位数展开）。</summary>
@@ -86,7 +89,11 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
             if (visible == _lastVisible) return;
             _lastVisible = visible;
             _root.gameObject.SetActive(visible);
-            if (!visible) _lastSeconds = int.MinValue;      // 再显时必写（隐藏期间秒值已过时）
+            if (!visible)
+            {
+                _lastSeconds = int.MinValue;      // 再显时必写（隐藏期间秒值已过时）
+                _lastPhase = -1;
+            }
         }
 
         /// <summary>离场收尾（HUD 实例随视图域销毁——本件只把根归位，幂等）。</summary>
@@ -94,8 +101,8 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
         {
             if (_disposed) return;
             _disposed = true;
-            _root.gameObject.SetActive(false);
-            _text.text = string.Empty;
+            if (_root != null) _root.gameObject.SetActive(false);
+            if (_text != null) _text.text = string.Empty;
         }
     }
 }

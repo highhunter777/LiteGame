@@ -1,7 +1,7 @@
 using LiteSim;
 using Xunit;
 using LiteSim.Replay;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.World;
 
 
@@ -10,9 +10,9 @@ namespace LiteSim.Tests
     /// <summary>快照环机制用例（《M9 实施指导》§2.4：环边界/窗口判定/独立实例防共享 + 常量对账）。</summary>
     public class SnapshotRingTests
     {
-        private static SimWorldState WorldWithMark(int mark)
+        private static WorldState WorldWithMark(int mark)
         {
-            var s = new SimWorldState { Frame = mark };
+            var s = new WorldState { Frame = mark };
             s.Globals[0] = (byte)mark;
             s.CustomData[13] = (byte)(mark + 1);
             return s;
@@ -21,9 +21,9 @@ namespace LiteSim.Tests
         [Fact]
         public void 常量_环容量与输入历史对账()
         {
-            Assert.Equal(32, SimConfig.MaxInputHistory);
-            Assert.Equal(2, SimConfig.MaxRollbacksPerFrame);
-            Assert.Equal(9, SimConfig.MaxRollbackFrames + 1); // 环容量 = 回滚深度 8 + 当前（§5.2）
+            Assert.Equal(32, SimConstants.MaxInputHistory);
+            Assert.Equal(2, SimConstants.MaxRollbacksPerFrame);
+            Assert.Equal(9, SimConstants.MaxRollbackFrames + 1); // 环容量 = 回滚深度 8 + 当前（§5.2）
         }
 
         [Fact]
@@ -32,7 +32,7 @@ namespace LiteSim.Tests
             var ring = new SnapshotRing(9);
             for (int f = 0; f < 9; f++) ring.Capture(f, WorldWithMark(f));
 
-            var probe = new SimWorldState();
+            var probe = new WorldState();
             for (int f = 0; f < 9; f++)
             {
                 Assert.True(ring.ContainsFrame(f));
@@ -50,7 +50,7 @@ namespace LiteSim.Tests
             for (int f = 0; f < 10; f++) ring.Capture(f, WorldWithMark(f)); // 第 10 帧覆写槽 0
 
             Assert.False(ring.ContainsFrame(0));
-            Assert.False(ring.TryRestore(0, new SimWorldState()));
+            Assert.False(ring.TryRestore(0, new WorldState()));
             for (int f = 1; f < 10; f++) Assert.True(ring.ContainsFrame(f));
         }
 
@@ -60,10 +60,10 @@ namespace LiteSim.Tests
             var ring = new SnapshotRing(9);
             ring.Capture(5, WorldWithMark(5));
 
-            Assert.False(ring.TryRestore(4, new SimWorldState()));   // 未捕获
-            Assert.False(ring.TryRestore(6, new SimWorldState()));
-            Assert.False(ring.TryRestore(-1, new SimWorldState()));   // 帧前状态（决策②下恒不可达）
-            Assert.False(ring.TryRestore(100, new SimWorldState()));
+            Assert.False(ring.TryRestore(4, new WorldState()));   // 未捕获
+            Assert.False(ring.TryRestore(6, new WorldState()));
+            Assert.False(ring.TryRestore(-1, new WorldState()));   // 帧前状态（决策②下恒不可达）
+            Assert.False(ring.TryRestore(100, new WorldState()));
         }
 
         [Fact]
@@ -72,12 +72,12 @@ namespace LiteSim.Tests
             var ring = new SnapshotRing(9);
             ring.Capture(3, WorldWithMark(3));
 
-            var restored = new SimWorldState();
+            var restored = new WorldState();
             Assert.True(ring.TryRestore(3, restored));
             restored.Globals[0] = 0xFF;      // 改"恢复出来的活状态"
             restored.CustomData[7] = 0xAB;
 
-            var again = new SimWorldState();
+            var again = new WorldState();
             Assert.True(ring.TryRestore(3, again));
             Assert.Equal((byte)3, again.Globals[0]);   // 环内快照不受恢复态修改影响
             Assert.Equal(0, again.CustomData[7]);
@@ -92,7 +92,7 @@ namespace LiteSim.Tests
 
             live.Globals[0] = 0xEE;                   // 活状态继续演进
 
-            var probe = new SimWorldState();
+            var probe = new WorldState();
             Assert.True(ring.TryRestore(7, probe));
             Assert.Equal((byte)7, probe.Globals[0]);  // 环内是捕获时刻的深拷副本
         }

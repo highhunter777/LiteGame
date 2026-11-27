@@ -1,15 +1,16 @@
 using LiteSim.World.Aoi;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
-using LiteSim.Weapons;
+using LiteSim.Weapon;
 using LiteSim.Input;
-using LiteSim.Simulation;
+using LiteSim.Pipeline;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using System.Collections.Generic;
 using LiteCodec.Snapshot;
 using LiteSim;
-using Xunit;
+using Xunit;
+
 using LiteSim.World;
 using Server.Apps.GameRoom.Monitor;
 
@@ -27,13 +28,13 @@ namespace LiteNet.Tests
         [Fact]
         public void 网格外实体_半径内兜底可见_半径外仍裁剪()
         {
-            float edge = AoiSettings.Default.GridExtentMeters;          // 栅格覆盖半径
+            float edge = AoiConfig.Default.GridExtentMeters;          // 栅格覆盖半径
             var s = At((edge + 100f, 0f), (edge + 200f, 0f), (0f, 0f));
             var visible = new List<int>();
-            var aoi = new AoiFilter(AoiSettings.Default);
+            var aoi = new AoiFilter(AoiConfig.Default);
 
             // 视点也在网格外，距 slot0 约 100m（> AoiRadius 30）→ 只有它自己附近的可见
-            aoi.CollectVisible(in s, new SimVector3(edge + 100f, 0f, 0f), AoiSettings.Default.Radius, visible);
+            aoi.CollectVisible(in s, new SimVector3(edge + 100f, 0f, 0f), AoiConfig.Default.Radius, visible);
             Assert.Contains(0, visible);                          // 视点自身在（修前会被漏掉）
             Assert.True(aoi.OutsideCount >= 1, "应记录到网格外实体（诊断信号）");
             Assert.DoesNotContain(2, visible);                    // 700+m 外的实体仍被 AOI 裁掉
@@ -44,24 +45,24 @@ namespace LiteNet.Tests
             Assert.Contains(1, visible);
         }
 
-        /// <summary>栅格范围由 SimConfig 派生：覆盖半径内的必在网格内；超出覆盖半径的才进兜底。</summary>
+        /// <summary>栅格范围由 SimConstants 派生：覆盖半径内的必在网格内；超出覆盖半径的才进兜底。</summary>
         [Fact]
         public void 栅格范围_由配置派生_边界内外行为正确()
         {
-            float extent = AoiSettings.Default.GridExtentMeters;
-            float inside = extent - AoiSettings.Default.CellSize;        // 覆盖半径内侧一格
+            float extent = AoiConfig.Default.GridExtentMeters;
+            float inside = extent - AoiConfig.Default.CellSize;        // 覆盖半径内侧一格
             var sIn = At((inside, 0f));
-            var aoiIn = new AoiFilter(AoiSettings.Default);
+            var aoiIn = new AoiFilter(AoiConfig.Default);
             var vIn = new List<int>();
-            aoiIn.CollectVisible(in sIn, new SimVector3(inside, 0f, 0f), AoiSettings.Default.Radius, vIn);
+            aoiIn.CollectVisible(in sIn, new SimVector3(inside, 0f, 0f), AoiConfig.Default.Radius, vIn);
             Assert.Equal(0, aoiIn.OutsideCount);                  // 覆盖范围内 → 不入兜底
             Assert.Contains(0, vIn);
 
-            float outside = extent + AoiSettings.Default.CellSize;       // 覆盖半径外侧一格
+            float outside = extent + AoiConfig.Default.CellSize;       // 覆盖半径外侧一格
             var sOut = At((outside, 0f));
-            var aoiOut = new AoiFilter(AoiSettings.Default);
+            var aoiOut = new AoiFilter(AoiConfig.Default);
             var vOut = new List<int>();
-            aoiOut.CollectVisible(in sOut, new SimVector3(outside, 0f, 0f), AoiSettings.Default.Radius, vOut);
+            aoiOut.CollectVisible(in sOut, new SimVector3(outside, 0f, 0f), AoiConfig.Default.Radius, vOut);
             Assert.Equal(1, aoiOut.OutsideCount);                 // 超出覆盖范围 → 进兜底（但仍可见）
             Assert.Contains(0, vOut);
         }
@@ -71,7 +72,7 @@ namespace LiteNet.Tests
         public void 标准地图_全在栅格内()
         {
             var s = At((50f, 50f), (-50f, -50f), (50f, -50f), (-50f, 50f));
-            var aoi = new AoiFilter(AoiSettings.Default);
+            var aoi = new AoiFilter(AoiConfig.Default);
             var visible = new List<int>();
 
             aoi.CollectVisible(in s, SimVector3.Zero, 0f, visible);   // radius=0 也会建格
@@ -84,8 +85,8 @@ namespace LiteNet.Tests
         public void 实例网格互不影响_不同设置各自生效()
         {
             var s = At((0f, 0f), (100f, 0f));
-            var tight = new AoiFilter(new AoiSettings(10f, 30f, 20f));    // 覆盖半径 20m → 100m 处实体在网格外
-            var wide = new AoiFilter(new AoiSettings(10f, 30f, 640f));    // 覆盖半径 640m → 全部在网格内
+            var tight = new AoiFilter(new AoiConfig(10f, 30f, 20f));    // 覆盖半径 20m → 100m 处实体在网格外
+            var wide = new AoiFilter(new AoiConfig(10f, 30f, 640f));    // 覆盖半径 640m → 全部在网格内
             var vTight = new List<int>();
             var vWide = new List<int>();
 
@@ -98,15 +99,15 @@ namespace LiteNet.Tests
             Assert.Contains(0, vWide);
             Assert.DoesNotContain(1, vTight);                          // 100m 外仍被半径裁掉
             Assert.DoesNotContain(1, vWide);
-            Assert.Equal(15f, AoiSettings.Default.ThrottleRadius);     // 节流半径 = 基础半径一半
+            Assert.Equal(15f, AoiConfig.Default.ThrottleRadius);     // 节流半径 = 基础半径一半
         }
 
         /// <summary>把槽位按位置摆放（**显式给 Id**，不与生成序耦合；槽位号 = 传入顺序）。</summary>
-        private static SimWorldState At(params (float x, float z)[] positions)
+        private static WorldState At(params (float x, float z)[] positions)
         {
-            var s = new SimWorldState();
+            var s = new WorldState();
             foreach (var (x, z) in positions)
-                s.Spawn(new EntitySlot { Hp = CombatConfig.EntityHp, Pos = new SimVector3(x, 0f, z) }, out _);
+                s.Spawn(new EntityState { Hp = CombatConfigPort.EntityHp, Pos = new SimVector3(x, 0f, z) }, out _);
             return s;
         }
 
@@ -115,7 +116,7 @@ namespace LiteNet.Tests
         {
             var s = At((0f, 0f), (200f, 200f), (-300f, 15f));
             var visible = new List<int>();
-            var aoi = new AoiFilter(AoiSettings.Default);
+            var aoi = new AoiFilter(AoiConfig.Default);
 
             aoi.CollectVisible(in s, SimVector3.Zero, 0f, visible);
 
@@ -127,9 +128,9 @@ namespace LiteNet.Tests
         {
             var s = At((0f, 0f), (500f, 500f));                 // 视点（0,0）/ 远邻（500,500）
             var visible = new List<int>();
-            var aoi = new AoiFilter(AoiSettings.Default);
+            var aoi = new AoiFilter(AoiConfig.Default);
 
-            aoi.CollectVisible(in s, SimVector3.Zero, AoiSettings.Default.Radius, visible);
+            aoi.CollectVisible(in s, SimVector3.Zero, AoiConfig.Default.Radius, visible);
 
             Assert.Contains(0, visible);                        // 视点自身（不漏发）
             Assert.DoesNotContain(1, visible);                  // 500m 外（远超过 30m 半径的格邻域）
@@ -142,9 +143,9 @@ namespace LiteNet.Tests
             // 视点在格边界 x=10 上：左邻格（x=5）与右邻格（x=15，同格内的另一点）都必须可达
             var s = At((10f, 0f), (5f, 0f), (15f, 0f), (0f, 0f), (20f, 0f));
             var visible = new List<int>();
-            var aoi = new AoiFilter(AoiSettings.Default);
+            var aoi = new AoiFilter(AoiConfig.Default);
 
-            aoi.CollectVisible(in s, new SimVector3(10f, 0f, 0f), AoiSettings.Default.Radius, visible);
+            aoi.CollectVisible(in s, new SimVector3(10f, 0f, 0f), AoiConfig.Default.Radius, visible);
 
             for (int i = 0; i < s.AliveCount(); i++)
                 Assert.True(visible.Contains(i), $"槽位 {i} 在半径内却被漏发（格边界取整产生空洞）");
@@ -155,9 +156,9 @@ namespace LiteNet.Tests
         {
             var s = At((-30f, 0f), (-25f, 0f), (-35f, 0f));
             var visible = new List<int>();
-            var aoi = new AoiFilter(AoiSettings.Default);
+            var aoi = new AoiFilter(AoiConfig.Default);
 
-            aoi.CollectVisible(in s, new SimVector3(-30f, 0f, 0f), AoiSettings.Default.Radius, visible);
+            aoi.CollectVisible(in s, new SimVector3(-30f, 0f, 0f), AoiConfig.Default.Radius, visible);
 
             Assert.Equal(3, visible.Count);   // 全部在 30m 邻域内（截断取整会把 -35/-25 分到错误格）
         }
@@ -167,37 +168,41 @@ namespace LiteNet.Tests
         {
             // 两个世界：同一输入序列、同一初始状态——一个"开着 AOI 广播"，一个"关着广播"
             // （判定只看 SimStep，AOI 是广播侧过滤，二者不应有任何耦合）
-            var map = new SimMapData { GroundY = 0f, HalfWidth = 100f, HalfDepth = 100f };
+            var map = new MapData { GroundY = 0f, HalfWidth = 100f, HalfDepth = 100f };
             map.SpawnPoints[0] = new SimVector3(0f, 0f, 0f);
             map.SpawnPoints[1] = new SimVector3(60f, 0f, 0f);
             map.SpawnPointCount = 2;
 
-            SimWorldState Build()
+            WorldState Build()
             {
-                var s = new SimWorldState { RngState = 42UL };
-                s.Spawn(new EntitySlot { Hp = CombatConfig.EntityHp, Pos = map.SpawnPoints[0] }, out _);
-                s.Spawn(new EntitySlot { Hp = CombatConfig.EntityHp, Pos = map.SpawnPoints[1] }, out _);
+                var s = new WorldState { RngState = 42UL };
+                s.Spawn(new EntityState { Hp = CombatConfigPort.EntityHp, Pos = map.SpawnPoints[0] }, out _);
+                s.Spawn(new EntityState { Hp = CombatConfigPort.EntityHp, Pos = map.SpawnPoints[1] }, out _);
                 return s;
             }
 
             var withAoi = Build();
             var withoutAoi = Build();
-            var differAoi = new SnapshotDiffer();
-            var differFull = new SnapshotDiffer();
+            var encAoi = new BinarySnapshotEncoder();
+            var encFull = new BinarySnapshotEncoder();
+            var visAoi = new ClientVisibilityHistory();
+            var visFull = new ClientVisibilityHistory();
 
             var inputs = new SimInputFrame[2];
             for (int i = 0; i < 12; i++)
             {
                 inputs[0] = new SimInputFrame { EntityId = withAoi.Entities[0].Id, MoveX = 0.5f };
                 inputs[1] = new SimInputFrame { EntityId = withAoi.Entities[1].Id, MoveX = -0.5f };
-                SimStep.Step(withAoi, map, inputs, CombatValues.Default, WeaponTable.Default);
+                SimStep.Step(withAoi, map, inputs, CombatConfig.Default, WeaponCatalog.Default);
 
                 inputs[0] = new SimInputFrame { EntityId = withoutAoi.Entities[0].Id, MoveX = 0.5f };
                 inputs[1] = new SimInputFrame { EntityId = withoutAoi.Entities[1].Id, MoveX = -0.5f };
-                SimStep.Step(withoutAoi, map, inputs, CombatValues.Default, WeaponTable.Default);
+                SimStep.Step(withoutAoi, map, inputs, CombatConfig.Default, WeaponCatalog.Default);
 
-                differAoi.Build(withAoi.Frame, withAoi, 0, withAoi.Entities[0].Pos, AoiSettings.Default.Radius, false);
-                differFull.Build(withoutAoi.Frame, withoutAoi, 0, SimVector3.Zero, 0f, false);
+                encAoi.BeginFrame(withAoi.Frame, in withAoi);
+                encAoi.EncodeForClient(withAoi.Frame, withAoi, 0, withAoi.Frame - 1, withAoi.Entities[0].Pos, AoiConfig.Default.Radius, 0L, visAoi, forceFull: i == 0);
+                encFull.BeginFrame(withoutAoi.Frame, in withoutAoi);
+                encFull.EncodeForClient(withoutAoi.Frame, withoutAoi, 0, withoutAoi.Frame - 1, SimVector3.Zero, 0f, 0L, visFull, forceFull: i == 0);
             }
 
             // 判定结果逐位一致（AOI 只裁剪广播内容，不改任何一个逻辑字段）。

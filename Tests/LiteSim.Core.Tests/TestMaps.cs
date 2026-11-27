@@ -9,28 +9,28 @@ namespace LiteSim.Tests
     /// </summary>
     internal static class TestMaps
     {
-        public static SimMapData Greybox()
+        public static MapData Greybox()
         {
-            var obstacles = new SimObstacle[5];
+            var obstacles = new MapObstacle[5];
             obstacles[0] = Box(0f, -69f, 70f, 1f, 20f);
             obstacles[1] = Box(0f, 69f, 70f, 1f, 20f);
             obstacles[2] = Box(-69f, 0f, 1f, 70f, 20f);
             obstacles[3] = Box(69f, 0f, 1f, 70f, 20f);
             obstacles[4] = Box(5f, 0f, 0.5f, 0.5f, 1f);
 
-            var spawns = new SimVector3[SimMapData.MaxSpawnPoints];
+            var spawns = new SimVector3[MapData.MaxSpawnPoints];
             for (int i = 0; i < spawns.Length; i++)
                 spawns[i] = new SimVector3(((i % 4) - 1.5f) * 10f, 0f, ((i / 4) - 1.5f) * 10f);
 
-            return SimMapBuilder.Build(0f, 100f, 100f, obstacles, obstacles.Length, spawns, spawns.Length);
+            return MapBuilder.Build(0f, 100f, 100f, obstacles, obstacles.Length, spawns, spawns.Length);
         }
 
         /// <summary>
         /// 首图 Arena01 快照夹具（与 `Luban/Data/Map/map_arena01.json` 实烘产物逐值一致）：52 件代理 （四点旋转对称布局，注释名＝场景对象名。）。
         /// </summary>
-        public static SimMapData Arena01()
+        public static MapData Arena01()
         {
-            var obstacles = new SimObstacle[52];
+            var obstacles = new MapObstacle[52];
             obstacles[0] = Box(-0.435f, 11.89f, 1f, 1f, 1f);   // axis0_box_1
             obstacles[1] = Box(0.435f, 12.76f, 1f, 1f, 1f);   // axis0_box_2
             obstacles[2] = Box(11.89f, 0.435f, 1f, 1f, 1f);   // axis1_box_1
@@ -92,43 +92,13 @@ namespace LiteSim.Tests
                 new SimVector3(-22f, 0f, 0f), new SimVector3(22f, 0f, 0f), new SimVector3(0f, 0f, -22f), new SimVector3(0f, 0f, 22f),   // spawn_12..15
             };
 
-            return SimMapBuilder.Build(0f, 28f, 28f, obstacles, obstacles.Length, spawns, spawns.Length);
+            return MapBuilder.Build(0f, 28f, 28f, obstacles, obstacles.Length, spawns, spawns.Length);
         }
 
-        /// <summary>
-        /// 训练场快照夹具（多图批冻结：与 `Luban/Data/Map/map_training_ground.json` 实烘产物逐值一致）： 8 件代理（种子布点；注释名＝场景对象名。）。
-        /// </summary>
-        public static SimMapData TrainingGround()
-        {
-            var obstacles = new SimObstacle[8];
-            obstacles[0] = Box(0f, 0f, 0.5f, 2.0f, 2f);      // block_00
-            obstacles[1] = Box(-6f, -6f, 1.0f, 1.0f, 1f);    // cover_00
-            obstacles[2] = Box(6f, -6f, 1.0f, 1.0f, 1f);     // cover_01
-            obstacles[3] = Box(-6f, 6f, 1.0f, 1.0f, 1f);     // cover_02
-            obstacles[4] = Box(6f, 6f, 1.0f, 1.0f, 1f);      // cover_03
-            obstacles[5] = Box(5f, 0f, 0.5f, 0.5f, 1f);      // cover_04（场景原顶层 Cube）
-            obstacles[6] = Box(-14f, 0f, 4.0f, 0.5f, 1f);    // wall_00
-            obstacles[7] = Box(14f, 0f, 4.0f, 0.5f, 1f);     // wall_01
-
-            var spawns = new SimVector3[16]
+        private static MapObstacle Box(float x, float z, float halfX, float halfZ, float height)
+            => new MapObstacle
             {
-                new SimVector3(22f, 0f, 0f), new SimVector3(20.325f, 0f, 8.419f),
-                new SimVector3(15.556f, 0f, 15.556f), new SimVector3(8.419f, 0f, 20.325f),
-                new SimVector3(0f, 0f, 22f), new SimVector3(-8.419f, 0f, 20.325f),
-                new SimVector3(-15.556f, 0f, 15.556f), new SimVector3(-20.325f, 0f, 8.419f),
-                new SimVector3(-22f, 0f, 0f), new SimVector3(-20.325f, 0f, -8.419f),
-                new SimVector3(-15.556f, 0f, -15.556f), new SimVector3(-8.419f, 0f, -20.325f),
-                new SimVector3(0f, 0f, -22f), new SimVector3(8.419f, 0f, -20.325f),
-                new SimVector3(15.556f, 0f, -15.556f), new SimVector3(20.325f, 0f, -8.419f),
-            };
-
-            return SimMapBuilder.Build(0f, 50f, 50f, obstacles, obstacles.Length, spawns, spawns.Length);
-        }
-
-        private static SimObstacle Box(float x, float z, float halfX, float halfZ, float height)
-            => new SimObstacle
-            {
-                Kind = SimObstacleKind.Box,
+                Kind = MapObstacleKind.Box,
                 Center = new SimVector3(x, 0f, z),
                 HalfX = halfX,
                 HalfZ = halfZ,
