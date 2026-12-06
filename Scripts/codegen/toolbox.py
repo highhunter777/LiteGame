@@ -118,7 +118,7 @@ Generation mode requires --protoc (protoc is not vendored in the repository);
 # not read as stale). trig is NOT part of ALL_ORDER and is not a gate: it needs
 # a running Unity editor with the unity-pipeline server.
 UNITY_PORT_REL = 'Library/Pipeline/.unity-pipeline-port'
-TRIG_SOURCE_REL = 'Packages/com.litegame.shared/Runtime/Sim/Determinism/SimTrigTables.cs'
+TRIG_SOURCE_REL = 'Packages/com.litegame.shared/Runtime/Math/SimTrigTables.cs'
 TRIG_CHECK_CODE = 'return LiteGame.Editor.CodeGen.SimTrigCli.IsUpToDate();'
 TRIG_GENERATE_CODE = 'return LiteGame.Editor.CodeGen.SimTrigCli.Run(false);'
 TRIG_EVAL_TIMEOUT = 300
@@ -383,7 +383,7 @@ def _scan_codegen_literals(root):
         for name in sorted(os.listdir(luban)):
             if name.endswith('.bat'):
                 targets.append(os.path.join(luban, name))
-    for rel in ('.workflow/config.json', 'Scripts/gate/toolchain.json'):
+    for rel in ('.workflow/config.json',):
         full = os.path.join(root, *rel.split('/'))
         if os.path.isfile(full):
             targets.append(full)

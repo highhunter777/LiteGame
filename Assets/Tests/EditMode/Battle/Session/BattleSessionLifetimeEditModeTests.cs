@@ -1,3 +1,4 @@
+using LiteMath;
 using LiteGame.Battle.Session.Local.Logic.Contracts;
 using LiteGame.Battle.Session.Logic;
 using LiteGame.Battle.Session.Logic.Contracts;
@@ -24,12 +25,11 @@ using LiteGame.Dev.Diagnostics;
 using LiteNet.Transport;
 using LiteSim;
 using LiteSim.Combat;
-using LiteSim.Determinism;
 using LiteSim.Map;
 using LiteProtocol;
 using LiteProtocol.Proto;
 using NUnit.Framework;
-using LiteGame.App.Startup.Development;
+using LiteGame.App.Boot;
 using LiteGame.App.Contracts.BattleLifecycle;
 using LiteFramework.Core.Event;
 using LiteFramework.Core.Scope;
@@ -99,17 +99,10 @@ namespace LiteGame.Tests.EditMode.Battle.Session
             public int DisposeCalls;
             public Exception Failure;
             public bool IsDisposed => _inner.IsDisposed;
-            public int MaxQueued => _inner.MaxQueued;
-            public int DomainQueuedCount => _inner.DomainQueuedCount;
-            public bool StrictMode { get => _inner.StrictMode; set => _inner.StrictMode = value; }
-            public void Tick(float dt) => _inner.Tick(dt);
             public void Publish<T>(T value) where T : class => _inner.Publish(value);
-            public IEventSubscription Subscribe<T>(Action<T> handler, int priority = 0) where T : class => _inner.Subscribe(handler, priority);
+            public IEventSubscription Subscribe<T>(Action<T> handler) where T : class => _inner.Subscribe(handler);
             public void PublishSignal<T>(in T value) where T : struct => _inner.PublishSignal(in value);
-            public IEventSubscription SubscribeSignal<T>(SignalHandler<T> handler, int priority = 0) where T : struct => _inner.SubscribeSignal(handler, priority);
-            public void PublishQueued<T>(T value, int delayFrames = 1) where T : class => _inner.PublishQueued(value, delayFrames);
-            public void PublishDomain<T>(T value) where T : class => _inner.PublishDomain(value);
-            public int DrainDomainEvents(int maxSteps = 1024) => _inner.DrainDomainEvents(maxSteps);
+            public IEventSubscription SubscribeSignal<T>(SignalHandler<T> handler) where T : struct => _inner.SubscribeSignal(handler);
             public void Dispose() { DisposeCalls++; _inner.Dispose(); ThrowCleanupFailure(Failure); }
         }
 
@@ -137,7 +130,7 @@ namespace LiteGame.Tests.EditMode.Battle.Session
             public void Dispose() { DisposeCalls++; ThrowCleanupFailure(Failure); }
         }
 
-        private sealed class Fixture : IDisposable, IMatchRuntime, IBattleDomainFactory
+        private sealed class Fixture : IDisposable, IMatchRuntime, IBattleSessionFactory
         {
             public ClientScope Scope { get; } = new ClientScope("B6k-Test-Match");
             public Transport Wire { get; } = new Transport();
@@ -148,15 +141,15 @@ namespace LiteGame.Tests.EditMode.Battle.Session
             public Func<int, int> ResolveMapId => id => id;
             public Events Bus { get; } = new Events();
             public BattleContext Context { get; }
-            public BattleDomain Domain { get; }
+            public BattleSessionHost Domain { get; }
             public Fixture(bool seed = true)
             {
                 Rules = seed ? new MatchTestRules() : null;
                 Battle = new BattleClient("127.0.0.1", 17777, "B6k-Lifetime", "test", LiteProtocol.BuildHash.Value, Wire);
                 Context = new BattleContext(Battle, Scope, new BattleLogContext(), map: Map(), rules: Rules);
-                Domain = new BattleDomain(Context, Bus);
+                Domain = new BattleSessionHost(Context, Bus);
             }
-            public BattleDomain Create(IMatchRuntime account, MatchTestRules rules = null) => Domain;
+            public BattleSessionHost Create(IMatchRuntime account, MatchTestRules rules = null) => Domain;
             public void StartWithRules()
             {
                 Wire.Deliver(new JoinAck { PlayerId = 0 }, PacketType.JoinAck);
@@ -276,7 +269,7 @@ namespace LiteGame.Tests.EditMode.Battle.Session
             var factory = new BattleRunFactory(f, dev.AttachMatchRules, dev.DetachMatchRules);
             var actual = Assert.Throws<InvalidOperationException>(() => factory.Create(f));
             Assert.AreSame(dev.AttachFailure, actual);
-            Assert.AreSame(f.Bus.Failure, actual.Data[nameof(BattleDomain)]);
+            Assert.AreSame(f.Bus.Failure, actual.Data[nameof(BattleSessionHost)]);
             Assert.AreEqual(1, f.Bus.DisposeCalls);
             Assert.IsNull(dev.MatchRules);
             f.Domain.Dispose();

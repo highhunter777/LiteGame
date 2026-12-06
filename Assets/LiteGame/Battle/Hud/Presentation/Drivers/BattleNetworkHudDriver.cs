@@ -1,4 +1,6 @@
-using LiteGame.HotFramework.UI.Pages;
+using LiteFramework.Core.Event;
+using LiteFramework.Services.Presentation;
+using LiteFramework.Core.Scope;
 using System;
 using System.Globalization;
 using LiteNet.Quality;
@@ -8,10 +10,15 @@ using UnityEngine;
 namespace LiteGame.Battle.Hud.Presentation.Drivers
 {
     /// <summary>
-    /// 网络质量 HUD 驱动（ping/丢包批）：显示会话探针（NetworkQuality）推断的 **RTT / 丢包千分比**——48 ms · 0.3% 一行。
+    /// 网络质量 HUD 表现组件：显示 RTT / 丢包千分比。
     /// </summary>
-    public sealed class BattleNetworkHudDriver : IDisposable, IHudDriver
+    public sealed class BattleNetworkHudDriver : IPresentationComponent
     {
+        public PresentationPhase Phase => PresentationPhase.Hud;
+        public int Order => 40;
+
+        public void Attach(IEventBus events, SubscriptionBag subscriptions) { }
+        void IPresentationComponent.Tick(float deltaSeconds) => Tick();
         private readonly Func<NetworkQuality> _quality;
         private readonly GameObject _root;
         private readonly TextMeshProUGUI _text;
@@ -28,8 +35,6 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
             _text = text ?? throw new ArgumentNullException(nameof(text));
             _root.SetActive(false);                         // 缺省隐藏（首帧按事实开关——避免加载闪一下）
         }
-
-        void IHudDriver.Tick(float deltaSeconds) => Tick();
 
         /// <summary>每渲染帧（视图状态的消费者——同面板/排行榜/击杀提示同拍）。</summary>
         public void Tick()

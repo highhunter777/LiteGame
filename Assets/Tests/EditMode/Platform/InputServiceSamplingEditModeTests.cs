@@ -1,6 +1,6 @@
+using LiteMath;
 using LiteGame.Battle.Combat.Input.Logic;
 using LiteSim.Input;
-using LiteSim.Determinism;
 using LiteFramework;
 using LiteTesting;
 using LiteSim;
@@ -135,7 +135,7 @@ namespace LiteGame.Tests.EditMode
 
             Assert.IsFalse(input.TryTakeForSend(out _), "从未采样：不上行");
 
-            input.RegisterBlocker(new IntentGate.BlockerKey("test", "被拦"), () => true);
+            input.RegisterBlocker(new InputBlocker.BlockerKey("test", "被拦"), () => true);
             input.SampleOnRenderFrame(default);
             Assert.IsTrue(input.TryTakeForSend(out SimInputFrame blocked), "被拦帧也要照常上行零意图");
             Assert.AreEqual(0f, blocked.MoveX, 1e-6f, "拦截 = 空意图");

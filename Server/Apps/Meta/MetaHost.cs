@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Server.Apps.Meta.Endpoints;
 using Server.Apps.Meta.Auth.Http;
+using Server.Apps.Meta.Loadout.Http;
 using Server.Apps.Meta.Lobby.Http;
 using Server.Apps.Meta.Matchmaking.Http;
 using Server.Apps.Meta.Profile.Http;
@@ -57,6 +58,7 @@ namespace Server.Apps.Meta
             // 不留"能打进来但必然 503"的误导面（与用例注册同一门：boot 门读 + 同一配置节）。
             if (boot.EnableSampleEndpoints) SampleEndpoints.Map(app);
             AuthEndpoints.Map(app);
+            LoadoutEndpoints.Map(app);
             LobbyEndpoints.Map(app);
             MatchmakingEndpoints.Map(app);
             SettlementEndpoints.Map(app);

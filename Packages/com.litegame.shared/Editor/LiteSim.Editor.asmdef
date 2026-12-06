@@ -2,6 +2,7 @@
         "name": "LiteSim.Editor",
         "rootNamespace": "LiteSim.Editor",
         "references": [
+                "LiteMath",
                 "LiteSim"
         ],
         "includePlatforms": [

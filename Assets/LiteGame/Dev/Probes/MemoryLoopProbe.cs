@@ -5,14 +5,12 @@ using LiteFramework;
 using UnityEngine;
 using UnityEngine.Profiling;
 using LiteFramework.Services.Content.Loading;
-using LiteFramework.Services.Entity;
+using LiteFramework.Services.Pool;
 using LiteFramework.Adapters.Unity;
 
 namespace LiteGame.Dev.Probes
 {
-    /// <summary>
-    /// Player 循环内存与驻留上限实测探针（准入项「资源与缓存稳定」的"内存趋势/Player 循环记录"）。
-    /// </summary>
+    /// <summary>Player 循环内存与驻留上限实测探针（-memloop）。</summary>
     public static class MemoryLoopProbe
     {
         private const string Arg = "-memloop";
@@ -20,34 +18,32 @@ namespace LiteGame.Dev.Probes
         private const float ReadyTimeoutSec = 180f;
         private const float RetryIntervalSec = 0.5f;
 
-        /// <summary>武装探针（命令行未带 <c>-memloop</c> 时无操作，返回 false）。</summary>
-        public static bool TryArm(EntityService entities, PrefabLeaseCache leases)
+        public static bool TryArm(PrefabLeaseCache leases)
         {
             if (Array.IndexOf(Environment.GetCommandLineArgs(), Arg) < 0) return false;
-            RunAsync(entities, leases).ForgetLogged("MemoryLoopProbe");
+            RunAsync(leases).ForgetLogged("MemoryLoopProbe");
             return true;
         }
 
-        private static async UniTask RunAsync(EntityService entities, PrefabLeaseCache leases)
+        private static async UniTask RunAsync(PrefabLeaseCache leases)
         {
+            using var pool = new GameObjectPool();
             try
             {
                 string location = global::LiteGame.Battle.World.View.Presentation.BattleViewPaths.DefaultEntityPrefab;
-
-                // 就绪段：首个成功 Show 即就绪（该次占用作为第 1 循环的借出）。
-                EntityHandle handle = null;
+                GameObject prefab = null;
                 int attempts = 0;
                 float deadline = Time.realtimeSinceStartup + ReadyTimeoutSec;
-                while (handle == null)
+                while (prefab == null)
                 {
                     attempts++;
                     try
                     {
-                        handle = await entities.ShowAsync(location);
+                        prefab = await leases.GetAsync(location, CancellationToken.None);
                     }
                     catch (OperationCanceledException) { throw; }
-                    catch (Exception) { handle = null; }        // 内容未就绪（代次未激活等）：重试
-                    if (handle == null)
+                    catch (Exception) { prefab = null; }
+                    if (prefab == null)
                     {
                         if (Time.realtimeSinceStartup > deadline)
                         {
@@ -60,35 +56,17 @@ namespace LiteGame.Dev.Probes
 
                 for (int i = 1; i <= Cycles; i++)
                 {
-                    if (i > 1)
-                    {
-                        try
-                        {
-                            handle = await entities.ShowAsync(location);   // 池命中：零加载直取
-                        }
-                        catch (Exception ex)
-                        {
-                            Fail($"cycle={i} {ex.GetType().Name}: {ex.Message}");
-                            return;
-                        }
-                        if (handle == null)
-                        {
-                            Fail($"cycle={i} ShowAsync 返回 null（竞态表/关闭语义不应出现在探针路径）");
-                            return;
-                        }
-                    }
-
-                    entities.Hide(handle.Id);
-                    handle = null;
+                    GameObject go = pool.Spawn(prefab);
+                    pool.Release(go);
                     Debug.Log($"[MemLoop] cycle={i} allocMB={MB(Profiler.GetTotalAllocatedMemoryLong()):F1} " +
                               $"monoMB={MB(Profiler.GetMonoUsedSizeLong()):F1} " +
-                              $"active={entities.ActiveCount} pooled={entities.PooledTotal} held={leases.HeldLocations}");
+                              $"pooled={pool.PooledTotal} held={leases.HeldLocations}");
                     await UniTask.NextFrame();
                 }
 
                 Debug.Log($"[MemLoop] done cycles={Cycles} allocMB={MB(Profiler.GetTotalAllocatedMemoryLong()):F1} " +
                           $"monoMB={MB(Profiler.GetMonoUsedSizeLong()):F1} " +
-                          $"active={entities.ActiveCount} pooled={entities.PooledTotal} held={leases.HeldLocations}");
+                          $"pooled={pool.PooledTotal} held={leases.HeldLocations}");
                 Application.Quit();
             }
             catch (Exception ex)

@@ -18,9 +18,9 @@ using LiteGame.Dev.Tunables;
 using LiteGame.Dev.WeakNet.Commands;
 using LiteGame.Dev.WeakNet.Profile;
 using LiteGame.Dev.WeakNet.Stats;
-using LiteFramework.Core.Command;
+using LiteFramework.Services.Command;
 using LiteFramework.Core.Logging;
-using LiteFramework.Hosting.Diagnostics;
+using LiteFramework.Adapters.Unity;
 
 namespace LiteGame.Dev.Kernel
 {
@@ -122,7 +122,6 @@ namespace LiteGame.Dev.Kernel
         /// <summary>运行期快捷调参白名单：Sandbox/Presentation 且描述符显式标 RuntimeVisible；Product 不进运行期。</summary>
         public IReadOnlyList<DebugTunable> RuntimeTunables => _tunables.RuntimeTunables;
 
-        public IReadOnlyList<CommandAuditEntry> Audit => _commands.GetAuditLog();
         public IReadOnlyList<TestModeOptions.Info> Options => TestModeOptions.Client;
         public IReadOnlyList<LogEntry> RecentLogs => Log.Recent;
         public int ErrorCount => Log.ErrorCount;
@@ -263,9 +262,6 @@ namespace LiteGame.Dev.Kernel
             return type != null && TryExecute(type, out result, out error);
         }
 
-        public bool Undo() => _commands.Undo();
-        public bool Redo() => _commands.Redo();
-
         public bool GetOption(TestModeOptions.Id id) => TestModeOptions.Get(id);
 
         public bool TrySetOption(string option, bool value, out string error, bool clientOnly = false)
@@ -302,7 +298,7 @@ namespace LiteGame.Dev.Kernel
             if (_input == null) return null;
             if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("拦截源名不能为空", nameof(name));
 
-            _input.RegisterBlocker(new IntentGate.BlockerKey(name, reason ?? name), () => true);
+            _input.RegisterBlocker(new InputBlocker.BlockerKey(name, reason ?? name), () => true);
             return new InputBlockerLease(_input, name);
         }
 

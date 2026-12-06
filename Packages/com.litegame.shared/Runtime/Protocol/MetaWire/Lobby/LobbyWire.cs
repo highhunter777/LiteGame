@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LiteProtocol.MetaWire.Join;
 
 namespace LiteProtocol.MetaWire.Lobby
 {
@@ -64,5 +65,40 @@ namespace LiteProtocol.MetaWire.Lobby
     public sealed class RoomsResponse
     {
         public List<LobbyInstanceView> Rooms { get; set; }
+    }
+
+    /// <summary>加入自定义候战房请求。</summary>
+    public sealed class CustomRoomJoinRequest
+    {
+        public string RequestId { get; set; }
+        public string RoomId { get; set; }
+        public string BuildHash { get; set; }
+    }
+
+    /// <summary>房主开局请求。</summary>
+    public sealed class CustomRoomStartRequest
+    {
+        public string RequestId { get; set; }
+        public string BuildHash { get; set; }
+    }
+
+    /// <summary>自定义候战房席位信息。</summary>
+    public sealed class CustomRoomSeatInfo
+    {
+        public string AccountId { get; set; }
+        public bool IsOwner { get; set; }
+    }
+
+    /// <summary>自定义候战房视图（Meta 权威）：Status = waiting | starting | none；仅 starting 时下发本账号 JoinTicket。</summary>
+    public sealed class CustomRoomView
+    {
+        public string RoomId { get; set; }
+        public string OwnerAccountId { get; set; }
+        public int MapId { get; set; }
+        public int ExpectedPlayers { get; set; }
+        public int ModeId { get; set; }
+        public string Status { get; set; }
+        public List<CustomRoomSeatInfo> Seats { get; set; }
+        public JoinTicketInfo JoinTicket { get; set; }
     }
 }

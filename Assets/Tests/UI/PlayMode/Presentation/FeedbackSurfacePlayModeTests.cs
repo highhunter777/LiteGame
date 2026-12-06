@@ -1,5 +1,4 @@
 using LiteGame.App.UI;
-using LiteGame.HotFramework.UI.Pages;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -13,7 +12,6 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteGame;
 using LiteGame.HotFramework.UI.Anim;
-using LiteGame.HotFramework.UI.Navigation;
 using LiteGame.HotFramework.UI.Feedback;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Widgets;
@@ -76,9 +74,7 @@ namespace LiteGame.Tests.UI.PlayMode
 
         private PlayModeTestScope _scope;
         private UIService _ui;
-        private DialogService _dialogs;
         private FeedbackService _feedback;
-        private UINavigationController _nav;
         private GameObject _clickPrefab;
         private PlayModeInputLease _inputLease;
 
@@ -97,16 +93,17 @@ namespace LiteGame.Tests.UI.PlayMode
                 Assert.IsFalse(init.Status == UniTaskStatus.Pending, "资源包初始化超时（60s）");
             }
 
+            var presenters = new LiteGame.HotFramework.UI.Mvp.UIPresenterRegistry();
+            presenters.Register<ToastClickPage>(ClickPageId, _ => new ToastClickPresenter());
             _ui = new UIService(BuildCatalog(),
                 loadPrefab: LoadRealPrefabAsync,
                 transitionStrategy: new FadeSlideTransition(),
-                showToast: text => _feedback.ShowToast(text));
-            _nav = new UINavigationController(_ui);
-            _dialogs = new DialogService(_ui);
-            _feedback = new FeedbackService(_ui, _dialogs, _nav, FeedbackConfiguration.Create());
+                showToast: text => _feedback.ShowToast(text),
+                presenters: presenters);
+            _feedback = new FeedbackService(_ui, FeedbackConfiguration.Create());
 
             var host = _scope.CreateGameObject("PlayModeHost");
-            PlayModeTicker.Attach(host, _ui.Tick, _dialogs.Tick);
+            PlayModeTicker.Attach(host, _ui.Tick);
         }
 
         [UnityTearDown]
@@ -114,13 +111,9 @@ namespace LiteGame.Tests.UI.PlayMode
         {
             _inputLease?.Dispose();
             _feedback?.Dispose();
-            _dialogs?.Dispose();
-            if (_ui != null)
-            {
-                var shutdown = _ui.ShutdownAsync();
-                yield return WaitUniTask(shutdown, 20f);
-                _ui = null;
-            }
+            _ui?.Dispose();
+            _ui = null;
+            yield return null;
             yield return _scope.DisposeAsync();
         }
 
@@ -154,7 +147,7 @@ namespace LiteGame.Tests.UI.PlayMode
         [UnityTest]
         public IEnumerator 页面真实指针点击_首条Toast自动开面且多条并存()
         {
-            var open = _nav.GoAsync(ClickPageId);
+            var open = _ui.GoAsync(ClickPageId);
             yield return WaitUntil(() => open.Status != UniTaskStatus.Pending, 10f, "测试页面未打开");
             UIForm form = open.GetAwaiter().GetResult();
             Button button = form.Root.GetComponentInChildren<Button>();
@@ -179,17 +172,33 @@ namespace LiteGame.Tests.UI.PlayMode
             yield return null;
         }
 
-        public sealed class ToastClickPage : PageLogicBase
+        public sealed class ToastClickPage : LiteGame.HotFramework.UI.Mvp.PageViewBase
         {
             [SerializeField] private Button _toastButton;
+
+            public event Action ToastClicked;
 
             public void SetToastButton(Button button) => _toastButton = button;
 
             public override void ValidateBindings(Action<string> reportMissing)
-                => Required(_toastButton, nameof(_toastButton), reportMissing);
+            {
+                Required(_toastButton, nameof(_toastButton), reportMissing);
+            }
 
+            protected override void OnBindView()
+            {
+                Listen(_toastButton.onClick, () => ToastClicked?.Invoke());
+            }
+        }
+
+        private sealed class ToastClickPresenter : LiteGame.HotFramework.UI.Mvp.PagePresenterBase<ToastClickPage>
+        {
             protected override void OnShow(IUIData data)
-                => OnButtonClick(_toastButton, () => Form.ShowToast("页面真实点击"));
+            {
+                Action handler = () => ShowToast("页面真实点击");
+                View.ToastClicked += handler;
+                TrackUnbind(() => View.ToastClicked -= handler);
+            }
         }
 
         private GameObject CreateClickPage()
@@ -262,10 +271,10 @@ namespace LiteGame.Tests.UI.PlayMode
 
             // 就绪条件必须是**业务事实**（对话框武装完成），不是"组件存在"（FindObjectOfType 会在
             // WaitAsync 接线前就命中）。
-            yield return WaitUntil(() => _dialogs.TryGetActiveDialog("error", out _),
+            yield return WaitUntil(() => _feedback.TryGetActiveDialog(out _),
                 15f, "错误弹窗未武装（真转场链路）");
 
-            Assert.IsTrue(_dialogs.TryGetActiveDialog("error", out UIDialog dialog), "取到活动对话框");
+            Assert.IsTrue(_feedback.TryGetActiveDialog(out UIDialog dialog), "取到活动对话框");
             Assert.IsNotNull(dialog.OkButton, "OkButton 接线（真 prefab，非假件）");
             Assert.IsNotNull(dialog.CancelButton, "CancelButton 接线");
 
@@ -276,27 +285,23 @@ namespace LiteGame.Tests.UI.PlayMode
         }
 
         /// <summary>
-        /// 确认缝（批 3 · A14）：<see cref="ConfirmDialogRouter"/> 绑定真实现后。
+        /// 确认缝：经 <see cref="IConfirmDialog"/> 接口调用真实现返回 true。
         /// </summary>
         [UnityTest]
-        public IEnumerator 确认框_路由器绑定Feedback_真资源选确认返回true()
+        public IEnumerator 确认框_IConfirmDialog经Feedback_真资源选确认返回true()
         {
-            var router = new ConfirmDialogRouter();
-            Assert.IsFalse(router.IsBound, "装配根绑定之前未绑定");
-            router.Bind((title, message, okText, cancelText) =>
-                _feedback.ConfirmAsync(title, message, okText, cancelText));
+            IConfirmDialog confirm = _feedback;
 
-            UniTask<bool> task = router.ShowAsync("确认", "来自真 prefab", "确定", "取消");
-            yield return WaitUntil(() => _dialogs.TryGetActiveDialog("confirm", out _),
+            UniTask<bool> task = confirm.ShowAsync("确认", "来自真 prefab", "确定", "取消");
+            yield return WaitUntil(() => _feedback.TryGetActiveDialog(out _),
                 15f, "确认弹窗未武装（真转场链路）");
 
-            Assert.IsTrue(_dialogs.TryGetActiveDialog("confirm", out UIDialog dialog), "取到确认对话框");
+            Assert.IsTrue(_feedback.TryGetActiveDialog(out UIDialog dialog), "取到确认对话框");
             Assert.IsNotNull(dialog.OkButton, "OkButton 接线（真 prefab）");
 
             dialog.OkButton.onClick.Invoke();
             yield return WaitUntil(() => task.Status != UniTaskStatus.Pending, 15f, "结果未落定");
-            Assert.IsTrue(task.GetAwaiter().GetResult(), "路由器经真实现返回 true（选确认）");
-            Assert.AreEqual(0, router.WarningCount, "已绑定路径不得产生未绑定告警");
+            Assert.IsTrue(task.GetAwaiter().GetResult(), "经真实现返回 true（选确认）");
         }
 
         // ---- 辅助 ----

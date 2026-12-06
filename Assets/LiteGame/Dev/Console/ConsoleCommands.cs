@@ -1,6 +1,6 @@
 using System;
 using LiteFramework;
-using LiteFramework.Core.Command;
+using LiteFramework.Services.Command;
 using LiteGame.Dev.Kernel;
 
 namespace LiteGame.Dev.Console

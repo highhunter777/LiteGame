@@ -1,2 +1,17 @@
-{"name": "LiteSim","rootNamespace": "LiteSim","references": ["Luban.Runtime"],"includePlatforms": [],"excludePlatforms": [],"allowUnsafeCode": false,"overrideReferences": false,"precompiledReferences": [],"autoReferenced": true,"defineConstraints": [],"versionDefines": [],"noEngineReferences": true
+{
+  "name": "LiteSim",
+  "rootNamespace": "LiteSim",
+  "references": [
+    "LiteMath",
+    "Luban.Runtime"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
 }

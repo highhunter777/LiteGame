@@ -8,8 +8,8 @@ WORKDIR /src
 RUN apt-get update && apt-get install -y --no-install-recommends python3 \
     && rm -rf /var/lib/apt/lists/*
 COPY . .
-RUN python3 scripts/codegen/gen-build-hash.py --check \
-    && python3 scripts/build/pack-shared.py --ensure \
+RUN python3 Scripts/codegen/gen-build-hash.py --check \
+    && python3 Scripts/build/pack-shared.py --ensure \
     && dotnet publish Server/Apps/Meta/Meta.csproj -c Release -o /out/meta
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime

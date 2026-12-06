@@ -4,14 +4,13 @@ using System;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteGame.HotFramework.UI.Runtime;
-using LiteGame.HotFramework.UI.Navigation;
 
 using LiteGame.App.UI;
 using NUnit.Framework;
 using UnityEngine;
 using LiteGame.Battle.Settlement;
-using LiteGame.App.GameFlow.Stages;
-using LiteGame.App.GameFlow.Recovery;
+using LiteGame.App.Flow.Stages;
+using LiteGame.App.Flow.Recovery;
 
 
 namespace LiteGame.Tests.EditMode
@@ -20,7 +19,7 @@ namespace LiteGame.Tests.EditMode
     public sealed class RoomFlowLifecycleTests : LiteTesting.Unity.UnityTestBase
     {
         [Test]
-        public void JoinAck后Battle排队被Main覆盖_未接管会话恰好回收一次()
+        public void JoinAck前离房覆盖_未接管会话恰好回收一次()
         {
             var rig = new RoomFlowRig();
             rig.Login();
@@ -29,17 +28,13 @@ namespace LiteGame.Tests.EditMode
             {
                 rig.Session.QuickEnterAsync().GetAwaiter().GetResult();
                 rig.Machine.Advance();
-                Assert.AreEqual(1, rig.Accounts.CreateCount, "Match 已创建账号会话（前置）");
+                Assert.AreEqual(1, rig.Accounts.CreateCount, "Battle 已创建账号会话（前置）");
                 account = rig.Accounts.Last;
-
-                account.EmitJoined();
-                Assert.IsTrue(rig.Machine.HasPending, "JoinAck 后已排队 Battle（前置）");
-                Assert.AreEqual(ProcedureId.Battle, rig.Machine.PendingId);
 
                 rig.BattleTerminator.LeaveMatch();
                 rig.Machine.Advance();
 
-                Assert.AreEqual(0, rig.Runs.CreateCount, "被 Main 覆盖的 Battle 不得接管运行");
+                Assert.AreEqual(0, rig.Runs.CreateCount, "离房打断的 Battle 不得接管运行");
                 Assert.AreEqual(ProcedureId.Main, rig.Machine.Current, "离房回 Main");
                 Assert.AreEqual(1, account.DisposeCount, "未接管的账号会话必须恰好回收一次");
             }
@@ -98,7 +93,6 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void 账号重入后旧房间清理完成_不覆盖登录页()
         {
-            var probe = new ProbeLogic();
             PageDefinition login = UIPageDirectory.Instance.Get(PageIds.Page_Login);
             PageDefinition lobby = UIPageDirectory.Instance.Get(PageIds.Page_Lobby);
             Assert.IsNotNull(login, "页面目录缺登录页（前置）");
@@ -106,11 +100,9 @@ namespace LiteGame.Tests.EditMode
 
             var ui = new UIService(
                 new StaticCatalog(new[] { login, lobby }),
-                logicResolver: _ => probe,
                 loadPrefab: (loc, ct) => UniTask.FromResult<IUIPrefabLease>(
                     UIPrefabLeases.Unowned(FakePrefab())));
-            var nav = new UINavigationController(ui);
-            var flow = new PageFlow(nav, ui, new SettlementSummary());
+            var flow = new PageFlow(ui, new SettlementSummary());
             try
             {
                 var landing = flow.OpenLandingAsync(PageFlow.Landing.Lobby);
@@ -130,8 +122,7 @@ namespace LiteGame.Tests.EditMode
             }
             finally
             {
-                var shutdown = ui.ShutdownAsync();
-                for (int i = 0; i < 200 && shutdown.Status == UniTaskStatus.Pending; i++) ui.Tick(0.05f);
+                ui.Dispose();
             }
         }
 
@@ -141,18 +132,6 @@ namespace LiteGame.Tests.EditMode
         private static void Pump(UIService ui, int maxTicks = 200)
         {
             for (int i = 0; i < maxTicks; i++) ui.Tick(0.05f);
-        }
-
-        private sealed class ProbeLogic : IUIFormLogic
-        {
-            public void OnInit(UIForm form, IUIData data) { }
-            public void OnShow(IUIData data) { }
-            public void OnUpdate(float deltaTime) { }
-            public void OnPause() { }
-            public void OnCover() { }
-            public void OnReveal() { }
-            public void OnHide() { }
-            public void Release() { }
         }
 
         private sealed class StaticCatalog : IPageCatalog

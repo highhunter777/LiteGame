@@ -5,21 +5,21 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteProtocol.MetaWire.Login;
 
-using LiteFramework.Hosting.Identity;
+using LiteFramework.Services.Identity;
 
 
 namespace LiteGame.Business.Account.Login.Logic
 {
     /// <summary>root 登录入口：游客登录 + 部署事实；不持令牌。</summary>
-    public sealed class MetaLoginService : IMetaConfigFacts
+    public sealed class MetaLoginService
     {
 
 
         private readonly IAccountMetaClient _client;
         private readonly Func<string> _deviceId;
-        private readonly IdentityContext _identity;
+        private readonly ClientIdentity _identity;
 
-        public MetaLoginService(IAccountMetaClient client, Func<string> deviceId, string serverUrl, IdentityContext identity)
+        public MetaLoginService(IAccountMetaClient client, Func<string> deviceId, string serverUrl, ClientIdentity identity)
         {
             _client = client;
             _deviceId = deviceId ?? throw new ArgumentNullException(nameof(deviceId));
@@ -29,7 +29,7 @@ namespace LiteGame.Business.Account.Login.Logic
 
         public bool IsConfigured => _client != null;
         public string ServerUrl { get; }
-        public string BuildHash => _identity.Handshake.BuildHash;
+        public string BuildHash => _identity.BuildHash;
 
         public async UniTask<MetaCall<GuestLoginInfo>> GuestLoginAsync(CancellationToken ct = default)
         {

@@ -65,6 +65,6 @@ namespace LiteSim.Combat.Config
 
         /// <summary>展示/测试兜底值（非权威）；运行期权威值来自表装载。</summary>
         public static CombatConfig Default => new CombatConfig(5f, MovementConfig.Default.Gravity,
-            100f, 25, 1, EntityConfig.Default.InitialHp, 2.5f, 60, CombatGeometry.Default, MovementConfig.Default);
+            100f, 25, 0, EntityConfig.Default.InitialHp, 2.5f, 60, CombatGeometry.Default, MovementConfig.Default);
     }
 }

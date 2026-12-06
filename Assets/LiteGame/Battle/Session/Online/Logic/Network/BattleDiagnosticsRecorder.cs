@@ -3,7 +3,7 @@ using LiteGame.Battle.Session.Online.Logic.Diagnostics;
 using System;
 using System.IO;
 using LiteFramework;
-using LiteFramework.Hosting.Identity;
+using LiteFramework.Services.Identity;
 using LiteFramework.Core.Logging;
 
 
@@ -20,7 +20,7 @@ namespace LiteGame.Battle.Session.Online.Logic.Network
         private bool _rateLimited;   // 同局限频只提示一次（防 mismatch 刷屏 Warning）
 
         public void Capture(int frame, string reason, string matchId, long localEntityId,
-            long reconcileCount, uint configDigest, DiagnosticIdentity identity)
+            long reconcileCount, uint configDigest, ClientIdentity identity)
         {
             try
             {
@@ -54,7 +54,7 @@ namespace LiteGame.Battle.Session.Online.Logic.Network
         /// <summary>Unity 托管异常钩子（任意线程）：只捕获 Exception/Assert，过滤在 ClientDiagnosticsBundle。</summary>
         public void CaptureException(string condition, string stackTrace, UnityEngine.LogType type,
             string matchId, int frame, long localEntityId, long reconcileCount, uint configDigest,
-            DiagnosticIdentity identity)
+            ClientIdentity identity)
         {
             try
             {

@@ -1,3 +1,5 @@
+using LiteMath;
+using LiteSync.Pipeline;
 using LiteGame.Battle.Combat.Feedback.Logic;
 using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.Battle.Session.Local.Logic.Contracts;
@@ -9,7 +11,6 @@ using LiteFramework.Core.Event;
 using LiteFramework.Core.Scope;
 using LiteGame.App.Contracts.BattleLifecycle;
 using LiteSim.Combat.Config;
-using LiteSim.Determinism;
 using LiteSim.Input;
 using LiteSim.Map;
 using LiteSim.Match;
@@ -88,6 +89,8 @@ namespace LiteGame.Battle.Session.Local.Logic
                 Pos = map.SpawnPoints[SpawnIndex],
                 SpawnPointIndex = SpawnIndex,
             }, out _localSlot);
+            LoadoutRules.SeedEntityLoadout(State, _localSlot, weapons,
+                request.InitialPrimaryWeaponId, request.InitialSecondaryWeaponId, out _);
             if (simulationFactory != null)
             {
                 _simulation = simulationFactory(State, map, in values, weapons, request, _localEntityId)
@@ -315,16 +318,32 @@ namespace LiteGame.Battle.Session.Local.Logic
             input.SampleOnRenderFrame(State.Entities[_localSlot].Pos);
             input.TryConsumeRenderSample(out SimInputFrame intent);
             if (input.BlockedByName != null)
-                _pendingAction = default;
+            {
+                // 选枪面板开启期间仍放行离散换枪意图（与联机 BattleClient 保持一致），其余战斗离散意图清零。
+                if ((intent.Buttons & SimInputFrame.ButtonSelectLoadout) != 0)
+                {
+                    _pendingAction = default;
+                    LatchAction(in intent);
+                }
+                else
+                {
+                    _pendingAction.Buttons &= SimInputFrame.ButtonSelectLoadout;
+                    if (_pendingAction.Buttons == 0) _pendingAction = default;
+                }
+            }
             else
+            {
                 LatchAction(in intent);
+            }
 
             uint buttons = _pendingAction.Buttons;
             intent.EntityId = _localEntityId;
             intent.Buttons = (intent.Buttons & ~SimInputFrame.DiscreteIntentButtons) | buttons;
             intent.ActionSeq = _pendingAction.ActionSeq;
-            if ((buttons & SimInputFrame.ButtonSwitchWeapon) != 0)
+            if ((buttons & (SimInputFrame.ButtonSwitchWeapon | SimInputFrame.ButtonSelectLoadout)) != 0)
                 intent.SelectedWeaponSlot = _pendingAction.SelectedWeaponSlot;
+            if ((buttons & SimInputFrame.ButtonSelectLoadout) != 0)
+                intent.SelectedWeaponDefId = _pendingAction.SelectedWeaponDefId;
             if (_simulation != null)
                 _simulation.Tick(deltaSeconds, in intent, _onFrame);
             else
@@ -387,8 +406,10 @@ namespace LiteGame.Battle.Session.Local.Logic
             if (buttons == 0) return;
             _pendingAction.Buttons |= buttons;
             _pendingAction.ActionSeq = intent.ActionSeq;
-            if ((buttons & SimInputFrame.ButtonSwitchWeapon) != 0)
+            if ((buttons & (SimInputFrame.ButtonSwitchWeapon | SimInputFrame.ButtonSelectLoadout)) != 0)
                 _pendingAction.SelectedWeaponSlot = intent.SelectedWeaponSlot;
+            if ((buttons & SimInputFrame.ButtonSelectLoadout) != 0)
+                _pendingAction.SelectedWeaponDefId = intent.SelectedWeaponDefId;
         }
 
         private void OnLogicalFrame(WorldState state)

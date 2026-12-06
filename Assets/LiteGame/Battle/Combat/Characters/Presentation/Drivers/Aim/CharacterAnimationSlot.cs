@@ -67,6 +67,7 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.Drivers.Aim
         private float _reloadActionWeight;
         private float _leftReloadActionWeight;
         private float _leftIkWeight;
+        private float _footIkWeight;
         private bool _disposed;
 
         internal GameObject View { get; }
@@ -301,6 +302,12 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.Drivers.Aim
             _reloadActionWeight = Mathf.MoveTowards(_reloadActionWeight, targetReloadAction, step * 1.5f);
             _leftReloadActionWeight = Mathf.MoveTowards(_leftReloadActionWeight, targetLeftReloadAction, step * 2.0f);
             _leftIkWeight = Mathf.MoveTowards(_leftIkWeight, leftOnGrip ? 1f : 0f, step);
+
+            float _footTarget = !dead && grounded && !climbing
+                ? 1f - Mathf.InverseLerp(0.15f, 1.2f, speed)
+                : 0f;
+            _footIkWeight = Mathf.MoveTowards(_footIkWeight, _footTarget, step * 1.2f);
+            _posture.SetFootIkWeight(_footIkWeight, dt);
 
             bool bindRightHandGrip = !dead && !isMelee && reloading && (_weaponHandIk?.RightHandHoldsWeaponDuringReload == true);
             _posture.SetFacts(local, !dead && !isMelee && aiming, !dead && !isMelee && firing, bindRightHandGrip);

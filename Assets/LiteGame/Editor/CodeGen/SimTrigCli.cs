@@ -1,48 +1,41 @@
 using System;
-using System.Linq;
-using LiteGame.Editor.Core;
-using LiteGame.Editor.Toolchain.Contracts;
-
+using System.IO;
+using System.Text;
+using LiteGame.Editor.Baking.Targets;
+using LiteSim.Editor;
+using UnityEditor;
 
 namespace LiteGame.Editor.CodeGen
 {
-    /// <summary>
-    /// SimTrig 查表的 public CLI 入口（toolbox trig）：按工具清单 codegen.sim-trig 的 outputs 组装写盘允许面。
-    /// </summary>
+    /// <summary>SimTrig 查表的 public CLI 入口（toolbox trig）。</summary>
     public static class SimTrigCli
     {
-        public const string ToolId = "codegen.sim-trig";
-
         /// <summary>生成（dryRun=false）或预览（dryRun=true）；报告为单行文本。</summary>
         public static string Run(bool dryRun)
         {
-            ToolchainManifestLoadResult load = ToolchainManifestLoader.Load();
-            if (!load.Ok)
+            try
             {
-                return "FAILED: 工具清单不可用：" + string.Join("；", load.Errors);
-            }
+                string content = SimTrigTableGenerator.BuildContent();
+                string outputPath = SimTrigTableGenerator.OutputPath;
+                if (dryRun)
+                {
+                    bool upToDate = SimTrigTableGenerator.IsUpToDate();
+                    return "OK: " + (upToDate ? "up to date：" : "planned：") + outputPath;
+                }
 
-            ToolchainTool tool = load.Manifest.Tools
-                .FirstOrDefault(candidate => candidate != null && candidate.id == ToolId);
-            if (tool == null)
+                string resultLine = BakeTargets.WriteArtifact(outputPath, content);
+                if (resultLine.StartsWith("written：", StringComparison.Ordinal))
+                    AssetDatabase.ImportAsset(outputPath);
+                return "OK: " + resultLine
+                    + "（在 BuildHash 源集，需重跑 python scripts/codegen/toolbox.py build-hash）。";
+            }
+            catch (Exception ex)
             {
-                return "FAILED: 工具清单缺少 " + ToolId;
+                return "FAILED: " + ex.GetType().Name + ": " + ex.Message;
             }
-
-            string[] outputs = tool.Outputs
-                .Where(output => output != null && !string.IsNullOrEmpty(output.path))
-                .Select(output => output.path)
-                .ToArray();
-            var request = new ToolRequest(
-                ToolId, dryRun, outputs, "cli", ToolchainManifestLoader.ProjectRoot);
-            ToolResult result = SimTrigToolActions.Run(request);
-            return (result.Ok ? "OK: " : "FAILED: ") + result.Summary;
         }
 
         /// <summary>只读新鲜度判定（toolbox trig --check）：不写盘。</summary>
-        public static bool IsUpToDate()
-        {
-            return LiteSim.Editor.SimTrigTableGenerator.IsUpToDate();
-        }
+        public static bool IsUpToDate() => SimTrigTableGenerator.IsUpToDate();
     }
 }

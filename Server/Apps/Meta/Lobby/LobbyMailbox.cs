@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
+using Server.Apps.Meta.Loadout;
 using Server.Features.Actor;
 using Server.Features.Contracts.Lobby;
 using MetaOps = Server.Apps.Meta.Ops.Ops;
@@ -21,15 +22,17 @@ namespace Server.Apps.Meta.Lobby
         private readonly JoinTicketIssueUseCase _ticket;
         private readonly CreateRoomUseCase _create;
         private readonly MetaOps _ops;
+        private readonly LoadoutUseCase _loadout;
         private readonly SerialActorMailbox _mailbox;
 
         public LobbyMailbox(InstanceRegistry registry, JoinTicketIssueUseCase ticket, CreateRoomUseCase create,
-            MetaOps ops, int capacity)
+            MetaOps ops, int capacity, LoadoutUseCase loadout = null)
         {
             _registry = registry ?? throw new ArgumentNullException(nameof(registry));
             _ticket = ticket ?? throw new ArgumentNullException(nameof(ticket));
             _create = create ?? throw new ArgumentNullException(nameof(create));
             _ops = ops ?? throw new ArgumentNullException(nameof(ops));
+            _loadout = loadout;
             if (capacity <= 0 || capacity > int.MaxValue / 2)
                 throw new ArgumentOutOfRangeException(nameof(capacity));
             _mailbox = new SerialActorMailbox(capacity, capacity);
@@ -58,14 +61,30 @@ namespace Server.Apps.Meta.Lobby
         public Task<TicketResult> IssueAsync(string accountId, JoinTicketCommand command,
             CancellationToken cancellationToken) => _mailbox.AskAsync(
                 RequestLane, (AccountId: accountId, Command: command),
-                (request, _) => new ValueTask<TicketResult>(_ticket.Issue(request.AccountId, request.Command)),
+                async (request, ct) =>
+                {
+                    (int primary, int secondary) = await ResolveActiveLoadoutAsync(request.AccountId, ct);
+                    return _ticket.Issue(request.AccountId, request.Command,
+                        primaryWeaponId: primary, secondaryWeaponId: secondary);
+                },
                 RejectTicketRequest, cancellationToken);
 
         public Task<TicketResult> CreateAsync(string accountId, CreateRoomCommand command,
             CancellationToken cancellationToken) => _mailbox.AskAsync(
                 RequestLane, (AccountId: accountId, Command: command),
-                (request, _) => new ValueTask<TicketResult>(_create.Create(request.AccountId, request.Command)),
+                async (request, ct) =>
+                {
+                    (int primary, int secondary) = await ResolveActiveLoadoutAsync(request.AccountId, ct);
+                    return _create.Create(request.AccountId, request.Command, primary, secondary);
+                },
                 RejectTicketRequest, cancellationToken);
+
+        private async ValueTask<(int primary, int secondary)> ResolveActiveLoadoutAsync(string accountId, CancellationToken ct)
+        {
+            if (_loadout == null || string.IsNullOrWhiteSpace(accountId)) return (-1, -1);
+            try { return await _loadout.GetActiveWeaponsAsync(accountId, ct); }
+            catch { return (-1, -1); }
+        }
 
         public Task<List<LiteProtocol.MetaWire.Lobby.LobbyInstanceView>> ProjectRoomsAsync(CancellationToken cancellationToken) =>
             _mailbox.AskAsync(RequestLane, default(RoomProjectionRequest),

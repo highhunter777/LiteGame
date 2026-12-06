@@ -40,6 +40,12 @@ namespace Server.Features.Room.Hosting
         /// 不存在即拒绝建房（不静默回落）。只作用于新建房；既有房间以房事实为准。</summary>
         public string Template;
 
+        /// <summary>出战方案主武器 id（-1 = 未指定，房间按表默认）。</summary>
+        public int PrimaryWeaponId = -1;
+
+        /// <summary>出战方案副武器 id（-1 = 未指定，房间按表默认）。</summary>
+        public int SecondaryWeaponId = -1;
+
         /// <summary>拒绝原因；<see cref="JoinTicketRejection.None"/> = 验证通过。</summary>
         public JoinTicketRejection Rejection;
 

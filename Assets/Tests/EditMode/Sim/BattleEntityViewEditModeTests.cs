@@ -1,8 +1,9 @@
+using LiteMath;
+using LiteSync.Pipeline;
 using LiteGame.Battle.World.Camera.Presentation;
 using LiteGame.Battle.World.View.Presentation.Catalog;
 using LiteGame.Battle.World.View.Presentation.Entities;
 using LiteSim.Combat.Events;
-using LiteSim.Determinism;
 using System.Collections.Generic;
 using LiteSim;
 using LiteSim.Weapon;
@@ -18,7 +19,7 @@ using LiteGame.Battle.World.View;
 using LiteFramework.Core.Event;
 using LiteSim.Combat;
 using LiteSim.World;
-using LiteCodec.Snapshot;
+using LiteSync.Snapshot;
 
 
 namespace LiteGame.Tests.EditMode.Sim
@@ -92,7 +93,7 @@ namespace LiteGame.Tests.EditMode.Sim
         [Test]
         public void Simulation_帧执行类型唯一限定名及程序集归属()
         {
-            System.Type[] types = { typeof(LiteSim.Pipeline.FrameDriver), typeof(LiteSim.Pipeline.FramePump), typeof(LiteSim.Pipeline.SimStep) };
+            System.Type[] types = { typeof(LiteSync.Pipeline.FrameDriver), typeof(LiteSync.Pipeline.FramePump), typeof(LiteSim.Pipeline.SimStep) };
             foreach (System.Type type in types)
             {
                 Assert.AreEqual("LiteSim.Pipeline." + type.Name, type.FullName);

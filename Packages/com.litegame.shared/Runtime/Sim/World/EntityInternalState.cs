@@ -30,6 +30,10 @@ namespace LiteSim.World
         [StateLayer(StateLayer.Internal)]
         public byte ClimbTotalFrames;
 
+        /// <summary>开镜过渡剩余帧数（0 = 已完全开镜或未激活过渡；&gt;0 = 距完全收窄散布的剩余帧数）。</summary>
+        [StateLayer(StateLayer.Internal)]
+        public byte AdsTransitionRemaining;
+
         /// <summary>攀爬起点坐标。</summary>
         [StateLayer(StateLayer.Internal)]
         public float ClimbStartX;

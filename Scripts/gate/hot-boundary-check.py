@@ -75,14 +75,16 @@ PARTITION = {
         "assemblies": (
             "LiteGame",
         ),
-        "assemblyPrefixes": ("LiteGame.", "LiteSim", "LiteProtocol", "LiteCodec"),
+        "assemblyPrefixes": ("LiteGame.", "LiteMath", "LiteSim", "LiteProtocol", "LiteCodec", "LiteSync"),
         "assemblySuffixes": (),
         "paths": (
             "Assets/LiteGame/",
             "Assets/GameData/Generated/",
+            "Packages/com.litegame.shared/Runtime/Math/",
             "Packages/com.litegame.shared/Runtime/Sim/",
             "Packages/com.litegame.shared/Runtime/Protocol/",
             "Packages/com.litegame.shared/Runtime/Codec/",
+            "Packages/com.litegame.shared/Runtime/Sync/",
         ),
     },
     # 非玩家侧：服务端 / 工具 / 测试 / 代码生成。不参与 AOT|hot 判定（裁决：不报边）。

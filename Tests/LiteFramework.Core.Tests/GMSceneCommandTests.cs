@@ -7,7 +7,7 @@ using LiteFramework;
 using LiteGame;
 using Xunit;
 using LiteGame.Dev.Commands;
-using LiteFramework.Core.Command;
+using LiteFramework.Services.Command;
 using LiteFramework.Services.Scene;
 
 
@@ -63,12 +63,6 @@ namespace LiteFramework.Tests
                 Assert.Equal(1, scenes.SingleUnloads);
                 Assert.Equal(1, scenes.AdditiveUnloads);
                 Assert.Equal("LevelB", scenes.LastAdditiveUnload);
-
-                var audit = commands.GetAuditLog();                      // 四次执行全进审计环（旧→新）
-                Assert.Equal(4, audit.Count);
-                Assert.Equal(typeof(GMLoadSingleSceneCommand), audit[0].CommandType);
-                Assert.Equal(typeof(GMUnloadAdditiveSceneCommand), audit[3].CommandType);
-                Assert.All(audit, e => Assert.True(e.Ok));
             }
         }
 

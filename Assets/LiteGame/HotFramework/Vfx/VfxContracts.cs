@@ -80,28 +80,40 @@ namespace LiteGame.HotFramework.Vfx
         Reject,
     }
 
+    /// <summary>特效类别（低端降级按类别跳过）。</summary>
+    public enum VfxCategory
+    {
+        Default = 0,
+        /// <summary>重特效（大范围/高粒子数）——低端机跳过。</summary>
+        Heavy = 1,
+    }
+
     /// <summary>
     /// 特效预算（《VFX服务实施指导》§1 决策 7/8）：同屏上限 + 低端类别跳过。
-    /// 跨特效优先级/抢占/互斥**留位不建**（出现真实需求再加，见 §2.5）。
     /// </summary>
     public sealed class VfxBudget
     {
         public readonly int MaxActive;
         public readonly VfxOverflowPolicy Overflow;
 
-        private readonly HashSet<string> _skipped;
+        private readonly uint _skippedMask;
 
         public VfxBudget(int maxActive, VfxOverflowPolicy overflow = VfxOverflowPolicy.RecycleOldest,
-                         IEnumerable<string> skippedCategories = null)
+                         IEnumerable<VfxCategory> skippedCategories = null)
         {
             MaxActive = maxActive < 1 ? 1 : maxActive;
             Overflow = overflow;
-            _skipped = skippedCategories != null ? new HashSet<string>(skippedCategories) : new HashSet<string>();
+            uint mask = 0;
+            if (skippedCategories != null)
+            {
+                foreach (var c in skippedCategories) mask |= 1u << (int)c;
+            }
+            _skippedMask = mask;
         }
 
         /// <summary>该类别的特效是否被降级跳过（低端机）。</summary>
-        public bool IsCategorySkipped(string category)
-            => !string.IsNullOrEmpty(category) && _skipped.Contains(category);
+        public bool IsCategorySkipped(VfxCategory category)
+            => (_skippedMask & (1u << (int)category)) != 0;
 
         /// <summary>默认（桌面向）：64 同屏，超限回收最旧。</summary>
         public static VfxBudget Default() => new VfxBudget(64);
@@ -116,14 +128,14 @@ namespace LiteGame.HotFramework.Vfx
     public readonly struct VfxDef
     {
         public readonly string Name;
-        /// <summary>类别（低端降级白/黑名单用；默认 <see cref="VfxCategories.Default"/>）。</summary>
-        public readonly string Category;
+        /// <summary>类别（低端降级按类别跳过；默认 <see cref="VfxCategory.Default"/>）。</summary>
+        public readonly VfxCategory Category;
         /// <summary>资源地址（YooAsset location）。</summary>
         public readonly string Location;
         /// <summary>&gt;0 时覆盖自动推算的生命周期（秒）。</summary>
         public readonly float LifetimeOverride;
 
-        public VfxDef(string name, string category, string location, float lifetimeOverride = 0f)
+        public VfxDef(string name, VfxCategory category, string location, float lifetimeOverride = 0f)
         {
             Name = name;
             Category = category;
@@ -132,13 +144,5 @@ namespace LiteGame.HotFramework.Vfx
         }
 
         public bool IsValid => !string.IsNullOrEmpty(Location);
-    }
-
-    /// <summary>特效类别常量（低端降级按类别跳过）。</summary>
-    public static class VfxCategories
-    {
-        public const string Default = "default";
-        /// <summary>重特效（大范围/高粒子数）——低端机跳过。</summary>
-        public const string Heavy = "heavy";
     }
 }

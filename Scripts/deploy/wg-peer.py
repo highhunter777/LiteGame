@@ -38,7 +38,7 @@ def main(argv=None):
     project = repo_root()
     try:
         ssh_host = args.ssh_host.strip() or resolve_ssh_host()
-        out_dir = Path(args.out_dir) if args.out_dir else project / "Dist" / "out"
+        out_dir = Path(args.out_dir) if args.out_dir else project / "BuildOut" / "Dist" / "wg"
         if not out_dir.is_absolute():
             out_dir = project / out_dir
         out_dir.mkdir(parents=True, exist_ok=True)

@@ -26,8 +26,6 @@ class TestEntryTests(unittest.TestCase):
                 mock.patch.dict(gate.os.environ),
                 mock.patch.object(gate, "configure_stdio"),
                 mock.patch.object(gate.shutil, "which", return_value="dotnet"),
-                mock.patch.object(gate, "invoke_namespace_path"),
-                mock.patch.object(gate, "invoke_server_arch"),
                 mock.patch.object(gate.subprocess, "run") as process,
             ):
                 status = gate.main(["--suite", "L1", "--project-path", str(root)])

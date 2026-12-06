@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteFramework.Hosting.Lifecycle;
-using Xunit;
+using Xunit;
+
 using LiteFramework.Core.Fsm;
 using LiteFramework.Core.Scope;
 
@@ -136,90 +136,5 @@ namespace LiteFramework.Tests
         }
 
         // ---- ClientHost 关闭序列 ----
-
-        /// <summary>关闭期探针：在 DisposeAsync 内回读根令牌状态，验证「根取消先于异步关闭」。</summary>
-        private sealed class RootCancelProbe : IClientCompositionRoot
-        {
-            public bool RootCancelledBeforeDispose;
-            public ClientScope CapturedRoot;
-            public IReadOnlyList<string> Steps => Array.Empty<string>();
-
-            public UniTask BuildAsync(ClientScope rootScope, CancellationToken ct)
-            {
-                CapturedRoot = rootScope;
-                return UniTask.CompletedTask;
-            }
-            public UniTask WireAsync( CancellationToken ct) => UniTask.CompletedTask;
-            public UniTask DisposeAsync(CancellationToken ct)
-            {
-                RootCancelledBeforeDispose = CapturedRoot.Token.IsCancellationRequested;
-                return UniTask.CompletedTask;
-            }
-            public void Tick(float delta) { }
-            public void ForceDispose() { }
-        }
-
-        [Fact]
-        public void 宿主关闭_根令牌先于线性组合根关闭被取消()
-        {
-            var probe = new RootCancelProbe();
-            var host = new ClientHost();
-            host.CompositionRoot(probe);
-
-            Pump(host.InitializeAsync());
-            Assert.False(host.RootScope.Token.IsCancellationRequested);   // 运行期根令牌健康
-
-            Pump(host.ShutdownAsync());
-
-            Assert.True(probe.RootCancelledBeforeDispose);                 // 取消先于异步关闭执行
-            Assert.True(host.RootScope.IsDisposed);
-        }
-
-        /// <summary>WireAsync 挂起在 gate 上，续延后若根已取消即抛 OCE（守关闭竞态中止装配）。</summary>
-        private sealed class PendingWireRoot : IClientCompositionRoot
-        {
-            private readonly UniTaskCompletionSource _gate;
-            private ClientScope _scope;
-            public bool WireStarted;
-            public bool WireCompleted;
-            public PendingWireRoot(UniTaskCompletionSource gate) => _gate = gate;
-            public IReadOnlyList<string> Steps => Array.Empty<string>();
-            public UniTask BuildAsync(ClientScope rootScope, CancellationToken ct) { _scope = rootScope; return UniTask.CompletedTask; }
-
-            public async UniTask WireAsync( CancellationToken ct)
-            {
-                WireStarted = true;
-                await _gate.Task;
-                if (_scope.Token.IsCancellationRequested)
-                    throw new OperationCanceledException("装配被宿主关闭打断");
-                WireCompleted = true;
-            }
-
-            public UniTask DisposeAsync(CancellationToken ct) => UniTask.CompletedTask;
-            public void Tick(float delta) { }
-            public void ForceDispose() { }
-        }
-
-        [Fact]
-        public void 关闭竞态_初始化在途时宿主关闭_装配中止且回调不再继续()
-        {
-            var gate = new UniTaskCompletionSource();
-            var root = new PendingWireRoot(gate);
-            var host = new ClientHost();
-            host.CompositionRoot(root);
-
-            var initTask = host.InitializeAsync();                // Build 完成、Wire 挂起
-            Assert.True(root.WireStarted);
-            Assert.False(root.WireCompleted);
-
-            Pump(host.ShutdownAsync());                           // 退出打断引导：根取消 → 组合根释放 → 根释放
-
-            gate.TrySetResult();                                   // Wire 此刻续延 → 守卫触发 OCE → 回滚
-            Assert.ThrowsAny<OperationCanceledException>(() => Pump(initTask));
-
-            Assert.False(root.WireCompleted, "装配中止：Wire 之后的装配步骤不得再执行");
-            Assert.NotEqual(HostState.Running, host.State);
-            Assert.Equal(HostState.Closed, host.State);
-        }
     }
 }

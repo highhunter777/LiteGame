@@ -16,8 +16,9 @@
 [Rr]ecordings/
 CrashDumps/
 
-# 工程产物目录（YooAsset 真机包 / HybridCLR 克隆仓库等，不入库）
+# 工程产物目录（YooAsset 编辑器缓存 / HybridCLR / 本地分发临时目录，不入库）
 Bundles/
+Dist/
 HybridCLRData/
 XLuaSamples/
 
@@ -46,7 +47,6 @@ XLuaSamples/
 !Packages/com.litegame.shared/Runtime/Sim/LiteSim.csproj
 !Packages/com.litegame.shared/Runtime/Protocol/LiteProtocol.csproj
 !Packages/com.litegame.shared/Runtime/Codec/LiteCodec.csproj
-!Assets/Tools/DisciplineScanner/*.csproj
 !Assets/LiteTesting/*.csproj
 !Server/Core/Core.csproj
 !Server/Features/Features.csproj
@@ -165,6 +165,8 @@ Assets/StreamingAssets.meta
 Assets/Scenes/GuideScene.unity
 Assets/Scenes/GuideScene.unity.meta
 Assets/StreamingAssets/
+Assets/GameData/HotUpdate/
+Assets/GameData/HotUpdate.meta
 # （UniversalRenderPipelineGlobalSettings.asset 两条已移入上方「URP 管线资产」段，2026-10-13 放开入库）
 .vsconfig
 

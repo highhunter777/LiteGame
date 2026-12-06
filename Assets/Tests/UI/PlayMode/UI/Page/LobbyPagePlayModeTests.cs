@@ -11,8 +11,8 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using LiteFramework.Core.Event;
 using LiteGame.HotFramework.Localization;
+using LiteGame.HotFramework.UI.Mvp;
 using LiteGame.HotFramework.UI.Runtime;
-using LiteGame.HotFramework.UI.Navigation;
 using LiteGame.App.UI;
 using LiteGame.Battle.World.Map;
 using LiteGame.Business.Lobby.Rooms.Presentation;
@@ -36,7 +36,6 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
         private PlayModeTestScope _scope;
         private EventBus _events;
         private UIService _ui;
-        private UINavigationController _nav;
         private FakeLobby _lobby;
         private FakeRoom _room;
         private Mouse _mouse;
@@ -54,15 +53,16 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
             _lobby = new FakeLobby();
             _room = new FakeRoom(_events);
             _toasts.Clear();
+            var presenters = new UIPresenterRegistry();
+            presenters.Register<ILobbyPageView>(PageIds.Page_Lobby, _ => new LobbyPresenter(
+                _lobby,
+                () => new[] { new LobbyMapOption(11, "Test map A"), new LobbyMapOption(42, "Test map B") }));
+            presenters.Register<IRoomPageView>(PageIds.Page_Room, _ => new RoomPresenter(_room));
             _ui = new UIService(UIPageDirectory.Instance, loadPrefab: LoadPrefab,
                 localeProvider: () => new EchoLocale(),
                 showToast: text => _toasts.Add(text),
-                pageContextProvider: page => page.Id == PageIds.Page_Lobby
-                    ? (object)new LobbyPageServices(_nav, _ui, _lobby,
-                        () => new[] { new LobbyMapOption(11, "Test map A"), new LobbyMapOption(42, "Test map B") })
-                    : new RoomPageServices(_nav, _ui, _room, _room),
-                events: _events);
-            _nav = new UINavigationController(_ui);
+                events: _events,
+                presenters: presenters);
             PlayModeTicker.Attach(_scope.CreateGameObject("LobbyPageHost"), _ui.Tick);
             _inputLease.IsolateNativePointers();
             _mouse = _inputLease.AddDevice<Mouse>("LobbyPagePointer");
@@ -74,7 +74,7 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
         {
             _inputLease?.Dispose();
             _mouse = null;
-            if (_ui != null) yield return Wait(_ui.ShutdownAsync(), 20f);
+            _ui?.Dispose();
             _ui = null;
             yield return _scope.DisposeAsync();
         }
@@ -82,7 +82,7 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
         [UnityTest]
         public IEnumerator CreatePanelPointerCancelDropdownSelectionAndConfirmReachNarrowPort()
         {
-            var open = _nav.GoAsync(PageIds.Page_Lobby);
+            var open = _ui.GoAsync(PageIds.Page_Lobby);
             yield return Wait(open, 20f);
             UIForm lobby = open.GetAwaiter().GetResult();
             Assert.IsFalse(Node(lobby, "Cot_CreateParams").gameObject.activeSelf);
@@ -98,9 +98,9 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
             Assert.AreEqual(4, players.options.Count);
             yield return SelectDropdown(map, 1);
             yield return SelectDropdown(players, 2);
-            int completedNavigations = _nav.Executed;
+            int completedNavigations = _ui.Executed;
             yield return Click(Node(lobby, "Btn_ConfirmCreate").GetComponent<Button>());
-            yield return Until(() => _nav.Executed > completedNavigations, 20f, "建房后替换导航应完成转场");
+            yield return Until(() => _ui.Executed > completedNavigations, 20f, "建房后替换导航应完成转场");
             yield return Until(() => _ui.IsOpen(PageIds.Page_Room), 20f, "建房成功应换到真实房间页");
             Assert.AreEqual(1, _lobby.CreateCalls);
             Assert.AreEqual(42, _lobby.MapId);
@@ -112,32 +112,32 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
         [UnityTest]
         public IEnumerator NonOwnerCannotRaycastStartOwnerReplayStartDenialAndLeaveRemainOperable()
         {
-            var open = _nav.GoAsync(PageIds.Page_Room, new RoomPageData("room-pointer"));
+            var open = _ui.GoAsync(PageIds.Page_Room, new RoomPageData("room-pointer"));
             yield return Wait(open, 20f);
             UIForm form = open.GetAwaiter().GetResult();
             var start = Node(form, "Btn_StartMatch").GetComponent<Button>();
             Assert.IsFalse(start.gameObject.activeInHierarchy, "首次可交互帧之前OnShow必须隐藏非房主开局钮");
             AssertNotHit(start);
             _room.SetOwner(true);
-            Assert.IsTrue(start.gameObject.activeInHierarchy, "房主事件同步更新");
+            yield return Until(() => start.gameObject.activeInHierarchy, 3f, "房主状态轮询更新");
             yield return Click(start);
             Assert.AreEqual(1, _room.StartCalls);
             Assert.IsFalse(start.interactable, "请求在途不得重复开局");
             _room.DenyStart();
+            yield return null;
             CollectionAssert.AreEqual(new[] { "UI.Room.StartDenied" }, _toasts);
             Assert.IsTrue(start.interactable, "服务端拒绝后恢复操作");
             yield return Click(start);
             Assert.AreEqual(2, _room.StartCalls);
             _room.SetOwner(false);
-            Assert.IsFalse(start.gameObject.activeInHierarchy);
+            yield return Until(() => !start.gameObject.activeInHierarchy, 3f, "失去房主后隐藏开局钮");
             AssertNotHit(start);
             yield return Click(Node(form, "Btn_Leave").GetComponent<Button>());
-            Assert.AreEqual(1, _room.LeaveCalls, "真实指针应到达离房能力端口");
-            yield return Wait(_nav.CloseIfOpenAsync(PageIds.Page_Room), 20f);
-            Assert.AreEqual(0, _room.WaitingListeners, "关闭必须退订房间事件");
+            yield return Until(() => _room.LeaveCalls == 1, 5f, "真实指针应到达离房能力端口");
+            yield return Wait(_ui.CloseIfOpenAsync(PageIds.Page_Room), 20f);
             Assert.IsTrue(_room.StartToken.IsCancellationRequested, "关闭页面结束旧请求的等待");
             _room.SetOwner(true);
-            var reopen = _nav.GoAsync(PageIds.Page_Room, new RoomPageData("room-reopened"));
+            var reopen = _ui.GoAsync(PageIds.Page_Room, new RoomPageData("room-reopened"));
             yield return Wait(reopen, 20f);
             var reopened = reopen.GetAwaiter().GetResult();
             Assert.AreNotSame(form, reopened);
@@ -150,9 +150,8 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
             Assert.IsTrue(start.interactable);
             yield return Click(start);
             Assert.AreEqual(3, _room.StartCalls);
-            _room.CompleteStart(StartMatchStatus.Unconfirmed);
-            CollectionAssert.AreEqual(new[] { "UI.Room.StartDenied", "UI.Room.StartUnconfirmed" }, _toasts);
-            Assert.IsTrue(start.interactable, "未确认时恢复页面操作");
+            _room.CompleteStartReady();
+            yield return Until(() => _room.BattleLaunchCalls == 1, 5f, "开局票据就绪后应拉起战斗服入局");
         }
 
         private IEnumerator SelectDropdown(Dropdown dropdown, int value)
@@ -265,64 +264,87 @@ namespace LiteGame.Tests.UI.PlayMode.UI.Page
         {
             public bool IsConfigured => true;
             public string AccountId => "account-pointer";
+            public RoomWaitingSnapshot CurrentRoom => null;
             public int CreateCalls, MapId, Players;
-            public UniTask<MetaResult<IReadOnlyList<MetaRoomRow>>> ListRoomsAsync(CancellationToken ct = default)
-                => UniTask.FromResult(MetaResult<IReadOnlyList<MetaRoomRow>>.Success(Array.Empty<MetaRoomRow>()));
-            public UniTask<MetaResult<string>> CreateRoomAsync(int mapId, int expectedPlayers, CancellationToken ct = default)
+            public UniTask<MetaCall<IReadOnlyList<MetaRoomRow>>> ListRoomsAsync(CancellationToken ct = default)
+                => UniTask.FromResult(MetaCall<IReadOnlyList<MetaRoomRow>>.OkResult(Array.Empty<MetaRoomRow>()));
+            public UniTask<MetaCall<string>> CreateRoomAsync(int mapId, int expectedPlayers, CancellationToken ct = default)
             {
                 CreateCalls++; MapId = mapId; Players = expectedPlayers;
-                return UniTask.FromResult(MetaResult<string>.Success("room-created"));
+                return UniTask.FromResult(MetaCall<string>.OkResult("room-created"));
             }
-            public UniTask<MetaResult<string>> QuickEnterAsync(CancellationToken ct = default) => throw new NotSupportedException();
-            public UniTask<MetaResult<string>> EnterRoomAsync(string roomId, CancellationToken ct = default) => throw new NotSupportedException();
+            public UniTask<MetaCall<string>> QuickEnterAsync(CancellationToken ct = default) => throw new NotSupportedException();
+            public UniTask<MetaCall<string>> EnterRoomAsync(string roomId, CancellationToken ct = default) => throw new NotSupportedException();
+            public BattleLaunchResult EnterMatchWithTicket(string address, string roomId, string ticket)
+                => BattleLaunchResult.Success(roomId);
+            public UniTask<MetaCall<RoomWaitingSnapshot>> RefreshRoomAsync(CancellationToken ct = default) => throw new NotSupportedException();
+            public UniTask<MetaCall<bool>> LeaveRoomAsync(CancellationToken ct = default) => throw new NotSupportedException();
+            public UniTask<MetaCall<RoomWaitingSnapshot>> StartRoomAsync(CancellationToken ct = default) => throw new NotSupportedException();
+            public BattleLaunchResult EnterStartedBattle() => throw new NotSupportedException();
         }
 
-        private sealed class FakeRoom : IRoomWaitingSession, IBattleTerminator
+        private sealed class FakeRoom : ILobbySession
         {
-            private readonly EventBus _events;
-            private UniTaskCompletionSource<StartMatchResult> _pending;
+            private UniTaskCompletionSource<MetaCall<RoomWaitingSnapshot>> _pending;
 
-            public FakeRoom(EventBus events) => _events = events;
+            public FakeRoom(EventBus _) { }
 
+            public bool IsConfigured => true;
+            public string AccountId => "account-pointer";
             public RoomWaitingSnapshot Snapshot { get; private set; } =
-                new RoomWaitingSnapshot(false, 6, new[] { new RoomWaitingSeat(1, "Pointer player", true) });
-            public int StartCalls, LeaveCalls;
+                new RoomWaitingSnapshot(false, 6, new[] { new RoomWaitingSeat(1, "Pointer player", true) }, "room-pointer", "waiting", false);
+            public RoomWaitingSnapshot CurrentRoom => Snapshot;
+            public int StartCalls, LeaveCalls, BattleLaunchCalls;
             public CancellationToken StartToken { get; private set; }
-            public int WaitingListeners
-            {
-                get
-                {
-                    foreach (EventChannelInfo info in _events.GetChannelInfos())
-                        if (info.EventType == typeof(RoomWaitingChangedEvent)) return info.Subscribers;
-                    return 0;
-                }
-            }
 
             public void SetOwner(bool owner)
             {
-                Snapshot = new RoomWaitingSnapshot(owner, Snapshot.ExpectedPlayers, Snapshot.Seats);
-                _events.PublishDomain(new RoomWaitingChangedEvent(Snapshot));
-                _events.DrainDomainEvents();
+                Snapshot = new RoomWaitingSnapshot(owner, Snapshot.ExpectedPlayers, Snapshot.Seats, "room-pointer", "waiting", false);
             }
 
-            public UniTask<StartMatchResult> StartMatchAsync(CancellationToken ct = default)
+            public UniTask<MetaCall<IReadOnlyList<MetaRoomRow>>> ListRoomsAsync(CancellationToken ct = default) => throw new NotSupportedException();
+            public UniTask<MetaCall<string>> QuickEnterAsync(CancellationToken ct = default) => throw new NotSupportedException();
+            public UniTask<MetaCall<string>> CreateRoomAsync(int mapId, int expectedPlayers, CancellationToken ct = default) => throw new NotSupportedException();
+            public UniTask<MetaCall<string>> EnterRoomAsync(string roomId, CancellationToken ct = default) => throw new NotSupportedException();
+            public BattleLaunchResult EnterMatchWithTicket(string address, string roomId, string ticket) => throw new NotSupportedException();
+
+            public UniTask<MetaCall<RoomWaitingSnapshot>> RefreshRoomAsync(CancellationToken ct = default)
+                => UniTask.FromResult(MetaCall<RoomWaitingSnapshot>.OkResult(Snapshot));
+
+            public UniTask<MetaCall<bool>> LeaveRoomAsync(CancellationToken ct = default)
+            {
+                LeaveCalls++;
+                return UniTask.FromResult(MetaCall<bool>.OkResult(true));
+            }
+
+            public UniTask<MetaCall<RoomWaitingSnapshot>> StartRoomAsync(CancellationToken ct = default)
             {
                 StartCalls++;
                 StartToken = ct;
-                _pending = new UniTaskCompletionSource<StartMatchResult>();
+                _pending = new UniTaskCompletionSource<MetaCall<RoomWaitingSnapshot>>();
                 return _pending.Task;
             }
 
-            public void CompleteStart(StartMatchStatus status, string reason = null)
+            public BattleLaunchResult EnterStartedBattle()
+            {
+                BattleLaunchCalls++;
+                return BattleLaunchResult.Success("room-pointer");
+            }
+
+            public void DenyStart()
             {
                 var pending = _pending;
                 _pending = null;
-                Assert.IsTrue(pending.TrySetResult(new StartMatchResult(status, reason)));
+                Assert.IsTrue(pending.TrySetResult(MetaCall<RoomWaitingSnapshot>.Fail("test-denied")));
             }
 
-            public void DenyStart() => CompleteStart(StartMatchStatus.Rejected, "test-denied");
-            public bool LeaveMatch() { LeaveCalls++; return true; }
-            public UniTask<bool> LeaveMatchAsync(CancellationToken ct = default) => UniTask.FromResult(LeaveMatch());
+            public void CompleteStartReady()
+            {
+                var pending = _pending;
+                _pending = null;
+                var ready = new RoomWaitingSnapshot(Snapshot.IsOwner, Snapshot.ExpectedPlayers, Snapshot.Seats, "room-pointer", "starting", true);
+                Assert.IsTrue(pending.TrySetResult(MetaCall<RoomWaitingSnapshot>.OkResult(ready)));
+            }
         }
     }
 }

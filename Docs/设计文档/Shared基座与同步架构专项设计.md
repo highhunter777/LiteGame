@@ -1,12 +1,15 @@
 # Shared 基座与同步架构专项设计
 
-> 现行专项 · v1.0 · 2026-11-27。裁定 `Packages/com.litegame.shared` 的内存热冷粗粒度 SoA 布局、LiteSim 无状态扩展基座、单源声明式代码生成管线、热路径快照字段差分与全包统一命名宪法。
+> 现行专项 · v1.1 · 2026-12-01。裁定 `Packages/com.litegame.shared` 的六程序集职责分离、内存热冷粗粒度 SoA 布局、LiteSim 无状态扩展基座、单源声明式代码生成管线、热路径快照字段差分与全包统一命名宪法。
 
 ## 1. 架构定位与四条铁律
 
-`Packages/com.litegame.shared` 定位为 **确定性规则内核（`LiteSim`）+ 单源声明式同步与编解码管线（`LiteSim` → `LiteProtocol` → `LiteCodec`）+ 传输封装（`LiteNet`）**，不承载通用业务框架（DI、ECS、EventBus、日志实现或运行期反射）。
+`Packages/com.litegame.shared` 定位为 **确定性数学与几何（`LiteMath`）+ 确定性规则内核（`LiteSim`）+ 单源声明式同步与编解码管线（`LiteSim` → `LiteProtocol` → `LiteCodec` / `LiteSync`）+ 传输封装（`LiteNet`）**，不承载通用业务框架（DI、ECS、EventBus、日志实现或运行期反射）。
 
-1. **四程序集单向无环**：保留 `LiteNet`、`LiteSim`、`LiteProtocol`、`LiteCodec` 四个程序集与根命名空间；依赖保持 `LiteCodec → {LiteProtocol, LiteSim}`、`LiteNet` 独立，不增第五个共享程序集，全包 `noEngineReferences: true`。
+1. **六程序集单向无环**：按职责分离为 `LiteNet`、`LiteMath`、`LiteSim`、`LiteProtocol`、`LiteCodec`、`LiteSync` 六个程序集与根命名空间；`LiteNet`、`LiteMath`、`LiteProtocol` 独立无内部依赖，`LiteSim → LiteMath`，`LiteCodec → {LiteProtocol, LiteMath, LiteSim}`，`LiteSync → {LiteProtocol, LiteMath, LiteSim}`（`LiteCodec` 与 `LiteSync` 互不依赖），全包 `noEngineReferences: true`。
+   - `LiteMath`：纯确定性数学底层（`SimMath`/`SimVector3`/`SimTrig`/`SimTrigTables`/`BitMath`/`SimRng`/`IeeeProbe`）与通用几何射线原语（`Geometry/SimCapsuleRaycast`/`SimGeometryRaycast`）。
+   - `LiteSync`：热路径二进制缓冲与快照差分重建（`Binary/`、`Snapshot/`）、帧驱动与预测回滚基建（`Pipeline/FrameDriver`/`FramePump`、`Input/InputPrediction`、`Replay/`、`Aoi/`、`Diagnostics/WorldDiff`）。
+   - `LiteCodec`：控制面封包路由与输入/事件编解码（`PacketCodec`/`PacketWriter`/`InputPacker`/`CombatEventCodec`）。
 2. **数据与行为彻底分离**：一切可恢复状态存于 `WorldState` 的定长值类型数组中；一切玩法扩展逻辑必须是无状态纯函数，禁止持有实例字段或读写 `public static` 可变状态。
 3. **单一真相源驱动同步**：同步层次、粘滞/差分语义、线字段映射只在 `LiteSim` 结构体（`[StateLayer]`）与 `packets.json` 声明一次，Checksum、快照摘要、脏位掩码、编解码与表清零全由生成器产出。
 4. **运行期零分配、零反射**：扩展分派走静态数组下标查表（O(1)）；热路径快照编解码走复用缓冲与值类型读写，严禁热路径逐帧 `new` 消息对象。

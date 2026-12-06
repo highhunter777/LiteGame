@@ -2,6 +2,7 @@
 <linker>
   <assembly fullname="Cinemachine">
     <type fullname="Cinemachine.AxisState" preserve="all" />
+    <type fullname="Cinemachine.CinemachineBlendDefinition" preserve="all" />
     <type fullname="Cinemachine.CinemachineBrain" preserve="all" />
     <type fullname="Cinemachine.CinemachineCore" preserve="all" />
     <type fullname="Cinemachine.CinemachineOrbitalTransposer" preserve="all" />
@@ -11,10 +12,9 @@
     <type fullname="Cinemachine.CinemachineVirtualCameraBase" preserve="all" />
     <type fullname="Cinemachine.CinemachineVirtualCameraBase/StandbyUpdateMode" preserve="all" />
     <type fullname="Cinemachine.ICinemachineCamera" preserve="all" />
+    <type fullname="Cinemachine.LensSettings" preserve="all" />
   </assembly>
   <assembly fullname="DOTween">
-    <type fullname="DG.Tweening.Core.DOGetter`1" preserve="all" />
-    <type fullname="DG.Tweening.Core.DOSetter`1" preserve="all" />
     <type fullname="DG.Tweening.Core.TweenerCore`3" preserve="all" />
     <type fullname="DG.Tweening.DOTween" preserve="all" />
     <type fullname="DG.Tweening.Ease" preserve="all" />
@@ -24,6 +24,7 @@
     <type fullname="DG.Tweening.Plugins.Options.FloatOptions" preserve="all" />
     <type fullname="DG.Tweening.Plugins.Options.VectorOptions" preserve="all" />
     <type fullname="DG.Tweening.Sequence" preserve="all" />
+    <type fullname="DG.Tweening.ShortcutExtensions" preserve="all" />
     <type fullname="DG.Tweening.Tween" preserve="all" />
     <type fullname="DG.Tweening.TweenCallback" preserve="all" />
     <type fullname="DG.Tweening.TweenExtensions" preserve="all" />
@@ -34,6 +35,7 @@
     <type fullname="DG.Tweening.DOTweenModuleUI" preserve="all" />
   </assembly>
   <assembly fullname="Google.Protobuf">
+    <type fullname="Google.Protobuf.ByteString" preserve="all" />
     <type fullname="Google.Protobuf.CodedInputStream" preserve="all" />
     <type fullname="Google.Protobuf.CodedOutputStream" preserve="all" />
     <type fullname="Google.Protobuf.Collections.ProtobufEqualityComparers" preserve="all" />
@@ -59,88 +61,48 @@
     <type fullname="Google.Protobuf.WriteContext" preserve="all" />
   </assembly>
   <assembly fullname="LiteFramework">
-    <type fullname="LiteFramework.Adapters.Unity.Async.TaskObservation" preserve="all" />
-    <type fullname="LiteFramework.Adapters.Unity.Objects.UnityObjects" preserve="all" />
-    <type fullname="LiteFramework.Adapters.YooAsset.Scene.SceneService" preserve="all" />
+    <type fullname="LiteFramework.Adapters.Unity.DeployBake" preserve="all" />
+    <type fullname="LiteFramework.Adapters.Unity.DevBuildFacts" preserve="all" />
+    <type fullname="LiteFramework.Adapters.Unity.FrameworkClocks" preserve="all" />
+    <type fullname="LiteFramework.Adapters.Unity.FrameworkEvents" preserve="all" />
+    <type fullname="LiteFramework.Adapters.Unity.FrameworkInfrastructure" preserve="all" />
+    <type fullname="LiteFramework.Adapters.Unity.FrameworkInfrastructureOptions" preserve="all" />
+    <type fullname="LiteFramework.Adapters.Unity.TaskObservation" preserve="all" />
+    <type fullname="LiteFramework.Adapters.Unity.UnityObjects" preserve="all" />
+    <type fullname="LiteFramework.Adapters.YooAsset.SceneService" preserve="all" />
     <type fullname="LiteFramework.Adapters.YooAsset.YooAssetContentService" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Diagnostics.AssemblyReport" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Identity.BuildIdentity" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Identity.ContentIdentity" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Identity.DiagnosticIdentity" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Identity.HandshakeIdentity" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Identity.IdentityContext" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Identity.SchemaIdentity" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Lifecycle.ClientHost" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Lifecycle.DevBuildFacts" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Lifecycle.FrameworkClocks" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Lifecycle.FrameworkEvents" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Lifecycle.FrameworkInfrastructure" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Lifecycle.FrameworkInfrastructureOptions" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Lifecycle.HostState" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Lifecycle.IClientCompositionRoot" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Recovery.ErrorRecoveryService" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Recovery.IRecoveryActions" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Recovery.RecoveryAction" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Recovery.RecoveryOutcome" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Recovery.RecoveryPolicy" preserve="all" />
-    <type fullname="LiteFramework.Hosting.Recovery.RecoveryResult" preserve="all" />
+    <type fullname="LiteFramework.Adapters.YooAsset.YooAssetRemoteOptions" preserve="all" />
+    <type fullname="LiteFramework.Services.Boot.BootPipeline" preserve="all" />
+    <type fullname="LiteFramework.Services.Boot.IBootStep" preserve="all" />
+    <type fullname="LiteFramework.Services.Boot.ModuleStatsRegistry" preserve="all" />
+    <type fullname="LiteFramework.Services.Boot.ShutdownStack" preserve="all" />
+    <type fullname="LiteFramework.Services.Command.CommandBus" preserve="all" />
+    <type fullname="LiteFramework.Services.Command.CommandOptions" preserve="all" />
+    <type fullname="LiteFramework.Services.Command.CommandReject" preserve="all" />
+    <type fullname="LiteFramework.Services.Command.CommandResult" preserve="all" />
+    <type fullname="LiteFramework.Services.Command.ICommand" preserve="all" />
+    <type fullname="LiteFramework.Services.Command.ICommandHandler`1" preserve="all" />
     <type fullname="LiteFramework.Services.Config.ConfigSnapshotService`1" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Activation.ActivationRecord" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Activation.ActivationTransactionStore" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Activation.ContentActivator" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Activation.ContentCacheClearResult" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Activation.ContentCacheMaintenance" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Activation.DownloadBudget" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Activation.DownloadFailureInfo" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Activation.DownloadFailureKind" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Activation.DownloadPlan" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Activation.DownloadSource" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Activation.FileActivationRecordIO" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Activation.IActivationRecordIO" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Activation.IContentActivator" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Activation.IContentCacheMaintenance" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Activation.IContentCandidateRuntime" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Activation.PatchCoordinator" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Activation.PatchPhase" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Activation.PatchRunResult" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Activation.PatchRunner" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Candidate.CodeEntry" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Candidate.FileSystemCandidateProvider" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Candidate.Http.HttpCandidateFetcher" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Candidate.Http.HttpCandidateProvider" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Candidate.ICandidateFetcher" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Candidate.ICandidateFileSource" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Candidate.ICandidateProvider" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Candidate.LocalDirectoryCandidateFetcher" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Candidate.ReleaseCandidateHealthCheck" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Candidate.ReleaseCandidateStorage" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Config.ContentCdnConfig" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Config.ContentDeployConfig" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Config.PlayerCapabilities" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Health.AssetsHealthProbe" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Health.CandidateConfigHealthProbe" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Health.CodeAssembliesHealthProbe" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Health.CompositeHealthCheck" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Health.ICandidateHealthCheck" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Health.IHealthProbe" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Health.Space.IDiskSpaceProbe" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Health.Space.WriteProbeDiskSpaceProbe" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Health.SpaceCheckRequest" preserve="all" />
     <type fullname="LiteFramework.Services.Content.Loading.AssetLease`1" preserve="all" />
+    <type fullname="LiteFramework.Services.Content.Loading.ContentGeneration" preserve="all" />
+    <type fullname="LiteFramework.Services.Content.Loading.IContentCacheMaintenance" preserve="all" />
+    <type fullname="LiteFramework.Services.Content.Loading.IContentLocationCatalog" preserve="all" />
     <type fullname="LiteFramework.Services.Content.Loading.IContentService" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Loading.IGenerationSink" preserve="all" />
     <type fullname="LiteFramework.Services.Content.Loading.PrefabLeaseCache" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Release.ISignatureVerifier" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Release.ReleaseBudget" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Release.ReleaseLayout" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Release.ReleaseManifest" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Release.ReleaseRejectReason" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Release.TrustedKeyStore" preserve="all" />
-    <type fullname="LiteFramework.Services.Content.Version.ContentGeneration" preserve="all" />
-    <type fullname="LiteFramework.Services.Entity.EntityHandle" preserve="all" />
-    <type fullname="LiteFramework.Services.Entity.EntityService" preserve="all" />
-    <type fullname="LiteFramework.Services.Entity.GameObjectPool" preserve="all" />
+    <type fullname="LiteFramework.Services.IO.IFileStore" preserve="all" />
+    <type fullname="LiteFramework.Services.Identity.ClientIdentity" preserve="all" />
     <type fullname="LiteFramework.Services.Input.PointerLockService" preserve="all" />
+    <type fullname="LiteFramework.Services.Pool.GameObjectPool" preserve="all" />
+    <type fullname="LiteFramework.Services.Presentation.IPresentationComponent" preserve="all" />
+    <type fullname="LiteFramework.Services.Presentation.PresentationComponentBase" preserve="all" />
+    <type fullname="LiteFramework.Services.Presentation.PresentationHost" preserve="all" />
+    <type fullname="LiteFramework.Services.Presentation.PresentationPhase" preserve="all" />
+    <type fullname="LiteFramework.Services.Recovery.ErrorRecoveryService" preserve="all" />
+    <type fullname="LiteFramework.Services.Recovery.IRecoveryActions" preserve="all" />
+    <type fullname="LiteFramework.Services.Recovery.RecoveryAction" preserve="all" />
+    <type fullname="LiteFramework.Services.Recovery.RecoveryOutcome" preserve="all" />
+    <type fullname="LiteFramework.Services.Recovery.RecoveryPolicy" preserve="all" />
+    <type fullname="LiteFramework.Services.Recovery.RecoveryResult" preserve="all" />
     <type fullname="LiteFramework.Services.Scene.ISceneService" preserve="all" />
     <type fullname="LiteFramework.Services.Settings.ISetting" preserve="all" />
     <type fullname="LiteFramework.Services.Settings.SettingService" preserve="all" />
@@ -156,22 +118,15 @@
     <type fullname="LiteFramework.Core.Clock.IWorldClock" preserve="all" />
     <type fullname="LiteFramework.Core.Clock.UIClock" preserve="all" />
     <type fullname="LiteFramework.Core.Clock.WorldClock" preserve="all" />
-    <type fullname="LiteFramework.Core.Command.CommandBus" preserve="all" />
-    <type fullname="LiteFramework.Core.Command.CommandOptions" preserve="all" />
-    <type fullname="LiteFramework.Core.Command.CommandReject" preserve="all" />
-    <type fullname="LiteFramework.Core.Command.CommandResult" preserve="all" />
-    <type fullname="LiteFramework.Core.Command.ICommand" preserve="all" />
-    <type fullname="LiteFramework.Core.Command.ICommandHandler`1" preserve="all" />
-    <type fullname="LiteFramework.Core.Command.IUndoableCommandHandler`1" preserve="all" />
     <type fullname="LiteFramework.Core.Diagnostics.DiagnosticsBundleWriter" preserve="all" />
     <type fullname="LiteFramework.Core.Diagnostics.DiagnosticsTextFile" preserve="all" />
     <type fullname="LiteFramework.Core.Diagnostics.IModuleStats" preserve="all" />
     <type fullname="LiteFramework.Core.Diagnostics.JsonText" preserve="all" />
     <type fullname="LiteFramework.Core.Diagnostics.SafeCall" preserve="all" />
     <type fullname="LiteFramework.Core.Errors.ClientErrorException" preserve="all" />
-    <type fullname="LiteFramework.Core.Errors.ErrorClassification" preserve="all" />
     <type fullname="LiteFramework.Core.Errors.ErrorKind" preserve="all" />
     <type fullname="LiteFramework.Core.Event.EventBus" preserve="all" />
+    <type fullname="LiteFramework.Core.Event.EventBusExtensions" preserve="all" />
     <type fullname="LiteFramework.Core.Event.IEventBus" preserve="all" />
     <type fullname="LiteFramework.Core.Event.IEventSubscription" preserve="all" />
     <type fullname="LiteFramework.Core.Event.SignalHandler`1" preserve="all" />
@@ -180,7 +135,6 @@
     <type fullname="LiteFramework.Core.Fsm.ProcedureStageBase`2" preserve="all" />
     <type fullname="LiteFramework.Core.Fsm.StageMachineCore`2" preserve="all" />
     <type fullname="LiteFramework.Core.Fsm.StageMachine`2" preserve="all" />
-    <type fullname="LiteFramework.Core.IO.IFileStore" preserve="all" />
     <type fullname="LiteFramework.Core.Logging.ILog" preserve="all" />
     <type fullname="LiteFramework.Core.Logging.Log" preserve="all" />
     <type fullname="LiteFramework.Core.Logging.LogEntry" preserve="all" />
@@ -198,8 +152,7 @@
   <assembly fullname="LiteGame.Bootstrap">
     <type fullname="LiteGame.Bootstrap.BootstrapErrorPresenter" preserve="all" />
     <type fullname="LiteGame.Bootstrap.Config.StartupFrameRate" preserve="all" />
-    <type fullname="LiteGame.Bootstrap.Content.ContentTrustAnchors" preserve="all" />
-    <type fullname="LiteGame.Bootstrap.IClientEntry" preserve="all" />
+    <type fullname="LiteGame.Bootstrap.IGameApp" preserve="all" />
   </assembly>
   <assembly fullname="LiteNet">
     <type fullname="LiteNet.Quality.NetworkQuality" preserve="all" />
@@ -221,27 +174,19 @@
     <type fullname="System.Collections.Generic.LinkedListNode`1" preserve="all" />
     <type fullname="System.Collections.Generic.LinkedList`1" preserve="all" />
     <type fullname="System.Collections.Generic.Queue`1" preserve="all" />
+    <type fullname="System.Collections.Generic.Stack`1" preserve="all" />
     <type fullname="System.ComponentModel.EditorBrowsableAttribute" preserve="all" />
     <type fullname="System.ComponentModel.EditorBrowsableState" preserve="all" />
     <type fullname="System.Diagnostics.Stopwatch" preserve="all" />
     <type fullname="System.IO.InvalidDataException" preserve="all" />
-    <type fullname="System.Uri" preserve="all" />
-    <type fullname="System.UriKind" preserve="all" />
   </assembly>
   <assembly fullname="System.Core">
     <type fullname="System.Collections.Generic.HashSet`1" preserve="all" />
   </assembly>
-  <assembly fullname="System.IO.Compression">
-    <type fullname="System.IO.Compression.ZipArchive" preserve="all" />
-    <type fullname="System.IO.Compression.ZipArchiveEntry" preserve="all" />
-  </assembly>
-  <assembly fullname="System.IO.Compression.FileSystem">
-    <type fullname="System.IO.Compression.ZipFile" preserve="all" />
-  </assembly>
   <assembly fullname="UniTask">
-    <type fullname="Cysharp.Threading.Tasks.CancellationTokenSourceExtensions" preserve="all" />
     <type fullname="Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder" preserve="all" />
     <type fullname="Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskMethodBuilder`1" preserve="all" />
+    <type fullname="Cysharp.Threading.Tasks.CompilerServices.AsyncUniTaskVoidMethodBuilder" preserve="all" />
     <type fullname="Cysharp.Threading.Tasks.DelayType" preserve="all" />
     <type fullname="Cysharp.Threading.Tasks.PlayerLoopTiming" preserve="all" />
     <type fullname="Cysharp.Threading.Tasks.SwitchToMainThreadAwaitable" preserve="all" />
@@ -252,8 +197,7 @@
     <type fullname="Cysharp.Threading.Tasks.UniTaskCompletionSource" preserve="all" />
     <type fullname="Cysharp.Threading.Tasks.UniTaskCompletionSource`1" preserve="all" />
     <type fullname="Cysharp.Threading.Tasks.UniTaskExtensions" preserve="all" />
-    <type fullname="Cysharp.Threading.Tasks.UniTaskStatus" preserve="all" />
-    <type fullname="Cysharp.Threading.Tasks.UniTaskStatusExtensions" preserve="all" />
+    <type fullname="Cysharp.Threading.Tasks.UniTaskVoid" preserve="all" />
     <type fullname="Cysharp.Threading.Tasks.UniTask`1" preserve="all" />
     <type fullname="Cysharp.Threading.Tasks.UniTask`1/Awaiter" preserve="all" />
     <type fullname="Cysharp.Threading.Tasks.UnityAsyncExtensions" preserve="all" />
@@ -261,29 +205,31 @@
     <type fullname="Cysharp.Threading.Tasks.YieldAwaitable" preserve="all" />
     <type fullname="Cysharp.Threading.Tasks.YieldAwaitable/Awaiter" preserve="all" />
   </assembly>
+  <assembly fullname="Unity.Animation.Rigging">
+    <type fullname="UnityEngine.Animations.Rigging.Rig" preserve="all" />
+    <type fullname="UnityEngine.Animations.Rigging.RigBuilder" preserve="all" />
+    <type fullname="UnityEngine.Animations.Rigging.RigConstraint`3" preserve="all" />
+    <type fullname="UnityEngine.Animations.Rigging.RigLayer" preserve="all" />
+    <type fullname="UnityEngine.Animations.Rigging.TwoBoneIKConstraint" preserve="all" />
+    <type fullname="UnityEngine.Animations.Rigging.TwoBoneIKConstraintData" preserve="all" />
+    <type fullname="UnityEngine.Animations.Rigging.TwoBoneIKConstraintJob" preserve="all" />
+    <type fullname="UnityEngine.Animations.Rigging.TwoBoneIKConstraintJobBinder`1" preserve="all" />
+  </assembly>
   <assembly fullname="Unity.InputSystem">
-    <type fullname="UnityEngine.InputSystem.Controls.ButtonControl" preserve="all" />
-    <type fullname="UnityEngine.InputSystem.Controls.KeyControl" preserve="all" />
     <type fullname="UnityEngine.InputSystem.IInputActionCollection" preserve="all" />
     <type fullname="UnityEngine.InputSystem.IInputActionCollection2" preserve="all" />
     <type fullname="UnityEngine.InputSystem.InputAction" preserve="all" />
     <type fullname="UnityEngine.InputSystem.InputAction/CallbackContext" preserve="all" />
     <type fullname="UnityEngine.InputSystem.InputActionAsset" preserve="all" />
     <type fullname="UnityEngine.InputSystem.InputActionMap" preserve="all" />
+    <type fullname="UnityEngine.InputSystem.InputActionReference" preserve="all" />
     <type fullname="UnityEngine.InputSystem.InputBinding" preserve="all" />
     <type fullname="UnityEngine.InputSystem.InputControlScheme" preserve="all" />
     <type fullname="UnityEngine.InputSystem.InputDevice" preserve="all" />
-    <type fullname="UnityEngine.InputSystem.Keyboard" preserve="all" />
     <type fullname="UnityEngine.InputSystem.UI.InputSystemUIInputModule" preserve="all" />
     <type fullname="UnityEngine.InputSystem.Utilities.ReadOnlyArray`1" preserve="all" />
   </assembly>
   <assembly fullname="Unity.TextMeshPro">
-    <type fullname="TMPro.TMP_Dropdown" preserve="all" />
-    <type fullname="TMPro.TMP_Dropdown/DropdownEvent" preserve="all" />
-    <type fullname="TMPro.TMP_Dropdown/OptionData" preserve="all" />
-    <type fullname="TMPro.TMP_InputField" preserve="all" />
-    <type fullname="TMPro.TMP_InputField/OnChangeEvent" preserve="all" />
-    <type fullname="TMPro.TMP_InputField/SubmitEvent" preserve="all" />
     <type fullname="TMPro.TMP_Text" preserve="all" />
     <type fullname="TMPro.TextMeshPro" preserve="all" />
     <type fullname="TMPro.TextMeshProUGUI" preserve="all" />
@@ -311,10 +257,11 @@
     <type fullname="UnityEngine.Application" preserve="all" />
     <type fullname="UnityEngine.Application/LogCallback" preserve="all" />
     <type fullname="UnityEngine.Behaviour" preserve="all" />
+    <type fullname="UnityEngine.Bounds" preserve="all" />
     <type fullname="UnityEngine.Camera" preserve="all" />
     <type fullname="UnityEngine.Color" preserve="all" />
     <type fullname="UnityEngine.Component" preserve="all" />
-    <type fullname="UnityEngine.Debug" preserve="all" />
+    <type fullname="UnityEngine.CreateAssetMenuAttribute" preserve="all" />
     <type fullname="UnityEngine.DisallowMultipleComponent" preserve="all" />
     <type fullname="UnityEngine.Events.UnityAction" preserve="all" />
     <type fullname="UnityEngine.Events.UnityAction`1" preserve="all" />
@@ -322,20 +269,24 @@
     <type fullname="UnityEngine.Events.UnityEvent" preserve="all" />
     <type fullname="UnityEngine.Events.UnityEventBase" preserve="all" />
     <type fullname="UnityEngine.Events.UnityEvent`1" preserve="all" />
-    <type fullname="UnityEngine.ExecuteAlways" preserve="all" />
     <type fullname="UnityEngine.FindObjectsInactive" preserve="all" />
     <type fullname="UnityEngine.FindObjectsSortMode" preserve="all" />
     <type fullname="UnityEngine.FullScreenMode" preserve="all" />
     <type fullname="UnityEngine.GameObject" preserve="all" />
     <type fullname="UnityEngine.HeaderAttribute" preserve="all" />
+    <type fullname="UnityEngine.HideFlags" preserve="all" />
     <type fullname="UnityEngine.LineRenderer" preserve="all" />
     <type fullname="UnityEngine.LogType" preserve="all" />
     <type fullname="UnityEngine.Material" preserve="all" />
     <type fullname="UnityEngine.Mathf" preserve="all" />
+    <type fullname="UnityEngine.Mesh" preserve="all" />
+    <type fullname="UnityEngine.MeshFilter" preserve="all" />
+    <type fullname="UnityEngine.MeshRenderer" preserve="all" />
+    <type fullname="UnityEngine.MinAttribute" preserve="all" />
     <type fullname="UnityEngine.MonoBehaviour" preserve="all" />
+    <type fullname="UnityEngine.MotionVectorGenerationMode" preserve="all" />
     <type fullname="UnityEngine.Object" preserve="all" />
     <type fullname="UnityEngine.Plane" preserve="all" />
-    <type fullname="UnityEngine.Profiling.Profiler" preserve="all" />
     <type fullname="UnityEngine.QualitySettings" preserve="all" />
     <type fullname="UnityEngine.Quaternion" preserve="all" />
     <type fullname="UnityEngine.Random" preserve="all" />
@@ -345,7 +296,10 @@
     <type fullname="UnityEngine.RectTransform" preserve="all" />
     <type fullname="UnityEngine.RefreshRate" preserve="all" />
     <type fullname="UnityEngine.Renderer" preserve="all" />
+    <type fullname="UnityEngine.Rendering.LightProbeUsage" preserve="all" />
+    <type fullname="UnityEngine.Rendering.ReflectionProbeUsage" preserve="all" />
     <type fullname="UnityEngine.Rendering.ShadowCastingMode" preserve="all" />
+    <type fullname="UnityEngine.RequireComponent" preserve="all" />
     <type fullname="UnityEngine.Resolution" preserve="all" />
     <type fullname="UnityEngine.RuntimeInitializeLoadType" preserve="all" />
     <type fullname="UnityEngine.RuntimeInitializeOnLoadMethodAttribute" preserve="all" />
@@ -354,7 +308,9 @@
     <type fullname="UnityEngine.SceneManagement.Scene" preserve="all" />
     <type fullname="UnityEngine.SceneManagement.SceneManager" preserve="all" />
     <type fullname="UnityEngine.Screen" preserve="all" />
+    <type fullname="UnityEngine.ScriptableObject" preserve="all" />
     <type fullname="UnityEngine.SerializeField" preserve="all" />
+    <type fullname="UnityEngine.Shader" preserve="all" />
     <type fullname="UnityEngine.SkinnedMeshRenderer" preserve="all" />
     <type fullname="UnityEngine.Sprite" preserve="all" />
     <type fullname="UnityEngine.SystemInfo" preserve="all" />
@@ -362,6 +318,8 @@
     <type fullname="UnityEngine.Time" preserve="all" />
     <type fullname="UnityEngine.TooltipAttribute" preserve="all" />
     <type fullname="UnityEngine.Transform" preserve="all" />
+    <type fullname="UnityEngine.U2D.SpriteAtlas" preserve="all" />
+    <type fullname="UnityEngine.U2D.SpriteAtlasManager" preserve="all" />
     <type fullname="UnityEngine.Vector2" preserve="all" />
     <type fullname="UnityEngine.Vector3" preserve="all" />
   </assembly>
@@ -374,12 +332,17 @@
     <type fullname="UnityEngine.CharacterController" preserve="all" />
     <type fullname="UnityEngine.Collider" preserve="all" />
     <type fullname="UnityEngine.CollisionFlags" preserve="all" />
+    <type fullname="UnityEngine.Physics" preserve="all" />
+    <type fullname="UnityEngine.QueryTriggerInteraction" preserve="all" />
+    <type fullname="UnityEngine.RaycastHit" preserve="all" />
   </assembly>
   <assembly fullname="UnityEngine.UI">
+    <type fullname="UnityEngine.EventSystems.BaseInputModule" preserve="all" />
     <type fullname="UnityEngine.EventSystems.EventSystem" preserve="all" />
     <type fullname="UnityEngine.EventSystems.IEventSystemHandler" preserve="all" />
-    <type fullname="UnityEngine.EventSystems.IPointerClickHandler" preserve="all" />
     <type fullname="UnityEngine.EventSystems.IPointerDownHandler" preserve="all" />
+    <type fullname="UnityEngine.EventSystems.IPointerEnterHandler" preserve="all" />
+    <type fullname="UnityEngine.EventSystems.IPointerExitHandler" preserve="all" />
     <type fullname="UnityEngine.EventSystems.IPointerUpHandler" preserve="all" />
     <type fullname="UnityEngine.EventSystems.PointerEventData" preserve="all" />
     <type fullname="UnityEngine.UI.Button" preserve="all" />
@@ -388,7 +351,10 @@
     <type fullname="UnityEngine.UI.Dropdown/DropdownEvent" preserve="all" />
     <type fullname="UnityEngine.UI.Dropdown/OptionData" preserve="all" />
     <type fullname="UnityEngine.UI.Graphic" preserve="all" />
+    <type fullname="UnityEngine.UI.GraphicRaycaster" preserve="all" />
     <type fullname="UnityEngine.UI.Image" preserve="all" />
+    <type fullname="UnityEngine.UI.LayoutGroup" preserve="all" />
+    <type fullname="UnityEngine.UI.LayoutRebuilder" preserve="all" />
     <type fullname="UnityEngine.UI.ScrollRect" preserve="all" />
     <type fullname="UnityEngine.UI.ScrollRect/ScrollRectEvent" preserve="all" />
     <type fullname="UnityEngine.UI.Selectable" preserve="all" />
@@ -397,11 +363,12 @@
     <type fullname="UnityEngine.UI.Text" preserve="all" />
     <type fullname="UnityEngine.UI.Toggle" preserve="all" />
     <type fullname="UnityEngine.UI.Toggle/ToggleEvent" preserve="all" />
+    <type fullname="UnityEngine.UI.VertexHelper" preserve="all" />
   </assembly>
   <assembly fullname="UnityEngine.UIModule">
     <type fullname="UnityEngine.Canvas" preserve="all" />
     <type fullname="UnityEngine.CanvasGroup" preserve="all" />
-    <type fullname="UnityEngine.RenderMode" preserve="all" />
+    <type fullname="UnityEngine.CanvasRenderer" preserve="all" />
   </assembly>
   <assembly fullname="UnityEngine.UnityWebRequestModule">
     <type fullname="UnityEngine.Networking.DownloadHandler" preserve="all" />
@@ -465,14 +432,12 @@
     <type fullname="System.Diagnostics.DebuggerDisplayAttribute" preserve="all" />
     <type fullname="System.Diagnostics.DebuggerHiddenAttribute" preserve="all" />
     <type fullname="System.Diagnostics.DebuggerNonUserCodeAttribute" preserve="all" />
-    <type fullname="System.Double" preserve="all" />
     <type fullname="System.Enum" preserve="all" />
     <type fullname="System.Environment" preserve="all" />
     <type fullname="System.Exception" preserve="all" />
     <type fullname="System.Func`1" preserve="all" />
     <type fullname="System.Func`2" preserve="all" />
     <type fullname="System.Func`3" preserve="all" />
-    <type fullname="System.Func`5" preserve="all" />
     <type fullname="System.Globalization.CultureInfo" preserve="all" />
     <type fullname="System.Globalization.NumberStyles" preserve="all" />
     <type fullname="System.Guid" preserve="all" />
@@ -492,8 +457,7 @@
     <type fullname="System.IO.Path" preserve="all" />
     <type fullname="System.IO.SeekOrigin" preserve="all" />
     <type fullname="System.IO.Stream" preserve="all" />
-    <type fullname="System.IO.StreamReader" preserve="all" />
-    <type fullname="System.IO.TextReader" preserve="all" />
+    <type fullname="System.IProgress`1" preserve="all" />
     <type fullname="System.Int16" preserve="all" />
     <type fullname="System.Int32" preserve="all" />
     <type fullname="System.Int64" preserve="all" />
@@ -506,6 +470,7 @@
     <type fullname="System.Nullable`1" preserve="all" />
     <type fullname="System.Object" preserve="all" />
     <type fullname="System.ObjectDisposedException" preserve="all" />
+    <type fullname="System.ObsoleteAttribute" preserve="all" />
     <type fullname="System.OperationCanceledException" preserve="all" />
     <type fullname="System.ParamArrayAttribute" preserve="all" />
     <type fullname="System.Predicate`1" preserve="all" />
@@ -517,13 +482,16 @@
     <type fullname="System.Runtime.CompilerServices.CompilerGeneratedAttribute" preserve="all" />
     <type fullname="System.Runtime.CompilerServices.IAsyncStateMachine" preserve="all" />
     <type fullname="System.Runtime.CompilerServices.InternalsVisibleToAttribute" preserve="all" />
+    <type fullname="System.Runtime.CompilerServices.IsByRefLikeAttribute" preserve="all" />
     <type fullname="System.Runtime.CompilerServices.IsReadOnlyAttribute" preserve="all" />
     <type fullname="System.Runtime.CompilerServices.IteratorStateMachineAttribute" preserve="all" />
     <type fullname="System.Runtime.CompilerServices.RuntimeCompatibilityAttribute" preserve="all" />
     <type fullname="System.Runtime.CompilerServices.RuntimeHelpers" preserve="all" />
+    <type fullname="System.Runtime.CompilerServices.TaskAwaiter" preserve="all" />
     <type fullname="System.Runtime.CompilerServices.TupleElementNamesAttribute" preserve="all" />
     <type fullname="System.Runtime.ExceptionServices.ExceptionDispatchInfo" preserve="all" />
     <type fullname="System.Runtime.InteropServices.InAttribute" preserve="all" />
+    <type fullname="System.Runtime.InteropServices.UnmanagedType" preserve="all" />
     <type fullname="System.RuntimeFieldHandle" preserve="all" />
     <type fullname="System.RuntimeTypeHandle" preserve="all" />
     <type fullname="System.Security.Cryptography.HashAlgorithm" preserve="all" />
@@ -542,6 +510,8 @@
     <type fullname="System.Threading.CancellationTokenSource" preserve="all" />
     <type fullname="System.Threading.Interlocked" preserve="all" />
     <type fullname="System.Threading.Monitor" preserve="all" />
+    <type fullname="System.Threading.SemaphoreSlim" preserve="all" />
+    <type fullname="System.Threading.Tasks.Task" preserve="all" />
     <type fullname="System.Threading.Volatile" preserve="all" />
     <type fullname="System.TimeSpan" preserve="all" />
     <type fullname="System.Type" preserve="all" />

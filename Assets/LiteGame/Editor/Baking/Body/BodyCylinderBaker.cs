@@ -3,8 +3,8 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
-using LiteGame.Editor.Toolchain.Contracts;
-using UnityEngine;
+using UnityEngine;
+
 using LiteGame.Editor.Baking.Map;
 using LiteGame.Editor.Baking.Targets;
 
@@ -18,11 +18,6 @@ namespace LiteGame.Editor.Baking.Body
     {
         public static string All()
         {
-            return All(null);
-        }
-
-        public static string All(ToolWriteScope writeScope)
-        {
             var sb = new StringBuilder();
             using (var scope = PrefabEditScope.Open())
             {
@@ -34,11 +29,10 @@ namespace LiteGame.Editor.Baking.Body
                 if (Mathf.Abs(baseOffset) > 1e-4f)
                     return $"ABORT CC center.y({cc.center.y:F4}) ≠ height/2({cc.height * 0.5f:F4})——圆柱底不在脚底，不烘（对齐后再跑）";
 
-                bool dryRun = writeScope != null && writeScope.DryRun;
                 string fixtureWrite;
                 try
                 {
-                    fixtureWrite = WriteFixture(BuildFixture(cc.radius, cc.height), dryRun);
+                    fixtureWrite = WriteFixture(BuildFixture(cc.radius, cc.height), false);
                 }
                 catch (Exception exception)
                 {
@@ -51,12 +45,9 @@ namespace LiteGame.Editor.Baking.Body
                     new[] { "body_radius", cc.radius.ToString("R", CultureInfo.InvariantCulture) },
                     new[] { "hitscan_height", cc.height.ToString("R", CultureInfo.InvariantCulture) },
                 };
-                if (!CombatGeomTableWriter.TryWrite(sets, !dryRun, writeScope, out string tableReport, out string error))
+                if (!CombatGeomTableWriter.TryWrite(sets, true, out string tableReport, out string error))
                 {
-                    string fixtureNote = dryRun
-                        ? string.Empty
-                        : "\n身位夹具已更新：" + BakeTargets.BodyCcFixturePath
-                            + "（还原方式：git checkout -- " + BakeTargets.BodyCcFixturePath + "）";
+                    string fixtureNote = "\n身位夹具已更新：" + BakeTargets.BodyCcFixturePath + "（还原方式：git checkout -- " + BakeTargets.BodyCcFixturePath + "）";
                     return "ABORT 写 #combatgeom 表失败：" + error + fixtureNote;
                 }
 

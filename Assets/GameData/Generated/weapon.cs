@@ -47,6 +47,27 @@ public sealed partial class Weapon : Luban.BeanBase
         PartTravel = _buf.ReadFloat();
         ScopeMaxZoom = _buf.ReadInt();
         BoltAction = _buf.ReadBool();
+        FalloffStart = _buf.ReadFloat();
+        FalloffEnd = _buf.ReadFloat();
+        MinDamageRatio = _buf.ReadFloat();
+        MoveSpeedScale = _buf.ReadFloat();
+        AimMoveSpeedScale = _buf.ReadFloat();
+        FireStanceFrames = _buf.ReadInt();
+        HeadMult = _buf.ReadFloat();
+        LimbMult = _buf.ReadFloat();
+        HipSpread = _buf.ReadFloat();
+        FirstShotSpread = _buf.ReadFloat();
+        HipMinSpread = _buf.ReadFloat();
+        MoveSpreadWeight = _buf.ReadFloat();
+        BloomPerShot = _buf.ReadInt();
+        BloomDecayPerFrame = _buf.ReadInt();
+        PelletCenterCount = _buf.ReadInt();
+        PelletCenterSpreadRatio = _buf.ReadFloat();
+        ReloadMode = _buf.ReadString();
+        RecoilPitchPerShot = _buf.ReadFloat();
+        RecoilYawJitter = _buf.ReadFloat();
+        RecoilRecoverRate = _buf.ReadFloat();
+        AdsFrames = _buf.ReadInt();
     }
 
     public static Weapon DeserializeWeapon(ByteBuf _buf)
@@ -67,7 +88,7 @@ public sealed partial class Weapon : Luban.BeanBase
     /// </summary>
     public readonly string Archetype;
     /// <summary>
-    /// 允许槽（0=主武器）
+    /// 允许槽（0=主武器, 1=副武器手枪, 2=近战）
     /// </summary>
     public readonly int Slot;
     /// <summary>
@@ -75,7 +96,7 @@ public sealed partial class Weapon : Luban.BeanBase
     /// </summary>
     public readonly string FireMode;
     /// <summary>
-    /// 单发伤害（爆头&#215;2；&#177;1 浮动走 tb_combat_num.damage_spread）
+    /// 单发基础伤害（无随机浮动；爆头与四肢倍率走 head_mult / limb_mult）
     /// </summary>
     public readonly int Damage;
     /// <summary>
@@ -91,7 +112,7 @@ public sealed partial class Weapon : Luban.BeanBase
     /// </summary>
     public readonly int ReserveAmmo;
     /// <summary>
-    /// 换弹时长（帧@60Hz）
+    /// 换弹时长（帧@60Hz；reload_mode=shell 时为单发装填帧数）
     /// </summary>
     public readonly int ReloadFrames;
     /// <summary>
@@ -166,6 +187,90 @@ public sealed partial class Weapon : Luban.BeanBase
     /// 栓动大狙（true=开火后强制退镜拉栓，冷却期间不可开镜连射）
     /// </summary>
     public readonly bool BoltAction;
+    /// <summary>
+    /// 伤害衰减起始距离 m（0=不衰减）
+    /// </summary>
+    public readonly float FalloffStart;
+    /// <summary>
+    /// 伤害衰减终点距离 m（&lt;=falloff_start=不衰减）
+    /// </summary>
+    public readonly float FalloffEnd;
+    /// <summary>
+    /// 满衰减最低伤害比例（0~1）
+    /// </summary>
+    public readonly float MinDamageRatio;
+    /// <summary>
+    /// 持枪常态移速倍率（基于 combat.move_speed）
+    /// </summary>
+    public readonly float MoveSpeedScale;
+    /// <summary>
+    /// 瞄准/开火态移速倍率（基于 combat.aim_move_speed）
+    /// </summary>
+    public readonly float AimMoveSpeedScale;
+    /// <summary>
+    /// 开火降速驻留窗（帧@60Hz；0=回落 combat.fire_stance_frames）
+    /// </summary>
+    public readonly int FireStanceFrames;
+    /// <summary>
+    /// 爆头伤害倍率
+    /// </summary>
+    public readonly float HeadMult;
+    /// <summary>
+    /// 四肢命中伤害倍率
+    /// </summary>
+    public readonly float LimbMult;
+    /// <summary>
+    /// 独立腰射最大散布角（度；0=回落 spread*hip_spread_factor）
+    /// </summary>
+    public readonly float HipSpread;
+    /// <summary>
+    /// 静止瞄准首发散布角（度；0=必中）
+    /// </summary>
+    public readonly float FirstShotSpread;
+    /// <summary>
+    /// 静止腰射保底散布角（度；0=静止腰射首发必中）
+    /// </summary>
+    public readonly float HipMinSpread;
+    /// <summary>
+    /// 移动底噪占最大散布比重（0~1；0=回落默认 0.45）
+    /// </summary>
+    public readonly float MoveSpreadWeight;
+    /// <summary>
+    /// 每发连射热度增量（0..255；0=回落默认 56）
+    /// </summary>
+    public readonly int BloomPerShot;
+    /// <summary>
+    /// 每逻辑帧热度回正量（0..255；0=回落默认 7）
+    /// </summary>
+    public readonly int BloomDecayPerFrame;
+    /// <summary>
+    /// 霰弹中心收束弹丸数（0..pellets）
+    /// </summary>
+    public readonly int PelletCenterCount;
+    /// <summary>
+    /// 中心收束弹丸散布缩放比（0~1]
+    /// </summary>
+    public readonly float PelletCenterSpreadRatio;
+    /// <summary>
+    /// 装填模式（mag=整匣 / shell=逐发可打断）
+    /// </summary>
+    public readonly string ReloadMode;
+    /// <summary>
+    /// 真实视角后坐上跳角（度/发）
+    /// </summary>
+    public readonly float RecoilPitchPerShot;
+    /// <summary>
+    /// 真实视角后坐水平随机抖动幅度（度/发）
+    /// </summary>
+    public readonly float RecoilYawJitter;
+    /// <summary>
+    /// 真实视角后坐自动回正速率（1/s）
+    /// </summary>
+    public readonly float RecoilRecoverRate;
+    /// <summary>
+    /// 开镜过渡帧数（帧@60Hz；0=瞬时开镜；轻枪快、重枪慢）
+    /// </summary>
+    public readonly int AdsFrames;
    
     public const int __ID__ = -1707954628;
     public override int GetTypeId() => __ID__;
@@ -205,6 +310,27 @@ public sealed partial class Weapon : Luban.BeanBase
         + "partTravel:" + PartTravel + ","
         + "scopeMaxZoom:" + ScopeMaxZoom + ","
         + "boltAction:" + BoltAction + ","
+        + "falloffStart:" + FalloffStart + ","
+        + "falloffEnd:" + FalloffEnd + ","
+        + "minDamageRatio:" + MinDamageRatio + ","
+        + "moveSpeedScale:" + MoveSpeedScale + ","
+        + "aimMoveSpeedScale:" + AimMoveSpeedScale + ","
+        + "fireStanceFrames:" + FireStanceFrames + ","
+        + "headMult:" + HeadMult + ","
+        + "limbMult:" + LimbMult + ","
+        + "hipSpread:" + HipSpread + ","
+        + "firstShotSpread:" + FirstShotSpread + ","
+        + "hipMinSpread:" + HipMinSpread + ","
+        + "moveSpreadWeight:" + MoveSpreadWeight + ","
+        + "bloomPerShot:" + BloomPerShot + ","
+        + "bloomDecayPerFrame:" + BloomDecayPerFrame + ","
+        + "pelletCenterCount:" + PelletCenterCount + ","
+        + "pelletCenterSpreadRatio:" + PelletCenterSpreadRatio + ","
+        + "reloadMode:" + ReloadMode + ","
+        + "recoilPitchPerShot:" + RecoilPitchPerShot + ","
+        + "recoilYawJitter:" + RecoilYawJitter + ","
+        + "recoilRecoverRate:" + RecoilRecoverRate + ","
+        + "adsFrames:" + AdsFrames + ","
         + "}";
     }
 }

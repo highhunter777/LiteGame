@@ -68,6 +68,24 @@ namespace LiteProtocol.MetaWire.Core
 
         /// <summary>轮询当前账号匹配状态与成局票据。</summary>
         public const string MatchPoll = "/matchmaking/status";
+
+        /// <summary>创建自定义候战房（Meta 托管，不连战斗服）。</summary>
+        public const string CustomRoomCreate = "/lobby/custom-rooms/create";
+
+        /// <summary>加入自定义候战房（Meta 托管）。</summary>
+        public const string CustomRoomJoin = "/lobby/custom-rooms/join";
+
+        /// <summary>离开当前自定义候战房。</summary>
+        public const string CustomRoomLeave = "/lobby/custom-rooms/leave";
+
+        /// <summary>查询当前所在自定义候战房状态、席位与开局票据。</summary>
+        public const string CustomRoomCurrent = "/lobby/custom-rooms/current";
+
+        /// <summary>房主开局：由 Meta 分配战斗服并为全员签发 JoinTicket。</summary>
+        public const string CustomRoomStart = "/lobby/custom-rooms/start";
+
+        /// <summary>查询或保存账号 5 套配枪方案（玩家令牌；PUT 强制 expectedRevision CAS）。</summary>
+        public const string Loadouts = "/v1/loadouts";
     }
 
     /// <summary>

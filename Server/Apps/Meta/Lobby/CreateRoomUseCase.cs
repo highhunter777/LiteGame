@@ -66,7 +66,8 @@ namespace Server.Apps.Meta.Lobby
 
         /// <summary>创建房间：出唯一新号 → 按号签发进房票据。结果形状 = 进房票据用例同款（端点零新映射面）。
         /// 签发未获接纳时**释放刚预留的号**（否则非法 template/口令、无容量这些失败会白占保留表）。</summary>
-        public JoinTicketIssueUseCase.Result Create(string accountId, CreateRoomCommand command)
+        public JoinTicketIssueUseCase.Result Create(string accountId, CreateRoomCommand command,
+            int primaryWeaponId = -1, int secondaryWeaponId = -1)
         {
             // 早闸（避免为非法请求出号）：身份与追踪标识格式先验；其余校验归签发用例单源
             if (!FieldValidation.IsValid(accountId, JoinTicketIssueUseCase.MaxFieldBytes)
@@ -100,7 +101,7 @@ namespace Server.Apps.Meta.Lobby
                 ExpectedPlayers = command.ExpectedPlayers,   // 期望人数随票据盖章（开房参数批：房间端按内核容量校验）
                 Template = command.Template,            // 模板名随票据盖章（联机测试房批；口令校验在 Issue 单点）
                 GmKey = command.GmKey,                  // 口令透传给 Issue（唯一校验点）
-            }, requireRoomSlot: true);
+            }, requireRoomSlot: true, primaryWeaponId: primaryWeaponId, secondaryWeaponId: secondaryWeaponId);
 
             if (!(result is JoinTicketIssueUseCase.Result.Accepted))
                 ReleaseReserved(roomId);                // 未签发即释放：失败请求不占号（号未发给任何客户端）

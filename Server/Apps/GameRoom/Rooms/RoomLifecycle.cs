@@ -31,7 +31,7 @@ namespace Server.Apps.GameRoom.Rooms
         }
 
         public RoomInstance OpenRoom(string roomId, int requestedMapId, int requestedExpectedPlayers,
-            string templateId = null)
+            string templateId = null, bool autoStartWhenFull = false)
         {
             if (string.IsNullOrEmpty(roomId)) return null;
             if (_registry.TryGetInstance(roomId, out RoomInstance existing)) return existing;
@@ -55,6 +55,7 @@ namespace Server.Apps.GameRoom.Rooms
             {
                 // 空模板参数 → 配置的 default_template；非空（测试房）→ 按票据盖章的模板
                 RoomConfig cfg = _config.BuildRoomConfig(templateId, roomId, requestedMapId, requestedExpectedPlayers);
+                cfg.AutoStartWhenFull = autoStartWhenFull;
                 // **内核构造也在 try 内**（P0-2）：此前 try 只包配置解析，AddRoom → RoomRuntime 构造抛出的异常会一路窜上权威循环线程（现成触发源：expected_players 超过内核容量， 现两侧已同源校验；此处是不依赖上游校验的兜底）。
                 return AddRoom(cfg, dynamic: true, isHidden: !string.IsNullOrEmpty(templateId));
             }

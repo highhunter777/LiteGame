@@ -1,3 +1,4 @@
+using LiteMath;
 using LiteSim.World;
 using LiteSim.Action;
 using LiteSim.Combat;
@@ -14,8 +15,8 @@ namespace LiteSim.Determinism
     /// </summary>
     public static class SimChecksum
     {
-        internal const uint FnvOffset = 2166136261u;
-        internal const uint FnvPrime = 16777619u;
+        internal const uint FnvOffset = BitMath.FnvOffset32;
+        internal const uint FnvPrime = BitMath.FnvPrime32;
 
         /// <summary>
         /// 全量口径（不含 Frame）：供"跨实例同步位"判定使用 （差分器的全局状态探针与用例断言：两个同种子同输入的世界应逐位同步， 但各跑各的帧号——拿含 Frame 的 checksum 比会永远不等）。

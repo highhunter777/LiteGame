@@ -77,7 +77,8 @@ namespace Server.Apps.Meta.Lobby
         /// <param name="requireRoomSlot">true = 额外要求目标实例的房间表未满（**新建房**路径专用：
         /// 房间普遍坐不满的常态下 RoomCount 会先到 MaxRooms 而 PlayerCount 还没到上限，只看玩家容量
         /// 会给"建不出房"的实例发票据——玩家到房间服只得"房间不可用"）。</param>
-        public Result Issue(string accountId, JoinTicketCommand command, bool requireRoomSlot = false)
+        public Result Issue(string accountId, JoinTicketCommand command, bool requireRoomSlot = false,
+            int primaryWeaponId = -1, int secondaryWeaponId = -1)
         {
             if (!FieldValidation.IsValid(accountId, MaxFieldBytes)
                 || !FieldValidation.IsValid(command?.RequestId, MaxFieldBytes))
@@ -145,7 +146,8 @@ namespace Server.Apps.Meta.Lobby
             }
 
             string ticket = _signer.Issue(accountId, accountId, roomId, chosen.BuildHash, command.MapId,
-                command.ExpectedPlayers, template, _nowMs(), _ticketTtlMs, out long expiresAtMs);
+                command.ExpectedPlayers, template, _nowMs(), _ticketTtlMs, out long expiresAtMs,
+                primaryWeaponId, secondaryWeaponId);
             return new Result.Accepted
             {
                 InstanceId = chosen.InstanceId,

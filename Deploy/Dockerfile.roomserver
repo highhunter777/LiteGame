@@ -7,8 +7,8 @@ WORKDIR /src
 RUN apt-get update && apt-get install -y --no-install-recommends python3 \
     && rm -rf /var/lib/apt/lists/*
 COPY . .
-RUN python3 scripts/codegen/gen-build-hash.py --check-shared \
-    && python3 scripts/build/pack-shared.py --ensure \
+RUN python3 Scripts/codegen/gen-build-hash.py --check-shared \
+    && python3 Scripts/build/pack-shared.py --ensure \
     && dotnet publish Server/Apps/GameRoom/GameRoom.csproj -c Release -o /out/room
 
 FROM mcr.microsoft.com/dotnet/runtime:8.0 AS runtime
@@ -18,4 +18,4 @@ COPY --from=build /out/room/ .
 COPY Assets/GameData/Config/ /app/GameData/Config/
 # 内置缺省配置 = 单机离线形态（lobby/settlement 均关）；compose 挂载部署配置覆盖
 COPY Config/roomserver.json /app/Config/roomserver.json
-ENTRYPOINT ["dotnet", "Server.Apps.GameRoom.dll", "--config", "/app/Config/roomserver.json", "--combat-table", "/app/GameData/Config"]
+ENTRYPOINT ["dotnet", "Server.Apps.GameRoom.dll", "--config", "/app/Config/roomserver.json", "--tables", "/app/GameData/Config"]

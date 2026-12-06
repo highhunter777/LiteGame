@@ -1,19 +1,55 @@
-using LiteGame.Business.Account.Login.Logic.Contracts;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using LiteProtocol.MetaWire;
+using LiteGame.App.Contracts.BattleLifecycle;
+using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteProtocol.MetaWire.Join;
 using LiteProtocol.MetaWire.Lobby;
 using LiteProtocol.MetaWire.Match;
+using LiteProtocol.MetaWire.Matchmaking;
 
 namespace LiteGame.Business.Lobby.Rooms.Logic.Contracts
 {
-    /// <summary>大厅授权端点能力：房间、取票、建房与战绩；不向调用方暴露令牌。</summary>
+    /// <summary>Meta 大厅、自定义房、匹配与战绩 HTTP 客户端端口。</summary>
+    public interface ILobbyMetaClient
+    {
+        UniTask<MetaCall<JoinTicketInfo>> RequestJoinTicketAsync(string accessToken, string roomId,
+            string buildHash, CancellationToken ct = default);
+        UniTask<MetaCall<JoinTicketInfo>> CreateRoomAsync(string accessToken, string buildHash, int mapId = 0,
+            int expectedPlayers = 0, string template = null, string gmKey = null, CancellationToken ct = default);
+        UniTask<MetaCall<IReadOnlyList<LobbyInstanceView>>> ListRoomsAsync(string accessToken,
+            CancellationToken ct = default);
+        UniTask<MetaCall<IReadOnlyList<MatchRecordInfo>>> ListRecentMatchesAsync(string accessToken, int limit,
+            CancellationToken ct = default);
+
+        UniTask<MetaCall<CustomRoomView>> CreateCustomRoomAsync(string accessToken, string buildHash, int mapId = 0,
+            int expectedPlayers = 0, string template = null, string gmKey = null, CancellationToken ct = default);
+        UniTask<MetaCall<CustomRoomView>> JoinCustomRoomAsync(string accessToken, string roomId, string buildHash,
+            CancellationToken ct = default);
+        UniTask<MetaCall<bool>> LeaveCustomRoomAsync(string accessToken, CancellationToken ct = default);
+        UniTask<MetaCall<CustomRoomView>> GetCurrentCustomRoomAsync(string accessToken, CancellationToken ct = default);
+        UniTask<MetaCall<CustomRoomView>> StartCustomRoomAsync(string accessToken, string buildHash,
+            CancellationToken ct = default);
+
+        UniTask<MetaCall<PartyInfo>> CreatePartyAsync(string accessToken, int modeId, CancellationToken ct = default);
+        UniTask<MetaCall<PartyInfo>> JoinPartyAsync(string accessToken, string partyCode, CancellationToken ct = default);
+        UniTask<MetaCall<PartyInfo>> LeavePartyAsync(string accessToken, CancellationToken ct = default);
+        UniTask<MetaCall<PartyInfo>> GetPartyAsync(string accessToken, CancellationToken ct = default);
+        UniTask<MetaCall<MatchTicketStatus>> EnqueueMatchAsync(string accessToken, int modeId, string buildHash,
+            string partyId = null, CancellationToken ct = default);
+        UniTask<MetaCall<MatchTicketStatus>> CancelMatchAsync(string accessToken, string ticketId = null,
+            CancellationToken ct = default);
+        UniTask<MetaCall<MatchTicketStatus>> PollMatchStatusAsync(string accessToken, CancellationToken ct = default);
+    }
+
+    /// <summary>大厅授权会话端口：统一承接房间、自定义候战房、票据、匹配与战绩；不向调用方暴露令牌。</summary>
     public interface ILobbyAccountSession
     {
+        bool IsConfigured { get; }
         string AccountId { get; }
         bool IsLoggedIn { get; }
+        void Logout(string reason);
 
         UniTask<MetaCall<IReadOnlyList<LobbyInstanceView>>> ListRoomsAsync(CancellationToken ct = default);
         UniTask<MetaCall<JoinTicketInfo>> RequestJoinTicketAsync(string roomId, CancellationToken ct = default);
@@ -21,77 +57,104 @@ namespace LiteGame.Business.Lobby.Rooms.Logic.Contracts
             CancellationToken ct = default);
         UniTask<MetaCall<JoinTicketInfo>> CreateRoomTicketAsync(int mapId, int expectedPlayers,
             string template, string gmKey, CancellationToken ct = default);
+        UniTask<MetaCall<JoinTicketInfo>> CreateTestRoomTicketAsync(int mapId, string roomKey,
+            CancellationToken ct = default);
         UniTask<MetaCall<IReadOnlyList<MatchRecordInfo>>> ListRecordsAsync(int limit, CancellationToken ct = default);
-        void Logout(string reason);
+
+        UniTask<MetaCall<CustomRoomView>> CreateCustomRoomAsync(int mapId = 0, int expectedPlayers = 0,
+            CancellationToken ct = default);
+        UniTask<MetaCall<CustomRoomView>> JoinCustomRoomAsync(string roomId, CancellationToken ct = default);
+        UniTask<MetaCall<bool>> LeaveCustomRoomAsync(CancellationToken ct = default);
+        UniTask<MetaCall<CustomRoomView>> GetCurrentCustomRoomAsync(CancellationToken ct = default);
+        UniTask<MetaCall<CustomRoomView>> StartCustomRoomAsync(CancellationToken ct = default);
+
+        UniTask<MetaCall<PartyInfo>> CreatePartyAsync(int modeId = 0, CancellationToken ct = default);
+        UniTask<MetaCall<PartyInfo>> JoinPartyAsync(string partyCode, CancellationToken ct = default);
+        UniTask<MetaCall<PartyInfo>> LeavePartyAsync(CancellationToken ct = default);
+        UniTask<MetaCall<PartyInfo>> GetPartyAsync(CancellationToken ct = default);
+        UniTask<MetaCall<MatchStatusView>> EnqueueAsync(int modeId = 0, string partyId = null,
+            CancellationToken ct = default);
+        UniTask<MetaCall<MatchStatusView>> CancelAsync(string ticketId = null, CancellationToken ct = default);
+        UniTask<MetaCall<MatchStatusView>> PollStatusAsync(CancellationToken ct = default);
     }
 
-    /// <summary>
-    /// Meta 客户端端口（《上云测试专项设计》§2：HTTPS/JSON 四端点）。
-    /// </summary>
-    public interface ILobbyMetaClient
-    {
-        /// <summary>按房间号换 Join Ticket（roomId 空 = 服务端缺省房——快速进入通道；版本不符 409）。</summary>
-        UniTask<MetaCall<JoinTicketInfo>> RequestJoinTicketAsync(string accessToken, string roomId,
-            string buildHash, CancellationToken ct = default);
-
-        /// <summary>创建房间（服务端出唯一新房号并按号签发进房票据——客户端**不发明房号**；响应形状同
-        /// <see cref="JoinTicketInfo"/>；版本不符 409、无容量 503，与进房同码表）。
-        /// <paramref name="mapId"/>／<paramref name="expectedPlayers"/>（开房参数）0 = 未指定——
-        /// 随票据盖章，房间端建房时按表/内核容量校验（越界拒建房）。</summary>
-        UniTask<MetaCall<JoinTicketInfo>> CreateRoomAsync(string accessToken, string buildHash, int mapId = 0,
-            int expectedPlayers = 0, string template = null, string gmKey = null, CancellationToken ct = default);
-
-        /// <summary>房间列表（玩家可见投影：实例 + 房间明细——挑 roomId 换票用）。</summary>
-        UniTask<MetaCall<IReadOnlyList<LobbyInstanceView>>> ListRoomsAsync(string accessToken,
-            CancellationToken ct = default);
-
-        /// <summary>最近战绩（按令牌账号；limit 上限 100，服务端 SettlementMaxQueryLimit 同源）。</summary>
-        UniTask<MetaCall<IReadOnlyList<MatchRecordInfo>>> ListRecentMatchesAsync(string accessToken, int limit,
-            CancellationToken ct = default);
-    }
-
-    /// <summary>
-    /// 大厅页面消费能力：房间列表与联机入场。
-    /// 异步结果与取消由 UniTask 和 CancellationToken 承接。
-    /// </summary>
+    /// <summary>大厅与自定义候战房页面用例端口（LobbyPresenter + RoomPresenter 共用）。</summary>
     public interface ILobbySession
     {
         bool IsConfigured { get; }
         string AccountId { get; }
+        RoomWaitingSnapshot CurrentRoom { get; }
 
-        UniTask<MetaResult<IReadOnlyList<MetaRoomRow>>> ListRoomsAsync(CancellationToken ct = default);
-        UniTask<MetaResult<string>> QuickEnterAsync(CancellationToken ct = default);
-        UniTask<MetaResult<string>> CreateRoomAsync(int mapId, int expectedPlayers, CancellationToken ct = default);
-        UniTask<MetaResult<string>> EnterRoomAsync(string roomId, CancellationToken ct = default);
+        UniTask<MetaCall<IReadOnlyList<MetaRoomRow>>> ListRoomsAsync(CancellationToken ct = default);
+        UniTask<MetaCall<string>> QuickEnterAsync(CancellationToken ct = default);
+        UniTask<MetaCall<string>> CreateRoomAsync(int mapId, int expectedPlayers, CancellationToken ct = default);
+        UniTask<MetaCall<string>> EnterRoomAsync(string roomId, CancellationToken ct = default);
+        BattleLaunchResult EnterMatchWithTicket(string address, string roomId, string ticket);
+
+        UniTask<MetaCall<RoomWaitingSnapshot>> RefreshRoomAsync(CancellationToken ct = default);
+        UniTask<MetaCall<bool>> LeaveRoomAsync(CancellationToken ct = default);
+        UniTask<MetaCall<RoomWaitingSnapshot>> StartRoomAsync(CancellationToken ct = default);
+        BattleLaunchResult EnterStartedBattle();
     }
 
-    /// <summary>
-    /// 纯票据边界（流程域消费）：只提供登录态事实、登出与取票/建房取票，不解析地址、不推进流程、不暴露访问令牌。
-    /// </summary>
-    public interface IRoomTicketSource
+    /// <summary>表现层只读匹配状态投影。</summary>
+    public readonly struct MatchStatusView
     {
-        /// <summary>是否配置了联机入口。</summary>
-        bool IsConfigured { get; }
+        public string Status { get; }
+        public string TicketId { get; }
+        public string RoomId { get; }
+        public string Address { get; }
+        public string Ticket { get; }
 
-        /// <summary>当前登录账号（null = 未登录）。</summary>
-        string AccountId { get; }
+        public MatchStatusView(string status, string ticketId, string roomId,
+            string address = null, string ticket = null)
+        {
+            Status = status ?? string.Empty;
+            TicketId = ticketId ?? string.Empty;
+            RoomId = roomId ?? string.Empty;
+            Address = address ?? string.Empty;
+            Ticket = ticket ?? string.Empty;
+        }
 
-        /// <summary>是否已登录（令牌在手）。</summary>
-        bool IsLoggedIn { get; }
+        public bool HasJoinTicket => !string.IsNullOrEmpty(Address)
+            && !string.IsNullOrEmpty(RoomId)
+            && !string.IsNullOrEmpty(Ticket);
+    }
 
-        /// <summary>清登录态（不落令牌原文）。</summary>
-        void Logout(string reason);
+    /// <summary>候战自定义房快照（Meta 视图直投，供 RoomPresenter 与 Page_RoomView 消费）。</summary>
+    public sealed class RoomWaitingSnapshot
+    {
+        public string RoomId { get; }
+        public string Status { get; }
+        public bool IsOwner { get; }
+        public int ExpectedPlayers { get; }
+        public IReadOnlyList<RoomWaitingSeat> Seats { get; }
+        public bool ReadyToEnterBattle { get; }
 
-        /// <summary>按房间号换票（roomId 空 = 服务端缺省房）。</summary>
-        UniTask<MetaCall<JoinTicketInfo>> RequestJoinTicketAsync(string roomId, CancellationToken ct = default);
+        public RoomWaitingSnapshot(bool isOwner, int expectedPlayers, IEnumerable<RoomWaitingSeat> seats,
+            string roomId = null, string status = "waiting", bool readyToEnterBattle = false)
+        {
+            RoomId = roomId ?? string.Empty;
+            Status = status ?? string.Empty;
+            IsOwner = isOwner;
+            ExpectedPlayers = expectedPlayers;
+            Seats = seats != null ? new List<RoomWaitingSeat>(seats).AsReadOnly() : Array.Empty<RoomWaitingSeat>();
+            ReadyToEnterBattle = readyToEnterBattle;
+        }
+    }
 
-        /// <summary>按注入的默认模板/口令建房取票。</summary>
-        UniTask<MetaCall<JoinTicketInfo>> CreateRoomTicketAsync(int mapId = 0, int expectedPlayers = 0,
-            CancellationToken ct = default);
+    public readonly struct RoomWaitingSeat
+    {
+        public long PlayerId { get; }
+        public string Name { get; }
+        public bool Online { get; }
 
-        /// <summary>按云端测试房规则建房并取票。</summary>
-        UniTask<MetaCall<JoinTicketInfo>> CreateTestRoomTicketAsync(int mapId, string roomKey,
-            CancellationToken ct = default);
+        public RoomWaitingSeat(long playerId, string name, bool online)
+        {
+            PlayerId = playerId;
+            Name = name ?? string.Empty;
+            Online = online;
+        }
     }
 
     public readonly struct LobbyMapOption

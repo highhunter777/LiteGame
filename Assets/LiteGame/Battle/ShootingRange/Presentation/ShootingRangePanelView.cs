@@ -9,7 +9,7 @@ namespace LiteGame.Battle.ShootingRange.Presentation
     /// </summary>
     public sealed class ShootingRangePanelView : MonoBehaviour
     {
-        public const string PrefabLocation = "Assets/LiteGame/Battle/Content/Hud/Hud_ShootingRangePanel.prefab";
+        public const string PrefabLocation = LiteGame.App.Contracts.AssetKeys.UI.HudShootingRangePanel;
 
         [SerializeField] private Button _toggleButton;
         [SerializeField] private GameObject _bodyRoot;

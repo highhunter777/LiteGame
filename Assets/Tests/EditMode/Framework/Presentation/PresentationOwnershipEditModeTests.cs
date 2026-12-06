@@ -189,38 +189,6 @@ namespace LiteGame.Tests.EditMode
         }
 
         [Test]
-        public void 序列帧_按UIClock步进_暂停不推进()
-        {
-            var go = Scope.CreateGameObject("anim", typeof(RectTransform), typeof(Image));
-            var anim = go.AddComponent<AnimatedImage>();
-            var tex = new Texture2D(2, 2);
-            anim.Frames = new[] { Sprite.Create(tex, new Rect(0, 0, 2, 2), Vector2.one * 0.5f),
-                                  Sprite.Create(tex, new Rect(0, 0, 2, 2), Vector2.one * 0.5f) };
-            anim.Fps = 10f;
-
-            // 反射驱动私有 OnEnable/Update（EditMode 不派发引擎消息——与 AppLifetime 用例同口径）
-            typeof(AnimatedImage).GetMethod("OnEnable", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-                ?.Invoke(anim, null);
-
-            var clock = new FakeUIClock { ScaledDelta = 0.5f };  // 0.5s > 1/10s——步进必然推进
-            UIAnimationClock.Bind(clock);
-
-            typeof(AnimatedImage).GetMethod("Update", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-                ?.Invoke(anim, null);
-            var image = go.GetComponent<Image>();
-            Assert.NotNull(image.sprite, "UIClock 步进驱动序列帧");
-
-            clock.ScaledDelta = 0f;                              // 暂停
-            typeof(AnimatedImage).GetMethod("Update", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-                ?.Invoke(anim, null);
-            Assert.NotNull(image.sprite, "暂停时保持当前帧（时停语义——不崩不回退）");
-
-            foreach (var s in anim.Frames) UnityEngine.Object.DestroyImmediate(s);
-            UnityEngine.Object.DestroyImmediate(tex);
-            UIAnimationClock.ResetForEditorReload();
-        }
-
-        [Test]
         public void 旋转件_按UIClock步进_暂停不推进()
         {
             var go = Scope.CreateGameObject("spin", typeof(RectTransform), typeof(Image));

@@ -1,4 +1,4 @@
-using LiteGame.App.GameFlow.Battle;
+using LiteGame.App.Flow.Battle;
 using LiteGame.Battle.Session.Online.Logic.Diagnostics;
 using LiteGame.Battle.Session.Entry;
 using System;
@@ -16,10 +16,10 @@ using LiteGame.Dev.Tunables;
 using LiteGame.Battle.Session;
 using LiteGame.Bootstrap;
 
-using LiteFramework.Core.Command;
+using LiteFramework.Services.Command;
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Logging;
-using LiteFramework.Hosting.Lifecycle;
+using LiteFramework.Adapters.Unity;
 
 
 
@@ -92,9 +92,6 @@ namespace LiteGame.Tests.EditMode
             Assert.IsTrue(executed, error);
             Assert.IsTrue(result.Ok);
             Assert.AreEqual("probe-ok", result.Detail);
-            Assert.AreEqual(1, _kernel.Audit.Count);
-            Assert.AreEqual(typeof(DebugKernelProbeCommand), _kernel.Audit[0].CommandType);
-            Assert.IsTrue(_kernel.Audit[0].Ok);
         }
 
         [Test]
@@ -172,9 +169,9 @@ namespace LiteGame.Tests.EditMode
                 BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static), "RequestDirect 已移除");
             Assert.IsNull(typeof(TestModeRuntime).GetMethod("TakeDirectRequest",
                 BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static), "TakeDirectRequest 已移除");
-            Assert.IsNull(typeof(ProcedureMatch).GetField("TestToken",
+            Assert.IsNull(typeof(ProcedureBattle).GetField("TestToken",
                 BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static), "TestToken 已移除");
-            Assert.IsNull(typeof(ProcedureMatch).GetField("DefaultRoomId",
+            Assert.IsNull(typeof(ProcedureBattle).GetField("DefaultRoomId",
                 BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static), "Room-A 常量已移除");
             Assert.IsNull(typeof(DevStartupConfig).GetField("UseLocalServer",
                 BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance), "UseLocalServer 已移除");

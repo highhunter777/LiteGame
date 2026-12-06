@@ -6,7 +6,7 @@ using Cysharp.Threading.Tasks;
 using LiteFramework.Adapters.Newtonsoft;
 using LiteFramework.Adapters.Unity;
 using LiteFramework.Adapters.YooAsset;
-using LiteFramework.Core.IO;
+using LiteFramework.Services.IO;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -84,17 +84,14 @@ namespace LiteGame.Tests.UI.PlayMode
         }
 
         [UnityEngine.TestTools.UnityTest]
-        public System.Collections.IEnumerator ExternalUninitializedPackage_RejectCandidateWithoutMutation_AndOwnerCanInitialize()
+        public System.Collections.IEnumerator ExternalUninitializedPackage_OwnerCanInitializeAndAdoptedPreservesPackage()
         {
             if (!YooAsset.YooAssets.IsInitialized) YooAsset.YooAssets.Initialize();
             Assert.IsFalse(YooAsset.YooAssets.TryGetPackage(YooAssetContentService.DefaultPackageName, out _), "fixture requires no preexisting package");
             var package = _externalPackage = YooAsset.YooAssets.CreatePackage(YooAssetContentService.DefaultPackageName);
             var content = NewContent();
-            var candidate = new LiteFramework.Services.Content.Release.ReleaseManifest { ReleaseId = "external-test" };
             try
             {
-                Assert.AreEqual(YooAsset.EOperationStatus.None, package.InitializeStatus);
-                Assert.Throws<InvalidOperationException>(() => content.InitializeCandidateAsync(candidate, "test-candidate").GetAwaiter().GetResult());
                 Assert.AreEqual(YooAsset.EOperationStatus.None, package.InitializeStatus);
                 yield return content.ShutdownAsync().ToCoroutine();
                 content.Dispose();

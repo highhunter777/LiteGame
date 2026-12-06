@@ -92,35 +92,6 @@ namespace LiteGame.HotFramework.UI.Anim
                 .SetLink(g.gameObject, LinkBehaviour.KillOnDisable));
         }
 
-        /// <summary>闪烁：一次性高亮回落（指定高亮色 → 原色）。完成态 = 原色——
-        /// 与 <see cref="UIFxHandle"/> 的"完成态即基线"复位契约一致。</summary>
-        public static UIFxHandle Flash(Graphic g, float duration = UIFxDefaults.FlashDuration)
-            => Flash(g, Color.white, duration);
-
-        /// <summary>闪烁：指定高亮色一次性回落到原色。</summary>
-        public static UIFxHandle Flash(Graphic g, Color flashColor, float duration = UIFxDefaults.FlashDuration)
-        {
-            if (g == null || _reduceMotion || duration <= 0f) return UIFxHandle.Empty;
-            var c = g.color;
-            return new UIFxHandle(g.DOColor(c, duration)
-                .From(flashColor)
-                .SetUpdate(UpdateType.Manual, true)
-                .SetLink(g.gameObject, LinkBehaviour.KillOnDisable));
-        }
-
-        /// <summary>位移入场：从 offset 相对位滑回原位。完成态 = 原 anchoredPosition。
-        /// 起点 = 原位 + offset、终点 = 原位（显式 <c>.From(原位 + offset)</c>，"完成态即基线"可证）。</summary>
-        public static UIFxHandle Slide(RectTransform rt, Vector2 offset, float duration = UIFxDefaults.SlideDuration)
-        {
-            if (rt == null || _reduceMotion || duration <= 0f) return UIFxHandle.Empty;
-            Vector2 origin = rt.anchoredPosition;
-            return new UIFxHandle(rt.DOAnchorPos(origin, duration)
-                .From(origin + offset)
-                .SetEase(Ease.OutExpo)
-                .SetUpdate(UpdateType.Manual, true)
-                .SetLink(rt.gameObject, LinkBehaviour.KillOnDisable));
-        }
-
         /// <summary>按钮按压/抬起缩放反馈：pressed=true 缩到 pressedScale，pressed=false 回弹到 1.0。</summary>
         public static UIFxHandle PressScale(
             RectTransform rt,
@@ -140,96 +111,6 @@ namespace LiteGame.HotFramework.UI.Anim
                 .SetEase(Ease.OutQuad)
                 .SetUpdate(UpdateType.Manual, true)
                 .SetLink(rt.gameObject, LinkBehaviour.KillOnDisable));
-        }
-
-        /// <summary>缩放淡入弹出：从 fromScale/fromAlpha 落回原缩放与原透明度（完成态即基线）。</summary>
-        public static UIFxHandle Pop(
-            RectTransform rt,
-            CanvasGroup cg = null,
-            float fromScale = UIFxDefaults.TacticalPopFromScale,
-            float duration = UIFxDefaults.FastDuration,
-            float fromAlpha = 0f,
-            float delay = 0f)
-        {
-            if (rt == null || _reduceMotion || duration <= 0f) return UIFxHandle.Empty;
-            Vector3 originScale = rt.localScale;
-            Sequence seq = DOTween.Sequence();
-            seq.Join(rt.DOScale(originScale, duration).From(originScale * fromScale).SetEase(Ease.OutCubic));
-            if (cg != null)
-            {
-                float originAlpha = cg.alpha;
-                seq.Join(cg.DOFade(originAlpha, duration).From(fromAlpha).SetEase(Ease.OutCubic));
-            }
-
-            if (delay > 0f) seq.SetDelay(delay);
-            seq.SetUpdate(UpdateType.Manual, true)
-                .SetLink(rt.gameObject, LinkBehaviour.KillOnDisable);
-            return new UIFxHandle(seq);
-        }
-
-        /// <summary>列表项阶梯滑入：最多前 maxItems 项按 step 间隔依次滑回原位（完成态即基线）。</summary>
-        public static UIFxHandle StaggerSlide(
-            IReadOnlyList<RectTransform> items,
-            Vector2 offset,
-            float duration = UIFxDefaults.StandardDuration,
-            float step = UIFxDefaults.StaggerStep,
-            int maxItems = UIFxDefaults.StaggerMaxItems)
-        {
-            if (items == null || items.Count == 0 || _reduceMotion || duration <= 0f) return UIFxHandle.Empty;
-
-            int limit = Mathf.Min(items.Count, Mathf.Max(1, maxItems));
-            Sequence seq = DOTween.Sequence();
-            GameObject linkOwner = null;
-            int added = 0;
-
-            for (int i = 0; i < limit; i++)
-            {
-                RectTransform rt = items[i];
-                if (rt == null) continue;
-                if (linkOwner == null) linkOwner = rt.gameObject;
-
-                float at = added * Mathf.Max(0f, step);
-                Vector2 origin = rt.anchoredPosition;
-                seq.Insert(at, rt.DOAnchorPos(origin, duration).From(origin + offset).SetEase(Ease.OutExpo));
-                if (rt.TryGetComponent<CanvasGroup>(out var cg))
-                {
-                    float baseAlpha = cg.alpha;
-                    seq.Insert(at, cg.DOFade(baseAlpha, duration).From(0f).SetEase(Ease.OutExpo));
-                }
-
-                added++;
-            }
-
-            if (added == 0)
-            {
-                seq.Kill(false);
-                return UIFxHandle.Empty;
-            }
-
-            seq.SetUpdate(UpdateType.Manual, true)
-                .SetLink(linkOwner, LinkBehaviour.KillOnDisable);
-            return new UIFxHandle(seq);
-        }
-
-        /// <summary>数值滚动（CountUp）：format 为格式化委托（如 v => ((int)v).ToString()）。
-        /// 完成态 = 目标文本（from→to 滚完）。</summary>
-        public static UIFxHandle CountUp(TMPro.TMP_Text label, float from, float to, float duration, System.Func<float, string> format)
-        {
-            if (label == null || format == null) return UIFxHandle.Empty;
-            if (_reduceMotion || duration <= 0f)
-            {
-                label.text = format(to);
-                return UIFxHandle.Empty;
-            }
-
-            return new UIFxHandle(DOTween.To(() => from, v =>
-                {
-                    from = v;
-                    label.text = format(v);
-                }, to, duration)
-                .SetEase(Ease.OutQuad)
-                .SetUpdate(UpdateType.Manual, true)
-                .SetLink(label.gameObject, LinkBehaviour.KillOnDisable));
         }
 
         /// <summary>

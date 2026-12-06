@@ -78,24 +78,4 @@ def check_consistency(root):
     cli = root / "Scripts" / "deploy" / "gm.py"
     if cli.is_file() and "_gm_contract" not in cli.read_text(encoding="utf-8", errors="replace"):
         violations.append("Scripts/deploy/gm.py does not read the GM contract (_gm_contract)")
-
-    manifest = root / "Scripts" / "gate" / "toolchain.json"
-    if manifest.is_file():
-        try:
-            payload = json.loads(manifest.read_text(encoding="utf-8"))
-        except (OSError, ValueError) as exc:
-            violations.append(f"toolchain manifest unreadable for GM enum check: {exc}")
-        else:
-            for tool in payload.get("tools", []):
-                if tool.get("id") != "deploy.gm":
-                    continue
-                values = set()
-                for arg in tool.get("args") or []:
-                    if arg.get("name") == "action":
-                        values = set(arg.get("values") or [])
-                if values and values != names:
-                    violations.append(
-                        "GM contract actions != toolchain.json deploy.gm action enum "
-                        f"(contract-only: {sorted(names - values)}; manifest-only: {sorted(values - names)})"
-                    )
     return violations

@@ -4,8 +4,8 @@ using System.Threading;
 
 using NUnit.Framework;
 using UnityEngine.TestTools;
-using LiteGame.App.GameFlow.Stages;
-using LiteGame.App.GameFlow.Recovery;
+using LiteGame.App.Flow.Stages;
+using LiteGame.App.Flow.Recovery;
 
 
 namespace LiteGame.Tests.EditMode
@@ -24,7 +24,7 @@ namespace LiteGame.Tests.EditMode
                 Assert.IsTrue(rig.Session.QuickEnterAsync().GetAwaiter().GetResult().Ok, "取票成功（前置）");
                 rig.Machine.Advance();
                 ControlledMatchSession account = rig.Accounts.Last;
-                Assert.AreEqual(ProcedureId.Match, rig.Machine.Current, "Match 已入场（前置）");
+                Assert.AreEqual(ProcedureId.Battle, rig.Machine.Current, "Battle 已入场（前置）");
                 Assert.AreEqual(1, rig.Accounts.CreateCount, "已建连等待 JoinAck（前置）");
                 Assert.IsTrue(harness.Feedback.IsLoading, "进房等待场遮罩在场（前置）");
                 Assert.IsFalse(rig.Machine.HasPending, "JoinAck 未到，本阶段仍在等待（前置）");
@@ -51,7 +51,7 @@ namespace LiteGame.Tests.EditMode
                 // 完成信号已发出，但观察者要等阶段真正回 Main 才释放：此刻占用仍拒新入场。
                 Assert.IsTrue(rig.Lifetime.IsBusy, "清理完成前占用仍被拒绝");
                 int tickets = rig.Client.TicketCalls;
-                MetaResult<string> busy = rig.Session.QuickEnterAsync().GetAwaiter().GetResult();
+                MetaCall<string> busy = rig.Session.QuickEnterAsync().GetAwaiter().GetResult();
                 Assert.IsFalse(busy.Ok, "清理完成前再次入场被拒");
                 Assert.AreEqual("room.flow-busy", busy.Reason, "拒绝原因是稳定忙结果");
                 Assert.AreEqual(tickets, rig.Client.TicketCalls, "被拒的入场不得取票");
@@ -64,10 +64,10 @@ namespace LiteGame.Tests.EditMode
                 Assert.IsFalse(rig.Lifetime.IsBusy, "观察者最终释放操作占用");
                 Assert.AreEqual(1, account.DisposeCount, "会话不得被重复释放");
 
-                MetaResult<string> again = rig.Session.QuickEnterAsync().GetAwaiter().GetResult();
+                MetaCall<string> again = rig.Session.QuickEnterAsync().GetAwaiter().GetResult();
                 Assert.IsTrue(again.Ok, "占用释放后放行重新入场");
                 Assert.AreEqual(tickets + 1, rig.Client.TicketCalls, "放行后确实重新取票");
-                Assert.AreEqual(ProcedureId.Match, rig.Machine.PendingId, "重新入场排队 Match");
+                Assert.AreEqual(ProcedureId.Battle, rig.Machine.PendingId, "重新入场排队 Battle");
             }
             finally
             {

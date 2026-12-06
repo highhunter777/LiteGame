@@ -1,5 +1,5 @@
 using LiteFramework;
-using LiteFramework.Core.Command;
+using LiteFramework.Services.Command;
 using LiteGame.Dev.WeakNet.Profile;
 
 namespace LiteGame.Dev.WeakNet.Commands

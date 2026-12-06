@@ -143,6 +143,8 @@ namespace Server.Features.Room.Hosting
                 MapId = f.MapId,
                 ExpectedPlayers = f.ExpectedPlayers,
                 Template = f.Template,
+                PrimaryWeaponId = f.PrimaryWeaponId,
+                SecondaryWeaponId = f.SecondaryWeaponId,
                 Rejection = JoinTicketRejection.None,
             };
         }

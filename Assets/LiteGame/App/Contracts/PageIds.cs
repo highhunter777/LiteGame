@@ -8,6 +8,7 @@ namespace LiteGame.App.Contracts
         public const int Page_Result = 14;
         public const int Page_Settings = 15;
         public const int Page_Records = 16;
+        public const int Page_Loadout = 17;
         public const int Page_Offline = 18;
         public const int Tmp_Dialog_201 = 201;
         public const int Tmp_Loading = 202;

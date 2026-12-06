@@ -1,3 +1,4 @@
+using LiteMath;
 using LiteGame.App.Contracts;
 using LiteGame.Battle.Session.Logic.Contracts;
 using LiteGame.Battle.Session.Online.Logic.Identity;
@@ -6,7 +7,6 @@ using LiteGame.Battle.Simulation.StateMirror.Logic;
 using System;
 using LiteFramework.Core.Logging;
 using LiteSim.Combat.Config;
-using LiteSim.Determinism;
 using LiteSim.Map;
 using LiteSim.Match;
 using LiteSim.Weapon;
@@ -96,7 +96,7 @@ namespace LiteGame.Battle.Session.Online.Logic
             {
                 ApplyRules(_mirror.State.Match.GmFlags, rulesBound);
                 if (!mismatch && LocalEntityId != 0L)
-                    LiteCodec.Snapshot.BinarySnapshotCodec.CopyPrivateAndMatch(_mirror.State, Sim.State, LocalEntityId);
+                    LiteSync.Snapshot.BinarySnapshotCodec.CopyPrivateAndMatch(_mirror.State, Sim.State, LocalEntityId);
             }
             if (mismatch) ReconcileCount++;
             return mismatch;

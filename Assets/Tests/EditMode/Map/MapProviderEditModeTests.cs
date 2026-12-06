@@ -4,7 +4,7 @@ using LiteGame;
 using NUnit.Framework;
 using LiteGame.Battle.World.Map.Logic;
 
-using LiteGame.App.Content.Config;
+using LiteGame.App.Config;
 
 
 namespace LiteGame.Tests.EditMode

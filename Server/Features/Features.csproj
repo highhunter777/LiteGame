@@ -21,10 +21,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="LiteGame.Math" Version="0.1.0" />
     <PackageReference Include="LiteGame.Sim" Version="0.1.0" />
     <PackageReference Include="LiteGame.Net" Version="0.1.0" />
     <PackageReference Include="LiteGame.Protocol" Version="0.1.0" />
     <PackageReference Include="LiteGame.Codec" Version="0.1.0" />
+    <PackageReference Include="LiteGame.Sync" Version="0.1.0" />
   </ItemGroup>
 
   <!-- GameRoom and ReplayTool compile against the same room table readers. -->

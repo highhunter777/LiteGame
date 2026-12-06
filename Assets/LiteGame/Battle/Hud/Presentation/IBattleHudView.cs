@@ -1,4 +1,3 @@
-using LiteGame.HotFramework.UI.Pages;
 using LiteGame.HotFramework.UI.Widgets;
 using TMPro;
 using UnityEngine;

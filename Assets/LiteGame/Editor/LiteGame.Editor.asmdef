@@ -9,13 +9,11 @@
     "LiteGame.Adapters.Dev",
     "LiteGame.Dev.WeakNet",
     "LiteGame.Editor.Core",
-    "LiteGame.Editor.Toolchain",
     "HybridCLR.Editor",
     "LiteNet",
     "LiteProtocol",
     "LiteSim",
     "LiteSim.Editor",
-    "DisciplineScanner.Editor",
     "Luban.Runtime",
     "UniTask",
     "Unity.TextMeshPro",
@@ -26,7 +24,9 @@
     "LiteGame.Logic.Battle",
     "LiteGame.Presentation.Battle",
     "LiteGame.Logic.Business",
-    "LiteGame.Presentation.Business"
+    "LiteGame.Presentation.Business",
+    "LiteMath",
+    "LiteSync"
   ],
   "includePlatforms": [
     "Editor"

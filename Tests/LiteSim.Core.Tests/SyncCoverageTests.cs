@@ -1,3 +1,4 @@
+using LiteMath;
 using LiteSim.World;
 using LiteSim.Weapon;
 using LiteSim.Determinism;
@@ -7,7 +8,7 @@ using System.Reflection;
 using LiteSim;
 using Xunit;
 
-using LiteCodec.Snapshot;
+using LiteSync.Snapshot;
 using LiteSim.Action;
 using LiteSim.Combat;
 using LiteSim.Inventory;

@@ -1,4 +1,5 @@
-using LiteSim.Determinism;
+using LiteMath;
+using LiteSim.Weapon;
 
 namespace LiteSim.Combat.Shooting
 {
@@ -25,30 +26,58 @@ namespace LiteSim.Combat.Shooting
         /// <summary>开镜满速移动时的基础散布权重（占开镜最大散布的比例）。</summary>
         public const float AdsMoveSpreadWeight = 0.20f;
 
-        /// <summary>
-        /// 计算当前有效散布角（度）：单弹丸武器在静止且热度归零时首发严格 0°（必中准心）；
-        /// 连发按热度线性扩圈、移动按速度叠加底噪、多弹丸武器（霰弹）始终保留基础弹丸散布。
-        /// </summary>
+        /// <summary>按武器定制参数计算当前有效散布角（度），含开镜过渡进度插值。</summary>
+        public static float ComputeEffectiveSpreadDegrees(in WeaponDef def, bool aiming,
+            in SimVector3 vel, float moveSpeed, byte bloom, float hipSpreadFactor, float adsProgress = 1f)
+        {
+            float refMoveSpeed = def.MoveSpeedScale > 0f ? moveSpeed * def.MoveSpeedScale : moveSpeed;
+            return ComputeEffectiveSpreadDegrees(
+                def.Spread, def.HipSpread, def.FirstShotSpread, def.HipMinSpread, def.MoveSpreadWeight,
+                aiming, in vel, refMoveSpeed, bloom, hipSpreadFactor, def.Pellets, adsProgress);
+        }
+
+        /// <summary>兼容旧签名：使用默认腰射倍率与全局移动底噪权重。</summary>
         public static float ComputeEffectiveSpreadDegrees(float baseSpreadDeg, bool aiming,
             in SimVector3 vel, float moveSpeed, byte bloom, float hipSpreadFactor, int pellets = 1)
+            => ComputeEffectiveSpreadDegrees(baseSpreadDeg, 0f, 0f, 0f, 0f, aiming, in vel, moveSpeed,
+                bloom, hipSpreadFactor, pellets, 1f);
+
+        /// <summary>
+        /// 计算当前有效散布角（度）：支持按武器独立的腰射角、静止首发/腰射保底散布、移动底噪权重、开镜过渡插值与多弹丸基础分布。
+        /// </summary>
+        public static float ComputeEffectiveSpreadDegrees(float baseSpreadDeg, float hipSpreadDeg,
+            float firstShotSpreadDeg, float hipMinSpreadDeg, float moveSpreadWeight,
+            bool aiming, in SimVector3 vel, float moveSpeed, byte bloom, float hipSpreadFactor,
+            int pellets = 1, float adsProgress = 1f)
         {
             if (baseSpreadDeg <= 0f) return 0f;
-            float maxSpread = aiming ? baseSpreadDeg : baseSpreadDeg * hipSpreadFactor;
+            float adsT = adsProgress < 0f ? 0f : (adsProgress > 1f ? 1f : adsProgress);
+            float hipMax = hipSpreadDeg > 0f ? hipSpreadDeg : baseSpreadDeg * hipSpreadFactor;
+            float maxSpread = !aiming ? hipMax : (adsT >= 1f ? baseSpreadDeg : hipMax + (baseSpreadDeg - hipMax) * adsT);
 
             // 多弹丸（霰弹）：始终保持基础弹丸分布，连发热度在其上微幅放大。
             if (pellets > 1)
                 return maxSpread * (1f + (bloom / 255f) * 0.25f);
+
+            float adsFloor = firstShotSpreadDeg;
+            float hipFloor = hipMinSpreadDeg > 0f ? hipMinSpreadDeg : firstShotSpreadDeg;
+            float minFloor = !aiming ? hipFloor : (adsT >= 1f ? adsFloor : hipFloor + (adsFloor - hipFloor) * adsT);
+            if (minFloor < 0f) minFloor = 0f;
+            if (minFloor > maxSpread) minFloor = maxSpread;
 
             float hSpeed = SimMath.Sqrt(SimMath.MulAdd2(vel.X, vel.X, vel.Z, vel.Z));
             float moveRatio = hSpeed > StationarySpeedEpsilon && moveSpeed > 0f
                 ? hSpeed / moveSpeed : 0f;
             if (moveRatio > 1f) moveRatio = 1f;
 
-            float moveFactor = moveRatio * (aiming ? AdsMoveSpreadWeight : HipMoveSpreadWeight);
+            float hipWeight = moveSpreadWeight > 0f ? moveSpreadWeight : HipMoveSpreadWeight;
+            float adsWeight = hipWeight * (AdsMoveSpreadWeight / HipMoveSpreadWeight);
+            float activeWeight = !aiming ? hipWeight : (adsT >= 1f ? adsWeight : hipWeight + (adsWeight - hipWeight) * adsT);
+            float moveFactor = moveRatio * activeWeight;
             float bloomFactor = bloom / 255f;
             float totalFactor = moveFactor + bloomFactor;
             if (totalFactor > 1f) totalFactor = 1f;
-            return maxSpread * totalFactor;
+            return minFloor + (maxSpread - minFloor) * totalFactor;
         }
 
         /// <summary>瞄准方向近竖直阈值（水平投影长度 ≤ 本值时换 x 轴参考——(dz,0,−dx) 在竖直向退化）。</summary>

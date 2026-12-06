@@ -58,23 +58,5 @@ class BuildPlayerPlatformContractTests(unittest.TestCase):
         self.assertIn("BuildTarget.StandaloneWindows64", self.mod.bundles_cs(WINDOWS))
 
 
-
-class ToolchainBuildCommandTests(unittest.TestCase):
-    """toolchain.py build 入口参数契约（-Profile 单横线 bug 的回归钉）。"""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.mod = load_module("toolchain_under_test", TOOLCHAIN)
-
-    def test_build_command_uses_double_dash_profile(self):
-        command = self.mod.build_command("BuildProfiles/android-il2cpp.json")
-        self.assertIn("--profile", command)
-        self.assertNotIn("-Profile", command)
-        index = command.index("--profile")
-        self.assertEqual(command[index + 1], "BuildProfiles/android-il2cpp.json")
-        self.assertTrue(command[1].endswith("build-player.py"))
-
-
-
 if __name__ == "__main__":
     unittest.main()

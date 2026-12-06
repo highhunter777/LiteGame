@@ -1,4 +1,5 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
+using LiteMath;
 using System;
 using System.Collections.Generic;
 using LiteFramework.Adapters.Unity;
@@ -6,7 +7,6 @@ using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteGame.Battle.Simulation.Prediction.Logic;
 using LiteSim.Combat.Config;
 using LiteSim.Combat.Events;
-using LiteSim.Determinism;
 using LiteSim.Pipeline;
 using LiteSim.World;
 using UnityEngine;
@@ -18,7 +18,7 @@ namespace LiteGame.Dev.Diagnostics
     /// 1) 人形多胶囊受击盒（与 <see cref="LiteSim.Combat.Shooting.SimRaycast"/> 同源局部坐标与 Yaw 变换）；
     /// 2) 测试弹道射线与命中点标记（Game 视图与 Scene 视图均可见，不依赖 Gizmos 开关）。
     /// </summary>
-    public sealed class BattleHeadshotDebugDrawer : IHitFeedbackConsumer, IDisposable
+    public sealed class BattleHeadshotDebugDrawer : IDisposable
     {
         private const int CircleSegments = 16;
         private const float RayLifetimeSeconds = 1.2f;

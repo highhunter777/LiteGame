@@ -133,7 +133,7 @@ namespace LiteNet.Tests
             {
                 Ok = true, Seed = 77, ConfigHash = 42, BuildHash = "hash-1",
                 SnapshotPayload = Google.Protobuf.ByteString.CopyFrom(
-                    LiteCodec.Snapshot.BinarySnapshotEncoder.EncodeFullCopy(100, new LiteSim.World.WorldState { Frame = 100 }, 0, 0L)),
+                    LiteSync.Snapshot.BinarySnapshotEncoder.EncodeFullCopy(100, new LiteSim.World.WorldState { Frame = 100 }, 0, 0L)),
             }));
             Assert.Equal(ClientSessionPhase.Restoring, c.Phase);
             Assert.Equal(1, responses);

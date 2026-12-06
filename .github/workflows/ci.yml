@@ -84,7 +84,7 @@ jobs:
       - name: 配置生成物新鲜度（仅 Windows 跑一次）
         if: matrix.os == 'windows-latest'
         shell: pwsh
-        run: python Scripts/toolchain.py generate config --check
+        run: python Scripts/codegen/gen-config.py --check
 
       - name: L0 依赖与秘密扫描（仅 windows 跑一次）
         if: matrix.os == 'windows-latest'

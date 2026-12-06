@@ -3,8 +3,9 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
-using LiteFramework;
-using LiteFramework.Core.Command;
+using LiteFramework;
+
+using LiteFramework.Services.Command;
 using LiteFramework.Core.Scope;
 using LiteFramework.Services.Scene;
 

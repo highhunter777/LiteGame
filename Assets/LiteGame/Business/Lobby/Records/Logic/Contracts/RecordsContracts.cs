@@ -7,7 +7,7 @@ namespace LiteGame.Business.Lobby.Records.Logic.Contracts
 {
     public interface IRecordsQuery
     {
-        UniTask<MetaResult<IReadOnlyList<MetaRecordRow>>> ListRecordsAsync(CancellationToken ct = default);
+        UniTask<MetaCall<IReadOnlyList<MetaRecordRow>>> ListRecordsAsync(CancellationToken ct = default);
     }
 
     /// <summary>战绩行（最近 N 局；时间已按本地时区格式化）。</summary>

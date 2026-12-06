@@ -124,18 +124,27 @@ namespace Server.Features.Room.Tables
             int count = 0;
             foreach (cfg.Weapon row in tables.TbWeapon.DataList)
             {
-                if (row.FireMode != WeaponCatalogPort.FireModeAuto && row.FireMode != WeaponCatalogPort.FireModeSemi)
-                    throw new InvalidDataException($"tbweapon id={row.Id} 非法 fire_mode：'{row.FireMode}'（合法集 auto/semi）");
-                if (row.Slot < 0 || row.Slot >= SimConstants.WeaponSlotsPerEntity)
-                    throw new InvalidDataException($"tbweapon id={row.Id} slot 越界：{row.Slot}（槽数 {SimConstants.WeaponSlotsPerEntity}）");
-                if (row.Pellets < 1)
-                    throw new InvalidDataException($"tbweapon id={row.Id} pellets 非法：{row.Pellets}（≥1——零弹丸＝哑枪，错表必两端分叉）");
-                if (row.MaxReserveAmmo != 0 && row.MaxReserveAmmo < row.ReserveAmmo)
-                    throw new InvalidDataException($"tbweapon id={row.Id} max_reserve_ammo 非法：{row.MaxReserveAmmo}（0=无限；否则 ≥ reserve_ammo {row.ReserveAmmo}）");
+                string rowError = WeaponCatalogPort.ValidateRowValues(
+                    row.Id, row.FireMode, row.Slot, row.Pellets, row.ReserveAmmo, row.MaxReserveAmmo,
+                    row.FalloffStart, row.FalloffEnd, row.MinDamageRatio,
+                    row.MoveSpeedScale, row.AimMoveSpeedScale, row.FireStanceFrames,
+                    row.HeadMult, row.LimbMult, row.HipSpread, row.FirstShotSpread, row.HipMinSpread,
+                    row.MoveSpreadWeight, row.BloomPerShot, row.BloomDecayPerFrame,
+                    row.PelletCenterCount, row.PelletCenterSpreadRatio, row.ReloadMode, row.ScopeMaxZoom, row.AdsFrames);
+                if (rowError != null)
+                    throw new InvalidDataException(rowError);
                 bool automatic = row.FireMode == WeaponCatalogPort.FireModeAuto;
                 bool isMelee = string.Equals(row.Archetype, WeaponCatalogPort.ArchetypeMelee, StringComparison.OrdinalIgnoreCase);
+                bool shellReload = row.ReloadMode == WeaponCatalogPort.ReloadModeShell;
                 if (table.SetRow(row.Id, row.Damage, row.Rpm, row.MagazineSize, row.ReserveAmmo, row.MaxReserveAmmo,
-                        row.ReloadFrames, row.Range, row.Spread, row.Pellets, row.SwitchFrames, automatic, row.BoltAction, isMelee, row.Slot))
+                        row.ReloadFrames, row.Range, row.Spread, row.Pellets, row.SwitchFrames, automatic,
+                        row.BoltAction, isMelee, row.Slot,
+                        row.FalloffStart, row.FalloffEnd, row.MinDamageRatio,
+                        row.MoveSpeedScale, row.AimMoveSpeedScale, row.FireStanceFrames,
+                        row.HeadMult, row.LimbMult,
+                        row.HipSpread, row.FirstShotSpread, row.HipMinSpread,
+                        row.MoveSpreadWeight, row.BloomPerShot, row.BloomDecayPerFrame,
+                        row.PelletCenterCount, row.PelletCenterSpreadRatio, shellReload, row.AdsFrames))
                 {
                     table.SetSlotDefault(row.Slot, row.Id);
                     count++;

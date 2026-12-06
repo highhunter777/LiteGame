@@ -1,5 +1,7 @@
 using System;
-using LiteGame.HotFramework.UI.Pages;
+using LiteFramework.Core.Event;
+using LiteFramework.Services.Presentation;
+using LiteFramework.Core.Scope;
 using TMPro;
 using UnityEngine;
 
@@ -10,12 +12,15 @@ using LiteSim.Pipeline;
 namespace LiteGame.Battle.Hud.Presentation.Drivers
 {
     /// <summary>
-    /// 局时倒计时驱动（局时批）：读预测态 <c>Match.Phase/Timer</c>，整秒变化才写 <c>mm:ss</c>。
+    /// 局时倒计时表现组件：读预测态 <c>Match.Phase/Timer</c>，整秒变化才写 <c>mm:ss</c>。
     /// </summary>
-    /// <remarks>真值源是逻辑帧轴（非墙钟、非权威镜像）：预测态每逻辑帧递减、快照到达即自愈；
-    /// 秒值按 <see cref="SimConstants.TickRate"/> 上取整（开局满秒显示 `03:00` 而非 `02:59`）。</remarks>
-    public sealed class BattleMatchTimerDriver : IDisposable, IHudDriver
+    public sealed class BattleMatchTimerDriver : IPresentationComponent
     {
+        public PresentationPhase Phase => PresentationPhase.Hud;
+        public int Order => 50;
+
+        public void Attach(IEventBus events, SubscriptionBag subscriptions) { }
+        void IPresentationComponent.Tick(float deltaSeconds) => Tick();
         /// <summary>不限时（<c>DurationFrames == 0</c>）与「已结束」在 <c>Timer==0</c> 上同值——靠 Phase 区分。</summary>
         private readonly IBattleReadModel _model;
 
@@ -34,8 +39,6 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
             _text = text ?? throw new ArgumentNullException(nameof(text));
             _root.gameObject.SetActive(false);              // 缺省隐藏（首帧按事实开关——避免加载闪一下）
         }
-
-        void IHudDriver.Tick(float deltaSeconds) => Tick();
 
         /// <summary>每渲染帧（视图状态的消费者——同面板/排行/击杀提示同拍）。</summary>
         public void Tick()

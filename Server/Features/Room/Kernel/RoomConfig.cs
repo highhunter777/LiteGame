@@ -1,5 +1,5 @@
 using LiteProtocol;
-using LiteSim.World.Aoi;
+using LiteSync.Aoi;
 
 namespace Server.Features.Room.Kernel
 {
@@ -49,6 +49,9 @@ namespace Server.Features.Room.Kernel
 
         /// <summary>本房组局入口类别（三轴正交之一；缺省为自定义房）。</summary>
         public global::LiteSim.Match.EntryKind EntryKind = global::LiteSim.Match.EntryKind.CustomRoom;
+
+        /// <summary>是否满员即自动开局（由 Meta 票据分配的战斗房置 true，全员连入即直接开战）。</summary>
+        public bool AutoStartWhenFull;
 
         /// <summary>
         /// 快照广播频率（Hz，房级参数）：权威循环每 <c>TickRate / 本值</c> 个逻辑帧广播一次。

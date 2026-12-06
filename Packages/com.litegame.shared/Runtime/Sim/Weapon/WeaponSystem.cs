@@ -38,8 +38,8 @@ namespace LiteSim.Weapon
                     if (w.State == WeaponPhase.Reloading)                // lint-allow R3（枚举判等，非浮点精度比较）
                     {
                         if (frame < w.ReloadEndFrame) continue;
-                        CompleteReload(ref w, table);
-                        ClearActionSummary(s, i);                            // 换弹结束：清理公共动作摘要（远端换弹表现载体）
+                        if (CompleteReload(ref w, table, frame))
+                            ClearActionSummary(s, i);                        // 换弹结束：清理公共动作摘要（远端换弹表现载体）
                     }
                     else if (w.State == WeaponPhase.Switching)          // lint-allow R3（枚举判等，非浮点精度比较）
                     {
@@ -114,22 +114,28 @@ namespace LiteSim.Weapon
             }
         }
 
+        /// <summary>当前对局是否处于不限时自由配装态（单人靶场无时长/击杀上限、未托管或热身期）。</summary>
+        private static bool IsUnlimitedLoadoutMatch(WorldState s)
+            => s.Match.Phase == MatchPhase.Unmanaged
+               || s.Match.Phase == MatchPhase.Warmup
+               || (s.Match.Phase == MatchPhase.Running && s.Match.DurationFrames == 0 && s.Match.KillLimit == 0); // lint-allow R3（整数阶段与零上限判等）
+
         /// <summary>该玩家当前是否处于允许局内选枪的权威窗口（Sim 与客户端 UI 共用单源判据）。</summary>
         public static bool CanChangeLoadout(WorldState s, int slotIndex)
         {
             if (s == null || slotIndex < 0 || slotIndex >= SimConstants.MaxEntities || !s.IsAlive(slotIndex)) return false;
-            if (s.Match.Phase == MatchPhase.Warmup) return true; // lint-allow R3（整数阶段）
+            if (IsUnlimitedLoadoutMatch(s)) return true;
             if (s.Match.Phase != MatchPhase.Running) return false; // lint-allow R3（整数阶段）
             ref EntityState e = ref s.Entities[slotIndex];
             if (e.Hp <= 0) return true; // 死亡等待期可提前选装，复活自动生效
             return s.Match.LoadoutWindowFrames > 0 && s.Frame < e.LifeStartFrame + s.Match.LoadoutWindowFrames;
         }
 
-        /// <summary>剩余选枪窗口帧数（0 = 不可换；-1 = 热身或死亡等待期不限时；正数 = 复活后剩余可换帧数）。</summary>
+        /// <summary>剩余选枪窗口帧数（0 = 不可换；-1 = 靶场/热身或死亡等待期不限时；正数 = 复活后剩余可换帧数）。</summary>
         public static int RemainingLoadoutFrames(WorldState s, int slotIndex)
         {
             if (!CanChangeLoadout(s, slotIndex)) return 0;
-            if (s.Match.Phase == MatchPhase.Warmup) return -1; // lint-allow R3（整数阶段）
+            if (IsUnlimitedLoadoutMatch(s)) return -1;
             ref EntityState e = ref s.Entities[slotIndex];
             if (e.Hp <= 0) return -1;
             int rem = e.LifeStartFrame + s.Match.LoadoutWindowFrames - s.Frame;
@@ -258,7 +264,14 @@ namespace LiteSim.Weapon
                 if (st.SemiFireArmed == 0) return false;
                 st.SemiFireArmed = 0;
             }
-            if (w.State != WeaponPhase.Ready) return false;           // 换弹/切枪中不可开火 // lint-allow R3（枚举判等）
+            if (w.State == WeaponPhase.Reloading)                    // lint-allow R3（枚举判等）
+            {
+                if (!def.ShellReload || w.MagAmmo <= 0) return false;
+                w.ReloadEndFrame = 0;                                // 逐发装填中已有弹药：开火立即打断装填
+                w.State = WeaponPhase.Ready;
+                ClearActionSummaryIf(s, slotIndex, ActionIds.Reload);
+            }
+            else if (w.State != WeaponPhase.Ready) return false;       // 切枪/未装备不可开火 // lint-allow R3（枚举判等）
             if (frame < w.NextFireFrame) return false;                    // 射速节拍
             bool infinite = rules != null && rules.InfiniteAmmo;          // 无限子弹（注入规则）——空仓门与扣弹共用
             if (w.MagAmmo <= 0 && !infinite) return false;                // 空仓（备弹有余时已由上次末发自动换弹）；无限子弹放行——干涸枪现场开开关即复活
@@ -330,6 +343,8 @@ namespace LiteSim.Weapon
             e.SelectedWeapon = targetSlot;
             e.ActiveWeaponDefId = w.WeaponDefId;
             s.Internals[slotIndex].SemiFireArmed = def.IsMelee ? (byte)3 : (byte)1;
+            s.Internals[slotIndex].AdsTransitionRemaining = (e.Flags & EntityFlags.Aiming) != 0u
+                ? (byte)def.AdsFrames : (byte)0;
             SetActionSummary(s, slotIndex, ActionIds.SwitchWeapon, frame); // 切枪开始：覆写公共动作摘要（打断换弹摘要）
         }
 
@@ -344,18 +359,35 @@ namespace LiteSim.Weapon
             return true;
         }
 
-        private static void CompleteReload(ref WeaponState w, WeaponCatalog table)
+        private static bool CompleteReload(ref WeaponState w, WeaponCatalog table, int frame)
         {
             if (table.TryGet(w.WeaponDefId, out WeaponDef def))
             {
-                int need = def.MagazineSize - w.MagAmmo;
-                if (need < 0) need = 0;
-                int take = need < w.ReserveAmmo ? need : w.ReserveAmmo;
-                w.MagAmmo += take;
-                w.ReserveAmmo -= take;
+                if (def.ShellReload)
+                {
+                    if (w.MagAmmo < def.MagazineSize && w.ReserveAmmo > 0)
+                    {
+                        w.MagAmmo++;
+                        w.ReserveAmmo--;
+                    }
+                    if (w.MagAmmo < def.MagazineSize && w.ReserveAmmo > 0)
+                    {
+                        w.ReloadEndFrame = frame + def.ReloadFrames;
+                        return false;                                // 逐发装填继续下一发，保持 Reloading 状态
+                    }
+                }
+                else
+                {
+                    int need = def.MagazineSize - w.MagAmmo;
+                    if (need < 0) need = 0;
+                    int take = need < w.ReserveAmmo ? need : w.ReserveAmmo;
+                    w.MagAmmo += take;
+                    w.ReserveAmmo -= take;
+                }
             }
             w.ReloadEndFrame = 0;
             w.State = WeaponPhase.Ready;
+            return true;
         }
 
         /// <summary>切枪到帧完成（② 调用）：解除锁定回 Ready；弹药/节拍数据不动。</summary>

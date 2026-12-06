@@ -1,5 +1,5 @@
+using LiteMath;
 using System;
-using LiteSim.Determinism;
 
 namespace LiteSim.Combat.Config
 {

@@ -1,15 +1,22 @@
 using System;
+using LiteFramework.Core.Event;
+using LiteFramework.Services.Presentation;
+using LiteFramework.Core.Scope;
 using LiteSim.Pipeline;
 using UnityEngine;
 
 namespace LiteGame.Battle.Combat.Feedback.Presentation.DamageNumbers
 {
     /// <summary>
-    /// 出生无敌保护特效驱动（FX 域）：以贴身 <see cref="BodyGlow"/> 流光层替代旧球体外壳，
-    /// 严格跟随角色 SkinnedMeshRenderer 网格与骨骼动画变形。
+    /// 出生无敌保护特效表现组件：以贴身 <see cref="BodyGlow"/> 流光层严格跟随角色骨骼变形。
     /// </summary>
-    public sealed class BattleProtectionFxDriver : IDisposable
+    public sealed class BattleProtectionFxDriver : IPresentationComponent
     {
+        public PresentationPhase Phase => PresentationPhase.WorldFx;
+        public int Order => 0;
+
+        public void Attach(IEventBus events, SubscriptionBag subscriptions) { }
+        void IPresentationComponent.Tick(float deltaSeconds) => Tick();
         private readonly Func<int, bool> _isProtected;
         private readonly Func<int, GameObject> _viewOf;
         private readonly Material _glowMaterial;

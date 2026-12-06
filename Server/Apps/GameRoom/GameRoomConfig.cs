@@ -6,7 +6,7 @@ using System.Text;
 using System.Text.Json;
 using LiteSim;
 using LiteProtocol;
-using LiteSim.World.Aoi;
+using LiteSync.Aoi;
 using Server.Features.Room.Hosting;
 using Server.Features.Room.Kernel;
 using Server.Features.Diagnostics;

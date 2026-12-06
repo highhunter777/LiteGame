@@ -54,6 +54,7 @@ public partial class Tables
     /// 武器表（射速/弹药/换弹/伤害/射程/散布）
     /// </summary>
     public TbWeapon TbWeapon {get; }
+    public TbWeaponCategory TbWeaponCategory {get; }
 
     public Tables(System.Func<string, ByteBuf> loader)
     {
@@ -68,6 +69,7 @@ public partial class Tables
         TbCombatGeom = new TbCombatGeom(loader("tbcombatgeom"));
         TbHitbox = new TbHitbox(loader("tbhitbox"));
         TbWeapon = new TbWeapon(loader("tbweapon"));
+        TbWeaponCategory = new TbWeaponCategory(loader("tbweaponcategory"));
         ResolveRef();
     }
     
@@ -77,6 +79,7 @@ public partial class Tables
         TbLText.ResolveRef(this);
         TbCrosshair.ResolveRef(this);
         TbWeapon.ResolveRef(this);
+        TbWeaponCategory.ResolveRef(this);
     }
 }
 

@@ -1,3 +1,4 @@
+using LiteGame.App.Contracts;
 using LiteGame.Battle.World.View.Presentation.Entities;
 
 namespace LiteGame.Battle.Combat.Characters.Presentation.Profiles
@@ -5,22 +6,22 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.Profiles
     /// <summary>角色原生 Animator 的产品资源、参数与状态单源；控制器构建器直接引用本契约。</summary>
     public static class NativeAnimatorContract
     {
-        public const string ControllerPath = "Assets/LiteGame/Battle/Content/Characters/CombatGirls.controller";
-        public const string ShotgunOverridePath = "Assets/LiteGame/Battle/Content/Characters/CombatGirls_Shotgun.overrideController";
-        public const string MeleeOverridePath = "Assets/LiteGame/Battle/Content/Characters/CombatGirls_Melee.overrideController";
-        public const string PistolOverridePath = "Assets/LiteGame/Battle/Content/Characters/CombatGirls_Pistol.overrideController";
+        public const string ControllerPath = AssetKeys.Characters.AnimatorController;
+        public const string ShotgunOverridePath = AssetKeys.Characters.ShotgunOverride;
+        public const string MeleeOverridePath = AssetKeys.Characters.MeleeOverride;
+        public const string PistolOverridePath = AssetKeys.Characters.PistolOverride;
         public const string ViewPrefabPath = BattleEntityView.DefaultEntityPrefab;
-        public const string UpperBodyMaskPath = "Assets/LiteGame/Battle/Content/Characters/ReloadUpper.mask";
-        public const string EquipArmsMaskPath = "Assets/LiteGame/Battle/Content/Characters/EquipArms.mask";
+        public const string UpperBodyMaskPath = AssetKeys.Characters.UpperBodyMask;
+        public const string EquipArmsMaskPath = AssetKeys.Characters.EquipArmsMask;
 
         /// <summary>产品动画源：拷贝自角色包的 Humanoid fbx，片段按 fbx 内的同名 clip 取用（保留肌肉数据）。</summary>
-        public const string ClipsRoot = "Assets/LiteGame/Battle/Content/Characters/Fbx";
+        public const string ClipsRoot = AssetKeys.Characters.ClipsRoot;
         public const string NormalClipsRoot = ClipsRoot + "/Normal";
         public const string AimingClipsRoot = ClipsRoot + "/Aiming";
         public const string TraversalClipsRoot = ClipsRoot + "/Traversal";
 
         /// <summary>角色骨架 avatar 源：与原始包一致（包内 prefab 全部共用这一份），换成别的 avatar 会绑定错位。</summary>
-        public const string AvatarModelPath = "Assets/LiteGame/Battle/Content/Characters/Fbx/Model/Humanoid_F.fbx";
+        public const string AvatarModelPath = AssetKeys.Characters.AvatarModel;
         public const string ReferenceClip = AimIdleClip;
         public const float TransitionSeconds = 0.12f;
         public const float ReloadRateMin = 0.25f;

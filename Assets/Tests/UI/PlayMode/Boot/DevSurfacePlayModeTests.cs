@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using LiteGame;
-using LiteGame.App.Startup.Development;
+using LiteGame.App.Boot;
 using LiteGame.Dev.UI.Hud;
 
 namespace LiteGame.Tests.UI.PlayMode
@@ -41,7 +41,6 @@ namespace LiteGame.Tests.UI.PlayMode
 
             Assert.IsNotNull(Object.FindAnyObjectByType<DevHud>(), "DevHUD 未自创建");
             Assert.IsNotNull(GameObject.Find("[DevHUD]"), "[DevHUD] 宿主缺失");
-            Assert.IsNotNull(GameObject.Find("[DebugConsole]"), "[DebugConsole] 宿主缺失");
             Assert.IsNotNull(GameObject.Find("[DebugPanel]"), "[DebugPanel] 宿主缺失");
         }
 

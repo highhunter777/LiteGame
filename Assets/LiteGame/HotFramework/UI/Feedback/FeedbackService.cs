@@ -1,17 +1,12 @@
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using LiteFramework;
-using UnityEngine;
-
+using LiteFramework.Adapters.Unity;
+using LiteFramework.Core.Clock;
 using LiteFramework.Core.Logging;
-using LiteGame.HotFramework.UI.Navigation;
+using LiteGame.HotFramework.UI.Anim;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Widgets;
-
-using LiteFramework.Adapters.Unity;
-
-
 
 namespace LiteGame.HotFramework.UI.Feedback
 {
@@ -42,67 +37,58 @@ namespace LiteGame.HotFramework.UI.Feedback
     }
 
     /// <summary>
-    /// 统一反馈入口（《UI框架总设计》§6.1"Loading、空状态、错误/重试、Toast 有统一入口； 请求失败的反馈可观察，关键错误界面必须可从内置资源启动"）。
+    /// 统一 UI 反馈服务：内聚串行弹窗（错误/确认）、嵌套加载遮罩与多条并存 Toast（含 UIClock 计时步进）。
     /// </summary>
-    public sealed class FeedbackService : IDisposable
+    public sealed class FeedbackService : IConfirmDialog, ITickable, IDisposable
     {
         /// <summary>Toast 默认时长（秒）。</summary>
         public const float DefaultToastSeconds = 2f;
 
         private readonly UIService _ui;
-        private readonly DialogService _dialogs;
-        private readonly UINavigationController _nav;
         private readonly FeedbackOptions _options;
         private readonly int _errorFormId;
         private readonly int _confirmFormId;
         private readonly int _loadingFormId;
         private readonly int _toastFormId;
 
-        /// <summary>反馈面打开口（默认经导航单写者 <see cref="UINavigationController.GoAsync"/>——
-        /// 产品面打开全走单写者队列，三通道收口口径；测试可注入替身以脱离真表与真资源）。</summary>
         private readonly Func<int, UniTask<UIForm>> _open;
-
-        /// <summary>反馈面关闭口（默认经 <see cref="UIService.CloseAsync"/>；按 id 定向关闭——导航只辖打开序与 Back）。</summary>
         private readonly Func<int, UniTask> _close;
-
-        /// <summary>表单是否仍打开（默认经 <see cref="UIService.IsOpen"/>）。</summary>
         private readonly Func<int, bool> _isOpen;
 
+        private readonly SemaphoreSlim _dialogGate = new SemaphoreSlim(1, 1);
+        private UIDialog _currentDialog;
+        private int _currentDialogFormId;
+        private bool _dialogSettledExternally;
+
         private int _loadingDepth;
-        private int _loadingEpoch;                    // 开面代次：开场 +1、收场归零 +1——在途开面靠它判"本段是否已结束"
+        private int _loadingEpoch;
         private CancellationTokenSource _loadingCts;
         private UIForm _loadingForm;
-        private string _loadingMessage;   // 加载文案缓存（首写不丢/开面后写全量——通用加载页 §3）
-        private float? _loadingProgress;               // null = 不定态
+        private string _loadingMessage;
+        private float? _loadingProgress;
         private UIForm _toastForm;
         private Toast _toast;
         private bool _disposed;
 
-        /// <param name="options">反馈页面身份与缺省文案。</param>
-        /// <param name="open">反馈面打开口（null = 用 <see cref="UIService"/> 真实现）。</param>
-        /// <param name="close">反馈面关闭口（null = 用 <see cref="UIService"/> 真实现）。</param>
-        /// <param name="isOpen">打开态查询口（null = 用 <see cref="UIService"/> 真实现）。</param>
-        public FeedbackService(UIService ui, DialogService dialogs, UINavigationController nav,
+        public FeedbackService(UIService ui,
             FeedbackOptions options,
             Func<int, UniTask<UIForm>> open = null,
             Func<int, UniTask> close = null,
             Func<int, bool> isOpen = null)
         {
             _ui = ui ?? throw new ArgumentNullException(nameof(ui));
-            _dialogs = dialogs ?? throw new ArgumentNullException(nameof(dialogs));
-            _nav = nav ?? throw new ArgumentNullException(nameof(nav));
             _options = options ?? throw new ArgumentNullException(nameof(options));
             _errorFormId = options.ErrorFormId;
             _confirmFormId = options.ConfirmFormId;
             _loadingFormId = options.LoadingFormId;
             _toastFormId = options.ToastFormId;
             _loadingMessage = options.LoadingMessage;
-            _open = open ?? (id => _nav.GoAsync(id));
-            _close = close ?? CloseThroughNavigationAsync;
+            _open = open ?? (id => _ui.GoAsync(id));
+            _close = close ?? CloseThroughUiAsync;
             _isOpen = isOpen ?? _ui.IsOpen;
 
-            // Back 链首位：Loading 阻断期消费返回（取消当前操作），其余穿透到模态/页面链。
-            _nav.BackInterceptor = TryCancelLoading;
+            _ui.FormClosed += OnFormClosed;
+            _ui.AddBackInterceptor(TryCancelLoading, prepend: true);
         }
 
         // ---- Loading ----。
@@ -154,7 +140,6 @@ namespace LiteGame.HotFramework.UI.Feedback
                 ApplyLoadingState(form);
             }
             catch (OperationCanceledException) { /* 遮罩打开被取消（Shutdown/Close）——静默 */ }
-            catch (UIOpenException ex) when (ex.Reason == UIOpenFailure.Canceled) { /* Close/Shutdown 的权威取消已收口 */ }
             catch (Exception ex)
             {
                 // 反馈面失败不该吞掉被门控操作——只落日志（§6.1"请求失败的反馈可观察"）。
@@ -171,6 +156,7 @@ namespace LiteGame.HotFramework.UI.Feedback
                 Log.Error($"加载遮罩表单[{_loadingFormId}] 缺少 LoadingMask 组件——表单装配错误", LogTag.UI);
                 return;
             }
+            mask.RandomizeBackdrop();
             mask.SetStatus(_loadingMessage, _loadingProgress);   // 首写不丢：开面完成写缓存全量
             mask.SetBlocking(true);
         }
@@ -214,9 +200,9 @@ namespace LiteGame.HotFramework.UI.Feedback
             }
         }
 
-        private async UniTask CloseThroughNavigationAsync(int id)
+        private async UniTask CloseThroughUiAsync(int id)
         {
-            await _nav.CloseIfOpenAsync(id);
+            await _ui.CloseIfOpenAsync(id);
         }
 
         private async UniTask CloseLoadingAsync()
@@ -250,30 +236,94 @@ namespace LiteGame.HotFramework.UI.Feedback
         /// <summary>确认弹窗表单 id（同上——单源取值口）。</summary>
         public int ConfirmFormId => _confirmFormId;
 
+        public bool TryGetActiveDialog(out UIDialog dialog)
+        {
+            dialog = _currentDialog;
+            return dialog != null;
+        }
+
         /// <summary>
         /// 错误弹窗（统一失败反馈）：可重试 = Ok("重试")/Cancel("退出") 双按钮；否则单按钮确认。
         /// </summary>
         public UniTask<bool> ShowErrorAsync(string title, string message, bool retryable,
             string mergeKey = null, CancellationToken ct = default)
         {
-            var request = new DialogService.Request(
-                _errorFormId, title, message,
+            return ShowDialogAsync(
+                _errorFormId,
+                title,
+                message,
                 okText: retryable ? _options.RetryText : _options.ConfirmText,
                 cancelText: retryable ? _options.ExitText : null,
-                group: "error", mergeKey: mergeKey);
-            return _dialogs.ShowAsync(request, ct).ContinueWith(r => r == DialogResult.Ok);
+                ct);
         }
 
         /// <summary>
-        /// 确认弹窗（双按钮：Ok＝确认 / Cancel＝取消；被外部关闭＝false）：经 <see cref="DialogService"/> 落地（互斥组 "confirm"。
+        /// 确认弹窗（双按钮：Ok＝确认 / Cancel＝取消；被外部关闭＝false）。
         /// </summary>
         public UniTask<bool> ConfirmAsync(string title, string message,
             string okText = null, string cancelText = null, string mergeKey = null, CancellationToken ct = default)
         {
-            var request = new DialogService.Request(
-                _confirmFormId, title, message, okText: okText, cancelText: cancelText,
-                group: "confirm", mergeKey: mergeKey);
-            return _dialogs.ShowAsync(request, ct).ContinueWith(r => r == DialogResult.Ok);
+            return ShowDialogAsync(
+                _confirmFormId,
+                title,
+                message,
+                okText: okText ?? _options.ConfirmText,
+                cancelText: cancelText,
+                ct);
+        }
+
+        UniTask<bool> IConfirmDialog.ShowAsync(string title, string message, string okText, string cancelText)
+            => ConfirmAsync(title, message, okText, cancelText);
+
+        private async UniTask<bool> ShowDialogAsync(int formId, string title, string message,
+            string okText, string cancelText, CancellationToken ct)
+        {
+            if (_disposed) throw new ObjectDisposedException(nameof(FeedbackService));
+
+            await _dialogGate.WaitAsync(ct);
+            try
+            {
+                if (_disposed) return false;
+                ct.ThrowIfCancellationRequested();
+
+                UIForm form = await _open(formId);
+                UIDialog dialog = form?.Root != null ? form.Root.GetComponentInChildren<UIDialog>(true) : null;
+                if (dialog == null)
+                {
+                    Log.Error($"弹窗表单[{formId}] 缺少 UIDialog 组件", LogTag.UI);
+                    if (_isOpen(formId)) await _close(formId);
+                    return false;
+                }
+
+                _currentDialog = dialog;
+                _currentDialogFormId = formId;
+                _dialogSettledExternally = false;
+
+                using CancellationTokenRegistration reg = ct.Register(() => dialog.SettleExternally());
+                bool ok = await dialog.WaitAsync(
+                    title ?? string.Empty,
+                    message ?? string.Empty,
+                    okText ?? _options.ConfirmText,
+                    cancelText);
+
+                _currentDialog = null;
+                _currentDialogFormId = 0;
+                if (_isOpen(formId)) await _close(formId);
+                return ok && !_dialogSettledExternally;
+            }
+            finally
+            {
+                if (!_disposed) _dialogGate.Release();
+            }
+        }
+
+        private void OnFormClosed(int formId)
+        {
+            if (formId != 0 && formId == _currentDialogFormId)
+            {
+                _dialogSettledExternally = true;
+                _currentDialog?.SettleExternally();
+            }
         }
 
         // ---- Toast ----。
@@ -310,8 +360,15 @@ namespace LiteGame.HotFramework.UI.Feedback
         /// <summary>当前首个可见 Toast 文本（诊断/测试面；未显示 = ""）。多条并存下取最早一条。</summary>
         public string CurrentToast => _toast != null ? _toast.FirstVisibleText : "";
 
-        /// <summary>Toast 承载控件（诊断/测试面；未打开 = null）。计时由 <see cref="ToastTicker"/> 经 UIClock 驱动。</summary>
+        /// <summary>Toast 承载控件（诊断/测试面；未打开 = null）。计时由 <see cref="Tick"/> 经 UIClock 驱动。</summary>
         public Toast ToastHost => _toast;
+
+        /// <summary>帧步进：驱动已打开的 Toast 计时（与 UI 动效共用 <see cref="UIAnimationClock"/>）。</summary>
+        public void Tick(float realDelta)
+        {
+            if (_disposed || _toast == null) return;
+            _toast.Tick(UIAnimationClock.Delta);
+        }
 
         /// <summary>Loading 作用域（Dispose = 计数回落；嵌套安全）。</summary>
         public readonly struct LoadingScope : IDisposable
@@ -331,7 +388,13 @@ namespace LiteGame.HotFramework.UI.Feedback
         {
             if (_disposed) return;
             _disposed = true;
-            _nav.BackInterceptor = null;
+            _ui.FormClosed -= OnFormClosed;
+            _ui.RemoveBackInterceptor(TryCancelLoading);
+            _dialogSettledExternally = true;
+            _currentDialog?.SettleExternally();
+            _currentDialog = null;
+            _currentDialogFormId = 0;
+            _dialogGate.Dispose();
             _loadingCts?.Dispose();
             _loadingCts = null;
         }

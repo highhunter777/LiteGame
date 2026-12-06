@@ -63,8 +63,13 @@ namespace Server.Features.Room.Kernel
         /// <summary>ClientInput 的输入载荷（纯数据——Runtime 不见 proto，§8.1 禁止项）。</summary>
         public ClientInputBatch Input { get; }
 
+        /// <summary>AuthenticatedJoin 携带的出战方案主/副武器 id（-1 = 未指定，走表默认）。</summary>
+        public int InitialPrimaryWeaponId { get; }
+        public int InitialSecondaryWeaponId { get; }
+
         private RoomCommand(RoomCommandKind kind, int connectionId, int playerId,
-            int newConnectionId, long nowMs, ShutdownReason reason, in ClientInputBatch input)
+            int newConnectionId, long nowMs, ShutdownReason reason, in ClientInputBatch input,
+            int initialPrimaryWeaponId = -1, int initialSecondaryWeaponId = -1)
         {
             Kind = kind;
             ConnectionId = connectionId;
@@ -73,11 +78,14 @@ namespace Server.Features.Room.Kernel
             NowMs = nowMs;
             Reason = reason;
             Input = input;
+            InitialPrimaryWeaponId = initialPrimaryWeaponId;
+            InitialSecondaryWeaponId = initialSecondaryWeaponId;
         }
 
         /// <summary>已验证的进房（App 完成票据/版本校验后构造）。</summary>
-        public static RoomCommand Join(int connectionId)
-            => new RoomCommand(RoomCommandKind.AuthenticatedJoin, connectionId, -1, -1, 0, ShutdownReason.None, default);
+        public static RoomCommand Join(int connectionId, int initialPrimaryWeaponId = -1, int initialSecondaryWeaponId = -1)
+            => new RoomCommand(RoomCommandKind.AuthenticatedJoin, connectionId, -1, -1, 0, ShutdownReason.None, default,
+                initialPrimaryWeaponId, initialSecondaryWeaponId);
 
         /// <summary>已过闸会话的输入包（App 解 proto → 纯数据后构造）。</summary>
         public static RoomCommand ClientInput(int playerId, in ClientInputBatch input)

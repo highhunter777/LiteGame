@@ -40,7 +40,8 @@ namespace LiteGame.HotFramework.Audio
         }
 
         private readonly Dictionary<Group, GroupDef> _groups = new Dictionary<Group, GroupDef>(4);
-        private readonly Dictionary<(Group, string), Voice> _voices = new Dictionary<(Group, string), Voice>(4);
+        private readonly Dictionary<(Group, int), Voice> _voices = new Dictionary<(Group, int), Voice>(4);
+        private readonly List<(Group, int)> _staleVoices = new List<(Group, int)>(2);
         private readonly Dictionary<Group, int> _drops = new Dictionary<Group, int>(4);
         private Transform _root;                             // 关闭后置空（Shutdown 幂等判据）
         private int _nextHandle = 1;
@@ -177,12 +178,11 @@ namespace LiteGame.HotFramework.Audio
         /// 同源重触发播放（自动武器开火音等**高频同源**专用）：每个 (组, <paramref name="voiceKey"/>) **恒占同一代理**——重复调用重启该代理当前 clip（<c>AudioSource.Pl。
         /// </summary>
         /// <returns>句柄（同源重触发返回同一句柄；被抢占即失效——与 <see cref="Stop"/> 语义一致；0 = 丢弃）。</returns>
-        public int PlayRetrigger(Group group, string voiceKey, AudioClip clip, float volume = 1f, int priority = 0,
+        public int PlayRetrigger(Group group, int voiceKey, AudioClip clip, float volume = 1f, int priority = 0,
             float spatialBlend = 0f, Vector3? position = null)
         {
             ThrowIfShutdown();
             if (clip == null) throw new ArgumentNullException(nameof(clip));
-            if (string.IsNullOrEmpty(voiceKey)) throw new ArgumentException("voiceKey 不得为空", nameof(voiceKey));
             var g = _groups[group];
             var key = (group, voiceKey);
             float blend = Mathf.Clamp01(spatialBlend);
@@ -294,6 +294,22 @@ namespace LiteGame.HotFramework.Audio
             foreach (var p in g.Proxies) ApplyVolume(g, p, 1f);
         }
 
+        /// <summary>实时调整指定在播句柄的基础音量（用于 BGM/环境音运行时热调参数；失效句柄静默忽略）。</summary>
+        public void SetHandleVolume(int handle, float volume)
+        {
+            ThrowIfShutdown();
+            if (handle == 0) return;
+            float clamped = Mathf.Clamp01(volume);
+            foreach (var g in _groups.Values)
+                foreach (var p in g.Proxies)
+                    if (p.Handle == handle)
+                    {
+                        p.BaseVolume = clamped;
+                        ApplyVolume(g, p, 1f);
+                        return;
+                    }
+        }
+
         /// <summary>全局停止（Audio 总线统一停止面）——全部组全部在播代理立即停
         /// （系统路径不等淡出表现；失效句柄语义不变）。用户语义的逐句柄淡出走 <see cref="Stop"/>。</summary>
         public void StopAll()
@@ -351,9 +367,10 @@ namespace LiteGame.HotFramework.Audio
         private void ForgetVoicesOf(Proxy proxy)
         {
             if (proxy == null || _voices.Count == 0) return;
-            var stale = new List<(Group, string)>(2);
-            foreach (var kv in _voices) if (ReferenceEquals(kv.Value.Proxy, proxy)) stale.Add(kv.Key);
-            for (int i = 0; i < stale.Count; i++) _voices.Remove(stale[i]);
+            _staleVoices.Clear();
+            foreach (var kv in _voices) if (ReferenceEquals(kv.Value.Proxy, proxy)) _staleVoices.Add(kv.Key);
+            for (int i = 0; i < _staleVoices.Count; i++) _voices.Remove(_staleVoices[i]);
+            _staleVoices.Clear();
         }
 
         /// <summary>

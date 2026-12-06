@@ -1,282 +1,173 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using System;
 using System.Collections.Generic;
-using System.Text;
-using LiteFramework;
-using UnityEngine;
 using LiteGame.Dev.Assembly;
-using LiteGame.Dev.Kernel;
-using LiteGame.Dev.NetDebug;
-using LiteGame.Dev.Cheats;
-using LiteGame.Dev.LocalTest;
-using LiteGame.Dev.Tunables;
+using LiteGame.Dev.Console;
 using LiteGame.Dev.Input;
-using Object = UnityEngine.Object;
-using LiteFramework.Core.Logging;
-
+using LiteGame.Dev.Kernel;
+using LiteGame.Dev.Tunables;
+using UnityEngine;
 
 namespace LiteGame.Dev.UI.Panel
 {
-    /// <summary>
-    /// 常用调试面板（F2）：外部测试房入口、客户端调试开关和联机诊断。
-    /// </summary>
-    [DisallowMultipleComponent]
+    /// <summary>运行内轻量调试面板（F2 开关）：弱网预设、运行期调参滑杆/开关与极简命令输入。</summary>
     public sealed class DebugPanel : MonoBehaviour
     {
-        private const string InputBlockerName = "debug.panel";
+        private static readonly string[] WeakNetPresets = { "none", "lan", "mobile", "lossy" };
 
-        private IReadOnlyList<TestModeOptions.Info> _clientOptions = Array.Empty<TestModeOptions.Info>();
+        public bool Visible { get; set; }
 
-        private DebugKernel _kernel;
-        private IDisposable _inputLease;
-        private DebugPanelUIToolkitHost _ui;
-        private IReadOnlyList<DebugTunable> _runtimeTunables;
-        private bool _open;
-        private bool _uiFailed;
-        private float _nextRefresh;
+        private Vector2 _scroll;
+        private string _cmdLine = string.Empty;
+        private string _lastFeedback = string.Empty;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void Boot()
+        private static void EnsureSpawned()
         {
-            if (Object.FindAnyObjectByType<DebugPanel>() != null) return;
+            if (FindAnyObjectByType<DebugPanel>() != null) return;
             var go = new GameObject("[DebugPanel]");
-            Object.DontDestroyOnLoad(go);
+            DontDestroyOnLoad(go);
             go.AddComponent<DebugPanel>();
-        }
-
-        private void Awake()
-        {
-            Log.Info("开发面板已装配（F2 开关）", LogTag.UI);
         }
 
         private void Update()
         {
-            BindKernel();
-            if (DevHotkey.Pressed(DevKey.F2))
-            {
-                if (_open) Close();
-                else Open();
-                return;
-            }
-
-            if (!_open) return;
-
-            EnsureUI();
-
-            if (Time.unscaledTime >= _nextRefresh)
-            {
-                _nextRefresh = Time.unscaledTime + 0.25f;
-                Refresh();
-            }
+            if (DevHotkey.Pressed(DevKey.F2)) Visible = !Visible;
+            if (Visible && DevHotkey.Pressed(DevKey.Escape)) Visible = false;
         }
 
-        private void Open()
+        private void OnGUI()
         {
-            _open = true;
-            BindKernel();
-            EnsureInputBlocker();
-            EnsureUI();
-            _ui?.SetVisible(true);
-            _nextRefresh = 0f;
-            Refresh();
-        }
-
-        private void Close()
-        {
-            _open = false;
-            _inputLease?.Dispose();
-            _inputLease = null;
-            _ui?.SetVisible(false);
-        }
-
-        private void OnDestroy()
-        {
-            _inputLease?.Dispose();
-            _inputLease = null;
-            _ui?.Dispose();
-            _ui = null;
-            _runtimeTunables = null;
-        }
-
-        private void BindKernel()
-        {
+            if (!Visible) return;
             DebugKernel kernel = DevRuntime.Kernel;
-            if (ReferenceEquals(_kernel, kernel)) return;
-            _inputLease?.Dispose();
-            _inputLease = null;
-            _kernel = kernel;
-            _nextRefresh = 0f;
-            _clientOptions = _kernel?.Options ?? Array.Empty<TestModeOptions.Info>();
-            _runtimeTunables = null;
-            _ui?.Dispose();
-            _ui = null;
-            EnsureInputBlocker();
-        }
+            GUILayout.BeginArea(new Rect(Screen.width - 420f, 8f, 412f, Screen.height - 16f), "Debug Panel (F2)", GUI.skin.window);
 
-        private void EnsureInputBlocker()
-        {
-            if (!_open || _kernel == null || _inputLease != null) return;
-            try { _inputLease = _kernel.BlockInput(InputBlockerName, "开发面板输入"); }
-            catch (Exception ex) { SetStatus("输入拦截注册失败：" + ex.Message, true); }
-        }
-
-        private void EnsureUI()
-        {
-            if (_ui != null || _uiFailed) return;
-            try
+            if (kernel == null)
             {
-                _ui = new DebugPanelUIToolkitHost(transform, _clientOptions, OnToggle, OnEnter, OnExit,
-                    OnForceDisconnect, OnForceReconnect, OnToggleSuppressReconnect);
-                _ui.SetVisible(_open);
-            }
-            catch (Exception ex)
-            {
-                _uiFailed = true;
-                Log.Error("开发面板 UI Toolkit 初始化失败：" + ex.Message, LogTag.UI);
-            }
-        }
-
-        private void Refresh()
-        {
-            if (_ui == null) return;
-            if (_kernel == null)
-            {
-                _ui.SetStatus("调试内核未装配（非开发包或装配失败）", true);
+                GUILayout.Label("DebugKernel 未装配。");
+                GUILayout.EndArea();
                 return;
             }
 
-            RefreshTunables();
-            _ui.SetStatus("测试模式：" + (_kernel.IsTestModeActive ? "开" : "关"));
-            UpdateNetStatus();
-            for (int i = 0; i < _clientOptions.Count; i++)
+            DrawWeakNetRow(kernel);
+            DrawCommandRow(kernel);
+            if (!string.IsNullOrEmpty(_lastFeedback))
+                GUILayout.Label(_lastFeedback);
+
+            _scroll = GUILayout.BeginScrollView(_scroll);
+            DrawTunables(kernel);
+            GUILayout.EndScrollView();
+
+            GUILayout.EndArea();
+        }
+
+        private void DrawWeakNetRow(DebugKernel kernel)
+        {
+            GUILayout.Label("弱网预设：");
+            GUILayout.BeginHorizontal();
+            for (int i = 0; i < WeakNetPresets.Length; i++)
             {
-                TestModeOptions.Info option = _clientOptions[i];
-                _ui.SetOption(option.Id, _kernel.GetOption(option.Id));
-            }
-            if (_runtimeTunables != null)
-            {
-                for (int i = 0; i < _runtimeTunables.Count; i++)
+                string preset = WeakNetPresets[i];
+                if (GUILayout.Button(preset))
                 {
-                    DebugTunable tunable = _runtimeTunables[i];
-                    try { _ui.SetTunableValue(tunable.Id, tunable.Get()); }
-                    catch (Exception ex) { Log.Warning("调参读取失败 " + tunable.Id + "：" + ex.Message, LogTag.UI); }
+                    bool ok = kernel.TrySetWeakNetPreset(preset, out string err);
+                    _lastFeedback = ok ? $"弱网已切换：{preset}" : $"失败：{err}";
                 }
             }
-        }
+            GUILayout.EndHorizontal();
 
-        private void RefreshTunables()
-        {
-            IReadOnlyList<DebugTunable> tunables = _kernel.RuntimeTunables;
-            if (ReferenceEquals(_runtimeTunables, tunables)) return;
-            _runtimeTunables = tunables;
-            _ui.SetTunables(_runtimeTunables, OnTunableSet, OnTunableReset);
-        }
-
-        private void OnTunableSet(DebugTunable tunable, float value)
-        {
-            if (!CanEditTunables()) return;
-            if (!_kernel.TrySetTunable(tunable.Id, value, out string error))
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("强制断线"))
+                _lastFeedback = kernel.TryForceDisconnect(out string err) ? "已断线" : $"失败：{err}";
+            if (GUILayout.Button("强制重连"))
+                _lastFeedback = kernel.TryBeginReconnect(out string err) ? "已触发重连" : $"失败：{err}";
+            if (GUILayout.Button("重置假人"))
             {
-                SetStatus(error, true);
-                return;
+                kernel.RequestBotReset();
+                _lastFeedback = "已请求重置假人";
             }
-            Refresh();
+            GUILayout.EndHorizontal();
         }
 
-        private void OnTunableReset(DebugTunable tunable)
+        private void DrawCommandRow(DebugKernel kernel)
         {
-            if (!CanEditTunables()) return;
-            if (!_kernel.ResetTunable(tunable.Id, out string error))
+            GUILayout.BeginHorizontal();
+            _cmdLine = GUILayout.TextField(_cmdLine ?? string.Empty);
+            if (GUILayout.Button("执行", GUILayout.Width(54f)))
             {
-                SetStatus(error, true);
-                return;
+                ExecuteSimpleCommand(kernel, _cmdLine);
+                _cmdLine = string.Empty;
             }
-            Refresh();
+            GUILayout.EndHorizontal();
         }
 
-        private bool CanEditTunables()
+        private void ExecuteSimpleCommand(DebugKernel kernel, string line)
         {
-            if (_kernel != null && ReferenceEquals(_kernel, DevRuntime.Kernel)
-                && ReferenceEquals(_runtimeTunables, _kernel.RuntimeTunables))
-                return true;
+            if (!DebugConsoleCommand.TryParse(line, out string verb, out string[] args))
+                return;
 
-            _nextRefresh = 0f;
-            SetStatus("调参来源已切换，请刷新后重试", true);
-            return false;
-        }
-
-        private void OnToggle(TestModeOptions.Id id)
-        {
-            if (_kernel == null) { SetStatus("调试内核未装配", true); return; }
-            bool next = !_kernel.GetOption(id);
-            if (!_kernel.TrySetOption(id.ToString(), next, out string error, clientOnly: true))
+            switch (verb)
             {
-                SetStatus(error, true);
-                return;
+                case "help":
+                    _lastFeedback = "命令: weaknet <none|lan|mobile|lossy> | disconnect | reconnect | botreset | reset <tunableId>";
+                    break;
+                case "weaknet":
+                    if (args.Length < 1) { _lastFeedback = "用法: weaknet <preset>"; return; }
+                    _lastFeedback = kernel.TrySetWeakNetPreset(args[0], out string wErr) ? $"弱网={args[0]}" : $"失败：{wErr}";
+                    break;
+                case "disconnect":
+                    _lastFeedback = kernel.TryForceDisconnect(out string dErr) ? "已断线" : $"失败：{dErr}";
+                    break;
+                case "reconnect":
+                    _lastFeedback = kernel.TryBeginReconnect(out string rErr) ? "已重连" : $"失败：{rErr}";
+                    break;
+                case "botreset":
+                    kernel.RequestBotReset();
+                    _lastFeedback = "已请求重置假人";
+                    break;
+                case "reset":
+                    if (args.Length < 1) { _lastFeedback = "用法: reset <tunableId>"; return; }
+                    _lastFeedback = kernel.ResetTunable(args[0], out string tErr) ? $"已重置 {args[0]}" : $"失败：{tErr}";
+                    break;
+                default:
+                    _lastFeedback = $"未知命令: {verb}（输入 help 查看）";
+                    break;
             }
-            Refresh();
         }
 
-        private void OnEnter()
+        private void DrawTunables(DebugKernel kernel)
         {
-            if (_kernel == null) { SetStatus("调试内核未装配", true); return; }
-            _kernel.RequestEnterTestMode();
-            SetStatus("已请求进入本地测试");
-        }
+            IReadOnlyList<DebugTunable> list = kernel.RuntimeTunables;
+            string currentGroup = null;
+            for (int i = 0; i < list.Count; i++)
+            {
+                DebugTunable t = list[i];
+                if (!string.Equals(currentGroup, t.Group, StringComparison.Ordinal))
+                {
+                    currentGroup = t.Group;
+                    GUILayout.Space(6f);
+                    GUILayout.Label($"-- {currentGroup} --");
+                }
 
-        private void OnExit()
-        {
-            if (_kernel == null) { SetStatus("调试内核未装配", true); return; }
-            _kernel.RequestExitTestMode();
-            SetStatus("已请求退出本地测试");
-        }
-
-        private void OnForceDisconnect()
-        {
-            if (_kernel == null) { SetStatus("调试内核未装配", true); return; }
-            bool ok = _kernel.TryForceDisconnect(out string error);
-            SetStatus(ok ? "已断线（等待自动重连）" : "拒绝：" + error, !ok);
-            Refresh();
-        }
-
-        private void OnForceReconnect()
-        {
-            if (_kernel == null) { SetStatus("调试内核未装配", true); return; }
-            bool ok = _kernel.TryBeginReconnect(out string error);
-            SetStatus(ok ? "已发起重连" : "拒绝：" + error, !ok);
-            Refresh();
-        }
-
-        private void OnToggleSuppressReconnect()
-        {
-            if (_kernel == null) { SetStatus("调试内核未装配", true); return; }
-            bool next = !(_kernel.Network != null && _kernel.Network.SuppressAutoReconnect);
-            bool ok = _kernel.TrySetSuppressAutoReconnect(next, out string error);
-            SetStatus(ok ? (next ? "已抑制自动重连（断线后停住）" : "已恢复自动重连") : "拒绝：" + error, !ok);
-            Refresh();
-        }
-
-        /// <summary>联机读数行（DebugKernel.Network 单源；无对局/未装配各自给空态文案）。</summary>
-        private void UpdateNetStatus()
-        {
-            if (_ui == null) return;
-            if (_kernel == null) { _ui.SetNetStatus("网络调试未装配", true); return; }
-            NetworkDebug network = _kernel.Network;
-            if (network == null) { _ui.SetNetStatus("网络调试未装配", true); return; }
-            if (!network.HasBattle) { _ui.SetNetStatus("无对局（未进房）"); return; }
-
-            var sb = new StringBuilder(160);
-            network.AppendLines(sb);
-            _ui.SetNetStatus(sb.ToString().Replace('\n', ' '));
-            _ui.SetSuppressReconnect(network.SuppressAutoReconnect);
-        }
-
-        private void SetStatus(string text) => SetStatus(text, false);
-
-        private void SetStatus(string text, bool error)
-        {
-            if (_ui != null) _ui.SetStatus(text, error);
-            else if (error) Log.Warning(text, LogTag.UI);
+                float cur = t.Get != null ? t.Get() : t.Default;
+                if (t.Kind == DebugTunableKind.Bool)
+                {
+                    bool next = GUILayout.Toggle(cur >= 0.5f, t.Label);
+                    if (next != (cur >= 0.5f))
+                        kernel.TrySetTunable(t.Id, next ? 1f : 0f, out _);
+                }
+                else
+                {
+                    GUILayout.BeginHorizontal();
+                    GUILayout.Label($"{t.Label}: {cur:F2}", GUILayout.Width(170f));
+                    float next = GUILayout.HorizontalSlider(cur, t.Min, t.Max);
+                    if (Mathf.Abs(next - cur) > 1e-4f)
+                        kernel.TrySetTunable(t.Id, next, out _);
+                    if (GUILayout.Button("R", GUILayout.Width(24f)))
+                        kernel.ResetTunable(t.Id, out _);
+                    GUILayout.EndHorizontal();
+                }
+            }
         }
     }
 }

@@ -1,21 +1,23 @@
 {
-    "name": "LiteGame.Presentation.Battle",
-    "rootNamespace": "LiteGame.Battle",
-    "references": [
-        "LiteFramework.Core",
-        "LiteFramework",
-        "LiteGame.App.Contracts",
-        "LiteGame.HotFramework",
-        "LiteGame.Logic.Battle",
-        "LiteNet",
-        "LiteSim",
-        "LiteProtocol",
-        "LiteCodec",
-        "UniTask",
-        "Cinemachine",
-        "Unity.Animation.Rigging",
-        "Unity.InputSystem",
-        "Unity.TextMeshPro"
-    ],
-    "autoReferenced": false
+  "name": "LiteGame.Presentation.Battle",
+  "rootNamespace": "LiteGame.Battle",
+  "references": [
+    "LiteFramework.Core",
+    "LiteFramework",
+    "LiteGame.App.Contracts",
+    "LiteGame.HotFramework",
+    "LiteGame.Logic.Battle",
+    "LiteNet",
+    "LiteSim",
+    "LiteProtocol",
+    "LiteCodec",
+    "UniTask",
+    "Cinemachine",
+    "Unity.Animation.Rigging",
+    "Unity.InputSystem",
+    "Unity.TextMeshPro",
+    "LiteMath",
+    "LiteSync"
+  ],
+  "autoReferenced": false
 }

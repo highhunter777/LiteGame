@@ -1,8 +1,11 @@
+using LiteFramework.Core.Event;
+using LiteFramework.Services.Presentation;
+using LiteMath;
 using LiteGame.Battle.Combat.Feedback.Logic;
+using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteGame.Battle.World.View.Presentation.Entities;
 using LiteGame.Battle.Combat.Weapons.Presentation.Fx;
 using LiteSim.Combat.Events;
-using LiteSim.Determinism;
 using System.Collections.Generic;
 using LiteFramework;
 using LiteSim;
@@ -112,7 +115,7 @@ namespace LiteGame.Tests.EditMode
             Assert.AreEqual(0, feed.FireCount, "Reset 后首份快照重新标记已见——不重播断线前开火");
         }
 
-        // ---- ② BattleRemoteMuzzleFlashDriver ----
+        // ---- ② CombatFeedbackEventBridge + BattleMuzzleFlashDriver ----
 
         /// <summary>本地实体槽 0 + bot 槽 1（视图已建——枪口挂点依赖视图层级）。</summary>
         private (WorldState World, BattleEntityView View, long Self, long Bot) Build()
@@ -149,17 +152,28 @@ namespace LiteGame.Tests.EditMode
             return feed;
         }
 
+        private static (PresentationHost Host, BattleMuzzleFlashDriver Driver) BuildRemoteFireHost(
+            BattleEntityView view, PublicCombatFeed feed, IVfxService vfx)
+        {
+            var host = new PresentationHost(new EventBus(), ownsEventBus: true);
+            var driver = new BattleMuzzleFlashDriver(view, vfx);
+            host.Add(new CombatFeedbackEventBridge(view, feed));
+            host.Add(driver);
+            return (host, driver);
+        }
+
         [Test]
         [Category(TestCategory.Contract)]
         public void 远端火光_队列条目_落开火者枪口挂点播放()
         {
             var (_, view, self, bot) = Build();
             var vfx = new RecordingVfx();
-            using (var driver = new BattleRemoteMuzzleFlashDriver(view, FeedWith((bot, 42)), vfx))
+            var (host, driver) = BuildRemoteFireHost(view, FeedWith((bot, 42)), vfx);
+            using (host)
             {
                 Transform muzzle = MountMuzzle(view, 1);   // bot 在槽 1
 
-                driver.Tick();
+                host.Tick(1f / 60f);
 
                 Assert.AreEqual(1, driver.RemoteFlashCount);
                 Assert.AreEqual(1, vfx.Calls.Count);
@@ -177,26 +191,29 @@ namespace LiteGame.Tests.EditMode
         {
             var (_, view, self, _) = Build();
             var vfx = new RecordingVfx();
-            using (var driver = new BattleRemoteMuzzleFlashDriver(view, FeedWith((self, 42)), vfx))
+            var (host1, _) = BuildRemoteFireHost(view, FeedWith((self, 42)), vfx);
+            using (host1)
             {
                 MountMuzzle(view, 0);
-                driver.Tick();
+                host1.Tick(1f / 60f);
                 Assert.AreEqual(0, vfx.Calls.Count, "本地开火走本地帧事件即时播——不消费公共开火面（不双闪）");
             }
 
             var (_, bareView, _, bareBot) = Build();   // 独立世界：bot 视图保持灰盒（无 Muzzle 挂点）
             var vfx2 = new RecordingVfx();
-            using (var driver = new BattleRemoteMuzzleFlashDriver(bareView, FeedWith((bareBot, 43)), vfx2))
+            var (host2, driver2) = BuildRemoteFireHost(bareView, FeedWith((bareBot, 43)), vfx2);
+            using (host2)
             {
-                driver.Tick();
+                host2.Tick(1f / 60f);
                 Assert.AreEqual(0, vfx2.Calls.Count, "无挂点静默退化");
-                Assert.AreEqual(0, driver.RemoteFlashCount);
+                Assert.AreEqual(0, driver2.RemoteFlashCount);
             }
 
             var vfx3 = new RecordingVfx();
-            using (var driver = new BattleRemoteMuzzleFlashDriver(bareView, FeedWith((999999L, 44)), vfx3))   // 实体已离场/未对齐
+            var (host3, _) = BuildRemoteFireHost(bareView, FeedWith((999999L, 44)), vfx3);   // 实体已离场/未对齐
+            using (host3)
             {
-                driver.Tick();
+                host3.Tick(1f / 60f);
                 Assert.AreEqual(0, vfx3.Calls.Count, "无效实体静默跳过");
             }
         }
@@ -210,15 +227,15 @@ namespace LiteGame.Tests.EditMode
             var feed = new PublicCombatFeed();
             feed.Ingest(new LiteProtocol.Proto.CombatEventBatch());          // 空批建立基线（首份不重播）
             feed.Ingest(Batch((bot, 44)));
-            var driver = new BattleRemoteMuzzleFlashDriver(view, feed, vfx);
+            var (host, _) = BuildRemoteFireHost(view, feed, vfx);
             MountMuzzle(view, 1);
 
-            driver.Tick();
+            host.Tick(1f / 60f);
             Assert.AreEqual(1, vfx.Calls.Count);
 
             feed.Ingest(Batch((bot, 44), (bot, 45)));           // 新一条待播
-            driver.Dispose();
-            driver.Tick();
+            host.Dispose();
+            host.Tick(1f / 60f);
             Assert.AreEqual(1, vfx.Calls.Count, "Dispose 后不再播放");
         }
     }

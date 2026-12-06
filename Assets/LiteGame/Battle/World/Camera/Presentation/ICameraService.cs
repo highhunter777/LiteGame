@@ -21,6 +21,9 @@ namespace LiteGame.Battle.World.Camera.Presentation
         /// <summary>瞄准态通知：本地玩家处于 ADS（右键瞄准）时传 true——期望**瞄准视角 接管**。</summary>
         void SetAiming(bool aiming);
 
+        /// <summary>设置开镜/收镜相机混合时长（秒；按当前武器开镜速度定制）。</summary>
+        void SetAimBlendSeconds(float seconds) { }
+
         /// <summary>狙击镜倍率 FOV 覆写（verticalFov &gt; 0 时进入开镜低 FOV；&lt;= 0 还原默认瞄准机 FOV）。</summary>
         void SetScopeFov(float verticalFov) { }
 

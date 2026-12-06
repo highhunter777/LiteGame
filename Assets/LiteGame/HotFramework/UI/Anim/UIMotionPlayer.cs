@@ -1,3 +1,4 @@
+using LiteGame.HotFramework.UI.Presentation;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,24 +13,53 @@ namespace LiteGame.HotFramework.UI.Anim
 
     /// <summary>
     /// 声明式 UI 动效播放组件：挂在 Prefab 节点上引用 <see cref="UIMotionPreset"/>，
-    /// 统一通过 <see cref="UIFx.PlayPreset"/> 驱动动效（不直接碰 DOTween）。
+    /// 统一通过 <see cref="UIFx.PlayPreset"/> 驱动动效（不直接碰 DOTween），
+    /// 并由 <see cref="UIPresentationHost"/> 统一驱动显示/隐藏与视觉复位。
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class UIMotionPlayer : MonoBehaviour
+    public sealed class UIMotionPlayer : MonoBehaviour, IUIPresentationComponent
     {
         [SerializeField] private UIMotionPreset _preset;
         [SerializeField] private UIMotionTrigger _trigger = UIMotionTrigger.OnEnable;
+        [SerializeField] private string _cueKey = string.Empty;
         [SerializeField, Min(0f)] private float _extraDelay;
         [SerializeField] private RectTransform _targetRect;
         [SerializeField] private CanvasGroup _targetCanvasGroup;
         [SerializeField] private Graphic _targetGraphic;
 
         private UIFxHandle _activeHandle;
+        private bool _playedOnEnable;
 
         public UIMotionPreset Preset => _preset;
         public UIMotionTrigger Trigger => _trigger;
+        public string CueKey => _cueKey;
         public float ExtraDelay => _extraDelay;
         internal UIFxHandle ActiveHandle => _activeHandle;
+
+        public void Attach(UIPresentationContext context) { }
+
+        public void OnPageShow()
+        {
+            if (_trigger == UIMotionTrigger.OnEnable && Application.isPlaying && isActiveAndEnabled && !_playedOnEnable)
+            {
+                _playedOnEnable = true;
+                PlayShow();
+            }
+        }
+
+        public void OnPageHide()
+        {
+            _playedOnEnable = false;
+            StopAndReset();
+        }
+
+        public void ResetVisual() => StopAndReset();
+
+        public void Detach()
+        {
+            _playedOnEnable = false;
+            StopAndReset();
+        }
 
         public RectTransform ResolveRectTransform() =>
             _targetRect != null ? _targetRect : transform as RectTransform;
@@ -51,12 +81,19 @@ namespace LiteGame.HotFramework.UI.Anim
         private void OnEnable()
         {
             if (_trigger == UIMotionTrigger.OnEnable && Application.isPlaying)
+            {
+                _playedOnEnable = true;
                 PlayShow();
+            }
         }
 
-        private void OnDisable() => StopAndReset();
+        private void OnDisable()
+        {
+            _playedOnEnable = false;
+            StopAndReset();
+        }
 
-        private void OnDestroy() => StopAndReset();
+        private void OnDestroy() => Detach();
 
         /// <summary>播放正向（入场）动效。</summary>
         public UIFxHandle PlayShow() => PlayInternal(reverse: false);

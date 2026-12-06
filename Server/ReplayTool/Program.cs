@@ -10,7 +10,7 @@ using LiteSim.Weapon;
 using LiteSim.Map;
 
 using Server.Features.Diagnostics;
-using LiteSim.Diagnostics;
+using LiteSync.Diagnostics;
 using LiteSim.Match;
 using Server.Features.Room.Kernel;
 using Server.Features.Room.Tables;

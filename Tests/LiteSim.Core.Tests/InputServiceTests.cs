@@ -1,6 +1,6 @@
-﻿using LiteGame.Battle.Combat.Input.Logic;
+using LiteMath;
+using LiteGame.Battle.Combat.Input.Logic;
 using LiteSim.Input;
-using LiteSim.Determinism;
 using System;
 using LiteSim;
 using Xunit;
@@ -50,7 +50,7 @@ namespace LiteSim.Tests
             var source = new FakeSource { Next = Move(0f, 1f) };
             service.SetSource(source);
             bool modalOpen = false;
-            service.RegisterBlocker(new IntentGate.BlockerKey("ui.modal", "模态打开"), () => modalOpen);
+            service.RegisterBlocker(new InputBlocker.BlockerKey("ui.modal", "模态打开"), () => modalOpen);
 
             service.SampleOnRenderFrame(default);             // 渲染帧 1：放行，采到"向前"
             Assert.Equal(1f, service.Pending.MoveZ);
@@ -80,8 +80,8 @@ namespace LiteSim.Tests
             var service = new InputService();
             service.SetSource(new FakeSource());
             bool first = true;
-            Assert.True(service.RegisterBlocker(new IntentGate.BlockerKey("x", "旧"), () => first));
-            Assert.False(service.RegisterBlocker(new IntentGate.BlockerKey("x", "新"), () => false));
+            Assert.True(service.RegisterBlocker(new InputBlocker.BlockerKey("x", "旧"), () => first));
+            Assert.False(service.RegisterBlocker(new InputBlocker.BlockerKey("x", "新"), () => false));
 
             Assert.Equal(1, service.BlockerCount);
             service.SampleOnRenderFrame(default);
@@ -167,7 +167,7 @@ namespace LiteSim.Tests
             var source = new FakeSource { Next = Move(0f, 1f) };
             service.SetSource(source);
             bool modalOpen = false;
-            service.RegisterBlocker(new IntentGate.BlockerKey("ui.modal", "模态打开"), () => modalOpen);
+            service.RegisterBlocker(new InputBlocker.BlockerKey("ui.modal", "模态打开"), () => modalOpen);
             service.SampleOnRenderFrame(default);
             Assert.True(service.TryTakeForPrediction(3, out _));    // 第 3 帧已消费
 
@@ -183,7 +183,7 @@ namespace LiteSim.Tests
         {
             var service = new InputService();
             service.SetSource(new FakeSource());
-            service.RegisterBlocker(new IntentGate.BlockerKey("ui.modal", "模态打开"), () => true);
+            service.RegisterBlocker(new InputBlocker.BlockerKey("ui.modal", "模态打开"), () => true);
             service.SampleOnRenderFrame(default);
 
             service.ResetAll();
@@ -203,21 +203,21 @@ namespace LiteSim.Tests
         [Fact]
         public void 门_容量上限显性失败_不静默丢弃()
         {
-            var gate = new IntentGate();
-            for (int i = 0; i < IntentGate.MaxBlockers; i++)
-                gate.Register(new IntentGate.BlockerKey("k" + i, ""), () => false);
+            var gate = new InputBlocker();
+            for (int i = 0; i < InputBlocker.MaxBlockers; i++)
+                gate.Register(new InputBlocker.BlockerKey("k" + i, ""), () => false);
 
-            Assert.Equal(IntentGate.MaxBlockers, gate.Count);
+            Assert.Equal(InputBlocker.MaxBlockers, gate.Count);
             Assert.Throws<InvalidOperationException>(
-                () => gate.Register(new IntentGate.BlockerKey("overflow", ""), () => false));
+                () => gate.Register(new InputBlocker.BlockerKey("overflow", ""), () => false));
         }
 
         [Fact]
         public void 门_求值可重复调用_条件按当次求值结果为准()
         {
-            var gate = new IntentGate();
+            var gate = new InputBlocker();
             bool flag = false;
-            gate.Register(new IntentGate.BlockerKey("f", ""), () => flag);
+            gate.Register(new InputBlocker.BlockerKey("f", ""), () => flag);
 
             Assert.False(gate.Evaluate());
             flag = true;

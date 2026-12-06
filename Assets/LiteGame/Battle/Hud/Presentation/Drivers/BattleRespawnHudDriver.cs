@@ -1,6 +1,8 @@
+using LiteFramework.Core.Event;
+using LiteFramework.Services.Presentation;
+using LiteFramework.Core.Scope;
 using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteSim.Combat.Events;
-using LiteGame.HotFramework.UI.Pages;
 using System;
 using LiteFramework;
 using LiteSim;
@@ -14,10 +16,21 @@ using LiteSim.Combat;
 namespace LiteGame.Battle.Hud.Presentation.Drivers
 {
     /// <summary>
-    /// 死亡/复活 HUD 驱动（阵亡批）：**中央复活倒计时** ＋ **阵亡归属** ＋ **保护期角标**。
+    /// 死亡/复活 HUD 表现组件：订阅 Match EventBus 的 <see cref="HitFeedbackContext"/> 获取击杀归属，
+    /// 驱动中央复活倒计时与保护期角标。
     /// </summary>
-    public sealed class BattleRespawnHudDriver : IHitFeedbackConsumer, IDisposable, IHudDriver
+    public sealed class BattleRespawnHudDriver : IPresentationComponent
     {
+        public PresentationPhase Phase => PresentationPhase.Hud;
+        public int Order => 60;
+
+        public void Attach(IEventBus events, SubscriptionBag subscriptions)
+        {
+            if (events != null && !events.IsDisposed && subscriptions != null)
+                events.SubscribeSignal<HitFeedbackContext>(subscriptions, OnHitFeedback);
+        }
+
+        void IPresentationComponent.Tick(float deltaSeconds) => Tick();
         /// <summary>无归属（自杀/环境伤害）时的标题。</summary>
         public const string DeathTitle = "已阵亡";
 
@@ -50,8 +63,6 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
             _protectionRoot = protectionRoot;               // null = 无保护角标（静默降级）
             _respawnRoot.gameObject.SetActive(false);
         }
-
-        void IHudDriver.Tick(float deltaSeconds) => Tick();
 
         /// <summary>每渲染帧（视图状态的消费者——同面板/排行榜/准心同拍）。</summary>
         public void Tick()

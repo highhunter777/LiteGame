@@ -13,8 +13,9 @@ namespace Server.Features.Room.Hosting
         /// v2 = 追加 mapId 段（多图批）；v3 = 追加 expectedPlayers 段（开房参数批）。</summary>
         public const string Version = "v4";
 
-        /// <summary>段数（含 sig）。v4 = 16 段（新增 template）。</summary>
+        /// <summary>段数（含 sig）。v4 = 16 段（基础）；18 段（附带主/副武器出战配装）。</summary>
         public const int PartCount = 16;
+        public const int PartCountWithLoadout = 18;
 
         private const int IdxVersion = 0;
         private const int IdxKid = 1;
@@ -31,7 +32,8 @@ namespace Server.Features.Room.Hosting
         private const int IdxMapId = 12;
         private const int IdxExpectedPlayers = 13;
         private const int IdxTemplate = 14;
-        private const int IdxSignature = 15;
+        private const int IdxPrimaryWeaponId = 15;
+        private const int IdxSecondaryWeaponId = 16;
 
         /// <summary>签发端组装的票据字段（不含签名）。</summary>
         public sealed class Fields
@@ -59,12 +61,18 @@ namespace Server.Features.Room.Hosting
             /// **授权已在 Meta 侧完成**（测试房口令），本段只承载"用哪个模板"，房间端按名查表、
             /// 不存在即拒绝建房（不静默回落 default）。</summary>
             public string Template;
+
+            /// <summary>出战方案主武器 id（-1 = 未指定，房间按表默认）。</summary>
+            public int PrimaryWeaponId = -1;
+
+            /// <summary>出战方案副武器 id（-1 = 未指定，房间按表默认）。</summary>
+            public int SecondaryWeaponId = -1;
         }
 
-        /// <summary>组装被签名覆盖的前缀（前 13 段）。签发与验签**必须**共用它。</summary>
+        /// <summary>组装被签名覆盖的前缀。签发与验签**必须**共用它。</summary>
         public static string BuildPrefix(string kid, Fields f)
         {
-            var sb = new StringBuilder(160);
+            var sb = new StringBuilder(176);
             sb.Append(Version).Append('.')
               .Append(kid).Append('.')
               .Append(Encode(f.PlayerId)).Append('.')
@@ -80,6 +88,11 @@ namespace Server.Features.Room.Hosting
               .Append(f.MapId.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append('.')
               .Append(f.ExpectedPlayers.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append('.')
               .Append(Encode(f.Template ?? string.Empty));
+            if (f.PrimaryWeaponId >= 0 || f.SecondaryWeaponId >= 0)
+            {
+                sb.Append('.').Append(f.PrimaryWeaponId.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                  .Append('.').Append(f.SecondaryWeaponId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            }
             return sb.ToString();
         }
 
@@ -94,19 +107,20 @@ namespace Server.Features.Room.Hosting
         {
             if (string.IsNullOrEmpty(ticket)) return null;
             string[] parts = ticket.Split('.');
-            if (parts.Length != PartCount) return null;
+            if (parts.Length != PartCount && parts.Length != PartCountWithLoadout) return null;
             if (!string.Equals(parts[IdxVersion], Version, StringComparison.Ordinal)) return null;
             return parts;
         }
 
         public static string KidOf(string[] parts) { return parts[IdxKid]; }
-        public static string SignatureOf(string[] parts) { return parts[IdxSignature]; }
+        public static string SignatureOf(string[] parts) { return parts[parts.Length - 1]; }
 
         /// <summary>被签名覆盖的前缀（从已拆分的段重建——保证验签算的是同一串字节）。</summary>
         public static string PrefixOf(string[] parts)
         {
-            var sb = new StringBuilder(160);
-            for (int i = 0; i < PartCount - 1; i++)
+            var sb = new StringBuilder(176);
+            int prefixCount = parts.Length - 1;
+            for (int i = 0; i < prefixCount; i++)
             {
                 if (i > 0) sb.Append('.');
                 sb.Append(parts[i]);
@@ -145,6 +159,13 @@ namespace Server.Features.Room.Hosting
             // 模板名：空段 = 未指定（合法）；解码失败（含非法 Base64Url）= Malformed
             f.Template = Decode(parts[IdxTemplate]);
             if (f.Template == null) return null;
+            if (parts.Length == PartCountWithLoadout)
+            {
+                if (!TryParseLong(parts[IdxPrimaryWeaponId], out long pId) || pId < -1 || pId > int.MaxValue) return null;
+                if (!TryParseLong(parts[IdxSecondaryWeaponId], out long sId) || sId < -1 || sId > int.MaxValue) return null;
+                f.PrimaryWeaponId = (int)pId;
+                f.SecondaryWeaponId = (int)sId;
+            }
             return f;
         }
 

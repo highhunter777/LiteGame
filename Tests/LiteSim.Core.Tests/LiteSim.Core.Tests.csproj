@@ -16,8 +16,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Packages/com.litegame.shared/Runtime/Math/LiteMath.csproj" />
     <ProjectReference Include="..\..\Packages/com.litegame.shared/Runtime/Sim/LiteSim.csproj" />
     <ProjectReference Include="../../Packages/com.litegame.shared/Runtime/Codec/LiteCodec.csproj" />
+    <ProjectReference Include="../../Packages/com.litegame.shared/Runtime/Sync/LiteSync.csproj" />
     <ProjectReference Include="..\..\Assets\LiteTesting\LiteTesting.Core.csproj" />
   </ItemGroup>
 
@@ -64,7 +66,7 @@
   -->
   <ItemGroup>
     <Compile Include="..\..\Assets\LiteGame\Battle\Combat\Input\Logic\InputService.cs" Link="Input\InputService.cs" />
-    <Compile Include="..\..\Assets\LiteGame\Battle\Combat\Input\Logic\IntentGate.cs" Link="Input\IntentGate.cs" />
+    <Compile Include="..\..\Assets\LiteGame\Battle\Combat\Input\Logic\InputBlocker.cs" Link="Input\InputBlocker.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Combat\Input\Logic\IIntentSource.cs" Link="Input\IIntentSource.cs" />
     <!--
       **平台实现不在 L1**：`NewInputIntentSource` / `CinemachineCameraService`（分别位于 `Battle/Input/` 与 `Battle/Camera/Adapters/Cinemachine/`）

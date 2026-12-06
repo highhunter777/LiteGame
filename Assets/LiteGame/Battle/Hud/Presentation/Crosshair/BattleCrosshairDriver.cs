@@ -1,9 +1,11 @@
+using LiteFramework.Core.Event;
+using LiteFramework.Services.Presentation;
+using LiteFramework.Core.Scope;
 using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.Battle.World.View.Presentation.Entities;
 using LiteSim.Combat.Config;
 using LiteSim.Combat.Events;
-using LiteGame.HotFramework.UI.Pages;
 using System;
 using LiteSim;
 using LiteSim.Combat;
@@ -17,10 +19,24 @@ using LiteGame;
 namespace LiteGame.Battle.Hud.Presentation.Crosshair
 {
     /// <summary>
-    /// 对局准心驱动（战斗 HUD 第一件）。
+    /// 对局准心表现组件：订阅 Match EventBus 的 <see cref="HitFeedbackContext"/>（连发张开与命中确认）
+    /// 与 <see cref="BattleScopeStateSignal"/>（光学开镜时自动隐藏普通准心）。
     /// </summary>
-    public sealed class BattleCrosshairDriver : IHitFeedbackConsumer, IDisposable, IHudDriver
+    public sealed class BattleCrosshairDriver : IPresentationComponent
     {
+        public PresentationPhase Phase => PresentationPhase.Hud;
+        public int Order => 0;
+
+        public void Attach(IEventBus events, SubscriptionBag subscriptions)
+        {
+            if (events != null && !events.IsDisposed && subscriptions != null)
+            {
+                events.SubscribeSignal<HitFeedbackContext>(subscriptions, OnHitFeedback);
+                events.SubscribeSignal<BattleScopeStateSignal>(subscriptions, OnScopeStateChanged);
+            }
+        }
+
+        private void OnScopeStateChanged(in BattleScopeStateSignal signal) => SetScoped(signal.Active);
         /// <summary>散布→准心张开的下界（有效散布角 ≤ 0 / 未装备 = 基线）。</summary>
         public const float MinSpreadScale = 1f;
 
@@ -136,7 +152,7 @@ namespace LiteGame.Battle.Hud.Presentation.Crosshair
         }
 
         /// <summary>本地 Fire 帧事件 → 连发张开增量 + 后坐冲量（其余事件/他人开火不吃——
-        /// <c>HitFeedbackDispatcher</c> 已把"我开枪"解析为 <see cref="HitLocalRole.Caused"/>；
+        /// <see cref="CombatFeedbackEventBridge"/> 已把"我开枪"解析为 <see cref="HitLocalRole.Caused"/>；
         /// 回滚重放段的静默门在其上游（BattleEntityView 静默门）保证，重放不重计入）。</summary>
         public void OnHitFeedback(in HitFeedbackContext ctx)
         {

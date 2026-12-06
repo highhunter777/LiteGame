@@ -1,5 +1,7 @@
+using LiteMath;
+using LiteSync.Pipeline;
 using LiteGame.Battle.Simulation.Prediction.Logic;
-using LiteSim.World.Aoi;
+using LiteSync.Aoi;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim.Weapon;
@@ -10,7 +12,7 @@ using LiteSim.Map;
 using System;
 using System.Collections.Generic;
 using LiteProtocol;
-using LiteCodec.Snapshot;
+using LiteSync.Snapshot;
 using LiteSim;
 using Xunit;
 using LiteSim.Match;

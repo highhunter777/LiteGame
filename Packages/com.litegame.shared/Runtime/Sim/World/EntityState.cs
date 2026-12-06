@@ -1,8 +1,9 @@
-using LiteSim.Determinism;
 
 namespace LiteSim.World
 {
-    /// <summary>
+ using LiteMath;
+
+   /// <summary>
     /// 实体纯公共热表行（粗粒度 SoA 热表：<c>WorldState.Entities[slot]</c>）。
     /// 全字段均为 <see cref="StateLayer.Public"/>，供射线判定、AOI 与快照高频扫描；内部态归 <see cref="EntityInternalState"/>，私有配装归 <see cref="EntityLoadoutState"/>。
     /// </summary>

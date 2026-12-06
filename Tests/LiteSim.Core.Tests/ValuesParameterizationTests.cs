@@ -1,10 +1,10 @@
+using LiteMath;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim.Weapon;
 using LiteSim.Input;
 using LiteSim.Pipeline;
 using LiteSim.Movement;
-using LiteSim.Determinism;
 using LiteSim.Map;
 using LiteSim;
 using Xunit;
@@ -30,7 +30,7 @@ namespace LiteSim.Tests
         [Fact]
         public void Combat_默认值逐位与副本隔离()
         {
-            int[] valueBits = { unchecked((int)0x40a00000), unchecked((int)0xc1a00000), unchecked((int)0x42c80000), unchecked((int)0x00000019), unchecked((int)0x00000001), unchecked((int)0x00000064), unchecked((int)0x00000000), unchecked((int)0x00000000), unchecked((int)0x40200000), unchecked((int)0x0000003c) };
+            int[] valueBits = { unchecked((int)0x40a00000), unchecked((int)0xc1a00000), unchecked((int)0x42c80000), unchecked((int)0x00000019), unchecked((int)0x00000000), unchecked((int)0x00000064), unchecked((int)0x00000000), unchecked((int)0x00000000), unchecked((int)0x40200000), unchecked((int)0x0000003c) };
             int[] geometryBits = { unchecked((int)0x3ea3d70a), unchecked((int)0x3fe66666), unchecked((int)0x3ee66666), unchecked((int)0x3f4e147b), unchecked((int)0x3e19999a), unchecked((int)0x3f4623f1), unchecked((int)0x3da9d22f), unchecked((int)0x3fa5bce7), unchecked((int)0x00000001), unchecked((int)0x40800000), unchecked((int)0x000000b4), unchecked((int)0x41c80000), unchecked((int)0x41400000) };
             var first = CombatConfig.Default;
             var retained = first;

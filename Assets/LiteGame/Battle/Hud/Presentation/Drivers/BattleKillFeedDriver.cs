@@ -1,8 +1,10 @@
+using LiteFramework.Core.Event;
+using LiteFramework.Services.Presentation;
+using LiteFramework.Core.Scope;
 using LiteGame.Battle.Combat.Feedback.Logic;
 using System;
 using LiteFramework;
 using LiteGame.HotFramework.UI.Anim;
-using LiteGame.HotFramework.UI.Pages;
 using LiteSim;
 using TMPro;
 using UnityEngine;
@@ -15,10 +17,15 @@ using LiteSim.Pipeline;
 namespace LiteGame.Battle.Hud.Presentation.Drivers
 {
     /// <summary>
-    /// 全局击杀提示驱动（击杀提示批）。
+    /// 全局击杀提示表现组件。
     /// </summary>
-    public sealed class BattleKillFeedDriver : IDisposable, IHudDriver
+    public sealed class BattleKillFeedDriver : IPresentationComponent
     {
+        public PresentationPhase Phase => PresentationPhase.Hud;
+        public int Order => 30;
+
+        public void Attach(IEventBus events, SubscriptionBag subscriptions) { }
+        void IPresentationComponent.Tick(float deltaSeconds) => Tick();
         /// <summary>同时可堆叠的行数（prefab 预置行数＝`Tmp_KillFeedRow` 实例数——行满则新条留队等待，不覆盖）。
         /// 改本值须同批改 `Hud_Battle.prefab` 的行实例数——结构守卫
         /// `BattleHudMenuEditModeTests.HUD_击杀提示面…` 按本值逐行点名，漏改即红。</summary>
@@ -76,8 +83,6 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
         }
 
         /// <summary>每渲染帧（视图状态的消费者——同面板/排行榜/阵亡同拍）。</summary>
-        void IHudDriver.Tick(float deltaSeconds) => Tick();
-
         public void Tick()
         {
             if (_disposed) return;

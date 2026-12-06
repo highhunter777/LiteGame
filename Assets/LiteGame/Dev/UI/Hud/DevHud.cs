@@ -1,558 +1,115 @@
-using LiteGame.Battle.Session.Online.Logic.Diagnostics;
-using LiteFramework.Core.Diagnostics;
-using System;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using System.Collections.Generic;
-using System.Globalization;
-using System.IO;
 using System.Text;
-using LiteFramework;
-using UnityEngine;
+using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Logging;
+using LiteGame.App.Boot;
 using LiteGame.Dev.Assembly;
 using LiteGame.Dev.Diagnostics;
-using LiteGame.Dev.Kernel;
-using LiteGame.Dev.Cheats;
-using LiteGame.Dev.LocalTest;
 using LiteGame.Dev.Input;
-using LiteGame.Dev.UI.Hud;
-using LiteFramework.Core.Logging;
+using LiteGame.Dev.Kernel;
+using LiteGame.Dev.WeakNet.Stats;
+using UnityEngine;
 
-
-#if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 namespace LiteGame.Dev.UI.Hud
 {
-    /// <summary>
-    /// 开发 HUD（只读快照展示）。
-    /// </summary>
+    /// <summary>运行内轻量只读 HUD（F1 开关）：FPS/帧耗、网络/弱网、模块统计与最近错误数。</summary>
     public sealed class DevHud : MonoBehaviour
     {
-        /// <summary>单模块 stats 段开关（按 StatsName 一段一 bool，Inspector 直改；未列出的模块默认隐藏＝白名单）。</summary>
-        [Serializable]
-        public class StatToggle
+        public bool Visible { get; set; } = true;
+
+        private readonly Dictionary<string, string> _scratch = new Dictionary<string, string>(16);
+        private readonly StringBuilder _sb = new StringBuilder(1024);
+        private string _cachedText = string.Empty;
+        private float _nextRefresh;
+        private GUIStyle _boxStyle;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void EnsureSpawned()
         {
-            public string statsName;
-            public bool show = true;
-        }
-
-        [Header("渲染开关（Inspector / 代码均可改）")]
-        [Tooltip("各模块 stats 段总开关")]
-        public bool showStats = true;
-        [Tooltip("单模块段 bool 开关（按 StatsName 匹配；未列出的默认显示）")]
-        public List<StatToggle> statToggles = new List<StatToggle>
-        {
-            new StatToggle { statsName = "MainThreadDispatcher" },
-            new StatToggle { statsName = "Clock.World" },
-            new StatToggle { statsName = "Clock.UI" },
-            new StatToggle { statsName = "EventBus" },
-            new StatToggle { statsName = "Game" },
-        };
-        [Tooltip("最近日志尾巴（Log.Recent 环缓冲渲染）")]
-        public bool showLogRecent = true;
-        [Tooltip("Recent 渲染条数（环缓冲容量 32）")]
-        [Range(1, 32)] public int logRecentLines = 10;
-        [Tooltip("错误计数行（仅 ErrorCount > 0 时渲染）")]
-        public bool showErrorsLine = true;
-        [Tooltip("联机诊断段（相位/RTT/丢包/和解——BattleDiagnostics 读口；无对局整段不显示）")]
-        public bool showNetDiag = true;
-        [Tooltip("性能段（帧率/最差帧/长帧计数——内核性能读模型，非对局数据）")]
-        public bool showPerf = true;
-
-        [Header("外观")]
-        [Tooltip("HUD 宽度（像素；运行时按屏幕宽夹取）")]
-        public int hudWidth = 480;
-        [Tooltip("字号（像素；8–28 夹取）")]
-        public int hudFontSize = 12;
-        [Tooltip("顶部偏移（像素；默认让开左上「开发」入口）")]
-        public int hudTop = 88;
-        [Tooltip("左偏移（像素；拖动状态行可改，持久化）")]
-        public int hudLeft = 8;
-        [Tooltip("DPI/字号缩放（0.5–3.0；只缩放字号）")]
-        [Range(0.5f, 3f)] public float hudScale = 1f;
-        [Tooltip("用 UI Toolkit 渲染（默认）；关闭则回退 IMGUI")]
-        public bool renderWithUIToolkit = true;
-
-        private static readonly string[] LevelFilterNames = { "全部", "警告+", "错误+" };
-
-        private DebugKernel _kernel;
-        private readonly DevHudSectionOptions _sectionOptions = new DevHudSectionOptions();
-        private DevHudSectionSet _sectionSet;
-        private readonly HashSet<string> _collapsed = new HashSet<string>(StringComparer.Ordinal);
-        private bool _hasSavedLayout;
-        private readonly DevHudFilter _filter = new DevHudFilter();
-        private bool _filterMode;
-        private string _statusLine = "";
-        private readonly StringBuilder _sb = new StringBuilder(1024);                              // 复用，避免每轮 new
-        private string _cache = "";
-        private bool _cacheDirty = true;
-        private float _nextPoll;
-        private bool _visible = true;
-        private int _logFilter;              // 0 全部 / 1 警告+ / 2 错误+
-        private bool _onlyCurrentMatch;
-        private string _toast = "";
-        private float _toastUntil;
-
-        private GUIStyle _style;
-        private Vector2 _scroll;
-        private readonly GUIContent _content = new GUIContent();
-        private string _layoutCache;
-        private int _layoutWidth = -1;
-        private float _layoutHeight;
-
-        private BattleDiagnosticsBundleWriter _diagWriter;
-        private DevHudUIToolkitHost _ui;          // null = IMGUI 回退
-
-        /// <summary>总开关（编辑器 GM 面板投影位；F1 等效翻转——开发包 Player 无 GM 面板时 F1 即唯一入口）。</summary>
-        public bool Visible
-        {
-            get => _visible;
-            set
-            {
-                _visible = value;
-                if (!value) ExitFilterMode(false);
-                if (_ui != null) _ui.Visible = value;
-            }
-        }
-
-        /// <summary>模块 Stats 段白名单：只显示 <see cref="statToggles"/> 里勾选的模块，未登记默认隐藏
-        /// （按需显隐——新模块不再一注册就冒出来；勾选状态经 <see cref="DevHudPrefs"/> 持久化）。</summary>
-        private bool ShowSection(string statsName)
-        {
-            for (int i = 0; i < statToggles.Count; i++)
-                if (string.Equals(statToggles[i].statsName, statsName, StringComparison.Ordinal))
-                    return statToggles[i].show;
-            return false;
-        }
-
-        /// <summary>当前装配的统计模块名，供 GM 页和控制台生成勾选清单。</summary>
-        public IReadOnlyList<string> StatsSectionNames
-        {
-            get
-            {
-                if (_kernel == null) return Array.Empty<string>();
-                IReadOnlyList<IModuleStats> stats = _kernel.Stats;
-                var names = new List<string>(stats.Count);
-                for (int i = 0; i < stats.Count; i++) names.Add(stats[i].StatsName);
-                return names;
-            }
-        }
-
-        public bool IsStatsSectionVisible(string statsName) => ShowSection(statsName);
-
-        /// <summary>按需显隐单个模块段（GM 页/F3 控制台入口；未登记的模块首次设置时补登记）。</summary>
-        public void SetStatsSectionVisible(string statsName, bool visible)
-        {
-            if (string.IsNullOrEmpty(statsName)) return;
-            for (int i = 0; i < statToggles.Count; i++)
-            {
-                if (!string.Equals(statToggles[i].statsName, statsName, StringComparison.Ordinal)) continue;
-                statToggles[i].show = visible;
-                SaveStatsVisibility();
-                return;
-            }
-            statToggles.Add(new StatToggle { statsName = statsName, show = visible });
-            SaveStatsVisibility();
-        }
-
-        /// <summary>批量显隐（F3 <c>hud stats all|none</c>）。</summary>
-        public void SetAllStatsSectionsVisible(bool visible)
-        {
-            for (int i = 0; i < statToggles.Count; i++) statToggles[i].show = visible;
-            SaveStatsVisibility();
-        }
-
-        private void SaveStatsVisibility()
-        {
-            var sb = new StringBuilder(128);
-            for (int i = 0; i < statToggles.Count; i++)
-            {
-                if (!statToggles[i].show || string.IsNullOrEmpty(statToggles[i].statsName)) continue;
-                if (sb.Length > 0) sb.Append('|');
-                sb.Append(statToggles[i].statsName);
-            }
-            DevHudPrefs.SetString("statsOn", sb.ToString());
-            _cacheDirty = true;
-            _sectionSet?.InvalidateStats();
-        }
-
-        /// <summary>会话间恢复白名单（有记忆时覆盖 Inspector 预置：与折叠态同口径「保存态优先」）。</summary>
-        private void LoadStatsVisibility()
-        {
-            if (!DevHudPrefs.Has("statsOn")) return;
-            var enabled = new HashSet<string>(StringComparer.Ordinal);
-            foreach (string name in DevHudPrefs.GetString("statsOn", "").Split('|'))
-                if (name.Length > 0) enabled.Add(name);
-            for (int i = 0; i < statToggles.Count; i++)
-                statToggles[i].show = enabled.Contains(statToggles[i].statsName);
-            foreach (string name in enabled)
-            {
-                bool known = false;
-                for (int i = 0; i < statToggles.Count; i++)
-                    if (string.Equals(statToggles[i].statsName, name, StringComparison.Ordinal)) { known = true; break; }
-                if (!known) statToggles.Add(new StatToggle { statsName = name, show = true });
-            }
-        }
-
-        private void Awake()
-        {
-            LoadPrefs();
-            _sectionOptions.ShowStat = ShowSection;
-            // 启动可见性由 Boot 宿主配置决定（DevHudStartHidden）；开合状态不持久化，F1 仍是运行期唯一开关。
-            _visible = !DevStartupConfig.ResolveDevHudStartHidden();
-        }
-
-        private void Start()
-        {
-            TryBindKernel();
-            if (!renderWithUIToolkit) return;
-            try
-            {
-                _ui = new DevHudUIToolkitHost(transform);
-                _ui.Visible = _visible;
-            }
-            catch (Exception ex)
-            {
-                _ui = null;   // 失败回退 IMGUI（不能因为渲染后端装不上就没有 HUD）
-                Log.Warning("DevHUD UI Toolkit 初始化失败，回退 IMGUI: " + ex.Message, LogTag.None);
-            }
-        }
-
-        private void OnDestroy()
-        {
-            SavePrefs();
-            DevHotkey.SetTextInputActive(this, false);
-            _ui?.Dispose();
-            _ui = null;
-        }
-
-        private void TryBindKernel()
-        {
-            DebugKernel kernel = DevRuntime.Kernel;
-            if (ReferenceEquals(_kernel, kernel)) return;
-            _kernel = kernel;
-            _nextPoll = 0f;
-            if (_kernel == null)
-            {
-                _sectionSet = null;
-                _cache = "";
-                _ui?.Render("", Array.Empty<DevHudSectionData>(), hudWidth, hudFontSize, hudLeft, hudTop, hudScale,
-                    _collapsed, OnSectionToggle, OnHudMoved);
-                return;
-            }
-            _sectionSet = new DevHudSectionSet(_kernel, _filter, _sectionOptions);
-            if (!_hasSavedLayout) ApplyStartupSectionLayout();
+            if (FindAnyObjectByType<DevHud>() != null) return;
+            var go = new GameObject("[DevHUD]");
+            DontDestroyOnLoad(go);
+            var hud = go.AddComponent<DevHud>();
+            var dev = DevHooks.Current as ClientDevAssembly;
+            if (dev?.StartupConfig != null && dev.StartupConfig.DevHudStartHidden)
+                hud.Visible = false;
         }
 
         private void Update()
         {
-            TryBindKernel();
-            if (_sectionSet == null) return;               // 内核尚未装配：空态，不阻塞游戏
-            _kernel.SampleFrame(Time.unscaledDeltaTime);   // 采样与可见性解耦：隐藏期间性能窗不冻结
-            _sectionSet.SampleNet();
-            if (!_visible || Time.unscaledTime < _nextPoll) return;
-            _nextPoll = Time.unscaledTime + 0.25f;
-            float started = Time.realtimeSinceStartup;
-            BuildSections();
-            float sampleMs = (float)((Time.realtimeSinceStartupAsDouble - started) * 1000.0);
-            _kernel.RecordHudBuildMs(sampleMs);
+            if (DevHotkey.Pressed(DevKey.F1)) Visible = !Visible;
+            DebugKernel kernel = DevRuntime.Kernel;
+            if (kernel != null) kernel.SampleFrame(Time.unscaledDeltaTime);
+
+            if (!Visible || Time.unscaledTime < _nextRefresh) return;
+            _nextRefresh = Time.unscaledTime + 0.25f;
+            RebuildText(kernel);
         }
 
-        private void BuildSections()
-        {
-            _statusLine = BuildStatusLine();
-            _sectionOptions.ShowErrors = showErrorsLine;
-            _sectionOptions.ShowNet = showNetDiag;
-            _sectionOptions.ShowPerf = showPerf;
-            _sectionOptions.ShowStats = showStats;
-            _sectionOptions.ShowLogRecent = showLogRecent;
-            _sectionOptions.LogRecentLines = logRecentLines;
-            _sectionOptions.LogFilter = _logFilter;
-            _sectionOptions.OnlyCurrentMatch = _onlyCurrentMatch;
-            _sectionSet.Build();
-
-            _cacheDirty = true;
-            if (_ui == null)
-            {
-                _cache = BuildPlainText(_statusLine);      // IMGUI 回退每轮要整串
-                _cacheDirty = false;
-            }
-            if (_ui != null)
-                _ui.Render(_statusLine, _sectionSet.Data, hudWidth, hudFontSize, hudLeft, hudTop, hudScale,
-                    _collapsed, OnSectionToggle, OnHudMoved);
-        }
-
-        /// <summary>F2 复制需要整串；UITK 后端下按需构建，避免每 0.25s 白拼一份大字符串。</summary>
-        private string CacheText()
-        {
-            if (_sectionSet == null) return string.Empty;
-            if (_cacheDirty)
-            {
-                _cache = BuildPlainText(_statusLine);
-                _cacheDirty = false;
-            }
-            return _cache;
-        }
-
-        private string BuildStatusLine()
+        private void RebuildText(DebugKernel kernel)
         {
             _sb.Clear();
-            if (_filterMode)
-                _sb.Append("过滤模式：输入文本或 @tag · Enter 应用 · Esc 清除 · F9 退出");
-            else
-                _sb.Append("F1 隐藏 · F2 面板 · F3 控制台 · F4 复制 · F5 级别 · F6 本局 · F7 现场包 · F8 JSON · F9 过滤 · 拖状态行移动");
-            if (_filter.Raw.Length > 0) _sb.Append(" · 过滤=\"").Append(_filter.Raw).Append('"');
-            if (_logFilter != 0) _sb.Append(" · 级别=").Append(LevelFilterNames[_logFilter]);
-            if (_onlyCurrentMatch) _sb.Append(" · 仅本局");
-            return _sb.ToString();
-        }
-
-        private string BuildPlainText(string status)
-        {
-            _sb.Clear();
-            _sb.Append(status).Append('\n');
-            for (int i = 0; i < _sectionSet.Data.Count; i++)
+            _sb.AppendLine("[DevHUD] F1 隐藏 | F2 调试面板");
+            if (kernel == null)
             {
-                DevHudSectionData data = _sectionSet.Data[i];
-                if (!data.Visible) continue;
-                _sb.Append("── ").Append(data.Title).Append(" ──\n");
-                for (int j = 0; j < data.Lines.Count; j++)
-                    _sb.Append(data.Lines[j].Text).Append('\n');
-            }
-            return _sb.ToString();
-        }
-
-        private void ToggleFilterMode()
-        {
-            bool enable = !_filterMode;
-            if (enable && !DevHotkey.SetTextInputActive(this, true))
-            {
-                Toast("输入被其他调试面占用（F3 控制台）");
+                _sb.AppendLine("Kernel 未装配");
+                _cachedText = _sb.ToString();
                 return;
             }
-            _filterMode = enable;
-            if (!enable) DevHotkey.SetTextInputActive(this, false);
-            Toast(_filterMode ? "过滤模式：输入文本或 @tag" : "退出过滤模式");
-        }
 
-        private void ExitFilterMode(bool clear)
-        {
-            _filterMode = false;
-            DevHotkey.SetTextInputActive(this, false);
-            if (clear) _filter.Clear();
-            SavePrefs();
-        }
+            if (kernel.TryTakePerf(out PerfReading perf))
+                _sb.AppendLine($"FPS: {perf.Frames.Fps} (p95 {perf.Frames.P95Ms:F1}ms)  Err: {kernel.ErrorCount}");
 
-        private void HandleFilterInput()
-        {
-            string typed = DevHotkey.TakeTypedText(this);
-            if (typed.Length > 0) _filter.Append(typed);
-
-            if (DevHotkey.Pressed(DevKey.Backspace)) _filter.Backspace();
-
-            if (DevHotkey.Pressed(DevKey.Enter))
+            WeakNetSnapshot wn = kernel.WeakNet;
+            if (wn.Enabled)
             {
-                ExitFilterMode(false);
-                Toast("过滤: " + (_filter.Raw.Length == 0 ? "(无)" : _filter.Raw));
+                wn.AppendLines(_sb);
+                _sb.AppendLine();
             }
-            else if (DevHotkey.Pressed(DevKey.Escape))
+
+            if (BattleDiagnostics.TryTake(BattleDiagnostics.Current, out BattleDiagnostics.Snapshot snap))
             {
-                ExitFilterMode(true);
-                Toast("过滤已清除");
+                _sb.AppendLine($"Battle: {snap.Phase} | F={snap.Frame} | Rollback={snap.RollbackCount} | Reconcile={snap.ReconcileCount}");
             }
-        }
 
-        private void LoadPrefs()
-        {
-            if (DevHudPrefs.Has("width")) hudWidth = DevHudPrefs.GetInt("width", hudWidth);
-            if (DevHudPrefs.Has("font")) hudFontSize = DevHudPrefs.GetInt("font", hudFontSize);
-            if (DevHudPrefs.Has("left")) hudLeft = DevHudPrefs.GetInt("left", hudLeft);
-            if (DevHudPrefs.Has("top")) hudTop = DevHudPrefs.GetInt("top", hudTop);
-            if (DevHudPrefs.Has("scale")) hudScale = DevHudPrefs.GetFloat("scale", hudScale);
-            if (DevHudPrefs.Has("logFilter")) _logFilter = DevHudPrefs.GetInt("logFilter", _logFilter);
-            if (DevHudPrefs.Has("onlyMatch")) _onlyCurrentMatch = DevHudPrefs.GetInt("onlyMatch", 0) != 0;
-            if (DevHudPrefs.Has("filter"))
-                _filter.Set(DevHudPrefs.GetString("filter", ""));
-            _hasSavedLayout = DevHudPrefs.Has("collapsed");
-            if (_hasSavedLayout)
+            IReadOnlyList<IModuleStats> stats = kernel.Stats;
+            for (int i = 0; i < stats.Count; i++)
             {
-                foreach (string title in DevHudPrefs.GetString("collapsed", "").Split('|'))
-                    if (title.Length > 0) _collapsed.Add(title);
-            }
-            LoadStatsVisibility();
-        }
-
-        private void SavePrefs()
-        {
-            DevHudPrefs.SetInt("width", hudWidth);
-            DevHudPrefs.SetInt("font", hudFontSize);
-            DevHudPrefs.SetInt("left", hudLeft);
-            DevHudPrefs.SetInt("top", hudTop);
-            DevHudPrefs.SetFloat("scale", hudScale);
-            DevHudPrefs.SetInt("logFilter", _logFilter);
-            DevHudPrefs.SetInt("onlyMatch", _onlyCurrentMatch ? 1 : 0);
-            DevHudPrefs.SetString("filter", _filter.Raw);
-            DevHudPrefs.SetString("collapsed", string.Join("|", _collapsed));
-        }
-
-        private void OnSectionToggle(string title)
-        {
-            if (!_collapsed.Add(title)) _collapsed.Remove(title);
-            SavePrefs();
-        }
-
-        private void OnHudMoved(int left, int top)
-        {
-            hudLeft = left;
-            hudTop = top;
-            SavePrefs();
-        }
-
-        /// <summary>按 `DevStartupConfig.DevHudDefaultExpanded` 重排展开集（覆盖已持久化的折叠记忆；GM 页入口）。</summary>
-        public void ApplyDefaultSectionLayout()
-        {
-            if (_sectionSet == null) TryBindKernel();
-            if (_sectionSet == null) { Toast("HUD 未就绪"); return; }
-            _hasSavedLayout = true;
-            ApplyStartupSectionLayout();
-            SavePrefs();
-            _cacheDirty = true;
-            Toast("已按启动配置重排段布局");
-        }
-
-        private void ApplyStartupSectionLayout()
-        {
-            DevHudSectionFlags expanded = DevStartupConfig.ResolveDevHudDefaultExpanded();
-            _collapsed.Clear();
-            for (int i = 0; i < _sectionSet.Data.Count; i++)
-            {
-                DevHudSectionData data = _sectionSet.Data[i];
-                if ((expanded & data.Flag) == 0) _collapsed.Add(data.Title);
-            }
-        }
-
-        /// <summary>导出当前读数（含段/行/色调/过滤/后端）为 JSON；脚本可直接消费。</summary>
-        private void ExportJson()
-        {
-            if (_sectionSet == null) { Toast("HUD 未就绪"); return; }
-            try
-            {
-                var ctx = new DevHudExportContext
+                _scratch.Clear();
+                try { stats[i].Snapshot(_scratch); }
+                catch { continue; }
+                if (_scratch.Count == 0) continue;
+                _sb.Append(stats[i].StatsName).Append(": ");
+                bool first = true;
+                foreach (var kv in _scratch)
                 {
-                    Session = _kernel.CurrentSessionId,
-                    Backend = _ui != null ? "uitk" : "imgui",
-                    Visible = _visible,
-                    Left = hudLeft,
-                    Top = hudTop,
-                    Width = hudWidth,
-                    Font = hudFontSize,
-                    Scale = hudScale,
-                    LogFilter = _logFilter,
-                    OnlyMatch = _onlyCurrentMatch,
-                    FilterRaw = _filter.Raw,
-                    FilterNeedle = _filter.Needle,
-                    FilterTags = _filter.Tags,
-                    Sections = _sectionSet.Data
-                };
-                string path = DevHudJsonExporter.Export(ctx);
-                Toast("已导出 JSON: " + path);
+                    if (!first) _sb.Append(" | ");
+                    _sb.Append(kv.Key).Append('=').Append(kv.Value);
+                    first = false;
+                }
+                _sb.AppendLine();
             }
-            catch (Exception ex)
-            {
-                Toast("导出失败: " + ex.Message);
-            }
-        }
 
-        private void CopyToClipboard()
-        {
-            GUIUtility.systemCopyBuffer = CacheText();
-            Toast("已复制 HUD 文本");
-        }
-
-        /// <summary>把当前可见读数落成一份现场包（与 mismatch/异常同目录、同信封；reason=hud-snapshot）。</summary>
-        private void DumpBundle()
-        {
-            if (_kernel == null || !_kernel.TryTakeBattleSnapshot(out BattleDiagnostics.Snapshot snapshot))
-            { Toast("无对局上下文，未落盘"); return; }
-            try
-            {
-                _diagWriter ??= new BattleDiagnosticsBundleWriter(
-                    Path.Combine(Application.persistentDataPath, "diagnostics"));
-                string path = ClientDiagnosticsBundle.Capture(_diagWriter, "hud-snapshot", snapshot.MatchId,
-                    snapshot.Frame, snapshot.LocalEntityId, (int)Math.Min(snapshot.ReconcileCount, int.MaxValue),
-                    snapshot.ConfigDigest, identity: snapshot.Identity);
-                Toast(path != null ? "已落盘: " + path : "未写出（限频/IO）");
-            }
-            catch (Exception ex) { Toast("落盘失败: " + ex.Message); }
-        }
-
-        private void Toast(string text)
-        {
-            _toast = text;
-            _toastUntil = Time.unscaledTime + 2.5f;
-            if (_ui != null) _ui.ShowToast(text);
+            _cachedText = _sb.ToString();
         }
 
         private void OnGUI()
         {
-            if (_ui != null) return;                    // UI Toolkit 后端接管绘制
-            if (!_visible || string.IsNullOrEmpty(_cache)) return;
-            if (_style == null)
-                _style = new GUIStyle(GUI.skin.label) { wordWrap = true, richText = false };
-            _style.fontSize = Mathf.Clamp(hudFontSize, 8, 28);
-            _style.normal.textColor = Color.white;
-            _content.text = _cache;
-
-            float width = Mathf.Clamp(hudWidth, 240, Mathf.Max(240, Screen.width - 16));
-            float left = Mathf.Clamp(hudLeft, 0, Mathf.Max(0, Screen.width - width));
-            float top = Mathf.Clamp(hudTop, 0, Mathf.Max(0, Screen.height - 80));
-            if (!ReferenceEquals(_layoutCache, _cache) || _layoutWidth != (int)width)
+            if (!Visible || string.IsNullOrEmpty(_cachedText)) return;
+            if (_boxStyle == null)
             {
-                _layoutCache = _cache;
-                _layoutWidth = (int)width;
-                _layoutHeight = _style.CalcHeight(_content, width);
-            }
-            float viewHeight = Mathf.Min(_layoutHeight + 8f, Screen.height - top - 8f);
-            var view = new Rect(left, top, width, viewHeight);
-            _scroll = GUI.BeginScrollView(view, _scroll, new Rect(0f, 0f, width - 20f, _layoutHeight));
-            GUI.Label(new Rect(0f, 0f, width - 20f, _layoutHeight), _content, _style);
-            GUI.EndScrollView();
-
-            if (!string.IsNullOrEmpty(_toast) && Time.unscaledTime < _toastUntil)
-                GUI.Label(new Rect(left + 4f, top + viewHeight + 4f, width, 24f), _toast, _style);
-        }
-
-        private void LateUpdate()
-        {
-            if (DevHotkey.Pressed(DevKey.F1))
-            {
-                Visible = !Visible;
-                if (!_visible) return;
-            }
-            if (!_visible) return;
-
-            if (DevHotkey.Pressed(DevKey.F9)) ToggleFilterMode();
-            if (_filterMode)
-            {
-                HandleFilterInput();
-                return;
+                _boxStyle = new GUIStyle(GUI.skin.box)
+                {
+                    alignment = TextAnchor.UpperLeft,
+                    fontSize = 12,
+                    richText = false,
+                    wordWrap = true,
+                };
+                _boxStyle.normal.textColor = Color.white;
             }
 
-            if (DevHotkey.Pressed(DevKey.F4)) CopyToClipboard();
-            else if (DevHotkey.Pressed(DevKey.F5)) { _logFilter = (_logFilter + 1) % LevelFilterNames.Length; SavePrefs(); }
-            else if (DevHotkey.Pressed(DevKey.F6)) { _onlyCurrentMatch = !_onlyCurrentMatch; SavePrefs(); }
-            else if (DevHotkey.Pressed(DevKey.F7)) DumpBundle();
-            else if (DevHotkey.Pressed(DevKey.F8)) ExportJson();
-        }
-    }
-
-    /// <summary>HUD 自创建入口（场景加载后；幂等）。release 构建随外层 #if 整体剥离。</summary>
-    internal static class DevHudBoot
-    {
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void Boot()
-        {
-            if (UnityEngine.Object.FindAnyObjectByType<DevHud>() != null) return;
-            var go = new GameObject("[DevHUD]");
-            UnityEngine.Object.DontDestroyOnLoad(go);
-            go.AddComponent<DevHud>();
+            GUI.Box(new Rect(8f, 8f, 440f, 220f), _cachedText, _boxStyle);
         }
     }
 }

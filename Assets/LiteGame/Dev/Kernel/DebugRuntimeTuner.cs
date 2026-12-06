@@ -6,7 +6,7 @@ using UnityEngine;
 using LiteGame.Dev.Console;
 using LiteGame.Dev.Tunables;
 using LiteFramework.Core.Clock;
-using LiteFramework.Core.Command;
+using LiteFramework.Services.Command;
 using LiteFramework.Core.Event;
 
 
@@ -31,9 +31,6 @@ namespace LiteGame.Dev.Kernel
 
         [Header("UI 时钟")]
         public bool UIPaused;
-
-        [Header("事件中心")]
-        public bool StrictMode = true;
 
         public void CollectDebugTunables(ICollection<DebugTunable> into)
         {
@@ -96,20 +93,6 @@ namespace LiteGame.Dev.Kernel
                 Set = value => UIPaused = value >= 0.5f,
                 Reset = () => UIPaused = false,
             });
-            into.Add(new DebugTunable
-            {
-                Id = "events.strict",
-                Group = "时间/事件",
-                Label = "事件严格模式",
-                Kind = DebugTunableKind.Bool,
-                Scope = DebugTunableScope.Sandbox,
-                Default = 1f,
-                Min = 0f,
-                Max = 1f,
-                Get = () => StrictMode ? 1f : 0f,
-                Set = value => StrictMode = value >= 0.5f,
-                Reset = () => StrictMode = true,
-            });
         }
 
         public void Inject(IWorldClock world, IUIClock ui, EventBus events, CommandBus commands)
@@ -155,7 +138,6 @@ namespace LiteGame.Dev.Kernel
             _world.TimeScale = WorldTimeScale;
             _world.Paused   = WorldPaused;
             _ui.Paused      = UIPaused;
-            _events.StrictMode = StrictMode;
         }
     }
 }

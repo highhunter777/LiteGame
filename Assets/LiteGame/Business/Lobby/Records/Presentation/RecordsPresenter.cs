@@ -2,36 +2,52 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using LiteFramework.Adapters.Unity;
 using LiteFramework.Core.Logging;
 using LiteGame.App.Contracts;
+using LiteGame.Business.Lobby.Loadout.Presentation;
 using LiteGame.Business.Lobby.Records.Logic.Contracts;
+using LiteGame.HotFramework.UI.Mvp;
 using LiteGame.HotFramework.UI.Runtime;
-using LiteGame.HotFramework.UI.Navigation;
-using LiteGame.HotFramework.UI.Pages;
 
 namespace LiteGame.Business.Lobby.Records.Presentation
 {
-    internal interface IRecordsPageView
+    public interface IRecordsPageView : IUIPageView, ILobbyTopBarView
     {
+        void ShowStaticHeaders();
+        void ClearList();
         void ShowEmpty();
         void ShowRecords(IReadOnlyList<MetaRecordRow> rows);
     }
 
-    /// <summary>最近战绩页 Presenter：负责拉取战绩、异常降级与代次校验，驱动纯 View 渲染。</summary>
-    internal sealed class RecordsPresenter
+    /// <summary>最近战绩页纯 C# Presenter：挂载公共顶栏子 Presenter，拉取战绩并驱动纯 View 渲染。</summary>
+    public sealed class RecordsPresenter : PagePresenterBase<IRecordsPageView>
     {
-        private readonly IRecordsPageView _view;
         private readonly IRecordsQuery _records;
-        private readonly Func<int, bool> _isDisplayCurrent;
 
-        public RecordsPresenter(IRecordsPageView view, IRecordsQuery records, Func<int, bool> isDisplayCurrent)
+        public RecordsPresenter(IRecordsQuery records)
         {
-            _view = view ?? throw new ArgumentNullException(nameof(view));
             _records = records ?? throw new ArgumentNullException(nameof(records));
-            _isDisplayCurrent = isDisplayCurrent ?? throw new ArgumentNullException(nameof(isDisplayCurrent));
         }
 
-        public async UniTask LoadAsync(int generation, CancellationToken ct)
+        protected override void OnInit(IUIData data)
+        {
+            AddSubPresenter(new LobbyTopBarSubPresenter(PageIds.Page_Records, View));
+        }
+
+        protected override void OnShow(IUIData data)
+        {
+            View.ShowStaticHeaders();
+            View.ClearList();
+            LoadAsync(DisplayGeneration, DisplayToken).ForgetLogged("RecordsPresenter");
+        }
+
+        protected override void OnHide()
+        {
+            View.ClearList();
+        }
+
+        private async UniTask LoadAsync(int generation, CancellationToken ct)
         {
             IReadOnlyList<MetaRecordRow> rows;
             try
@@ -45,24 +61,14 @@ namespace LiteGame.Business.Lobby.Records.Presentation
                 Log.Error("战绩查询失败:" + ex.Message, GameLogTags.Meta);
                 rows = null;
             }
-            if (!_isDisplayCurrent(generation)) return;
+            if (!IsDisplayCurrent(generation)) return;
 
             if (rows == null || rows.Count == 0)
             {
-                _view.ShowEmpty();
+                View.ShowEmpty();
                 return;
             }
-            _view.ShowRecords(rows);
+            View.ShowRecords(rows);
         }
-    }
-
-    public sealed class RecordsPageServices : PageServices
-    {
-        public RecordsPageServices(UINavigationController nav, UIService ui, IRecordsQuery records) : base(nav, ui)
-        {
-            Records = records ?? throw new ArgumentNullException(nameof(records));
-        }
-
-        public IRecordsQuery Records { get; }
     }
 }

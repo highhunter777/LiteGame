@@ -1,0 +1,112 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!687078895 &4343727234628468602
+SpriteAtlas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Atlas_UI_Weapons
+  m_EditorData:
+    serializedVersion: 2
+    textureSettings:
+      serializedVersion: 2
+      anisoLevel: 0
+      compressionQuality: 0
+      maxTextureSize: 0
+      textureCompression: 0
+      filterMode: 1
+      generateMipMaps: 0
+      readable: 0
+      crunchedCompression: 0
+      sRGB: 1
+    platformSettings:
+    - serializedVersion: 3
+      m_BuildTarget: DefaultTexturePlatform
+      m_MaxTextureSize: 2048
+      m_ResizeAlgorithm: 0
+      m_TextureFormat: -1
+      m_TextureCompression: 1
+      m_CompressionQuality: 50
+      m_CrunchedCompression: 0
+      m_AllowsAlphaSplitting: 0
+      m_Overridden: 0
+      m_IgnorePlatformSupport: 0
+      m_AndroidETC2FallbackOverride: 0
+      m_ForceMaximumCompressionQuality_BC6H_BC7: 0
+    packingSettings:
+      serializedVersion: 2
+      padding: 4
+      blockOffset: 1
+      allowAlphaSplitting: 0
+      enableRotation: 0
+      enableTightPacking: 0
+      enableAlphaDilation: 1
+    secondaryTextureSettings: {}
+    variantMultiplier: 1
+    packables:
+    - {fileID: 102900000, guid: c66dd3a2dc055224c84cab9f17ccf817, type: 3}
+    bindAsDefault: 1
+    isAtlasV2: 0
+    cachedData: {fileID: 0}
+    packedSpriteRenderDataKeys:
+    - bdf0f270ec08578498a2a1b324ed2896: 21300000
+    - d17e735159ccd2546941a3a251064519: 21300000
+    - a46723915916f0f418d7c7f5fee0ec50: 21300000
+    - 7c8c92f212f3b8b4a8d1c6383dcea8a7: 21300000
+    - 0d6a1303e1b419b4ab0fb20242dd102d: 21300000
+    - a5282a44c34237040ba113e4da401b34: 21300000
+    - 848406d4b2121644b8bda5f96973f87c: 21300000
+    - f6faa245f948ebc4eaae5111b8951751: 21300000
+    - db259db529c307042a2239e88931334b: 21300000
+    - 29c4e596c6ad0af4f872e30ebb75d7d7: 21300000
+    - 0a4521481486f1642a603d323d94f238: 21300000
+    - d07916b8f5666cd4882303a47aa9a368: 21300000
+    - 94e14a29ddf999c48b6bdde1a9c1ec62: 21300000
+    - a27fe2bcf7429cb4585944341ddb87c9: 21300000
+    - 13df69dc4ef91074a9deac55a3125f8a: 21300000
+    - b9a6acfdadf56754597c859780861c11: 21300000
+    - 8f04e25eb8b92534cbb9f52c01df0035: 21300000
+    - 4f1eb87f090367546888919d97d68a93: 21300000
+  m_MasterAtlas: {fileID: 0}
+  m_PackedSprites:
+  - {fileID: 21300000, guid: bdf0f270ec08578498a2a1b324ed2896, type: 3}
+  - {fileID: 21300000, guid: d17e735159ccd2546941a3a251064519, type: 3}
+  - {fileID: 21300000, guid: a46723915916f0f418d7c7f5fee0ec50, type: 3}
+  - {fileID: 21300000, guid: 7c8c92f212f3b8b4a8d1c6383dcea8a7, type: 3}
+  - {fileID: 21300000, guid: 0d6a1303e1b419b4ab0fb20242dd102d, type: 3}
+  - {fileID: 21300000, guid: a5282a44c34237040ba113e4da401b34, type: 3}
+  - {fileID: 21300000, guid: 848406d4b2121644b8bda5f96973f87c, type: 3}
+  - {fileID: 21300000, guid: f6faa245f948ebc4eaae5111b8951751, type: 3}
+  - {fileID: 21300000, guid: db259db529c307042a2239e88931334b, type: 3}
+  - {fileID: 21300000, guid: 29c4e596c6ad0af4f872e30ebb75d7d7, type: 3}
+  - {fileID: 21300000, guid: 0a4521481486f1642a603d323d94f238, type: 3}
+  - {fileID: 21300000, guid: d07916b8f5666cd4882303a47aa9a368, type: 3}
+  - {fileID: 21300000, guid: 94e14a29ddf999c48b6bdde1a9c1ec62, type: 3}
+  - {fileID: 21300000, guid: a27fe2bcf7429cb4585944341ddb87c9, type: 3}
+  - {fileID: 21300000, guid: 13df69dc4ef91074a9deac55a3125f8a, type: 3}
+  - {fileID: 21300000, guid: b9a6acfdadf56754597c859780861c11, type: 3}
+  - {fileID: 21300000, guid: 8f04e25eb8b92534cbb9f52c01df0035, type: 3}
+  - {fileID: 21300000, guid: 4f1eb87f090367546888919d97d68a93, type: 3}
+  m_PackedSpriteNamesToIndex:
+  - ICON_Glock18
+  - ICON_Bennelli_M4
+  - ICON_MilitaryCombat_Status_Health_02_Underlay
+  - ICON_M249
+  - SPR_MilitaryCombat_Bar_Small_01
+  - SPR_HUD_MilitaryCombat_Box_White_01
+  - ICON_PistolAlpha
+  - ICON_Uzi
+  - ICON_Kriss_Vector
+  - ICON_M4_8
+  - ICON_M107
+  - ICON_Knife
+  - SPR_HUD_MilitaryCombat_Reticle_Arrow_Small_01
+  - ICON_AWM
+  - ICON_M1911
+  - ICON_AK74
+  - ICON_PistolBeta
+  - ICON_USP
+  m_RenderDataMap: {}
+  m_Tag: Atlas_UI_Weapons
+  m_IsVariant: 0

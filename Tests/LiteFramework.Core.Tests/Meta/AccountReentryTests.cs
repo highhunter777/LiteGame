@@ -64,7 +64,7 @@ namespace LiteFramework.Core.Tests
             var account = new FakeAccount { LeaveResult = true };
             var surface = new FakeSurface();
             using var root = new ClientScope("Root");
-            using var domain = new AccountDomain(root);
+            using var domain = new AccountService(root);
             var reentry = new AccountReentry(account, new FakeRooms(account), domain, surface);
 
             bool navigated = await reentry.ReturnToLoginAsync("token-expired");
@@ -81,7 +81,7 @@ namespace LiteFramework.Core.Tests
             var account = new FakeAccount { LeaveResult = false };
             var surface = new FakeSurface();
             using var root = new ClientScope("Root");
-            using var domain = new AccountDomain(root);
+            using var domain = new AccountService(root);
             var reentry = new AccountReentry(account, new FakeRooms(account), domain, surface);
 
             Assert.True(await reentry.ReturnToLoginAsync("token-expired"));
@@ -96,7 +96,7 @@ namespace LiteFramework.Core.Tests
             var account = new FakeAccount();
             var surface = new FakeSurface { IsLoginOpen = true };
             using var root = new ClientScope("Root");
-            using var domain = new AccountDomain(root);
+            using var domain = new AccountService(root);
             var reentry = new AccountReentry(account, new FakeRooms(account), domain, surface);
 
             Assert.False(await reentry.ReturnToLoginAsync("token-expired"));
@@ -110,7 +110,7 @@ namespace LiteFramework.Core.Tests
             var account = new FakeAccount();
             var surface = new FakeSurface();
             using var root = new ClientScope("Root");
-            using var domain = new AccountDomain(root);
+            using var domain = new AccountService(root);
             var reentry = new AccountReentry(account, new FakeRooms(account), domain, surface);
 
             Assert.False(await reentry.ReturnToLoginAsync("token-expired",
@@ -123,7 +123,7 @@ namespace LiteFramework.Core.Tests
         public void 重入_端口为空_拒绝构造()
         {
             using var root = new ClientScope("Root");
-            using var domain = new AccountDomain(root);
+            using var domain = new AccountService(root);
             var account = new FakeAccount();
             var rooms = new FakeRooms(account);
             Assert.Throws<ArgumentNullException>("account", () => new AccountReentry(null, rooms, domain, new FakeSurface()));

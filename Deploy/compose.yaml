@@ -34,7 +34,7 @@ services:
   metaserver:
     build:
       context: ..
-      dockerfile: deploy/Dockerfile.metaserver
+      dockerfile: Deploy/Dockerfile.metaserver
       args:
         HTTP_PROXY: ${DOCKER_BUILD_HTTP_PROXY:-}
         HTTPS_PROXY: ${DOCKER_BUILD_HTTP_PROXY:-}
@@ -65,7 +65,7 @@ services:
   roomserver:
     build:
       context: ..
-      dockerfile: deploy/Dockerfile.roomserver
+      dockerfile: Deploy/Dockerfile.roomserver
       args:
         HTTP_PROXY: ${DOCKER_BUILD_HTTP_PROXY:-}
         HTTPS_PROXY: ${DOCKER_BUILD_HTTP_PROXY:-}

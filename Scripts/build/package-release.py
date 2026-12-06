@@ -84,7 +84,7 @@ def main(argv=None):
         existing_args = deploy_args_abs.read_text(encoding="utf-8") if deploy_args_abs.is_file() else ""
         server_url = args.server_url.strip()
         if not server_url and not existing_args:
-            server_txt = repo / "Dist" / "server.txt"
+            server_txt = repo / "Deploy" / "server.txt"
             if server_txt.is_file():
                 server_url = server_txt.read_text(encoding="utf-8").strip().splitlines()[0].strip()
 

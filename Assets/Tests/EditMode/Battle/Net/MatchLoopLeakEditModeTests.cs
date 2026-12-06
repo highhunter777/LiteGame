@@ -1,3 +1,4 @@
+using LiteMath;
 using LiteGame.Battle.World.Map.Logic;
 using LiteGame.Battle.World.Map.Logic.Contracts;
 using LiteGame.Battle.Session.Entry.Logic;
@@ -5,7 +6,6 @@ using LiteGame.Battle.Session.Online.Logic;
 using LiteGame.Battle.Session.Online.Logic.Diagnostics;
 using LiteGame.Battle.Session.Online.Logic.Network;
 using LiteGame.Battle.Session.Entry;
-using LiteSim.Determinism;
 using LiteSim.Map;
 using System;
 using System.Collections.Generic;
@@ -23,7 +23,7 @@ using LiteGame.Dev.Diagnostics;
 using LiteGame.Battle.Session.Online.Logic.Transport;
 
 using LiteFramework.Core.Scope;
-using LiteFramework.Hosting.Identity;
+using LiteFramework.Services.Identity;
 using LiteSim.Match;
 
 
@@ -99,11 +99,11 @@ namespace LiteGame.Tests.EditMode
                 var transport = new FakeClientTransport();
                 transports.Add(transport);
                 return new MatchTransport(transport, null);
-            }, new HandshakeIdentity(LiteProtocol.BuildHash.Value),
+            }, new ClientIdentity(LiteProtocol.BuildHash.Value),
                 new BattleClientFactory(),                       // 客户端只经端口工厂建（A1：会话域不 new）
                 maps.GetMap, BattleScenes.ResolveMapId);         // 地图委托：装配根从 Map 域投影进会话端口
-            var matches = new BattleDomainFactory(input: null, gameplayDigestBase: () => 0u,
-                battleLogContext: new BattleLogContext(), diagnostics: new global::LiteFramework.Hosting.Identity.DiagnosticIdentity(
+            var matches = new BattleSessionFactory(input: null, gameplayDigestBase: () => 0u,
+                battleLogContext: new BattleLogContext(), diagnostics: new global::LiteFramework.Services.Identity.ClientIdentity(
                     LiteProtocol.BuildHash.Value, "test", "Editor"));
 
             var diagnostics = new DevBattleDiagnostics();
@@ -113,7 +113,7 @@ namespace LiteGame.Tests.EditMode
             for (int i = 0; i < Loops; i++)
             {
                 MatchSession account = accounts.Create(Host, Port, RoomId, Token, testRoom: false);
-                BattleDomain match = matches.Create(account, new MatchTestRules());
+                BattleSessionHost match = matches.Create(account, new MatchTestRules());
                 var session = new BattleSession(match, diagnostics: diagnostics);
 
                 Assert.NotNull(BattleDiagnostics.Current, "对局期诊断读口应指向本局（会话持有登记）");

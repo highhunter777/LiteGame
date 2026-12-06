@@ -1,11 +1,10 @@
+using LiteMath;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using LiteGame.Editor.Toolchain.Contracts;
 using LiteSim;
 using LiteSim.Map;
-using LiteSim.Determinism;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -36,24 +35,15 @@ namespace LiteGame.Editor.Baking.Map
         private const float ScaleEps = 0.0001f;     // 均匀缩放容差（球/胶囊）
 
         /// <summary>工具箱/run_script 入口（首图）：<see cref="Bake"/>（<c>BakeTargets.ArenaMap</c>）。</summary>
-        public static string All() => Bake(BakeTargets.ArenaMap, null);
-
-        public static string All(ToolWriteScope writeScope) => Bake(BakeTargets.ArenaMap, writeScope);
+        public static string All() => Bake(BakeTargets.ArenaMap);
 
         /// <summary>工具箱/run_script 入口（训练场，第二张地图）：<see cref="Bake"/>（<c>BakeTargets.TrainingMap</c>）。</summary>
-        public static string AllTraining() => Bake(BakeTargets.TrainingMap, null);
-
-        public static string AllTraining(ToolWriteScope writeScope) => Bake(BakeTargets.TrainingMap, writeScope);
+        public static string AllTraining() => Bake(BakeTargets.TrainingMap);
 
         /// <summary>工具箱/run_script 入口（**整批**）：按 <see cref="BakeTargets.Maps"/> 逐图烘焙并汇总报告——
         /// 单图失败是 ABORT 报告、不阻断其余图（每图产物相互独立）。**加图＝在注册表加一条**，
         /// 本入口与工具箱「地图」页按钮自动跟随。</summary>
         public static string BakeAll()
-        {
-            return BakeAll(null);
-        }
-
-        public static string BakeAll(ToolWriteScope writeScope)
         {
             if (!SimMapSpawnGate.TryRead(out float bodyRadius, out float bodyHeight, out string error))
                 return "ABORT " + error;
@@ -64,7 +54,7 @@ namespace LiteGame.Editor.Baking.Map
                 if (i > 0) sb.Append('\n');
                 BakeTargets.MapTarget target = BakeTargets.Maps[i];
                 sb.Append("== ").Append(target.MapName).Append(" ==\n")
-                  .Append(Bake(target, writeScope, bodyRadius, bodyHeight));
+                  .Append(Bake(target, bodyRadius, bodyHeight));
             }
             return sb.ToString();
         }
@@ -73,18 +63,12 @@ namespace LiteGame.Editor.Baking.Map
         /// 身位几何在读 prefab CC / 表行 / 夹具三方一致后传给采集器。</summary>
         internal static string Bake(BakeTargets.MapTarget target)   // 目标类型 internal——对外入口只留 All/AllTraining
         {
-            return Bake(target, null);
-        }
-
-        internal static string Bake(BakeTargets.MapTarget target, ToolWriteScope writeScope)
-        {
             if (!SimMapSpawnGate.TryRead(out float bodyRadius, out float bodyHeight, out string error))
                 return "ABORT " + error;
-            return Bake(target, writeScope, bodyRadius, bodyHeight);
+            return Bake(target, bodyRadius, bodyHeight);
         }
 
-        private static string Bake(BakeTargets.MapTarget target, ToolWriteScope writeScope,
-            float bodyRadius, float bodyHeight)
+        private static string Bake(BakeTargets.MapTarget target, float bodyRadius, float bodyHeight)
         {
             if (string.IsNullOrEmpty(target.ScenePath))
                 return "ABORT 地图目标缺场景路径（表行 scene 列来源——加图＝加文件 + 加场景）";
@@ -125,7 +109,7 @@ namespace LiteGame.Editor.Baking.Map
                 var sb = new StringBuilder(report);
                 if (scene.isDirty)
                     sb.AppendLine("注意：场景有未保存改动——本次烘焙包含未保存状态（建议先保存场景再重烘）");
-                sb.AppendLine(BakeTargets.WriteArtifact(target.Output, jsonText, writeScope));
+                sb.AppendLine(BakeTargets.WriteArtifact(target.Output, jsonText));
                 sb.Append("提醒：产物是 Luban 数据源（非 .bytes）——需手动跑 python scripts/codegen/toolbox.py luban；"
                     + "跑完重跑 python scripts/codegen/toolbox.py build-hash（生成读码面在 BuildHash 闭包内）。");
                 return sb.ToString();

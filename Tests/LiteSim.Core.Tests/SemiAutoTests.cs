@@ -1,10 +1,10 @@
+using LiteMath;
 using LiteSim.Combat.Config;
 using LiteSim.Combat.Events;
 using LiteSim.Combat.Shooting;
 using LiteSim.Combat;
 using LiteSim.Weapon;
 using LiteSim.Input;
-using LiteSim.Determinism;
 using LiteSim.Map;
 using LiteSim;
 using Xunit;

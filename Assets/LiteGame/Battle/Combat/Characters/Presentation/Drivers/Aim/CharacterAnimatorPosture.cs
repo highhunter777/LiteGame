@@ -15,6 +15,8 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.Drivers.Aim
     public sealed class CharacterAnimatorPosture : MonoBehaviour
     {
         private readonly WeaponWallPullback _wallPullback = new WeaponWallPullback();
+        private readonly FootGroundIkDriver _footGroundIk = new FootGroundIkDriver();
+        private float _footIkWeight;
 
         private SlotWeaponConstraints _constraints;
         private Func<float> _cameraPitchOf;
@@ -64,6 +66,7 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.Drivers.Aim
                 _leftUpperArm = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
                 _leftLowerArm = animator.GetBoneTransform(HumanBodyBones.LeftLowerArm);
                 _leftHand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+                _footGroundIk.Bind(animator);
             }
             enabled = true;
         }
@@ -93,6 +96,12 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.Drivers.Aim
             _lastDt = dt;
         }
 
+        internal void SetFootIkWeight(float weight, float dt)
+        {
+            _footIkWeight = Mathf.Clamp01(weight);
+            if (dt > 0f) _lastDt = dt;
+        }
+
         internal void Unbind()
         {
             enabled = false;
@@ -101,6 +110,8 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.Drivers.Aim
             _aimPointOf = null;
             _weapons = null;
             _wallPullback.SetMap(null);
+            _footGroundIk.Unbind();
+            _footIkWeight = 0f;
             _chestBone = null;
             _rightUpperArm = _rightLowerArm = _rightHand = null;
             _leftUpperArm = _leftLowerArm = _leftHand = null;
@@ -126,6 +137,8 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.Drivers.Aim
 
         private void Apply()
         {
+            // 先执行站立/低速脚部贴地 IK（骨盆自适应微沉 + 双腿求解），再做武器与上半身手部 IK，确保全身零延迟协同。
+            _footGroundIk.Apply(transform, _footIkWeight, _lastDt);
             _constraints.Grip?.Update(_reloading);
 
             Transform weaponRoot = _weapons?.ActiveWeaponRoot;

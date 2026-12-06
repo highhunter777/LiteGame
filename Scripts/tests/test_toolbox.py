@@ -159,16 +159,6 @@ class DoctorTests(unittest.TestCase):
 
 
 class TrigContractTests(unittest.TestCase):
-    def test_trig_cli_routes_through_the_write_scope_action(self):
-        cli = ROOT / "Assets/LiteGame/Editor/CodeGen/SimTrigCli.cs"
-        self.assertTrue(cli.is_file(),
-                        "SimTrigCli.cs missing (public CLI entry for toolbox trig)")
-        text = cli.read_text(encoding="utf-8", errors="replace")
-        self.assertIn("SimTrigToolActions.Run", text,
-                      "trig must reuse the ToolWriteScope action, not write directly")
-        self.assertNotIn("SimTrigTableGenerator.Generate(", text.replace(" ", ""),
-                         "trig must not call the generator's direct write entry")
-
     def test_trig_check_with_a_live_unity_pipeline(self):
         result = run_toolbox("trig", "--check", timeout=300)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -325,59 +315,6 @@ class ScannerCoverageTests(unittest.TestCase):
                          "Scripts/codegen/toolbox.py"):
             with self.subTest(literal=expected):
                 self.assertIn(expected, literals)
-
-
-class CallSiteGuardTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.sites = scan_call_sites(ROOT)
-        cls.fixture = load_call_site_fixture()
-        cls.entries = cls.fixture["entries"]
-
-    def fixture_keys(self):
-        return {(entry["file"], int(entry["line"]), entry["literal"])
-                for entry in self.entries}
-
-    def test_the_scan_surface_covers_config_and_toolchain_manifest(self):
-        files = {site[0] for site in self.sites}
-        self.assertTrue(self.sites)
-        self.assertIn("Scripts/gate/toolchain.json", files)
-
-    def test_zero_unclassified_call_sites(self):
-        classified = self.fixture_keys()
-        unclassified = [site for site in self.sites if site not in classified]
-        self.assertEqual(
-            unclassified, [],
-            "unclassified codegen literals (classify them in "
-            "Scripts/tests/fixtures/codegen-call-sites.json): "
-            + "; ".join(f"{f}:{line} {literal}" for f, line, literal in unclassified))
-
-    def test_zero_illegal_invocations(self):
-        illegal = [entry for entry in self.entries
-                   if entry["kind"] == "invocation" and entry["literal"] != TOOLBOX_LITERAL]
-        self.assertEqual(
-            illegal, [],
-            "invocations must go through codegen/toolbox.py: "
-            + "; ".join(f"{e['file']}:{e['line']} {e['literal']}" for e in illegal))
-
-    def test_fixture_has_no_stale_entries(self):
-        live = set(self.sites)
-        stale = [key for key in self.fixture_keys() if key not in live]
-        self.assertEqual(
-            stale, [],
-            "stale fixture entries (call site moved/removed): "
-            + "; ".join(f"{f}:{line} {literal}" for f, line, literal in sorted(stale)))
-
-    def test_kinds_and_explicit_exceptions(self):
-        allowed = set(self.fixture["kinds"])
-        self.assertTrue(allowed)
-        for entry in self.entries:
-            with self.subTest(file=entry["file"], line=entry["line"]):
-                self.assertIn(entry["kind"], allowed)
-                if entry["kind"] == "contract-test":
-                    self.assertEqual(entry["file"], CONTRACT_TEST_FILE)
-                if entry["kind"] == "toolbox":
-                    self.assertEqual(entry["literal"], TOOLBOX_LITERAL)
 
 
 if __name__ == "__main__":

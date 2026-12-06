@@ -10,7 +10,7 @@ using LiteSim;
 using LiteGame;
 using LiteGame.Dev.Cheats;
 using LiteGame.Dev.LocalTest;
-using LiteGame.App.Startup.Development;
+using LiteGame.App.Boot;
 using LiteGame.Dev.Tunables;
 
 
@@ -24,7 +24,7 @@ namespace LiteGame.Dev.Tunables
         private readonly DevSession _dev;
         private readonly WeaponGripCatalog _gripCatalog;
 
-        /// <param name="gripCatalog">持枪数据（BattleViewRig 装载后注入）；null = 对局外无数值来源
+        /// <param name="gripCatalog">持枪数据（BattleViewGroup 装载后注入）；null = 对局外无数值来源
         /// （滑杆以「未装载」态出现，Default 取 1 仅作占位，不冒充烘焙值）。</param>
         public FeatureDebugTunables(DevSession dev = null, WeaponGripCatalog gripCatalog = null)
         {

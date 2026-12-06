@@ -4,7 +4,6 @@ using LiteGame.Battle.Session.Logic;
 using LiteGame.Battle.Session.Logic.Contracts;
 using LiteGame.Battle.Session.Online.Logic.Contracts;
 using LiteGame.Battle.Session.Online.Logic.Network;
-using LiteGame.Battle.Session.Online.Logic.Room;
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -19,7 +18,7 @@ using LiteSim.Match;
 namespace LiteGame.Battle.Session.Online.Logic
 {
     /// <summary>
-    /// 对局聚合（路线图 M0 接缝 4 / M2）：Match 域的唯一持有点——持有 BattleDomain （服务域 + BattleContext）。
+    /// 对局聚合（路线图 M0 接缝 4 / M2）：Match 域的唯一持有点——持有 BattleSessionHost （服务域 + BattleContext）。
     /// </summary>
     internal sealed class BattleSession : IBattleRun
     {
@@ -28,12 +27,11 @@ namespace LiteGame.Battle.Session.Online.Logic
         private readonly IBattleDevDiagnostics _diagnostics;
         private readonly IBattleClient _battle;
         private readonly CancellationTokenSource _waitCancellation;
-        private IRoomSessionFace _roomSession;
         private MatchTestRules _devRules;
         private bool _diagnosticsAttachAttempted;
         private bool _disposed;
 
-        public BattleDomain Match { get; }
+        public BattleSessionHost Match { get; }
 
         /// <summary>对局上下文（网络 + Sim + 表现端口）。</summary>
         public BattleContext Context => Match.Context;
@@ -65,12 +63,9 @@ namespace LiteGame.Battle.Session.Online.Logic
         /// <summary>解读世界是否已建立。</summary>
         public bool HasSimulation => Context.Sim != null;
 
-        /// <summary>与客户端同寿命的候战事实和操作端口。</summary>
-        public IRoomSessionFace RoomSession => _roomSession ??= new RoomSessionFace(_battle);
-
         public event Action<BattleRunOutcome> Ended;
 
-        public BattleSession(BattleDomain match, Action<MatchTestRules> onMatchRulesAttached = null,
+        public BattleSession(BattleSessionHost match, Action<MatchTestRules> onMatchRulesAttached = null,
             Action<MatchTestRules> onMatchRulesDetached = null, IBattleDevDiagnostics diagnostics = null)
         {
             Match = match ?? throw new ArgumentNullException(nameof(match));

@@ -115,6 +115,7 @@ namespace LiteGame.Editor
             PublishSlot(aotOutput, StreamingRoot + HotUpdateLoader.AotMetadataSlot, aotManifest);
             PublishSlot(output, HotRoot + "/hot", manifest);
             PublishSlot(output, HotRoot + "/hot.builtin", manifest);
+            PublishSlot(output, HotUpdateLoader.ContentHotDir, manifest);
             return "published:" + string.Join(",", Array.ConvertAll(manifest.Assemblies, entry => entry.FileName));
         }
 

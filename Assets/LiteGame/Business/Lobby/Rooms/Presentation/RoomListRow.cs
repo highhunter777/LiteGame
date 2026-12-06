@@ -1,5 +1,5 @@
 using System;
-using LiteGame.HotFramework.UI.Pages;
+using LiteGame.HotFramework.UI.Mvp;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;

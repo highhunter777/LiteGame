@@ -1,5 +1,5 @@
 using LiteGame.Business.Account.Login.Logic.Contracts;
-using LiteGame.App.GameFlow.Battle;
+using LiteGame.App.Flow.Battle;
 using LiteGame.Battle.Session.Entry;
 using System.Collections;
 using Cysharp.Threading.Tasks;
@@ -9,8 +9,8 @@ using LiteProtocol.MetaWire;
 using LiteProtocol.MetaWire.Join;
 using NUnit.Framework;
 using UnityEngine.TestTools;
-using LiteGame.App.GameFlow.Stages;
-using LiteGame.App.GameFlow.Recovery;
+using LiteGame.App.Flow.Stages;
+using LiteGame.App.Flow.Recovery;
 using LiteGame.Battle.Session;
 
 
@@ -139,7 +139,7 @@ namespace LiteGame.Tests.EditMode
             {
                 Assert.IsFalse(rig.Domain.IsOpen, "未登录（前置）");
 
-                MetaResult<string> enter = rig.Session.QuickEnterAsync().GetAwaiter().GetResult();
+                MetaCall<string> enter = rig.Session.QuickEnterAsync().GetAwaiter().GetResult();
 
                 Assert.IsFalse(enter.Ok, "未登录产品进房必须被拒");
                 Assert.AreEqual("entry.not-logged-in", enter.Reason, "失败码单源：NotLoggedIn");
@@ -160,12 +160,12 @@ namespace LiteGame.Tests.EditMode
             {
                 Assert.IsFalse(rig.Domain.IsOpen, "未登录（前置）");
 
-                rig.Machine.Request(ProcedureId.Match, new ProcedureArgs(testRoom: true));
+                rig.Machine.Request(ProcedureId.Battle, new ProcedureArgs(testRoom: true));
                 rig.Machine.Advance();
                 for (int i = 0; i < 120 && rig.Accounts.CreateCount == 0; i++) yield return null;
 
                 Assert.AreEqual(1, rig.Accounts.CreateCount, "开发直入不经登录也能建 Match 域");
-                Assert.AreEqual(ProcedureMatch.TestRoomId, rig.Accounts.LastRoomId, "直入用测试房号");
+                Assert.AreEqual(ProcedureBattle.TestRoomId, rig.Accounts.LastRoomId, "直入用测试房号");
                 Assert.AreEqual(0, rig.Client.TicketCalls, "直入不经 Meta 票据");
 
                 rig.Flow.LeaveMatch();

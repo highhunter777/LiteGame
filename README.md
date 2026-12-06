@@ -7,7 +7,7 @@
 | 目的 | 去 |
 |---|---|
 | 动代码前红线与流程 | [AGENTS.md](AGENTS.md) · [规范索引](Docs/规范/README.md) |
-| 现状、代码地图、联测、部署与排障 | [说明索引](Docs/说明/README.md) · [工具索引](Docs/说明/工具索引.md) |
+| 现状、代码地图、联测、部署与排障 | [说明索引](Docs/说明/README.md) |
 | 目标设计、G2–G6 关口与待办 | [设计文档索引](Docs/设计文档/README.md) · [待办总览](Docs/待办总览.md) |
 | 活跃进度、质量债与历史归档 | [施工进度](Docs/施工进度/README.md) · [审计台账](Docs/审计/README.md) · [归档](Docs/归档/README.md) |
 
@@ -19,9 +19,9 @@
 | `Packages/com.litegame.shared/Runtime` | 双端同源共编的 `LiteNet`（AOT）、`LiteSim`、`LiteProtocol` 与 `LiteCodec`（hot） |
 | `Assets/LiteGame/Bootstrap` | AOT 启动层、候选校验与热更装载 |
 | `Assets/LiteGame/HotFramework` | hot 公共运行机制（UI 导航/动效、反馈、弹窗、音频、VFX、本地化） |
-| `Assets/LiteGame/App` | 产品入口、`CompositionRoot`、主流程与跨域交接契约（`App/Contracts`） |
+| `Assets/LiteGame/App` | 产品入口、`GameApp` 组合根、主流程与跨域交接契约（`App/Contracts`） |
 | `Assets/LiteGame/{Business,Battle}` | 业务域（账号/大厅/战绩/设置）与战斗域（会话/预测/世界/战斗/HUD/结算/靶场） |
-| `Assets/LiteGame/{Dev,Editor}` | 开发运行内调试投影（F1/F2/F3、弱网、作弊，不进发布包）与离线编辑器工具 |
+| `Assets/LiteGame/{Dev,Editor}` | 开发运行内调试投影（F1/F2、弱网、作弊，不进发布包）与离线编辑器工具 |
 | `Assets/ShareResource` | 跨功能共享收集目录（UI 控件/模板/动效预设、字体、音效） |
 | `Assets/Tests` | Unity EditMode / PlayMode 用例 |
 | `Server/{Core,Features,Apps,ReplayTool}` | .NET 服务端（`GameRoom`、`Meta`、`LocalDev`、`Features/Room`、`ReplayTool`） |
@@ -32,8 +32,9 @@
 ## 运行测试
 
 ```powershell
-# 文档门禁
-python scripts/gate/test.py --suite Doc
+# 依赖与边界门禁（秒级，无需 Unity）
+python scripts/gate/l0-dep-scan.py
+python scripts/gate/hot-boundary-check.py
 
 # 纯逻辑（秒级，无需 Unity）
 python scripts/gate/test.py --suite L1 --profile PullRequest

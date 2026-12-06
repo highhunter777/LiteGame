@@ -20,7 +20,6 @@ namespace LiteGame.Editor.Baking.Tooling
             new GUIContent("身位圆柱"),
             new GUIContent("枪口偏移"),
             new GUIContent("人形受击盒"),
-            new GUIContent("根位移"),
             new GUIContent("地图"),
         };
 
@@ -56,8 +55,7 @@ namespace LiteGame.Editor.Baking.Tooling
                 case 0: DrawBodyPage(); break;
                 case 1: DrawMuzzlePage(); break;
                 case 2: DrawHeadPage(); break;
-                case 3: DrawRootMotionPage(); break;
-                case 4: DrawMapPage(); break;
+                case 3: DrawMapPage(); break;
             }
         }
 
@@ -81,20 +79,6 @@ namespace LiteGame.Editor.Baking.Tooling
                 + "写 `#combatgeom` 表行的 muzzle_fwd/muzzle_right/muzzle_height（相对 prefab 根的 Sim 系）。\n"
                 + "重跑时机：美术调锚点/换枪/换参考姿态后；写完跑 python scripts/codegen/toolbox.py luban → python scripts/codegen/toolbox.py build-hash。", MessageType.Info);
             if (GUILayout.Button("导出到表（#combatgeom）")) Run(MuzzleOffsetBaker.All);
-            DrawReport();
-        }
-
-        // ---- 根位移页（片段采样族——来源是 RootMotionBakeConfig 引用的动作片段，非 prefab）----
-
-        private void DrawRootMotionPage()
-        {
-            EditorGUILayout.HelpBox(
-                "根位移：按 RootMotionBakeConfig 逐动作登记（ActionId/片段/策略），采样人形 RootT 曲线 60Hz 帧间差分"
-                + "→ 毫米量化 → fail-fast 校验（NaN/超速/重复 ID）→ 导出数据产物 "
-                + BakeTargets.RootMotionBinOutput + "（整段字节 SHA-256 为摘要）。\n"
-                + "数据产物：改后无需重生成 BuildHash，但需重发内容包（Config 收集组）——运行时装载见对局视图装配。\n"
-                + "重跑时机：改片段/导入设置/配置登记后；同配置重烘逐字节一致。片段包不入版本管理——需本地在位。", MessageType.Info);
-            if (GUILayout.Button("导出 rootmotion.bin")) Run(RootMotionBaker.All);
             DrawReport();
         }
 
@@ -130,25 +114,6 @@ namespace LiteGame.Editor.Baking.Tooling
         private void DrawHeadPage()
         {
             _hitboxTuner.DrawGUI();
-
-            GUILayout.Space(8);
-            EditorGUILayout.HelpBox(
-                "导出判定参数到表：把调参面板「判定参数」组的 13 列覆写写回 `#combatgeom` 表行"
-                + "（覆写实例随装配登记——需在 Play 模式下调过参；编辑模式无运行态实例）。\n"
-                + "预览 = dry-run 不写盘；写入由表行助手落备份。写完须手动跑 python scripts/codegen/toolbox.py luban → "
-                + "python scripts/codegen/toolbox.py build-hash，两端需重建。", MessageType.Info);
-            if (GUILayout.Button("导出判定参数到表（预览）")) Run(() => ExportSimParams(false));
-            if (GUILayout.Button("导出判定参数到表（写入 + 备份）")) Run(() => ExportSimParams(true));
-        }
-
-        /// <summary>判定参数导出（读取当前调试内核的覆写实例；未装配即空态报告）。</summary>
-        private static string ExportSimParams(bool confirm)
-        {
-            global::LiteGame.Battle.Combat.Config.Logic.SimParamsOverrides overrides =
-                global::LiteGame.Dev.Assembly.DevRuntime.Kernel?.SimParams;
-            return SimParamsExporter.TryExport(overrides, confirm, out string report, out string error)
-                ? report
-                : "ABORT " + error;
         }
 
         // ---- 公共执行与报告 ----

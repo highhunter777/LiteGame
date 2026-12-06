@@ -1,3 +1,4 @@
+using LiteMath;
 using LiteGame.Battle.World.View.Presentation.Reconcile;
 using LiteGame.Battle.World.Camera.Presentation;
 using LiteGame.Battle.Session.Logic.Contracts;
@@ -7,11 +8,10 @@ using System;
 using LiteFramework;
 using LiteSim;
 using LiteSim.Weapon;
-using LiteSim.Determinism;
 using UnityEngine;
 using LiteGame;
 
-using LiteCodec.Snapshot;
+using LiteSync.Snapshot;
 
 using LiteFramework.Core.Clock;
 using LiteFramework.Core.Event;
@@ -53,9 +53,9 @@ namespace LiteGame.Battle.World.View.Presentation.Entities
         private readonly EntityViewMap _views;
         private readonly EntityViewBinder _binder;
         private readonly SnapshotInterpolationBuffer _snapshots;
-        private readonly FrameEventSilenceGate _silence;
+        private readonly ReconcileEventFilter _silence;
         private readonly LocalReconciler _local;
-        private readonly BattleEntityViewFacts _facts;
+        private readonly BattleEntityState _facts;
         private readonly IEventBus _events;
         private long _localEntityId;
 
@@ -138,9 +138,9 @@ namespace LiteGame.Battle.World.View.Presentation.Entities
             _views = new EntityViewMap(factory, recycler, root, prefabLocationOf);
             _binder = new EntityViewBinder(_views);
             _snapshots = new SnapshotInterpolationBuffer();
-            _silence = new FrameEventSilenceGate();
+            _silence = new ReconcileEventFilter();
             _local = new LocalReconciler();
-            _facts = new BattleEntityViewFacts(_sim, _snapshots, weapons, () => _localEntityId, () => SnapDistance);
+            _facts = new BattleEntityState(_sim, _snapshots, weapons, () => _localEntityId, () => SnapDistance);
         }
 
         /// <summary>权威快照到达：入帧号有序缓冲；旧帧/重复帧丢弃。</summary>

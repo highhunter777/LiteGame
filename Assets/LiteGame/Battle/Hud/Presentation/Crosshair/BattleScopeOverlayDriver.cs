@@ -1,15 +1,22 @@
 using System;
+using LiteFramework.Core.Event;
+using LiteFramework.Services.Presentation;
+using LiteFramework.Core.Scope;
+using LiteGame.Battle.Combat.Feedback.Presentation;
 using TMPro;
 using UnityEngine;
 
 namespace LiteGame.Battle.Hud.Presentation.Crosshair
 {
     /// <summary>
-    /// 狙击镜开镜 HUD 驱动（支持固定 4x 与 4x/8x 滚轮切倍）：
-    /// 仅驱动 <c>Hud_Battle.prefab</c> 内预制的圆形 Synty 狙击镜节点与倍率文本，禁止运行时自建视觉节点。
+    /// 狙击镜开镜 HUD 表现组件：订阅 Match EventBus 的 <see cref="BattleScopeStateSignal"/>，
+    /// 彻底解耦相机与狙击镜 UI 遮罩。
     /// </summary>
-    internal sealed class BattleScopeOverlayDriver : IDisposable
+    internal sealed class BattleScopeOverlayDriver : IPresentationComponent
     {
+        public PresentationPhase Phase => PresentationPhase.Hud;
+        public int Order => 5;
+
         private readonly GameObject _rootGo;
         private readonly TMP_Text _zoomBadge;
         private bool _active;
@@ -26,6 +33,17 @@ namespace LiteGame.Battle.Hud.Presentation.Crosshair
         }
 
         public bool IsActive => _active;
+
+        public void Attach(IEventBus events, SubscriptionBag subscriptions)
+        {
+            if (events != null && !events.IsDisposed && subscriptions != null)
+                events.SubscribeSignal<BattleScopeStateSignal>(subscriptions, OnScopeStateChanged);
+        }
+
+        public void Tick(float deltaSeconds) { }
+
+        private void OnScopeStateChanged(in BattleScopeStateSignal signal)
+            => SetScopeState(signal.Active, signal.ZoomLevel, signal.CanSwitchZoom);
 
         public void SetScopeState(bool active, int zoomLevel, bool canSwitchZoom = true)
         {

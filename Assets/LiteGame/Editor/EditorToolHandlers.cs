@@ -3,78 +3,40 @@ using LiteGame.Editor.CodeGen;
 using LiteGame.Editor.DevConfig;
 using LiteGame.Editor.LocalChain;
 using LiteGame.Editor.Resource;
-using LiteGame.Editor.Toolchain.Contracts;
-using LiteGame.Editor.Toolchain.Registry;
 using LiteGame.Editor.UI;
 using LiteSim.Editor;
-using Tools.DisciplineScan.Editor;
+using UnityEditor;
+using UnityEngine;
 
 namespace LiteGame.Editor
 {
-    /// <summary>编辑器各离线生产与配置模块的工具链注册贡献者。</summary>
-    internal sealed class EditorToolHandlers : IEditorToolContributor
+    /// <summary>编辑器工具菜单统一入口（直连原生 MenuItem，不经平台壳）。</summary>
+    internal static class EditorToolHandlers
     {
-        public void Register(EditorToolRegistry registry)
-        {
-            RegisterBaking(registry);
-            RegisterOfflinePages(registry);
-            registry.RegisterAction("ui.validate", UIPageCheck.Run);
-            RegisterActions(registry);
-            RegisterContent(registry);
-        }
+        [MenuItem("LiteGame/烘焙工具箱")]
+        private static void OpenBakingToolbox() => BakingToolbox.Open();
 
-        private static ToolResult Ok(string text)
-        {
-            return ToolResult.Success(text);
-        }
+        [MenuItem("LiteGame/本地测试与作弊配置")]
+        private static void OpenLocalTestConfig() => LocalTestConfigPage.Open();
 
-        private static ToolResult Report(string text, bool ok)
-        {
-            return ok ? ToolResult.Success(text) : ToolResult.Failed(text);
-        }
+        [MenuItem("LiteGame/本地联测")]
+        private static void OpenLocalChain() => LocalChainPage.Open();
 
-        private static void RegisterBaking(EditorToolRegistry registry)
-        {
-            registry.RegisterWindow("baking.toolbox", BakingToolbox.Open);
-            registry.RegisterAction("baking.body", request => BakingToolActions.RunBody(request));
-            registry.RegisterAction("baking.muzzle", request => BakingToolActions.RunMuzzle(request));
-            registry.RegisterAction("baking.root-motion", request => BakingToolActions.RunRootMotion(request));
-            registry.RegisterAction("baking.map", request => BakingToolActions.RunMap(request));
-        }
+        [MenuItem("LiteGame/代码生成/生成 SimTrig 查表")]
+        private static void GenerateSimTrig() => Debug.Log("[SimTrig] " + SimTrigCli.Run(false));
 
-        private static void RegisterOfflinePages(EditorToolRegistry registry)
-        {
-            registry.RegisterPage("dev.local-config", () => new LocalTestConfigPage());
-            registry.RegisterPage("debug.local-chain", () => new LocalChainPage());
-        }
+        [MenuItem("LiteGame/内容发布/构建内置 Bundle")]
+        private static void BuildBuiltinBundle() => BuiltinBundleBuildInvoker.BuildFromMenu();
 
-        private static void RegisterActions(EditorToolRegistry registry)
-        {
-            registry.RegisterAction("codegen.sim-trig", request => SimTrigToolActions.Run(request));
-            registry.RegisterAction("quality.discipline", () =>
-            {
-                var result = DisciplineScanMenu.RunForTool();
-                return Report(result.report, result.violations == 0);
-            });
-            registry.RegisterAction("quality.ieee", () =>
-            {
-                var result = IeeeBaselineChecker.Verify();
-                return Report(result.report, result.ok);
-            });
-        }
+        [MenuItem("LiteGame/内容发布/构建候选 Bundle")]
+        private static void BuildCandidateBundle() => BuiltinBundleBuildInvoker.RunForCandidateFromMenu();
 
-        private static void RegisterContent(EditorToolRegistry registry)
+        [MenuItem("LiteGame/质量/IEEE 基线对账")]
+        private static void CheckIeeeBaseline()
         {
-            registry.RegisterAction("content.bundle-builtin", () =>
-            {
-                BuiltinBundleBuildInvoker.BuildFromMenu();
-                return Ok("已请求构建内置 Bundle（进度见 Console/构建面板）。");
-            });
-            registry.RegisterAction("content.bundle-candidate", () =>
-            {
-                BuiltinBundleBuildInvoker.RunForCandidateFromMenu();
-                return Ok("已请求构建候选 Bundle（不覆盖内置包）。");
-            });
+            var result = IeeeBaselineChecker.Verify();
+            if (result.ok) Debug.Log("[IEEE]\n" + result.report);
+            else Debug.LogError("[IEEE]\n" + result.report);
         }
     }
 }

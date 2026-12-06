@@ -1,3 +1,4 @@
+using LiteGame.App.Contracts;
 using LiteGame.Battle.World.Map.Logic.Contracts;
 using System;
 using System.Collections.Generic;
@@ -88,7 +89,7 @@ namespace LiteGame.Battle.World.Map.Logic
     public static class BattleScenes
     {
         /// <summary>对局装配场景（Rig：`Player Camera`/`Aim Camera` 两台 vcam）。</summary>
-        public const string Rig = "Assets/Scenes/BattleRig.unity";
+        public const string Rig = AssetKeys.Scenes.BattleRig;
 
         /// <summary>本局地图行键裁决（**唯一处**）：JoinAck 声明 &gt;0 用之；0/负 = 服务器未标注
         /// （嵌入式/测试直构）→ 首图（<see cref="MapTableProjection.DefaultMapId"/>）。

@@ -1,6 +1,6 @@
 using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.Business.Lobby.Rooms.Logic.Contracts;
-using LiteGame.App.GameFlow.Battle;
+using LiteGame.App.Flow.Battle;
 using System;
 using System.Collections;
 using System.Linq;
@@ -9,8 +9,8 @@ using Cysharp.Threading.Tasks;
 using LiteFramework;
 using NUnit.Framework;
 using UnityEngine.TestTools;
-using LiteGame.App.GameFlow.Stages;
-using LiteGame.App.GameFlow.Recovery;
+using LiteGame.App.Flow.Stages;
+using LiteGame.App.Flow.Recovery;
 
 using LiteFramework.Core.Fsm;
 
@@ -190,7 +190,7 @@ namespace LiteGame.Tests.EditMode
                     else if (ps[i].ParameterType == typeof(RoomFlowLifetime)) args[i] = rig.Lifetime;
                     else if (ps[i].ParameterType == typeof(StageMachine<ProcedureId, ProcedureArgs>))
                         args[i] = rig.Machine;
-                    else if (ps[i].ParameterType == typeof(IRoomTicketSource)) args[i] = rig.Tickets;
+                    else if (ps[i].ParameterType == typeof(ILobbyAccountSession)) args[i] = rig.Tickets;
                     else if (ps[i].ParameterType == typeof(System.Threading.CancellationToken))
                         args[i] = System.Threading.CancellationToken.None;
                     else Assert.Fail("BattleFlowController 超时构造形参未识别：" + ps[i].Name);

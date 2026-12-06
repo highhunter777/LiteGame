@@ -1,3 +1,4 @@
+using LiteMath;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim.Weapon;
@@ -6,7 +7,7 @@ using System;
 using System.Reflection;
 using Xunit;
 
-using LiteCodec.Snapshot;
+using LiteSync.Snapshot;
 using LiteSim.Action;
 using LiteSim.Inventory;
 using LiteSim.Match;

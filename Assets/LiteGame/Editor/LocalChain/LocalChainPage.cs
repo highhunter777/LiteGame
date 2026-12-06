@@ -1,12 +1,10 @@
-using LiteGame.App.GameFlow.Battle;
+using LiteGame.App.Flow.Battle;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
-using LiteGame.Editor.Toolchain.Pages;
-using LiteGame.Editor.Toolchain.Window;
 using UnityEditor;
 using UnityEngine;
 
@@ -14,10 +12,16 @@ using UnityEngine;
 namespace LiteGame.Editor.LocalChain
 {
     /// <summary>
-    /// 本地联测外部薄入口页：调用本地联测脚本与状态探测。
+    /// 本地联测外部薄入口窗口：调用本地联测脚本与状态探测。
     /// </summary>
-    internal sealed class LocalChainPage : IEditorToolPage
+    internal sealed class LocalChainPage : EditorWindow
     {
+        public static void Open()
+        {
+            var window = GetWindow<LocalChainPage>("本地联测");
+            window.minSize = new Vector2(520, 480);
+            window.Show();
+        }
         private const string EnvFileRelative = "deploy\\.env";
         private const string DeployArgsRelative = "Assets/StreamingAssets/deploy.args";
         private const string LogDirRelative = "deploy/logs";
@@ -32,7 +36,7 @@ namespace LiteGame.Editor.LocalChain
         private const int MarkerWidth = 32;
 
         /// <summary>.env 未给 ROOM_PORT 时的兜底——与客户端 F9 直连端口同源（本地联测两者必须相等）。</summary>
-        private const int DefaultRoomPort = ProcedureMatch.TestPort;
+        private const int DefaultRoomPort = ProcedureBattle.TestPort;
 
         /// <summary>票据密钥标识——须与 Meta 侧 <c>LobbyTicketKeyId</c> 同值（写入面见
         /// <c>scripts/local/local-chain.py</c> 的 <c>convert_meta_appsettings</c>）。</summary>
@@ -69,9 +73,7 @@ namespace LiteGame.Editor.LocalChain
             public string LastError = "";
         }
 
-        public GUIContent Title => new GUIContent("本地联测");
-
-        public void OnShow()
+        private void OnEnable()
         {
             if (_root == null)
             {
@@ -83,13 +85,10 @@ namespace LiteGame.Editor.LocalChain
             RequestProbe();
         }
 
-        public void OnHide()
+        private void OnDisable()
         {
-            // 翻页/关窗即摘心跳（"非活动页不轮询"同语义）——探针是只读面，进程照常运行
             EditorApplication.update -= OnEditorTick;
         }
-
-        public void Poll() { }      // 壳的 Play 态节拍——本页自管 update，不依赖 Play
 
         // ---- 编辑器心跳（1s 节流：探针后台 + 重绘主线程）----
 
@@ -101,7 +100,7 @@ namespace LiteGame.Editor.LocalChain
             if (_dirty)
             {
                 _dirty = false;
-                EditorWindow.GetWindow<LiteGameToolboxWindow>().Repaint();
+                Repaint();
             }
         }
 
@@ -261,7 +260,7 @@ namespace LiteGame.Editor.LocalChain
 
         // ---- Draw ----
 
-        public void Draw()
+        private void OnGUI()
         {
             ProbeSnapshot s = _snap;
 

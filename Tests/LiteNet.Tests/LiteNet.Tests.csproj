@@ -16,7 +16,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Packages/com.litegame.shared/Runtime/Net/LiteNet.csproj" />
+    <ProjectReference Include="..\..\Packages/com.litegame.shared/Runtime/Math/LiteMath.csproj" />
     <ProjectReference Include="../../Packages/com.litegame.shared/Runtime/Codec/LiteCodec.csproj" />
+    <ProjectReference Include="../../Packages/com.litegame.shared/Runtime/Sync/LiteSync.csproj" />
     <ProjectReference Include="..\..\Packages/com.litegame.shared/Runtime/Sim/LiteSim.csproj" />
     <ProjectReference Include="..\..\Server\Apps\GameRoom\GameRoom.csproj" />
     <ProjectReference Include="..\..\Server\Features\Features.csproj" />
@@ -50,6 +52,7 @@
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Transport\MatchTransport.cs" Link="Session\MatchTransport.cs" />
     <!-- 端口与客户端工厂（A1 解耦）：Account 会话工厂只经端口建客户端，工厂本体在 Battle 域——
          同一份源码按惯例源链接进本工程（测真实现非复制品；AC1「唯一 new BattleClient 处」在此件）。 -->
+    <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Room\RoomSessionContracts.cs" Link="Session\RoomSessionContracts.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Network\IBattleClient.cs" Link="Session\IBattleClient.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Contracts\IMatchRuntime.cs" Link="Session\IMatchRuntime.cs" />
     <Compile Include="..\..\Assets\LiteGame\Battle\Session\Online\Logic\Network\BattleClient.cs" Link="Session\BattleClient.cs" />

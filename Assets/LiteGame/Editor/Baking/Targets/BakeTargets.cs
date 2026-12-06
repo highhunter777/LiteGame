@@ -2,7 +2,6 @@ using LiteGame.Battle.Combat.Characters.Presentation.Profiles;
 using LiteGame.Battle.World.Map.Presentation;
 using System;
 using System.IO;
-using LiteGame.Editor.Toolchain.Contracts;
 using UnityEditor;
 using UnityEngine;
 using LiteSim.Config;
@@ -37,10 +36,10 @@ namespace LiteGame.Editor.Baking.Targets
 
         /// <summary>根位移数据产物去向（运行时经内容包装载；与 <c>RootMotionCatalog.DefaultAssetPath</c> 同串，
         /// 烘焙器写入前比对）。不进 BuildHash 源集——改后需重发内容包。</summary>
-        public const string RootMotionBinOutput = "Assets/GameData/Config/runtime/rootmotion.bin";
+        public const string RootMotionBinOutput = "Assets/GameData/Config/runtime/rootmotion.bytes";
 
-        /// <summary>持枪偏移运行时 .bin 去向（烘焙产物，字节产物通道）。</summary>
-        public const string GripBinOutput = "Assets/GameData/Config/runtime/grip.bin";
+        /// <summary>持枪偏移运行时 .bytes 去向（烘焙产物，Unity 原生 TextAsset）。</summary>
+        public const string GripBinOutput = "Assets/GameData/Config/runtime/grip.bytes";
 
         // ---- 场景采样族（地图烘焙——来源是地图场景，非 prefab/片段）----
 
@@ -129,53 +128,24 @@ namespace LiteGame.Editor.Baking.Targets
             return true;
         }
 
+        public static string ProjectRoot => Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+
         /// <summary>文本数据产物统一 emit（数据通道，如地图 Luban JSON）：write-if-changed；
-        /// 产物在 Assets 外、无 ImportAsset。返回落盘结论行（planned/up to date/written），由工具拼进报告。</summary>
+        /// 产物在 Assets 外、无 ImportAsset。返回落盘结论行（up to date/written），由工具拼进报告。</summary>
         public static string WriteArtifact(string outputPath, string text)
         {
-            return WriteArtifact(outputPath, text, null);
-        }
-
-        /// <summary>带写盘 scope 的文本数据产物 emit（dry-run/allowlist/Undo 由 scope 统一处理）。</summary>
-        public static string WriteArtifact(string outputPath, string text, ToolWriteScope scope)
-        {
-            if (scope == null) return (WriteIfChanged(outputPath, text) ? "written：" : "up to date：") + outputPath;
-            ToolWriteOutcome outcome = scope.WriteText(outputPath, text);
-            return OutcomeLabel(outcome) + outputPath;
+            return (WriteIfChanged(outputPath, text) ? "written：" : "up to date：") + outputPath;
         }
 
         /// <summary>字节版数据产物 emit（如 grip.bin）：write-if-changed；产物在 Assets 内，
         /// 实际写盘后 <see cref="AssetDatabase.ImportAsset"/> 触发导入。
-        /// 返回落盘结论行（planned/up to date/written），由工具拼进报告。</summary>
+        /// 返回落盘结论行（up to date/written），由工具拼进报告。</summary>
         public static string WriteArtifactBytes(string outputPath, byte[] bytes)
         {
-            return WriteArtifactBytes(outputPath, bytes, null);
-        }
-
-        /// <summary>带写盘 scope 的字节版数据产物 emit（dry-run/allowlist/Undo 由 scope 统一处理）。</summary>
-        public static string WriteArtifactBytes(string outputPath, byte[] bytes, ToolWriteScope scope)
-        {
             if (bytes == null) throw new System.ArgumentNullException(nameof(bytes));
-            if (scope == null)
-            {
-                bool wrote = WriteIfChangedBytes(outputPath, bytes);
-                if (wrote) AssetDatabase.ImportAsset(outputPath);
-                return (wrote ? "written：" : "up to date：") + outputPath;
-            }
-
-            ToolWriteOutcome outcome = scope.WriteBytes(outputPath, bytes);
-            if (outcome == ToolWriteOutcome.Written) AssetDatabase.ImportAsset(outputPath);
-            return OutcomeLabel(outcome) + outputPath;
-        }
-
-        private static string OutcomeLabel(ToolWriteOutcome outcome)
-        {
-            switch (outcome)
-            {
-                case ToolWriteOutcome.Planned: return "planned：";
-                case ToolWriteOutcome.Written: return "written：";
-                default: return "up to date：";
-            }
+            bool wrote = WriteIfChangedBytes(outputPath, bytes);
+            if (wrote) AssetDatabase.ImportAsset(outputPath);
+            return (wrote ? "written：" : "up to date：") + outputPath;
         }
 
         /// <summary>在 <paramref name="root"/> 子树内按名深搜（含根）——四工具共用一份实现。</summary>

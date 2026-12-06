@@ -89,7 +89,7 @@ namespace LiteNet.Tests
             client.OnSnapshot += _ => snapshots++;
             transport.Deliver(PacketType.MatchEnded, Result());
             client.SendInput(124, default, 120);
-            transport.DeliverRaw(LiteCodec.Snapshot.BinarySnapshotEncoder.EncodeFullCopy(124, new LiteSim.World.WorldState { Frame = 124 }, 0, 0L));
+            transport.DeliverRaw(LiteSync.Snapshot.BinarySnapshotEncoder.EncodeFullCopy(124, new LiteSim.World.WorldState { Frame = 124 }, 0, 0L));
             transport.Disconnect();
             Assert.False(client.BeginReconnect());
             Assert.DoesNotContain(PacketType.Input, transport.Sent);

@@ -15,14 +15,8 @@ namespace LiteGame.Business.Account.Login.Logic.Contracts
         Shutdown
     }
 
-    public interface IAccountSessionFacts
-    {
-        string AccountId { get; }
-        bool IsLoggedIn { get; }
-    }
-
     /// <summary>登录域（Meta 侧）：登录开、登出/401/宿主关闭关；持每账户会话与作用域。</summary>
-    public interface IAccountDomain : IDisposable
+    public interface IAccountService : IDisposable
     {
         bool IsOpen { get; }
         string AccountId { get; }
@@ -30,7 +24,6 @@ namespace LiteGame.Business.Account.Login.Logic.Contracts
         /// <summary>部署是否配置了联机入口（默认 true；生产实现读部署事实）。</summary>
         bool IsConfigured => true;
         ClientScope Scope { get; }
-        IAccountSessionFacts Account { get; }
 
         UniTask<MetaCall<T>> ExecuteAuthorizedAsync<T>(
             Func<string, CancellationToken, UniTask<MetaCall<T>>> request, CancellationToken ct);
@@ -47,7 +40,7 @@ namespace LiteGame.Business.Account.Login.Logic.Contracts
         string ServerUrl { get; }
         string Version { get; }
 
-        UniTask<MetaResult<bool>> GuestLoginAsync(CancellationToken ct = default);
+        UniTask<MetaCall<bool>> GuestLoginAsync(CancellationToken ct = default);
     }
 
     /// <summary>
@@ -90,13 +83,6 @@ namespace LiteGame.Business.Account.Login.Logic.Contracts
     public interface IAccountMetaClient
     {
         UniTask<MetaCall<GuestLoginInfo>> GuestLoginAsync(string deviceId, CancellationToken ct = default);
-    }
-
-    /// <summary>联机配置事实（入口落点判据）：页面/流程只需要"配没配服务器"，不需要联机服务本体。</summary>
-    public interface IMetaConfigFacts
-    {
-        /// <summary>是否配置了联机入口（false = 一切入口显性失败——页面据此显示"未配置服务器"）。</summary>
-        bool IsConfigured { get; }
     }
 
     /// <summary>账号域开启事实（登录成功后经领域事件队列广播）。</summary>

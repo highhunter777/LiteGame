@@ -5,7 +5,7 @@ using LiteFramework;
 using LiteFramework.Adapters.Newtonsoft;
 using LiteFramework.Adapters.Unity;
 using LiteFramework.Adapters.YooAsset;
-using LiteFramework.Core.IO;
+using LiteFramework.Services.IO;
 
 
 namespace LiteGame.Tests.UI.PlayMode

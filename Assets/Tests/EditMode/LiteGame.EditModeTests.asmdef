@@ -18,7 +18,6 @@
     "LiteGame.Dev.WeakNet",
     "LiteGame.Editor",
     "LiteGame.Editor.Core",
-    "LiteGame.Editor.Toolchain",
     "LiteNet",
     "LiteProtocol",
     "LiteCodec",
@@ -31,7 +30,9 @@
     "Unity.TextMeshPro",
     "UnityEditor.TestRunner",
     "UnityEngine.TestRunner",
-    "UnityEngine.UI"
+    "UnityEngine.UI",
+    "LiteMath",
+    "LiteSync"
   ],
   "includePlatforms": [
     "Editor"

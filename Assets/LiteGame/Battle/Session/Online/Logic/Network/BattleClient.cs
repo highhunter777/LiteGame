@@ -110,7 +110,7 @@ namespace LiteGame.Battle.Session.Online.Logic.Network
             remove => _client.OnPhaseChanged -= value;
         }
 
-        /// <param name="transport">已装配的传输（会话域按 <c>ProductTransportFactory</c> 产出：安全信封 + KCP；
+        /// <param name="transport">已装配的传输（会话域按 <c>BattleTransportFactory</c> 产出：安全信封 + KCP；
         /// null = 本类自建 KCP——直构形态）。测试可注入假件，但产品路径**只有真 UDP 一种**。</param>
         /// <param name="secureEnvelopeOptions">安全信封密钥（PSK）。自建 KCP 必须装配——
         /// 缺失即抛（fail-closed，与 RoomServer 装配口径对称）；已装配的传输（会话域产出）不重复包装。</param>

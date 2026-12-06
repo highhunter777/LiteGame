@@ -67,7 +67,7 @@ namespace LiteNet.Tests
             // S→C：SendTo 与 Broadcast（不可靠通道——快照通道形态）
             int clientId = serverData.Count > 0 ? 0 : 0; // connectionId 由 server 事件给出；回环内取首个连接
             server.OnConnected += _ => { };
-            byte[] snapshotPacket = LiteCodec.Snapshot.BinarySnapshotEncoder.EncodeFullCopy(1, new LiteSim.World.WorldState { Frame = 1 }, 0, 0L);
+            byte[] snapshotPacket = LiteSync.Snapshot.BinarySnapshotEncoder.EncodeFullCopy(1, new LiteSim.World.WorldState { Frame = 1 }, 0, 0L);
             server.Broadcast(new ArraySegment<byte>(snapshotPacket), reliable: false);
             Pump(server, client, 2000);
             Assert.Contains(clientData, d => !d.Reliable && d.Data.Length > 0 && d.Data[0] == (byte)PacketType.StateSnapshot);

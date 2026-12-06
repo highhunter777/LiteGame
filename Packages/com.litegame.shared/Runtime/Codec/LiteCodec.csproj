@@ -5,6 +5,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Protocol/LiteProtocol.csproj" />
+    <ProjectReference Include="../Math/LiteMath.csproj" />
     <ProjectReference Include="../Sim/LiteSim.csproj" />
   </ItemGroup>
 </Project>

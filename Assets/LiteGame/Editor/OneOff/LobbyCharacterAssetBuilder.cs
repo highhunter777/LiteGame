@@ -288,7 +288,7 @@ namespace LiteGame.Editor.OneOff
                     character.localPosition = new Vector3(0f, -0.1f, 0f);
                     character.localRotation = Quaternion.Euler(0f, 180f, 0f);
                 }
-                var logic = page.GetComponent<LiteGame.Business.Lobby.Rooms.Presentation.Page_LobbyLogic>();
+                var logic = page.GetComponent<LiteGame.Business.Lobby.Rooms.Presentation.Page_LobbyView>();
                 using var serialized = new SerializedObject(logic);
                 serialized.FindProperty("_characterAnimator").objectReferenceValue = character.GetComponent<Animator>();
                 serialized.ApplyModifiedPropertiesWithoutUndo();

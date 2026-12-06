@@ -1,4 +1,4 @@
-using LiteGame.App.GameFlow.Battle;
+using LiteGame.App.Flow.Battle;
 using LiteGame.Battle.Settlement.Logic.Contracts;
 using LiteGame.App.Contracts;
 using System;
@@ -7,7 +7,6 @@ using Cysharp.Threading.Tasks;
 using LiteFramework.Adapters.Unity;
 using LiteFramework.Core.Logging;
 using LiteGame.HotFramework.UI.Runtime;
-using LiteGame.HotFramework.UI.Navigation;
 using LiteGame.Business.Account.Login.Logic;
 using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.Business.Account.Login.Logic.Http;
@@ -19,7 +18,6 @@ namespace LiteGame.App.UI
     /// <summary>编排启动落点、对局页面与房间恢复后的导航。</summary>
     public sealed class PageFlow : ILoginSurface, IBattlePresentationFlow
     {
-        private readonly UINavigationController _nav;
         private readonly UIService _ui;
         private readonly ISettlementSummary _settlement;     // 结算摘要端口（行表全序/名次口径归 Battle）
 
@@ -28,9 +26,8 @@ namespace LiteGame.App.UI
         private Func<UniTask<bool>> _savedPlatformBack;      // 对局菜单 Back 策略启用前的原装订（还原用）
         private long _recoveryGeneration;                    // 实例恢复代次：登录/宿主退出使旧恢复失效（不跨实例）
 
-        public PageFlow(UINavigationController nav, UIService ui, ISettlementSummary settlement)
+        public PageFlow(UIService ui, ISettlementSummary settlement)
         {
-            _nav = nav ?? throw new ArgumentNullException(nameof(nav));
             _ui = ui ?? throw new ArgumentNullException(nameof(ui));
             _settlement = settlement ?? throw new ArgumentNullException(nameof(settlement));
         }
@@ -50,9 +47,9 @@ namespace LiteGame.App.UI
             switch (landing)
             {
                 case Landing.None: break;
-                case Landing.Login: await _nav.GoAsync(PageIds.Page_Login, ct: ct); break;
-                case Landing.Lobby: await _nav.GoAsync(PageIds.Page_Lobby, ct: ct); break;
-                case Landing.Offline: await _nav.GoAsync(PageIds.Page_Offline, ct: ct); break;
+                case Landing.Login: await _ui.GoAsync(PageIds.Page_Login, ct: ct); break;
+                case Landing.Lobby: await _ui.GoAsync(PageIds.Page_Lobby, ct: ct); break;
+                case Landing.Offline: await _ui.GoAsync(PageIds.Page_Offline, ct: ct); break;
                 default: throw new ArgumentOutOfRangeException(nameof(landing));
             }
             ct.ThrowIfCancellationRequested();
@@ -65,7 +62,7 @@ namespace LiteGame.App.UI
             _localBattleReturn = IsOpen(PageIds.Page_Offline) || _landing is Landing.None or Landing.Offline
                 ? Landing.Offline
                 : IsLoginOpen ? Landing.Login : Landing.Lobby;
-            return _nav.CloseAllAsync(ct);
+            return _ui.CloseAllAsync(ct);
         }
 
         internal async UniTask RestoreLocalBattlePagesAsync(CancellationToken ct)
@@ -79,7 +76,7 @@ namespace LiteGame.App.UI
                 Landing.Lobby => PageIds.Page_Lobby,
                 _ => null
             };
-            if (page.HasValue) await _nav.ReplaceAsync(page.Value, ct: ct);
+            if (page.HasValue) await _ui.ReplaceAsync(page.Value, ct: ct);
         }
 
         /// <summary>登录页是否已在场（账号重入的幂等判据）。</summary>
@@ -111,11 +108,14 @@ namespace LiteGame.App.UI
         /// <summary>进对局前关掉在开的页面（**dev 测试入口**路径用：从大厅/开发控制台直接进局时，
         /// 页面会盖住对局 HUD——产品路径由"房间页→开局"自然收口，此处补 dev 入口的同一语义）。
         /// 幂等：无页面 = no-op。</summary>
-        public void CloseOpenPagesForBattle() => _nav.CloseAllAsync().ForgetLogged("PageFlow");
+        public void CloseOpenPagesForBattle() => _ui.CloseAllAsync().ForgetLogged("PageFlow");
 
-        /// <summary>对局开局（StartGame 已到）关房间页——对局场景接管画面（房间页若在），
-        /// 页面栈随之清空（结算页压栈即新根）。</summary>
-        public void CloseRoomIfOpen() => CloseIfOpen(PageIds.Page_Room);
+        /// <summary>对局开局（StartGame 已到）关候战/大厅页——对局场景接管画面，页面栈随之清空。</summary>
+        public void CloseRoomIfOpen()
+        {
+            CloseIfOpen(PageIds.Page_Room);
+            CloseIfOpen(PageIds.Page_Lobby);
+        }
 
         /// <summary>
         /// 对局结束（对局运行端口 Ended）：正常结束（Completed + 冻结结果在）→ 结算页（带本局结果）。
@@ -159,16 +159,16 @@ namespace LiteGame.App.UI
         /// （若期间被外部改写则不覆盖——只认自己的包装）。</summary>
         public void EnableBattleMenuBack()
         {
-            if (_ui.Focus.PlatformBack == BattleBack) return;        // 幂等（重复启用不叠加包装）
-            _savedPlatformBack = _ui.Focus.PlatformBack;
-            _ui.Focus.PlatformBack = BattleBack;
+            if (_ui.PlatformBack == BattleBack) return;        // 幂等（重复启用不叠加包装）
+            _savedPlatformBack = _ui.PlatformBack;
+            _ui.PlatformBack = BattleBack;
         }
 
         /// <summary>停用对局菜单 Back 策略并还原原装订（对局收尾必调——ESC 不得在对局外开设置页）。</summary>
         public void DisableBattleMenuBack()
         {
-            if (_ui.Focus.PlatformBack == BattleBack)
-                _ui.Focus.PlatformBack = _savedPlatformBack;
+            if (_ui.PlatformBack == BattleBack)
+                _ui.PlatformBack = _savedPlatformBack;
             _savedPlatformBack = null;
         }
 
@@ -183,13 +183,13 @@ namespace LiteGame.App.UI
         }
 
         private void Go(int formId, IUIData data)
-            => _nav.GoAsync(formId, data).ForgetLogged($"PageFlow.Go[{formId}]");
+            => _ui.GoAsync(formId, data).ForgetLogged($"PageFlow.Go[{formId}]");
 
         private void Replace(int formId, IUIData data)
-            => _nav.ReplaceAsync(formId, data).ForgetLogged($"PageFlow.Replace[{formId}]");
+            => _ui.ReplaceAsync(formId, data).ForgetLogged($"PageFlow.Replace[{formId}]");
 
         private void CloseIfOpen(int formId)
-            => _nav.CloseIfOpenAsync(formId).ForgetLogged("PageFlow");
+            => _ui.CloseIfOpenAsync(formId).ForgetLogged("PageFlow");
 
         private bool IsOpen(int formId) => _ui.IsOpen(formId);
 

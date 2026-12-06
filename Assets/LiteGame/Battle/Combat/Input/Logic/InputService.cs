@@ -1,7 +1,7 @@
+using LiteMath;
 using System;
 using LiteSim;
 using LiteSim.Input;
-using LiteSim.Determinism;
 using LiteSim.Map;
 using LiteSim.World;
 
@@ -13,7 +13,7 @@ namespace LiteGame.Battle.Combat.Input.Logic
     /// </summary>
     public sealed class InputService
     {
-        private readonly IntentGate _gate = new IntentGate();
+        private readonly InputBlocker _gate = new InputBlocker();
 
         private IIntentSource _source;
         private bool _hasPending;
@@ -81,7 +81,7 @@ namespace LiteGame.Battle.Combat.Input.Logic
         }
 
         /// <summary>登记或覆盖同名拦截源；返回 true 表示新增，false 表示覆盖，不因重名抛错。</summary>
-        public bool RegisterBlocker(IntentGate.BlockerKey key, Func<bool> isBlocking)
+        public bool RegisterBlocker(InputBlocker.BlockerKey key, Func<bool> isBlocking)
         {
             bool added = _gate.Remove(key.Name) == false;   // 同名 = 覆盖（产品装配点的幂等语义）
             _gate.Register(key, isBlocking);

@@ -1,6 +1,6 @@
+using LiteMath;
 using LiteSim.Combat.Events;
 using LiteSim.Input;
-using LiteSim.Determinism;
 using Proto = LiteProtocol.Proto;
 using System;
 using System.Collections.Generic;
@@ -254,7 +254,7 @@ namespace LiteNet.Tests
 
             Assert.NotEmpty(snapshots);
             byte[] last = snapshots[snapshots.Count - 1];
-            Assert.True(LiteCodec.Snapshot.BinarySnapshotDecoder.TryPeekHeader(new ArraySegment<byte>(last), out var hdr));
+            Assert.True(LiteSync.Snapshot.BinarySnapshotDecoder.TryPeekHeader(new ArraySegment<byte>(last), out var hdr));
             Assert.True(hdr.HasMatchDelta);
             Assert.True(WireBudget.FitsUnreliable(last.Length - WireBudget.TypeBytes),
                 $"快照超预算：{WireBudget.Describe(last.Length - WireBudget.TypeBytes)}");

@@ -7,7 +7,7 @@ using LiteFramework.Adapters.Unity;
 using UnityEngine;
 using LiteFramework.Core.Clock;
 using LiteFramework.Core.Logging;
-using LiteFramework.Services.Entity;
+using LiteFramework.Services.Pool;
 
 namespace LiteGame.HotFramework.Vfx
 {
@@ -307,27 +307,24 @@ namespace LiteGame.HotFramework.Vfx
         private void Materialize(VfxInstance inst, GameObject prefab)
         {
             var parent = inst.Follow && inst.Attach != null ? inst.Attach : _worldRoot;
-
-            var go = _pool.Get(inst.Def.Location, () =>
-            {
-                _created++;
-                return UnityEngine.Object.Instantiate(prefab);
-            }, parent);
-
-            // 落位（池复用不残留）： - 跟随：挂点**本地归零**（束/火光贴挂点出射——池取回件可能带着上一轮的局部位/转）； - 非跟随 + 显式世界位（PlayAt）：写世界坐标（弹着"打哪留哪"）； - 非跟随 + 无位：不写位置（落点由调用方/父级决定，本服务不猜）。
+            GameObject go;
+            bool created;
             if (inst.Follow && inst.Attach != null)
             {
+                go = _pool.Spawn(prefab, parent, out created);
                 go.transform.localPosition = Vector3.zero;
                 go.transform.localRotation = Quaternion.identity;
             }
             else if (inst.HasPosition)
             {
-                go.transform.position = inst.Position;
-                if (inst.HasRotation)
-                    go.transform.rotation = inst.Rotation;
-                else
-                    go.transform.rotation = Quaternion.identity;
+                Quaternion rot = inst.HasRotation ? inst.Rotation : Quaternion.identity;
+                go = _pool.Spawn(prefab, inst.Position, rot, parent, out created);
             }
+            else
+            {
+                go = _pool.Spawn(prefab, parent, out created);
+            }
+            if (created) _created++;
 
             go.transform.localScale = Vector3.one * inst.Scale;
             inst.Go = go;

@@ -93,19 +93,22 @@ namespace LiteGame.Battle.World.Camera.Presentation.Adapters.Cinemachine
         }
 
         public UnityEngine.Camera TryGetRenderCamera()
+            => TryGetBrain()?.OutputCamera;
+
+        internal CinemachineBrain TryGetBrain()
         {
             if (Main == null || ReferenceEquals(Main, null)) return null;
 
             CinemachineBrain own = Main.GetComponentInParent<CinemachineBrain>();
-            if (own != null) return own.OutputCamera;
+            if (own != null) return own;
 
             var brains = UnityEngine.Object.FindObjectsByType<CinemachineBrain>(
                 FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             for (int i = 0; i < brains.Length; i++)
             {
-                if (brains[i] != null && brains[i].IsLive(Main)) return brains[i].OutputCamera;
+                if (brains[i] != null && brains[i].IsLive(Main)) return brains[i];
             }
-            return brains != null && brains.Length > 0 ? brains[0].OutputCamera : null;
+            return brains != null && brains.Length > 0 ? brains[0] : null;
         }
 
         public void Warp(Vector3 delta)

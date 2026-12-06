@@ -10,9 +10,12 @@ using LiteSim;
 using TMPro;
 using LiteGame;
 using LiteFramework.Core.Clock;
+using LiteFramework.Core.Event;
 using LiteFramework.Core.Logging;
 using LiteFramework.Core.Pool;
-using LiteFramework.Hosting.Lifecycle;
+using LiteFramework.Services.Presentation;
+using LiteFramework.Core.Scope;
+using LiteFramework.Adapters.Unity;
 using LiteSim.Combat;
 
 namespace LiteGame.Battle.Combat.Feedback.Presentation.DamageNumbers
@@ -55,8 +58,18 @@ namespace LiteGame.Battle.Combat.Feedback.Presentation.DamageNumbers
     /// <summary>
     /// 伤害数字渲染驱动（《命中反馈与伤害数字专项设计》§4.3）——BattleLaserDriver 同款纪律： sealed、IDisposable、只读 Sim 事实、不改 Sim。
     /// </summary>
-    public sealed class BattleDamageNumberDriver : IDisposable, IHitFeedbackConsumer
+    public sealed class BattleDamageNumberDriver : IPresentationComponent
     {
+        public PresentationPhase Phase => PresentationPhase.WorldFx;
+        public int Order => 40;
+
+        public void Attach(IEventBus events, SubscriptionBag subscriptions)
+        {
+            if (events != null && !events.IsDisposed && subscriptions != null)
+                events.SubscribeSignal<HitFeedbackContext>(subscriptions, OnHitFeedback);
+        }
+
+        void IPresentationComponent.Tick(float deltaSeconds) => Tick();
         /// <summary>同屏上限；超限淘汰最旧并记日志（不静默丢）。</summary>
         public const int Budget = 24;
 
@@ -130,7 +143,7 @@ namespace LiteGame.Battle.Combat.Feedback.Presentation.DamageNumbers
                 diagnoseDoubleRelease: DevBuildFacts.IsDevelopment);
         }
 
-        // ---- IHitFeedbackConsumer（逻辑帧边界——分发器按注册序转发）----。
+        // ---- 命中反馈信号处理（Match EventBus 广播）----。
 
         public void OnHitFeedback(in HitFeedbackContext ctx)
         {

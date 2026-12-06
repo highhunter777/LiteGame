@@ -18,7 +18,9 @@
     "LiteGame.Presentation.Battle",
     "LiteGame.Logic.Business",
     "LiteGame.Presentation.Business",
-    "LiteGame.Dev.WeakNet"
+    "LiteGame.Dev.WeakNet",
+    "LiteMath",
+    "LiteSync"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

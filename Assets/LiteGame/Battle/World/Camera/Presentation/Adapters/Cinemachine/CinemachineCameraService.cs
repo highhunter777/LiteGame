@@ -113,6 +113,7 @@ namespace LiteGame.Battle.World.Camera.Presentation.Adapters.Cinemachine
             }
             _rig.Restore();
             _rig.Clear();
+            RestoreBrainBlendTime();
             _binding.Unbind();
         }
 
@@ -253,6 +254,33 @@ namespace LiteGame.Battle.World.Camera.Presentation.Adapters.Cinemachine
 
         private float _defaultAimFov;
         private bool _hasDefaultAimFov;
+        private float _defaultBrainBlendTime;
+        private bool _hasDefaultBrainBlendTime;
+
+        /// <summary>按当前武器开镜速度同步 Cinemachine 默认混合时长（秒）。</summary>
+        public void SetAimBlendSeconds(float seconds)
+        {
+            if (_shutdown) return;
+            CinemachineBrain brain = _binding.TryGetBrain();
+            if (brain == null) return;
+            if (!_hasDefaultBrainBlendTime)
+            {
+                _defaultBrainBlendTime = brain.m_DefaultBlend.m_Time;
+                _hasDefaultBrainBlendTime = true;
+            }
+            float clamped = Mathf.Clamp(seconds, 0.05f, 1f);
+            if (Mathf.Abs(brain.m_DefaultBlend.m_Time - clamped) > 0.002f)
+                brain.m_DefaultBlend.m_Time = clamped;
+        }
+
+        private void RestoreBrainBlendTime()
+        {
+            if (!_hasDefaultBrainBlendTime) return;
+            CinemachineBrain brain = _binding.TryGetBrain();
+            if (brain != null)
+                brain.m_DefaultBlend.m_Time = _defaultBrainBlendTime;
+            _hasDefaultBrainBlendTime = false;
+        }
 
         /// <summary>狙击镜倍率 FOV 覆写（verticalFov &gt; 0 时直接缩焦瞄准机；&lt;= 0 还原默认 FOV）。</summary>
         public void SetScopeFov(float verticalFov)

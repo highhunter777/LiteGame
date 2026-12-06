@@ -38,13 +38,13 @@ namespace LiteGame.Dev.Cheats
         public ILocalTestHooks LocalTest => this;
 
         /// <summary>爆头带试验覆写的**跨局待用值**（&lt; 0 = 不覆写）：GM 面板滑杆/爆头带调带工具在**无活动局**
-        /// 时的写点——进房由 ProcedureMatch 种子进 <see cref="MatchTestRules"/>（有活动局时面板直写活动局实例
+        /// 时的写点——进房由 ProcedureBattle 种子进 <see cref="MatchTestRules"/>（有活动局时面板直写活动局实例
         /// 并同步本值，供下次进房延续）。不落盘、不进摘要（测试沙箱件）。</summary>
         public float HeadHitLineOverride = -1f;
         public float HeadshotRadiusOverride = -1f;
 
         /// <summary>武器试验覆写的**跨局待用值**（伤害 ≥ 0 / 射速 &gt; 0 生效）：调参面板在**无活动局**时的写点——
-        /// 进房由 ProcedureMatch 种子进 <see cref="MatchTestRules"/>（有活动局时直写活动局实例并同步本值，
+        /// 进房由 ProcedureBattle 种子进 <see cref="MatchTestRules"/>（有活动局时直写活动局实例并同步本值，
         /// 供下次进房延续）。不落盘、不进摘要（测试沙箱件）。</summary>
         public int WeaponDamageOverride = -1;
         public int WeaponRpmOverride = -1;

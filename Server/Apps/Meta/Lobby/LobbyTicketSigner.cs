@@ -30,7 +30,7 @@ namespace Server.Apps.Meta.Lobby
         /// <param name="mapId">房间创建意图里的地图行键（多图批；0 = 未指定）。**只在签名覆盖内传递，
         /// <param name="expectedPlayers">房间创建意图里的期望人数（开房参数批；0 = 未指定＝按房间模板）。
         public string Issue(string playerId, string accountId, string roomId, string buildHash, int mapId,
-            int expectedPlayers, string template, long nowMs, long ttlMs, out long expiresAtMs)
+            int expectedPlayers, string template, long nowMs, long ttlMs, out long expiresAtMs, int primaryWeaponId = -1, int secondaryWeaponId = -1)
         {
             if (mapId < 0) throw new ArgumentOutOfRangeException(nameof(mapId), mapId, "地图行键不可为负（0 = 未指定）");
             if (expectedPlayers < 0) throw new ArgumentOutOfRangeException(nameof(expectedPlayers), expectedPlayers,
@@ -52,6 +52,8 @@ namespace Server.Apps.Meta.Lobby
                 MapId = mapId,
                 ExpectedPlayers = expectedPlayers,
                 Template = template ?? string.Empty,
+                PrimaryWeaponId = primaryWeaponId,
+                SecondaryWeaponId = secondaryWeaponId,
             };
             string prefix = JoinTicketFormat.BuildPrefix(_kid, fields);
             return JoinTicketFormat.AppendSignature(prefix, JoinTicketFormat.Sign(_secret, prefix));

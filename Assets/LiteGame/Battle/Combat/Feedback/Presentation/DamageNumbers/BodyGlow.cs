@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LiteFramework.Adapters.Unity;
 using UnityEngine;
 
 namespace LiteGame.Battle.Combat.Feedback.Presentation.DamageNumbers
@@ -115,9 +116,7 @@ namespace LiteGame.Battle.Combat.Feedback.Presentation.DamageNumbers
             for (int i = 0; i < _shadows.Count; i++)
             {
                 if (_shadows[i] == null) continue;
-                var go = _shadows[i].gameObject;
-                if (Application.isPlaying) Destroy(go);
-                else DestroyImmediate(go);
+                UnityObjects.Destroy(_shadows[i].gameObject);
             }
             _shadows.Clear();
             _built = false;

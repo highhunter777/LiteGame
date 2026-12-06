@@ -1,10 +1,10 @@
+using LiteMath;
 using System;
-using LiteCodec.Snapshot;
+using LiteSync.Snapshot;
 using LiteProtocol;
-using LiteSim.Determinism;
 using LiteSim.Pipeline;
 using LiteSim.World;
-using LiteSim.World.Aoi;
+using LiteSync.Aoi;
 using Server.Features.Room.Kernel;
 
 namespace Server.Features.Room.Hosting

@@ -1,6 +1,6 @@
-using LiteSim.Determinism;
+using LiteMath;
 using LiteSim.Input;
-using LiteSim.Replay;
+using LiteSync.Replay;
 using System;
 
 namespace LiteGame.Battle.Simulation.InputHistory.Logic

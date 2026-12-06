@@ -3,7 +3,6 @@ using System.Text;
 using LiteGame.Battle.Combat.Weapons.Presentation;
 using LiteGame.Editor.Baking.Map;
 using LiteGame.Editor.Baking.Targets;
-using LiteGame.Editor.Toolchain.Contracts;
 using UnityEditor;
 using UnityEngine;
 
@@ -15,11 +14,6 @@ namespace LiteGame.Editor.Baking.Weapon
     public static class MuzzleOffsetBaker
     {
         public static string All()
-        {
-            return All(null);
-        }
-
-        public static string All(ToolWriteScope writeScope)
         {
             var sb = new StringBuilder();
             using (var scope = PrefabEditScope.Open())
@@ -62,8 +56,7 @@ namespace LiteGame.Editor.Baking.Weapon
                     new[] { "muzzle_right", off.x.ToString("R", inv) },
                     new[] { "muzzle_height", off.y.ToString("R", inv) },
                 };
-                bool dryRun = writeScope != null && writeScope.DryRun;
-                if (!CombatGeomTableWriter.TryWrite(sets, !dryRun, writeScope, out string tableReport, out string error))
+                if (!CombatGeomTableWriter.TryWrite(sets, true, out string tableReport, out string error))
                     return "ABORT 写 #combatgeom 表失败：" + error;
 
                 sb.AppendLine($"已烘焙：F={off.z:R} R={off.x:R} H={off.y:R}");

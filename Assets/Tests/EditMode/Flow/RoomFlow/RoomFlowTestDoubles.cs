@@ -1,3 +1,4 @@
+using LiteMath;
 using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.Battle.Combat.Commands.Logic;
 using LiteGame.Battle.Combat.Input.Logic;
@@ -7,9 +8,7 @@ using LiteGame.Battle.Session.Logic.Contracts;
 using LiteGame.Battle.Session.Online.Logic.Contracts;
 using LiteGame.Battle.Session.Online.Logic.Network;
 using LiteGame.Battle.Session.Online.Logic.Network.Session;
-using LiteGame.Battle.Session.Online.Logic.Room;
 using LiteGame.Battle.Session.Entry;
-using LiteSim.Determinism;
 using LiteSim.Map;
 using System;
 using System.Collections.Generic;
@@ -79,6 +78,39 @@ namespace LiteGame.Tests.EditMode
         public UniTask<MetaCall<IReadOnlyList<MatchRecordInfo>>> ListRecentMatchesAsync(string accessToken, int limit,
             CancellationToken ct = default)
             => UniTask.FromResult(MetaCall<IReadOnlyList<MatchRecordInfo>>.OkResult(new MatchRecordInfo[0]));
+
+        public UniTask<MetaCall<CustomRoomView>> CreateCustomRoomAsync(string accessToken, string buildHash, int mapId = 0,
+            int expectedPlayers = 0, string template = null, string gmKey = null, CancellationToken ct = default)
+            => UniTask.FromResult(MetaCall<CustomRoomView>.OkResult(new CustomRoomView { RoomId = "Room-Create", Status = "waiting" }));
+
+        public UniTask<MetaCall<CustomRoomView>> JoinCustomRoomAsync(string accessToken, string roomId, string buildHash,
+            CancellationToken ct = default)
+            => UniTask.FromResult(MetaCall<CustomRoomView>.OkResult(new CustomRoomView { RoomId = roomId ?? "Room-Join", Status = "waiting" }));
+
+        public UniTask<MetaCall<bool>> LeaveCustomRoomAsync(string accessToken, CancellationToken ct = default)
+            => UniTask.FromResult(MetaCall<bool>.OkResult(true));
+
+        public UniTask<MetaCall<CustomRoomView>> GetCurrentCustomRoomAsync(string accessToken, CancellationToken ct = default)
+            => UniTask.FromResult(MetaCall<CustomRoomView>.OkResult(new CustomRoomView { Status = "none" }));
+
+        public UniTask<MetaCall<CustomRoomView>> StartCustomRoomAsync(string accessToken, string buildHash,
+            CancellationToken ct = default)
+            => UniTask.FromResult(MetaCall<CustomRoomView>.OkResult(new CustomRoomView { Status = "starting", JoinTicket = Ticket("Room-Start").Value }));
+
+        public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>> CreatePartyAsync(string accessToken, int modeId, CancellationToken ct = default)
+            => UniTask.FromResult(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>));
+        public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>> JoinPartyAsync(string accessToken, string partyCode, CancellationToken ct = default)
+            => UniTask.FromResult(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>));
+        public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>> LeavePartyAsync(string accessToken, CancellationToken ct = default)
+            => UniTask.FromResult(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>));
+        public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>> GetPartyAsync(string accessToken, CancellationToken ct = default)
+            => UniTask.FromResult(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>));
+        public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.MatchTicketStatus>> EnqueueMatchAsync(string accessToken, int modeId, string buildHash, string partyId = null, CancellationToken ct = default)
+            => UniTask.FromResult(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.MatchTicketStatus>));
+        public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.MatchTicketStatus>> CancelMatchAsync(string accessToken, string ticketId = null, CancellationToken ct = default)
+            => UniTask.FromResult(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.MatchTicketStatus>));
+        public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.MatchTicketStatus>> PollMatchStatusAsync(string accessToken, CancellationToken ct = default)
+            => UniTask.FromResult(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.MatchTicketStatus>));
 
         public int PendingTickets => _pending.Count;
 
@@ -214,15 +246,6 @@ namespace LiteGame.Tests.EditMode
             => LastCreated = new ControlledViewGroup();
     }
 
-    internal sealed class ControlledRoomSessionBridge : IRoomSessionBridge
-    {
-        public int BindCount;
-        public int UnbindCount;
-
-        public void BindSession(IRoomSessionFace session) => BindCount++;
-        public void UnbindSession() => UnbindCount++;
-    }
-
     /// <summary>可控对局运行端口：StartGame 等待用完成源，Dispose 计数可断言。</summary>
     internal sealed class ControlledBattleRun : IBattleRun
     {
@@ -238,7 +261,6 @@ namespace LiteGame.Tests.EditMode
         public long ReconcileCount => 0;
         public MatchTestRules Rules => null;
         public IBattleViewGroup View => null;
-        public IRoomSessionFace RoomSession => null;
 
         public event Action<BattleRunOutcome> Ended { add { } remove { } }
 

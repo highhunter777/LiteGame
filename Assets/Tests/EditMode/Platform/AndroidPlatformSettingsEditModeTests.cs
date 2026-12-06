@@ -6,7 +6,7 @@ using UnityEditor;
 using UnityEditor.Build;
 using UnityEngine;
 using UnityEngine.Rendering;
-using LiteFramework.Hosting.Lifecycle;
+using LiteFramework.Adapters.Unity;
 
 
 namespace LiteGame.Tests.EditMode

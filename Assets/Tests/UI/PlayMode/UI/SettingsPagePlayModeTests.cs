@@ -6,7 +6,7 @@ using LiteGame.Battle.World.Map.Logic.Contracts;
 using LiteGame.App.Contracts.BattleLifecycle;
 using LiteFramework.Core.Event;
 using LiteFramework.Core.Scope;
-using LiteFramework.Hosting.Identity;
+using LiteFramework.Services.Identity;
 using LiteProtocol.MetaWire.Login;
 using System;
 using LiteSim.Map;
@@ -15,8 +15,8 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
+using LiteGame.HotFramework.UI.Mvp;
 using LiteGame.HotFramework.UI.Runtime;
-using LiteGame.HotFramework.UI.Navigation;
 using LiteGame.HotFramework.UI.Widgets;
 using LiteGame.Battle.World.Map;
 using LiteGame.App.UI;
@@ -170,7 +170,6 @@ namespace LiteGame.Tests.UI.PlayMode
         private FakeLocale _locale;
         private FakeSettingsPort _settings;
         private UIService _ui;
-        private UINavigationController _nav;
 
         [UnitySetUp]
         public IEnumerator SetUp()
@@ -189,20 +188,22 @@ namespace LiteGame.Tests.UI.PlayMode
             }
 
             var accountScope = _scope.Core.Track(new ClientScope("SettingsTestAccount"));
-            var identity = new IdentityContext(new BuildIdentity("v-test", "test", "WindowsPlayer", string.Empty, 0), default);
+            var identity = new ClientIdentity("v-test", "test", "WindowsPlayer");
             var login = new MetaLoginService(new FakeMeta(), () => "device-test", "http://meta.test", identity);
-            var account = new AccountDomain(accountScope, login);
+            var account = new AccountService(accountScope, login);
             _scope.Core.OnCleanup(() => account.Close(AccountCloseReason.Shutdown));
             account.Open("acc-test", "token-test");
-            var accountLogin = new AccountLogin(account, login);
 
+            var presenters = new UIPresenterRegistry();
             _ui = new UIService(
                 UIPageDirectory.Instance,
                 loadPrefab: LoadRealPrefabAsync,
                 localeProvider: () => _locale,
-                pageContextProvider: _ => new SettingsPageServices(_nav, _ui, _settings, accountLogin, new FakeConfirm(), new FakeRoom()),
-                events: _events);
-            _nav = new UINavigationController(_ui);
+                events: _events,
+                presenters: presenters);
+            presenters.Register<ISettingsPageView>(PageIds.Page_Settings,
+                _ => new SettingsPresenter(_settings, account, new FakeConfirm(), new FakeRoom()));
+            _ui.RegisterModal(PageIds.Page_Settings);
 
             GameObject host = _scope.CreateGameObject("SettingsPlayModeHost");
             PlayModeTicker.Attach(host, _ui.Tick);
@@ -212,12 +213,8 @@ namespace LiteGame.Tests.UI.PlayMode
         public IEnumerator TearDown()
         {
             _inputLease?.Dispose();
-            if (_ui != null)
-            {
-                UniTask shutdown = _ui.ShutdownAsync();
-                yield return WaitUniTask(shutdown, 20f);
-                _ui = null;
-            }
+            _ui?.Dispose();
+            _ui = null;
             yield return _scope.DisposeAsync();
         }
 
@@ -230,7 +227,8 @@ namespace LiteGame.Tests.UI.PlayMode
             UIForm form = open.GetAwaiter().GetResult();
 
             Assert.IsNotNull(form, "打开返回页面实例");
-            Assert.IsInstanceOf<Page_SettingsLogic>(form.Logic, "真 prefab 自带页面逻辑");
+            Assert.IsInstanceOf<Page_SettingsView>(form.View, "真 prefab 自带页面视图");
+            Assert.IsInstanceOf<SettingsPresenter>(form.Presenter, "严格 MVP Presenter 已绑定");
             Assert.IsTrue(_ui.IsOpen(PageIds.Page_Settings), "页面处于打开态");
             Assert.AreEqual("Common.Settings", Control<TMP_Text>(form, HeaderPath + "/Txt_Title").text,
                 "静态文案经 fake 语言服务落值（SetTextKey 已绑定）");

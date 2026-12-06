@@ -1,6 +1,6 @@
 using LiteCodec.Input;
 using LiteProtocol;
-using LiteCodec.Snapshot;
+using LiteSync.Snapshot;
 using LiteSim;
 using Server.Features.Room.Kernel;
 using Proto = LiteProtocol.Proto;

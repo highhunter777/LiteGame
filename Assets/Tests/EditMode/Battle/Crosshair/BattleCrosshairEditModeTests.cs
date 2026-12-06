@@ -1,3 +1,4 @@
+using LiteMath;
 using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteGame.Battle.Hud.Presentation.Crosshair;
 using LiteGame.Battle.Combat.Input.Logic;
@@ -7,7 +8,6 @@ using LiteSim.Combat.Events;
 using LiteSim.Combat;
 using LiteSim.Weapon;
 using LiteSim.Input;
-using LiteSim.Determinism;
 using System.Collections.Generic;
 using System.IO;
 using Luban;
@@ -22,7 +22,7 @@ using LiteSim.Config;
 using LiteGame.Battle.Combat.Input;
 using LiteGame.Battle.Combat.Feedback;
 using LiteGame.Battle.World.View;
-using LiteGame.App.Content.Config;
+using LiteGame.App.Config;
 using LiteSim.World;
 
 
@@ -108,7 +108,7 @@ namespace LiteGame.Tests.EditMode
 
             var input = new InputService();
             bool modalOpen = false;
-            input.RegisterBlocker(new IntentGate.BlockerKey("ui.modal", "模态打开"), () => modalOpen);
+            input.RegisterBlocker(new InputBlocker.BlockerKey("ui.modal", "模态打开"), () => modalOpen);
 
             var cursor = new List<bool>();
             var driver = new BattleCrosshairDriver(view, input, plane, reticle, hip, ads,
@@ -194,7 +194,7 @@ namespace LiteGame.Tests.EditMode
 
         // ---- 连发临时张开 / 后坐（帧事件驱动 + 表值 per 武器 + 回正节拍）----
 
-        /// <summary>本地 Fire 帧事件上下文（对齐 <see cref="HitFeedbackDispatcher"/> Resolve 的 Fire 形：
+        /// <summary>本地 Fire 帧事件上下文（对齐 <see cref="CombatFeedbackEventBridge"/> Resolve 的 Fire 形：
         /// OtherId 恒 0、Role=Caused、Slot=开火者槽位）。</summary>
         private static HitFeedbackContext FireCtx(long selfId)
             => new HitFeedbackContext(FrameEventKind.Fire, selfId, 0L, 0, -1, 0, Vector3.zero, HitLocalRole.Caused);

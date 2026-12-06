@@ -6,8 +6,8 @@ using LiteProtocol.MetaWire;
 using LiteProtocol.MetaWire.Join;
 using NUnit.Framework;
 using UnityEngine.TestTools;
-using LiteGame.App.GameFlow.Stages;
-using LiteGame.App.GameFlow.Recovery;
+using LiteGame.App.Flow.Stages;
+using LiteGame.App.Flow.Recovery;
 
 
 namespace LiteGame.Tests.EditMode
@@ -38,7 +38,7 @@ namespace LiteGame.Tests.EditMode
 
                 Assert.IsTrue(retry.Ok, "失败后占用须释放，可再次取票");
                 Assert.AreEqual(tickets + 1, rig.Client.TicketCalls, "重试确实重新取票");
-                Assert.AreEqual(ProcedureId.Match, rig.Machine.PendingId, "重试成功重新排队 Match");
+                Assert.AreEqual(ProcedureId.Battle, rig.Machine.PendingId, "重试成功重新排队 Match");
             }
             finally
             {
@@ -69,7 +69,7 @@ namespace LiteGame.Tests.EditMode
 
                 Assert.IsTrue(retry.Ok, "网络失败后占用须释放，可再次取票");
                 Assert.AreEqual(tickets + 1, rig.Client.TicketCalls);
-                Assert.AreEqual(ProcedureId.Match, rig.Machine.PendingId);
+                Assert.AreEqual(ProcedureId.Battle, rig.Machine.PendingId);
             }
             finally
             {
@@ -110,16 +110,16 @@ namespace LiteGame.Tests.EditMode
             try
             {
                 Assert.IsTrue(rig.Session.QuickEnterAsync().GetAwaiter().GetResult().Ok, "首票成功（前置）");
-                Assert.AreEqual(ProcedureId.Match, rig.Machine.PendingId, "已排队 Match（前置）");
+                Assert.AreEqual(ProcedureId.Battle, rig.Machine.PendingId, "已排队 Match（前置）");
                 int tickets = rig.Client.TicketCalls;
 
-                MetaResult<string> duplicate = rig.Session.QuickEnterAsync().GetAwaiter().GetResult();
+                MetaCall<string> duplicate = rig.Session.QuickEnterAsync().GetAwaiter().GetResult();
                 Assert.IsFalse(duplicate.Ok);
                 Assert.AreEqual("room.flow-busy", duplicate.Reason, "排队未消费时重复进入 = 稳定忙结果");
                 Assert.AreEqual(tickets, rig.Client.TicketCalls, "重复进入不得发第二票");
 
                 rig.BattleTerminator.LeaveMatch();
-                MetaResult<string> whileQueued = rig.Session.QuickEnterAsync().GetAwaiter().GetResult();
+                MetaCall<string> whileQueued = rig.Session.QuickEnterAsync().GetAwaiter().GetResult();
                 Assert.IsFalse(whileQueued.Ok, "无效 queue 尚未消费前仍拒新票");
                 Assert.AreEqual("room.flow-busy", whileQueued.Reason);
                 Assert.AreEqual(tickets, rig.Client.TicketCalls, "无效 queue 未消费前不得取新票");
@@ -130,7 +130,7 @@ namespace LiteGame.Tests.EditMode
 
                 Assert.AreEqual(ProcedureId.Main, rig.Machine.Current, "无效 queue 消费后回 Main");
                 int retryTickets = rig.Client.TicketCalls;
-                MetaResult<string> retry = default;
+                MetaCall<string> retry = default;
                 for (int i = 0; i < 10; i++)
                 {
                     retry = rig.Session.QuickEnterAsync().GetAwaiter().GetResult();
@@ -139,7 +139,7 @@ namespace LiteGame.Tests.EditMode
                 }
                 Assert.IsTrue(retry.Ok, "占用已释放，放行新票");
                 Assert.AreEqual(retryTickets + 1, rig.Client.TicketCalls, "放行后确实重新取票");
-                Assert.AreEqual(ProcedureId.Match, rig.Machine.PendingId);
+                Assert.AreEqual(ProcedureId.Battle, rig.Machine.PendingId);
             }
             finally
             {
@@ -171,7 +171,7 @@ namespace LiteGame.Tests.EditMode
                     "建连失败应清理本次资源并回 Main，而非只能重启的 ProcedureError");
 
                 int tickets = rig.Client.TicketCalls;
-                MetaResult<string> retry = default;
+                MetaCall<string> retry = default;
                 for (int i = 0; i < 10; i++)
                 {
                     retry = rig.Session.QuickEnterAsync().GetAwaiter().GetResult();
@@ -183,7 +183,7 @@ namespace LiteGame.Tests.EditMode
 
                 rig.Machine.Advance();
                 Assert.AreEqual(2, accounts.CreateAttempts, "重试确实再次建连");
-                Assert.AreEqual(ProcedureId.Match, rig.Machine.Current, "重试进入真实 Match");
+                Assert.AreEqual(ProcedureId.Battle, rig.Machine.Current, "重试进入真实 Match");
             }
             finally
             {

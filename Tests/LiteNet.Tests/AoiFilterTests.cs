@@ -1,4 +1,5 @@
-using LiteSim.World.Aoi;
+using LiteMath;
+using LiteSync.Aoi;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim.Weapon;
@@ -7,7 +8,7 @@ using LiteSim.Pipeline;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using System.Collections.Generic;
-using LiteCodec.Snapshot;
+using LiteSync.Snapshot;
 using LiteSim;
 using Xunit;
 

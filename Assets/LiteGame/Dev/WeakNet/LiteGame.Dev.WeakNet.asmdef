@@ -3,7 +3,8 @@
   "rootNamespace": "LiteGame.Dev.WeakNet",
   "references": [
     "LiteNet",
-    "LiteFramework.Core"
+    "LiteFramework.Core",
+    "LiteFramework"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
@@ -15,5 +16,5 @@
     "UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG"
   ],
   "versionDefines": [],
-  "noEngineReferences": true
+  "noEngineReferences": false
 }

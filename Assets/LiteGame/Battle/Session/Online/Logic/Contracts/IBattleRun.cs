@@ -4,7 +4,6 @@ using System;
 using LiteGame;
 using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.Battle.Session.Online.Logic.Network.Session;
-using LiteGame.Battle.Session.Online.Logic.Room;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteProtocol.Proto;
@@ -26,11 +25,11 @@ namespace LiteGame.Battle.Session.Online.Logic.Contracts
     /// <summary>
     /// Match 域会话工厂（《客户端依赖注入专项设计》§6）：从账号运行时端口（IMatchRuntime） 建立局内服务域（Match 子域）与 BattleContext（**类型化工厂**—— 进房参数/输入服务经。）。
     /// </summary>
-    public interface IBattleDomainFactory
+    public interface IBattleSessionFactory
     {
         /// <summary>建 Match 会话：服务子域 + BattleContext（工厂产物，容器承担其释放）。
         /// 失败就地回滚（服务域 Dispose 后重抛）。<paramref name="rules"/>＝本局规则持有件（与权威侧同实例；null = 常规房）。</summary>
-        BattleDomain Create(IMatchRuntime account, global::LiteSim.Match.MatchTestRules rules = null);
+        BattleSessionHost Create(IMatchRuntime account, global::LiteSim.Match.MatchTestRules rules = null);
     }
 
     /// <summary>对局结束原因（运行时与流程共用的单一终局事实）。</summary>
@@ -78,9 +77,6 @@ namespace LiteGame.Battle.Session.Online.Logic.Contracts
         /// <summary>表现视图域（Battle 阶段创建后挂入；null = 尚未建立/已拆除）。</summary>
         IBattleViewGroup View { get; }
 
-        /// <summary>供候战门面装订的会话端口。</summary>
-        IRoomSessionFace RoomSession { get; }
-
         /// <summary>对局结束（恰好一次；Dispose 不触发）。</summary>
         event Action<BattleRunOutcome> Ended;
 
@@ -107,7 +103,7 @@ namespace LiteGame.Battle.Session.Online.Logic.Contracts
 
     /// <summary>
     /// 对局运行工厂（Battle 域产物）：把账号运行时端口（<see cref="IMatchRuntime"/>）装配成流程可消费的
-    /// <see cref="IBattleRun"/>。流程只认端口——不构造 <c>BattleSession</c>/<c>BattleDomain</c>。
+    /// <see cref="IBattleRun"/>。流程只认端口——不构造 <c>BattleSession</c>/<c>BattleSessionHost</c>。
     /// </summary>
     public interface IBattleRunFactory
     {

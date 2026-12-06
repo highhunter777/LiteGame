@@ -1,3 +1,5 @@
+using LiteMath;
+using LiteSync.Aoi;
 using LiteSim.Combat.Config;
 using LiteSim.Combat.Events;
 using System;
@@ -10,9 +12,10 @@ using LiteSim.Input;
 using LiteSim.Map;
 using LiteSim.Determinism;
 using LiteProtocol;
-using Server.Features.Room.Kernel.Diagnostics;
+using Server.Features.Room.Kernel.Diagnostics;
+
 using LiteSim.Match;
-using LiteSim.Replay;
+using LiteSync.Replay;
 using LiteSim.World;
 
 
@@ -68,7 +71,7 @@ namespace Server.Features.Room.Kernel
         /// <summary>本帧聚合输入槽（Step 前重灌）。</summary>
         private readonly SimInputFrame[] _frameInputs;
         /// <summary>全体输入历史（重连补发用；§5.6——环容量 <see cref="SimConstants.MaxInputHistory"/>）。</summary>
-        private readonly global::LiteSim.Replay.InputFrameHistory _recentInputs;
+        private readonly global::LiteSync.Replay.InputFrameHistory _recentInputs;
 
         private readonly PendingFireCoordinator _pendingFire;
 
@@ -163,7 +166,7 @@ namespace Server.Features.Room.Kernel
             _entityIds = new long[players];
             _frameInputs = new SimInputFrame[players];
             _pendingFire = new PendingFireCoordinator(players);
-            _recentInputs = new global::LiteSim.Replay.InputFrameHistory(SimConstants.MaxInputHistory, players);
+            _recentInputs = new global::LiteSync.Replay.InputFrameHistory(SimConstants.MaxInputHistory, players);
         }
 
         /// <summary>席位（null = 未占）；越界 playerId 返回 null。</summary>
@@ -229,7 +232,9 @@ namespace Server.Features.Room.Kernel
 
             switch (cmd.Kind)
             {
-                case RoomCommandKind.AuthenticatedJoin: ExecuteJoin(cmd.ConnectionId, outputs); break;
+                case RoomCommandKind.AuthenticatedJoin:
+                    ExecuteJoin(cmd.ConnectionId, cmd.InitialPrimaryWeaponId, cmd.InitialSecondaryWeaponId, outputs);
+                    break;
                 case RoomCommandKind.ClientInput: ExecuteInput(cmd.PlayerId, cmd.Input); break;
                 case RoomCommandKind.Disconnect: ExecuteDisconnect(cmd.ConnectionId, outputs); break;
                 case RoomCommandKind.Rebind: ExecuteRebind(cmd.PlayerId, cmd.NewConnectionId); break;
@@ -254,7 +259,7 @@ namespace Server.Features.Room.Kernel
         /// <summary>规则位掩码（1 = 免死 / 2 = 无限弹药；null = 0）。</summary>
         private static int GmFlagsOf(MatchTestRules rules) => rules?.GmFlags ?? 0;
 
-        private void ExecuteJoin(int connectionId, List<RoomOutput> outputs)
+        private void ExecuteJoin(int connectionId, int initialPrimaryWeaponId, int initialSecondaryWeaponId, List<RoomOutput> outputs)
         {
             if (MatchStateMachine.IsTerminal(Match.Phase))
             {
@@ -282,7 +287,7 @@ namespace Server.Features.Room.Kernel
                 Transition(MatchPhase.WaitingForPlayers, "first-join", _lastNowMs, outputs);
 
             if (playerId + 1 > NextPlayerId) NextPlayerId = playerId + 1;   // 高水位只升不降（迭代上界）
-            var seat = new PlayerSession(playerId, connectionId);
+            var seat = new PlayerSession(playerId, connectionId, initialPrimaryWeaponId, initialSecondaryWeaponId);
             // 开房者 = 首个入座者（owner 位，随 JoinAck 下发）。空位复用后 0 号位不再等价"首入座"——
             // 判据改为"房内尚无 owner"（原房主释放离场时 owner 位已迁移，新入座者不得凭号位二次称主）。
             seat.SetOwner(!AnySeatOwner());
@@ -291,8 +296,17 @@ namespace Server.Features.Room.Kernel
             outputs.Add(new SignalOutput(playerId, new PlayerAdmitted(playerId, MemberIds(), seat.IsOwner)));
             outputs.Add(new SignalOutput(-1, new SeatsChanged(BuildSeatStates())));   // 席位实时面：在座集合变化广播
 
-            // 满员不自动开局（用户裁决）：开局唯一入口 = 房主 <see cref="ExecuteStartEarly"/>——
-            // 满员后再入座被"房间已满"拒（上面那闸），房间停在 WaitingForPlayers 等房主点开局。
+            // 由 Meta 候战房 / 匹配分配的战斗房在全员连入后自动开战；本地测试或单测默认 false，仍经房主 StartEarly 开局。
+            if (Config.AutoStartWhenFull && Match.Phase == MatchPhase.WaitingForPlayers && CountOccupiedSeats() >= ExpectedPlayers)
+                StartMatch(outputs);
+        }
+
+        private int CountOccupiedSeats()
+        {
+            int count = 0;
+            for (int i = 0; i < ExpectedPlayers; i++)
+                if (_seats[i] != null) count++;
+            return count;
         }
 
         /// <summary>房内是否已有 owner 位持有者（进房分配 owner 的判据——空位复用形态下号位不再等价身份）。</summary>
@@ -545,6 +559,11 @@ namespace Server.Features.Room.Kernel
                 SimVector3 spawn = Map.SpawnPoints[spawnIndex];
                 AuthSim.Spawn(new EntityState { Hp = FixedConfig.Config.EntityHp, Pos = spawn, Yaw = 0f,
                     Flags = EntityFlags.Player, SpawnPointIndex = spawnIndex }, out int slot);
+                LiteSim.Weapon.LoadoutRules.SeedEntityLoadout(AuthSim, slot, FixedConfig.Weapons,
+                    seat.InitialPrimaryWeaponId, seat.InitialSecondaryWeaponId, out bool hadInvalidLoadout);
+                if (hadInvalidLoadout)
+                    Server.Features.Logging.HostLog.Warn("Room",
+                        $"席位 {i} 票据配装含非法武器 id（primary={seat.InitialPrimaryWeaponId}, secondary={seat.InitialSecondaryWeaponId}），已回落表默认。");
                 _entityIds[i] = AuthSim.Entities[slot].Id;
                 seat.AssignEntity(_entityIds[i]);
             }

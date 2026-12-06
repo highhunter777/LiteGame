@@ -13,10 +13,9 @@ using LiteFramework.Adapters.Newtonsoft;
 using LiteFramework.Adapters.Unity;
 using LiteFramework.Adapters.YooAsset;
 using LiteFramework.Core.Clock;
-using LiteFramework.Core.IO;
+using LiteFramework.Services.IO;
 using LiteFramework.Core.Scope;
 using LiteGame.HotFramework.Audio;
-using LiteFramework.Services.Entity;
 
 
 namespace LiteGame.Tests.EditMode
@@ -85,134 +84,6 @@ namespace LiteGame.Tests.EditMode
         // ---- ② Entity：实体作用域 + 关闭面 + 重复归还 ----
 
         /// <summary>即时加载口替身（可按 location 生产独立 prefab）。</summary>
-        private sealed class FakeLoader
-        {
-            private readonly Dictionary<string, GameObject> _prefabs = new Dictionary<string, GameObject>();
-            public int LoadCalls;
-
-            public UniTask<GameObject> Load(string location, CancellationToken ct)
-            {
-                LoadCalls++;
-                if (!_prefabs.TryGetValue(location, out var prefab))
-                {
-                    prefab = new GameObject(System.IO.Path.GetFileName(location));
-                    _prefabs[location] = prefab;
-                    ScopeObjects.Add(prefab);
-                }
-                return UniTask.FromResult(prefab);
-            }
-
-            /// <summary>替身造的 prefab（测试收尾统一销毁）。</summary>
-            public readonly List<GameObject> ScopeObjects = new List<GameObject>();
-        }
-
-        [Test]
-        public void 实体_实体作用域随回收取消_不留裸任务()
-        {
-            var loader = new FakeLoader();
-            var service = new EntityService(loader.Load);
-            var handle = service.ShowAsync("Assets/LiteGame/Battle/Content/Characters/A.prefab").GetAwaiter().GetResult();
-
-            Assert.IsNotNull(handle, "池未命中 → 加载并显示");
-            Assert.IsNotNull(handle.Scope, "实体持自有作用域（取消源）");
-            Assert.IsFalse(handle.Scope.Token.IsCancellationRequested);
-
-            CancellationToken token = handle.Scope.Token;
-            service.Hide(handle.Id);
-
-            Assert.IsTrue(token.IsCancellationRequested, "回收即取消实体上的工作（§5 接缝 1）");
-        }
-
-        [Test]
-        public void 实体_重复归还幂等_不抛且计数留痕()
-        {
-            var loader = new FakeLoader();
-            var service = new EntityService(loader.Load);
-            var handle = service.ShowAsync("Assets/LiteGame/Battle/Content/Characters/A.prefab").GetAwaiter().GetResult();
-
-            service.Hide(handle.Id);
-            Assert.DoesNotThrow(() => service.Hide(handle.Id), "重复归还 = 幂等 no-op");
-            Assert.DoesNotThrow(() => service.Hide(99999), "未知句柄 = 幂等 no-op");
-            Assert.AreEqual(2, service.DuplicateReturns, "重复归还计数留痕（诊断可见）");
-        }
-
-        [Test]
-        public void 实体_关闭面_取消在途加载_收回活体_排空池_幂等()
-        {
-            var loader = new FakeLoader();
-            var service = new EntityService(loader.Load);
-
-            var h1 = service.ShowAsync("Assets/LiteGame/Battle/Content/Characters/A.prefab").GetAwaiter().GetResult();
-            service.ShowAsync("Assets/LiteGame/Battle/Content/Characters/B.prefab").GetAwaiter().GetResult();
-            service.Hide(h1.Id);                                     // 归还一件进池
-            Assert.Greater(service.PooledTotal, 0, "池中有闲置件");
-
-            service.Shutdown();
-            Assert.IsTrue(service.IsShutdown);
-            Assert.AreEqual(0, service.PooledTotal, "关闭排空实例池");
-            Assert.DoesNotThrow(() => service.Shutdown(), "幂等");
-        }
-
-        [Test]
-        public void 实体_关闭面_带挂接链_级联回收不重复处理()
-        {
-            // 回归卡：Shutdown 按 _active 快照遍历，回收会带走活体——
-            // 不检查"是否仍在 _active"会对已回收句柄再走一次 HideInternal（键不存在 → 抛）。
-            var loader = new FakeLoader();
-            var service = new EntityService(loader.Load);
-
-            var parent = service.ShowAsync("Assets/LiteGame/Battle/Content/Characters/P.prefab").GetAwaiter().GetResult();
-            var child = service.ShowAsync("Assets/LiteGame/Battle/Content/Characters/C.prefab").GetAwaiter().GetResult();
-
-            Assert.DoesNotThrow(() => service.Shutdown(), "多实体关闭必须走通（快照去重）");
-            Assert.AreEqual(0, service.ActiveCount, "活体归零");
-            Assert.AreEqual(0, service.PooledTotal, "池已排空");
-        }
-
-        [Test]
-        public void 实体_宿主作用域注入_实体作用域随宿主级联()
-        {
-            var loader = new FakeLoader();
-            using (var host = new ClientScope("Match"))
-            {
-                var service = new EntityService(loader.Load) { HostScope = host };
-                var handle = service.ShowAsync("Assets/LiteGame/Battle/Content/Characters/A.prefab").GetAwaiter().GetResult();
-                CancellationToken token = handle.Scope.Token;
-
-                host.Dispose();                                      // 宿主退出（离场）
-                Assert.IsTrue(token.IsCancellationRequested, "宿主退出级联取消实体上的工作");
-            }
-        }
-
-        [Test]
-        public void 实体_已回收句柄拒绝再订阅_当场抛()
-        {
-            // 对象级故障（句柄误用面）：回收后取订阅袋 = 往已回收实体塞订阅（必然泄漏）——
-            // Debug 三宏下当场抛，release 记错误（EntityHandle.Subscriptions 契约）。
-            var loader = new FakeLoader();
-            var service = new EntityService(loader.Load);
-            var handle = service.ShowAsync("Assets/LiteGame/Battle/Content/Characters/A.prefab").GetAwaiter().GetResult();
-            service.Hide(handle.Id);
-
-            Assert.Throws<InvalidOperationException>(
-                () => { var subs = handle.Subscriptions; },
-                "已回收句柄不得再取订阅袋");
-        }
-
-        [Test]
-        public void 实体_活句柄重复Show_fail_fast拒绝()
-        {
-            // 对象级故障（§3.4 fail-fast）：同一句柄在用时再 Show = 状态竞争——显性拒绝，不静默顶替。
-            var loader = new FakeLoader();
-            var service = new EntityService(loader.Load);
-            var handle = service.ShowAsync("Assets/LiteGame/Battle/Content/Characters/A.prefab").GetAwaiter().GetResult();
-
-            Assert.Throws<InvalidOperationException>(
-                () => service.ShowAsync(handle.Id, "Assets/LiteGame/Battle/Content/Characters/B.prefab").GetAwaiter().GetResult(),
-                "活句柄重复 Show 必须抛");
-            Assert.AreEqual(1, service.ActiveCount, "拒绝后活体不变");
-        }
-
         // ---- ③ Scene：迟到加载（§9"迟到结果释放自己的租约，不能回写已回收对象"）----
 
         [Test]

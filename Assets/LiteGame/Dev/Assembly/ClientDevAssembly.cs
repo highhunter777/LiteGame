@@ -7,7 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.ExceptionServices;
 using UnityEngine;
-using LiteGame.App.Startup.Development;
+using LiteGame.App.Boot;
 using LiteGame.App.Contracts.BattleLifecycle;
 using LiteNet.Transport;
 using LiteGame.Dev.Cheats;
@@ -21,12 +21,11 @@ using LiteGame.Dev.WeakNet.Commands;
 using LiteGame.Dev.WeakNet.Profile;
 using LiteGame.Dev.WeakNet.Transport;
 using LiteFramework.Core.Clock;
-using LiteFramework.Core.Command;
+using LiteFramework.Services.Command;
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Event;
 using LiteFramework.Core.Logging;
 using LiteFramework.Services.Content.Loading;
-using LiteFramework.Services.Entity;
 using LiteFramework.Services.Scene;
 using LiteGame.Dev.Probes;
 using LiteGame.HotFramework.UI.Runtime;
@@ -116,9 +115,9 @@ namespace LiteGame.Dev.Assembly
             }
         }
 
-        public void ArmProbes(EntityService entities, PrefabLeaseCache leases, InputService input, UIService ui)
+        public void ArmProbes(PrefabLeaseCache leases, InputService input, UIService ui)
         {
-            MemoryLoopProbe.TryArm(entities, leases);
+            MemoryLoopProbe.TryArm(leases);
             InputModalProbe.TryArm(input, ui);
         }
 

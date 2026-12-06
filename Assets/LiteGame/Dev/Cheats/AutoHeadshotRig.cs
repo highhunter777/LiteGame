@@ -1,3 +1,4 @@
+using LiteMath;
 using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteGame.Battle.Combat.Input.Logic;
 using LiteSim.Combat.Config;
@@ -6,7 +7,6 @@ using LiteFramework;
 using LiteSim;
 using LiteSim.Combat;
 using LiteSim.Input;
-using LiteSim.Determinism;
 using UnityEngine;
 using LiteGame;
 
@@ -20,7 +20,7 @@ using LiteSim.World;
     /// <summary>
     /// **爆头链路自动验证件**（测试模式诊断，release 整段剥离）。
     /// </summary>
-    public sealed class AutoHeadshotRig : IHitFeedbackConsumer
+    public sealed class AutoHeadshotRig
     {
         /// <summary>目标选择与瞄准点解算的输入源（<b>替换</b>真实键鼠源，不是叠加）。</summary>
         private sealed class AutoAimHeadshotSource : IIntentSource
@@ -165,7 +165,7 @@ private readonly AutoAimHeadshotSource _source;
                 + $"｜AimPoint=({p.AimPointX:0.0},{p.AimPointY:0.00},{p.AimPointZ:0.0})");
         }
 
-        /// <summary>IHitFeedbackConsumer：统计爆头/命中（只读，不改表现）。</summary>
+        /// <summary>订阅 Match EventBus 命中反馈信号：统计爆头/命中（只读，不改表现）。</summary>
         public void OnHitFeedback(in HitFeedbackContext ctx)
         {
             if (!Active) return;

@@ -20,10 +20,10 @@ namespace LiteFramework.Tests
 
             public Probe(bool isSignal) { _bus = new EventBus(); _isSignal = isSignal; }
 
-            public IEventSubscription Subscribe(Action<int> onValue, int priority = 0)
+            public IEventSubscription Subscribe(Action<int> onValue)
                 => _isSignal
-                    ? _bus.SubscribeSignal<ProbeSignal>((in ProbeSignal s) => onValue(s.Value), priority)
-                    : _bus.Subscribe<ProbeEvent>(e => onValue(e.Value), priority);
+                    ? _bus.SubscribeSignal<ProbeSignal>((in ProbeSignal s) => onValue(s.Value))
+                    : _bus.Subscribe<ProbeEvent>(e => onValue(e.Value));
 
             public void Publish(int value)
             {

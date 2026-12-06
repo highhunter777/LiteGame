@@ -21,6 +21,7 @@ namespace LiteSim.Config
             "UI/tbltext",              // LText 文案表（key→zh/en；BindLocale 数据源——表现层，进 BuildHash 表现层排除）。
             "UI/tbcrosshair",          // 准心调参表（按武器一行：静态满张/连发张开/后坐——纯 View 表现域，
                                        // 不进判定面摘要；消费＝App 装配层投影 CrosshairFeelCatalog）。
+            "UI/tbweaponcategory",     // 武器展示分类表（槽位×archetype→文案键与排序——背包页与局内 B 面板共用单源）。
             "Strategy/tbbattlestrategy", // B3 战斗策略键值表（规则四值/排行/伤害数字参数；缺行回落 C# 默认）
             "Combat/tbcombat",         // 战斗数值（单行表；装载后产出 CombatConfig 实例并发布读口——两端同源）
             "Combat/tbcombatgeom",     // 判定几何（单行表；13 列——身位/命中/枪口/规则，进 CombatConfig.Geometry）

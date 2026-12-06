@@ -5,6 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../Math/LiteMath.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Include="../../../com.code-philosophy.luban/Runtime/*.cs" Link="LubanRuntime/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

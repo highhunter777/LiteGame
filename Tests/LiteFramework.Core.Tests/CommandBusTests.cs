@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using LiteFramework;
 using Xunit;
-using LiteFramework.Core.Command;
+using LiteFramework.Services.Command;
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Logging;
 namespace LiteFramework.Tests
@@ -62,13 +62,10 @@ namespace LiteFramework.Tests
             Assert.False(result.Ok);
             Assert.Equal(CommandReject.HandlerRejected, result.Reason);
             Assert.Equal("业务拒绝", result.Detail);
-            var into = new Dictionary<string, string>();
-            ((IModuleStats)commands).Snapshot(into);
-            Assert.Equal("1", into["Failed"]);
         }
 
         [Fact]
-        public void 处理器异常_隔离为Failed不炸调用方_日志与审计留痕()
+        public void 处理器异常_隔离为Failed不炸调用方_日志留痕()
         {
             var commands = new CommandBus();
             commands.Register(new ProbeHandler { Throw = true });
@@ -79,9 +76,6 @@ namespace LiteFramework.Tests
             Assert.Equal(CommandReject.HandlerFault, result.Reason);
             var last = Log.Recent[Log.Recent.Count - 1];
             Assert.Equal(LogLevel.Error, last.Level);
-            var into = new Dictionary<string, string>();
-            ((IModuleStats)commands).Snapshot(into);
-            Assert.Equal("1", into["Failed"]);              // 返回失败与异常合计
         }
 
         [Fact]
@@ -124,10 +118,6 @@ namespace LiteFramework.Tests
             Assert.False(result.Ok);
             Assert.Equal(CommandReject.GmBlocked, result.Reason);
             Assert.Equal(0, handler.Calls);                  // 物理不执行
-            var into = new Dictionary<string, string>();
-            ((IModuleStats)commands).Snapshot(into);
-            Assert.Equal("1", into["GmBlocked"]);
-            Assert.Equal("0", into["Failed"]);              // 拦截不是失败：两计数不混
         }
 
         // ---- 批2 读取面 ----

@@ -193,13 +193,13 @@ namespace LiteGame.Business.Settings.Preferences.Logic
         private void PublishAudioChanged()
         {
             if (!_events.IsDisposed)
-                _events.PublishDomain(new AudioSettingsChangedEvent(_settings.MasterVolume.Get(), _settings.SoundEnabled.Get()));
+                _events.Publish(new AudioSettingsChangedEvent(_settings.MasterVolume.Get(), _settings.SoundEnabled.Get()));
         }
 
         private void PublishLookChanged()
         {
             if (!_events.IsDisposed)
-                _events.PublishDomain(new LookPreferencesChangedEvent(
+                _events.Publish(new LookPreferencesChangedEvent(
                     _settings.LookSensitivity.Get(), _settings.AdsSensitivity.Get(),
                     _settings.InvertLookY.Get(), AdsMode == ControlOptions.AdsModeToggle,
                     ShoulderSide == ControlOptions.ShoulderLeft));
@@ -208,7 +208,7 @@ namespace LiteGame.Business.Settings.Preferences.Logic
         private void PublishLanguageChanged()
         {
             if (!_events.IsDisposed)
-                _events.PublishDomain(new LanguageSettingsChangedEvent(_settings.Language.Get()));
+                _events.Publish(new LanguageSettingsChangedEvent(_settings.Language.Get()));
         }
     }
 }

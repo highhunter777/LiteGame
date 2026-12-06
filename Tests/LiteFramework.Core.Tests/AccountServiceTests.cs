@@ -1,0 +1,301 @@
+using LiteGame.Business.Account.Login.Logic;
+using LiteGame.Business.Account.Login.Logic.Contracts;
+using LiteGame.App.GameFlow.Recovery;
+using LiteGame.App.Contracts.BattleLifecycle;
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using Cysharp.Threading.Tasks;
+using LiteFramework;
+using LiteGame;
+using Xunit;
+using LiteFramework.Core.Event;
+using LiteFramework.Core.Scope;
+namespace LiteFramework.Core.Tests
+{
+    /// <summary>
+    /// 账号重入单点的顺序与去重（方案 A5 / N2）：Logout（软）→ await LeaveMatchAsync → Close（硬）→ ShowLogin。
+    /// 域开合的真生命周期在 EditMode 真实 RootScope/AccountService 装配验收，本文件只测顺序/去重/失败仍导航。
+    /// </summary>
+    public sealed class AccountServiceTests
+    {
+        private sealed class Recorder
+        {
+            public readonly List<string> Calls = new List<string>();
+            public int Count(string call) => Calls.FindAll(c => c == call).Count;
+        }
+
+        private sealed class FakeLoginControl : IAccountLoginControl
+        {
+            private readonly Recorder _log;
+
+            public FakeLoginControl(Recorder log) => _log = log;
+
+            public string AccountId => IsLoggedIn ? "acc-1" : null;
+            public bool IsLoggedIn { get; private set; } = true;
+
+            public void Logout(string reason)
+            {
+                _log.Calls.Add("logout:" + reason);
+                IsLoggedIn = false;
+            }
+
+            public bool LeaveMatch()
+            {
+                _log.Calls.Add("leave");
+                return false;
+            }
+        }
+
+        private sealed class FakeRooms : IBattleTerminator
+        {
+            private readonly Recorder _log;
+
+            public FakeRooms(Recorder log) => _log = log;
+
+            /// <summary>非 null 时 LeaveMatchAsync 挂起，由用例放行（观测 _returning 跨 await）。</summary>
+            public UniTaskCompletionSource<bool> Gate;
+            public bool Result = true;
+            public int LeaveAsyncCalls;
+
+            public bool LeaveMatch()
+            {
+                _log.Calls.Add("leave");
+                return false;
+            }
+
+            public UniTask<bool> LeaveMatchAsync(CancellationToken ct = default)
+            {
+                LeaveAsyncCalls++;
+                _log.Calls.Add("leaveAsync");
+                return Gate != null ? Gate.Task : UniTask.FromResult(Result);
+            }
+        }
+
+        private sealed class FakeDomain : IAccountService
+        {
+            private readonly Recorder _log;
+            private readonly ClientScope _scope;
+
+            public FakeDomain(Recorder log)
+            {
+                _log = log;
+                _scope = new ClientScope("Account");
+            }
+
+            public bool IsOpen { get; private set; } = true;
+            public string AccountId => "acc-1";
+            public ClientScope Scope => _scope;
+
+            /// <summary>Close 时账户域是否仍在开（调度期不得自拆）。</summary>
+            public bool OpenWhenClosed { get; private set; }
+
+            public UniTask<MetaCall<T>> ExecuteAuthorizedAsync<T>(
+                Func<string, CancellationToken, UniTask<MetaCall<T>>> request, CancellationToken ct)
+                => throw new NotSupportedException();
+
+            public void Open(string accountId, string accessToken) => IsOpen = true;
+
+            public void Revoke(AccountCloseReason reason)
+            {
+                _log.Calls.Add("revoke:" + reason);
+                IsOpen = false;
+            }
+
+            public void Close(AccountCloseReason reason)
+            {
+                OpenWhenClosed = IsOpen;
+                _log.Calls.Add("close:" + reason);
+                IsOpen = false;
+                _scope.Dispose();
+            }
+
+            public void Dispose()
+            {
+                _scope.Dispose();
+            }
+        }
+
+        private sealed class FakeSurface : ILoginSurface
+        {
+            private readonly Recorder _log;
+
+            public FakeSurface(Recorder log) => _log = log;
+
+            /// <summary>false = 开面异步入队（ShowLogin 返回时 IsLoginOpen 仍为 false）。</summary>
+            public bool SyncOpen = true;
+
+            public bool IsLoginOpen { get; private set; }
+
+            public void ShowLogin(string reason)
+            {
+                _log.Calls.Add("showLogin:" + reason);
+                if (SyncOpen) IsLoginOpen = true;
+            }
+
+            /// <summary>模拟页面真正落地（异步开面完成）。</summary>
+            public void Land() => IsLoginOpen = true;
+        }
+
+        [Fact]
+        public async System.Threading.Tasks.Task 重入_顺序固定_登出_等离场_关域_回登录页()
+        {
+            var log = new Recorder();
+            var account = new FakeLoginControl(log);
+            var rooms = new FakeRooms(log) { Result = true };
+            var domain = new FakeDomain(log);
+            var surface = new FakeSurface(log);
+            var reentry = new AccountReentry(account, rooms, domain, surface);
+
+            bool navigated = await reentry.ReturnToLoginAsync("token-expired");
+
+            Assert.True(navigated);
+            Assert.Equal(
+                new[] { "logout:token-expired", "leaveAsync", "close:Logout", "showLogin:token-expired" },
+                log.Calls);
+            Assert.False(account.IsLoggedIn);
+            Assert.True(domain.OpenWhenClosed, "硬关域必须发生在登出之后（软关闭先行使在途操作失效）");
+        }
+
+        [Fact]
+        public async System.Threading.Tasks.Task 重入_离场返回false_仍回登录页_不硬关域()
+        {
+            var log = new Recorder();
+            var account = new FakeLoginControl(log);
+            var rooms = new FakeRooms(log) { Result = false };
+            var domain = new FakeDomain(log);
+            var surface = new FakeSurface(log);
+            var reentry = new AccountReentry(account, rooms, domain, surface);
+
+            Assert.True(await reentry.ReturnToLoginAsync("token-expired"));
+
+            Assert.Equal(new[] { "logout:token-expired", "leaveAsync", "showLogin:token-expired" }, log.Calls);
+            Assert.Equal(0, log.Count("close:Logout"));
+            Assert.Equal(0, log.Count("close:AuthLost"));
+            Assert.True(surface.IsLoginOpen, "清理未完成（false）也必须回登录页");
+            Assert.True(domain.IsOpen, "false 分支不得硬关账户域（保留 busy，不覆盖既有 fatal 语义）");
+        }
+
+        [Fact]
+        public async System.Threading.Tasks.Task 重入_四次并发401_只登出与离场一次()
+        {
+            var log = new Recorder();
+            var account = new FakeLoginControl(log);
+            var rooms = new FakeRooms(log) { Gate = new UniTaskCompletionSource<bool>() };
+            var domain = new FakeDomain(log);
+            var surface = new FakeSurface(log);
+            var reentry = new AccountReentry(account, rooms, domain, surface);
+
+            UniTask<bool> first = reentry.ReturnToLoginAsync("meta.401");
+            UniTask<bool>[] others =
+            {
+                reentry.ReturnToLoginAsync("meta.401"),
+                reentry.ReturnToLoginAsync("meta.401"),
+                reentry.ReturnToLoginAsync("meta.401"),
+            };
+
+            Assert.Equal(new[] { "logout:meta.401", "leaveAsync" }, log.Calls);
+            Assert.Equal(0, log.Count("showLogin:meta.401"));
+            for (int i = 0; i < others.Length; i++)
+            {
+                Assert.False(await others[i], "重入窗口内的第二次 401 不得重复导航");
+            }
+
+            rooms.Gate.TrySetResult(true);
+            Assert.True(await first);
+            Assert.Equal(1, log.Count("logout:meta.401"));
+            Assert.Equal(1, rooms.LeaveAsyncCalls);
+            Assert.Equal(1, log.Count("showLogin:meta.401"));
+        }
+
+        [Fact]
+        public async System.Threading.Tasks.Task 重入_完成后再次调用_登录页已在场_不二次导航()
+        {
+            var log = new Recorder();
+            var account = new FakeLoginControl(log);
+            var rooms = new FakeRooms(log) { Result = true };
+            var domain = new FakeDomain(log);
+            var surface = new FakeSurface(log);
+            var reentry = new AccountReentry(account, rooms, domain, surface);
+
+            Assert.True(await reentry.ReturnToLoginAsync("meta.401"));
+            int calls = log.Calls.Count;
+
+            Assert.False(await reentry.ReturnToLoginAsync("meta.401"));
+            Assert.Equal(calls, log.Calls.Count);
+        }
+
+        [Fact]
+        public async System.Threading.Tasks.Task 重入_开面异步入队_落地前再次401不重复导航()
+        {
+            var log = new Recorder();
+            var account = new FakeLoginControl(log);
+            var rooms = new FakeRooms(log) { Result = true };
+            var domain = new FakeDomain(log);
+            var surface = new FakeSurface(log) { SyncOpen = false };
+            var reentry = new AccountReentry(account, rooms, domain, surface);
+
+            Assert.True(await reentry.ReturnToLoginAsync("meta.401"));
+            Assert.False(surface.IsLoginOpen, "开面异步入队：ShowLogin 返回时页面尚未落地（前置）");
+
+            Assert.False(await reentry.ReturnToLoginAsync("meta.401"),
+                "开面在途（记忆位）期间的重复重入不得再次导航");
+            Assert.Equal(1, log.Count("showLogin:meta.401"));
+
+            surface.Land();
+            Assert.False(await reentry.ReturnToLoginAsync("meta.401"), "落地后同样不重复导航");
+            Assert.Equal(1, log.Count("showLogin:meta.401"));
+        }
+
+        [Fact]
+        public void 重入_端口为空_拒绝构造()
+        {
+            var log = new Recorder();
+            using var domain = new FakeDomain(log);
+            var account = new FakeLoginControl(log);
+            var rooms = new FakeRooms(log);
+            var surface = new FakeSurface(log);
+            Assert.Throws<ArgumentNullException>("account", () => new AccountReentry(null, rooms, domain, surface));
+            Assert.Throws<ArgumentNullException>("battleTerminator", () => new AccountReentry(account, null, domain, surface));
+            Assert.Throws<ArgumentNullException>("domain", () => new AccountReentry(account, rooms, null, surface));
+            Assert.Throws<ArgumentNullException>("surface", () => new AccountReentry(account, rooms, domain, null));
+        }
+
+        [Fact]
+        public void 账户域_生命周期与鉴权失效经领域事件队列通知()
+        {
+            using var root = new ClientScope("Root");
+            using var events = new EventBus();
+            var trail = new List<string>();
+            events.Subscribe<AccountOpenedEvent>(e => trail.Add("open:" + e.AccountId));
+            events.Subscribe<AccountRevokedEvent>(e => trail.Add("revoke:" + e.AccountId + ":" + e.Reason));
+            events.Subscribe<AccountClosedEvent>(e => trail.Add("close:" + e.AccountId + ":" + e.Reason));
+
+            using var domain = new AccountService(root, events: events);
+            domain.Open("acc-1", "tok-1");
+            domain.Revoke(AccountCloseReason.AuthLost);
+            domain.Close(AccountCloseReason.Logout);
+
+            Assert.Equal(new[] { "open:acc-1", "revoke:acc-1:AuthLost", "close:acc-1:Logout" }, trail);
+        }
+
+        [Fact]
+        public void 鉴权失效领域事件_驱动AccountReentry自动重入()
+        {
+            var log = new Recorder();
+            var account = new FakeLoginControl(log);
+            var rooms = new FakeRooms(log) { Result = true };
+            using var domain = new FakeDomain(log);
+            var surface = new FakeSurface(log);
+            using var events = new EventBus();
+            using var reentry = new AccountReentry(account, rooms, domain, surface, events);
+
+            events.Publish(new AccountAuthLostEvent("acc-1", "meta.unauthorized"));
+
+            Assert.Equal(
+                new[] { "logout:meta.unauthorized", "leaveAsync", "close:Logout", "showLogin:meta.unauthorized" },
+                log.Calls);
+            Assert.True(surface.IsLoginOpen);
+        }
+    }
+}

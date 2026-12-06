@@ -1,3 +1,4 @@
+using LiteMath;
 using LiteGame.Battle.World.Camera.Presentation;
 using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteGame.Battle.Hud.Presentation.Model;
@@ -13,7 +14,7 @@ using LiteGame.Battle.World.View.Presentation.Entities;
 using LiteCodec;
 using LiteSim.Combat.Config;
 using LiteGame.Battle.Session;
-using LiteGame.App.Content.Config;
+using LiteGame.App.Config;
 using LiteGame.Battle.Combat.Feedback;
 using System;
 using System.Collections.Generic;
@@ -32,7 +33,6 @@ using LiteSim.Config;
 using LiteNet.Transport;
 using LiteSim;
 using LiteSim.Combat;
-using LiteSim.Determinism;
 using LiteSim.Input;
 using LiteSim.Map;
 using LiteSim.Weapon;
@@ -125,7 +125,7 @@ namespace LiteGame.Tests.EditMode.Battle.Lifetime
             public Action OnDetach;
             public int AttachCalls, DetachCalls;
             public void Attach(RollbackSim sim, long localEntityId,
-                InputService input, Action<IHitFeedbackConsumer> register) => AttachCalls++;
+                InputService input, LiteFramework.Core.Event.IEventBus events) => AttachCalls++;
             public void TickPreSample() { }
             public void Detach() { DetachCalls++; OnDetach?.Invoke(); ThrowOverlayFailure(Failure); }
         }
@@ -286,7 +286,7 @@ namespace LiteGame.Tests.EditMode.Battle.Lifetime
                 var input = new InputService();
                 var camera = new CameraPort();
                 var overlay = new Overlay();
-                var rig = new BattleViewRig(new Content(), input, camera, account, devOverlay: overlay);
+                var rig = new BattleViewGroup(new Content(), input, camera, account, devOverlay: overlay);
                 GameObject productRoot = Observe<GameObject>(rig, "_viewRootGo");
                 ClientScope scope = Observe<ClientScope>(rig, "_viewScope");
                 try
@@ -295,7 +295,7 @@ namespace LiteGame.Tests.EditMode.Battle.Lifetime
                     Assert.IsTrue(rig.IsBuilt);
                     Assert.AreSame(input, Observe<BattleInputPipeline>(context, "_inputs").Input);
                     Assert.AreEqual(1, overlay.AttachCalls);
-                    Assert.IsNotNull(rig.Feedback.Dispatcher);
+                    Assert.IsNotNull(Observe<object>(rig, "_presentationHost"));
                     camera.Aiming.Clear();
                     overlay.Failure = (failures & 1) != 0 ? new ApplicationException("overlay failed") : null;
                     camera.Failure = (failures & 2) != 0 ? new ApplicationException("camera failed") : null;
@@ -305,11 +305,11 @@ namespace LiteGame.Tests.EditMode.Battle.Lifetime
                         var actual = Assert.Throws<ApplicationException>(rig.Dispose);
                         Assert.AreSame(overlay.Failure ?? camera.Failure, actual);
                         StringAssert.Contains(overlay.Failure != null ? nameof(ThrowOverlayFailure) : nameof(ThrowCameraFailure), actual.StackTrace);
-                        if (failures == 3) Assert.AreSame(camera.Failure, actual.Data[nameof(BattleLookController)]);
+                        if (failures == 3) Assert.AreSame(camera.Failure, actual.Data[nameof(LiteFramework.Services.Presentation.PresentationHost)]);
                     }
                     Assert.AreEqual(1, overlay.DetachCalls);
                     CollectionAssert.AreEqual(new[] { false }, camera.Aiming);
-                    Assert.IsNull(rig.Feedback.Dispatcher);
+                    Assert.IsNull(Observe<object>(rig, "_presentationHost"));
                     Assert.IsNull(rig.EntityView);
                     Assert.IsFalse(rig.IsBuilt);
                     Assert.IsNull(Observe<BattleInputPipeline>(context, "_inputs").Input);
@@ -353,7 +353,7 @@ namespace LiteGame.Tests.EditMode.Battle.Lifetime
             using var account = new ClientScope("view-account");
             var camera = new CameraPort();
             var overlay = new Overlay();
-            var rig = new BattleViewRig(content, null, camera, account, devOverlay: overlay);
+            var rig = new BattleViewGroup(content, null, camera, account, devOverlay: overlay);
             GameObject productRoot = Observe<GameObject>(rig, "_viewRootGo");
             ClientScope scope = Observe<ClientScope>(rig, "_viewScope");
             BattleViewAssets assets = Observe<BattleViewAssets>(rig, "_assets");

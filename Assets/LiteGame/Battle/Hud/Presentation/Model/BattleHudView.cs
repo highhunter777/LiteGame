@@ -13,7 +13,7 @@ namespace LiteGame.Battle.Hud.Presentation.Model
     public sealed class BattleHudView : MonoBehaviour, IBattleHudView
     {
         /// <summary>HUD prefab 内容包路径（收集组 UIHud——AddressByFileName/assetPath 双可寻址）。</summary>
-        public const string PrefabLocation = "Assets/LiteGame/Battle/Content/Hud/Hud_Battle.prefab";
+        public const string PrefabLocation = LiteGame.App.Contracts.AssetKeys.UI.HudBattle;
 
         /// <summary>准心画布根（= 本组件 transform；装配器按 <see cref="IBattleHudView.RootTransform"/> 取）。</summary>
         public Transform RootTransform => transform;

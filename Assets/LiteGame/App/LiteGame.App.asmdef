@@ -19,7 +19,9 @@
     "LiteGame.Logic.Battle",
     "LiteGame.Presentation.Battle",
     "LiteGame.Logic.Business",
-    "LiteGame.Presentation.Business"
+    "LiteGame.Presentation.Business",
+    "LiteMath",
+    "LiteSync"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

@@ -1,6 +1,6 @@
 using LiteGame.App.Contracts;
 using LiteGame.Business.Account.Login.Logic.Contracts;
-using LiteGame.App.GameFlow.Battle;
+using LiteGame.App.Flow.Battle;
 using System.Collections;
 using Cysharp.Threading.Tasks;
 using LiteGame.HotFramework.UI.Widgets;
@@ -8,8 +8,8 @@ using LiteGame.App.UI;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine.TestTools;
-using LiteGame.App.GameFlow.Stages;
-using LiteGame.App.GameFlow.Recovery;
+using LiteGame.App.Flow.Stages;
+using LiteGame.App.Flow.Recovery;
 
 
 namespace LiteGame.Tests.EditMode
@@ -99,7 +99,7 @@ namespace LiteGame.Tests.EditMode
 
                 int tickets = rig.Client.TicketCalls;
                 int attempts = rig.Accounts.CreateAttempts;
-                MetaResult<string> again = rig.Session.QuickEnterAsync().GetAwaiter().GetResult();
+                MetaCall<string> again = rig.Session.QuickEnterAsync().GetAwaiter().GetResult();
                 Assert.IsFalse(again.Ok, "占用未释放时再次入场必须被拒");
                 Assert.AreEqual("room.flow-busy", again.Reason, "拒绝原因是稳定忙结果");
                 Assert.AreEqual(tickets, rig.Client.TicketCalls, "被拒的入场不得取票");

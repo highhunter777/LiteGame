@@ -25,6 +25,9 @@ namespace LiteGame.Battle.World.Camera.Presentation
             _gate = new CameraAimBlendGate(blendSeconds);
         }
 
+        /// <summary>动态调整当前武器对应的混合保持宽度（秒）。</summary>
+        public void SetBlendSeconds(float blendSeconds) => _gate.SetMinHoldSeconds(blendSeconds);
+
         /// <summary>每渲染帧：门控后的混合位幂等下发给相机端口。</summary>
         public void Tick(bool rawAiming, float deltaSeconds)
             => _camera?.SetAiming(_gate.Feed(rawAiming, deltaSeconds));
@@ -42,7 +45,7 @@ namespace LiteGame.Battle.World.Camera.Presentation
     /// </summary>
     public sealed class CameraAimBlendGate
     {
-        private readonly float _minHoldSeconds;
+        private float _minHoldSeconds;
         private float _onSeconds;          // 本轮按下的持续时长（**每个上升沿清零**——连点的累计时长不得
                                            // 误触"长按立即释放"分支，否则连点仍会漏出单帧翻转）。
         private float _deferRemaining;     // >0 = 推迟释放窗口剩余（短按后的补足倒计时）
@@ -50,6 +53,10 @@ namespace LiteGame.Battle.World.Camera.Presentation
         private bool _prevRaw;             // 上一帧原始位（上升沿检测）
 
         public CameraAimBlendGate(float minHoldSeconds)
+            => _minHoldSeconds = minHoldSeconds < 0f ? 0f : minHoldSeconds;
+
+        /// <summary>更新最小保持宽度（秒；按当前武器开镜时长同步）。</summary>
+        public void SetMinHoldSeconds(float minHoldSeconds)
             => _minHoldSeconds = minHoldSeconds < 0f ? 0f : minHoldSeconds;
 
         /// <summary>喂一帧：原始瞄准位（Sim 预测态）+ 帧间隔，返回门控后的相机混合位。</summary>

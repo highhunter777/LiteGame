@@ -19,16 +19,18 @@ namespace LiteGame.Battle.Hud.Presentation.Model
         private readonly Func<WorldState> _stateOf;
         private readonly Func<long> _localEntityId;
         private readonly Func<bool> _isLocalDead;
+        private readonly WeaponCatalog _weapons;
         private readonly long[] _ids;
         private readonly int[] _kills;
         private int _count;
 
         /// <param name="isLocalDead">本地阵亡判据（表现侧锁存；null = 不提供复活事实）。</param>
-        public BattleReadModel(Func<WorldState> stateOf, Func<long> localEntityId, Func<bool> isLocalDead = null)
+        public BattleReadModel(Func<WorldState> stateOf, Func<long> localEntityId, Func<bool> isLocalDead = null, WeaponCatalog weapons = null)
         {
             _stateOf = stateOf ?? throw new ArgumentNullException(nameof(stateOf));
             _localEntityId = localEntityId ?? throw new ArgumentNullException(nameof(localEntityId));
             _isLocalDead = isLocalDead;
+            _weapons = weapons;
             _ids = new long[SimConstants.MaxEntities];
             _kills = new int[SimConstants.MaxEntities];
         }
@@ -106,8 +108,10 @@ namespace LiteGame.Battle.Hud.Presentation.Model
             int remaining = WeaponSystem.RemainingLoadoutFrames(state, slot);
             bool isWarmup = state.Match.Phase == LiteSim.Match.MatchPhase.Warmup;
             bool isDead = e.Hp <= 0;
-            int primaryId = state.Loadouts[slot].TryGetWeaponId(0, out int pId) ? pId : WeaponCatalogPort.DefaultRifleId;
-            int secondaryId = state.Loadouts[slot].TryGetWeaponId(1, out int sId) ? sId : 1;
+            int defaultPrimary = _weapons != null && _weapons.TryGetSlotDefault(LoadoutRules.PrimarySlot, out int dp) ? dp : WeaponCatalogPort.DefaultRifleId;
+            int defaultSecondary = _weapons != null && _weapons.TryGetSlotDefault(LoadoutRules.SecondarySlot, out int ds) ? ds : -1;
+            int primaryId = state.Loadouts[slot].TryGetWeaponId(0, out int pId) ? pId : defaultPrimary;
+            int secondaryId = state.Loadouts[slot].TryGetWeaponId(1, out int sId) ? sId : defaultSecondary;
             loadout = new BattleLoadoutFacts(canChange, remaining, isWarmup, isDead, primaryId, secondaryId);
             return true;
         }

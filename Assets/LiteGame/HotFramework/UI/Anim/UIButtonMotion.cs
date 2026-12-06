@@ -1,3 +1,4 @@
+using LiteGame.HotFramework.UI.Presentation;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -9,7 +10,7 @@ namespace LiteGame.HotFramework.UI.Anim
     /// 统一通过 <see cref="UIFx"/> 执行按压缩放反馈（可选挂载 <see cref="UIMotionPreset"/> 覆盖默认参数）。
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class UIButtonMotion : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+    public sealed class UIButtonMotion : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IUIPresentationComponent
     {
         [SerializeField] private UIMotionPreset _pressPreset;
         [SerializeField] private RectTransform _targetRect;
@@ -20,6 +21,26 @@ namespace LiteGame.HotFramework.UI.Anim
 
         public UIMotionPreset PressPreset => _pressPreset;
         internal UIFxHandle ActiveHandle => _activeHandle;
+
+        public void Attach(UIPresentationContext context) { }
+        public void OnPageShow() { }
+        public void OnPageHide()
+        {
+            _isPressed = false;
+            StopAndReset();
+        }
+
+        public void ResetVisual()
+        {
+            _isPressed = false;
+            StopAndReset();
+        }
+
+        public void Detach()
+        {
+            _isPressed = false;
+            StopAndReset();
+        }
 
         public RectTransform ResolveRectTransform() =>
             _targetRect != null ? _targetRect : transform as RectTransform;

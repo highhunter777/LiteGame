@@ -1,28 +1,31 @@
+using LiteFramework.Core.Event;
+using LiteFramework.Services.Presentation;
+using LiteFramework.Core.Scope;
 using LiteSim.Combat.Config;
 using System;
-using LiteFramework;
-using LiteSim;
-using LiteSim.Combat;
 using LiteSim.Weapon;
-using LiteGame.HotFramework.UI.Pages;
 using LiteGame.HotFramework.UI.Widgets;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using LiteGame;
-
 
 namespace LiteGame.Battle.Hud.Presentation.Drivers
 {
     /// <summary>
-    /// 对局 HUD 面板驱动（战斗 HUD 第二件：血条/弹药/技能栏——prefab Hud_Battle， 血条走 HpBar 控件模板 Tmp_HpBar）。
+    /// 对局 HUD 面板表现组件：血条/弹药/武器读出。
     /// </summary>
-    public sealed class BattleHudDriver : IDisposable, IHudDriver
+    public sealed class BattleHudDriver : IPresentationComponent
     {
+        public PresentationPhase Phase => PresentationPhase.Hud;
+        public int Order => 10;
+
+        public void Attach(IEventBus events, SubscriptionBag subscriptions) { }
+        void IPresentationComponent.Tick(float deltaSeconds) => Tick();
         /// <summary>未装备（懒装备前/测试形态）时的弹匣占位（备弹读出随它一起收起）。</summary>
         public const string UnarmedAmmoPlaceholder = "--";
 
         private readonly IBattleReadModel _readModel;
+        private readonly WeaponCatalog _weapons;
         private readonly CanvasGroup _panel;
         private readonly HpBar _hpBar;
         private readonly TextMeshProUGUI _ammoText;
@@ -47,9 +50,11 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
             TextMeshProUGUI reserveAmmoText = null, GameObject slashSeparator = null,
             Image currentWeaponIcon = null, Sprite[] weaponIcons = null,
             Func<int> weaponDefIdOf = null,
-            TextMeshProUGUI currentWeaponName = null, Func<int, string> weaponNameOf = null)
+            TextMeshProUGUI currentWeaponName = null, Func<int, string> weaponNameOf = null,
+            WeaponCatalog weapons = null)
         {
             _readModel = readModel ?? throw new ArgumentNullException(nameof(readModel));
+            _weapons = weapons ?? WeaponCatalogPort.Loaded;
             _panel = panel ?? throw new ArgumentNullException(nameof(panel));
             _hpBar = hpBar ?? throw new ArgumentNullException(nameof(hpBar));
             _ammoText = ammoText ?? throw new ArgumentNullException(nameof(ammoText));
@@ -62,8 +67,6 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
             _weaponDefIdOf = weaponDefIdOf;
             _weaponNameOf = weaponNameOf;
         }
-
-        void IHudDriver.Tick(float deltaSeconds) => Tick();
 
         /// <summary>每渲染帧（视图状态的消费者——同拍准心/激光）。</summary>
         public void Tick()
@@ -101,7 +104,8 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
             UpdateWeaponIcon(local.WeaponSlot);
             int activeDefId = _weaponDefIdOf != null ? _weaponDefIdOf() : local.WeaponSlot;
             bool isMelee = activeDefId >= 0
-                && WeaponCatalogPort.Loaded.TryGet(activeDefId, out WeaponDef activeDef)
+                && _weapons != null
+                && _weapons.TryGet(activeDefId, out WeaponDef activeDef)
                 && activeDef.IsMelee;
             if (isMelee)
             {

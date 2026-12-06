@@ -1,3 +1,4 @@
+using LiteMath;
 using LiteGame.Battle.Simulation.Prediction.Logic;
 using LiteSim.Combat.Config;
 using LiteSim.Combat.Shooting;
@@ -7,7 +8,8 @@ using LiteSim.Input;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using LiteSim;
-using Xunit;
+using Xunit;
+
 using LiteSim.Pipeline;
 using LiteSim.World;
 namespace LiteSim.Tests

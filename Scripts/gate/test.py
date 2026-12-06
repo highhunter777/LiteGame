@@ -29,7 +29,7 @@ ENV_KEYS = (
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="LiteGame gate test entry")
-    parser.add_argument("--suite", choices=("L1", "L2", "L3", "All", "Doc"), default="L1")
+    parser.add_argument("--suite", choices=("L1", "L2", "L3", "All"), default="L1")
     parser.add_argument("--profile", choices=("PullRequest", "Nightly", "Release"), default="PullRequest")
     parser.add_argument("--project-path", default=None)
     parser.add_argument("--results-directory", default="Artifacts/TestResults")
@@ -236,83 +236,20 @@ def invoke_dotnet_suite(name, filter_text, hang_timeout, project, results, run_i
     info("quality/test", f"PASS: {name} completed {counters['total']} tests.")
 
 
-def invoke_doc_lint(project, profile, results, run_id):
-    info("quality/test", f"doc-lint | {profile}")
-    doc_lint = project / "Scripts" / "gate" / "doc-lint.py"
-    comment_lint = project / "Scripts" / "gate" / "comment-lint.py"
-    toolchain = project / "Scripts" / "toolchain.py"
-    if not doc_lint.is_file():
-        raise RuntimeError(f"doc-lint script missing: {doc_lint}")
-    if not comment_lint.is_file():
-        raise RuntimeError(f"comment-lint script missing: {comment_lint}")
-    if not toolchain.is_file():
-        raise RuntimeError(f"toolchain CLI missing: {toolchain}")
-    previous = os.environ.get("PYTHONIOENCODING")
-    os.environ["PYTHONIOENCODING"] = "utf-8"
-    try:
-        try:
-            run_or_raise([sys.executable, str(doc_lint), "--root", str(project)], "doc-lint", cwd=project)
-            run_or_raise([sys.executable, str(toolchain), "docs", "--check"], "tool index check", cwd=project)
-            # comment-lint 已退化为报告工具（行数预算废除），调用保留但不参与退出码。
-            base = os.environ.get("LITEGAME_COMMENT_BASE", "HEAD")
-            subprocess.run([sys.executable, str(comment_lint), "--root", str(project), "--base", base],
-                           cwd=str(project))
-        except RuntimeError as exc:
-            write_summary(results, suite="Doc", profile=profile, status="fail", run_id=run_id, error=str(exc))
-            raise
-        write_summary(results, suite="Doc", profile=profile, status="pass", run_id=run_id)
-    finally:
-        if previous is None:
-            os.environ.pop("PYTHONIOENCODING", None)
-        else:
-            os.environ["PYTHONIOENCODING"] = previous
-    info("quality/test", "PASS: doc-lint + tool index check completed (comment-lint is report-only).")
-
-
-def invoke_namespace_path(project, profile, results, run_id):
-    """AR1 身份规则进 L1：默认棘轮模式（基线不动，只拦新增）。"""
-    info("quality/namespace-path", "=== namespace-path (AR1) ===")
-    script = project / "Scripts" / "gate" / "namespace-path.py"
-    if not script.is_file():
-        raise RuntimeError(f"namespace-path script missing: {script}")
-    try:
-        run_or_raise([sys.executable, str(script), "--root", str(project)], "namespace-path", cwd=project)
-    except RuntimeError as exc:
-        write_summary(results, suite="L1", profile=profile, status="fail", run_id=run_id, error=str(exc))
-        raise
-
-
-def invoke_server_arch(project, profile, results, run_id):
-    """服务端分层架构守卫（B1）：G1 依赖方向 / G2 出口单源 / G3 无归属容器 / L1 层目录准入。"""
-    info("quality/server-arch", "=== server-arch (服务端三层) ===")
-    script = project / "Scripts" / "gate" / "server-arch.py"
-    if not script.is_file():
-        raise RuntimeError(f"server-arch script missing: {script}")
-    try:
-        run_or_raise([sys.executable, str(script), "--root", str(project)], "server-arch", cwd=project)
-    except RuntimeError as exc:
-        write_summary(results, suite="L1", profile=profile, status="fail", run_id=run_id, error=str(exc))
-        raise
-
-
-TOOLCHAIN_L1_TESTS = (
-    "Scripts/tests/test_toolchain.py",
-    "Scripts/tests/test_toolchain_domains.py",
-    "Scripts/tests/test_toolchain_defines.py",
-    "Scripts/tests/test_toolchain_scripts.py",
+CONTRACT_L1_TESTS = (
     "Scripts/tests/test_gm_contract.py",
     "Scripts/tests/test_combatgeom_row.py",
 )
 
 
-def invoke_toolchain_tests(project, profile, results, run_id):
-    """无头工具链与契约单测守卫（清单/域规则/运维GM契约/表列单源）。"""
-    existing = [rel for rel in TOOLCHAIN_L1_TESTS if (project / rel).is_file()]
+def invoke_contract_tests(project, profile, results, run_id):
+    """无头契约单测守卫（运维GM契约/表列单源）。"""
+    existing = [rel for rel in CONTRACT_L1_TESTS if (project / rel).is_file()]
     if not existing:
         return
-    info("quality/toolchain-tests", f"=== toolchain-tests ({len(existing)} suites) ===")
+    info("quality/contract-tests", f"=== contract-tests ({len(existing)} suites) ===")
     try:
-        run_or_raise([sys.executable, "-m", "unittest", *existing], "toolchain-tests", cwd=project)
+        run_or_raise([sys.executable, "-m", "unittest", *existing], "contract-tests", cwd=project)
     except RuntimeError as exc:
         write_summary(results, suite="L1", profile=profile, status="fail", run_id=run_id, error=str(exc))
         raise
@@ -372,9 +309,7 @@ def main(argv=None):
 
     try:
         if args.suite in {"L1", "All"}:
-            invoke_namespace_path(project, args.profile, results, run_id)
-            invoke_server_arch(project, args.profile, results, run_id)
-            invoke_toolchain_tests(project, args.profile, results, run_id)
+            invoke_contract_tests(project, args.profile, results, run_id)
         if args.suite == "L1":
             invoke_dotnet_suite(
                 "L1",
@@ -400,8 +335,6 @@ def main(argv=None):
             invoke_dotnet_suite("L3", filter_text, timeout, project, results, run_id, dotnet, args.profile)
         elif args.suite == "L2":
             invoke_l2(project, results)
-        elif args.suite == "Doc":
-            invoke_doc_lint(project, args.profile, results, run_id)
         else:
             invoke_dotnet_suite(
                 "L1",

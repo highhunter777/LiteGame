@@ -1,5 +1,5 @@
 using LiteFramework;
-using LiteFramework.Core.Command;
+using LiteFramework.Services.Command;
 
 namespace LiteGame.Dev.NetDebug
 {

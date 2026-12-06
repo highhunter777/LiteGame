@@ -1,3 +1,4 @@
+using LiteMath;
 using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.Battle.Simulation.Prediction.Logic;
 using LiteGame.Battle.World.View.Presentation.Entities;
@@ -6,7 +7,6 @@ using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim.Weapon;
 using LiteSim.Input;
-using LiteSim.Determinism;
 using LiteSim.Map;
 using LiteSim;
 using LiteTesting;
@@ -344,7 +344,7 @@ namespace LiteGame.Tests.EditMode
             _ = world;
 
             bool modalOpen = false;
-            input.RegisterBlocker(new IntentGate.BlockerKey("ui.modal", "模态打开"), () => modalOpen);
+            input.RegisterBlocker(new InputBlocker.BlockerKey("ui.modal", "模态打开"), () => modalOpen);
 
             modalOpen = true;
             SampleInput(input);

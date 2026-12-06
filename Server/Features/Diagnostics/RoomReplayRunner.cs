@@ -8,7 +8,7 @@ using LiteSim.Map;
 using LiteSim.Determinism;
 using Server.Features.Room.Kernel;
 using Server.Features.Room.Kernel.Diagnostics;
-using LiteSim.Diagnostics;
+using LiteSync.Diagnostics;
 using LiteSim.World;
 using Server.Features.Diagnostics;
 

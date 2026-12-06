@@ -24,7 +24,7 @@ using Server.Apps.Meta.Endpoints;
 namespace Server.Apps.Meta.Lobby.Http
 {
     /// <summary>
-    /// Lobby HTTP 入口（《Meta 服务专项设计》§7、《上云测试专项设计》§2）：实例注册/心跳、 Join Ticket 签发、房间状态投影查询。
+    /// Lobby HTTP 入口（《Meta 服务专项设计》§7、《上云测试专项设计》§2）：实例注册/心跳、 Join Ticket 签发、自定义等候房间、房间状态投影查询。
     /// </summary>
     internal static class LobbyEndpoints
     {
@@ -84,8 +84,7 @@ namespace Server.Apps.Meta.Lobby.Http
                     context.RequestServices.GetRequiredService<MetaOps>().CountTicketIssued());
             });
 
-            // 创建房间（房主开局批）：服务端出唯一新号并按它签发进房票据——客户端不发明房号
-            // （响应形状 = join-ticket 同款；房间实体随首入座者物化，开房者=房主）。
+            // 创建房间（直签票据路径，供自动化/测试房使用；常规自定义等候房间走 CustomRoom* 端点）。
             app.MapPost(MetaWireEndpoints.CreateRoom, async (HttpContext context) =>
             {
                 ILobbyRequests requests = context.RequestServices.GetService<ILobbyRequests>();
@@ -115,10 +114,10 @@ namespace Server.Apps.Meta.Lobby.Http
                 MetaConfig meta = context.RequestServices.GetRequiredService<IOptions<MetaConfig>>().Value;
                 if (!InstanceKeyAuth.Matches(HttpAuth.ReadBearer(context), meta.LobbyInstanceKeyBase64)) return InstanceUnauthorized();
 
-                return await ProjectRoomsAsync(requests, context.RequestAborted);
+                return await ProjectRoomsAsync(requests, null, context.RequestAborted);
             });
 
-            // 房间列表批：**玩家可见**的实例+房间明细投影（Bearer = 玩家访问令牌——与票据签发同凭据类别； 客户端据此发现"哪台服务器有哪些房间在等待"，挑 roomId → 换票 → 进房）。
+            // 玩家可见的实例 + 自定义等候房间投影。
             app.MapGet(MetaWireEndpoints.RoomsPublic, async (HttpContext context) =>
             {
                 ILobbyRequests requests = context.RequestServices.GetService<ILobbyRequests>();
@@ -127,16 +126,132 @@ namespace Server.Apps.Meta.Lobby.Http
 
                 IResult denied = HttpAuth.TryValidateToken(context, tokens, out AccessTokenFormat.Claims claims);
                 if (denied != null) return denied;
-                _ = claims;                                  // 鉴权即用（不按账号维度过滤——实例/房间不含个人数据）
+                _ = claims;
 
-                return await ProjectRoomsAsync(requests, context.RequestAborted);
+                CustomRoomService customRooms = context.RequestServices.GetService<CustomRoomService>();
+                return await ProjectRoomsAsync(requests, customRooms, context.RequestAborted);
+            });
+
+            app.MapPost(MetaWireEndpoints.CustomRoomCreate, async (HttpContext context) =>
+            {
+                CustomRoomService customRooms = context.RequestServices.GetService<CustomRoomService>();
+                AccessTokenService tokens = context.RequestServices.GetService<AccessTokenService>();
+                if (customRooms == null || tokens == null) return Disabled();
+
+                IResult denied = HttpAuth.TryValidateToken(context, tokens, out AccessTokenFormat.Claims claims);
+                if (denied != null) return denied;
+
+                CreateRoomRequest request = await MetaResults.TryReadJsonAsync<CreateRoomRequest>(context);
+                if (request == null)
+                    return MetaResults.InvalidRequest(LobbyErrorCodes.InvalidRequest, LobbyErrorCodes.MessageKeyInvalidRequest);
+
+                CustomRoomService.OpResult<CustomRoomView> result = customRooms.Create(claims.AccountId, request);
+                if (result.Ok)
+                    context.RequestServices.GetRequiredService<MetaOps>().CountRoomCreated();
+                return CustomRoomResult(result);
+            });
+
+            app.MapPost(MetaWireEndpoints.CustomRoomJoin, async (HttpContext context) =>
+            {
+                CustomRoomService customRooms = context.RequestServices.GetService<CustomRoomService>();
+                AccessTokenService tokens = context.RequestServices.GetService<AccessTokenService>();
+                if (customRooms == null || tokens == null) return Disabled();
+
+                IResult denied = HttpAuth.TryValidateToken(context, tokens, out AccessTokenFormat.Claims claims);
+                if (denied != null) return denied;
+
+                CustomRoomJoinRequest request = await MetaResults.TryReadJsonAsync<CustomRoomJoinRequest>(context);
+                if (request == null)
+                    return MetaResults.InvalidRequest(LobbyErrorCodes.InvalidRequest, LobbyErrorCodes.MessageKeyInvalidRequest);
+
+                return CustomRoomResult(customRooms.Join(claims.AccountId, request));
+            });
+
+            app.MapPost(MetaWireEndpoints.CustomRoomLeave, (HttpContext context) =>
+            {
+                CustomRoomService customRooms = context.RequestServices.GetService<CustomRoomService>();
+                AccessTokenService tokens = context.RequestServices.GetService<AccessTokenService>();
+                if (customRooms == null || tokens == null) return Disabled();
+
+                IResult denied = HttpAuth.TryValidateToken(context, tokens, out AccessTokenFormat.Claims claims);
+                if (denied != null) return denied;
+
+                customRooms.Leave(claims.AccountId);
+                return Results.NoContent();
+            });
+
+            app.MapGet(MetaWireEndpoints.CustomRoomCurrent, (HttpContext context) =>
+            {
+                CustomRoomService customRooms = context.RequestServices.GetService<CustomRoomService>();
+                AccessTokenService tokens = context.RequestServices.GetService<AccessTokenService>();
+                if (customRooms == null || tokens == null) return Disabled();
+
+                IResult denied = HttpAuth.TryValidateToken(context, tokens, out AccessTokenFormat.Claims claims);
+                if (denied != null) return denied;
+
+                return CustomRoomResult(customRooms.GetCurrent(claims.AccountId));
+            });
+
+            app.MapPost(MetaWireEndpoints.CustomRoomStart, async (HttpContext context) =>
+            {
+                CustomRoomService customRooms = context.RequestServices.GetService<CustomRoomService>();
+                AccessTokenService tokens = context.RequestServices.GetService<AccessTokenService>();
+                if (customRooms == null || tokens == null) return Disabled();
+
+                IResult denied = HttpAuth.TryValidateToken(context, tokens, out AccessTokenFormat.Claims claims);
+                if (denied != null) return denied;
+
+                CustomRoomStartRequest request = await MetaResults.TryReadJsonAsync<CustomRoomStartRequest>(context);
+                if (request == null)
+                    return MetaResults.InvalidRequest(LobbyErrorCodes.InvalidRequest, LobbyErrorCodes.MessageKeyInvalidRequest);
+
+                CustomRoomService.OpResult<CustomRoomView> result = await customRooms.StartAsync(
+                    claims.AccountId, request, context.RequestAborted);
+                if (result.Ok)
+                    context.RequestServices.GetRequiredService<MetaOps>().CountTicketIssued();
+                return CustomRoomResult(result);
             });
         }
 
-        private static async Task<IResult> ProjectRoomsAsync(ILobbyRequests requests, CancellationToken cancellationToken)
+        private static IResult CustomRoomResult(CustomRoomService.OpResult<CustomRoomView> result)
+        {
+            return result.Ok
+                ? MetaResults.Ok(result.Value)
+                : MetaResults.Error(result.StatusCode, result.ErrorCode, result.MessageKey);
+        }
+
+        private static async Task<IResult> ProjectRoomsAsync(
+            ILobbyRequests requests, CustomRoomService customRooms, CancellationToken cancellationToken)
         {
             List<LobbyInstanceView> rooms = await requests.ProjectRoomsAsync(cancellationToken);
-            return rooms == null ? NoCapacity() : MetaResults.Ok(new LobbyRoomsResponse { Rooms = rooms });
+            if (rooms == null) return NoCapacity();
+
+            if (customRooms != null)
+            {
+                List<LobbyRoomEntry> waiting = customRooms.ProjectWaitingRooms();
+                if (waiting.Count > 0)
+                {
+                    rooms.Add(new LobbyInstanceView
+                    {
+                        InstanceId = CustomRoomService.VirtualInstanceId,
+                        Address = "meta",
+                        MaxRooms = CustomRoomService.MaxRooms,
+                        RoomCount = waiting.Count,
+                        MaxPlayers = CustomRoomService.MaxRooms * CustomRoomService.MaxPlayersPerRoom,
+                        PlayerCount = CountPlayers(waiting),
+                        Rooms = waiting,
+                    });
+                }
+            }
+            return MetaResults.Ok(new LobbyRoomsResponse { Rooms = rooms });
+        }
+
+        private static int CountPlayers(List<LobbyRoomEntry> items)
+        {
+            int total = 0;
+            for (int i = 0; i < items.Count; i++)
+                total += items[i].Players;
+            return total;
         }
 
         /// <summary>

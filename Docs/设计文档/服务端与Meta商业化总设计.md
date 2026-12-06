@@ -1,6 +1,6 @@
 # 服务端与Meta商业化总设计
 
-> 现行总设计 · v2.0 · 2026-11-24。裁定 G4/G5 服务端商业化正确性加固、Meta 安全轮换与持久恢复目标，以及帧同步重议条件。
+> 现行总设计 · v2.1 · 2026-11-27。裁定 G4/G5 服务端商业化正确性加固、Meta 安全轮换与持久恢复（含配枪方案存储与票据注入），以及帧同步重议条件。
 
 ## 1. 上线正确性加固目标（P0-1 至 P0-6）
 
@@ -18,6 +18,7 @@
 - **密钥与非对称签发**：公开部署目标采用 RSA-2048 + PKCS#1 v1.5 + SHA-256 与 `kid` 密钥标识；支持不停机平滑密钥轮换（新旧公钥并存）与撤销；私钥仅经 Secret Provider 注入，永不入库或进日志。令牌与票据过期均以服务端时钟为权威。
 - **数据一致与幂等**：MongoDB 采用副本集模式；外部写请求携带 `requestId`/`operationId`，数据库唯一键作最终幂等裁判；扩展库存使用 `revision CAS`（`expectedRevision`），`GameRoom` 永不持永久库存。所有时间字段一律 UTC ISO-8601，错误统一 `{code, messageKey, args}`。
 - **结算与故障矩阵**：结算 `Outbox` 与 Meta `Inbox` 必须通过 L3/L4 故障矩阵——每个持久化确认点前后强杀进程、Mongo 不可达/暂停后恢复、Redis 不可达降级、同笔结算重放 100 次仅生效一次、实例排空停止新配并在配置时限内收尾在途房间；运维端点严格分离 `/live`、`/ready` 与 `/metrics`，必备指标含 `settlement_outbox_pending`、`settlement_retry_total`、`settlement_idempotent_hit_total`。
+- **配枪方案与入局单向注入**：账号 5 套免费配枪方案（主/副武器 id + 当前出战索引）由 Meta MongoDB 按 `accountId` 持久化，写路径强制 `expectedRevision` CAS 与共享 `LoadoutRules` 合法性校验；签发 Join Ticket 时读取当前出战方案写入签名覆盖字段，房间在 `StartMatch` 首次 Spawn 时一次性灌入 `EntityLoadoutState`（重连不重灌），局内选枪变更永不回写 Meta。
 - **多实例 Lobby**：当前注册表驻 Meta 单进程内存；多实例横向扩展时迁移至共享可重建注册表并带实例容量与心跳 TTL 清理。
 
 ## 3. G5 商业 Beta 验收门槛

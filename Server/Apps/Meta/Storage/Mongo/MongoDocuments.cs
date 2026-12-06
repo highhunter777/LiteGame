@@ -22,6 +22,9 @@ namespace Server.Apps.Meta.Storage.Mongo
 
         /// <summary>对局结果归档（_id = matchId——一局一条，幂等由 _id 承载；账号查询索引见迁移 v4）。</summary>
         public const string MatchResults = "match_results";
+
+        /// <summary>账号配枪方案文档（_id = accountId；revision CAS 并发控制）。</summary>
+        public const string LoadoutPresets = "loadout_presets";
     }
 
     /// <summary>

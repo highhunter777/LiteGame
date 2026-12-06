@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework;
-using LiteGame.HotFramework.UI.Navigation;
 using LiteGame.HotFramework.UI.Feedback;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteGame.HotFramework.UI.Anim;
@@ -38,8 +37,6 @@ namespace LiteGame.Tests.EditMode
         private bool _disposed;
 
         public readonly UIService Ui;
-        public readonly DialogService Dialogs;
-        public readonly UINavigationController Nav;
         public readonly FeedbackService Feedback;
         public readonly PageFlow Pages;
 
@@ -48,10 +45,8 @@ namespace LiteGame.Tests.EditMode
             _scope = scope ?? throw new ArgumentNullException(nameof(scope));
             Ui = new UIService(_catalog, transitionStrategy: new InstantPageTransition(),
                 loadPrefab: LoadPrefab);
-            Nav = new UINavigationController(Ui);
-            Dialogs = new DialogService(Ui, nav: Nav);
-            Feedback = new FeedbackService(Ui, Dialogs, Nav, FeedbackConfiguration.Create());
-            Pages = new PageFlow(Nav, Ui, new SettlementSummary());
+            Feedback = new FeedbackService(Ui, FeedbackConfiguration.Create());
+            Pages = new PageFlow(Ui, new SettlementSummary());
 
             Register(ErrorFormId, layer: 3, prefab: DialogPrefab(_scope, "roomflow_error"));
             Register(LoadingFormId, layer: 3, prefab: LoadingPrefab(_scope, "roomflow_loading"));
@@ -86,13 +81,12 @@ namespace LiteGame.Tests.EditMode
         }
 
         public bool TryGetErrorDialog(out UIDialog dialog)
-            => Dialogs.TryGetActiveDialog("error", out dialog);
+            => Feedback.TryGetActiveDialog(out dialog);
 
         public void Pump(int ticks = 20, float dt = 0.05f)
         {
             for (int i = 0; i < ticks; i++)
             {
-                Dialogs.Tick(dt);
                 Ui.Tick(dt);
             }
         }
@@ -102,10 +96,8 @@ namespace LiteGame.Tests.EditMode
         {
             if (_disposed) return;
             _disposed = true;
-            UniTask shutdown = Ui.ShutdownAsync();
-            for (int i = 0; i < 200 && shutdown.Status == UniTaskStatus.Pending; i++) Ui.Tick(0.05f);
             Feedback.Dispose();
-            Dialogs.Dispose();
+            Ui.Dispose();
         }
 
         private UniTask<IUIPrefabLease> LoadPrefab(string location, CancellationToken ct)

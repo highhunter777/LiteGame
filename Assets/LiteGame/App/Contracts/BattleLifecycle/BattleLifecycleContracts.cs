@@ -39,6 +39,9 @@ namespace LiteGame.App.Contracts.BattleLifecycle
 
         UniTask<BattleLaunchResult> CreateTestRoomAsync(int mapId, string roomKey,
             CancellationToken ct = default);
+
+        /// <summary>直接持 Meta 签发的对局票据进入战斗服（自定义房开局 / 匹配成功通用）。</summary>
+        BattleLaunchResult EnterWithTicket(string address, string roomId, string ticket);
     }
 
     public interface IBattleLookPreferences
@@ -77,9 +80,12 @@ namespace LiteGame.App.Contracts.BattleLifecycle
         public bool NoDeath { get; }
         public bool InfiniteAmmo { get; }
         public bool UseDevLoopback { get; }
+        public int InitialPrimaryWeaponId { get; }
+        public int InitialSecondaryWeaponId { get; }
 
         public LocalBattleRequest(int mapId, LocalBattleRule rule, ulong seed,
-            bool noDeath = false, bool infiniteAmmo = false, bool useDevLoopback = false)
+            bool noDeath = false, bool infiniteAmmo = false, bool useDevLoopback = false,
+            int initialPrimaryWeaponId = -1, int initialSecondaryWeaponId = -1)
         {
             MapId = mapId;
             Rule = rule;
@@ -87,6 +93,8 @@ namespace LiteGame.App.Contracts.BattleLifecycle
             NoDeath = noDeath;
             InfiniteAmmo = infiniteAmmo;
             UseDevLoopback = useDevLoopback;
+            InitialPrimaryWeaponId = initialPrimaryWeaponId;
+            InitialSecondaryWeaponId = initialSecondaryWeaponId;
         }
     }
 }

@@ -1,5 +1,5 @@
 using System;
-using LiteCodec.Snapshot;
+using LiteSync.Snapshot;
 using LiteGame.Battle.Session.Online.Logic.Network.Session;
 using LiteNet.Transport;
 using LiteSim.World;

@@ -1,6 +1,6 @@
+using LiteMath;
 using LiteSim.Combat.Config;
 using LiteSim.Combat.Events;
-using LiteSim.Determinism;
 using LiteSim.Input;
 using LiteSim.Map;
 using LiteSim.Match;
@@ -24,15 +24,18 @@ namespace LiteSim.Combat.Shooting
         {
             if (s.Match.Phase == MatchPhase.Finished) return; // lint-allow R3（整数阶段）
 
-            // 每帧回缩全部活体的动态散布热度（停火约 0.6s 归零，恢复静止首发必中）。
+            // 每帧回缩全部活体的动态散布热度（按当前武器定制回正速率，未指定回落全局默认值）。
             if (s.SpreadBloom != null)
             {
                 for (int slot = 0; slot < SimConstants.MaxEntities; slot++)
                 {
                     byte b = s.SpreadBloom[slot];
                     if (b == 0) continue;
-                    s.SpreadBloom[slot] = b > SimSpread.BloomDecayPerFrame
-                        ? (byte)(b - SimSpread.BloomDecayPerFrame) : (byte)0;
+                    byte decay = WeaponSystem.IsEquipped(s, slot, weapons, out WeaponDef eqDef, out _)
+                        && eqDef.BloomDecayPerFrame > 0
+                        ? (byte)eqDef.BloomDecayPerFrame
+                        : SimSpread.BloomDecayPerFrame;
+                    s.SpreadBloom[slot] = b > decay ? (byte)(b - decay) : (byte)0;
                 }
             }
 
@@ -60,7 +63,7 @@ namespace LiteSim.Combat.Shooting
                     if (!fireFlag && !WeaponSystem.TryConsumeMelee(s, shooterSlot, s.Frame, weapons, heavy, out wdef, out _))
                         continue;
                     if (!fireFlag) shooter.InvulnerableUntilFrame = 0;
-                    shooter.FireStanceFrames = (byte)values.FireStanceFrames;
+                    shooter.FireStanceFrames = wdef.ResolveFireStanceFrames(values.FireStanceFrames);
                     s.Events.Write(FrameEventKind.Fire, shooter.Id, 0L, 0, shooter.Pos);
                     if (resolveCombat && (inputs[i].Buttons & SimInputFrame.ButtonDeferHit) == 0u)
                         ResolveMeleeHit(s, in map, shooterSlot, in shooter, in inputs[i], in wdef, heavy, in values, rules);
@@ -97,7 +100,9 @@ namespace LiteSim.Combat.Shooting
                 }
 
                 // 开火驻留窗置满（与 Fire 事件**同点**——View 侧窗口同触发同长度同刷新， 事件刷新制重置满窗、上限即窗长；限速由 InputSystem 次帧起生效——本系统在输入之后跑）。
-                shooter.FireStanceFrames = (byte)values.FireStanceFrames;
+                shooter.FireStanceFrames = equipped
+                    ? wdef.ResolveFireStanceFrames(values.FireStanceFrames)
+                    : (byte)values.FireStanceFrames;
 
                 s.Events.Write(FrameEventKind.Fire, shooter.Id, 0L, 0, shooter.Pos);
 
@@ -109,23 +114,31 @@ namespace LiteSim.Combat.Shooting
                 // 无效开火（无点/与枪口重合）：窗与 Fire 事件照写（节奏/表现语义不变），不产命中
                 if (!hasPoint) continue;
 
-                // **动态散布 + 首发精度**：静止且热度归零时单弹丸首发严格 0° 必中；连发递增热度、移动叠加底噪。
-                float baseSpreadDeg = equipped ? wdef.Spread : 0f;
+                // **动态散布 + 中心收束弹丸**：按武器定制腰射/首发/移动/连发热度与开镜过渡进度计算主散布角。
                 byte currentBloom = s.SpreadBloom != null ? s.SpreadBloom[shooterSlot] : (byte)0;
-                float spreadDeg = SimSpread.ComputeEffectiveSpreadDegrees(baseSpreadDeg, aiming,
-                    in shooter.Vel, values.MoveSpeed, currentBloom, values.Geometry.HipSpreadFactor, pellets);
-                float spreadRad = spreadDeg * SimSpread.DegToRad;
+                float adsProgress = equipped && aiming
+                    ? wdef.ResolveAdsProgress(s.Internals[shooterSlot].AdsTransitionRemaining)
+                    : 1f;
+                float spreadDeg = equipped
+                    ? SimSpread.ComputeEffectiveSpreadDegrees(in wdef, aiming, in shooter.Vel,
+                        values.MoveSpeed, currentBloom, values.Geometry.HipSpreadFactor, adsProgress)
+                    : 0f;
                 if (s.SpreadBloom != null)
                 {
-                    int nextBloom = currentBloom + SimSpread.BloomStepPerShot;
+                    byte bloomStep = equipped && wdef.BloomPerShot > 0 ? (byte)wdef.BloomPerShot : SimSpread.BloomStepPerShot;
+                    int nextBloom = currentBloom + bloomStep;
                     s.SpreadBloom[shooterSlot] = nextBloom > 255 ? (byte)255 : (byte)nextBloom;
                 }
 
-                // **弹丸环**（pellets=1 即单弹丸原口径）：每弹丸独立「偏转 → 求交 → 伤害」；
+                // **弹丸环**（pellets=1 即单弹丸原口径）：前 PelletCenterCount 颗走收束核，其余走主散布锥；
                 // 弹丸序恒定（0..pellets-1）⇒ 随机流逐位确定。
                 var aimDir = new SimVector3(dx, dy, dz);
                 for (int p = 0; p < pellets; p++)
                 {
+                    float pelletSpreadDeg = equipped && p < wdef.PelletCenterCount
+                        ? spreadDeg * wdef.PelletCenterSpreadRatio
+                        : spreadDeg;
+                    float spreadRad = pelletSpreadDeg * SimSpread.DegToRad;
                     var dir = aimDir;
                     if (spreadRad > 0f)
                     {
@@ -160,21 +173,15 @@ namespace LiteSim.Combat.Shooting
                     ref EntityState hit = ref s.Entities[hitSlot];
                     if (s.Frame < hit.InvulnerableUntilFrame) continue; // 保护目标挡子弹，但不产命中/伤害
 
-                    // 伤害浮动 ±DamageSpread（消费 RngState——局部副本推进后写回，SimRng 使用约定）；
-                    // base/spread 走装载实例（数值参数化——债 #1 根治面）。
-                    var rngDmg = new SimRng(s.RngState);
-                    int dmg = baseDamage + rngDmg.NextRange(-values.DamageSpread, values.DamageSpread + 1);
-                    s.RngState = rngDmg.State;
-
                     // **命中点取三维**（沿弹丸方向）：爆头判据的输入。
                     var hitPos = new SimVector3(
                         muzzle.X + dir.X * hitT,
                         muzzle.Y + dir.Y * hitT,
                         muzzle.Z + dir.Z * hitT);
 
-                    // 命中部位直出爆头裁定（命中 Head 胶囊即 Crit），命中点取精确三维胶囊交点。
+                    // 固定基础伤害（已取消随机伤害浮动）× 距离衰减 × 部位倍率（Head/Torso/Limb）。
                     bool headshot = hitZone == HitboxZone.Head;   // lint-allow R3（枚举判等，非浮点精度比较）
-                    if (headshot) dmg <<= values.Geometry.HeadshotDamageShift;
+                    int dmg = ComputeHitDamage(equipped, in wdef, baseDamage, hitT, hitZone, values.Geometry.HeadshotDamageShift);
 
                     // 回溯请求只延后命中副作用；权威帧的散布/随机流仍正常推进一次。
                     if ((inputs[i].Buttons & SimInputFrame.ButtonDeferHit) != 0u) continue;
@@ -262,6 +269,29 @@ namespace LiteSim.Combat.Shooting
             s.Cmds.Write(WorldCommandKind.Damage, hit.Id, shooter.Id, dmg);
             s.Events.Write(heavy ? FrameEventKind.Crit : FrameEventKind.Hit,
                 hit.Id, shooter.Id, dmg, bestHitPos);
+        }
+
+        /// <summary>计算单弹丸命中伤害：基础伤害 × 距离线性衰减 × 部位倍率（四舍五入且正伤害保底 1）。</summary>
+        private static int ComputeHitDamage(bool equipped, in WeaponDef wdef, int baseDamage,
+            float hitDistance, HitboxZone hitZone, int fallbackHeadshotShift)
+        {
+            if (baseDamage <= 0) return 0;
+            if (!equipped)
+                return hitZone == HitboxZone.Head ? baseDamage << fallbackHeadshotShift : baseDamage; // lint-allow R3
+
+            float falloffScale = 1f;
+            if (wdef.FalloffEnd > wdef.FalloffStart && hitDistance > wdef.FalloffStart)
+            {
+                float t = (hitDistance - wdef.FalloffStart) / (wdef.FalloffEnd - wdef.FalloffStart);
+                if (t > 1f) t = 1f;
+                falloffScale = 1f - t * (1f - wdef.MinDamageRatio);
+            }
+
+            float zoneMult = hitZone == HitboxZone.Head // lint-allow R3（枚举判等）
+                ? wdef.HeadMult
+                : (hitZone == HitboxZone.Limb ? wdef.LimbMult : 1f); // lint-allow R3
+            int dmg = (int)(baseDamage * falloffScale * zoneMult + 0.5f);
+            return dmg < 1 ? 1 : dmg;
         }
     }
 }

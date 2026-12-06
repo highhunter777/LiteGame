@@ -1,30 +1,46 @@
 using System;
 using System.Collections.Generic;
 using LiteFramework.Adapters.Unity;
+using LiteFramework.Core.Event;
+using LiteFramework.Services.Presentation;
+using LiteFramework.Core.Scope;
 using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteGame.Battle.World.View.Presentation.Entities;
 using LiteSim.Combat.Config;
 using LiteSim.Combat.Events;
-using LiteSim.Determinism;
 using UnityEngine;
 
 namespace LiteGame.Battle.Combat.Weapons.Presentation.Fx
 {
     /// <summary>
-    /// 正式版 Hitscan 体积曳光弹驱动（单动态网格合批渲染，零运行时 GameObject 抖动）：
-    /// 消费 <see cref="HitFeedbackDispatcher"/> 帧事件，从 3D 枪口挂点高速飞向逻辑精确落点（终点 100% 同源，杜绝幽灵命中）。
+    /// 正式版 Hitscan 体积曳光弹表现组件（单动态网格合批渲染，零运行时 GameObject 抖动）：
+    /// 订阅 Match EventBus 的 <see cref="HitFeedbackContext"/> 信号，从 3D 枪口挂点高速飞向逻辑精确落点。
     /// </summary>
-    public sealed class BattleTracerDriver : IHitFeedbackConsumer, IDisposable
+    public sealed class BattleTracerDriver : IPresentationComponent
     {
+        public PresentationPhase Phase => PresentationPhase.WorldFx;
+        public int Order => 30;
+
+        public void Attach(IEventBus events, SubscriptionBag subscriptions)
+        {
+            if (events != null && !events.IsDisposed && subscriptions != null)
+                events.SubscribeSignal<HitFeedbackContext>(subscriptions, OnHitFeedback);
+        }
         private const int MaxActiveTracers = 64;
         private const float TracerSpeed = 220f;
         private const float MaxBoltLength = 4.8f;
         private const float MinLifetimeSeconds = 0.045f;
         private const float NormalHalfWidth = 0.022f;
         private const float CritHalfWidth = 0.032f;
+        private const float EnergyBeamLifetimeSeconds = 0.16f;
+        private const float EnergyCoreHalfWidth = 0.022f;
+        private const float EnergyGlowHalfWidth = 0.056f;
 
         private static readonly Color NormalTint = new Color(1.0f, 0.88f, 0.62f, 1.0f);
         private static readonly Color CritTint = new Color(1.0f, 0.42f, 0.32f, 1.0f);
+        private static readonly Color EnergyCoreTint = new Color(0.82f, 0.98f, 1.0f, 1.0f);
+        private static readonly Color EnergyGlowTint = new Color(0.10f, 0.72f, 1.0f, 0.82f);
+        private static readonly Color EnergyCritGlowTint = new Color(0.42f, 0.88f, 1.0f, 0.95f);
 
         private struct TracerBolt
         {
@@ -37,10 +53,13 @@ namespace LiteGame.Battle.Combat.Weapons.Presentation.Fx
             public float Elapsed;
             public float MinLife;
             public Color Tint;
+            public bool IsEnergyBeam;
+            public Color GlowTint;
         }
 
         private readonly BattleEntityView _view;
         private readonly Func<int, Transform> _activeMuzzleOf;
+        private readonly WeaponPresentationCatalog _weaponPresentation;
         private readonly List<TracerBolt> _bolts = new List<TracerBolt>(MaxActiveTracers);
         private readonly List<Vector3> _verts = new List<Vector3>(MaxActiveTracers * 8);
         private readonly List<Vector2> _uvs = new List<Vector2>(MaxActiveTracers * 8);
@@ -52,10 +71,12 @@ namespace LiteGame.Battle.Combat.Weapons.Presentation.Fx
         private Material _material;
         private bool _disposed;
 
-        public BattleTracerDriver(BattleEntityView view, Func<int, Transform> activeMuzzleOf = null)
+        public BattleTracerDriver(BattleEntityView view, Func<int, Transform> activeMuzzleOf = null,
+            WeaponPresentationCatalog weaponPresentation = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _activeMuzzleOf = activeMuzzleOf;
+            _weaponPresentation = weaponPresentation ?? WeaponPresentationCatalog.Default;
         }
 
         public int ActiveCount => _bolts.Count;
@@ -79,6 +100,26 @@ namespace LiteGame.Battle.Combat.Weapons.Presentation.Fx
             if (_bolts.Count >= MaxActiveTracers)
                 _bolts.RemoveAt(0);
 
+            bool isEnergy = IsEnergyWeapon(shooterSlot);
+            if (isEnergy)
+            {
+                _bolts.Add(new TracerBolt
+                {
+                    Start = start,
+                    Dir = delta / dist,
+                    TotalDistance = dist,
+                    Travelled = dist,
+                    BoltLength = dist,
+                    HalfWidth = isCrit ? EnergyCoreHalfWidth * 1.3f : EnergyCoreHalfWidth,
+                    Elapsed = 0f,
+                    MinLife = EnergyBeamLifetimeSeconds,
+                    Tint = EnergyCoreTint,
+                    IsEnergyBeam = true,
+                    GlowTint = isCrit ? EnergyCritGlowTint : EnergyGlowTint,
+                });
+                return;
+            }
+
             _bolts.Add(new TracerBolt
             {
                 Start = start,
@@ -91,6 +132,14 @@ namespace LiteGame.Battle.Combat.Weapons.Presentation.Fx
                 MinLife = MinLifetimeSeconds,
                 Tint = isCrit ? CritTint : NormalTint,
             });
+        }
+
+        private bool IsEnergyWeapon(int slot)
+        {
+            if (slot < 0 || !_view.TryGetWeaponDefId(slot, out int defId)) return false;
+            return _weaponPresentation.TryGet(defId, out WeaponVisualSpec spec)
+                && !string.IsNullOrEmpty(spec.FireSfxLocation)
+                && spec.FireSfxLocation.IndexOf("energy", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         public void Tick(float deltaSeconds)
@@ -112,6 +161,30 @@ namespace LiteGame.Battle.Combat.Weapons.Presentation.Fx
             {
                 TracerBolt bolt = _bolts[i];
                 bolt.Elapsed += dt;
+
+                if (bolt.IsEnergyBeam)
+                {
+                    if (bolt.Elapsed >= bolt.MinLife)
+                    {
+                        _bolts.RemoveAt(i);
+                        continue;
+                    }
+                    _bolts[i] = bolt;
+                    float t = Mathf.Clamp01(bolt.Elapsed / bolt.MinLife);
+                    float beamFade = (1f - t) * (1f - t);
+                    Vector3 pStart = bolt.Start;
+                    Vector3 pEnd = bolt.Start + bolt.Dir * bolt.TotalDistance;
+
+                    Color glow = bolt.GlowTint;
+                    glow.a *= beamFade;
+                    AppendCrossRibbon(pStart, pEnd, bolt.Dir, EnergyGlowHalfWidth * (1f - t * 0.45f), glow);
+
+                    Color core = bolt.Tint;
+                    core.a *= beamFade;
+                    AppendCrossRibbon(pStart, pEnd, bolt.Dir, bolt.HalfWidth * (1f - t * 0.35f), core);
+                    continue;
+                }
+
                 bolt.Travelled += TracerSpeed * dt;
 
                 float tailDist = bolt.Travelled - bolt.BoltLength;

@@ -74,6 +74,38 @@ namespace LiteGame.Business.Lobby.Rooms.Logic.Http
                 TicketId = string.IsNullOrEmpty(ticketId) ? null : ticketId,
             });
 
+        public string BuildCustomRoomJoinRequest(string requestId, string roomId, string buildHash)
+            => _codec.Serialize(new CustomRoomJoinRequest
+            {
+                RequestId = requestId ?? "",
+                RoomId = roomId ?? "",
+                BuildHash = buildHash ?? "",
+            });
+
+        public string BuildCustomRoomStartRequest(string requestId, string buildHash)
+            => _codec.Serialize(new CustomRoomStartRequest
+            {
+                RequestId = requestId ?? "",
+                BuildHash = buildHash ?? "",
+            });
+
+        public MetaCall<CustomRoomView> ParseCustomRoomView(string body)
+        {
+            if (string.IsNullOrWhiteSpace(body))
+                return MetaCall<CustomRoomView>.Failed(MetaFailure.Invalid("响应体为空"));
+            if (!_codec.TryDeserialize(body, out CustomRoomView value) || value == null)
+                return MetaCall<CustomRoomView>.Failed(MetaFailure.Invalid("响应形状不符"));
+            if (string.IsNullOrEmpty(value.Status))
+                return MetaCall<CustomRoomView>.Failed(MetaFailure.Invalid("缺 status"));
+            if (value.Seats == null) value.Seats = new List<CustomRoomSeatInfo>();
+            if (string.Equals(value.Status, "starting", StringComparison.Ordinal) && value.JoinTicket != null)
+            {
+                if (!MetaWireValidator.TryRequire(value.JoinTicket, out string reason))
+                    return MetaCall<CustomRoomView>.Failed(MetaFailure.Invalid(reason));
+            }
+            return MetaCall<CustomRoomView>.OkResult(value);
+        }
+
         public MetaCall<PartyInfo> ParsePartyInfo(string body)
         {
             if (string.IsNullOrWhiteSpace(body) || string.Equals(body.Trim(), "null", StringComparison.Ordinal))

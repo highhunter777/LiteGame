@@ -5,10 +5,9 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
-using LiteGame.Editor.Core;
-using LiteGame.Editor.Toolchain.Contracts;
 using Newtonsoft.Json.Linq;
-using UnityEngine;
+using UnityEngine;
+
 using LiteGame.Editor.Baking.Targets;
 
 
@@ -56,20 +55,11 @@ namespace LiteGame.Editor.Baking.Map
         /// <summary>按列名写数据行（dry-run 缺省；<paramref name="confirm"/> 才落盘）。</summary>
         public static bool TryWrite(string[][] sets, bool confirm, out string report, out string error)
         {
-            return TryWrite(sets, confirm, null, out report, out error);
-        }
-
-        /// <summary>
-        /// 带写盘 scope 的表行写入：scope 存在时以其预览标志为准（预览模式强制 `--dry-run`）； 无 scope 时由 <paramref name="confirm"/> 决定。
-        /// </summary>
-        public static bool TryWrite(string[][] sets, bool confirm, ToolWriteScope scope,
-            out string report, out string error)
-        {
             report = null;
             error = null;
             if (!ValidateSets(sets, out error)) return false;
 
-            bool dryRun = scope != null ? scope.DryRun : !confirm;
+            bool dryRun = !confirm;
             string arguments = "--id " + RowId.ToString(CultureInfo.InvariantCulture)
                 + " --set " + Quote(string.Join(",", sets.Select(pair => pair[0] + "=" + pair[1])))
                 + (dryRun ? string.Empty : " --confirm");
@@ -140,7 +130,7 @@ namespace LiteGame.Editor.Baking.Map
 
         /// <summary>夹具的工程内绝对路径（普通文件 IO，不经 AssetDatabase）。</summary>
         public static string FixtureFullPath =>
-            Path.Combine(ToolchainManifestLoader.ProjectRoot, BakeTargets.BodyCcFixturePath);
+            Path.Combine(BakeTargets.ProjectRoot, BakeTargets.BodyCcFixturePath);
 
         /// <summary>按列名取 float（InvariantCulture）；缺列/非数值返回 false。</summary>
         public static bool TryGetFloat(Dictionary<string, string> row, string column, out float value, out string error)
@@ -252,14 +242,14 @@ namespace LiteGame.Editor.Baking.Map
             error = null;
             var output = new StringBuilder();
             var errorText = new StringBuilder();
-            string script = Path.Combine(ToolchainManifestLoader.ProjectRoot, HelperRelativePath);
+            string script = Path.Combine(BakeTargets.ProjectRoot, HelperRelativePath);
             try
             {
                 var start = new ProcessStartInfo
                 {
                     FileName = "python",
                     Arguments = Quote(script) + (string.IsNullOrEmpty(arguments) ? string.Empty : " " + arguments),
-                    WorkingDirectory = ToolchainManifestLoader.ProjectRoot,
+                    WorkingDirectory = BakeTargets.ProjectRoot,
                     UseShellExecute = false,
                     RedirectStandardOutput = true,
                     RedirectStandardError = true,

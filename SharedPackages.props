@@ -1,7 +1,7 @@
 <Project>
 
   <!--
-    共享包版本单源：LiteGame.Net / LiteGame.Sim / LiteGame.Protocol / LiteGame.Codec
+    共享包版本单源：LiteGame.Net / LiteGame.Math / LiteGame.Sim / LiteGame.Protocol / LiteGame.Codec / LiteGame.Sync
     打成 NuGet 包供服务端消费；客户端仍按 Unity asmdef 编同一份源码（双轨不变）。
 
     - 打包：python Scripts/build/pack-shared.py（读本文件取版本，产物落 BuildOut/LocalPackages/）

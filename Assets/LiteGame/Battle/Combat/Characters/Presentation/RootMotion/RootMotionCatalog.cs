@@ -5,6 +5,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using LiteSim;
+using LiteGame.App.Contracts;
 using LiteSim.Pipeline;
 
 
@@ -16,7 +17,7 @@ namespace LiteGame.Battle.Combat.Characters.Presentation.RootMotion
     public sealed class RootMotionCatalog
     {
         /// <summary>运行时资源路径（内容包内必备件；编辑器烘焙落点 <c>BakeTargets.RootMotionBinOutput</c> 与之同串）。</summary>
-        public const string DefaultAssetPath = "Assets/GameData/Config/runtime/rootmotion.bin";
+        public const string DefaultAssetPath = AssetKeys.RuntimeData.RootMotion;
 
         /// <summary>当前格式版本（装载器只接受本版本）。</summary>
         public const int FormatVersion = 1;

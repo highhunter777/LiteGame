@@ -3,7 +3,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 using Server.Apps.Meta.Auth;
+using Server.Apps.Meta.Loadout;
 using Server.Apps.Meta.Lobby;
+using LiteSim.Weapon;
+using Server.Features.Room.Tables;
 using Server.Apps.Meta.Matchmaking;
 using Server.Apps.Meta.Ops;
 using Server.Apps.Meta.Profile;
@@ -103,11 +106,14 @@ namespace Server.Apps.Meta
                     Environment.GetEnvironmentVariable(TestRoomKeyEnvironmentVariable));
                 var create = new CreateRoomUseCase(ticket, registry, nowMs);
                 return new LobbyMailbox(registry, ticket, create, sp.GetRequiredService<MetaOps>(),
-                    meta.LobbyRegistryCapacity);
+                    meta.LobbyRegistryCapacity, sp.GetService<LoadoutUseCase>());
             });
             services.AddSingleton<IInstanceRegistration, ActorInstanceRegistration>();
             services.AddSingleton<ILobbyRequests>(sp => sp.GetRequiredService<LobbyMailbox>());
             services.AddSingleton(sp => new MatchmakingService(
+                sp.GetRequiredService<ILobbyRequests>(),
+                () => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
+            services.AddSingleton(sp => new CustomRoomService(
                 sp.GetRequiredService<ILobbyRequests>(),
                 () => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
             services.AddHostedService<LobbyMailbox>(sp => sp.GetRequiredService<LobbyMailbox>());
@@ -144,7 +150,21 @@ namespace Server.Apps.Meta
                 new MongoMatchResultArchive(
                     sp.GetRequiredService<IMongoDatabase>(),
                     () => DateTime.UtcNow));
+            services.AddSingleton<ILoadoutStore>(sp =>
+                new MongoLoadoutStore(
+                    sp.GetRequiredService<IMongoDatabase>(),
+                    () => DateTime.UtcNow));
+            services.AddSingleton<LoadoutUseCase>(sp =>
+                new LoadoutUseCase(
+                    sp.GetRequiredService<ILoadoutStore>(),
+                    LoadMetaWeaponCatalog()));
             services.AddSingleton<StorageReadinessProbe>();
+        }
+
+        private static WeaponCatalog LoadMetaWeaponCatalog()
+        {
+            try { return ServerTableLoader.LoadFromRepo().Weapons; }
+            catch { return WeaponCatalog.Default; }
         }
 
         private static void AddProfileServices(IServiceCollection services, bool enableSampleEndpoints)

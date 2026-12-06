@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using LiteGame.App.Contracts;
 using UnityEngine;
 
 
@@ -14,7 +15,7 @@ namespace LiteGame.Battle.Combat.Characters.Presentation
     public sealed class WeaponGripCatalog
     {
         /// <summary>运行时资源路径（内容包内；编辑器烘焙落点 <c>BakeTargets.GripBinOutput</c> 与之同串）。</summary>
-        public const string DefaultAssetPath = "Assets/GameData/Config/runtime/grip.bin";
+        public const string DefaultAssetPath = AssetKeys.RuntimeData.WeaponGrip;
 
         /// <summary>当前格式版本（装载器只接受本版本）。</summary>
         public const int FormatVersion = 1;

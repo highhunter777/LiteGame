@@ -3,7 +3,7 @@ using LiteGame.Battle.Session.Online.Logic.Network.Session;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG
 using System.Text;
 using LiteFramework;
-using LiteFramework.Hosting.Identity;
+using LiteFramework.Services.Identity;
 using LiteNet.Quality;
 
 
@@ -54,7 +54,7 @@ namespace LiteGame.Dev.Diagnostics
             /// <summary>自动重连抑制位（调试口当前值；false = 产品行为）。</summary>
             public readonly bool SuppressAutoReconnect;
             /// <summary>现场包身份（BuildHash/AppVersion/Platform）。</summary>
-            public readonly DiagnosticIdentity Identity;
+            public readonly ClientIdentity Identity;
 
             public Snapshot(ClientSessionPhase phase, NetworkQuality quality, long reconcileCount)
                 : this(phase, quality, reconcileCount, string.Empty, 0, -1, 0, 0u, 0, 0, BattleContext.InputLeadFrames, -1)
@@ -71,7 +71,7 @@ namespace LiteGame.Dev.Diagnostics
             public Snapshot(ClientSessionPhase phase, NetworkQuality quality, long reconcileCount,
                 string matchId, int frame, int playerId, long localEntityId, uint configDigest,
                 int rollbackCount, int deferredRollbacks, int inputLeadFrames, int snapshotAgeFrames,
-                DiagnosticIdentity? identity = null, bool suppressAutoReconnect = false)
+                ClientIdentity identity = null, bool suppressAutoReconnect = false)
             {
                 Phase = phase;
                 Quality = quality;
@@ -86,7 +86,7 @@ namespace LiteGame.Dev.Diagnostics
                 InputLeadFrames = inputLeadFrames;
                 SnapshotAgeFrames = snapshotAgeFrames;
                 SuppressAutoReconnect = suppressAutoReconnect;
-                Identity = identity ?? DiagnosticIdentity.Unknown;
+                Identity = identity ?? ClientIdentity.Unknown;
             }
         }
 

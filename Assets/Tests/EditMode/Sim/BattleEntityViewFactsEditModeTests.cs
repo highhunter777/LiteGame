@@ -7,7 +7,7 @@ using NUnit.Framework;
 using LiteSim.Action;
 using LiteSim.Pipeline;
 using LiteSim.World;
-using LiteCodec.Snapshot;
+using LiteSync.Snapshot;
 
 
 namespace LiteGame.Tests.EditMode.Sim
@@ -16,7 +16,7 @@ namespace LiteGame.Tests.EditMode.Sim
     {
         private WorldState _sim;
         private SnapshotInterpolationBuffer _buffer;
-        private BattleEntityViewFacts _facts;
+        private BattleEntityState _facts;
         private long _local;
         private int _identityCalls;
         private int _distanceCalls;
@@ -28,7 +28,7 @@ namespace LiteGame.Tests.EditMode.Sim
             _buffer = new SnapshotInterpolationBuffer { RenderDelayFrames = 0 };
             _local = 0;
             _identityCalls = _distanceCalls = 0;
-            _facts = new BattleEntityViewFacts(_sim, _buffer, WeaponCatalogPort.Loaded, () => { _identityCalls++; return _local; },
+            _facts = new BattleEntityState(_sim, _buffer, WeaponCatalogPort.Loaded, () => { _identityCalls++; return _local; },
                 () => { _distanceCalls++; return 1f; });
         }
 
@@ -196,7 +196,7 @@ namespace LiteGame.Tests.EditMode.Sim
         public void RequiredWeaponTableNullFailsAtBothViewBoundaries()
         {
             var factsError = Assert.Throws<System.ArgumentNullException>(() =>
-                new BattleEntityViewFacts(_sim, _buffer, null, () => 0, () => 1f));
+                new BattleEntityState(_sim, _buffer, null, () => 0, () => 1f));
             Assert.AreEqual("weapons", factsError.ParamName);
             var viewError = Assert.Throws<System.ArgumentNullException>(() =>
                 new BattleEntityView(_sim, null, null, (location, parent) => null));
@@ -213,7 +213,7 @@ namespace LiteGame.Tests.EditMode.Sim
                 WeaponCatalog b = WeaponTableFor(4, 7.5f);
                 WorldState oldWorld = EquippedWorld(3, out int oldSlot);
                 WeaponCatalogPort.Publish(a);
-                var facts = new BattleEntityViewFacts(oldWorld, _buffer, a, () => 0, () => 1f);
+                var facts = new BattleEntityState(oldWorld, _buffer, a, () => 0, () => 1f);
                 var oldView = new BattleEntityView(oldWorld, a, null, (location, parent) => null);
                 WeaponCatalogPort.Publish(b);
                 Assert.IsTrue(facts.TryGetSpreadDegrees(oldSlot, out float spread));
@@ -248,7 +248,7 @@ namespace LiteGame.Tests.EditMode.Sim
         public void WeaponQueriesInvalidSlotKeepFailureOutputs()
         {
             WeaponCatalog table = WeaponTableFor(3, 1.25f);
-            var facts = new BattleEntityViewFacts(_sim, _buffer, table, () => { Assert.Fail("身份提供者不应被调用"); return 0; },
+            var facts = new BattleEntityState(_sim, _buffer, table, () => { Assert.Fail("身份提供者不应被调用"); return 0; },
                 () => { Assert.Fail("距离提供者不应被调用"); return 1f; });
             var view = new BattleEntityView(_sim, table, null, (location, parent) => null);
             foreach (int slot in new[] { -1, SimConstants.MaxEntities })
@@ -260,7 +260,7 @@ namespace LiteGame.Tests.EditMode.Sim
         {
             WeaponCatalog table = WeaponTableFor(3, 1.25f);
             WorldState world = EquippedWorld(3, out int slot);
-            var facts = new BattleEntityViewFacts(world, _buffer, table, () => 0, () => 1f);
+            var facts = new BattleEntityState(world, _buffer, table, () => 0, () => 1f);
             var view = new BattleEntityView(world, table, null, (location, parent) => null);
             foreach (int selected in new[] { -1, SimConstants.WeaponSlotsPerEntity })
             {
@@ -275,7 +275,7 @@ namespace LiteGame.Tests.EditMode.Sim
             AssertWeaponUnavailable(facts, view, slot);
         }
 
-        private static void AssertWeaponUnavailable(BattleEntityViewFacts facts, BattleEntityView view, int slot)
+        private static void AssertWeaponUnavailable(BattleEntityState facts, BattleEntityView view, int slot)
         {
             Assert.IsFalse(facts.TryGetSpreadDegrees(slot, out float spread));
             Assert.AreEqual(0f, spread);

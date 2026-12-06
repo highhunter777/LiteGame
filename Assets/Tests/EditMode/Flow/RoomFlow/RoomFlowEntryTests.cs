@@ -1,8 +1,9 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using NUnit.Framework;
-using LiteGame.App.GameFlow.Stages;
-using LiteGame.App.GameFlow.Recovery;
+using NUnit.Framework;
+
+using LiteGame.App.Flow.Stages;
+using LiteGame.App.Flow.Recovery;
 
 
 namespace LiteGame.Tests.EditMode
@@ -117,7 +118,7 @@ namespace LiteGame.Tests.EditMode
             {
                 rig.Session.QuickEnterAsync().GetAwaiter().GetResult();
                 Assert.IsTrue(rig.Machine.HasPending, "票据成功已排队 Match（前置）");
-                Assert.AreEqual(ProcedureId.Match, rig.Machine.PendingId);
+                Assert.AreEqual(ProcedureId.Battle, rig.Machine.PendingId);
 
                 rig.BattleTerminator.LeaveMatch();
                 rig.AdvanceUntilNoPending();

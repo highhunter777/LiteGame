@@ -32,8 +32,8 @@ namespace LiteFramework.Core.Tests
 
             foreach (string required in new[]
                      {
-                         sharedRuntime + "/Protocol", sharedRuntime + "/Codec", sharedRuntime + "/Sim",
-                         sharedRuntime + "/Net/Security",
+                         sharedRuntime + "/Math", sharedRuntime + "/Protocol", sharedRuntime + "/Codec",
+                         sharedRuntime + "/Sim", sharedRuntime + "/Sync", sharedRuntime + "/Net/Security",
                      })
             {
                 Assert.True(entries.Contains(required),
@@ -62,8 +62,8 @@ namespace LiteFramework.Core.Tests
             var missing = new List<string>();
             foreach (string relative in new[]
                      {
-                         "Assets/GameData/Config/runtime/rootmotion.bin",
-                         "Assets/GameData/Config/runtime/grip.bin",
+                         "Assets/GameData/Config/runtime/rootmotion.bytes",
+                         "Assets/GameData/Config/runtime/grip.bytes",
                          "Assets/Tests/EditMode/Fixtures/BodyCc.json",
                      })
             {

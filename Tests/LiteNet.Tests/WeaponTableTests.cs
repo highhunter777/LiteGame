@@ -56,8 +56,7 @@ namespace LiteNet.Tests
             Assert.Equal(load.Combat.EntityHp, values.EntityHp);
         }
 
-        /// <summary>霰弹枪行（tb_weapon id=1）在册且表值/派生/击发模式逐项读到：
-        /// 多弹丸/半自动/槽 1 默认映射是切枪与散布机制的装载基料。</summary>
+        /// <summary>霰弹枪行（tb_weapon id=1）在册且中心收束/逐发装填/归属主槽0，副槽1默认为M1911（id=9）。</summary>
         [Fact]
         public void 霰弹枪行_表值与半自动映射与槽位默认在册()
         {
@@ -65,25 +64,29 @@ namespace LiteNet.Tests
             ServerTableLoad load = ServerTableLoader.LoadTableBytes(dir);
 
             const int ShotgunId = 1;
+            const int PistolId = 9;
             Assert.True(load.Weapons.TryGet(ShotgunId, out WeaponDef sg), "霰弹枪行（id=1）应在册");
-            Assert.Equal(8, sg.Damage);
-            Assert.Equal(75, sg.Rpm);
-            Assert.Equal(48, sg.FireIntervalFrames);      // ceil(60×60/75) = 48 帧 @60Hz
+            Assert.Equal(11, sg.Damage);
+            Assert.Equal(80, sg.Rpm);
+            Assert.Equal(45, sg.FireIntervalFrames);
             Assert.Equal(8, sg.MagazineSize);
             Assert.Equal(24, sg.ReserveAmmo);
-            Assert.Equal(24, sg.MaxReserveAmmo);           // 备弹上限列落值（本行 = 初始备弹）
-            Assert.Equal(168, sg.ReloadFrames);
-            Assert.Equal(30f, sg.Range);
-            Assert.Equal(3f, sg.Spread);
-            Assert.Equal(8, sg.Pellets);                  // 单次击发 8 弹丸（散布判定环逐弹丸）
-            Assert.Equal(40, sg.SwitchFrames);
-            Assert.False(sg.Automatic, "fire_mode='semi' → 半自动（按住只发一发——松开重臂）");
+            Assert.Equal(24, sg.MaxReserveAmmo);
+            Assert.Equal(24, sg.ReloadFrames);
+            Assert.True(sg.ShellReload, "reload_mode='shell' → 逐发装填");
+            Assert.Equal(3, sg.PelletCenterCount);
+            Assert.Equal(28f, sg.Range);
+            Assert.Equal(2.8f, sg.Spread);
+            Assert.Equal(8, sg.Pellets);
+            Assert.Equal(34, sg.SwitchFrames);
+            Assert.Equal(14, sg.AdsFrames);
+            Assert.Equal(0, sg.Slot);
+            Assert.False(sg.Automatic, "fire_mode='semi' → 半自动");
 
-            // 槽位默认映射（tb_weapon.slot 列）：切枪装备/懒装备的"槽位 → 定义"单源
             Assert.True(load.Weapons.TryGetSlotDefault(0, out int slot0Id));
             Assert.Equal(WeaponCatalogPort.DefaultRifleId, slot0Id);
             Assert.True(load.Weapons.TryGetSlotDefault(1, out int slot1Id));
-            Assert.Equal(ShotgunId, slot1Id);
+            Assert.Equal(PistolId, slot1Id);
         }
 
         /// <summary>表现列（vfx/sfx/icon）+ 备弹上限落值且被客户端装载链读到（表现面按名寻址——

@@ -1,17 +1,36 @@
+using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteGame.Battle.Combat.Weapons.Presentation;
 using LiteGame.Battle.World.View.Presentation.Entities;
 using System;
 using System.Collections.Generic;
 using LiteFramework.Core.Diagnostics;
+using LiteFramework.Core.Event;
+using LiteFramework.Services.Presentation;
+using LiteFramework.Core.Scope;
+using LiteSim.Combat.Events;
 using LiteSim.Map;
 using LiteSim.Pipeline;
 using UnityEngine;
 
 namespace LiteGame.Battle.Combat.Characters.Presentation.Drivers.Aim
 {
-    /// <summary>把视图运动与权威战斗事实写入原生 Animator；槽位随视图建立和释放。</summary>
-    public sealed class CharacterLocomotionDriver : IDisposable, IModuleStats
+    /// <summary>把视图运动与权威战斗事实写入原生 Animator；通过事件总线订阅开火信号触发武器微动。</summary>
+    public sealed class CharacterLocomotionDriver : IPresentationComponent, IModuleStats
     {
+        public PresentationPhase Phase => PresentationPhase.EntityMotion;
+        public int Order => 0;
+
+        public void Attach(IEventBus events, SubscriptionBag subscriptions)
+        {
+            if (events != null && !events.IsDisposed && subscriptions != null)
+                events.SubscribeSignal<HitFeedbackContext>(subscriptions, OnHitFeedback);
+        }
+
+        private void OnHitFeedback(in HitFeedbackContext ctx)
+        {
+            if (!_disposed && ctx.Kind == FrameEventKind.Fire && ctx.Slot >= 0)
+                NotifyFire(ctx.Slot);
+        }
         private readonly BattleEntityView _view;
         private readonly float _aimMoveSpeed;
         private readonly CharacterAnimationSlot[] _slots = new CharacterAnimationSlot[SimConstants.MaxEntities];

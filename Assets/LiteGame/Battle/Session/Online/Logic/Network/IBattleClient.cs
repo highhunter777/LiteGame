@@ -10,39 +10,35 @@ namespace LiteGame.Battle.Session.Online.Logic.Network
     /// <summary>对局会话端口：提供入房与同步事实、输入上行和会话生命周期操作。</summary>
     public interface IBattleClient : IDisposable
     {
-        /// <summary>会话相位（Idle/Connected/SuspectedLost/Reconnecting/Restoring/Failed）。</summary>
-        ClientSessionPhase Phase { get; }
-
         /// <summary>传输连接是否存活。</summary>
         bool Connected { get; }
 
         /// <summary>网络质量观测（RTT/丢包——HUD 展示面，不参与判定）。</summary>
         NetworkQuality Quality { get; }
 
-        /// <summary>本机是否房主（开房裁决 + 迁移续批）。</summary>
-        bool IsOwner { get; }
-
         int PlayerId { get; }
         int MapId { get; }
+        bool IsOwner { get; }
         int ExpectedPlayers { get; }
         RoomSeats Seats { get; }
-
         bool HasStarted { get; }
+        ClientSessionPhase Phase { get; }
+
         StartGame StartGame { get; }
         MatchEnded MatchResult { get; }
         int SnapshotHz { get; }
         int LastSnapshotFrame { get; }
 
         event Action<JoinAck> JoinAcknowledged;
+        event Action<StartGame> StartGameReceived;
+        event Action<MatchEnded> MatchEndedReceived;
+        event Action<ClientSessionPhase, ClientSessionPhase> PhaseChanged;
         event Action<StartMatchResponse> StartMatchDenied;
         event Action<OwnerChanged> OwnerChanged;
         event Action<RoomSeats> RoomSeatsChanged;
-        event Action<StartGame> StartGameReceived;
         event Action<ArraySegment<byte>> SnapshotReceived;
         event Action<CombatEventBatch> CombatEventsReceived;
-        event Action<MatchEnded> MatchEndedReceived;
         event Action<ReconnectResponse> ReconnectResponseReceived;
-        event Action<ClientSessionPhase, ClientSessionPhase> PhaseChanged;
 
         /// <summary>上行逐帧输入；viewFrame 为视图实际渲染帧，用于服务端回溯。</summary>
         void SendInput(int frame, in SimInputFrame input, int viewFrame);

@@ -30,7 +30,8 @@ namespace Server.Apps.GameRoom.Rooms
             bool createdRoom = false;
             if (room == null)
             {
-                if (_rooms.OpenRoom(roomId, requestedMapId, principal?.ExpectedPlayers ?? 0, principal?.Template) == null)
+                if (_rooms.OpenRoom(roomId, requestedMapId, principal?.ExpectedPlayers ?? 0, principal?.Template,
+                        autoStartWhenFull: principal != null) == null)
                     return RoomJoinResult.RoomUnavailable;
                 room = GetRoomInstance(roomId);
                 createdRoom = room != null;
@@ -41,7 +42,8 @@ namespace Server.Apps.GameRoom.Rooms
                 return RoomJoinResult.MapMismatch;
             }
 
-            RoomCommand command = RoomCommand.Join(session.ConnectionId);
+            RoomCommand command = RoomCommand.Join(session.ConnectionId,
+                principal?.PrimaryWeaponId ?? -1, principal?.SecondaryWeaponId ?? -1);
             if (!_mailboxRouting)
             {
                 session.Principal = principal;

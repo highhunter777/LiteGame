@@ -2,7 +2,6 @@ using System;
 using LiteGame.App.Contracts.BattleLifecycle;
 using LiteGame.Dev.Cheats;
 using LiteGame.Dev.LocalTest;
-using LiteGame.Editor.Toolchain.Pages;
 using LiteSim.Config;
 using Luban;
 using UnityEditor;
@@ -11,14 +10,19 @@ using UnityEngine;
 namespace LiteGame.Editor.DevConfig
 {
     /// <summary>
-    /// 本地测试与作弊初参的离线配置编辑页：仅操作 ScriptableObject 与 Boot 启动组件资产，不读写运行态对局。
+    /// 本地测试与作弊初参的离线配置编辑窗口：仅操作 ScriptableObject 与 Boot 启动组件资产，不读写运行态对局。
     /// </summary>
-    internal sealed class LocalTestConfigPage : IEditorToolPage
+    internal sealed class LocalTestConfigPage : EditorWindow
     {
         private const string DefaultLocalTestAsset = "Assets/LiteGame/Dev/Config/DevLocalTestConfig.asset";
         private const string DefaultLocalCheatAsset = "Assets/LiteGame/Dev/Config/DevLocalCheatConfig.asset";
 
-        public GUIContent Title => new GUIContent("本地测试与作弊配置");
+        public static void Open()
+        {
+            var window = GetWindow<LocalTestConfigPage>("本地测试与作弊配置");
+            window.minSize = new Vector2(420, 320);
+            window.Show();
+        }
 
         private DevStartupConfig _editHost;
         private DevLocalTestConfig _localTestAsset;
@@ -27,17 +31,13 @@ namespace LiteGame.Editor.DevConfig
         private string _mapError;
         private bool _mapsLoaded;
 
-        public void OnShow()
+        private void OnEnable()
         {
             EnsureDefaultAssets();
             RefreshMaps();
         }
 
-        public void OnHide() { }
-
-        public void Poll() { }
-
-        public void Draw()
+        private void OnGUI()
         {
             if (!_mapsLoaded) RefreshMaps();
             EnsureDefaultAssets();

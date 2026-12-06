@@ -22,11 +22,23 @@ namespace LiteGame.Battle.Combat.Weapons.Presentation
         public readonly float PartTravel;
         public readonly int ScopeMaxZoom;
         public readonly bool BoltAction;
+        public readonly string DisplayName;
+        public readonly int Slot;
+        public readonly int Damage;
+        public readonly int Rpm;
+        public readonly int MagazineSize;
+        public readonly float Range;
+        public readonly float RecoilPitchPerShot;
+        public readonly float RecoilYawJitter;
+        public readonly float RecoilRecoverRate;
+        public readonly int AdsFrames;
 
         public WeaponVisualSpec(int weaponDefId, string archetype, string viewPrefabLocation, string vfxName,
             string fireSfxLocation, string equipSfxLocation, string iconName, ReloadFreeHand reloadFreeHand,
             bool laserSight, float recoilBack, float recoilPitchDeg, float partTravel,
-            int scopeMaxZoom = 0, bool boltAction = false)
+            int scopeMaxZoom = 0, bool boltAction = false,
+            string displayName = "", int slot = 0, int damage = 0, int rpm = 0, int magazineSize = 0, float range = 0f,
+            float recoilPitchPerShot = 0f, float recoilYawJitter = 0f, float recoilRecoverRate = 0f, int adsFrames = 0)
         {
             WeaponDefId = weaponDefId;
             Archetype = archetype ?? string.Empty;
@@ -42,20 +54,51 @@ namespace LiteGame.Battle.Combat.Weapons.Presentation
             PartTravel = partTravel;
             ScopeMaxZoom = scopeMaxZoom;
             BoltAction = boltAction;
+            DisplayName = displayName ?? string.Empty;
+            Slot = slot;
+            Damage = damage;
+            Rpm = rpm;
+            MagazineSize = magazineSize;
+            Range = range;
+            RecoilPitchPerShot = recoilPitchPerShot;
+            RecoilYawJitter = recoilYawJitter;
+            RecoilRecoverRate = recoilRecoverRate;
+            AdsFrames = adsFrames;
+        }
+    }
+
+    /// <summary>武器展示分类规格（由 `tb_weapon_category` 投影，背包页与局内 B 面板共用单源）。</summary>
+    public readonly struct WeaponCategorySpec
+    {
+        public readonly int Id;
+        public readonly int Slot;
+        public readonly string Archetype;
+        public readonly string NameKey;
+        public readonly int Order;
+
+        public WeaponCategorySpec(int id, int slot, string archetype, string nameKey, int order)
+        {
+            Id = id;
+            Slot = slot;
+            Archetype = archetype ?? string.Empty;
+            NameKey = nameKey ?? string.Empty;
+            Order = order;
         }
     }
 
     /// <summary>对局武器表现目录（`tbweapon` 表现列投影；缺表/测试装配回落 <see cref="Default"/>）。</summary>
     public sealed class WeaponPresentationCatalog
     {
-        public const string WeaponsContentDir = "Assets/LiteGame/Battle/Content/Weapons";
-        public const string FireSfxDir = "Assets/ShareResource/Sound/Weapon/Fire";
-        public const string EquipSfxDir = "Assets/ShareResource/Sound/Weapon/Mechanical";
+        public const string WeaponsContentDir = LiteGame.App.Contracts.AssetKeys.Battle.WeaponsContentDir;
+        public const string FireSfxDir = LiteGame.App.Contracts.AssetKeys.Audio.FireSfxDir;
+        public const string EquipSfxDir = LiteGame.App.Contracts.AssetKeys.Audio.EquipSfxDir;
 
         private readonly Dictionary<int, WeaponVisualSpec> _byId;
         private readonly WeaponVisualSpec[] _specs;
+        private readonly WeaponCategorySpec[] _categories;
 
-        public WeaponPresentationCatalog(IReadOnlyList<WeaponVisualSpec> specs)
+        public WeaponPresentationCatalog(IReadOnlyList<WeaponVisualSpec> specs,
+            IReadOnlyList<WeaponCategorySpec> categories = null)
         {
             if (specs == null) throw new ArgumentNullException(nameof(specs));
             _byId = new Dictionary<int, WeaponVisualSpec>(specs.Count);
@@ -67,9 +110,31 @@ namespace LiteGame.Battle.Combat.Weapons.Presentation
                 list.Add(spec);
             }
             _specs = list.ToArray();
+            if (categories != null && categories.Count > 0)
+            {
+                var cats = new List<WeaponCategorySpec>(categories);
+                cats.Sort((a, b) => a.Slot != b.Slot ? a.Slot.CompareTo(b.Slot) : a.Order.CompareTo(b.Order));
+                _categories = cats.ToArray();
+            }
+            else
+            {
+                _categories = DefaultCategories;
+            }
         }
 
         public IReadOnlyList<WeaponVisualSpec> Specs => _specs;
+        public IReadOnlyList<WeaponCategorySpec> Categories => _categories;
+
+        private static readonly WeaponCategorySpec[] DefaultCategories =
+        {
+            new WeaponCategorySpec(1, 0, "rifle", "UI.WeaponCategory.Rifle", 1),
+            new WeaponCategorySpec(2, 0, "shotgun", "UI.WeaponCategory.Shotgun", 2),
+            new WeaponCategorySpec(3, 0, "sniper", "UI.WeaponCategory.Sniper", 3),
+            new WeaponCategorySpec(4, 0, "smg", "UI.WeaponCategory.Smg", 4),
+            new WeaponCategorySpec(5, 0, "lmg", "UI.WeaponCategory.Lmg", 5),
+            new WeaponCategorySpec(6, 1, "pistol", "UI.WeaponCategory.Pistol", 1),
+            new WeaponCategorySpec(7, 2, "melee", "UI.WeaponCategory.Melee", 1),
+        };
 
         public bool TryGet(int weaponDefId, out WeaponVisualSpec spec) => _byId.TryGetValue(weaponDefId, out spec);
 
@@ -107,7 +172,12 @@ namespace LiteGame.Battle.Combat.Weapons.Presentation
                 laserSight: true,
                 recoilBack: 0.035f,
                 recoilPitchDeg: 2.8f,
-                partTravel: 0.045f),
+                partTravel: 0.045f,
+                displayName: "M4A1",
+                recoilPitchPerShot: 0.55f,
+                recoilYawJitter: 0.22f,
+                recoilRecoverRate: 9f,
+                adsFrames: 15),
             new WeaponVisualSpec(
                 weaponDefId: 1,
                 archetype: "shotgun",
@@ -120,7 +190,13 @@ namespace LiteGame.Battle.Combat.Weapons.Presentation
                 laserSight: false,
                 recoilBack: 0.075f,
                 recoilPitchDeg: 7.5f,
-                partTravel: 0.09f),
+                partTravel: 0.09f,
+                displayName: "BENELLI M4",
+                slot: 0,
+                recoilPitchPerShot: 2.2f,
+                recoilYawJitter: 0.6f,
+                recoilRecoverRate: 7f,
+                adsFrames: 14),
         });
     }
 

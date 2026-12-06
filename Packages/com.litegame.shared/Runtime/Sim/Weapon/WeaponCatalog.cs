@@ -21,11 +21,20 @@ namespace LiteSim.Weapon
         /// <summary>行回填（装载期唯一写入窗；重复 id 覆盖）。id 越界忽略并返回 false。</summary>
         public bool SetRow(int id, int damage, int rpm, int magazineSize, int reserveAmmo, int maxReserveAmmo,
             int reloadFrames, float range, float spread, int pellets, int switchFrames, bool automatic,
-            bool boltAction = false, bool isMelee = false, int slot = 0)
+            bool boltAction = false, bool isMelee = false, int slot = 0,
+            float falloffStart = 0f, float falloffEnd = 0f, float minDamageRatio = 1f,
+            float moveSpeedScale = 1f, float aimMoveSpeedScale = 1f, int fireStanceFrames = 0,
+            float headMult = 2f, float limbMult = 1f,
+            float hipSpread = 0f, float firstShotSpread = 0f, float hipMinSpread = 0f,
+            float moveSpreadWeight = 0f, int bloomPerShot = 0, int bloomDecayPerFrame = 0,
+            int pelletCenterCount = 0, float pelletCenterSpreadRatio = 0.35f, bool shellReload = false, int adsFrames = 0)
         {
             if (id < 0 || id >= MaxRows) return false;
             _defs[id] = new WeaponDef(id, damage, rpm, magazineSize, reserveAmmo, maxReserveAmmo, reloadFrames,
-                range, spread, pellets, switchFrames, automatic, boltAction, isMelee, slot);
+                range, spread, pellets, switchFrames, automatic, boltAction, isMelee, slot,
+                falloffStart, falloffEnd, minDamageRatio, moveSpeedScale, aimMoveSpeedScale, fireStanceFrames,
+                headMult, limbMult, hipSpread, firstShotSpread, hipMinSpread, moveSpreadWeight,
+                bloomPerShot, bloomDecayPerFrame, pelletCenterCount, pelletCenterSpreadRatio, shellReload, adsFrames);
             _has[id] = true;
             _count++;
             return true;
@@ -76,7 +85,11 @@ namespace LiteSim.Weapon
                 var table = new WeaponCatalog();
                 WeaponDef d = WeaponCatalogPort.DefaultRifle;
                 table.SetRow(d.Id, d.Damage, d.Rpm, d.MagazineSize, d.ReserveAmmo, d.MaxReserveAmmo, d.ReloadFrames,
-                    d.Range, d.Spread, d.Pellets, d.SwitchFrames, d.Automatic);
+                    d.Range, d.Spread, d.Pellets, d.SwitchFrames, d.Automatic, d.BoltAction, d.IsMelee, d.Slot,
+                    d.FalloffStart, d.FalloffEnd, d.MinDamageRatio, d.MoveSpeedScale, d.AimMoveSpeedScale,
+                    d.FireStanceFrames, d.HeadMult, d.LimbMult, d.HipSpread, d.FirstShotSpread, d.HipMinSpread,
+                    d.MoveSpreadWeight, d.BloomPerShot, d.BloomDecayPerFrame,
+                    d.PelletCenterCount, d.PelletCenterSpreadRatio, d.ShellReload, d.AdsFrames);
                 table.SetSlotDefault(0, d.Id);
                 return table;
             }

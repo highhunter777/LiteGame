@@ -12,7 +12,7 @@ using Server.Features.Diagnostics;
 using Server.Features.Room.Kernel;
 using Server.Features.Room.Kernel.Diagnostics;
 using Xunit;
-using LiteSim.Diagnostics;
+using LiteSync.Diagnostics;
 using LiteSim.Match;
 using LiteSim.World;
 

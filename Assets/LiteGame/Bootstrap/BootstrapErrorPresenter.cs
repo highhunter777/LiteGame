@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using LiteFramework.Core.Errors;
 using LiteFramework.Core.Logging;
-using LiteFramework.Hosting.Recovery;
+using LiteFramework.Services.Recovery;
 
 
 namespace LiteGame.Bootstrap

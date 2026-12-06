@@ -4,7 +4,7 @@ using LiteSim.Combat;
 using System;
 using System.Collections;
 using LiteFramework;
-using LiteGame.App.Startup;
+using LiteGame.App.Boot;
 using LiteSim;
 using LiteTesting;
 using NUnit.Framework;
@@ -15,13 +15,13 @@ using LiteGame.Battle.World.View;
 using LiteGame.Dev.Cheats;
 using LiteGame.Dev.LocalTest;
 using LiteGame.App;
-using LiteGame.App.GameFlow.Stages;
-using LiteGame.App.GameFlow.Recovery;
+using LiteGame.App.Flow.Stages;
+using LiteGame.App.Flow.Recovery;
 using LiteGame.Bootstrap;
 using LiteFramework.Core.Clock;
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Fsm;
-using LiteFramework.Hosting.Lifecycle;
+using LiteFramework.Adapters.Unity;
 using LiteGame.HotFramework.Audio;
 using LiteFramework.Services.Content.Loading;
 using LiteGame.HotFramework.Vfx;
@@ -38,7 +38,7 @@ namespace LiteGame.Tests.UI.PlayMode
         private const float ZeroTimeout = 2f;         // 离场后计数归零的观察窗
 
         private GameEntry _entry;
-        private CompositionRoot _root;
+        private GameApp _root;
         private StageMachine<ProcedureId, ProcedureArgs> _fsm;
 
         [UnitySetUp]
@@ -64,7 +64,7 @@ namespace LiteGame.Tests.UI.PlayMode
             TestModeRuntime.Current.AutoHeadshot = false;
             TestModeRuntime.Current.Active = false;
 
-            CompositionRoot releasedRoot = _root;
+            GameApp releasedRoot = _root;
             var releasedStats = _root?.Stats;
             IContentService releasedContent = _root?.Content;
             // 引导件 DontDestroyOnLoad：销毁它触发 AppLifetime 的优雅关闭（逆序模块关闭 + 根作用域释放）。
@@ -81,7 +81,6 @@ namespace LiteGame.Tests.UI.PlayMode
             Assert.IsNotNull(releasedRoot, "释放探针必须观测已创建的组合根");
             Assert.IsEmpty(releasedRoot.Stats, "关停后统计投影必须归零");
             Assert.IsEmpty(releasedStats, "旧统计视图不得继续持有已关闭服务");
-            Assert.IsNull(releasedRoot.Entities, "关停后实体内核必须释放");
             Assert.IsNull(releasedRoot.PrefabLeases, "关停后prefab租约缓存必须释放");
             Assert.IsNull(releasedRoot.UI, "关停后UI根必须释放");
             Assert.IsNull(releasedRoot.Scenes, "关停后场景句柄必须释放");
@@ -124,7 +123,7 @@ namespace LiteGame.Tests.UI.PlayMode
                     var uiClock = (GameClock)ui;
                     expectedWorldDelta = world.Paused ? 0f : Math.Min(Time.unscaledDeltaTime, worldClock.MaxDelta) * world.TimeScale;
                     expectedUIDelta = ui.Paused ? 0f : Math.Min(Time.unscaledDeltaTime, uiClock.MaxDelta) * ui.TimeScale;
-                    events.PublishQueued(new FrameSignal());
+                    dispatcher.Post(() => events.Publish(new FrameSignal()));
                 });
                 yield return WaitUntil(() => observed, ZeroTimeout, "Dispatcher 到时钟再到 EventBus 的帧序未执行");
             }
@@ -133,7 +132,7 @@ namespace LiteGame.Tests.UI.PlayMode
             {
                 beforeWorld = world.Now;
                 beforeUI = ui.Now;
-                _entry.GetComponent<AppLifetime>().OnApplicationQuit();
+                _entry.OnApplicationQuit();
                 cancelled = true;
             });
             yield return WaitUntil(() => cancelled, ZeroTimeout, "未执行帧内取消");
@@ -150,8 +149,8 @@ namespace LiteGame.Tests.UI.PlayMode
             if (_entry == null) return false;
             if (_root == null)
             {
-                if (!(_entry.Entry is ClientEntry product)) return false;
-                _root = product.Composition;
+                if (!(_entry.App is GameApp product)) return false;
+                _root = product;
             }
             if (_fsm == null) _fsm = _root.Procedures;
             return _fsm != null && _fsm.Started;
@@ -238,15 +237,15 @@ namespace LiteGame.Tests.UI.PlayMode
                 _ownsBoot = true;
                 yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Boot", UnityEngine.SceneManagement.LoadSceneMode.Additive);
                 float deadline = UnityEngine.Time.realtimeSinceStartup + 100f;
-                LiteGame.App.Startup.CompositionRoot root = null;
+                GameApp root = null;
                 UnityEngine.UI.Button train = null;
                 UnityEngine.UI.Button offline = null;
                 while (UnityEngine.Time.realtimeSinceStartup < deadline)
                 {
                     game = UnityEngine.Object.FindFirstObjectByType<GameEntry>();
-                    if (game?.Entry is ClientEntry entry && entry.Procedures.Current == ProcedureId.Main)
+                    if (game?.App is GameApp entry && entry.Procedures.Current == ProcedureId.Main)
                     {
-                        root = entry.Composition;
+                        root = entry;
                         train = FindLiveButton("Btn_Train", false);
                         offline = FindLiveButton("Btn_Offline", false);
                         if (train != null || offline != null) break;
@@ -269,13 +268,13 @@ namespace LiteGame.Tests.UI.PlayMode
                 {
                     adsObserver.Bind(root);
                     if (root != null && root.Procedures.Current == ProcedureId.Battle
-                        && root.BattleViews.LastCreated is global::LiteGame.Battle.World.View.Presentation.Assembly.BattleViewRig built
+                        && root.BattleViews.LastCreated is global::LiteGame.Battle.World.View.Presentation.Assembly.BattleViewGroup built
                         && built.IsBuilt && built.EntityView.LocalEntityId != 0) break;
                     yield return null;
                 }
                 Assert.IsNotNull(root);
                 Assert.AreEqual(ProcedureId.Battle, root.Procedures.Current);
-                var rig = root.BattleViews.LastCreated as global::LiteGame.Battle.World.View.Presentation.Assembly.BattleViewRig;
+                var rig = root.BattleViews.LastCreated as global::LiteGame.Battle.World.View.Presentation.Assembly.BattleViewGroup;
                 Assert.IsNotNull(rig); Assert.IsTrue(rig.IsBuilt);
                 Assert.IsInstanceOf<LiteGame.Battle.Combat.Input.Presentation.NewInputIntentSource>(root.Input.Source);
                 var playerCamera = System.Array.Find(UnityEngine.Object.FindObjectsByType<Cinemachine.CinemachineVirtualCamera>(
@@ -358,7 +357,7 @@ namespace LiteGame.Tests.UI.PlayMode
                 while ((!root.Input.IsBlocked || FindLiveButton("Btn_Close", false) == null) && UnityEngine.Time.realtimeSinceStartup < deadline) yield return null;
                 Assert.IsTrue(root.Input.IsBlocked, "Real ESC must open the production menu and modal input gate");
                 Assert.AreEqual(UnityEngine.CursorLockMode.None, UnityEngine.Cursor.lockState, "Modal must unlock the production pointer");
-                var settingsPage = FindLiveButton("Btn_Close").GetComponentInParent<global::LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsLogic>();
+                var settingsPage = FindLiveButton("Btn_Close").GetComponentInParent<global::LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsView>();
                 Assert.IsNotNull(settingsPage);
                 var buttons = settingsPage.GetComponentsInChildren<UnityEngine.UI.Button>(false);
                 int checkedButtons = 0;
@@ -435,7 +434,7 @@ namespace LiteGame.Tests.UI.PlayMode
             private readonly System.Collections.Generic.List<string> _stages = new System.Collections.Generic.List<string>();
             private static readonly System.Reflection.BindingFlags PrivateInstance = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
             private static readonly System.Reflection.FieldInfo ActionsField = typeof(LiteGame.Battle.Combat.Input.Presentation.NewInputIntentSource).GetField("_actions", PrivateInstance);
-            private CompositionRoot _root;
+            private GameApp _root;
             private UnityEngine.InputSystem.Mouse _mouse;
             private UnityEngine.InputSystem.InputAction _aim;
             private Cinemachine.CinemachineVirtualCamera _playerCamera, _aimCamera;
@@ -477,7 +476,7 @@ namespace LiteGame.Tests.UI.PlayMode
                 UnityEngine.InputSystem.InputSystem.onAfterUpdate += AfterInput;
                 UnityEngine.Rendering.RenderPipelineManager.beginFrameRendering += BeforeRender;
             }
-            internal void Bind(CompositionRoot root)
+            internal void Bind(GameApp root)
             {
                 if (!_active) return;
                 _root = root;
@@ -488,9 +487,9 @@ namespace LiteGame.Tests.UI.PlayMode
                     _actionId = _aim?.id.ToString(); _assetId = wrapper?.asset.GetInstanceID() ?? 0;
                     _sourceType = source.GetType().FullName;
                 }
-                if (_gate == null && root?.BattleViews?.LastCreated is BattleViewRig rig && rig.IsBuilt)
+                if (_gate == null && root?.BattleViews?.LastCreated is BattleViewGroup rig && rig.IsBuilt)
                 {
-                    var look = typeof(BattleViewRig).GetField("_lookController", PrivateInstance).GetValue(rig);
+                    var look = typeof(BattleViewGroup).GetField("_lookController", PrivateInstance).GetValue(rig);
                     var driver = look.GetType().GetField("_aimBlend", PrivateInstance).GetValue(look);
                     _gate = driver.GetType().GetField("_gate", PrivateInstance).GetValue(driver);
                     var type = _gate.GetType(); _held = type.GetField("_held", PrivateInstance); _previous = type.GetField("_prevRaw", PrivateInstance);
@@ -538,7 +537,7 @@ namespace LiteGame.Tests.UI.PlayMode
                         var authority = context.AuthorityState;
                         if (authority != null) { row.authorityFrame = authority.Frame; if (authority.TryResolve(row.entity, out int slot)) row.authorityAim = (authority.Entities[slot].Flags & LiteSim.World.EntityFlags.Aiming) != 0; }
                     }
-                    var view = (_root?.BattleViews?.LastCreated as BattleViewRig)?.EntityView;
+                    var view = (_root?.BattleViews?.LastCreated as BattleViewGroup)?.EntityView;
                     if (view != null) { row.viewFrame = view.RenderFrame; if (view.TryGetSlot(view.LocalEntityId, out int slot)) row.viewAim = view.IsAiming(slot); }
                     if (_gate != null)
                     { row.gateHeld = (bool)_held.GetValue(_gate); row.gateRaw = (bool)_previous.GetValue(_gate); row.gateOnSeconds = (float)_onSeconds.GetValue(_gate); row.gateDefer = (float)_defer.GetValue(_gate); }

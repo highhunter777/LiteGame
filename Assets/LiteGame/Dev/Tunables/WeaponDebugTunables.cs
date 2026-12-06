@@ -8,7 +8,7 @@ using UnityEngine;
 using LiteGame;
 using LiteGame.Dev.Cheats;
 using LiteGame.Dev.LocalTest;
-using LiteGame.App.Startup.Development;
+using LiteGame.App.Boot;
 using LiteGame.Dev.Tunables;
 using LiteSim.Match;
 

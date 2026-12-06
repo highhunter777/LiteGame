@@ -1,3 +1,4 @@
+using LiteMath;
 using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.App.Contracts;
 using System;
@@ -7,7 +8,6 @@ using LiteFramework;
 using LiteGame.HotFramework.UI.Runtime;
 using LiteSim;
 using LiteSim.Input;
-using LiteSim.Determinism;
 using UnityEngine;
 using LiteGame.App.UI;
 using LiteFramework.Adapters.Unity;

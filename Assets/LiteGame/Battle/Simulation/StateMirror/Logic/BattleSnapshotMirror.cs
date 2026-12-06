@@ -1,5 +1,5 @@
 using System;
-using LiteCodec.Snapshot;
+using LiteSync.Snapshot;
 using LiteGame.Battle.Session.Logic.Contracts;
 using LiteGame.Battle.Simulation.Prediction.Logic;
 using LiteSim.Pipeline;

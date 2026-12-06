@@ -1,90 +1,45 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using LiteFramework.Core.Logging;
 
 namespace LiteFramework.Core.Event
 {
-    /// <summary>
-    /// 强类型事件通道。
-    /// </summary>
+    /// <summary>引用型事件通道：按注册序同步派发、外层复用快照、支持嵌套重入防环。</summary>
     internal sealed class EventChannel<T> : IEventChannel where T : class
     {
-        private static readonly Action<T>[] Empty = new Action<T>[0];
-
-        private readonly struct Sub
-        {
-            public readonly Action<T> Handler;
-            public readonly int Priority;
-            public Sub(Action<T> handler, int priority) { Handler = handler; Priority = priority; }
-        }
-
-        private readonly bool _warnDuplicateSubscribe;   // 重复订阅告警（开发形态；由 EventBus.StrictMode 创建时传入）
-        private readonly List<Sub> _subs = new List<Sub>(4);
-
-        /// <param name="warnDuplicateSubscribe">同一委托重复订阅时告警（开发形态开；发布形态关）。</param>
-        public EventChannel(bool warnDuplicateSubscribe = false)
-        {
-            _warnDuplicateSubscribe = warnDuplicateSubscribe;
-        }
-        private Action<T>[] _snapshot = Empty;
-        private int _depth;                                  // 嵌套派发深度
-        private long _published;                              // 累计派发（含无订阅者——"空转"诊断信号）
-        private long _errors;                                 // 订阅者异常累计（健康度：抓订阅者里的坏代码）
+        private const int MaxDepth = 16;
+        private readonly List<Action<T>> _subs = new List<Action<T>>(4);
+        private Action<T>[] _snapshot = Array.Empty<Action<T>>();
+        private int _depth;
 
         public int SubscriberCount => _subs.Count;
-        public Type EventType => typeof(T);
-        public long PublishedCount => _published;
-        public long DispatchErrors => _errors;
+
+        public void Add(Action<T> handler) => _subs.Add(handler);
+
+        public void Remove(Delegate handler)
+        {
+            if (handler is Action<T> typed) _subs.Remove(typed);
+        }
 
         public void Clear()
         {
             _subs.Clear();
-            _snapshot = Empty;
+            _snapshot = Array.Empty<Action<T>>();
             _depth = 0;
         }
 
-        /// <summary>有序插入：插到首个"优先级严格更大"的条目之前——同优先级保持注册序（稳定排序）。
-        /// Debug 三宏下同一委托重复订阅 → Log.Warning（不抛——多实例订阅者复用同一静态方法是合法形态，§3.4）。</summary>
-        public void Add(Action<T> handler, int priority)
+        public void Publish(T e)
         {
-            if (_warnDuplicateSubscribe)
-                for (int i = 0; i < _subs.Count; i++)
-                    if (_subs[i].Handler == handler)
-                        Log.Warning($"重复订阅（多实例复用同一委托合法，但通常是遗忘注销的信号）: {typeof(T).Name}", LogTag.Event);
-            int insertAt = _subs.Count;
-            for (int i = 0; i < _subs.Count; i++)
-            {
-                if (_subs[i].Priority > priority) { insertAt = i; break; }
-            }
-            _subs.Insert(insertAt, new Sub(handler, priority));
-        }
-
-        /// <summary>不存在的 handler = no-op。与 SubscriptionBag 的"违例必炸"相反: 事件注销时机与帧时序交叠, 迟到无害。</summary>
-        public void Remove(Action<T> handler)
-        {
-            for (int i = 0; i < _subs.Count; i++)
-                if (_subs[i].Handler == handler) { _subs.RemoveAt(i); return; }
-        }
-
-        /// <summary>返回是否派发给了订阅者（StrictMode 判定用）。</summary>
-        public bool Publish(T e)
-        {
-            _published++;
             int n = _subs.Count;
-            if (n == 0) return false;
+            if (n == 0) return;
+            if (_depth >= MaxDepth)
+            {
+                Log.Error($"EventBus 重入深度达到上限（{MaxDepth}），疑似事件环: {typeof(T).Name}", LogTag.Event);
+                return;
+            }
 
-            Action<T>[] buf;
-            if (_depth == 0)
-            {
-                if (_snapshot.Length < n) _snapshot = new Action<T>[n];   // 增长式复用
-                buf = _snapshot;
-            }
-            else
-            {
-                buf = new Action<T>[n];   // 嵌套不借用外层缓冲（否则内外互相干扰;嵌套罕见,临时分配可接受）
-            }
-            for (int i = 0; i < n; i++) buf[i] = _subs[i].Handler;                // 快照
+            Action<T>[] buf = _depth == 0 ? Buffer(n) : new Action<T>[n];
+            for (int i = 0; i < n; i++) buf[i] = _subs[i];
 
             _depth++;
             try
@@ -92,67 +47,33 @@ namespace LiteFramework.Core.Event
                 for (int i = 0; i < n; i++)
                 {
                     try { buf[i](e); }
-                    catch (Exception ex) { _errors++; Log.Error(ex, $"Event.{typeof(T).Name}"); }  // 单订阅者不炸派发链
+                    catch (Exception ex) { Log.Error(ex, $"Event.{typeof(T).Name}"); }
                 }
             }
             finally { _depth--; }
-            return true;
+        }
+
+        private Action<T>[] Buffer(int n)
+        {
+            if (_snapshot.Length < n) _snapshot = new Action<T>[n];
+            return _snapshot;
         }
     }
 
-    /// <summary>值型信号通道：同步派发、异常上抛中断、同优先级注册序。</summary>
+    /// <summary>值型信号通道：按注册序零拷贝同步派发，订阅者异常上抛。</summary>
     internal sealed class SignalChannel<T> : IEventChannel where T : struct
     {
-        private readonly struct Sub
-        {
-            public readonly SignalHandler<T> Handler;
-            public readonly int Priority;
-            public Sub(SignalHandler<T> handler, int priority) { Handler = handler; Priority = priority; }
-        }
-
-        private readonly List<Sub> _subs = new List<Sub>(4);
+        private readonly List<SignalHandler<T>> _subs = new List<SignalHandler<T>>(4);
         private SignalHandler<T>[] _snapshot = Array.Empty<SignalHandler<T>>();
-        private long _published;
         private int _depth;
 
         public int SubscriberCount => _subs.Count;
-        public Type EventType => typeof(T);
-        public long PublishedCount => _published;
-        public long DispatchErrors { get; private set; }
 
-        /// <summary>有序插入：插到首个“优先级严格更大”的条目之前（同优先级保持注册序）。</summary>
-        public void Add(SignalHandler<T> handler, int priority)
+        public void Add(SignalHandler<T> handler) => _subs.Add(handler);
+
+        public void Remove(Delegate handler)
         {
-            int insertAt = _subs.Count;
-            for (int i = 0; i < _subs.Count; i++)
-                if (_subs[i].Priority > priority) { insertAt = i; break; }
-            _subs.Insert(insertAt, new Sub(handler, priority));
-        }
-
-        /// <summary>不存在的 handler = no-op（注销时机与帧时序交叠，迟到无害）。</summary>
-        public void Remove(SignalHandler<T> handler)
-        {
-            for (int i = 0; i < _subs.Count; i++)
-                if (_subs[i].Handler == handler) { _subs.RemoveAt(i); return; }
-        }
-
-        /// <summary>派发：外层复用快照缓冲，嵌套派发临时分配（避免内外互相干扰）。</summary>
-        public void Publish(in T signal)
-        {
-            _published++;
-            int n = _subs.Count;
-            if (n == 0) return;
-
-            SignalHandler<T>[] buf = _depth == 0 ? Buffer(n) : new SignalHandler<T>[n];
-            for (int i = 0; i < n; i++) buf[i] = _subs[i].Handler;
-
-            _depth++;
-            try
-            {
-                for (int i = 0; i < n; i++) buf[i](in signal);   // 上抛：首个异常即中断派发链
-            }
-            catch { DispatchErrors++; throw; }
-            finally { _depth--; }
+            if (handler is SignalHandler<T> typed) _subs.Remove(typed);
         }
 
         public void Clear()
@@ -160,6 +81,22 @@ namespace LiteFramework.Core.Event
             _subs.Clear();
             _snapshot = Array.Empty<SignalHandler<T>>();
             _depth = 0;
+        }
+
+        public void Publish(in T signal)
+        {
+            int n = _subs.Count;
+            if (n == 0) return;
+
+            SignalHandler<T>[] buf = _depth == 0 ? Buffer(n) : new SignalHandler<T>[n];
+            for (int i = 0; i < n; i++) buf[i] = _subs[i];
+
+            _depth++;
+            try
+            {
+                for (int i = 0; i < n; i++) buf[i](in signal);
+            }
+            finally { _depth--; }
         }
 
         private SignalHandler<T>[] Buffer(int n)

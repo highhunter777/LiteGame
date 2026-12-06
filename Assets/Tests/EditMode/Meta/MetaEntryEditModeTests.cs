@@ -3,7 +3,8 @@ using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.Business.Lobby.Rooms.Logic;
 using LiteGame.Business.Lobby.Rooms.Logic.Contracts;
 using LiteGame.Business.Lobby.Rooms.Logic.Http;
-using LiteGame.App.Startup;
+using LiteGame.App.Boot;
+using LiteGame.App.Domains;
 using LiteGame.Business.Lobby.Records.Logic;
 using LiteGame.Business.Lobby.Records.Logic.Contracts;
 using LiteGame.App.Contracts.BattleLifecycle;
@@ -29,8 +30,7 @@ using UnityEngine.TestTools;
 using LiteFramework.Core.Event;
 using LiteFramework.Core.Logging;
 using LiteFramework.Core.Scope;
-using LiteFramework.Hosting.Identity;
-using LiteFramework.Services.Content.Patch;
+using LiteFramework.Services.Identity;
 
 
 
@@ -145,6 +145,58 @@ namespace LiteGame.Tests.EditMode
                 return Complete(AuthLost ? AuthLostCall<IReadOnlyList<MatchRecordInfo>>() : Records, ct);
             }
 
+            public UniTask<MetaCall<CustomRoomView>> CreateCustomRoomAsync(string accessToken, string buildHash, int mapId = 0,
+                int expectedPlayers = 0, string template = null, string gmKey = null, CancellationToken ct = default)
+            {
+                CreateRoomCalls++;
+                SeenAccessToken = accessToken;
+                SeenBuildHash = buildHash;
+                SeenMapId = mapId;
+                SeenExpectedPlayers = expectedPlayers;
+                SeenTemplate = template;
+                SeenGmKey = gmKey;
+                SeenCreateToken = ct;
+                return Complete(AuthLost ? AuthLostCall<CustomRoomView>() : MetaCall<CustomRoomView>.OkResult(
+                    new CustomRoomView { RoomId = "Room-Create", Status = "waiting", MapId = mapId, ExpectedPlayers = expectedPlayers }), ct);
+            }
+
+            public UniTask<MetaCall<CustomRoomView>> JoinCustomRoomAsync(string accessToken, string roomId, string buildHash,
+                CancellationToken ct = default)
+            {
+                SeenAccessToken = accessToken;
+                SeenRoomId = roomId;
+                SeenBuildHash = buildHash;
+                return Complete(AuthLost ? AuthLostCall<CustomRoomView>() : MetaCall<CustomRoomView>.OkResult(
+                    new CustomRoomView { RoomId = roomId ?? "Room-Join", Status = "waiting" }), ct);
+            }
+
+            public UniTask<MetaCall<bool>> LeaveCustomRoomAsync(string accessToken, CancellationToken ct = default)
+                => Complete(AuthLost ? AuthLostCall<bool>() : MetaCall<bool>.OkResult(true), ct);
+
+            public UniTask<MetaCall<CustomRoomView>> GetCurrentCustomRoomAsync(string accessToken, CancellationToken ct = default)
+                => Complete(AuthLost ? AuthLostCall<CustomRoomView>() : MetaCall<CustomRoomView>.OkResult(
+                    new CustomRoomView { Status = "none" }), ct);
+
+            public UniTask<MetaCall<CustomRoomView>> StartCustomRoomAsync(string accessToken, string buildHash,
+                CancellationToken ct = default)
+                => Complete(AuthLost ? AuthLostCall<CustomRoomView>() : MetaCall<CustomRoomView>.OkResult(
+                    new CustomRoomView { RoomId = "Room-Start", Status = "starting" }), ct);
+
+            public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>> CreatePartyAsync(string accessToken, int modeId, CancellationToken ct = default)
+                => Complete(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>), ct);
+            public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>> JoinPartyAsync(string accessToken, string partyCode, CancellationToken ct = default)
+                => Complete(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>), ct);
+            public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>> LeavePartyAsync(string accessToken, CancellationToken ct = default)
+                => Complete(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>), ct);
+            public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>> GetPartyAsync(string accessToken, CancellationToken ct = default)
+                => Complete(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>), ct);
+            public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.MatchTicketStatus>> EnqueueMatchAsync(string accessToken, int modeId, string buildHash, string partyId = null, CancellationToken ct = default)
+                => Complete(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.MatchTicketStatus>), ct);
+            public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.MatchTicketStatus>> CancelMatchAsync(string accessToken, string ticketId = null, CancellationToken ct = default)
+                => Complete(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.MatchTicketStatus>), ct);
+            public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.MatchTicketStatus>> PollMatchStatusAsync(string accessToken, CancellationToken ct = default)
+                => Complete(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.MatchTicketStatus>), ct);
+
             private static MetaCall<T> AuthLostCall<T>()
                 => MetaCall<T>.Failed(MetaFailure.Rejected(MetaErrorCodes.HttpUnauthorized,
                     MetaErrorCodes.Unauthorized, "令牌失效"));
@@ -177,6 +229,9 @@ namespace LiteGame.Tests.EditMode
             public UniTask<BattleLaunchResult> CreateTestRoomAsync(int mapId, string roomKey,
                 CancellationToken ct = default)
                 => UniTask.FromResult(BattleLaunchResult.Success("Room-Create"));
+
+            public BattleLaunchResult EnterWithTicket(string address, string roomId, string ticket)
+                => BattleLaunchResult.Success(roomId);
         }
 
         private sealed class CapturingSink : ILogSink
@@ -193,19 +248,19 @@ namespace LiteGame.Tests.EditMode
             public void Dispose() => DisposeCount++;
         }
 
-        /// <summary>真实装配：RootScope + 显式依赖 + AccountDomain + MetaLoginService + 门面 + 票据源。</summary>
+        /// <summary>真实装配：RootScope + 显式依赖 + AccountService + MetaLoginService + 门面 + 票据源。</summary>
         private sealed class AccountRig : IDisposable
         {
             public readonly ClientScope RootScope = new ClientScope("Root");
             public readonly EventBus Events = new EventBus();
             public readonly FakeMetaClient Client;
             public readonly FakeAccountReentry Reentry = new();
-            public readonly IdentityContext Identity;
+            public readonly ClientIdentity Identity;
             public readonly MetaLoginService Login;
-            public readonly AccountDomain Domain;
-            public readonly AccountLogin AccountLogin;
+            public readonly AccountService Domain;
+            public readonly IAccountLogin AccountLogin;
             public readonly LobbyAccountSession LobbyAccount;
-            public readonly AccountTicketSource Tickets;
+            public readonly ILobbyAccountSession Tickets;
             public readonly global::LiteGame.Business.Lobby.Rooms.Logic.LobbySession Facade;
             public readonly IRecordsQuery Records;
 
@@ -217,14 +272,14 @@ namespace LiteGame.Tests.EditMode
 
                 RootScope.Register(Events);
                 Events.Subscribe<AccountAuthLostEvent>(evt => Reentry.ReturnToLoginAsync(evt.Reason));
-                Domain = new AccountDomain(RootScope, Login, Events);
-                AccountLogin = new AccountLogin(Domain, Login);
+                Domain = new AccountService(RootScope, Login, Events);
+                AccountLogin = Domain;
                 LobbyAccount = new LobbyAccountSession(configured ? Client : null, Identity, Domain);
                 RootScope.Register(Domain);
 
-                Tickets = new AccountTicketSource(Domain, LobbyAccount, Login);
-                Facade = new global::LiteGame.Business.Lobby.Rooms.Logic.LobbySession(Domain, Login, LobbyAccount, new FakeBattleLauncher());
-                Records = RecordsModule.CreateQuery(Login, LobbyAccount);
+                Tickets = LobbyAccount;
+                Facade = new global::LiteGame.Business.Lobby.Rooms.Logic.LobbySession(Domain, LobbyAccount, new FakeBattleLauncher());
+                Records = RecordsModule.CreateQuery(LobbyAccount);
             }
 
             public bool Login2() => AccountLogin.GuestLoginAsync().GetAwaiter().GetResult().Ok;
@@ -233,7 +288,7 @@ namespace LiteGame.Tests.EditMode
             {
                 global::LiteGame.Business.Lobby.Rooms.Logic.Contracts.ILobbyAccountSession account = LobbyAccount;
                 Assert.IsNotNull(account,
-                    "登录后账户会话必须可解析（AccountDomain.Open 直接持有 MetaAccountSession）");
+                    "登录后账户会话必须可解析（AccountService.Open 直接持有 MetaAccountSession）");
                 return account;
             }
 
@@ -286,15 +341,14 @@ namespace LiteGame.Tests.EditMode
             }
         }
 
-        private static IdentityContext IdentityOf() => new IdentityContext(
-            new BuildIdentity(LiteProtocol.BuildHash.Value, "0.1.0", "WindowsPlayer", string.Empty, 5),
-            new SchemaIdentity(0, 0, 0, ActivationRecord.CurrentSchemaVersion));
+        private static ClientIdentity IdentityOf() => new ClientIdentity(
+            LiteProtocol.BuildHash.Value, "0.1.0", "WindowsPlayer");
 
-        private static global::LiteGame.Business.Lobby.Rooms.Logic.Http.LobbyAccountSession NewAccountSession(FakeMetaClient client, IdentityContext identity,
+        private static global::LiteGame.Business.Lobby.Rooms.Logic.Http.LobbyAccountSession NewAccountSession(FakeMetaClient client, ClientIdentity identity,
             string accountId, string accessToken, string template = null, string gmKey = null,
             IEventBus events = null)
         {
-            var domain = new AccountDomain(new ClientScope("AccountSessionTest"), events: events);
+            var domain = new AccountService(new ClientScope("AccountSessionTest"), events: events);
             if (accountId != null) domain.Open(accountId, accessToken);
             return new global::LiteGame.Business.Lobby.Rooms.Logic.Http.LobbyAccountSession(client, identity, domain, template, gmKey);
         }
@@ -303,7 +357,7 @@ namespace LiteGame.Tests.EditMode
         public void 账户域_缺根作用域构造即失败()
         {
             using var root = new ClientScope("Root");
-            Assert.Throws<ArgumentNullException>(() => new AccountDomain(null));
+            Assert.Throws<ArgumentNullException>(() => new AccountService(null));
             Assert.AreEqual(0, root.OwnedCount);
         }
 
@@ -317,13 +371,11 @@ namespace LiteGame.Tests.EditMode
             events.Subscribe<AccountRevokedEvent>(e => trail.Add("revoke:" + e.AccountId + ":" + e.Reason));
             events.Subscribe<AccountClosedEvent>(e => trail.Add("close:" + e.AccountId + ":" + e.Reason));
 
-            using var domain = new AccountDomain(root, events: events);
+            using var domain = new AccountService(root, events: events);
             domain.Open(AccountId, AccessToken);
             domain.Revoke(AccountCloseReason.AuthLost);
             domain.Close(AccountCloseReason.Logout);
 
-            Assert.AreEqual(0, trail.Count, "领域事件需经排空派发");
-            events.DrainDomainEvents();
             CollectionAssert.AreEqual(
                 new[] { "open:" + AccountId, "revoke:" + AccountId + ":AuthLost", "close:" + AccountId + ":Logout" },
                 trail);
@@ -381,7 +433,7 @@ namespace LiteGame.Tests.EditMode
             Assert.IsFalse(create.Ok);
             Assert.AreEqual("entry.not-configured", create.Failure.Code);
 
-            MetaResult<IReadOnlyList<MetaRecordRow>> records = rig.Records.ListRecordsAsync().GetAwaiter().GetResult();
+            MetaCall<IReadOnlyList<MetaRecordRow>> records = rig.Records.ListRecordsAsync().GetAwaiter().GetResult();
             Assert.IsFalse(records.Ok, "未配置：战绩查询同样显性失败");
             Assert.AreEqual("entry.not-configured", records.Reason, "失败优先级：NotConfigured > NotLoggedIn");
 
@@ -528,15 +580,15 @@ namespace LiteGame.Tests.EditMode
         public void 传输工厂_envelope注入优先_非法键fail_fast抛()
         {
             var good = new MetaEntryConfig { EnvelopeKeyBase64 = Convert.ToBase64String(new byte[32]) };
-            Assert.DoesNotThrow(() => ProductTransportFactory.CreateTransport(good),
+            Assert.DoesNotThrow(() => BattleTransportFactory.CreateTransport(good),
                 "合法 32 字节 Base64 键可构造信封传输");
 
             var bad = new MetaEntryConfig { EnvelopeKeyBase64 = "not-base64!!" };
-            Assert.Throws<FormatException>(() => ProductTransportFactory.CreateTransport(bad),
+            Assert.Throws<FormatException>(() => BattleTransportFactory.CreateTransport(bad),
                 "非法键当场抛（Convert.FromBase64String）——密钥配错不得静默回落环境变量");
         }
 
-        // ---- 账户域生命周期（真实 RootScope / 根容器 / AccountDomain / 门面）----
+        // ---- 账户域生命周期（真实 RootScope / 根容器 / AccountService / 门面）----
 
         [Test]
         public void 登录开域_直接持有账户会话与作用域()
@@ -550,10 +602,7 @@ namespace LiteGame.Tests.EditMode
             Assert.IsNotNull(rig.Domain.Scope, "账户域必须有独立资源域（ClientScope）");
             Assert.AreEqual("Account", rig.Domain.Scope.Name, "账户域作用域名 = Account");
             Assert.IsFalse(rig.Domain.Scope.IsDisposed, "开启期不得释放");
-
-            var account = rig.Domain.Account;
-            Assert.IsNotNull(account);
-            Assert.IsTrue(account.IsLoggedIn, "每账户会话持令牌");
+            Assert.IsTrue(rig.LobbyAccount.IsLoggedIn, "每账户会话持令牌");
         }
 
         [Test]
@@ -570,7 +619,7 @@ namespace LiteGame.Tests.EditMode
             Assert.IsTrue(scope.IsDisposed, "旧资源域必须释放");
             Assert.AreEqual(0, scope.OwnedCount, "旧资源域登记项清零");
             Assert.IsTrue(rig.Domain.Scope == null || rig.Domain.Scope.IsDisposed, "关闭后不暴露活作用域");
-            Assert.IsTrue(rig.Domain.Account == null || !rig.Domain.Account.IsLoggedIn, "关闭后不暴露可用会话");
+            Assert.IsFalse(rig.LobbyAccount.IsLoggedIn, "关闭后不暴露可用会话");
         }
 
         [Test]
@@ -628,7 +677,7 @@ namespace LiteGame.Tests.EditMode
 
             Assert.IsFalse(rig.Domain.IsOpen, "Open 失败不得留下半开域");
             Assert.IsTrue(rig.Domain.Scope == null || rig.Domain.Scope.IsDisposed, "失败不留活作用域");
-            Assert.IsNull(rig.Domain.Account, "失败不留账户会话");
+            Assert.IsTrue(string.IsNullOrEmpty(rig.Domain.AccountId), "失败不留账户会话");
 
             Assert.IsTrue(rig.Login2(), "失败后仍可重新登录");
             Assert.IsTrue(rig.Domain.IsOpen);
@@ -648,7 +697,7 @@ namespace LiteGame.Tests.EditMode
             rig.Domain.Close(AccountCloseReason.Logout);
 
             Assert.IsTrue(string.IsNullOrEmpty(facade.AccountId), "登出后门面读不到旧账号");
-            MetaResult<IReadOnlyList<MetaRoomRow>> rooms = facade.ListRoomsAsync().GetAwaiter().GetResult();
+            MetaCall<IReadOnlyList<MetaRoomRow>> rooms = facade.ListRoomsAsync().GetAwaiter().GetResult();
             Assert.IsFalse(rooms.Ok, "登出后门面读 NotLoggedIn");
             Assert.AreEqual(NotLoggedInCode, rooms.Reason, "失败码单源（不复制字符串）");
             Assert.AreSame(facade, rig.Facade, "页面持同一门面（不重建）");
@@ -681,7 +730,7 @@ namespace LiteGame.Tests.EditMode
             Assert.IsFalse(sink.Messages.Any(m => m.IndexOf(AccessToken, StringComparison.Ordinal) >= 0),
                 "令牌不得进日志出口（Log.SetSink）");
 
-            foreach (Type port in new[] { typeof(IAccountDomain), typeof(global::LiteGame.Business.Lobby.Rooms.Logic.Contracts.ILobbyAccountSession), typeof(global::LiteGame.Business.Lobby.Rooms.Logic.Contracts.ILobbySession) })
+            foreach (Type port in new[] { typeof(IAccountService), typeof(global::LiteGame.Business.Lobby.Rooms.Logic.Contracts.ILobbyAccountSession), typeof(global::LiteGame.Business.Lobby.Rooms.Logic.Contracts.ILobbySession) })
             {
                 foreach (MemberInfo member in port.GetMembers(BindingFlags.Public | BindingFlags.Instance))
                 {
@@ -707,7 +756,6 @@ namespace LiteGame.Tests.EditMode
 
             for (int i = 0; i < 240; i++)
             {
-                rig.Events.DrainDomainEvents();
                 if (!t1.Status.Equals(UniTaskStatus.Pending) && !t2.Status.Equals(UniTaskStatus.Pending)
                     && !t3.Status.Equals(UniTaskStatus.Pending) && !t4.Status.Equals(UniTaskStatus.Pending)
                     && rig.Reentry.Calls >= 4)
@@ -742,7 +790,7 @@ namespace LiteGame.Tests.EditMode
             // 联机入口已迁入线性组合根（B1b）：账户域在 BuildMeta 内建、登记进**根作用域**——
             // 本用例钉住该形态依赖的唯一框架契约：根作用域释放 = 账户域被兜底关闭。
             var rootScope = new ClientScope("Root");
-            var domain = new AccountDomain(rootScope);
+            var domain = new AccountService(rootScope);
             rootScope.Register(domain);
 
             domain.Open(AccountId, AccessToken);

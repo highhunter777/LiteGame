@@ -33,11 +33,17 @@ namespace Server.Features.Room.Kernel
         /// <summary>房主位（开房者 = 首个入座者；原房主离席时迁移，旧房主断线重连不夺回）。</summary>
         public bool IsOwner { get; private set; }
 
-        public PlayerSession(int playerId, int connectionId)
+        /// <summary>进房票据锁定的局外初始主/副武器 id（-1 = 未指定，StartMatch 首次 Spawn 时一次性灌入）。</summary>
+        public int InitialPrimaryWeaponId { get; }
+        public int InitialSecondaryWeaponId { get; }
+
+        public PlayerSession(int playerId, int connectionId, int initialPrimaryWeaponId = -1, int initialSecondaryWeaponId = -1)
         {
             PlayerId = playerId;
             ConnectionId = connectionId;
             Phase = SeatPhase.Active;
+            InitialPrimaryWeaponId = initialPrimaryWeaponId;
+            InitialSecondaryWeaponId = initialSecondaryWeaponId;
         }
 
         internal void SetOwner(bool isOwner) => IsOwner = isOwner;

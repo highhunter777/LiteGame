@@ -1,6 +1,6 @@
+using LiteMath;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
-using LiteSim.Determinism;
 using LiteSim.Pipeline;
 using LiteSim.Weapon;
 using LiteSim.World;
@@ -19,9 +19,6 @@ namespace LiteSim.Input
         /// 瞄准点**最小水平距离平方**（0.1 m）：低于它视为退化瞄准点、不派生朝向。
         /// </summary>
         private const float AimPointMinDistanceSquared = 0.01f;
-
-        /// <summary>持匕首移速加成倍率（+12%）。</summary>
-        private const float MeleeMoveSpeedMultiplier = 1.12f;
 
         public static void Run(WorldState s, SimInputFrame[] inputs, in CombatConfig values, WeaponCatalog weapons = null)
         {
@@ -48,18 +45,46 @@ namespace LiteSim.Input
                     continue;
                 }
 
-                bool holdingMelee = weapons != null
-                    && WeaponSystem.IsEquipped(s, slotIndex, weapons, out WeaponDef activeWeapon, out _)
-                    && activeWeapon.IsMelee;
+                WeaponDef activeWeapon = default;
+                bool hasWeapon = weapons != null
+                    && WeaponSystem.IsEquipped(s, slotIndex, weapons, out activeWeapon, out _);
+                bool holdingMelee = hasWeapon && activeWeapon.IsMelee;
 
                 uint buttons = inputs[i].Buttons;
                 // 持近战匕首时右键为重击突刺，不进入枪械 ADS 瞄准态
+                bool wasAiming = (e.Flags & EntityFlags.Aiming) != 0u;
                 bool aiming = !holdingMelee && (buttons & SimInputFrame.ButtonAim) != 0u;
                 bool fireFrame = (buttons & (SimInputFrame.ButtonFire | SimInputFrame.ButtonFireFlag)) != 0u
                     || (holdingMelee && (buttons & SimInputFrame.ButtonAim) != 0u);
 
+                // 开镜速度过渡（轻枪快开镜、重枪慢开镜）：上升沿按武器 AdsFrames 起步，逐帧倒数至 0（完全开镜）。
+                ref EntityInternalState internalState = ref s.Internals[slotIndex];
+                int adsFrames = hasWeapon ? activeWeapon.AdsFrames : 0;
+                if (adsFrames <= 0 || !aiming)
+                {
+                    if (adsFrames <= 0)
+                    {
+                        internalState.AdsTransitionRemaining = 0;
+                    }
+                    else
+                    {
+                        int back = internalState.AdsTransitionRemaining + 2;
+                        internalState.AdsTransitionRemaining = back > adsFrames ? (byte)adsFrames : (byte)back;
+                    }
+                }
+                else
+                {
+                    if (!wasAiming && internalState.AdsTransitionRemaining == 0)
+                        internalState.AdsTransitionRemaining = (byte)adsFrames;
+                    if (internalState.AdsTransitionRemaining > 0)
+                        internalState.AdsTransitionRemaining--;
+                }
+
                 // **瞄准帧与开火帧都置满同一个驻留窗**（判据与朝向派生同一条——射击语境单源）： 扣扳机即进语境、**不问武器门结果**——空仓/换弹/冷却/切枪中被拦的扣扳机同置窗； 若朝向认开火帧而窗不认，身体转向准星但表现语境缺席（视图 MoveBlend 无方向性。）。
-                if (aiming || fireFrame) e.FireStanceFrames = (byte)values.FireStanceFrames;
+                if (aiming || fireFrame)
+                    e.FireStanceFrames = hasWeapon
+                        ? activeWeapon.ResolveFireStanceFrames(values.FireStanceFrames)
+                        : (byte)values.FireStanceFrames;
 
                 // 射击语境单源（瞄准 ∨ 开火驻留窗）——朝向派生与限速共用同一条判据。
                 bool combatContext = aiming || e.FireStanceFrames > 0;
@@ -109,11 +134,13 @@ namespace LiteSim.Input
                 }
                 // else：静止且无语境 → 保持上一帧（不更新）
 
-                // 移动：持近战匕首享 +12% 移速加成；枪械射击语境（瞄准 ∨ 开火窗）→ 限速走路档；否则全速。
+                // 移动：按武器定制移速倍率（近战匕首无射击降速；枪械射击语境按 aim_move_speed_scale 限速）。
                 // 着地直写目标速度；滞空按 AirControl 平滑转向（保留起跳动量，同时允许空中微调落点）。
+                float moveScale = hasWeapon && activeWeapon.MoveSpeedScale > 0f ? activeWeapon.MoveSpeedScale : 1f;
+                float aimScale = hasWeapon && activeWeapon.AimMoveSpeedScale > 0f ? activeWeapon.AimMoveSpeedScale : 1f;
                 float speed = holdingMelee
-                    ? values.MoveSpeed * MeleeMoveSpeedMultiplier
-                    : (combatContext ? values.AimMoveSpeed : values.MoveSpeed);
+                    ? values.MoveSpeed * moveScale
+                    : (combatContext ? values.AimMoveSpeed * aimScale : values.MoveSpeed * moveScale);
                 float targetVx = inputs[i].MoveX * speed;
                 float targetVz = inputs[i].MoveZ * speed;
                 bool airborne = (e.Flags & EntityFlags.Airborne) != 0u;

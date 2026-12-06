@@ -1,8 +1,8 @@
-using LiteCodec.Snapshot;
-using LiteSim.Determinism;
+using LiteMath;
+using LiteSync.Snapshot;
 using LiteSim.Pipeline;
 using LiteSim.World;
-using LiteSim.World.Aoi;
+using LiteSync.Aoi;
 using Xunit;
 
 namespace LiteNet.Tests

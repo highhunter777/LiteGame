@@ -53,9 +53,11 @@ TOOL = 'build-hash'
 ROOT = repo_root()
 SHARED_RUNTIME = 'Packages/com.litegame.shared/Runtime'
 SHARED_TARGETS = [
+    f'{SHARED_RUNTIME}/Math',
     f'{SHARED_RUNTIME}/Sim',
     f'{SHARED_RUNTIME}/Protocol',
     f'{SHARED_RUNTIME}/Codec',
+    f'{SHARED_RUNTIME}/Sync',
     f'{SHARED_RUNTIME}/Net/Security',
     'Assets/GameData/Generated',
 ]

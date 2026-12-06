@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using LiteFramework;
-using LiteFramework.Hosting.Identity;
+using LiteFramework.Services.Identity;
 using LiteFramework.Core.Logging;
 
 
@@ -21,7 +21,7 @@ namespace LiteGame.Battle.Session.Online.Logic.Diagnostics
         public static string CaptureUnityException(BattleDiagnosticsBundleWriter writer, string condition,
             string stackTrace, UnityEngine.LogType type, string matchId, int frame,
             long localEntityId, int reconcileCount, uint configDigest,
-            DiagnosticIdentity? identity = null)
+            ClientIdentity identity = null)
         {
             if (writer == null) throw new ArgumentNullException(nameof(writer));
             if (type != UnityEngine.LogType.Exception && type != UnityEngine.LogType.Assert) return null;
@@ -42,11 +42,11 @@ namespace LiteGame.Battle.Session.Online.Logic.Diagnostics
 
         public static string Capture(BattleDiagnosticsBundleWriter writer, string reason, string matchId, int frame,
             long localEntityId, int reconcileCount, uint configDigest, string extraJson = null,
-            DiagnosticIdentity? identity = null)
+            ClientIdentity identity = null)
         {
             if (writer == null) throw new ArgumentNullException(nameof(writer));
             if (!writer.CanAccept(matchId)) return null;
-            DiagnosticIdentity diag = identity ?? DiagnosticIdentity.Unknown;
+            ClientIdentity diag = identity ?? ClientIdentity.Unknown;
 
             var logs = new List<string>();
             foreach (LogEntry entry in Log.Recent)

@@ -5,8 +5,9 @@ using LiteSim;
 using LiteSim.Combat;
 using LiteSim.Weapon;
 using LiteSim.Input;
-using LiteSim.Map;
-using LiteSim.Replay;
+using LiteSim.Map;
+
+using LiteSync.Replay;
 using LiteSim.Pipeline;
 using LiteSim.World;
 
@@ -44,7 +45,7 @@ namespace Server.Features.Room.Kernel
         private readonly WeaponCatalog _weapons;
 
         /// <summary>历史输入：玩家 → 帧号 → 该帧实际消费的输入（窗口容量 = LagCompHistory + 1）。</summary>
-        private readonly global::LiteSim.Replay.InputFrameHistory[] _history;
+        private readonly global::LiteSync.Replay.InputFrameHistory[] _history;
         /// <summary>权威态暂存（回溯前拷贝、回溯后还原——复用一份，零运行期分配）。</summary>
         private readonly WorldState _scratch;
         /// <summary>单系统执行用的输入槽（长度 = 玩家数，只放开火者那一条——其余玩家不参与判定）。</summary>
@@ -69,8 +70,8 @@ namespace Server.Features.Room.Kernel
             _scratch = new WorldState();
             _fireInputs = new SimInputFrame[playerCount];
             _historyCapacity = SimConstants.LagCompHistory + 1;
-            _history = new global::LiteSim.Replay.InputFrameHistory[playerCount];
-            for (int i = 0; i < playerCount; i++) _history[i] = new global::LiteSim.Replay.InputFrameHistory(_historyCapacity, playerCount);
+            _history = new global::LiteSync.Replay.InputFrameHistory[playerCount];
+            for (int i = 0; i < playerCount; i++) _history[i] = new global::LiteSync.Replay.InputFrameHistory(_historyCapacity, playerCount);
         }
 
         /// <summary>

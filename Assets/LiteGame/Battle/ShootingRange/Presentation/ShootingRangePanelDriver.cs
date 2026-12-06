@@ -1,4 +1,7 @@
 using System;
+using LiteFramework.Core.Event;
+using LiteFramework.Services.Presentation;
+using LiteFramework.Core.Scope;
 using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.Battle.Combat.Input.Presentation;
 using LiteGame.Battle.Session.Local.Logic.Contracts;
@@ -7,10 +10,15 @@ using UnityEngine.UI;
 namespace LiteGame.Battle.ShootingRange.Presentation
 {
     /// <summary>
-    /// 产品级单人靶场训练面板驱动（驱动 <c>Hud_ShootingRangePanel.prefab</c>，禁止运行时自建视觉节点；按 CapsLock 或点击角标展开/收起）。
+    /// 产品级单人靶场训练面板表现组件（驱动 <c>Hud_ShootingRangePanel.prefab</c>；按 CapsLock 或点击角标展开/收起）。
     /// </summary>
-    internal sealed class ShootingRangePanelDriver : IDisposable
+    internal sealed class ShootingRangePanelDriver : IPresentationComponent
     {
+        public PresentationPhase Phase => PresentationPhase.Hud;
+        public int Order => 80;
+
+        public void Attach(IEventBus events, SubscriptionBag subscriptions) { }
+        void IPresentationComponent.Tick(float deltaSeconds) => Tick();
         private const string BlockerName = "ShootingRangePanel";
 
         private readonly IShootingRangeControl _control;
@@ -45,10 +53,11 @@ namespace LiteGame.Battle.ShootingRange.Presentation
             Bind(_view.RefillButton, () => { _control.RefillPlayer(); RefreshLabels(); });
             Bind(_view.TestProtectionButton, () => { _control.TriggerProtection(5f); RefreshLabels(); });
             Bind(_view.ResetRangeButton, () => { _control.ResetRange(); RefreshLabels(); });
-            Bind(_view.Slot0WeaponButton, () => { _control.CycleSlotWeapon(0); RefreshLabels(); });
-            Bind(_view.Slot1WeaponButton, () => { _control.CycleSlotWeapon(1); RefreshLabels(); });
+            // 靶场换枪已统一收口到局内 [B] 键武器选择面板，旧轮询换枪按钮退役隐藏。
+            if (_view.Slot0WeaponButton != null) _view.Slot0WeaponButton.gameObject.SetActive(false);
+            if (_view.Slot1WeaponButton != null) _view.Slot1WeaponButton.gameObject.SetActive(false);
 
-            _input?.RegisterBlocker(new IntentGate.BlockerKey(BlockerName, "TrainingPanelOpen"), () => _expanded);
+            _input?.RegisterBlocker(new InputBlocker.BlockerKey(BlockerName, "TrainingPanelOpen"), () => _expanded);
             RefreshLabels();
         }
 

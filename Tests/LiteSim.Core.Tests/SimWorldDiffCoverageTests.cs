@@ -1,13 +1,13 @@
+using LiteMath;
 using LiteSim.World;
 using LiteSim.Weapon;
-using LiteSim.Determinism;
 using System;
 using System.Reflection;
 using LiteSim;
 using Xunit;
 using LiteSim.Action;
 using LiteSim.Combat;
-using LiteSim.Diagnostics;
+using LiteSync.Diagnostics;
 using LiteSim.Inventory;
 using LiteSim.Match;
 using LiteSim.Pipeline;

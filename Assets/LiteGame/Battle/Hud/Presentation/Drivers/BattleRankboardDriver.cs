@@ -1,5 +1,7 @@
+using LiteFramework.Core.Event;
+using LiteFramework.Services.Presentation;
+using LiteFramework.Core.Scope;
 using LiteGame.Battle.Settlement.Ranking.Logic;
-using LiteGame.HotFramework.UI.Pages;
 using System;
 using LiteFramework;
 using LiteSim;
@@ -13,10 +15,15 @@ using LiteSim.Pipeline;
 namespace LiteGame.Battle.Hud.Presentation.Drivers
 {
     /// <summary>
-    /// 局内排行榜驱动（排行榜批）。
+    /// 局内排行榜表现组件。
     /// </summary>
-    public sealed class BattleRankboardDriver : IDisposable, IHudDriver
+    public sealed class BattleRankboardDriver : IPresentationComponent
     {
+        public PresentationPhase Phase => PresentationPhase.Hud;
+        public int Order => 20;
+
+        public void Attach(IEventBus events, SubscriptionBag subscriptions) { }
+        void IPresentationComponent.Tick(float deltaSeconds) => Tick();
         /// <summary>格数（= <c>eight</c> 房间模板上限——>8 人裁剪，见审计登记）。</summary>
         public const int CellCount = 8;
 
@@ -93,8 +100,6 @@ namespace LiteGame.Battle.Hud.Presentation.Drivers
         }
 
         /// <summary>每渲染帧（视图状态的消费者——同面板/准心/激光同拍）。</summary>
-        void IHudDriver.Tick(float deltaSeconds) => Tick();
-
         public void Tick()
         {
             if (_disposed) return;

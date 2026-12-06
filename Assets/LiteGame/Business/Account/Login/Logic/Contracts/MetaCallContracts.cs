@@ -74,12 +74,13 @@ namespace LiteGame.Business.Account.Login.Logic.Contracts
             => new MetaFailure { Kind = MetaFailureKind.InvalidResponse, HttpStatus = 0, Detail = detail ?? "" };
     }
 
-    /// <summary>单次 Meta 调用的结果（Ok=true 时 Value 有效；否则 Failure 有效）。</summary>
+    /// <summary>单次 Meta 调用的结果（Ok=true 时 Value 有效；否则 Failure / Reason 有效）。</summary>
     public sealed class MetaCall<T>
     {
         public bool Ok { get; }
         public T Value { get; }
         public MetaFailure Failure { get; }
+        public string Reason => Ok ? null : MetaFailure.GetReason(Failure);
 
         private MetaCall(bool ok, T value, MetaFailure failure)
         {
@@ -92,23 +93,8 @@ namespace LiteGame.Business.Account.Login.Logic.Contracts
 
         public static MetaCall<T> Failed(MetaFailure failure)
             => new MetaCall<T>(false, default, failure ?? throw new ArgumentNullException(nameof(failure)));
-    }
 
-    /// <summary>Meta 调用结果：失败给稳定 reason 文本（消费方据此选文案键，不匹配原文）。</summary>
-    public readonly struct MetaResult<T>
-    {
-        public readonly bool Ok;
-        public readonly string Reason;
-        public readonly T Value;
-
-        private MetaResult(bool ok, T value, string reason)
-        {
-            Ok = ok;
-            Value = value;
-            Reason = reason;
-        }
-
-        public static MetaResult<T> Success(T value) => new MetaResult<T>(true, value, null);
-        public static MetaResult<T> Fail(string reason) => new MetaResult<T>(false, default, reason ?? "Internal");
+        public static MetaCall<T> Fail(string reason)
+            => Failed(MetaFailure.Rejected(0, reason ?? "Internal", reason ?? "Internal"));
     }
 }

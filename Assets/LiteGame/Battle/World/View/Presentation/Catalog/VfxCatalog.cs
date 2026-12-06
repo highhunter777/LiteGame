@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using LiteFramework;
-
+using LiteGame.App.Contracts;
 using LiteGame.HotFramework.Vfx;
 
 
@@ -14,7 +14,7 @@ namespace LiteGame.Battle.World.View.Presentation.Catalog
         /// <summary>
         /// 特效 prefab 根目录（与《联机Demo美术资源清单》§0-6 的 `fx_` 命名约定配套）。
         /// </summary>
-        public const string DefaultRoot = "Assets/LiteGame/Battle/Content/FX/";
+        public const string DefaultRoot = AssetKeys.Battle.FxRoot;
 
         private readonly Dictionary<string, VfxDef> _defs = new Dictionary<string, VfxDef>(16);
         private readonly string _root;
@@ -36,7 +36,7 @@ namespace LiteGame.Battle.World.View.Presentation.Catalog
         {
             if (string.IsNullOrEmpty(name)) return default;
             if (_defs.TryGetValue(name, out var def)) return def;
-            return new VfxDef(name, VfxCategories.Default, _root + name + ".prefab");
+            return new VfxDef(name, VfxCategory.Default, _root + name + ".prefab");
         }
     }
 }

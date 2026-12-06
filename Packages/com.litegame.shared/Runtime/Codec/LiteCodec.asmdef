@@ -3,6 +3,7 @@
   "rootNamespace": "LiteCodec",
   "references": [
     "LiteProtocol",
+    "LiteMath",
     "LiteSim"
   ],
   "includePlatforms": [],

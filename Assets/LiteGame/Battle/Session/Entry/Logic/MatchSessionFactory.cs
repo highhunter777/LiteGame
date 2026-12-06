@@ -11,7 +11,7 @@ using LiteSim;
 using LiteSim.Map;
 
 using LiteFramework.Core.Scope;
-using LiteFramework.Hosting.Identity;
+using LiteFramework.Services.Identity;
 using LiteSim.Match;
 
 namespace LiteGame.Battle.Session.Entry.Logic
@@ -55,7 +55,7 @@ namespace LiteGame.Battle.Session.Entry.Logic
         public bool TestRoom { get; }
 
         /// <summary>本局规则持有件（与本地服权威侧同实例；常规房 = null）。
-        /// 随会话显式移交给 Battle（`BattleDomainFactory` → `BattleContext`），不经静态登记口。</summary>
+        /// 随会话显式移交给 Battle（`BattleSessionFactory` → `BattleContext`），不经静态登记口。</summary>
         public MatchTestRules Rules { get; }
 
         private bool _disposed;
@@ -85,7 +85,7 @@ namespace LiteGame.Battle.Session.Entry.Logic
     {
         private readonly ClientScope _rootScope;
         private readonly Func<bool, MatchTransport> _transportFactory;
-        private readonly HandshakeIdentity _handshake;
+        private readonly ClientIdentity _handshake;
         private readonly IBattleClientFactory _battleClients;
         private readonly Func<int, MapData> _maps;
         private readonly Func<int, int> _resolveMapId;
@@ -95,7 +95,7 @@ namespace LiteGame.Battle.Session.Entry.Logic
         /// <param name="maps">地图提供委托（装配根从 <c>IMapProvider</c> 投影；本工厂不依赖 Map 域类型）。</param>
         /// <param name="resolveMapId">地图行键裁决委托（装配根绑单源裁决，与场景装载同键）。</param>
         public MatchSessionFactory(ClientScope rootScope,
-            Func<bool, MatchTransport> transportFactory, HandshakeIdentity handshake,
+            Func<bool, MatchTransport> transportFactory, ClientIdentity handshake,
             IBattleClientFactory battleClients, Func<int, MapData> maps, Func<int, int> resolveMapId,
             Func<ClientScope> parentScopeProvider = null)
         {

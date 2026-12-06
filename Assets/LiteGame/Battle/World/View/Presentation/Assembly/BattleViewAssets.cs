@@ -1,3 +1,4 @@
+using LiteGame.Battle.Combat.Characters.Presentation;
 using LiteGame.Battle.Combat.Characters.Presentation.Profiles;
 using LiteGame.Battle.Combat.Weapons.Presentation;
 using LiteGame.Battle.Hud.Presentation.Model;
@@ -26,24 +27,15 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
     /// </summary>
     internal sealed class BattleViewAssets
     {
-        /// <summary>玩家实体 prefab（内容包路径；资源缺失时**无角色视图**——不造占位替身）。</summary>
-        internal const string EntityPrefab = BattleEntityView.DefaultEntityPrefab;
+        internal const string EntityPrefab = AssetKeys.Battle.DefaultEntityPrefab;
+        internal const string LaserSightPrefab = AssetKeys.Battle.LaserSightPrefab;
+        internal const string DamageNumberPrefab = AssetKeys.Battle.DamageNumberPrefab;
 
-        /// <summary>瞄准激光束 prefab（内容包路径：Assets/FX 归置副本 fx_lazer_sight——KriptoFX Lazer 单源）。</summary>
-        internal const string LaserSightPrefab = "Assets/LiteGame/Battle/Content/FX/fx_lazer_sight.prefab";
-
-        /// <summary>伤害数字底件 prefab（世界空间 TMP 飘字；实例由驱动按预算逐条实例化）。</summary>
-        internal const string DamageNumberPrefab = "Assets/LiteGame/Battle/Content/FX/fx_damage_number.prefab";
-
-        /// <summary>出生无敌保护贴身流光材质（FX 域；<c>Custom/FX/BodyGlow</c>）。</summary>
-        private const string BodyGlowMaterialPath = "Assets/LiteGame/Battle/Content/FX/fx_bodyglow.mat";
-
-        /// <summary>伤害数字逐档材质（黑描边+软影+按档光晕；面部颜色归顶点渐变，不进材质）。
-        /// **四档路径与 builder（AgentScripts/BuildDamageNumberAssets）单源同串**——任缺整组不注入。</summary>
-        private const string DamageNumberMatCaused = "Assets/LiteGame/Battle/Content/FX/fx_damage_number_caused.mat";
-        private const string DamageNumberMatCausedCrit = "Assets/LiteGame/Battle/Content/FX/fx_damage_number_caused_crit.mat";
-        private const string DamageNumberMatReceived = "Assets/LiteGame/Battle/Content/FX/fx_damage_number_received.mat";
-        private const string DamageNumberMatReceivedCrit = "Assets/LiteGame/Battle/Content/FX/fx_damage_number_received_crit.mat";
+        private const string BodyGlowMaterialPath = AssetKeys.Battle.BodyGlowMaterial;
+        private const string DamageNumberMatCaused = AssetKeys.Battle.DamageNumberMatCaused;
+        private const string DamageNumberMatCausedCrit = AssetKeys.Battle.DamageNumberMatCausedCrit;
+        private const string DamageNumberMatReceived = AssetKeys.Battle.DamageNumberMatReceived;
+        private const string DamageNumberMatReceivedCrit = AssetKeys.Battle.DamageNumberMatReceivedCrit;
 
         private readonly IContentService _content;
         private readonly ClientScope _viewScope;
@@ -73,6 +65,8 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
         public AssetLease<Material> BodyGlowMaterialLease { get; private set; }
         public AssetLease<GameObject> DamageNumberLease { get; private set; }
         public DamageNumberMaterialSet DamageNumberMaterials { get; private set; }
+        public WeaponReloadAudioPreset ReloadAudioPreset { get; private set; }
+        public CharacterMovementAudioPreset MovementAudioPreset { get; private set; }
         public IReadOnlyList<AssetLease<AudioClip>> AudioLeases => _audioLeases;
         public IReadOnlyDictionary<int, GameObject> WeaponPrefabs => _weaponPrefabs;
         public IReadOnlyDictionary<string, RuntimeAnimatorController> ArchetypeControllers => _archetypeControllers;
@@ -134,6 +128,8 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
             BodyGlowMaterialLease = null;
             DamageNumberLease = null;
             DamageNumberMaterials = null;
+            ReloadAudioPreset = null;
+            MovementAudioPreset = null;
             _audioLeases.Clear();
             _weaponPrefabs.Clear();
             _archetypeControllers.Clear();
@@ -326,6 +322,18 @@ namespace LiteGame.Battle.World.View.Presentation.Assembly
                 ThrowIfCancellationRequested(ct);
                 if (lease != null) _audioLeases.Add(lease);
             }
+
+            AssetLease<WeaponReloadAudioPreset> reloadLease = await AcquireAsync<WeaponReloadAudioPreset>(
+                WeaponReloadAudioPreset.DefaultAssetLocation,
+                "武器换弹音效预设缺失/加载失败，换弹音效降级", null, ct);
+            ThrowIfCancellationRequested(ct);
+            ReloadAudioPreset = reloadLease?.Asset;
+
+            AssetLease<CharacterMovementAudioPreset> movementLease = await AcquireAsync<CharacterMovementAudioPreset>(
+                CharacterMovementAudioPreset.DefaultAssetLocation,
+                "角色移动音效预设缺失/加载失败，脚步/浮空音效降级", null, ct);
+            ThrowIfCancellationRequested(ct);
+            MovementAudioPreset = movementLease?.Asset;
         }
     }
 }

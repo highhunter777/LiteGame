@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using LiteFramework.Services.Content.Loading;
-using LiteFramework.Services.Entity;
+using LiteFramework.Services.Pool;
 using LiteTesting.Unity;
 using NUnit.Framework;
 using UnityEngine;
@@ -71,51 +71,6 @@ namespace LiteGame.Tests.EditMode.Shared
             Assert.AreEqual(0, cache.HeldLocations);
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void EntityShutdownDestroysOnlyOwnedRootAndEveryActiveInstance(bool injectRoot)
-        {
-            int before = Resources.FindObjectsOfTypeAll<Transform>().Count(t => t.name == GameObjectPool.RootName);
-            var external = injectRoot ? Scope.CreateGameObject("ExternalPoolRoot").transform : null;
-            var prefab = Scope.CreateGameObject("entity-template");
-            var service = new EntityService((path, ct) => UniTask.FromResult(prefab), external);
-            var first = service.ShowAsync("one").GetAwaiter().GetResult();
-            var second = service.ShowAsync("two").GetAwaiter().GetResult();
-            Assert.IsNotNull(first.GameObject);
-            Assert.IsNotNull(second.GameObject);
-            service.Shutdown();
-            Assert.IsTrue(first.GameObject == null);
-            Assert.IsTrue(second.GameObject == null);
-            Assert.AreEqual(0, service.ActiveCount);
-            Assert.AreEqual(0, service.PooledTotal);
-            Assert.AreEqual(before, Resources.FindObjectsOfTypeAll<Transform>().Count(t => t.name == GameObjectPool.RootName));
-            if (injectRoot) Assert.IsTrue(external != null);
-            Assert.DoesNotThrow(service.Shutdown);
-        }
-
-        private sealed class ThrowOnDispose : IDisposable
-        {
-            internal int Calls;
-            public void Dispose() { Calls++; throw new ApplicationException("owned failure"); }
-        }
-
-        [Test]
-        public void EntityShutdownContinuesAfterEachOwnedCleanupFailure()
-        {
-            var prefab = Scope.CreateGameObject("cleanup-template");
-            var service = new EntityService((path, ct) => UniTask.FromResult(prefab));
-            var first = service.ShowAsync("one").GetAwaiter().GetResult();
-            var second = service.ShowAsync("two").GetAwaiter().GetResult();
-            var one = first.Scope.Register(new ThrowOnDispose());
-            var two = second.Scope.Register(new ThrowOnDispose());
-            var error = Assert.Throws<AggregateException>(service.Shutdown);
-            Assert.AreEqual(2, error.Flatten().InnerExceptions.Count);
-            Assert.AreEqual(1, one.Calls);
-            Assert.AreEqual(1, two.Calls);
-            Assert.IsTrue(first.GameObject == null && second.GameObject == null);
-            Assert.AreEqual(0, service.ActiveCount);
-            Assert.DoesNotThrow(service.Shutdown);
-        }
         [Test]
         public void ConcurrentPrefabRequestsRetainOneLeaseAndReturnDuplicateBeforeReleaseAll()
         {
@@ -134,25 +89,5 @@ namespace LiteGame.Tests.EditMode.Shared
             cache.ReleaseAll();
             Assert.AreEqual(2, content.Released);
         }
-
-        [Test]
-        public void EntityOnEnableShutdownReentryCannotPublishOrLeakBorrowedInstance()
-        {
-            var prefab = Scope.CreateGameObject("reentry-prefab");
-            var service = new EntityService((path, ct) => UniTask.FromResult(prefab));
-            var first = service.ShowAsync("same").GetAwaiter().GetResult();
-            var instance = first.GameObject;
-            var probe = instance.AddComponent<LiteGame.Tests.EditMode.PoolEnableProbe>();
-            service.Hide(first.Id);
-            probe.Enabled = service.Shutdown;
-            Assert.Throws<ObjectDisposedException>(() => service.ShowAsync("same").GetAwaiter().GetResult());
-            Assert.IsTrue(service.IsShutdown);
-            Assert.AreEqual(0, service.ActiveCount);
-            Assert.AreEqual(0, service.InFlightCount);
-            Assert.AreEqual(0, service.PooledTotal);
-            Assert.IsTrue(instance == null);
-            Assert.DoesNotThrow(service.Shutdown);
-        }
-
     }
 }

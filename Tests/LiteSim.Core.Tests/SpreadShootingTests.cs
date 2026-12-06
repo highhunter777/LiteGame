@@ -1,10 +1,10 @@
+using LiteMath;
 using LiteSim.Combat.Config;
 using LiteSim.Combat.Events;
 using LiteSim.Combat;
 using LiteSim.Weapon;
 using LiteSim.Input;
 using LiteSim.Pipeline;
-using LiteSim.Determinism;
 using LiteSim.Map;
 using LiteSim;
 using Xunit;
@@ -76,7 +76,7 @@ namespace LiteSim.Tests
         }
 
         [Fact]
-        public void 散布0_直射命中_随机仅伤害浮动一笔()
+        public void 散布0_直射命中_无伤害浮动零随机消耗()
         {
             var (world, shooter, _, _) = SpawnPair(20f);
             ulong rng0 = world.RngState;
@@ -86,7 +86,7 @@ namespace LiteSim.Tests
 
             Assert.Equal(1, CountKind(world, FrameEventKind.Fire, FrameEventKind.Fire));
             Assert.Equal(1, CountKind(world, FrameEventKind.Hit, FrameEventKind.Crit));
-            Assert.Equal(Advance(rng0, 0, 1), world.RngState);       // spread=0 ⇒ 无散布笔，仅命中 ±1 一笔
+            Assert.Equal(rng0, world.RngState);       // spread=0 且已取消伤害浮动 ⇒ 零随机消耗
         }
 
         [Fact]
@@ -123,7 +123,7 @@ namespace LiteSim.Tests
             Assert.Equal(8, CountKind(world, FrameEventKind.Hit, FrameEventKind.Crit));        // 8 弹丸各自命中
 
             int sum = HitValueSum(world);
-            Assert.InRange(sum, 8 * (8 - 1), 8 * (8 + 1));                                      // 每弹丸 8±1
+            Assert.Equal(8 * 8, sum);                                                           // 无随机浮动：固定 8×8
             Assert.Equal(1000 - sum, world.Entities[targetSlot].Hp);                            // 伤害合计 = HP 扣减
 
             // 弹药/序号：一次扣扳机只消费一发（8 弹丸共享该发）
@@ -131,8 +131,8 @@ namespace LiteSim.Tests
             Assert.Equal(7, w.MagAmmo);
             Assert.Equal(1, w.ShotSeq);
 
-            // 随机消费：8 弹丸 × 2 笔 + 8 命中 × 1 笔
-            Assert.Equal(Advance(rng0, 8, 8), world.RngState);
+            // 随机消费：仅 8 弹丸 × 2 笔散布偏转（无伤害浮动随机消费）
+            Assert.Equal(Advance(rng0, 8, 0), world.RngState);
             _ = target;
         }
 

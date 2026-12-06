@@ -21,7 +21,7 @@ namespace LiteGame.Business.Lobby.Rooms.Logic.Http
     /// <summary>
     /// 大厅 HTTP 能力：房间、票据与战绩；传输与错误分类复用 MetaHttpClient。
     /// </summary>
-    public sealed class LobbyMetaClient : ILobbyMetaClient, IMatchmakingMetaClient
+    public sealed class LobbyMetaClient : ILobbyMetaClient
     {
         private readonly MetaHttpClient _http;
         private readonly MetaJson _json;
@@ -100,6 +100,39 @@ namespace LiteGame.Business.Lobby.Rooms.Logic.Http
 
         public UniTask<MetaCall<MatchTicketStatus>> PollMatchStatusAsync(string accessToken, CancellationToken ct = default)
             => _http.SendAsync("GET", MetaWireEndpoints.MatchPoll, null, accessToken, _json.ParseMatchTicketStatus, ct);
+
+        public UniTask<MetaCall<CustomRoomView>> CreateCustomRoomAsync(string accessToken, string buildHash, int mapId = 0,
+            int expectedPlayers = 0, string template = null, string gmKey = null, CancellationToken ct = default)
+        {
+            string body = _json.BuildCreateRoomRequest(_requestIdFactory(), buildHash ?? "", mapId, expectedPlayers,
+                template, gmKey);
+            return _http.SendAsync("POST", MetaWireEndpoints.CustomRoomCreate, body, accessToken,
+                _json.ParseCustomRoomView, ct);
+        }
+
+        public UniTask<MetaCall<CustomRoomView>> JoinCustomRoomAsync(string accessToken, string roomId, string buildHash,
+            CancellationToken ct = default)
+        {
+            string body = _json.BuildCustomRoomJoinRequest(_requestIdFactory(), roomId ?? "", buildHash ?? "");
+            return _http.SendAsync("POST", MetaWireEndpoints.CustomRoomJoin, body, accessToken,
+                _json.ParseCustomRoomView, ct);
+        }
+
+        public UniTask<MetaCall<bool>> LeaveCustomRoomAsync(string accessToken, CancellationToken ct = default)
+            => _http.SendAsync("POST", MetaWireEndpoints.CustomRoomLeave, "{}", accessToken,
+                _ => MetaCall<bool>.OkResult(true), ct);
+
+        public UniTask<MetaCall<CustomRoomView>> GetCurrentCustomRoomAsync(string accessToken, CancellationToken ct = default)
+            => _http.SendAsync("GET", MetaWireEndpoints.CustomRoomCurrent, null, accessToken,
+                _json.ParseCustomRoomView, ct);
+
+        public UniTask<MetaCall<CustomRoomView>> StartCustomRoomAsync(string accessToken, string buildHash,
+            CancellationToken ct = default)
+        {
+            string body = _json.BuildCustomRoomStartRequest(_requestIdFactory(), buildHash ?? "");
+            return _http.SendAsync("POST", MetaWireEndpoints.CustomRoomStart, body, accessToken,
+                _json.ParseCustomRoomView, ct);
+        }
 
         /// <summary>缺省请求标识（线程安全，与 AccountMetaClient 同源，不依赖 Unity 主线程）。</summary>
         private static string DefaultRequestId() => Guid.NewGuid().ToString("N");

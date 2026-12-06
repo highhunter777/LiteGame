@@ -4,11 +4,12 @@
   <Project Path="../Assets/LiteFramework/LiteFramework.Async.csproj" />
   <Project Path="LiteTesting.Core.Tests/LiteTesting.Core.Tests.csproj" />
   <Project Path="LiteFramework.Core.Tests/LiteFramework.Core.Tests.csproj" />
+  <Project Path="../Packages/com.litegame.shared/Runtime/Math/LiteMath.csproj" />
   <Project Path="../Packages/com.litegame.shared/Runtime/Sim/LiteSim.csproj" />
   <Project Path="../Packages/com.litegame.shared/Runtime/Net/LiteNet.csproj" />
   <Project Path="../Packages/com.litegame.shared/Runtime/Protocol/LiteProtocol.csproj" />
   <Project Path="../Packages/com.litegame.shared/Runtime/Codec/LiteCodec.csproj" />
-  <Project Path="../Assets/Tools/DisciplineScanner/DisciplineScanner.csproj" />
+  <Project Path="../Packages/com.litegame.shared/Runtime/Sync/LiteSync.csproj" />
   <Project Path="../Server/Apps/GameRoom/GameRoom.csproj" />
   <Project Path="../Server/Apps/Meta/Meta.csproj" />
   <Project Path="../Server/Apps/LocalDev/LocalDev.csproj" />

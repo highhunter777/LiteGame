@@ -1,8 +1,8 @@
+using LiteMath;
 using LiteGame.Battle.Combat.Feedback.Presentation;
 using LiteGame.Battle.Combat.Feedback.Presentation.DamageNumbers;
 using LiteGame.Battle.World.View.Presentation.Entities;
 using LiteSim.Combat.Events;
-using LiteSim.Determinism;
 using System.Collections.Generic;
 using LiteFramework;
 using LiteSim;

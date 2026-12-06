@@ -278,6 +278,7 @@ GameObject:
   - component: {fileID: 957947601365933256}
   - component: {fileID: 6620340692906260824}
   - component: {fileID: 2122532548851978443}
+  - component: {fileID: 2758708747288548090}
   m_Layer: 0
   m_Name: Btn_StartMatch
   m_TagString: Untagged
@@ -404,6 +405,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _pressPreset: {fileID: 11400000, guid: d721b83a6a384234d9aa882c76efbe08, type: 2}
   _targetRect: {fileID: 0}
+--- !u!114 &2758708747288548090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1156346703725010634}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c08b05b2ed945e418c696855c15b6f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _clickSound: 2
+  _hoverSound: 0
+  _disabledSound: 7
+  _overridePreset: {fileID: 0}
 --- !u!1 &1233489878814569813
 GameObject:
   m_ObjectHideFlags: 0
@@ -2391,6 +2408,7 @@ GameObject:
   - component: {fileID: 428087951640660965}
   - component: {fileID: 8668089046390680459}
   - component: {fileID: 4078135489369035938}
+  - component: {fileID: 2363888511558900605}
   m_Layer: 0
   m_Name: Clone_Row
   m_TagString: Untagged
@@ -2553,6 +2571,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _pressPreset: {fileID: 11400000, guid: d721b83a6a384234d9aa882c76efbe08, type: 2}
   _targetRect: {fileID: 0}
+--- !u!114 &2363888511558900605
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6201879718469789025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c08b05b2ed945e418c696855c15b6f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _clickSound: 1
+  _hoverSound: 0
+  _disabledSound: 7
+  _overridePreset: {fileID: 0}
 --- !u!1 &6548334044425053714
 GameObject:
   m_ObjectHideFlags: 0
@@ -3286,6 +3320,7 @@ GameObject:
   - component: {fileID: 1927145558323650653}
   - component: {fileID: 8723397584344374519}
   - component: {fileID: 5340554492022617813}
+  - component: {fileID: 6680020142783940268}
   m_Layer: 0
   m_Name: Btn_Leave
   m_TagString: Untagged
@@ -3413,6 +3448,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _pressPreset: {fileID: 11400000, guid: d721b83a6a384234d9aa882c76efbe08, type: 2}
   _targetRect: {fileID: 0}
+--- !u!114 &6680020142783940268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8342271296375484851}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c08b05b2ed945e418c696855c15b6f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _clickSound: 3
+  _hoverSound: 0
+  _disabledSound: 7
+  _overridePreset: {fileID: 0}
 --- !u!1 &8758116189767271765
 GameObject:
   m_ObjectHideFlags: 0

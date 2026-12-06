@@ -9,7 +9,6 @@ using UnityEngine;
 
 using LiteFramework.Core.Logging;
 using LiteFramework.Core.Pool;
-using LiteFramework.Hosting.Lifecycle;
 using LiteSim.Pipeline;
 using LiteSim.World;
 

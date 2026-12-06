@@ -1,14 +1,17 @@
 {
-    "name": "LiteGame.Presentation.Business",
-    "rootNamespace": "LiteGame.Business",
-    "references": [
-        "LiteFramework.Core",
-        "LiteFramework",
-        "LiteGame.App.Contracts",
-        "LiteGame.HotFramework",
-        "LiteGame.Logic.Business",
-        "UniTask",
-        "Unity.TextMeshPro"
-    ],
-    "autoReferenced": false
+  "name": "LiteGame.Presentation.Business",
+  "rootNamespace": "LiteGame.Business",
+  "references": [
+    "LiteFramework.Core",
+    "LiteFramework",
+    "LiteGame.App.Contracts",
+    "LiteGame.HotFramework",
+    "LiteGame.Logic.Business",
+    "LiteSim",
+    "UniTask",
+    "Unity.TextMeshPro",
+    "LiteMath",
+    "LiteSync"
+  ],
+  "autoReferenced": false
 }

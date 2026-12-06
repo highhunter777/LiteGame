@@ -48,36 +48,15 @@ def main(argv=None):
     info("env/restore", f"Restore check | project: {project}")
 
     # 1. Unity project settings & version
-    toolchain_path = project / "Scripts" / "gate" / "toolchain.json"
-    expected = revision = None
-    if toolchain_path.is_file():
-        try:
-            toolchain = json.loads(toolchain_path.read_text(encoding="utf-8"))
-            unity = toolchain.get("unity") or {}
-            expected = unity.get("version")
-            revision = unity.get("revision")
-        except Exception as exc:
-            warn(f"toolchain.json parse failed: {exc}")
-    if not expected:
-        miss("toolchain.json unity.version missing (cannot verify editor identity)")
-
     version_path = project / "ProjectSettings" / "ProjectVersion.txt"
     if version_path.is_file():
         text = version_path.read_text(encoding="utf-8", errors="replace")
         version_match = re.search(r"m_EditorVersion:\s*(\S+)", text)
         version = version_match.group(1) if version_match else ""
-        if expected and version == expected:
-            good(f"Unity {version} (matches toolchain.json)")
-        elif expected:
-            miss(f"Unity version mismatch: got {version}, expected {expected} (scripts/gate/toolchain.json)")
-        if revision:
-            match = re.search(r"m_EditorVersionWithRevision:\s*\S+\s*\(([0-9a-fA-F]+)\)", text)
-            if match and match.group(1) == revision:
-                good(f"Unity revision {revision} (matches toolchain.json)")
-            elif match:
-                miss(f"Unity revision mismatch: got {match.group(1)}, expected {revision} (scripts/gate/toolchain.json)")
-            else:
-                warn("ProjectVersion.txt has no revision line; cannot verify toolchain.json unity.revision")
+        if version:
+            good(f"Unity {version}")
+        else:
+            miss("ProjectVersion.txt missing m_EditorVersion")
         if not (project / "ProjectSettings" / "ProjectSettings.asset").is_file():
             miss("ProjectSettings incomplete (not in repo; obtain from controlled source - see Docs/clone-restore guide)")
         else:
@@ -216,20 +195,6 @@ def main(argv=None):
         good("HybridCLR local il2cpp installed (player builds can run GenerateAll)")
     else:
         warn("HybridCLR not installed: run 'python scripts/build/hybridclr.py install' before player builds")
-
-    # Toolchain manifest / surfaces
-    cli = project / "Scripts" / "toolchain.py"
-    if cli.is_file():
-        result = subprocess.run(
-            [sys.executable, str(cli), "check"], cwd=str(project), capture_output=True, text=True, encoding="utf-8"
-        )
-        if result.returncode != 0:
-            tail = " ".join((result.stdout + result.stderr).splitlines()[-3:])
-            warn(f"toolchain check failed: {tail}")
-        else:
-            good("toolchain check passed (manifest/docs/surfaces)")
-    else:
-        warn("toolchain CLI missing: scripts/toolchain.py (manifest/surface check skipped)")
 
     print("")
     for message in ok:

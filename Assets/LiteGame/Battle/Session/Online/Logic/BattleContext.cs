@@ -1,3 +1,4 @@
+using LiteMath;
 using LiteGame.Battle.Session.Logic.Contracts;
 using LiteGame.Battle.Combat.Feedback.Logic;
 using LiteGame.Battle.Combat.Input.Logic;
@@ -13,15 +14,14 @@ using LiteSim.Combat.Config;
 using System;
 using System.Threading;
 using LiteFramework;
-using LiteFramework.Hosting.Identity;
+using LiteFramework.Services.Identity;
 using LiteNet.Quality;
 using LiteProtocol;
-using LiteCodec.Snapshot;
+using LiteSync.Snapshot;
 using LiteSim;
 using LiteSim.Combat;
 using LiteSim.Weapon;
 using LiteSim.Map;
-using LiteSim.Determinism;
 using LiteGame;
 using LiteSim.Config;
 
@@ -59,7 +59,7 @@ namespace LiteGame.Battle.Session.Online.Logic
         public uint ConfigDigest => _state.ConfigDigest;
 
         /// <summary>现场包身份（BuildHash/AppVersion/Platform；装配注入，测试可为空）。</summary>
-        public DiagnosticIdentity DiagnosticsIdentity => _diagnosticsIdentity;
+        public ClientIdentity DiagnosticsIdentity => _diagnosticsIdentity;
         public LiteProtocol.Proto.MatchEnded MatchResult => _battle.MatchResult;
 
         /// <summary>本地玩家实体 Id（0 = 尚未对齐——首份快照按 Slot==PlayerId 解析）。</summary>
@@ -114,7 +114,7 @@ namespace LiteGame.Battle.Session.Online.Logic
         private readonly BattleSimulationState _state;
         private readonly Action<MatchTestRules> _publishRules;
         private readonly ClientScope _matchScope;
-        private readonly DiagnosticIdentity _diagnosticsIdentity;
+        private readonly ClientIdentity _diagnosticsIdentity;
         private readonly BattleInputPipeline _inputs;      // 输入三件（顺序与上行）
         private readonly IEventBus _events;                // 局内事件总线（Match Scope；null = 测试直构）
 
@@ -146,7 +146,7 @@ namespace LiteGame.Battle.Session.Online.Logic
         public BattleContext(IBattleClient battle, ClientScope accountScope, BattleLogContext battleLogContext,
             InputService inputProvider = null, MapData map = null, uint gameplayDigestBase = 0,
             MatchTestRules rules = null, IEventBus events = null,
-            IMatchIdentity matchIdentity = null, DiagnosticIdentity? diagnosticsIdentity = null)
+            IMatchIdentity matchIdentity = null, ClientIdentity diagnosticsIdentity = null)
         {
             _battleLogContext = battleLogContext ?? throw new ArgumentNullException(nameof(battleLogContext));
             _battle = battle ?? throw new ArgumentNullException(nameof(battle));
@@ -157,11 +157,10 @@ namespace LiteGame.Battle.Session.Online.Logic
             _publishRules = PublishRules;
             _state = new BattleSimulationState(map,
                 matchIdentity ?? new GameplayMatchIdentity(gameplayDigestBase), rules);
-            _diagnosticsIdentity = diagnosticsIdentity ?? new DiagnosticIdentity(string.Empty,
-                UnityEngine.Application.version, UnityEngine.Application.platform.ToString());
+            _diagnosticsIdentity = diagnosticsIdentity ?? ClientIdentity.ForDiagnostics(UnityEngine.Application.version, UnityEngine.Application.platform.ToString());
             _events = events;         // 局内事件总线（Match Scope 持有；null = 测试直构）
             // 定容依据＝**JoinAck 权威事实**（开房参数批：玩家开房时可选人数；0 = 未标注 → 默认 2 座回落）。
-            // 构造点晚于 JoinAck（同地图：MapId 已定值）——见 BattleDomainFactory 装配序。
+            // 构造点晚于 JoinAck（同地图：MapId 已定值）——见 BattleSessionFactory 装配序。
             ExpectedPlayers = battle.ExpectedPlayers > 0
                 ? battle.ExpectedPlayers
                 : DefaultExpectedPlayers;
@@ -242,7 +241,6 @@ namespace LiteGame.Battle.Session.Online.Logic
         public void Tick(float realDelta)
         {
             if (_disposed) return;
-            _events?.Tick(realDelta);       // 局内延迟事件：帧首派发，先于网络/输入/模拟
             _battle.TickIncoming();
 
             // ① 输入三件（采样入史 → 同一份上行 → 沿用帧预发）——必须**先于**本地服步进（顺序理由见管线类注释）。

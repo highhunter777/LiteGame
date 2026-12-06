@@ -18,6 +18,59 @@ namespace LiteGame.HotFramework.UI.Widgets
         /// <summary>进度条填充（Filled/Horizontal；模板接线——null 期间隐藏，"不定态"显隐随本次状态）。</summary>
         public Image ProgressFill;
 
+        /// <summary>全屏过场背景图（可选；未接线时保持纯色阻断面）。</summary>
+        public Image Backdrop;
+
+        /// <summary>过场背景图池（每次加载打开随机抽选一张）。</summary>
+        public Sprite[] BackdropPool;
+
+        private int _lastBackdropIndex = -1;
+
+        private void OnEnable() => RandomizeBackdrop();
+
+        /// <summary>从背景图池随机切换一张过场图；池为空或未接线 Backdrop 时静默跳过。</summary>
+        public void RandomizeBackdrop()
+        {
+            if (Backdrop == null) return;
+            if (BackdropPool == null || BackdropPool.Length == 0)
+            {
+                Backdrop.gameObject.SetActive(Backdrop.sprite != null);
+                return;
+            }
+
+            int validCount = 0;
+            for (int i = 0; i < BackdropPool.Length; i++)
+                if (BackdropPool[i] != null) validCount++;
+
+            if (validCount == 0)
+            {
+                Backdrop.gameObject.SetActive(false);
+                return;
+            }
+
+            int pick = UnityEngine.Random.Range(0, BackdropPool.Length);
+            for (int attempt = 0; attempt < BackdropPool.Length; attempt++)
+            {
+                int idx = (pick + attempt) % BackdropPool.Length;
+                if (BackdropPool[idx] == null) continue;
+                if (validCount > 1 && idx == _lastBackdropIndex) continue;
+                _lastBackdropIndex = idx;
+                Backdrop.sprite = BackdropPool[idx];
+                Backdrop.gameObject.SetActive(true);
+                return;
+            }
+
+            // 回退（仅当 validCount == 1）
+            for (int i = 0; i < BackdropPool.Length; i++)
+            {
+                if (BackdropPool[i] == null) continue;
+                _lastBackdropIndex = i;
+                Backdrop.sprite = BackdropPool[i];
+                Backdrop.gameObject.SetActive(true);
+                return;
+            }
+        }
+
         /// <summary>设置文案（null/空 = 保留模板原文案）。</summary>
         public void SetMessage(string message)
         {

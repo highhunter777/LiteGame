@@ -2,7 +2,7 @@ using LiteGame.Business.Account.Login.Logic;
 using LiteGame.Business.Account.Login.Logic.Contracts;
 using LiteGame.Business.Lobby.Rooms.Logic.Contracts;
 using LiteGame.Business.Lobby.Rooms.Logic.Http;
-using LiteGame.App.GameFlow.Battle;
+using LiteGame.App.Flow.Battle;
 using LiteGame.Battle.Session.Entry.Logic.Contracts;
 using LiteGame.Battle.Session.Entry;
 using System;
@@ -19,13 +19,12 @@ using LiteProtocol.MetaWire.Match;
 using NUnit.Framework;
 
 
-using LiteGame.App.GameFlow.Stages;
-using LiteGame.App.GameFlow.Recovery;
+using LiteGame.App.Flow.Stages;
+using LiteGame.App.Flow.Recovery;
 using LiteGame.Battle.Session;
 using LiteFramework.Core.Fsm;
 using LiteFramework.Core.Scope;
-using LiteFramework.Hosting.Identity;
-using LiteFramework.Services.Content.Patch;
+using LiteFramework.Services.Identity;
 
 
 
@@ -84,6 +83,39 @@ namespace LiteGame.Tests.EditMode
             public UniTask<MetaCall<IReadOnlyList<MatchRecordInfo>>> ListRecentMatchesAsync(string accessToken, int limit,
                 CancellationToken ct = default)
                 => UniTask.FromResult(default(MetaCall<IReadOnlyList<MatchRecordInfo>>));
+
+            public UniTask<MetaCall<CustomRoomView>> CreateCustomRoomAsync(string accessToken, string buildHash, int mapId = 0,
+                int expectedPlayers = 0, string template = null, string gmKey = null, CancellationToken ct = default)
+                => UniTask.FromResult(default(MetaCall<CustomRoomView>));
+
+            public UniTask<MetaCall<CustomRoomView>> JoinCustomRoomAsync(string accessToken, string roomId, string buildHash,
+                CancellationToken ct = default)
+                => UniTask.FromResult(default(MetaCall<CustomRoomView>));
+
+            public UniTask<MetaCall<bool>> LeaveCustomRoomAsync(string accessToken, CancellationToken ct = default)
+                => UniTask.FromResult(default(MetaCall<bool>));
+
+            public UniTask<MetaCall<CustomRoomView>> GetCurrentCustomRoomAsync(string accessToken, CancellationToken ct = default)
+                => UniTask.FromResult(default(MetaCall<CustomRoomView>));
+
+            public UniTask<MetaCall<CustomRoomView>> StartCustomRoomAsync(string accessToken, string buildHash,
+                CancellationToken ct = default)
+                => UniTask.FromResult(default(MetaCall<CustomRoomView>));
+
+            public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>> CreatePartyAsync(string accessToken, int modeId, CancellationToken ct = default)
+                => UniTask.FromResult(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>));
+            public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>> JoinPartyAsync(string accessToken, string partyCode, CancellationToken ct = default)
+                => UniTask.FromResult(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>));
+            public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>> LeavePartyAsync(string accessToken, CancellationToken ct = default)
+                => UniTask.FromResult(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>));
+            public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>> GetPartyAsync(string accessToken, CancellationToken ct = default)
+                => UniTask.FromResult(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.PartyInfo>));
+            public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.MatchTicketStatus>> EnqueueMatchAsync(string accessToken, int modeId, string buildHash, string partyId = null, CancellationToken ct = default)
+                => UniTask.FromResult(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.MatchTicketStatus>));
+            public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.MatchTicketStatus>> CancelMatchAsync(string accessToken, string ticketId = null, CancellationToken ct = default)
+                => UniTask.FromResult(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.MatchTicketStatus>));
+            public UniTask<MetaCall<LiteProtocol.MetaWire.Matchmaking.MatchTicketStatus>> PollMatchStatusAsync(string accessToken, CancellationToken ct = default)
+                => UniTask.FromResult(default(MetaCall<LiteProtocol.MetaWire.Matchmaking.MatchTicketStatus>));
         }
 
         private sealed class ProbeStage : IStage<ProcedureId, ProcedureArgs>
@@ -109,22 +141,22 @@ namespace LiteGame.Tests.EditMode
             public readonly ClientScope RootScope = new ClientScope("Root");
             public readonly ProbeStage Main = new();
             public readonly ProbeStage Match = new();
-            public readonly AccountDomain Domain;
-            public readonly AccountTicketSource Tickets;
+            public readonly AccountService Domain;
+            public readonly LobbyAccountSession Tickets;
             public readonly StageMachine<ProcedureId, ProcedureArgs> Machine;
             public readonly BattleFlowController Flow;
 
             public TicketFlowRig(bool configured = true)
             {
-                IdentityContext identity = Identity();
+                ClientIdentity identity = Identity();
                 var login = new MetaLoginService(configured ? Client : null, () => "device-1", "http://meta.test",
                     identity);
-                Domain = new AccountDomain(RootScope, login);
-                Tickets = new AccountTicketSource(Domain, new LobbyAccountSession(Client, identity, Domain), login);
+                Domain = new AccountService(RootScope, login);
+                Tickets = new LobbyAccountSession(Client, identity, Domain);
 
                 Machine = new StageMachine<ProcedureId, ProcedureArgs>("RoomFlowTicketTest",
                     (ProcedureId.Main, Main),
-                    (ProcedureId.Match, Match));
+                    (ProcedureId.Battle, Match));
                 Machine.Start(ProcedureId.Main);
                 Flow = new BattleFlowController(Machine, Tickets, new RoomFlowLifetime());
             }
@@ -143,9 +175,8 @@ namespace LiteGame.Tests.EditMode
             }
         }
 
-        private static IdentityContext Identity() => new IdentityContext(
-            new BuildIdentity(LiteProtocol.BuildHash.Value, "0.1.0", "WindowsPlayer", string.Empty, 5),
-            new SchemaIdentity(0, 0, 0, ActivationRecord.CurrentSchemaVersion));
+        private static ClientIdentity Identity() => new ClientIdentity(
+            LiteProtocol.BuildHash.Value, "0.1.0", "WindowsPlayer");
 
         [Test]
         public void 换票成功_地址解析并精确移交Match()
@@ -161,7 +192,7 @@ namespace LiteGame.Tests.EditMode
             Assert.AreEqual("Room-A", rig.Client.SeenRoomId);
 
             Assert.IsTrue(rig.Machine.HasPending, "进房 = Match 排队");
-            Assert.AreEqual(ProcedureId.Match, rig.Machine.PendingId);
+            Assert.AreEqual(ProcedureId.Battle, rig.Machine.PendingId);
             rig.Machine.Advance();
 
             Assert.AreEqual(1, rig.Match.Enters, "Match 实际入场一次");
@@ -191,7 +222,7 @@ namespace LiteGame.Tests.EditMode
             Assert.AreEqual("R-NEW001", call.RoomId, "房号 = 服务端出号（响应透传）");
 
             Assert.IsTrue(rig.Machine.HasPending, "创建成功 = Match 排队");
-            Assert.AreEqual(ProcedureId.Match, rig.Machine.PendingId);
+            Assert.AreEqual(ProcedureId.Battle, rig.Machine.PendingId);
             rig.Machine.Advance();
 
             MetaJoin join = rig.Match.LastArgs.MetaJoin;
@@ -261,11 +292,11 @@ namespace LiteGame.Tests.EditMode
         public void 流程构造_缺必要端口_当场fail_fast()
         {
             var root = new ClientScope("Root");
-            var domain = new AccountDomain(root);
-            var tickets = new AccountTicketSource(domain, new LobbyAccountSession(new TicketMetaClient(), Identity(), domain));
+            var domain = new AccountService(root);
+            var tickets = new LobbyAccountSession(new TicketMetaClient(), Identity(), domain);
             var machine = new StageMachine<ProcedureId, ProcedureArgs>("RoomFlowTicketCtor",
                 (ProcedureId.Main, new ProbeStage()),
-                (ProcedureId.Match, new ProbeStage()));
+                (ProcedureId.Battle, new ProbeStage()));
 
             Assert.Throws<ArgumentNullException>(() => new BattleFlowController(null, tickets, new RoomFlowLifetime()),
                 "缺阶段机 = 装配缺口，构造即失败");

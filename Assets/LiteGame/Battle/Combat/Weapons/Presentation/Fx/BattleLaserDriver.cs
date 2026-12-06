@@ -1,3 +1,4 @@
+using LiteMath;
 using LiteGame.Battle.Combat.Input.Logic;
 using LiteGame.Battle.Simulation.Prediction.Logic;
 using LiteGame.Battle.World.View.Presentation.Entities;
@@ -7,11 +8,13 @@ using LiteFramework;
 using LiteSim;
 using LiteSim.Combat;
 using LiteSim.Map;
-using LiteSim.Determinism;
 using UnityEngine;
 using UnityEngine.Rendering;
 using LiteGame;
 
+using LiteFramework.Core.Event;
+using LiteFramework.Services.Presentation;
+using LiteFramework.Core.Scope;
 using LiteSim.Pipeline;
 using LiteSim.World;
 
@@ -19,10 +22,15 @@ using LiteSim.World;
 namespace LiteGame.Battle.Combat.Weapons.Presentation.Fx
 {
     /// <summary>
-    /// 武器瞄准激光驱动（**激光器装在武器上**：束实例挂到武器挂载点、沿枪管方向出射， 端点只由枪口前向决定——不追鼠标，也不收敛到准心/AimPoint）。
+    /// 武器瞄准激光表现组件：束实例挂到武器挂载点、沿枪管方向出射。
     /// </summary>
-    public sealed class BattleLaserDriver : IDisposable
+    public sealed class BattleLaserDriver : IPresentationComponent
     {
+        public PresentationPhase Phase => PresentationPhase.WorldFx;
+        public int Order => 5;
+
+        public void Attach(IEventBus events, SubscriptionBag subscriptions) { }
+        void IPresentationComponent.Tick(float deltaSeconds) => Tick();
         private readonly BattleEntityView _view;
         private readonly InputService _input;          // 仅被拦门（模态 UI）；null = 无输入形态（不拦）
         private readonly WorldState _state;             // 本地预测态（SelectedWeapon/WeaponDefId——只读）

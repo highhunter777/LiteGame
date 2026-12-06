@@ -1,9 +1,9 @@
+using LiteMath;
 using LiteGame.Battle.World.View.Presentation.Catalog;
 using LiteGame.App.Contracts;
 using LiteGame.Battle.World.View.Presentation.Entities;
 using LiteFramework;
 using LiteSim;
-using LiteSim.Determinism;
 using UnityEngine;
 
 using LiteFramework.Core.Logging;

@@ -12,35 +12,33 @@ namespace LiteGame.Business.Lobby.Records.Logic
 {
     public static class RecordsModule
     {
-        public static IRecordsQuery CreateQuery(IMetaConfigFacts facts, ILobbyAccountSession account)
-            => new RecordsQueryService(facts, account);
+        public static IRecordsQuery CreateQuery(ILobbyAccountSession account)
+            => new RecordsQueryService(account);
     }
 
     internal sealed class RecordsQueryService : IRecordsQuery
     {
         private const int RecordsLimit = 20;
 
-        private readonly IMetaConfigFacts _facts;
         private readonly ILobbyAccountSession _account;
 
-        public RecordsQueryService(IMetaConfigFacts facts, ILobbyAccountSession account)
+        public RecordsQueryService(ILobbyAccountSession account)
         {
-            _facts = facts ?? throw new ArgumentNullException(nameof(facts));
             _account = account ?? throw new ArgumentNullException(nameof(account));
         }
 
-        public async UniTask<MetaResult<IReadOnlyList<MetaRecordRow>>> ListRecordsAsync(
+        public async UniTask<MetaCall<IReadOnlyList<MetaRecordRow>>> ListRecordsAsync(
             CancellationToken ct = default)
         {
-            if (!_facts.IsConfigured)
-                return MetaResult<IReadOnlyList<MetaRecordRow>>.Fail("entry.not-configured");
+            if (!_account.IsConfigured)
+                return MetaCall<IReadOnlyList<MetaRecordRow>>.Fail("entry.not-configured");
             if (!_account.IsLoggedIn)
-                return MetaResult<IReadOnlyList<MetaRecordRow>>.Fail("entry.not-logged-in");
+                return MetaCall<IReadOnlyList<MetaRecordRow>>.Fail("entry.not-logged-in");
 
             MetaCall<IReadOnlyList<MatchRecordInfo>> call = await _account.ListRecordsAsync(RecordsLimit, ct);
             ct.ThrowIfCancellationRequested();
             if (!call.Ok)
-                return MetaResult<IReadOnlyList<MetaRecordRow>>.Fail(MetaFailure.GetReason(call.Failure));
+                return MetaCall<IReadOnlyList<MetaRecordRow>>.Failed(call.Failure);
 
             var rows = new MetaRecordRow[call.Value?.Count ?? 0];
             for (int i = 0; i < rows.Length; i++)
@@ -50,7 +48,7 @@ namespace LiteGame.Business.Lobby.Records.Logic
                     ((global::LiteSim.Match.MatchEndReason)record.GameplayEndReason).ToString(),
                     FormatTime(record.FinishedAtMs));
             }
-            return MetaResult<IReadOnlyList<MetaRecordRow>>.Success(Array.AsReadOnly(rows));
+            return MetaCall<IReadOnlyList<MetaRecordRow>>.OkResult(Array.AsReadOnly(rows));
         }
 
         private static string FormatTime(long finishedAtMs)

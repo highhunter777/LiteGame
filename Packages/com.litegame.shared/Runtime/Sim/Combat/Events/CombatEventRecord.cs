@@ -1,4 +1,4 @@
-using LiteSim.Determinism;
+using LiteMath;
 using System;
 
 namespace LiteSim.Combat.Events

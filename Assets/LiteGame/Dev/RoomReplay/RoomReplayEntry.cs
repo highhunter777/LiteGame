@@ -3,7 +3,7 @@ using System;
 using LiteSim.Combat.Config;
 using LiteSim.Map;
 using LiteSim.Match;
-using LiteSim.Replay;
+using LiteSync.Replay;
 using LiteSim.Weapon;
 using LiteSim.World;
 

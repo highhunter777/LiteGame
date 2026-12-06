@@ -2,7 +2,7 @@ using System;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using LiteFramework.Core.Serialization;
-using LiteFramework.Core.IO;
+using LiteFramework.Services.IO;
 using Newtonsoft.Json.Serialization;
 
 namespace LiteFramework.Adapters.Newtonsoft

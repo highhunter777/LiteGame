@@ -53,6 +53,14 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
+      - CollectPath: Assets/GameData/HotUpdate
+        CollectorGUID: 
+        CollectorType: 0
+        AddressRuleName: AddressByFileName
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: 
+        UserData: 
     - GroupName: UIScreens
       GroupDesc: "UI \u754C\u9762 prefab\uFF08PackSeparately \u5355\u754C\u9762\u5355\u5305\uFF0C\u652F\u6491\u70ED\u66F4\u7C92\u5EA6\uFF09"
       AssetTags: 
@@ -114,6 +122,14 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: ui
         UserData: 
+      - CollectPath: Assets/LiteGame/Business/Lobby/Loadout/Content
+        CollectorGUID: 84fb53ad38ec150419638d6ed804a00b
+        CollectorType: 0
+        AddressRuleName: AddressByFileName
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: ui
+        UserData: 
     - GroupName: UIWidgets
       GroupDesc: "UI \u63A7\u4EF6\u5E93\u6A21\u677F\uFF0825 \u4EF6\uFF09\u2014\u2014\u76EE\u5F55\u5355\u5305"
       AssetTags: 
@@ -121,6 +137,22 @@ MonoBehaviour:
       Collectors:
       - CollectPath: Assets/ShareResource/UI/Widgets
         CollectorGUID: a178e8f9c31a74744ac558b2cfd4a225
+        CollectorType: 0
+        AddressRuleName: AddressByFileName
+        PackRuleName: PackDirectory
+        FilterRuleName: CollectAll
+        AssetTags: ui
+        UserData: 
+      - CollectPath: Assets/ShareResource/UI/Icons/Weapons/Gun
+        CollectorGUID: b43c5e8948a1345488d832d55def112e
+        CollectorType: 0
+        AddressRuleName: AddressByFileName
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags: ui
+        UserData: 
+      - CollectPath: Assets/ShareResource/UI/Atlases
+        CollectorGUID: b43c5e8948a1345488d832d55def112e
         CollectorType: 0
         AddressRuleName: AddressByFileName
         PackRuleName: PackDirectory

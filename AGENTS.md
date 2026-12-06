@@ -8,7 +8,7 @@
 - 常量、配置、业务规则各有唯一来源。改动回源头，不手改生成物，不留新版副本、兼容壳或新旧双路径；平台差异走适配器。
 - 禁止新增 `public static` 可变状态。确定性路径不读静态可变状态，数值经实例参数传入；房间内核禁用控制台、系统时钟、文件 IO、协议生成类型或 LiteNet。
 - 已关闭服务再调用抛 `ObjectDisposedException`；程序员错误立即失败；内容错误以 `Log.Warning` 加默认值降级。同层服务保持同一契约。日志用 `Log.*`；热路径不周期性发警告；临时诊断带 `[Diag]` 和摘除批次号，收尾删除。
-- 注释只写行为和调用约束。产品 UI 开关只走 `UINavigationController`，计时走 `UiAnimationClock`，动效参数走 `UiFx`。
+- 注释只写行为和调用约束。产品 UI 开关只走 `UIService`，计时走 `UiAnimationClock`，动效参数走 `UiFx`。
 
 ## 生成与资源
 
@@ -22,7 +22,7 @@
 
 - 用户指令或裁决与现行设计冲突时，先问清以哪个为准；未获答复不推进，不自行取舍。
 - 改代码前查质量债登记，不新增同型问题；同文件小债一并修，收尾回写登记和验证证据。
-- `Scripts/` 新脚本用 Python，存量 PowerShell 脚本用 `pwsh`。根目录非隐藏目录一律 PascalCase；构建分发产物落 `BuildOut/`，测试/日志/截图（`Artifacts/Screenshots/`）落 `Artifacts/`，Agent 临时脚本放 `AgentScripts/`。代码批跑 L1 PullRequest 门禁，Unity 脚本改动确认重编译无错误，文档改动跑 Doc 门禁。
+- `Scripts/` 新脚本用 Python，存量 PowerShell 脚本用 `pwsh`。根目录非隐藏目录一律 PascalCase；构建分发产物落 `BuildOut/`，测试/日志/截图（`Artifacts/Screenshots/`）落 `Artifacts/`，Agent 临时脚本放 `AgentScripts/`。代码批跑 L1 PullRequest 门禁，Unity 脚本改动确认重编译无错误。
 - 真机或 Play 端到端验收走真实键鼠操作并断言副作用；UI 先验证射线能命中，再模拟点击，不以直调 API 代替操作。
 - 批次新写的测试、夹具与一次性脚本跑绿即删；留存逐条经用户批准。常规批次保持存量测试及存量红测原状。经用户授权的测试清理专项按测试留存规范（`Docs/规范/07-测试与测试件留存.md`）处理。
 - 文档只留可执行规则或现行结论；单份规范正文最多 60 行，不靠拆分、挤行或搬运长文规避。设计、说明和进度分开；正文互零引用（仅目录 `README.md` 保留导航链接），每篇自包含。已实现文档迁入 `Docs/归档/`，过时文档直接删除，不留重定向；新增或改名时同批更新所属索引；施工进度每线最多 20 条。否决技术路线须写理由和重新考虑的条件。

@@ -1,1535 +1,3067 @@
-using LiteGame.Battle.Session.Online.Logic.Network.Session;
-
-using LiteSim.Combat.Config;
-
-using LiteSim.Combat;
-
-using LiteSim.Input;
-
-using LiteSim.Determinism;
-
-using LiteSim.Map;
-
-using LiteNet.Security.Crypto;
-
-using LiteNet.Security.Envelope;
-
-using LiteNet.Transport.Kcp;
-
-using System;
-
-using System.Collections.Generic;
-
-using System.Diagnostics;
-
-using System.IO;
-
-using System.Net.Http;
-
-using System.Text;
-
-using System.Text.Json;
-
-using System.Threading;
-
-using System.Threading.Tasks;
-
-using LiteNet;
-
-using LiteCodec.Snapshot;
-
-using LiteNet.Transport;
-
-using LiteSim;
-
-using LiteSim.Tests;
-
-using LiteTesting;
-
-using Server.Features.Contracts.Lobby;
-
-using Server.Apps.Meta.Auth;
-
-using Microsoft.AspNetCore.Builder;
-
-using Microsoft.AspNetCore.Hosting.Server;
-
-using Microsoft.AspNetCore.Hosting.Server.Features;
-
-using Microsoft.Extensions.DependencyInjection;
-
-using Server.Features.Room.Kernel;
-
-using Xunit;
-
-using LiteSim.Config;
-
-using LiteSim.Match;
-
-using LiteSim.World;
-
-using Server.Features.Room.Hosting;
-
-using Server.Apps.Meta;
-
-using Server.Apps.GameRoom.Rooms;
-
-using Server.Features.Hosting;
-
-using Server.Apps.GameRoom.Monitor;
-
-using Server.Apps.GameRoom.Storage;
-
-using Server.Apps.GameRoom;
-
-using Server.Apps.GameRoom.Boot;
-
-using Server.Features.Room.Tables;
-
-namespace Server.Apps.Meta.IntegrationTests
-
-{
-
-    /// <summary>
-
-    /// 上云测试回环（《上云测试专项设计》§3 批C 的服务端侧等价物）：**在本机把"云上"那条链完整跑一遍**。
-
-    /// </summary>
-
-    [Collection("Mongo")]
-
-    [Trait(TestTrait.Category, TestCategory.Integration)]
-
-    public sealed class CloudLoopbackL3Tests : IAsyncLifetime
-
-    {
-
-        // ---- 密钥（本用例一次性；部署形态经环境变量/Secret 注入，禁命令行明文）----
-
-        private static readonly byte[] AuthKey = Filled(0x33);            // Meta 访问令牌签名
-
-        private static readonly byte[] LobbyInstanceKey = Filled(0x11);   // 实例注册凭据
-
-        private static readonly byte[] SettlementInstanceKey = Filled(0x66); // 结算提交凭据（与注册分权）
-
-        private static readonly byte[] TicketKey = Filled(0x22);          // Join 票据 HMAC
-
-        private static readonly byte[] EnvelopeKey = Filled(0x77);        // 安全信封 PSK
-
-
-
-        private const string TicketKid = "l1";
-
-        private const string Audience = "lobby";
-
-        private const string RoomId = "loop-ffa";
-
-
-
-        /// <summary>击杀上限：**打 3 个击杀**即关房——够验 K/D/比分/胜负，又不拖长用例。</summary>
-
-        private const int KillLimit = 3;
-
-
-
-        private readonly MongoFixture _fixture;
-
-        private readonly List<WebApplication> _hosts = new List<WebApplication>();
-
-        private readonly List<IDisposable> _cleanup = new List<IDisposable>();
-
-        private readonly List<KcpTransportClient> _transports = new List<KcpTransportClient>();
-
-        /// <summary>已建立的回环客户端——等待期间必须持续泵（KCP 握手/收发都靠 Tick 推进）。</summary>
-
-        private readonly List<LoopbackClient> _clients = new List<LoopbackClient>();
-
-
-
-        public CloudLoopbackL3Tests(MongoFixture fixture) => _fixture = fixture;
-
-
-
-        public Task InitializeAsync() => Task.CompletedTask;
-
-
-
-        public async Task DisposeAsync()
-
-        {
-
-            foreach (IDisposable d in _cleanup)
-
-            {
-
-                try { d.Dispose(); } catch { /* 收尾失败不掩盖断言结果 */ }
-
-            }
-
-            _cleanup.Clear();
-
-            _clients.Clear();
-
-            foreach (KcpTransportClient t in _transports)
-
-            {
-
-                try { t.Dispose(); } catch { }
-
-            }
-
-            _transports.Clear();
-
-            foreach (WebApplication app in _hosts)
-
-            {
-
-                try { await app.StopAsync(); } catch { }
-
-                finally { await app.DisposeAsync(); }
-
-            }
-
-            _hosts.Clear();
-
-        }
-
-
-
-        private static byte[] Filled(byte value)
-
-        {
-
-            var bytes = new byte[32];
-
-            for (int i = 0; i < bytes.Length; i++) bytes[i] = value;
-
-            return bytes;
-
-        }
-
-
-
-        [SkippableFact]
-
-        public async Task 上云回环_真登录真票据真进房真击杀_结算数据三面对账()
-
-        {
-
-            Skip.If(!_fixture.Available, "Mongo 不可达且 docker 不可用（MONGO_TEST_URI / litegame-mongo 容器）");
-
-
-
-            // ── ① Meta 宿主（真 Kestrel + 真 Mongo，四把密钥齐备）────────────────────────
-
-            (WebApplication meta, string metaBase) = await StartMetaAsync(_fixture.CreateDatabaseName());
-
-
-
-            // ── ② 房间服宿主（真 KCP + 真票据验签 + 真注册/真结算管道）──────────────────
-
-            (GameRoomHost host, LobbyRegistrationClient lobby, SettlementSubmitService settlement, Pump loop, int roomPort)
-
-                = await StartRoomServerAsync(metaBase);
-
-
-
-            // 注册心跳真打 Meta（真 HttpClient）——Meta 注册表由此出现本实例。
-
-            Assert.True(lobby.TrySendOnce(out string regError), regError);
-
-
-
-            // 结算提交管道显式启动（生产入口 Program 同款；只装配不 Start = 条目永留待提交面）
-
-            settlement.Start();
-
-            _cleanup.Add(new WorkerStopper(settlement));
-
-
-
-            // ── ③ 两个真客户端：登录 → 取票 → 真 KCP/信封 → Join（票据）─────────────────
-
-            loop.Start();
-
-            _cleanup.Add(new LoopStopper(loop));
-
-
-
-            string accountA = await GuestLoginAsync(metaBase, "dev-loop-A");
-
-            string accountB = await GuestLoginAsync(metaBase, "dev-loop-B");
-
-
-
-            LoopbackClient a = await JoinAsync(metaBase, accountA, roomPort, expectPlayerId: 0);
-
-            LoopbackClient b = await JoinAsync(metaBase, accountB, roomPort, expectPlayerId: 1);
-
-            _cleanup.Add(a);
-
-            _cleanup.Add(b);
-
-
-
-            // 两人入座 → **房主发起开局**（起满员不再自动开局；expected_players=2）
-
-            a.Client.SendStartMatchRequest();
-
-            Assert.True(WaitFor(() => a.HasStartGame && b.HasStartGame, 15_000),
-
-                $"StartGame 未达（room.Phase={host.Room?.Phase} seats={host.Room?.NextPlayerId}）");
-
-
-
-            // 票据身份 → 席位账号 → 结算载荷（SeatAccountIds）这条链不在此处窥探内部状态： 它的可观察终点是"按各自账号查得到本局"（见 §⑥ 的按账号查询断言）—— 链上任一环断裂（票据身份丢失/席位账号空串/Meta 按账号落库错位）都会让该断言红。
-
-
-
-            // ── ④ 真开火打真击杀（完整判定链）──────────────────────────────────────────
-
-            Assert.True(host.TryGetRoom(RoomId, out RoomRuntime room));
-
-            long entityA = room.EntityIdOf(0);
-
-            long entityB = room.EntityIdOf(1);
-
-            Assert.NotEqual(0L, entityA);
-
-            Assert.NotEqual(0L, entityB);
-
-
-
-            DriveKills(a, room, targetSlot: 1, budgetMs: 30_000);
-
-
-
-            // 权威 Sim 的 K/D 是本用例的"真值面"
-
-            int authKillsA = room.AuthSim.Entities[0].Kills;
-
-            int authDeathsB = room.AuthSim.Entities[1].Deaths;
-
-            int authDeathsA = room.AuthSim.Entities[0].Deaths;
-
-            Assert.True(authKillsA >= 1, $"真击杀未发生（Kills={authKillsA}；Gate acc={room.Gate.AcceptedCount} "
-
-                + $"stale={room.Gate.DroppedStaleFrame} oor={room.Gate.DroppedOutOfRange} "
-
-                + $"dup={room.Gate.DroppedDuplicateFrame}）");
-
-            Assert.Equal(authKillsA, authDeathsB);   // 每次击杀对应一次死亡
-
-
-
-            // ── ⑤ 达上限关房 → 结算冻结 → Outbox → 提交管道 → Meta 落库 ────────────────
-
-            Assert.True(WaitFor(() => room.Closed, 30_000), "达击杀上限后房间未关闭");
-
-            Assert.Equal(KillLimit, authKillsA);      // 恰好打满上限
-
-
-
-            string matchId = room.MatchId;
-
-            Assert.False(string.IsNullOrEmpty(matchId));
-
-
-
-            // 提交管道真打 Meta（间隔 1s）——等落库可查
-
-            JsonElement matchRow = default;
-
-            bool found = WaitForJson(async () =>
-
-            {
-
-                JsonElement rows = await QueryMatchesAsync(metaBase, accountA);
-
-                foreach (JsonElement row in rows.EnumerateArray())
-
-                {
-
-                    if (row.GetProperty("matchId").GetString() == matchId) { matchRow = row; return true; }
-
-                }
-
-                return false;
-
-            }, 30_000);
-
-            Assert.True(found, $"结算未在 Meta 落库可查（matchId={matchId}，Outbox 待提交={settlement.PendingCount}）");
-
-
-
-            // ── ⑥ 三面对账：权威 Sim ↔ 结算载荷 ↔ Meta 查询面 ─────────────────────────
-
-            Assert.Equal(authKillsA, matchRow.GetProperty("kills").GetInt32());
-
-            Assert.Equal(authDeathsA, matchRow.GetProperty("deaths").GetInt32());  // A 本人 deaths（=0；用先取值）
-
-            Assert.Equal((int)MatchEndReason.KillLimit, matchRow.GetProperty("gameplayEndReason").GetInt32());
-
-
-
-            // 击杀者 A 的本人视角：K=上限、D=0（B 的 deaths 见下方 loserRow 断言）
-
-            Assert.Equal(0, authDeathsA);
-
-
-
-            // 结算只落一份（幂等；提交管道可能重投）
-
-            Assert.Equal(1, CountMatches(await QueryMatchesAsync(metaBase, accountA), matchId));
-
-
-
-            // 输家视角同局可见（Deaths=上限、Kills=0）——按账号查询是各自视角
-
-            JsonElement loserRow = await FindMatchAsync(metaBase, accountB, matchId);
-
-            Assert.Equal(0, loserRow.GetProperty("kills").GetInt32());
-
-            Assert.Equal(KillLimit, loserRow.GetProperty("deaths").GetInt32());
-
-        }
-
-
-
-        /// <summary>
-
-        /// **多图批 · 真服务器**（独立用例——不与 FFA 主链耦合，几十秒内完成）： Meta `create-room{mapId=2}` 出号并把行键盖章进票据 → 客户端真 KCP/信封持票进房 → **JoinAc。
-
-        /// </summary>
-
-        [SkippableFact]
-
-        public async Task 多图与人数_创建训练场四人房_真票据真进房_JoinAck回执房事实()
-
-        {
-
-            Skip.If(!_fixture.Available, "Mongo 不可达且 docker 不可用（MONGO_TEST_URI / litegame-mongo 容器）");
-
-
-
-            (WebApplication meta, string metaBase) = await StartMetaAsync(_fixture.CreateDatabaseName());
-
-            (GameRoomHost host, LobbyRegistrationClient lobby, _, Pump loop, int roomPort)
-
-                = await StartRoomServerAsync(metaBase);
-
-
-
-            Assert.True(lobby.TrySendOnce(out string regError), regError);   // Meta 注册表出现本实例
-
-            loop.Start();
-
-            _cleanup.Add(new LoopStopper(loop));
-
-
-
-            string account = await GuestLoginAsync(metaBase, "dev-map-A");
-
-            await 多图与人数_创建训练场四人房_真票据进房_回执房事实(metaBase, account, roomPort, host);
-
-        }
-
-
-
-        // ══════════════════════════════════════════════════════════════════════════════ 外接模式（进程级验证）：指向**已起的真服务器进程**。
-
-
-
-        [SkippableFact]
-
-        public async Task 上云回环_外接进程_真链跑通()
-
-        {
-
-            string metaUrl = Environment.GetEnvironmentVariable("LITELOOP_META_URL");
-
-            string roomPortRaw = Environment.GetEnvironmentVariable("LITELOOP_ROOM_PORT");
-
-            Skip.If(string.IsNullOrWhiteSpace(metaUrl) || string.IsNullOrWhiteSpace(roomPortRaw),
-
-                "外接模式未启用（设 LITELOOP_META_URL / LITELOOP_ROOM_PORT 指向已起的真服务器进程）");
-
-
-
-            string metaBase = metaUrl.TrimEnd('/');
-
-            int roomPort = int.Parse(roomPortRaw);
-
-            int killLimit = int.TryParse(Environment.GetEnvironmentVariable("LITELOOP_KILL_LIMIT"), out int kl) ? kl : KillLimit;
-
-
-
-            string tag = Guid.NewGuid().ToString("N").Substring(0, 6);
-
-            string accountA = await GuestLoginAsync(metaBase, "ext-loop-A-" + tag);
-
-            string accountB = await GuestLoginAsync(metaBase, "ext-loop-B-" + tag);
-
-
-
-            LoopbackClient a = await JoinAsync(metaBase, accountA, roomPort, expectPlayerId: 0);
-
-            LoopbackClient b = await JoinAsync(metaBase, accountB, roomPort, expectPlayerId: 1);
-
-            _cleanup.Add(a);
-
-            _cleanup.Add(b);
-
-
-
-            a.Client.SendStartMatchRequest();   // 房主发起开局（起满员不再自动开局）
-
-            Assert.True(WaitFor(() => a.HasStartGame && b.HasStartGame, 20_000), "StartGame 未达（外接进程）");
-
-
-
-            int kills = DriveKillsViaMirror(a, targetSlot: 1, budgetMs: 60_000, killLimit: killLimit);
-
-            Assert.True(kills >= 1, $"真击杀未发生（mirror Kills={kills}）");
-
-
-
-            // 结算回流：轮询 Meta 按账号查询直到本局出现（房关 + 提交管道 + 落库三段的可观察终点）
-
-            JsonElement rowA = default;
-
-            bool found = WaitForJson(async () =>
-
-            {
-
-                JsonElement rows = await QueryMatchesAsync(metaBase, accountA);
-
-                foreach (JsonElement row in rows.EnumerateArray())
-
-                {
-
-                    if (row.GetProperty("kills").GetInt32() >= 1) { rowA = row; return true; }
-
-                }
-
-                return false;
-
-            }, 60_000);
-
-            Assert.True(found, "结算未在 Meta 落库可查（外接进程）");
-
-
-
-            string matchId = rowA.GetProperty("matchId").GetString();
-
-            Assert.Equal(killLimit, rowA.GetProperty("kills").GetInt32());        // 打满上限
-
-            Assert.Equal(0, rowA.GetProperty("deaths").GetInt32());              // A 本人未死
-
-            Assert.Equal(1, CountMatches(await QueryMatchesAsync(metaBase, accountA), matchId));  // 幂等只落一份
-
-
-
-            JsonElement loserRow = await FindMatchAsync(metaBase, accountB, matchId);
-
-            Assert.Equal(0, loserRow.GetProperty("kills").GetInt32());
-
-            Assert.Equal(killLimit, loserRow.GetProperty("deaths").GetInt32());
-
-        }
-
-
-
-        /// <summary>外接模式驱动：**唯一可观测面=客户端镜像**——以最新快照为帧锚，目标位置取自客户端镜像。</summary>
-
-        private int DriveKillsViaMirror(LoopbackClient shooter, int targetSlot, int budgetMs, int killLimit)
-
-        {
-
-            var watch = Stopwatch.StartNew();
-
-            int kills = 0, sentThrough = 0;
-
-            while (watch.ElapsedMilliseconds < budgetMs)
-
-            {
-
-                kills = shooter.Mirror.Entities[0].Kills;
-
-                if (kills >= killLimit) break;
-
-
-
-                if (shooter.HasStartGame && TryGetMirrorPos(shooter, targetSlot, out SimVector3 aim))
-
-                {
-
-                    int anchor = shooter.Client.LastSnapshotFrame;
-
-                    // 只在快照推进时补帧，避免本地循环把输入推到服务器接收窗之外。
-
-                    for (int frame = Math.Max(sentThrough + 1, anchor + 1); frame <= anchor + 3; frame++)
-
-                    {
-
-                        SendAimInput(shooter, frame, aim);
-
-                        sentThrough = frame;
-
-                    }
-
-                }
-
-
-
-                PumpAll();
-
-                Thread.Sleep(2);
-
-            }
-
-
-
-            Assert.True(sentThrough > 0, "从未发出开火输入（外接）");
-
-            return kills;
-
-        }
-
-
-
-        private static bool TryGetMirrorPos(LoopbackClient viewer, int slot, out SimVector3 pos)
-
-        {
-
-            pos = default;
-
-            ref EntityState e = ref viewer.Mirror.Entities[slot];
-
-            if (e.Id == 0L || e.Hp <= 0) return false;
-
-            pos = e.Pos;
-
-            return true;
-
-        }
-
-
-
-        // ══════════════════════════════════════════════════════════════════════════════ 击杀驱动 ════════════════════════════════════════════════════════。
-
-
-
-        private void DriveKills(LoopbackClient shooter, RoomRuntime room, int targetSlot, int budgetMs)
-
-        {
-
-            var watch = Stopwatch.StartNew();
-
-            int sentThrough = 0;
-
-            while (watch.ElapsedMilliseconds < budgetMs && !room.Closed)
-
-            {
-
-                if (room.Started && TryGetAuthoritativePos(room, targetSlot, out SimVector3 aim))
-
-                {
-
-                    int serverFrame = room.AuthSim.Frame;
-
-                    // 锚定权威帧。补齐下一帧和一个预存帧，让冗余包覆盖服务器当前所需帧。
-
-                    for (int frame = Math.Max(sentThrough + 1, serverFrame + 1); frame <= serverFrame + 2; frame++)
-
-                    {
-
-                        SendAimInput(shooter, frame, aim);
-
-                        sentThrough = frame;
-
-                    }
-
-                }
-
-
-
-                PumpAll();
-
-                Thread.Sleep(2);
-
-            }
-
-
-
-            Assert.True(sentThrough > 0, "从未发出开火输入");
-
-        }
-
-
-
-        private static void SendAimInput(LoopbackClient shooter, int frame, SimVector3 aim)
-
-        {
-
-            // 实服默认步枪是半自动，交替提供按下与松开的逻辑帧。
-
-            uint fire = frame % 4 < 2 ? SimInputFrame.ButtonFire : 0u;
-
-            var input = new SimInputFrame
-
-            {
-
-                AimPointX = aim.X,
-
-                AimPointY = aim.Y + 1f,
-
-                AimPointZ = aim.Z,
-
-                Buttons = SimInputFrame.ButtonAim | fire,
-
-            };
-
-            shooter.SendInput(frame, input);
-
-        }
-
-
-
-        /// <summary>对手当前**权威**位（测试特权：进程内直读权威态；真客户端用其插值视图，差量微小）。</summary>
-
-        private static bool TryGetAuthoritativePos(RoomRuntime room, int playerSlot, out SimVector3 pos)
-
-        {
-
-            pos = default;
-
-            long id = room.EntityIdOf(playerSlot);
-
-            if (id == 0L) return false;
-
-            if (!room.AuthSim.TryResolve(id, out int slot)) return false;
-
-            ref EntityState e = ref room.AuthSim.Entities[slot];
-
-            if (e.Hp <= 0) return false;                    // 死亡窗口（等复活）
-
-            pos = e.Pos;
-
-            return true;
-
-        }
-
-
-
-        // ══════════════════════════════════════════════════════════════════════════════ HTTP 客户端面（游客登录 / 取票 / 查结果） ══════════════════════════════════。
-
-
-
-        private static async Task<string> GuestLoginAsync(string metaBase, string deviceId)
-
-        {
-
-            using var http = new HttpClient();
-
-            var body = new StringContent(
-
-                JsonSerializer.Serialize(new { requestId = "req-" + Guid.NewGuid().ToString("N"), deviceId }),
-
-                Encoding.UTF8, "application/json");
-
-            HttpResponseMessage resp = await http.PostAsync(metaBase + "/auth/guest", body);
-
-            Assert.Equal(System.Net.HttpStatusCode.OK, resp.StatusCode);
-
-            using JsonDocument doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-
-            string token = doc.RootElement.GetProperty("accessToken").GetString();
-
-            Assert.False(string.IsNullOrEmpty(token));
-
-            return token;
-
-        }
-
-
-
-        /// <summary>取 Join Ticket（Bearer = 游客令牌）→ 真 KCP/信封连房间服 → Join(票据)。</summary>
-
-        private async Task<LoopbackClient> JoinAsync(string metaBase, string accessToken, int roomPort, int expectPlayerId)
-
-        {
-
-            string ticket;
-
-            string address;
-
-            using (var http = new HttpClient())
-
-            {
-
-                var req = new HttpRequestMessage(HttpMethod.Post, metaBase + "/lobby/join-ticket");
-
-                req.Headers.Add("Authorization", "Bearer " + accessToken);
-
-                req.Content = new StringContent(JsonSerializer.Serialize(new
-
-                {
-
-                    requestId = "req-" + Guid.NewGuid().ToString("N"),
-
-                    roomId = RoomId,
-
-                    buildHash = GameRoomHost.ServerBuildHash,   // 版本准入：与实例上报哈希一致
-
-                }), Encoding.UTF8, "application/json");
-
-
-
-                HttpResponseMessage resp = await http.SendAsync(req);
-
-                Assert.Equal(System.Net.HttpStatusCode.OK, resp.StatusCode);
-
-                using JsonDocument doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-
-                ticket = doc.RootElement.GetProperty("ticket").GetString();
-
-                address = doc.RootElement.GetProperty("address").GetString();
-
-            }
-
-
-
-            Assert.False(string.IsNullOrEmpty(ticket), "Join Ticket 未签发");
-
-            Assert.Equal("127.0.0.1:" + roomPort, address);   // 分配到的正是本房间服的监听地址
-
-
-
-            LoopbackClient client = JoinWithTicket(ticket, RoomId, roomPort);
-
-            Assert.True(WaitFor(() => client.Joined, 15_000), "JoinAck 未达（票据被拒或连接失败）");
-
-            Assert.Equal(expectPlayerId, client.PlayerId);
-
-            return client;
-
-        }
-
-
-
-        /// <summary>
-
-        /// 起房间服宿主（真 KCP + 真票据验签 + 真注册/结算管道，端口系统分配）——两条 L3 用例共用： ① 上云回环主链（FFA 真击杀/结算）；② 多图批（真创建真进房/JoinAck 回执）。
-
-        /// </summary>
-
-        private async Task<(GameRoomHost host, LobbyRegistrationClient lobby, SettlementSubmitService settlement,
-
-            Pump loop, int roomPort)> StartRoomServerAsync(string metaBase)
-
-        {
-
-            await Task.CompletedTask;   // 与调用方 async 语境对齐（当前实现全同步——保持签名可演进）
-
-
-
-            string journalDir = Path.Combine(Path.GetTempPath(), "litegame_loop_" + Guid.NewGuid().ToString("N"));
-
-            Directory.CreateDirectory(journalDir);
-
-            string journal = Path.Combine(journalDir, "settlements.journal");
-
-
-
-            var configJson = BuildRoomServerConfigJson(metaBase, journal);
-
-            GameRoomConfig config = GameRoomConfig.Parse(configJson, "<cloud-loopback>");
-
-
-
-            // 结算回环使用固定、无遮挡的交火视线。多图路径仍由目录装载真实训练场。
-
-            var spawns = new[] { new SimVector3(-4f, 0f, 0f), new SimVector3(4f, 0f, 0f) };
-
-            MapData defaultMap = MapBuilder.Build(0f, 24f, 24f,
-
-                Array.Empty<MapObstacle>(), 0, spawns, spawns.Length);
-
-            var mapCatalog = new ServerMapCatalog(ServerMapLoader.LoadFromRepo, defaultMap,
-
-                LiteSim.Config.MapTableProjection.DefaultMapId);
-
-
-
-            var inputs = new HostAssembly.Inputs
-
-            {
-
-                Config = config,
-
-                Audience = Audience,
-
-                // 房间端验签器 = 真 HmacJoinTicketValidator（与 Meta 签发端同源 JoinTicketFormat）
-
-                TicketValidator = new HmacJoinTicketValidator(new[] { new JoinTicketKey(TicketKid, TicketKey) }),
-
-                EnvelopeOptions = new SecureEnvelopeOptions(EnvelopeKey),
-
-                CombatConfig = ServerTableLoader.LoadFromRepo().Combat.ToConfig(),
-
-                Weapons = ServerTableLoader.LoadFromRepo().Weapons,
-
-                Map = defaultMap,
-
-                MapCatalog = mapCatalog.Resolve,
-
-                Lobby = new LobbyRegistrationClient.Settings
-
-                {
-
-                    Url = metaBase + "/lobby/instances/register",
-
-                    InstanceId = "room-loop",
-
-                    InstanceKey = LobbyInstanceKey,
-
-                    AdvertiseHost = "127.0.0.1",
-
-                    HeartbeatIntervalMs = 1000,
-
-                    RequestTimeoutMs = 5000,
-
-                },
-
-                Settlement = new SettlementSubmitService.Settings
-
-                {
-
-                    Url = metaBase + "/matches/result",
-
-                    InstanceKey = SettlementInstanceKey,   // 结算凭据（与注册分权）
-
-                    IntervalMs = 1000,
-
-                    MaxBackoffMs = 60_000,
-
-                    RequestTimeoutMs = 5000,
-
-                },
-
-            };
-
-
-
-            var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
-
-            HostAssembly.Register(services, inputs);
-
-            ServiceProvider provider = HostAssembly.Build(services);
-
-            _cleanup.Add(provider);
-
-
-
-            var host = provider.GetRequiredService<GameRoomHost>();
-
-            LobbyRegistrationClient lobby = provider.GetRequiredService<LobbyRegistrationClient>();
-
-            SettlementSubmitService settlement = provider.GetRequiredService<SettlementSubmitService>();
-
-            Pump loop = provider.GetRequiredService<Pump>();
-
-
-
-            int roomPort = host.BoundPort;   // port=0 → 系统分配，回读真端口
-
-            Assert.True(roomPort > 0, "房间服未监听");
-
-            return (host, lobby, settlement, loop, roomPort);
-
-        }
-
-
-
-        /// <summary>票据在手：真 KCP + 真安全信封（与房间服同 PSK）连房间服 → Join（多图批：房号可非默认）。</summary>
-
-        private LoopbackClient JoinWithTicket(string ticket, string roomId, int roomPort)
-
-        {
-
-            var kcp = new KcpTransportClient();
-
-            _transports.Add(kcp);
-
-            var transport = new SecureEnvelopeClientTransport(kcp, new SecureEnvelopeOptions(EnvelopeKey));
-
-            var client = new LoopbackClient(transport, ticket, roomId);
-
-            _clients.Add(client);
-
-            client.Connect("127.0.0.1", roomPort);
-
-            return client;
-
-        }
-
-
-
-        /// <summary>
-
-        /// 多图批（真服务器）：`create-room{mapId=2}` → 响应票据 → 真 KCP/信封 Join → **JoinAck.map_id=2**。
-
-        /// </summary>
-
-        private async Task 多图与人数_创建训练场四人房_真票据进房_回执房事实(string metaBase, string accessToken,
-
-            int roomPort, GameRoomHost host)
-
-        {
-
-            const int trainingMapId = 2;   // = MapTableProjection.TrainingMapId（表行键；此处钉死为协议/数据面证据）
-
-            const int roomPlayers = 4;     // 开房参数：期望人数（房间模板未配该值以外时按请求生效）
-
-            string roomId;
-
-            string ticket;
-
-            using (var http = new HttpClient())
-
-            {
-
-                var req = new HttpRequestMessage(HttpMethod.Post, metaBase + "/lobby/create-room");
-
-                req.Headers.Add("Authorization", "Bearer " + accessToken);
-
-                req.Content = new StringContent(JsonSerializer.Serialize(new
-
-                {
-
-                    requestId = "req-map-" + Guid.NewGuid().ToString("N"),
-
-                    mapId = trainingMapId,                     // 创建意图：地图行键随票据盖章（签名覆盖内）
-
-                    expectedPlayers = roomPlayers,             // 创建意图：期望人数随票据盖章（同批）
-
-                    buildHash = GameRoomHost.ServerBuildHash,
-
-                }), Encoding.UTF8, "application/json");
-
-
-
-                HttpResponseMessage resp = await http.SendAsync(req);
-
-                Assert.Equal(System.Net.HttpStatusCode.OK, resp.StatusCode);
-
-                using JsonDocument doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-
-                roomId = doc.RootElement.GetProperty("roomId").GetString();
-
-                ticket = doc.RootElement.GetProperty("ticket").GetString();
-
-            }
-
-
-
-            Assert.False(string.IsNullOrEmpty(roomId), "多图：服务端未出新房号");
-
-            LoopbackClient client = JoinWithTicket(ticket, roomId, roomPort);
-
-            Assert.True(WaitFor(() => client.Joined, 15_000), "多图：真票据进房未达 JoinAck");
-
-
-
-            Assert.Equal(trainingMapId, client.MapId);                     // ① 权威回执：客户端据此选表行与场景
-
-            Assert.Equal(roomPlayers, client.ExpectedPlayers);             // ① 权威回执：客户端据此定容预测世界
-
-            Assert.True(host.TryGetRoom(roomId, out RoomRuntime room), "多图：房间端未见该房");
-
-            Assert.Equal(trainingMapId, room.MapId);                       // ② 房事实：行键落进房间配置
-
-            Assert.Equal(roomPlayers, room.ExpectedPlayers);               // ② 房事实：请求人数落进房间配置
-
+using LiteMath;
+using LiteGame.Battle.Session.Online.Logic.Network.Session;
+
+
+
+using LiteSim.Combat.Config;
+
+
+
+using LiteSim.Combat;
+
+
+
+using LiteSim.Input;
+
+
+
+
+
+
+using LiteSim.Map;
+
+
+
+using LiteNet.Security.Crypto;
+
+
+
+using LiteNet.Security.Envelope;
+
+
+
+using LiteNet.Transport.Kcp;
+
+
+
+using System;
+
+
+
+using System.Collections.Generic;
+
+
+
+using System.Diagnostics;
+
+
+
+using System.IO;
+
+
+
+using System.Net.Http;
+
+
+
+using System.Text;
+
+
+
+using System.Text.Json;
+
+
+
+using System.Threading;
+
+
+
+using System.Threading.Tasks;
+
+
+
+using LiteNet;
+
+
+
+using LiteSync.Snapshot;
+
+
+
+using LiteNet.Transport;
+
+
+
+using LiteSim;
+
+
+
+using LiteSim.Tests;
+
+
+
+using LiteTesting;
+
+
+
+using Server.Features.Contracts.Lobby;
+
+
+
+using Server.Apps.Meta.Auth;
+
+
+
+using Microsoft.AspNetCore.Builder;
+
+
+
+using Microsoft.AspNetCore.Hosting.Server;
+
+
+
+using Microsoft.AspNetCore.Hosting.Server.Features;
+
+
+
+using Microsoft.Extensions.DependencyInjection;
+
+
+
+using Server.Features.Room.Kernel;
+
+
+
+using Xunit;
+
+
+
+using LiteSim.Config;
+
+
+
+using LiteSim.Match;
+
+
+
+using LiteSim.World;
+
+
+
+using Server.Features.Room.Hosting;
+
+
+
+using Server.Apps.Meta;
+
+
+
+using Server.Apps.GameRoom.Rooms;
+
+
+
+using Server.Features.Hosting;
+
+
+
+using Server.Apps.GameRoom.Monitor;
+
+
+
+using Server.Apps.GameRoom.Storage;
+
+
+
+using Server.Apps.GameRoom;
+
+
+
+using Server.Apps.GameRoom.Boot;
+
+
+
+using Server.Features.Room.Tables;
+
+
+
+namespace Server.Apps.Meta.IntegrationTests
+
+
+
+{
+
+
+
+    /// <summary>
+
+
+
+    /// 上云测试回环（《上云测试专项设计》§3 批C 的服务端侧等价物）：**在本机把"云上"那条链完整跑一遍**。
+
+
+
+    /// </summary>
+
+
+
+    [Collection("Mongo")]
+
+
+
+    [Trait(TestTrait.Category, TestCategory.Integration)]
+
+
+
+    public sealed class CloudLoopbackL3Tests : IAsyncLifetime
+
+
+
+    {
+
+
+
+        // ---- 密钥（本用例一次性；部署形态经环境变量/Secret 注入，禁命令行明文）----
+
+
+
+        private static readonly byte[] AuthKey = Filled(0x33);            // Meta 访问令牌签名
+
+
+
+        private static readonly byte[] LobbyInstanceKey = Filled(0x11);   // 实例注册凭据
+
+
+
+        private static readonly byte[] SettlementInstanceKey = Filled(0x66); // 结算提交凭据（与注册分权）
+
+
+
+        private static readonly byte[] TicketKey = Filled(0x22);          // Join 票据 HMAC
+
+
+
+        private static readonly byte[] EnvelopeKey = Filled(0x77);        // 安全信封 PSK
+
+
+
+
+
+
+
+        private const string TicketKid = "l1";
+
+
+
+        private const string Audience = "lobby";
+
+
+
+        private const string RoomId = "loop-ffa";
+
+
+
+
+
+
+
+        /// <summary>击杀上限：**打 3 个击杀**即关房——够验 K/D/比分/胜负，又不拖长用例。</summary>
+
+
+
+        private const int KillLimit = 3;
+
+
+
+
+
+
+
+        private readonly MongoFixture _fixture;
+
+
+
+        private readonly List<WebApplication> _hosts = new List<WebApplication>();
+
+
+
+        private readonly List<IDisposable> _cleanup = new List<IDisposable>();
+
+
+
+        private readonly List<KcpTransportClient> _transports = new List<KcpTransportClient>();
+
+
+
+        /// <summary>已建立的回环客户端——等待期间必须持续泵（KCP 握手/收发都靠 Tick 推进）。</summary>
+
+
+
+        private readonly List<LoopbackClient> _clients = new List<LoopbackClient>();
+
+
+
+
+
+
+
+        public CloudLoopbackL3Tests(MongoFixture fixture) => _fixture = fixture;
+
+
+
+
+
+
+
+        public Task InitializeAsync() => Task.CompletedTask;
+
+
+
+
+
+
+
+        public async Task DisposeAsync()
+
+
+
+        {
+
+
+
+            foreach (IDisposable d in _cleanup)
+
+
+
+            {
+
+
+
+                try { d.Dispose(); } catch { /* 收尾失败不掩盖断言结果 */ }
+
+
+
+            }
+
+
+
+            _cleanup.Clear();
+
+
+
+            _clients.Clear();
+
+
+
+            foreach (KcpTransportClient t in _transports)
+
+
+
+            {
+
+
+
+                try { t.Dispose(); } catch { }
+
+
+
+            }
+
+
+
+            _transports.Clear();
+
+
+
+            foreach (WebApplication app in _hosts)
+
+
+
+            {
+
+
+
+                try { await app.StopAsync(); } catch { }
+
+
+
+                finally { await app.DisposeAsync(); }
+
+
+
+            }
+
+
+
+            _hosts.Clear();
+
+
+
+        }
+
+
+
+
+
+
+
+        private static byte[] Filled(byte value)
+
+
+
+        {
+
+
+
+            var bytes = new byte[32];
+
+
+
+            for (int i = 0; i < bytes.Length; i++) bytes[i] = value;
+
+
+
+            return bytes;
+
+
+
+        }
+
+
+
+
+
+
+
+        [SkippableFact]
+
+
+
+        public async Task 上云回环_真登录真票据真进房真击杀_结算数据三面对账()
+
+
+
+        {
+
+
+
+            Skip.If(!_fixture.Available, "Mongo 不可达且 docker 不可用（MONGO_TEST_URI / litegame-mongo 容器）");
+
+
+
+
+
+
+
+            // ── ① Meta 宿主（真 Kestrel + 真 Mongo，四把密钥齐备）────────────────────────
+
+
+
+            (WebApplication meta, string metaBase) = await StartMetaAsync(_fixture.CreateDatabaseName());
+
+
+
+
+
+
+
+            // ── ② 房间服宿主（真 KCP + 真票据验签 + 真注册/真结算管道）──────────────────
+
+
+
+            (GameRoomHost host, LobbyRegistrationClient lobby, SettlementSubmitService settlement, Pump loop, int roomPort)
+
+
+
+                = await StartRoomServerAsync(metaBase);
+
+
+
+
+
+
+
+            // 注册心跳真打 Meta（真 HttpClient）——Meta 注册表由此出现本实例。
+
+
+
+            Assert.True(lobby.TrySendOnce(out string regError), regError);
+
+
+
+
+
+
+
+            // 结算提交管道显式启动（生产入口 Program 同款；只装配不 Start = 条目永留待提交面）
+
+
+
+            settlement.Start();
+
+
+
+            _cleanup.Add(new WorkerStopper(settlement));
+
+
+
+
+
+
+
+            // ── ③ 两个真客户端：登录 → 取票 → 真 KCP/信封 → Join（票据）─────────────────
+
+
+
+            loop.Start();
+
+
+
+            _cleanup.Add(new LoopStopper(loop));
+
+
+
+
+
+
+
+            string accountA = await GuestLoginAsync(metaBase, "dev-loop-A");
+
+
+
+            string accountB = await GuestLoginAsync(metaBase, "dev-loop-B");
+
+
+
+
+
+
+
+            LoopbackClient a = await JoinAsync(metaBase, accountA, roomPort, expectPlayerId: 0);
+
+
+
+            LoopbackClient b = await JoinAsync(metaBase, accountB, roomPort, expectPlayerId: 1);
+
+
+
+            _cleanup.Add(a);
+
+
+
+            _cleanup.Add(b);
+
+
+
+
+
+
+
+            // 两人入座 → **房主发起开局**（起满员不再自动开局；expected_players=2）
+
+
+
+            a.Client.SendStartMatchRequest();
+
+
+
+            Assert.True(WaitFor(() => a.HasStartGame && b.HasStartGame, 15_000),
+
+
+
+                $"StartGame 未达（room.Phase={host.Room?.Phase} seats={host.Room?.NextPlayerId}）");
+
+
+
+
+
+
+
+            // 票据身份 → 席位账号 → 结算载荷（SeatAccountIds）这条链不在此处窥探内部状态： 它的可观察终点是"按各自账号查得到本局"（见 §⑥ 的按账号查询断言）—— 链上任一环断裂（票据身份丢失/席位账号空串/Meta 按账号落库错位）都会让该断言红。
+
+
+
+
+
+
+
+            // ── ④ 真开火打真击杀（完整判定链）──────────────────────────────────────────
+
+
+
+            Assert.True(host.TryGetRoom(RoomId, out RoomRuntime room));
+
+
+
+            long entityA = room.EntityIdOf(0);
+
+
+
+            long entityB = room.EntityIdOf(1);
+
+
+
+            Assert.NotEqual(0L, entityA);
+
+
+
+            Assert.NotEqual(0L, entityB);
+
+
+
+
+
+
+
+            DriveKills(a, room, targetSlot: 1, budgetMs: 30_000);
+
+
+
+
+
+
+
+            // 权威 Sim 的 K/D 是本用例的"真值面"
+
+
+
+            int authKillsA = room.AuthSim.Entities[0].Kills;
+
+
+
+            int authDeathsB = room.AuthSim.Entities[1].Deaths;
+
+
+
+            int authDeathsA = room.AuthSim.Entities[0].Deaths;
+
+
+
+            Assert.True(authKillsA >= 1, $"真击杀未发生（Kills={authKillsA}；Gate acc={room.Gate.AcceptedCount} "
+
+
+
+                + $"stale={room.Gate.DroppedStaleFrame} oor={room.Gate.DroppedOutOfRange} "
+
+
+
+                + $"dup={room.Gate.DroppedDuplicateFrame}）");
+
+
+
+            Assert.Equal(authKillsA, authDeathsB);   // 每次击杀对应一次死亡
+
+
+
+
+
+
+
+            // ── ⑤ 达上限关房 → 结算冻结 → Outbox → 提交管道 → Meta 落库 ────────────────
+
+
+
+            Assert.True(WaitFor(() => room.Closed, 30_000), "达击杀上限后房间未关闭");
+
+
+
+            Assert.Equal(KillLimit, authKillsA);      // 恰好打满上限
+
+
+
+
+
+
+
+            string matchId = room.MatchId;
+
+
+
+            Assert.False(string.IsNullOrEmpty(matchId));
+
+
+
+
+
+
+
+            // 提交管道真打 Meta（间隔 1s）——等落库可查
+
+
+
+            JsonElement matchRow = default;
+
+
+
+            bool found = WaitForJson(async () =>
+
+
+
+            {
+
+
+
+                JsonElement rows = await QueryMatchesAsync(metaBase, accountA);
+
+
+
+                foreach (JsonElement row in rows.EnumerateArray())
+
+
+
+                {
+
+
+
+                    if (row.GetProperty("matchId").GetString() == matchId) { matchRow = row; return true; }
+
+
+
+                }
+
+
+
+                return false;
+
+
+
+            }, 30_000);
+
+
+
+            Assert.True(found, $"结算未在 Meta 落库可查（matchId={matchId}，Outbox 待提交={settlement.PendingCount}）");
+
+
+
+
+
+
+
+            // ── ⑥ 三面对账：权威 Sim ↔ 结算载荷 ↔ Meta 查询面 ─────────────────────────
+
+
+
+            Assert.Equal(authKillsA, matchRow.GetProperty("kills").GetInt32());
+
+
+
+            Assert.Equal(authDeathsA, matchRow.GetProperty("deaths").GetInt32());  // A 本人 deaths（=0；用先取值）
+
+
+
+            Assert.Equal((int)MatchEndReason.KillLimit, matchRow.GetProperty("gameplayEndReason").GetInt32());
+
+
+
+
+
+
+
+            // 击杀者 A 的本人视角：K=上限、D=0（B 的 deaths 见下方 loserRow 断言）
+
+
+
+            Assert.Equal(0, authDeathsA);
+
+
+
+
+
+
+
+            // 结算只落一份（幂等；提交管道可能重投）
+
+
+
+            Assert.Equal(1, CountMatches(await QueryMatchesAsync(metaBase, accountA), matchId));
+
+
+
+
+
+
+
+            // 输家视角同局可见（Deaths=上限、Kills=0）——按账号查询是各自视角
+
+
+
+            JsonElement loserRow = await FindMatchAsync(metaBase, accountB, matchId);
+
+
+
+            Assert.Equal(0, loserRow.GetProperty("kills").GetInt32());
+
+
+
+            Assert.Equal(KillLimit, loserRow.GetProperty("deaths").GetInt32());
+
+
+
+        }
+
+
+
+
+
+
+
+        /// <summary>
+
+
+
+        /// **多图批 · 真服务器**（独立用例——不与 FFA 主链耦合，几十秒内完成）： Meta `create-room{mapId=2}` 出号并把行键盖章进票据 → 客户端真 KCP/信封持票进房 → **JoinAc。
+
+
+
+        /// </summary>
+
+
+
+        [SkippableFact]
+
+
+
+        public async Task 多图与人数_创建训练场四人房_真票据真进房_JoinAck回执房事实()
+
+
+
+        {
+
+
+
+            Skip.If(!_fixture.Available, "Mongo 不可达且 docker 不可用（MONGO_TEST_URI / litegame-mongo 容器）");
+
+
+
+
+
+
+
+            (WebApplication meta, string metaBase) = await StartMetaAsync(_fixture.CreateDatabaseName());
+
+
+
+            (GameRoomHost host, LobbyRegistrationClient lobby, _, Pump loop, int roomPort)
+
+
+
+                = await StartRoomServerAsync(metaBase);
+
+
+
+
+
+
+
+            Assert.True(lobby.TrySendOnce(out string regError), regError);   // Meta 注册表出现本实例
+
+
+
+            loop.Start();
+
+
+
+            _cleanup.Add(new LoopStopper(loop));
+
+
+
+
+
+
+
+            string account = await GuestLoginAsync(metaBase, "dev-map-A");
+
+
+
+            await 多图与人数_创建训练场四人房_真票据进房_回执房事实(metaBase, account, roomPort, host);
+
+
+
+        }
+
+
+
+
+
+
+
+        // ══════════════════════════════════════════════════════════════════════════════ 外接模式（进程级验证）：指向**已起的真服务器进程**。
+
+
+
+
+
+
+
+        [SkippableFact]
+
+
+
+        public async Task 上云回环_外接进程_真链跑通()
+
+
+
+        {
+
+
+
+            string metaUrl = Environment.GetEnvironmentVariable("LITELOOP_META_URL");
+
+
+
+            string roomPortRaw = Environment.GetEnvironmentVariable("LITELOOP_ROOM_PORT");
+
+
+
+            Skip.If(string.IsNullOrWhiteSpace(metaUrl) || string.IsNullOrWhiteSpace(roomPortRaw),
+
+
+
+                "外接模式未启用（设 LITELOOP_META_URL / LITELOOP_ROOM_PORT 指向已起的真服务器进程）");
+
+
+
+
+
+
+
+            string metaBase = metaUrl.TrimEnd('/');
+
+
+
+            int roomPort = int.Parse(roomPortRaw);
+
+
+
+            int killLimit = int.TryParse(Environment.GetEnvironmentVariable("LITELOOP_KILL_LIMIT"), out int kl) ? kl : KillLimit;
+
+
+
+
+
+
+
+            string tag = Guid.NewGuid().ToString("N").Substring(0, 6);
+
+
+
+            string accountA = await GuestLoginAsync(metaBase, "ext-loop-A-" + tag);
+
+
+
+            string accountB = await GuestLoginAsync(metaBase, "ext-loop-B-" + tag);
+
+
+
+
+
+
+
+            LoopbackClient a = await JoinAsync(metaBase, accountA, roomPort, expectPlayerId: 0);
+
+
+
+            LoopbackClient b = await JoinAsync(metaBase, accountB, roomPort, expectPlayerId: 1);
+
+
+
+            _cleanup.Add(a);
+
+
+
+            _cleanup.Add(b);
+
+
+
+
+
+
+
+            a.Client.SendStartMatchRequest();   // 房主发起开局（起满员不再自动开局）
+
+
+
+            Assert.True(WaitFor(() => a.HasStartGame && b.HasStartGame, 20_000), "StartGame 未达（外接进程）");
+
+
+
+
+
+
+
+            int kills = DriveKillsViaMirror(a, targetSlot: 1, budgetMs: 60_000, killLimit: killLimit);
+
+
+
+            Assert.True(kills >= 1, $"真击杀未发生（mirror Kills={kills}）");
+
+
+
+
+
+
+
+            // 结算回流：轮询 Meta 按账号查询直到本局出现（房关 + 提交管道 + 落库三段的可观察终点）
+
+
+
+            JsonElement rowA = default;
+
+
+
+            bool found = WaitForJson(async () =>
+
+
+
+            {
+
+
+
+                JsonElement rows = await QueryMatchesAsync(metaBase, accountA);
+
+
+
+                foreach (JsonElement row in rows.EnumerateArray())
+
+
+
+                {
+
+
+
+                    if (row.GetProperty("kills").GetInt32() >= 1) { rowA = row; return true; }
+
+
+
+                }
+
+
+
+                return false;
+
+
+
+            }, 60_000);
+
+
+
+            Assert.True(found, "结算未在 Meta 落库可查（外接进程）");
+
+
+
+
+
+
+
+            string matchId = rowA.GetProperty("matchId").GetString();
+
+
+
+            Assert.Equal(killLimit, rowA.GetProperty("kills").GetInt32());        // 打满上限
+
+
+
+            Assert.Equal(0, rowA.GetProperty("deaths").GetInt32());              // A 本人未死
+
+
+
+            Assert.Equal(1, CountMatches(await QueryMatchesAsync(metaBase, accountA), matchId));  // 幂等只落一份
+
+
+
+
+
+
+
+            JsonElement loserRow = await FindMatchAsync(metaBase, accountB, matchId);
+
+
+
+            Assert.Equal(0, loserRow.GetProperty("kills").GetInt32());
+
+
+
+            Assert.Equal(killLimit, loserRow.GetProperty("deaths").GetInt32());
+
+
+
+        }
+
+
+
+
+
+
+
+        /// <summary>外接模式驱动：**唯一可观测面=客户端镜像**——以最新快照为帧锚，目标位置取自客户端镜像。</summary>
+
+
+
+        private int DriveKillsViaMirror(LoopbackClient shooter, int targetSlot, int budgetMs, int killLimit)
+
+
+
+        {
+
+
+
+            var watch = Stopwatch.StartNew();
+
+
+
+            int kills = 0, sentThrough = 0;
+
+
+
+            while (watch.ElapsedMilliseconds < budgetMs)
+
+
+
+            {
+
+
+
+                kills = shooter.Mirror.Entities[0].Kills;
+
+
+
+                if (kills >= killLimit) break;
+
+
+
+
+
+
+
+                if (shooter.HasStartGame && TryGetMirrorPos(shooter, targetSlot, out SimVector3 aim))
+
+
+
+                {
+
+
+
+                    int anchor = shooter.Client.LastSnapshotFrame;
+
+
+
+                    // 只在快照推进时补帧，避免本地循环把输入推到服务器接收窗之外。
+
+
+
+                    for (int frame = Math.Max(sentThrough + 1, anchor + 1); frame <= anchor + 3; frame++)
+
+
+
+                    {
+
+
+
+                        SendAimInput(shooter, frame, aim);
+
+
+
+                        sentThrough = frame;
+
+
+
+                    }
+
+
+
+                }
+
+
+
+
+
+
+
+                PumpAll();
+
+
+
+                Thread.Sleep(2);
+
+
+
+            }
+
+
+
+
+
+
+
+            Assert.True(sentThrough > 0, "从未发出开火输入（外接）");
+
+
+
+            return kills;
+
+
+
+        }
+
+
+
+
+
+
+
+        private static bool TryGetMirrorPos(LoopbackClient viewer, int slot, out SimVector3 pos)
+
+
+
+        {
+
+
+
+            pos = default;
+
+
+
+            ref EntityState e = ref viewer.Mirror.Entities[slot];
+
+
+
+            if (e.Id == 0L || e.Hp <= 0) return false;
+
+
+
+            pos = e.Pos;
+
+
+
+            return true;
+
+
+
+        }
+
+
+
+
+
+
+
+        // ══════════════════════════════════════════════════════════════════════════════ 击杀驱动 ════════════════════════════════════════════════════════。
+
+
+
+
+
+
+
+        private void DriveKills(LoopbackClient shooter, RoomRuntime room, int targetSlot, int budgetMs)
+
+
+
+        {
+
+
+
+            var watch = Stopwatch.StartNew();
+
+
+
+            int sentThrough = 0;
+
+
+
+            while (watch.ElapsedMilliseconds < budgetMs && !room.Closed)
+
+
+
+            {
+
+
+
+                if (room.Started && TryGetAuthoritativePos(room, targetSlot, out SimVector3 aim))
+
+
+
+                {
+
+
+
+                    int serverFrame = room.AuthSim.Frame;
+
+
+
+                    // 锚定权威帧。补齐下一帧和一个预存帧，让冗余包覆盖服务器当前所需帧。
+
+
+
+                    for (int frame = Math.Max(sentThrough + 1, serverFrame + 1); frame <= serverFrame + 2; frame++)
+
+
+
+                    {
+
+
+
+                        SendAimInput(shooter, frame, aim);
+
+
+
+                        sentThrough = frame;
+
+
+
+                    }
+
+
+
+                }
+
+
+
+
+
+
+
+                PumpAll();
+
+
+
+                Thread.Sleep(2);
+
+
+
+            }
+
+
+
+
+
+
+
+            Assert.True(sentThrough > 0, "从未发出开火输入");
+
+
+
+        }
+
+
+
+
+
+
+
+        private static void SendAimInput(LoopbackClient shooter, int frame, SimVector3 aim)
+
+
+
+        {
+
+
+
+            // 实服默认步枪是半自动，交替提供按下与松开的逻辑帧。
+
+
+
+            uint fire = frame % 4 < 2 ? SimInputFrame.ButtonFire : 0u;
+
+
+
+            var input = new SimInputFrame
+
+
+
+            {
+
+
+
+                AimPointX = aim.X,
+
+
+
+                AimPointY = aim.Y + 1f,
+
+
+
+                AimPointZ = aim.Z,
+
+
+
+                Buttons = SimInputFrame.ButtonAim | fire,
+
+
+
+            };
+
+
+
+            shooter.SendInput(frame, input);
+
+
+
+        }
+
+
+
+
+
+
+
+        /// <summary>对手当前**权威**位（测试特权：进程内直读权威态；真客户端用其插值视图，差量微小）。</summary>
+
+
+
+        private static bool TryGetAuthoritativePos(RoomRuntime room, int playerSlot, out SimVector3 pos)
+
+
+
+        {
+
+
+
+            pos = default;
+
+
+
+            long id = room.EntityIdOf(playerSlot);
+
+
+
+            if (id == 0L) return false;
+
+
+
+            if (!room.AuthSim.TryResolve(id, out int slot)) return false;
+
+
+
+            ref EntityState e = ref room.AuthSim.Entities[slot];
+
+
+
+            if (e.Hp <= 0) return false;                    // 死亡窗口（等复活）
+
+
+
+            pos = e.Pos;
+
+
+
+            return true;
+
+
+
+        }
+
+
+
+
+
+
+
+        // ══════════════════════════════════════════════════════════════════════════════ HTTP 客户端面（游客登录 / 取票 / 查结果） ══════════════════════════════════。
+
+
+
+
+
+
+
+        private static async Task<string> GuestLoginAsync(string metaBase, string deviceId)
+
+
+
+        {
+
+
+
+            using var http = new HttpClient();
+
+
+
+            var body = new StringContent(
+
+
+
+                JsonSerializer.Serialize(new { requestId = "req-" + Guid.NewGuid().ToString("N"), deviceId }),
+
+
+
+                Encoding.UTF8, "application/json");
+
+
+
+            HttpResponseMessage resp = await http.PostAsync(metaBase + "/auth/guest", body);
+
+
+
+            Assert.Equal(System.Net.HttpStatusCode.OK, resp.StatusCode);
+
+
+
+            using JsonDocument doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+
+
+
+            string token = doc.RootElement.GetProperty("accessToken").GetString();
+
+
+
+            Assert.False(string.IsNullOrEmpty(token));
+
+
+
+            return token;
+
+
+
+        }
+
+
+
+
+
+
+
+        /// <summary>取 Join Ticket（Bearer = 游客令牌）→ 真 KCP/信封连房间服 → Join(票据)。</summary>
+
+
+
+        private async Task<LoopbackClient> JoinAsync(string metaBase, string accessToken, int roomPort, int expectPlayerId)
+
+
+
+        {
+
+
+
+            string ticket;
+
+
+
+            string address;
+
+
+
+            using (var http = new HttpClient())
+
+
+
+            {
+
+
+
+                var req = new HttpRequestMessage(HttpMethod.Post, metaBase + "/lobby/join-ticket");
+
+
+
+                req.Headers.Add("Authorization", "Bearer " + accessToken);
+
+
+
+                req.Content = new StringContent(JsonSerializer.Serialize(new
+
+
+
+                {
+
+
+
+                    requestId = "req-" + Guid.NewGuid().ToString("N"),
+
+
+
+                    roomId = RoomId,
+
+
+
+                    buildHash = GameRoomHost.ServerBuildHash,   // 版本准入：与实例上报哈希一致
+
+
+
+                }), Encoding.UTF8, "application/json");
+
+
+
+
+
+
+
+                HttpResponseMessage resp = await http.SendAsync(req);
+
+
+
+                Assert.Equal(System.Net.HttpStatusCode.OK, resp.StatusCode);
+
+
+
+                using JsonDocument doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+
+
+
+                ticket = doc.RootElement.GetProperty("ticket").GetString();
+
+
+
+                address = doc.RootElement.GetProperty("address").GetString();
+
+
+
+            }
+
+
+
+
+
+
+
+            Assert.False(string.IsNullOrEmpty(ticket), "Join Ticket 未签发");
+
+
+
+            Assert.Equal("127.0.0.1:" + roomPort, address);   // 分配到的正是本房间服的监听地址
+
+
+
+
+
+
+
+            LoopbackClient client = JoinWithTicket(ticket, RoomId, roomPort);
+
+
+
+            Assert.True(WaitFor(() => client.Joined, 15_000), "JoinAck 未达（票据被拒或连接失败）");
+
+
+
+            Assert.Equal(expectPlayerId, client.PlayerId);
+
+
+
+            return client;
+
+
+
+        }
+
+
+
+
+
+
+
+        /// <summary>
+
+
+
+        /// 起房间服宿主（真 KCP + 真票据验签 + 真注册/结算管道，端口系统分配）——两条 L3 用例共用： ① 上云回环主链（FFA 真击杀/结算）；② 多图批（真创建真进房/JoinAck 回执）。
+
+
+
+        /// </summary>
+
+
+
+        private async Task<(GameRoomHost host, LobbyRegistrationClient lobby, SettlementSubmitService settlement,
+
+
+
+            Pump loop, int roomPort)> StartRoomServerAsync(string metaBase)
+
+
+
+        {
+
+
+
+            await Task.CompletedTask;   // 与调用方 async 语境对齐（当前实现全同步——保持签名可演进）
+
+
+
+
+
+
+
+            string journalDir = Path.Combine(Path.GetTempPath(), "litegame_loop_" + Guid.NewGuid().ToString("N"));
+
+
+
+            Directory.CreateDirectory(journalDir);
+
+
+
+            string journal = Path.Combine(journalDir, "settlements.journal");
+
+
+
+
+
+
+
+            var configJson = BuildRoomServerConfigJson(metaBase, journal);
+
+
+
+            GameRoomConfig config = GameRoomConfig.Parse(configJson, "<cloud-loopback>");
+
+
+
+
+
+
+
+            // 结算回环使用固定、无遮挡的交火视线。多图路径仍由目录装载真实训练场。
+
+
+
+            var spawns = new[] { new SimVector3(-4f, 0f, 0f), new SimVector3(4f, 0f, 0f) };
+
+
+
+            MapData defaultMap = MapBuilder.Build(0f, 24f, 24f,
+
+
+
+                Array.Empty<MapObstacle>(), 0, spawns, spawns.Length);
+
+
+
+            var mapCatalog = new ServerMapCatalog(ServerMapLoader.LoadFromRepo, defaultMap,
+
+
+
+                LiteSim.Config.MapTableProjection.DefaultMapId);
+
+
+
+
+
+
+
+            var inputs = new HostAssembly.Inputs
+
+
+
+            {
+
+
+
+                Config = config,
+
+
+
+                Audience = Audience,
+
+
+
+                // 房间端验签器 = 真 HmacJoinTicketValidator（与 Meta 签发端同源 JoinTicketFormat）
+
+
+
+                TicketValidator = new HmacJoinTicketValidator(new[] { new JoinTicketKey(TicketKid, TicketKey) }),
+
+
+
+                EnvelopeOptions = new SecureEnvelopeOptions(EnvelopeKey),
+
+
+
+                CombatConfig = ServerTableLoader.LoadFromRepo().Combat.ToConfig(),
+
+
+
+                Weapons = ServerTableLoader.LoadFromRepo().Weapons,
+
+
+
+                Map = defaultMap,
+
+
+
+                MapCatalog = mapCatalog.Resolve,
+
+
+
+                Lobby = new LobbyRegistrationClient.Settings
+
+
+
+                {
+
+
+
+                    Url = metaBase + "/lobby/instances/register",
+
+
+
+                    InstanceId = "room-loop",
+
+
+
+                    InstanceKey = LobbyInstanceKey,
+
+
+
+                    AdvertiseHost = "127.0.0.1",
+
+
+
+                    HeartbeatIntervalMs = 1000,
+
+
+
+                    RequestTimeoutMs = 5000,
+
+
+
+                },
+
+
+
+                Settlement = new SettlementSubmitService.Settings
+
+
+
+                {
+
+
+
+                    Url = metaBase + "/matches/result",
+
+
+
+                    InstanceKey = SettlementInstanceKey,   // 结算凭据（与注册分权）
+
+
+
+                    IntervalMs = 1000,
+
+
+
+                    MaxBackoffMs = 60_000,
+
+
+
+                    RequestTimeoutMs = 5000,
+
+
+
+                },
+
+
+
+            };
+
+
+
+
+
+
+
+            var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+
+
+
+            HostAssembly.Register(services, inputs);
+
+
+
+            ServiceProvider provider = HostAssembly.Build(services);
+
+
+
+            _cleanup.Add(provider);
+
+
+
+
+
+
+
+            var host = provider.GetRequiredService<GameRoomHost>();
+
+
+
+            LobbyRegistrationClient lobby = provider.GetRequiredService<LobbyRegistrationClient>();
+
+
+
+            SettlementSubmitService settlement = provider.GetRequiredService<SettlementSubmitService>();
+
+
+
+            Pump loop = provider.GetRequiredService<Pump>();
+
+
+
+
+
+
+
+            int roomPort = host.BoundPort;   // port=0 → 系统分配，回读真端口
+
+
+
+            Assert.True(roomPort > 0, "房间服未监听");
+
+
+
+            return (host, lobby, settlement, loop, roomPort);
+
+
+
+        }
+
+
+
+
+
+
+
+        /// <summary>票据在手：真 KCP + 真安全信封（与房间服同 PSK）连房间服 → Join（多图批：房号可非默认）。</summary>
+
+
+
+        private LoopbackClient JoinWithTicket(string ticket, string roomId, int roomPort)
+
+
+
+        {
+
+
+
+            var kcp = new KcpTransportClient();
+
+
+
+            _transports.Add(kcp);
+
+
+
+            var transport = new SecureEnvelopeClientTransport(kcp, new SecureEnvelopeOptions(EnvelopeKey));
+
+
+
+            var client = new LoopbackClient(transport, ticket, roomId);
+
+
+
+            _clients.Add(client);
+
+
+
+            client.Connect("127.0.0.1", roomPort);
+
+
+
+            return client;
+
+
+
+        }
+
+
+
+
+
+
+
+        /// <summary>
+
+
+
+        /// 多图批（真服务器）：`create-room{mapId=2}` → 响应票据 → 真 KCP/信封 Join → **JoinAck.map_id=2**。
+
+
+
+        /// </summary>
+
+
+
+        private async Task 多图与人数_创建训练场四人房_真票据进房_回执房事实(string metaBase, string accessToken,
+
+
+
+            int roomPort, GameRoomHost host)
+
+
+
+        {
+
+
+
+            const int trainingMapId = 2;   // = MapTableProjection.TrainingMapId（表行键；此处钉死为协议/数据面证据）
+
+
+
+            const int roomPlayers = 4;     // 开房参数：期望人数（房间模板未配该值以外时按请求生效）
+
+
+
+            string roomId;
+
+
+
+            string ticket;
+
+
+
+            using (var http = new HttpClient())
+
+
+
+            {
+
+
+
+                var req = new HttpRequestMessage(HttpMethod.Post, metaBase + "/lobby/create-room");
+
+
+
+                req.Headers.Add("Authorization", "Bearer " + accessToken);
+
+
+
+                req.Content = new StringContent(JsonSerializer.Serialize(new
+
+
+
+                {
+
+
+
+                    requestId = "req-map-" + Guid.NewGuid().ToString("N"),
+
+
+
+                    mapId = trainingMapId,                     // 创建意图：地图行键随票据盖章（签名覆盖内）
+
+
+
+                    expectedPlayers = roomPlayers,             // 创建意图：期望人数随票据盖章（同批）
+
+
+
+                    buildHash = GameRoomHost.ServerBuildHash,
+
+
+
+                }), Encoding.UTF8, "application/json");
+
+
+
+
+
+
+
+                HttpResponseMessage resp = await http.SendAsync(req);
+
+
+
+                Assert.Equal(System.Net.HttpStatusCode.OK, resp.StatusCode);
+
+
+
+                using JsonDocument doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+
+
+
+                roomId = doc.RootElement.GetProperty("roomId").GetString();
+
+
+
+                ticket = doc.RootElement.GetProperty("ticket").GetString();
+
+
+
+            }
+
+
+
+
+
+
+
+            Assert.False(string.IsNullOrEmpty(roomId), "多图：服务端未出新房号");
+
+
+
+            LoopbackClient client = JoinWithTicket(ticket, roomId, roomPort);
+
+
+
+            Assert.True(WaitFor(() => client.Joined, 15_000), "多图：真票据进房未达 JoinAck");
+
+
+
+
+
+
+
+            Assert.Equal(trainingMapId, client.MapId);                     // ① 权威回执：客户端据此选表行与场景
+
+
+
+            Assert.Equal(roomPlayers, client.ExpectedPlayers);             // ① 权威回执：客户端据此定容预测世界
+
+
+
+            Assert.True(host.TryGetRoom(roomId, out RoomRuntime room), "多图：房间端未见该房");
+
+
+
+            Assert.Equal(trainingMapId, room.MapId);                       // ② 房事实：行键落进房间配置
+
+
+
+            Assert.Equal(roomPlayers, room.ExpectedPlayers);               // ② 房事实：请求人数落进房间配置
+
+
+
             MapData expectedTrainingMap = ServerMapLoader.LoadFromRepo(trainingMapId);
             MapData defaultArenaMap = ServerMapLoader.LoadFromRepo(MapTableProjection.DefaultMapId);
             Assert.NotEqual(MapDigest.Compute(defaultArenaMap), MapDigest.Compute(room.Map));
-            Assert.Equal(MapDigest.Compute(expectedTrainingMap),  // ③ 判定图 = 该行投影（非宿主默认图）
-
-                MapDigest.Compute(room.Map));
-
-        }
-
-
-
-        private static async Task<JsonElement> QueryMatchesAsync(string metaBase, string accessToken)
-
-        {
-
-            using var http = new HttpClient();
-
-            var req = new HttpRequestMessage(HttpMethod.Get, metaBase + "/matches");
-
-            req.Headers.Add("Authorization", "Bearer " + accessToken);
-
-            HttpResponseMessage resp = await http.SendAsync(req);
-
-            using JsonDocument doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-
-            return doc.RootElement.GetProperty("matches").Clone();
-
-        }
-
-
-
-        private static async Task<JsonElement> FindMatchAsync(string metaBase, string accessToken, string matchId)
-
-        {
-
-            JsonElement rows = await QueryMatchesAsync(metaBase, accessToken);
-
-            foreach (JsonElement row in rows.EnumerateArray())
-
-            {
-
-                if (row.GetProperty("matchId").GetString() == matchId) return row;
-
-            }
-
-            throw new Xunit.Sdk.XunitException($"按账号查询未找到该局：{matchId}");
-
-        }
-
-
-
-        private static int CountMatches(JsonElement rows, string matchId)
-
-        {
-
-            int n = 0;
-
-            foreach (JsonElement row in rows.EnumerateArray())
-
-            {
-
-                if (row.GetProperty("matchId").GetString() == matchId) n++;
-
-            }
-
-            return n;
-
-        }
-
-
-
-        // ══════════════════════════════════════════════════════════════════════════════ 装配与轮询 ═══════════════════════════════════════════════════════。
-
-
-
-        /// <summary>房间服配置（等价部署形态：注册+结算都指向本机 Meta；单人不下发、2 人满员开局）。</summary>
-
-        private static string BuildRoomServerConfigJson(string metaBase, string journal)
-
-        {
-
-            return JsonSerializer.Serialize(new
-
-            {
-
-                port = 0,                       // 系统分配空闲端口（回读 BoundPort）
-
-                max_rooms = 3,                  // FFA 房 ＋ 多图批的训练场房（各占一格）
-
-                worker_count = 1,
-
-                mailbox_capacity = 1024,
-
-                audience = Audience,            // 与 Meta 签发的 ticket.audience 一致
-
-                default_template = "loop",
-
-                settlement_journal = journal.Replace('\\', '/'),
-
-                rooms = new Dictionary<string, object>
-
-                {
-
-                    ["loop"] = new
-
-                    {
-
-                        expected_players = 2,
-
-                        seed = 424242L,          // 固定 seed：确定性回放/验收脚本形态
-
-                        match_time_limit_ms = 0,
-
-                        waiting_timeout_ms = 0,
-
-                        match_duration_frames = 10800,
-
-                        kill_limit = KillLimit,  // 3 个击杀即关房（用例时长可控）
-
-                        respawn_delay_frames = 30,
-
-                        spawn_protection_frames = 0,   // 关出生保护：否则复活后 2s 不可击杀
-
-                    },
-
-                },
-
-                lobby = new
-
-                {
-
-                    url = metaBase + "/lobby/instances/register",
-
-                    instance_id = "room-loop",
-
-                    advertise_host = "127.0.0.1",
-
-                    heartbeat_interval_ms = 1000,
-
-                },
-
-                settlement = new
-
-                {
-
-                    submit_url = metaBase + "/matches/result",
-
-                    submit_interval_ms = 1000,
-
-                    submit_max_backoff_ms = 60000,
-
-                    submit_timeout_ms = 5000,
-
-                },
-
-            });
-
-        }
-
-
-
-        private async Task<(WebApplication App, string BaseAddress)> StartMetaAsync(string databaseName)
-
-        {
-
-            var overrides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-
-            {
-
-                [MetaHost.ConfigSection + ":BindAddress"] = "http://127.0.0.1:0",
-
-                [MetaHost.ConfigSection + ":MongoConnectionString"] = _fixture.Uri,
-
-                [MetaHost.ConfigSection + ":MongoDatabaseName"] = databaseName,
-
-                [MetaHost.ConfigSection + ":AuthSigningKeyBase64"] = Convert.ToBase64String(AuthKey),
-
-                [MetaHost.ConfigSection + ":LobbyInstanceKeyBase64"] = Convert.ToBase64String(LobbyInstanceKey),
-
-                [MetaHost.ConfigSection + ":SettlementInstanceKeyBase64"] = Convert.ToBase64String(SettlementInstanceKey),
-
-                [MetaHost.ConfigSection + ":LobbyTicketKeyBase64"] = Convert.ToBase64String(TicketKey),
-
-                [MetaHost.ConfigSection + ":LobbyTicketKeyId"] = TicketKid,
-
-                [MetaHost.ConfigSection + ":LobbyTicketAudience"] = Audience,
-
-                [MetaHost.ConfigSection + ":LobbyDefaultRoomId"] = RoomId,
-
-            };
-
-
-
-            WebApplication app = MetaHost.Build(Array.Empty<string>(), overrides);
-
-            MetaHost.WireGracefulShutdown(app);
-
-            _hosts.Add(app);
-
-            try
-
-            {
-
-                await app.StartAsync();
-
-            }
-
-            catch
-
-            {
-
-                _hosts.Remove(app);
-
-                await app.DisposeAsync();
-
-                throw;
-
-            }
-
-
-
-            var server = app.Services.GetRequiredService<IServer>();
-
-            foreach (string address in server.Features.Get<IServerAddressesFeature>().Addresses)
-
-            {
-
-                return (app, address.TrimEnd('/'));
-
-            }
-
-            throw new InvalidOperationException("未取得 Meta 监听地址");
-
-        }
-
-
-
-        /// <summary>推进所有已建立客户端的传输泵（KCP 握手与收发都依赖它——只 sleep 永远等不到）。</summary>
-
-        private void PumpAll()
-
-        {
-
-            foreach (LoopbackClient c in _clients) c.Pump();
-
-        }
-
-
-
-        /// <summary>轮询谓词，**每轮泵一次**（传输不 Tick 则握手与快照都不推进）。</summary>
-
-        private bool WaitFor(Func<bool> predicate, int timeoutMs)
-
-        {
-
-            var watch = Stopwatch.StartNew();
-
-            while (watch.ElapsedMilliseconds < timeoutMs)
-
-            {
-
-                if (predicate()) return true;
-
-                PumpAll();
-
-                Thread.Sleep(10);
-
-            }
-
-            return predicate();
-
-        }
-
-
-
-        /// <summary>异步谓词轮询（HTTP 查询面）。</summary>
-
-        private bool WaitForJson(Func<Task<bool>> predicate, int timeoutMs)
-
-        {
-
-            var watch = Stopwatch.StartNew();
-
-            while (watch.ElapsedMilliseconds < timeoutMs)
-
-            {
-
-                if (predicate().GetAwaiter().GetResult()) return true;
-
-                PumpAll();
-
-                Thread.Sleep(200);
-
-            }
-
-            return false;
-
-        }
-
-
-
-        private sealed class WorkerStopper : IDisposable
-
-        {
-
-            private readonly HttpSubmitWorker _worker;
-
-            public WorkerStopper(HttpSubmitWorker worker) => _worker = worker;
-
-            public void Dispose() => _worker.Stop();
-
-        }
-
-
-
-        private sealed class LoopStopper : IDisposable
-
-        {
-
-            private readonly Pump _loop;
-
-            public LoopStopper(Pump loop) => _loop = loop;
-
-            public void Dispose() => _loop.Stop();
-
-        }
-
-
-
-        // ══════════════════════════════════════════════════════════════════════════════
-
-        // 回环客户端（真 RoomClient + 真传输；批C Unity 客户端未接线，本类即其协议面替身）
-
-        // ══════════════════════════════════════════════════════════════════════════════
-
-
-
-        private sealed class LoopbackClient : IDisposable
-
-        {
-
-            private readonly IClientTransport _transport;
-
-            private readonly string _roomId;
-
-            private readonly string _ticket;
-
-            private readonly WorldState _mirror = new WorldState();
-
-            private readonly Dictionary<int, long> _slotEntityIds = new Dictionary<int, long>();
-
-
-
-            public readonly RoomClient Client;
-
-            public WorldState Mirror => _mirror;
-
-            public int PlayerId => Client.PlayerId;
-
-            public bool Joined => Client.PlayerId >= 0;
-
-            public bool HasStartGame => Client.HasStartGame;
-
-
-
-            /// <summary>JoinAck 回执的地图行键（多图批；0 = 服务器未标注）。</summary>
-
-            public int MapId => Client.MapId;
-
-
-
-            /// <summary>JoinAck 回执的期望人数（开房参数批；0 = 服务器未标注——客户端按默认 2 座回落）。</summary>
-
-            public int ExpectedPlayers => Client.ExpectedPlayers;
-
-
-
-            public LoopbackClient(IClientTransport transport, string ticket, string roomId = RoomId)
-
-            {
-
-                _transport = transport;
-
-                _roomId = roomId;
-
-                _ticket = ticket;
-
-                Client = new RoomClient(transport);
-
-                Client.OnSnapshot += OnSnapshot;
-
-                _transport.OnConnected += () =>
-
-                {
-
-                    if (Client.Phase == ClientSessionPhase.Idle)
-
-                        Client.SendJoin(_roomId, _ticket, GameRoomHost.ServerBuildHash);
-
-                };
-
-            }
-
-
-
-            public void Connect(string host, int port) => Client.Connect(host, port);
-
-
-
-            public void Pump()
-
-            {
-
-                Client.TickIncoming();
-
-                Client.TickOutgoing();
-
-            }
-
-
-
-            public void SendInput(int frame, in SimInputFrame input) => Client.SendInput(frame, in input, viewFrame: 0);
-
-
-
-            /// <summary>按席位号取实体 Id（快照 SlotDelta 携带；用于定位对手位置）。</summary>
-
-            public long EntityIdOfSlot(int slot)
-
-            {
-
-                lock (_slotEntityIds)
-
-                {
-
-                    return _slotEntityIds.TryGetValue(slot, out long id) ? id : 0L;
-
-                }
-
-            }
-
-
-
-            private readonly BinarySnapshotDecoder _decoder = new BinarySnapshotDecoder();
-
-
-
-            private void OnSnapshot(ArraySegment<byte> packet)
-
-            {
-
-                if (!_decoder.TryDecodeAndApply(packet, _mirror, out _, null, null, out _)) return;
-
-                lock (_slotEntityIds)
-
-                {
-
-                    for (int i = 0; i < LiteSim.Pipeline.SimConstants.MaxEntities; i++)
-
-                    {
-
-                        if (_mirror.IsAlive(i) && _mirror.Entities[i].Id != 0L)
-
-                            _slotEntityIds[i] = _mirror.Entities[i].Id;
-
-                    }
-
-                }
-
-            }
-
-
-
-            public void Dispose() => Client.Dispose();
-
-        }
-
-    }
-
-}
-
+            Assert.Equal(MapDigest.Compute(expectedTrainingMap),  // ③ 判定图 = 该行投影（非宿主默认图）
+
+
+
+                MapDigest.Compute(room.Map));
+
+
+
+        }
+
+
+
+
+
+
+
+        private static async Task<JsonElement> QueryMatchesAsync(string metaBase, string accessToken)
+
+
+
+        {
+
+
+
+            using var http = new HttpClient();
+
+
+
+            var req = new HttpRequestMessage(HttpMethod.Get, metaBase + "/matches");
+
+
+
+            req.Headers.Add("Authorization", "Bearer " + accessToken);
+
+
+
+            HttpResponseMessage resp = await http.SendAsync(req);
+
+
+
+            using JsonDocument doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+
+
+
+            return doc.RootElement.GetProperty("matches").Clone();
+
+
+
+        }
+
+
+
+
+
+
+
+        private static async Task<JsonElement> FindMatchAsync(string metaBase, string accessToken, string matchId)
+
+
+
+        {
+
+
+
+            JsonElement rows = await QueryMatchesAsync(metaBase, accessToken);
+
+
+
+            foreach (JsonElement row in rows.EnumerateArray())
+
+
+
+            {
+
+
+
+                if (row.GetProperty("matchId").GetString() == matchId) return row;
+
+
+
+            }
+
+
+
+            throw new Xunit.Sdk.XunitException($"按账号查询未找到该局：{matchId}");
+
+
+
+        }
+
+
+
+
+
+
+
+        private static int CountMatches(JsonElement rows, string matchId)
+
+
+
+        {
+
+
+
+            int n = 0;
+
+
+
+            foreach (JsonElement row in rows.EnumerateArray())
+
+
+
+            {
+
+
+
+                if (row.GetProperty("matchId").GetString() == matchId) n++;
+
+
+
+            }
+
+
+
+            return n;
+
+
+
+        }
+
+
+
+
+
+
+
+        // ══════════════════════════════════════════════════════════════════════════════ 装配与轮询 ═══════════════════════════════════════════════════════。
+
+
+
+
+
+
+
+        /// <summary>房间服配置（等价部署形态：注册+结算都指向本机 Meta；单人不下发、2 人满员开局）。</summary>
+
+
+
+        private static string BuildRoomServerConfigJson(string metaBase, string journal)
+
+
+
+        {
+
+
+
+            return JsonSerializer.Serialize(new
+
+
+
+            {
+
+
+
+                port = 0,                       // 系统分配空闲端口（回读 BoundPort）
+
+
+
+                max_rooms = 3,                  // FFA 房 ＋ 多图批的训练场房（各占一格）
+
+
+
+                worker_count = 1,
+
+
+
+                mailbox_capacity = 1024,
+
+
+
+                audience = Audience,            // 与 Meta 签发的 ticket.audience 一致
+
+
+
+                default_template = "loop",
+
+
+
+                settlement_journal = journal.Replace('\\', '/'),
+
+
+
+                rooms = new Dictionary<string, object>
+
+
+
+                {
+
+
+
+                    ["loop"] = new
+
+
+
+                    {
+
+
+
+                        expected_players = 2,
+
+
+
+                        seed = 424242L,          // 固定 seed：确定性回放/验收脚本形态
+
+
+
+                        match_time_limit_ms = 0,
+
+
+
+                        waiting_timeout_ms = 0,
+
+
+
+                        match_duration_frames = 10800,
+
+
+
+                        kill_limit = KillLimit,  // 3 个击杀即关房（用例时长可控）
+
+
+
+                        respawn_delay_frames = 30,
+
+
+
+                        spawn_protection_frames = 0,   // 关出生保护：否则复活后 2s 不可击杀
+
+
+
+                    },
+
+
+
+                },
+
+
+
+                lobby = new
+
+
+
+                {
+
+
+
+                    url = metaBase + "/lobby/instances/register",
+
+
+
+                    instance_id = "room-loop",
+
+
+
+                    advertise_host = "127.0.0.1",
+
+
+
+                    heartbeat_interval_ms = 1000,
+
+
+
+                },
+
+
+
+                settlement = new
+
+
+
+                {
+
+
+
+                    submit_url = metaBase + "/matches/result",
+
+
+
+                    submit_interval_ms = 1000,
+
+
+
+                    submit_max_backoff_ms = 60000,
+
+
+
+                    submit_timeout_ms = 5000,
+
+
+
+                },
+
+
+
+            });
+
+
+
+        }
+
+
+
+
+
+
+
+        private async Task<(WebApplication App, string BaseAddress)> StartMetaAsync(string databaseName)
+
+
+
+        {
+
+
+
+            var overrides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+
+
+
+            {
+
+
+
+                [MetaHost.ConfigSection + ":BindAddress"] = "http://127.0.0.1:0",
+
+
+
+                [MetaHost.ConfigSection + ":MongoConnectionString"] = _fixture.Uri,
+
+
+
+                [MetaHost.ConfigSection + ":MongoDatabaseName"] = databaseName,
+
+
+
+                [MetaHost.ConfigSection + ":AuthSigningKeyBase64"] = Convert.ToBase64String(AuthKey),
+
+
+
+                [MetaHost.ConfigSection + ":LobbyInstanceKeyBase64"] = Convert.ToBase64String(LobbyInstanceKey),
+
+
+
+                [MetaHost.ConfigSection + ":SettlementInstanceKeyBase64"] = Convert.ToBase64String(SettlementInstanceKey),
+
+
+
+                [MetaHost.ConfigSection + ":LobbyTicketKeyBase64"] = Convert.ToBase64String(TicketKey),
+
+
+
+                [MetaHost.ConfigSection + ":LobbyTicketKeyId"] = TicketKid,
+
+
+
+                [MetaHost.ConfigSection + ":LobbyTicketAudience"] = Audience,
+
+
+
+                [MetaHost.ConfigSection + ":LobbyDefaultRoomId"] = RoomId,
+
+
+
+            };
+
+
+
+
+
+
+
+            WebApplication app = MetaHost.Build(Array.Empty<string>(), overrides);
+
+
+
+            MetaHost.WireGracefulShutdown(app);
+
+
+
+            _hosts.Add(app);
+
+
+
+            try
+
+
+
+            {
+
+
+
+                await app.StartAsync();
+
+
+
+            }
+
+
+
+            catch
+
+
+
+            {
+
+
+
+                _hosts.Remove(app);
+
+
+
+                await app.DisposeAsync();
+
+
+
+                throw;
+
+
+
+            }
+
+
+
+
+
+
+
+            var server = app.Services.GetRequiredService<IServer>();
+
+
+
+            foreach (string address in server.Features.Get<IServerAddressesFeature>().Addresses)
+
+
+
+            {
+
+
+
+                return (app, address.TrimEnd('/'));
+
+
+
+            }
+
+
+
+            throw new InvalidOperationException("未取得 Meta 监听地址");
+
+
+
+        }
+
+
+
+
+
+
+
+        /// <summary>推进所有已建立客户端的传输泵（KCP 握手与收发都依赖它——只 sleep 永远等不到）。</summary>
+
+
+
+        private void PumpAll()
+
+
+
+        {
+
+
+
+            foreach (LoopbackClient c in _clients) c.Pump();
+
+
+
+        }
+
+
+
+
+
+
+
+        /// <summary>轮询谓词，**每轮泵一次**（传输不 Tick 则握手与快照都不推进）。</summary>
+
+
+
+        private bool WaitFor(Func<bool> predicate, int timeoutMs)
+
+
+
+        {
+
+
+
+            var watch = Stopwatch.StartNew();
+
+
+
+            while (watch.ElapsedMilliseconds < timeoutMs)
+
+
+
+            {
+
+
+
+                if (predicate()) return true;
+
+
+
+                PumpAll();
+
+
+
+                Thread.Sleep(10);
+
+
+
+            }
+
+
+
+            return predicate();
+
+
+
+        }
+
+
+
+
+
+
+
+        /// <summary>异步谓词轮询（HTTP 查询面）。</summary>
+
+
+
+        private bool WaitForJson(Func<Task<bool>> predicate, int timeoutMs)
+
+
+
+        {
+
+
+
+            var watch = Stopwatch.StartNew();
+
+
+
+            while (watch.ElapsedMilliseconds < timeoutMs)
+
+
+
+            {
+
+
+
+                if (predicate().GetAwaiter().GetResult()) return true;
+
+
+
+                PumpAll();
+
+
+
+                Thread.Sleep(200);
+
+
+
+            }
+
+
+
+            return false;
+
+
+
+        }
+
+
+
+
+
+
+
+        private sealed class WorkerStopper : IDisposable
+
+
+
+        {
+
+
+
+            private readonly HttpSubmitWorker _worker;
+
+
+
+            public WorkerStopper(HttpSubmitWorker worker) => _worker = worker;
+
+
+
+            public void Dispose() => _worker.Stop();
+
+
+
+        }
+
+
+
+
+
+
+
+        private sealed class LoopStopper : IDisposable
+
+
+
+        {
+
+
+
+            private readonly Pump _loop;
+
+
+
+            public LoopStopper(Pump loop) => _loop = loop;
+
+
+
+            public void Dispose() => _loop.Stop();
+
+
+
+        }
+
+
+
+
+
+
+
+        // ══════════════════════════════════════════════════════════════════════════════
+
+
+
+        // 回环客户端（真 RoomClient + 真传输；批C Unity 客户端未接线，本类即其协议面替身）
+
+
+
+        // ══════════════════════════════════════════════════════════════════════════════
+
+
+
+
+
+
+
+        private sealed class LoopbackClient : IDisposable
+
+
+
+        {
+
+
+
+            private readonly IClientTransport _transport;
+
+
+
+            private readonly string _roomId;
+
+
+
+            private readonly string _ticket;
+
+
+
+            private readonly WorldState _mirror = new WorldState();
+
+
+
+            private readonly Dictionary<int, long> _slotEntityIds = new Dictionary<int, long>();
+
+
+
+
+
+
+
+            public readonly RoomClient Client;
+
+
+
+            public WorldState Mirror => _mirror;
+
+
+
+            public int PlayerId => Client.PlayerId;
+
+
+
+            public bool Joined => Client.PlayerId >= 0;
+
+
+
+            public bool HasStartGame => Client.HasStartGame;
+
+
+
+
+
+
+
+            /// <summary>JoinAck 回执的地图行键（多图批；0 = 服务器未标注）。</summary>
+
+
+
+            public int MapId => Client.MapId;
+
+
+
+
+
+
+
+            /// <summary>JoinAck 回执的期望人数（开房参数批；0 = 服务器未标注——客户端按默认 2 座回落）。</summary>
+
+
+
+            public int ExpectedPlayers => Client.ExpectedPlayers;
+
+
+
+
+
+
+
+            public LoopbackClient(IClientTransport transport, string ticket, string roomId = RoomId)
+
+
+
+            {
+
+
+
+                _transport = transport;
+
+
+
+                _roomId = roomId;
+
+
+
+                _ticket = ticket;
+
+
+
+                Client = new RoomClient(transport);
+
+
+
+                Client.OnSnapshot += OnSnapshot;
+
+
+
+                _transport.OnConnected += () =>
+
+
+
+                {
+
+
+
+                    if (Client.Phase == ClientSessionPhase.Idle)
+
+
+
+                        Client.SendJoin(_roomId, _ticket, GameRoomHost.ServerBuildHash);
+
+
+
+                };
+
+
+
+            }
+
+
+
+
+
+
+
+            public void Connect(string host, int port) => Client.Connect(host, port);
+
+
+
+
+
+
+
+            public void Pump()
+
+
+
+            {
+
+
+
+                Client.TickIncoming();
+
+
+
+                Client.TickOutgoing();
+
+
+
+            }
+
+
+
+
+
+
+
+            public void SendInput(int frame, in SimInputFrame input) => Client.SendInput(frame, in input, viewFrame: 0);
+
+
+
+
+
+
+
+            /// <summary>按席位号取实体 Id（快照 SlotDelta 携带；用于定位对手位置）。</summary>
+
+
+
+            public long EntityIdOfSlot(int slot)
+
+
+
+            {
+
+
+
+                lock (_slotEntityIds)
+
+
+
+                {
+
+
+
+                    return _slotEntityIds.TryGetValue(slot, out long id) ? id : 0L;
+
+
+
+                }
+
+
+
+            }
+
+
+
+
+
+
+
+            private readonly BinarySnapshotDecoder _decoder = new BinarySnapshotDecoder();
+
+
+
+
+
+
+
+            private void OnSnapshot(ArraySegment<byte> packet)
+
+
+
+            {
+
+
+
+                if (!_decoder.TryDecodeAndApply(packet, _mirror, out _, null, null, out _)) return;
+
+
+
+                lock (_slotEntityIds)
+
+
+
+                {
+
+
+
+                    for (int i = 0; i < LiteSim.Pipeline.SimConstants.MaxEntities; i++)
+
+
+
+                    {
+
+
+
+                        if (_mirror.IsAlive(i) && _mirror.Entities[i].Id != 0L)
+
+
+
+                            _slotEntityIds[i] = _mirror.Entities[i].Id;
+
+
+
+                    }
+
+
+
+                }
+
+
+
+            }
+
+
+
+
+
+
+
+            public void Dispose() => Client.Dispose();
+
+
+
+        }
+
+
+
+    }
+
+
+
+}
+
+
+

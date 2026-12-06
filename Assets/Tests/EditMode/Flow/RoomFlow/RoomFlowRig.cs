@@ -1,8 +1,7 @@
 using LiteGame.Business.Account.Login.Logic;
 using LiteGame.Business.Lobby.Rooms.Logic;
 using LiteGame.Business.Lobby.Rooms.Logic.Http;
-using LiteGame.App.GameFlow.Battle;
-using LiteGame.Battle.Session.Online.Logic.Room;
+using LiteGame.App.Flow.Battle;
 using LiteGame.App.Contracts.BattleLifecycle;
 using LiteGame.Battle.Session.Entry;
 using System;
@@ -18,15 +17,14 @@ using NUnit.Framework;
 
 
 
-using LiteGame.App.GameFlow.Stages;
-using LiteGame.App.GameFlow.Recovery;
+using LiteGame.App.Flow.Stages;
+using LiteGame.App.Flow.Recovery;
 using LiteGame.Battle.Session;
 using LiteGame.App.UI;
 using LiteFramework.Core.Event;
 using LiteFramework.Core.Fsm;
 using LiteFramework.Core.Scope;
-using LiteFramework.Hosting.Identity;
-using LiteFramework.Services.Content.Patch;
+using LiteFramework.Services.Identity;
 using LiteFramework.Services.Scene;
 
 
@@ -44,16 +42,14 @@ namespace LiteGame.Tests.EditMode
         public readonly ControlledBattleRunFactory Runs = new();
         public readonly ControlledViewGroupFactory Views = new();
         public readonly ControlledSceneService Scenes = new();
-        public readonly ControlledRoomSessionBridge RoomBridge = new();
         public readonly NoopStage Main = new("Main");
         public readonly NoopStage Error = new("Error");
         public readonly RoomFlowLifetime Lifetime;
-        public readonly ProcedureMatch Match;
         public readonly ProcedureBattle Battle;
         public readonly StageMachine<ProcedureId, ProcedureArgs> Machine;
-        public readonly AccountDomain Domain;
+        public readonly AccountService Domain;
         public readonly MetaLoginService LoginService;
-        public readonly AccountTicketSource Tickets;
+        public readonly LobbyAccountSession Tickets;
         public readonly global::LiteGame.Business.Lobby.Rooms.Logic.LobbySession Session;
         public readonly BattleFlowController Flow;
         public IBattleTerminator BattleTerminator => Flow;
@@ -66,21 +62,19 @@ namespace LiteGame.Tests.EditMode
         {
             Lifetime = new RoomFlowLifetime(rootToken);
             LoginService = new MetaLoginService(Client, () => "device-roomflow", "http://meta.test", Identity());
-            Domain = new AccountDomain(RootScope, LoginService, Events);
+            Domain = new AccountService(RootScope, LoginService, Events);
             RootScope.Register(Events);
             RootScope.Register(Domain);
             Events.Subscribe<LiteGame.Business.Account.Login.Logic.Contracts.AccountAuthLostEvent>(
                 evt => ReentryPort.ReturnToLoginAsync(evt.Reason));
             var lobbyAccount = new LobbyAccountSession(Client, Identity(), Domain);
-            Tickets = new AccountTicketSource(Domain, lobbyAccount, LoginService);
+            Tickets = lobbyAccount;
 
             Accounts = accounts ?? new ControlledMatchSessionFactory(RootScope);
-            Match = new ProcedureMatch(Accounts, Lifetime, feedback);
             Battle = new ProcedureBattle(new ProcedureBattleDeps
             {
-                Commands = new ControlledBattleCommands(),
                 Views = Views,
-                RoomSession = RoomBridge,
+                MatchSessions = Accounts,
                 Lifetime = Lifetime,
                 Runs = Runs,
                 Pages = pages,
@@ -91,19 +85,18 @@ namespace LiteGame.Tests.EditMode
             Machine = new StageMachine<ProcedureId, ProcedureArgs>("RoomFlowTest",
                 (ProcedureId.Main, Main),
                 (ProcedureId.Error, Error),
-                (ProcedureId.Match, Match),
                 (ProcedureId.Battle, Battle));
             Machine.Start(ProcedureId.Main);
 
             Flow = new BattleFlowController(Machine, Tickets, Lifetime, rootToken);
-            Session = new global::LiteGame.Business.Lobby.Rooms.Logic.LobbySession(Domain, LoginService, lobbyAccount, Flow);
+            Session = new global::LiteGame.Business.Lobby.Rooms.Logic.LobbySession(Domain, lobbyAccount, Flow);
             Reentry = new AccountReentry(Flow, Flow, Domain, Surface, Events);
             RootScope.Register(Reentry);
         }
 
         public void Login()
         {
-            new AccountLogin(Domain, LoginService).GuestLoginAsync().GetAwaiter().GetResult();                 // 真实门面登录路径
+            Domain.GuestLoginAsync().GetAwaiter().GetResult();                 // 真实门面登录路径
             if (!Domain.IsOpen) Domain.Open("acc-roomflow", "tok-roomflow");    // 账户域直开（装配等价于登录收口）
             Assert.IsTrue(Domain.IsOpen, "登录后账户域必须开启（前置）");
         }
@@ -126,9 +119,8 @@ namespace LiteGame.Tests.EditMode
             Machine.Advance();
         }
 
-        public static IdentityContext Identity() => new IdentityContext(
-            new BuildIdentity(LiteProtocol.BuildHash.Value, "0.1.0", "WindowsPlayer", string.Empty, 5),
-            new SchemaIdentity(0, 0, 0, ActivationRecord.CurrentSchemaVersion));
+        public static ClientIdentity Identity() => new ClientIdentity(
+            LiteProtocol.BuildHash.Value, "0.1.0", "WindowsPlayer");
     }
 
     internal sealed class NoopStage : IStage<ProcedureId, ProcedureArgs>

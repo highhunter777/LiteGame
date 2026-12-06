@@ -1,4 +1,3 @@
-using LiteSim.Determinism;
 using System;
 using System.Reflection;
 using System.Linq;
@@ -16,10 +15,10 @@ using LiteFramework.Adapters.Unity;
 using LiteFramework.Adapters.YooAsset;
 using LiteFramework.Core.Diagnostics;
 using LiteFramework.Core.Errors;
-using LiteFramework.Core.IO;
+using LiteFramework.Services.IO;
 using LiteFramework.Core.Logging;
 using LiteFramework.Core.Scope;
-using LiteFramework.Hosting.Lifecycle;
+using LiteGame.App.Boot;
 using LiteGame.HotFramework.Audio;
 using LiteFramework.Services.Content.Loading;
 using LiteFramework.Services.Settings;
@@ -52,65 +51,44 @@ namespace LiteGame.Tests.EditMode
 
 
         [Test]
-        public void Entry_真实宿主各状态_仅Running且根未取消时返回同实例()
+        public void App_仅Running且未关闭时对外可见()
         {
-            var gameObject = new GameObject("B1dEntryLifecycle");
+            GameEntry.ResetForEditorReload();
+            var gameObject = new GameObject("GameEntryLifecycle");
             var shell = gameObject.AddComponent<GameEntry>();
-            var host = new ClientHost();
-            var product = new ClientEntry();
-            var root = new EntryGatedRoot();
-            host.CompositionRoot(root);
-            // 仅给被测壳写入已持有的实例，以控制异步生命周期；不反射读取或定位私有服务。
-            typeof(GameEntry).GetField("_host", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(shell, host);
-            typeof(GameEntry).GetField("_entry", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(shell, product);
+            var fakeApp = new GatedGameApp();
+            typeof(GameEntry).GetField("_app", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(shell, fakeApp);
             try
             {
-                Assert.AreEqual(HostState.Created, host.State);
-                Assert.IsNull(host.RootScope);
-                Assert.IsNull(shell.Entry);
-                var initialization = host.InitializeAsync();
-                Assert.AreEqual(HostState.Initializing, host.State);
-                Assert.IsNull(shell.Entry);
-                root.BuildReady.TrySetResult();
-                initialization.GetAwaiter().GetResult();
-                Assert.AreEqual(HostState.Running, host.State);
-                Assert.AreSame(product, shell.Entry);
-                Assert.AreSame(shell.Entry, shell.Entry);
-                host.RootScope.Cancel();
-                Assert.AreEqual(HostState.Running, host.State);
-                Assert.IsNull(shell.Entry, "取消根时即隐藏入口，不等待Closed");
-                var shutdown = host.ShutdownAsync();
-                Assert.AreEqual(HostState.ShuttingDown, host.State);
-                Assert.IsNull(shell.Entry);
-                root.ShutdownReady.TrySetResult();
-                shutdown.GetAwaiter().GetResult();
-                Assert.AreEqual(HostState.Closed, host.State);
-                Assert.IsNull(shell.Entry);
+                Assert.IsNull(shell.App);
+                fakeApp.Running = true;
+                Assert.AreSame(fakeApp, shell.App);
+                fakeApp.Running = false;
+                Assert.IsNull(shell.App);
             }
             finally
             {
-                root.BuildReady.TrySetResult();
-                root.ShutdownReady.TrySetResult();
-                host.ForceReleaseRoot();
                 UnityEngine.Object.DestroyImmediate(gameObject);
+                GameEntry.ResetForEditorReload();
             }
         }
 
-        private sealed class EntryGatedRoot : global::LiteFramework.Hosting.Lifecycle.IClientCompositionRoot
+        private sealed class GatedGameApp : IGameApp
         {
-            public readonly Cysharp.Threading.Tasks.UniTaskCompletionSource BuildReady = new Cysharp.Threading.Tasks.UniTaskCompletionSource();
-            public readonly Cysharp.Threading.Tasks.UniTaskCompletionSource ShutdownReady = new Cysharp.Threading.Tasks.UniTaskCompletionSource();
-            public System.Collections.Generic.IReadOnlyList<string> Steps => Array.Empty<string>();
-            public Cysharp.Threading.Tasks.UniTask BuildAsync(ClientScope rootScope, System.Threading.CancellationToken ct) => BuildReady.Task;
-            public Cysharp.Threading.Tasks.UniTask WireAsync( System.Threading.CancellationToken ct) => Cysharp.Threading.Tasks.UniTask.CompletedTask;
-            public Cysharp.Threading.Tasks.UniTask DisposeAsync(System.Threading.CancellationToken ct) => ShutdownReady.Task;
+            public bool Running;
+            public bool IsRunning => Running;
+            public System.Collections.Generic.IReadOnlyList<IModuleStats> Stats => Array.Empty<IModuleStats>();
+            public System.Collections.Generic.IReadOnlyList<string> BootSteps => Array.Empty<string>();
+            public Cysharp.Threading.Tasks.UniTask StartAsync(GameObject hostObject, IContentService preinitializedContent, IProgress<float> progress, System.Threading.CancellationToken ct) => Cysharp.Threading.Tasks.UniTask.CompletedTask;
             public void Tick(float delta) { }
-            public void ForceDispose() { }
+            public Cysharp.Threading.Tasks.UniTask ShutdownAsync(System.Threading.CancellationToken ct) => Cysharp.Threading.Tasks.UniTask.CompletedTask;
+            public void ForceDispose() => Running = false;
         }
+
         [Test]
         public void 未配置入口_八个能力均为空_未启用探针不触碰依赖()
         {
-            var entry = new ClientEntry();
+            var entry = new GameApp();
             Assert.IsNull(entry.Content);
             Assert.IsNull(entry.Config);
             Assert.IsNull(entry.Scenes);
@@ -120,9 +98,9 @@ namespace LiteGame.Tests.EditMode
             Assert.IsNull(entry.BattleLauncher);
             Assert.IsNull(entry.Procedures);
             Assert.IsFalse(InputModalProbe.TryArm(null, null));
-            Assert.IsFalse(MemoryLoopProbe.TryArm(null, null));
+            Assert.IsFalse(MemoryLoopProbe.TryArm(null));
             var host = new GameObject("B1dColdEntry");
-            try { Assert.IsNull(host.AddComponent<GameEntry>().Entry); }
+            try { Assert.IsNull(host.AddComponent<GameEntry>().App); }
             finally { UnityEngine.Object.DestroyImmediate(host); }
         }
         [Test]
@@ -131,8 +109,8 @@ namespace LiteGame.Tests.EditMode
             var field = BootedField();
             Assert.NotNull(field, "_booted 字段改名——同步更新本用例与 ResetForEditorReload");
 
-            field.SetValue(null, true);                          // 模拟 Domain-Reload-Off 下上一场 Play 的残留
-            GameEntry.ResetForEditorReload();                    // SubsystemRegistration 钩子在每次 Play 前调用
+            field.SetValue(null, true);
+            GameEntry.ResetForEditorReload();
 
             Assert.False((bool)field.GetValue(null), "残留守卫未复位——第二次 Play 引导件会被误杀");
         }
@@ -140,17 +118,16 @@ namespace LiteGame.Tests.EditMode
         [Test]
         public void 静态重置_未引导态调用无副作用()
         {
-            GameEntry.ResetForEditorReload();                    // 任何时候调用都安全（幂等清理）
+            GameEntry.ResetForEditorReload();
             Assert.False((bool)BootedField().GetValue(null));
         }
 
         [Test]
-        public void 入口类型名可解析且实现IClientEntry()
+        public void 入口类型名可解析且实现IGameApp()
         {
-            // B1.5 守卫：AOT 壳按程序集限定名反射装载；名字漂移 = 冷启动即“入口类型无法解析”。
             Type type = Type.GetType(ClientEntryLoader.EntryTypeName, throwOnError: false);
             Assert.NotNull(type, "入口类型无法解析：" + ClientEntryLoader.EntryTypeName);
-            Assert.IsTrue(typeof(IClientEntry).IsAssignableFrom(type), "入口类型未实现 IClientEntry：" + type.FullName);
+            Assert.IsTrue(typeof(IGameApp).IsAssignableFrom(type), "入口类型未实现 IGameApp：" + type.FullName);
         }
 
         [Test]
@@ -189,32 +166,29 @@ namespace LiteGame.Tests.EditMode
         {
             var table = new UnityEngine.TextAsset();
             var content = new GatedContent(table);
-            var root = CreateRoot(content);
-            var host = new ClientHost().CompositionRoot(root);
+            var app = CreateRoot(content);
             using var cts = new System.Threading.CancellationTokenSource();
-            var pending = host.InitializeAsync(cts.Token);
+            var pending = app.StartAsync(null, null, null, cts.Token);
             Assert.IsTrue(content.ConfigStarted, "启动应等待配置表租约");
-            Assert.IsNull(root.UI);
+            Assert.IsNull(app.UI);
             try
             {
                 if (external) cts.Cancel();
-                else if (force) host.ForceReleaseRoot();
-                else host.ShutdownAsync().GetAwaiter().GetResult();
+                else if (force) app.ForceDispose();
+                else app.ShutdownAsync().GetAwaiter().GetResult();
                 content.Complete();
                 Assert.Throws<OperationCanceledException>(() => pending.GetAwaiter().GetResult());
                 Assert.IsTrue(content.Lease.IsReleased, "关闭后返回的租约必须就地归还");
                 Assert.AreEqual(1, content.Releases);
-                Assert.IsNull(root.UI, "取消后不得构造UIService");
-                Assert.IsNull(root.Entities, "取消后不得继续构造战斗域");
-                Assert.IsNull(root.MatchSessions, "取消后不得继续构造会话域");
-                Assert.IsNull(root.Procedures, "取消后不得继续构造流程域");
-                CollectionAssert.DoesNotContain(root.Steps, "Battle");
-                Assert.IsEmpty(root.Stats);
-                Assert.IsNull(host.AssemblyReport);
-                Assert.AreEqual(HostState.Closed, host.State);
-                Assert.IsTrue(host.RootScope.IsDisposed);
+                Assert.IsNull(app.UI, "取消后不得构造UIService");
+                Assert.IsNull(app.MatchSessions, "取消后不得继续构造会话域");
+                Assert.IsNull(app.Procedures, "取消后不得继续构造流程域");
+                CollectionAssert.DoesNotContain(app.BootSteps, "Systems");
+                Assert.IsEmpty(app.Stats);
+                Assert.IsFalse(app.IsRunning);
+                Assert.IsTrue(app.RootScope.IsDisposed);
             }
-            finally { content.Complete(); host.ForceReleaseRoot(); UnityEngine.Object.DestroyImmediate(table); }
+            finally { content.Complete(); app.ForceDispose(); UnityEngine.Object.DestroyImmediate(table); }
         }
 
         [Test]
@@ -222,43 +196,40 @@ namespace LiteGame.Tests.EditMode
         {
             var table = new UnityEngine.TextAsset();
             var content = new GatedContent(table);
-            var root = CreateRoot(content);
-            var host = new ClientHost().CompositionRoot(root);
-            var pending = host.InitializeAsync();
+            var app = CreateRoot(content);
+            var pending = app.StartAsync(null, null, null, default);
             var failure = new OperationCanceledException("config canceled");
             content.Ready.TrySetException(failure);
             try
             {
                 Assert.Throws<OperationCanceledException>(() => pending.GetAwaiter().GetResult());
-                Assert.IsNull(root.UI);
-                Assert.IsNull(root.Entities);
-                Assert.AreEqual(HostState.Closed, host.State);
+                Assert.IsNull(app.UI);
+                Assert.IsFalse(app.IsRunning);
             }
-            finally { host.ForceReleaseRoot(); UnityEngine.Object.DestroyImmediate(table); }
+            finally { app.ForceDispose(); UnityEngine.Object.DestroyImmediate(table); }
         }
 
         [Test]
         public void ProductionRoot_StatsAreElevenOrderedUniqueReadOnlyInstancesAndOldViewClears()
         {
             var content = new GatedContent();
-            var root = CreateRoot(content);
-            var host = new ClientHost().CompositionRoot(root);
-            var cold = root.Stats;
-            Assert.AreSame(cold, root.Stats);
+            var app = CreateRoot(content);
+            var cold = app.Stats;
+            Assert.AreSame(cold, app.Stats);
             Assert.IsEmpty(cold);
             try
             {
-                host.InitializeAsync().GetAwaiter().GetResult();
-                var view = root.Stats;
-                Assert.AreSame(view, root.Stats);
-                Assert.AreEqual(11, view.Count);
+                app.StartAsync(null, null, null, default).GetAwaiter().GetResult();
+                var view = app.Stats;
+                Assert.AreSame(view, app.Stats);
+                Assert.AreEqual(8, view.Count);
                 var expected = new global::LiteFramework.Core.Diagnostics.IModuleStats[]
                 {
-                    root.Infrastructure.Commands, (IModuleStats)root.Infrastructure.Dispatcher,
-                    root.Events, root.WorldClock, root.UIClock,
-                    view[5], root.UI, root.Entities, view[8], view[9], root.Procedures
+                    (IModuleStats)app.Infrastructure.Dispatcher,
+                    app.WorldClock, app.UIClock,
+                    view[3], app.UI, view[5], view[6], app.Procedures
                 };
-                CollectionAssert.AreEqual(new[] {"CommandBus","MainThreadDispatcher","EventBus","Clock.World","Clock.UI","TimelineRunner","UI","Entity","Audio","VFX","Procedure"},
+                CollectionAssert.AreEqual(new[] {"MainThreadDispatcher","Clock.World","Clock.UI","TimelineRunner","UI","Audio","VFX","Procedure"},
                     System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(view, s => s.StatsName)));
                 for (int i = 0; i < expected.Length; i++)
                 {
@@ -269,32 +240,29 @@ namespace LiteGame.Tests.EditMode
                 var cast = (System.Collections.Generic.IList<IModuleStats>)view;
                 Assert.IsTrue(cast.IsReadOnly);
                 Assert.Throws<NotSupportedException>(() => cast.Clear());
-                host.RootScope.Cancel();
+                app.RootScope.Cancel();
                 Assert.IsEmpty(view, "已发出的旧视图在根取消时也必须清空");
-                Assert.AreSame(cold, root.Stats);
-                host.ShutdownAsync().GetAwaiter().GetResult();
-                Assert.AreSame(cold, root.Stats);
-                Assert.IsNull(root.UI);
-                Assert.IsNull(root.Entities);
+                Assert.AreSame(cold, app.Stats);
+                app.ShutdownAsync().GetAwaiter().GetResult();
+                Assert.AreSame(cold, app.Stats);
+                Assert.IsNull(app.UI);
             }
-            finally { host.ForceReleaseRoot(); }
+            finally { app.ForceDispose(); }
         }
 
         [Test]
-        public void ProductionRoot_DisposedAndCanceledStartRejectBeforeFactoriesAndWireRejectsClosedRoot()
+        public void ProductionRoot_DisposedAndCanceledStartRejectBeforeFactories()
         {
             var content = new GatedContent();
-            var root = CreateRoot(content);
-            root.ForceDispose();
-            using var scope = new ClientScope("closed");
-            Assert.Throws<ObjectDisposedException>(() => root.BuildAsync(scope, default));
-            Assert.Throws<ObjectDisposedException>(() => root.WireAsync(default));
+            var app = CreateRoot(content);
+            app.ForceDispose();
+            Assert.Throws<ObjectDisposedException>(() => app.StartAsync(null, null, null, default).GetAwaiter().GetResult());
             Assert.IsFalse(content.AcquireStarted);
             var canceled = CreateRoot(content);
-            using var canceledScope = new ClientScope("canceled");
-            canceledScope.Cancel();
-            Assert.Throws<OperationCanceledException>(() => canceled.BuildAsync(canceledScope, default).GetAwaiter().GetResult());
-            Assert.IsEmpty(canceled.Steps);
+            using var cts = new System.Threading.CancellationTokenSource();
+            cts.Cancel();
+            Assert.Throws<OperationCanceledException>(() => canceled.StartAsync(null, null, null, cts.Token).GetAwaiter().GetResult());
+            Assert.IsEmpty(canceled.BootSteps);
             Assert.IsFalse(content.AcquireStarted);
         }
 
@@ -303,43 +271,37 @@ namespace LiteGame.Tests.EditMode
         public void ProductionRoot_ForceReleasesActualResourcesAndLateGracefulContinuationIsSafe(bool duringGraceful)
         {
             var content = new GatedContent();
-            var root = CreateRoot(content);
-            var host = new ClientHost().CompositionRoot(root);
+            var app = CreateRoot(content);
             try
             {
-                host.InitializeAsync().GetAwaiter().GetResult();
-                var view = root.Stats;
-                var entities = root.Entities;
-                var audio = (AudioService)view[8];
-                var vfx = (VfxService)view[9];
-                var ui = root.UI;
-                var prefabs = root.PrefabLeases;
+                app.StartAsync(null, null, null, default).GetAwaiter().GetResult();
+                var view = app.Stats;
+                var audio = (AudioService)view[5];
+                var vfx = (VfxService)view[6];
+                var ui = app.UI;
+                var prefabs = app.PrefabLeases;
                 content.ShutdownGate = duringGraceful ? new Cysharp.Threading.Tasks.UniTaskCompletionSource() : null;
-                var closing = duringGraceful ? host.ShutdownAsync() : Cysharp.Threading.Tasks.UniTask.CompletedTask;
+                var closing = duringGraceful ? app.ShutdownAsync() : Cysharp.Threading.Tasks.UniTask.CompletedTask;
                 if (duringGraceful) Assert.IsFalse(closing.GetAwaiter().IsCompleted);
-                host.ForceReleaseRoot();
-                var rejected = Assert.Throws<global::LiteGame.HotFramework.UI.Runtime.UIOpenException>(() => ui.ShowAsync(1));
-                Assert.AreEqual(global::LiteGame.HotFramework.UI.Runtime.UIOpenFailure.Rejected, rejected.Reason);
+                app.ForceDispose();
+                Assert.Throws<ObjectDisposedException>(() => ui.ShowAsync(1).GetAwaiter().GetResult());
                 Assert.Throws<ObjectDisposedException>(() => prefabs.GetAsync("closed-prefab").GetAwaiter().GetResult());
-                Assert.IsTrue(entities.IsShutdown);
                 Assert.IsTrue(audio.IsShutdown);
                 Assert.IsTrue(vfx.IsShutdown);
-                Assert.IsNull(root.UI);
-                Assert.IsNull(root.Entities);
-                Assert.IsNull(root.PrefabLeases);
-                Assert.IsNull(root.Scenes);
+                Assert.IsNull(app.UI);
+                Assert.IsNull(app.PrefabLeases);
+                Assert.IsNull(app.Scenes);
                 Assert.IsEmpty(view);
                 Assert.IsTrue(content.Disposed);
                 Assert.AreEqual(1, content.Input.Disposes);
-                Assert.IsTrue(host.RootScope.IsDisposed);
+                Assert.IsTrue(app.RootScope.IsDisposed);
                 content.ShutdownGate?.TrySetResult();
                 Assert.DoesNotThrow(() => closing.GetAwaiter().GetResult());
-                host.ForceReleaseRoot();
+                app.ForceDispose();
                 Assert.AreEqual(1, content.Input.Disposes);
-                Assert.IsEmpty(host.ShutdownFailures);
-                Assert.AreEqual(HostState.Closed, host.State);
+                Assert.IsFalse(app.IsRunning);
             }
-            finally { content.ShutdownGate?.TrySetResult(); host.ForceReleaseRoot(); }
+            finally { content.ShutdownGate?.TrySetResult(); app.ForceDispose(); }
         }
 
         [TestCase(false)]
@@ -352,23 +314,20 @@ namespace LiteGame.Tests.EditMode
             var files = new FileSystem(new UnityPathProvider(), new NewtonsoftJsonSerializer());
             var original = files.Exists(file) ? files.ReadAllBytes(file) : null;
             var content = new GatedContent();
-            var root = CreateRoot(content);
-            var host = new ClientHost().CompositionRoot(root);
+            var app = CreateRoot(content);
             try
             {
-                host.InitializeAsync().GetAwaiter().GetResult();
-                root.Settings.SetString(key, "persisted");
-                if (graceful) host.ShutdownAsync().GetAwaiter().GetResult();
-                host.ForceReleaseRoot();
+                app.StartAsync(null, null, null, default).GetAwaiter().GetResult();
+                app.Settings.SetString(key, "persisted");
+                if (graceful) app.ShutdownAsync().GetAwaiter().GetResult();
+                app.ForceDispose();
                 var fresh = new SettingService(files);
                 fresh.Load();
                 Assert.AreEqual("persisted", fresh.GetString(key));
-                Assert.IsEmpty(host.ShutdownFailures);
             }
             finally
             {
-                host.ForceReleaseRoot();
-               
+                app.ForceDispose();
                 if (original == null) files.Delete(file);
                 else files.WriteAllBytes(file, original);
             }
@@ -378,18 +337,19 @@ namespace LiteGame.Tests.EditMode
         {
             public int Disposes;
             public string Name => "B1e lifecycle input";
-            public LiteGame.Battle.Combat.Input.Logic.IntentSample Sample(in LiteSim.Determinism.SimVector3 localPos) => default;
+            public LiteGame.Battle.Combat.Input.Logic.IntentSample Sample(in LiteMath.SimVector3 localPos) => default;
             public void Dispose() => Disposes++;
         }
 
-        internal static LiteGame.App.Startup.CompositionRoot CreateRoot(GatedContent content)
+        internal static GameApp CreateRoot(GatedContent content)
         {
-            return new LiteGame.App.Startup.CompositionRoot(
+            return new GameApp(
                 _ => (content, new LiteFramework.Adapters.YooAsset.SceneService(content.Inner)),
-                () => content.Input);
+                () => content.Input,
+                skipLanding: true);
         }
 
-        internal sealed class GatedContent : IContentService, IGenerationSink, global::LiteFramework.Services.Content.Patch.IContentCandidateRuntime
+        internal sealed class GatedContent : IContentService
         {
             public readonly Cysharp.Threading.Tasks.UniTaskCompletionSource<AssetLease<UnityEngine.TextAsset>> Ready = new Cysharp.Threading.Tasks.UniTaskCompletionSource<AssetLease<UnityEngine.TextAsset>>();
             public readonly YooAssetContentService Inner = new YooAssetContentService(new FileSystem(new UnityPathProvider(), new NewtonsoftJsonSerializer()));
@@ -405,7 +365,6 @@ namespace LiteGame.Tests.EditMode
                 if (table != null) Lease = new AssetLease<UnityEngine.TextAsset>("config", table, _ => Releases++);
             }
             public void Complete() => Ready.TrySetResult(Lease);
-            public Cysharp.Threading.Tasks.UniTask InitializeCandidateAsync(global::LiteFramework.Services.Content.Release.ReleaseManifest candidate, string candidateRoot, System.Threading.CancellationToken ct = default) => Inner.InitializeCandidateAsync(candidate, candidateRoot, ct);
             private bool _editModeInitialized;
             public bool IsInitialized => _editModeInitialized || Inner.IsInitialized;
             public Cysharp.Threading.Tasks.UniTask InitializeAsync(System.Threading.CancellationToken ct = default)
@@ -443,7 +402,6 @@ namespace LiteGame.Tests.EditMode
                 if (ShutdownGate != null) await ShutdownGate.Task;
                 Dispose();
             }
-            public void Advise(ContentGeneration generation) => Inner.Advise(generation);
         }
     }
 }
@@ -495,10 +453,9 @@ namespace LiteGame.Tests.EditMode
         {
             (Type Type, string Assembly)[] owners =
             {
-                (typeof(ClientEntry), "LiteGame.App"),
-                (typeof(LiteGame.App.Startup.CompositionRoot), "LiteGame.App"),
+                (typeof(GameApp), "LiteGame.App"),
                 (typeof(global::LiteGame.Business.Settings.Preferences.Logic.ProductSettings), "LiteGame.Logic.Business"),
-                (typeof(global::LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsLogic), "LiteGame.Presentation.Business"),
+                (typeof(global::LiteGame.Business.Settings.Preferences.Presentation.Page_SettingsView), "LiteGame.Presentation.Business"),
                 (typeof(LiteGame.Battle.World.Map.Logic.MapProvider), "LiteGame.Logic.Battle"),
                 (typeof(LiteGame.Battle.World.Map.Presentation.MapBoundsMarker), "LiteGame.Presentation.Battle"),
                 (typeof(global::LiteGame.HotFramework.UI.Runtime.IPageCatalog), "LiteGame.HotFramework"),
@@ -553,16 +510,16 @@ namespace LiteGame.Tests.EditMode
             var dev = ReadDefinition("Assets/LiteGame/Dev/LiteGame.Adapters.Dev.asmdef");
             CollectionAssert.AreEqual(new[] { "UNITY_EDITOR || DEVELOPMENT_BUILD || LITEFRAMEWORK_DEBUG" }, dev.defineConstraints);
             CollectionAssert.Contains(dev.references, "LiteGame.App");
-            var friends = System.Linq.Enumerable.Select(typeof(ClientEntry).Assembly.GetCustomAttributes<System.Runtime.CompilerServices.InternalsVisibleToAttribute>(), a => a.AssemblyName);
+            var friends = System.Linq.Enumerable.Select(typeof(GameApp).Assembly.GetCustomAttributes<System.Runtime.CompilerServices.InternalsVisibleToAttribute>(), a => a.AssemblyName);
             CollectionAssert.AreEquivalent(new[] { "LiteGame.Adapters.Dev", "LiteGame.EditModeTests", "LiteGame.Editor", "LiteGame.UI.PlayModeTests" }, friends);
-            Assert.IsFalse(typeof(LiteGame.App.Startup.CompositionRoot).IsPublic);
+            Assert.IsTrue(typeof(GameApp).IsPublic);
         }
 
         [Test]
         public void LoaderActuallyConstructsProductAndLinkXmlPreservesItsAssembly()
         {
-            Assert.AreEqual(typeof(ClientEntry), Type.GetType(ClientEntryLoader.EntryTypeName, true));
-            Assert.IsInstanceOf<ClientEntry>(ClientEntryLoader.Load());
+            Assert.AreEqual(typeof(GameApp), Type.GetType(ClientEntryLoader.EntryTypeName, true));
+            Assert.IsInstanceOf<GameApp>(ClientEntryLoader.Load());
             var xml = System.Xml.Linq.XDocument.Load("Assets/LiteGame/link.xml");
             var preserved = System.Linq.Enumerable.Single(xml.Root.Elements("assembly"), e => (string)e.Attribute("fullname") == "LiteGame.App");
             Assert.AreEqual("all", (string)preserved.Attribute("preserve"));
@@ -680,7 +637,7 @@ namespace LiteGame.Tests.EditMode
             foreach (var page in directory.All)
                 Assert.AreSame(page, catalog.Get(page.Id));
             Assert.AreEqual(typeof(global::LiteGame.App.UI.UIPageDirectory),
-                typeof(LiteGame.App.Startup.CompositionRoot).GetProperty("PageDirectory", BindingFlags.Instance | BindingFlags.NonPublic).PropertyType);
+                typeof(GameApp).GetProperty("PageDirectory", BindingFlags.Instance | BindingFlags.NonPublic).PropertyType);
         }
 
         [Test]
@@ -739,7 +696,7 @@ namespace LiteGame.Tests.EditMode
             finally { if (System.IO.Directory.Exists(directory)) System.IO.Directory.Delete(directory, true); }
         }
 
-        private sealed class LanguageTestPaths : LiteFramework.Core.IO.IPathProvider
+        private sealed class LanguageTestPaths : LiteFramework.Services.IO.IPathProvider
         {
             public LanguageTestPaths(string directory) => RootPath = directory;
             public string RootPath { get; }

@@ -61,9 +61,9 @@ OUTPUTS = {
 
 EXTRA_OUTPUTS = {
     'WorldStateTables':    f'{SHARED}/Sim/World/WorldState.Tables.g.cs',
-    'EntitySnapshot':      f'{SHARED}/Codec/Snapshot/EntitySnapshot.g.cs',
-    'SnapshotCodec':       f'{SHARED}/Codec/Snapshot/SnapshotCodec.g.cs',
-    'BinarySnapshotCodec': f'{SHARED}/Codec/Snapshot/BinarySnapshotCodec.g.cs',
+    'EntitySnapshot':      f'{SHARED}/Sync/Snapshot/EntitySnapshot.g.cs',
+    'SnapshotCodec':       f'{SHARED}/Sync/Snapshot/SnapshotCodec.g.cs',
+    'BinarySnapshotCodec': f'{SHARED}/Sync/Snapshot/BinarySnapshotCodec.g.cs',
     'PacketType':          f'{SHARED}/Protocol/PacketType.g.cs',
     'PacketCodec':         f'{SHARED}/Codec/PacketCodec.g.cs',
 }
@@ -405,12 +405,12 @@ def build_entity_snapshot(head, struct_fields_map):
     pub_fields = [f for f in struct_fields_map['EntityState'] if f['Layer'] == 'Public']
     lines = head + [
         '',
+        'using LiteMath;',
         'using LiteSim.Action;',
-        'using LiteSim.Determinism;',
         'using LiteSim.Pipeline;',
         'using LiteSim.World;',
         '',
-        'namespace LiteCodec.Snapshot',
+        'namespace LiteSync.Snapshot',
         '{',
         '    /// <summary>单实体公开快照摘要（由 [StateLayer(Public)] 单源生成）。</summary>',
         '    public partial struct EntitySnapshot',
@@ -496,7 +496,7 @@ def build_snapshot_codec(head, struct_fields_map):
         'using LiteSim.World;',
         'using Proto = LiteProtocol.Proto;',
         '',
-        'namespace LiteCodec.Snapshot',
+        'namespace LiteSync.Snapshot',
         '{',
         '    /// <summary>控制面 MatchStateDelta 编解码（StartGame 规则下发专用；热路径快照走 BinarySnapshotCodec）。</summary>',
         '    public static partial class SnapshotCodec',
@@ -575,9 +575,9 @@ def build_binary_snapshot_codec(head, struct_fields_map):
     match_fields = struct_fields_map['MatchState']
     lines = head + [
         '',
-        'using LiteCodec.Binary;',
+        'using LiteMath;',
+        'using LiteSync.Binary;',
         'using LiteSim.Action;',
-        'using LiteSim.Determinism;',
         'using LiteSim.Inventory;',
         'using LiteSim.Match;',
         'using LiteSim.Pipeline;',
@@ -585,7 +585,7 @@ def build_binary_snapshot_codec(head, struct_fields_map):
         'using LiteSim.Weapon;',
         'using LiteSim.World;',
         '',
-        'namespace LiteCodec.Snapshot',
+        'namespace LiteSync.Snapshot',
         '{',
         '    /// <summary>热路径紧凑二进制字段级差分编解码器（由 [StateLayer] 单源生成，运行期零分配）。</summary>',
         '    public static class BinarySnapshotCodec',

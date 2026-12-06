@@ -1,10 +1,9 @@
-using LiteGame.HotFramework.UI.Pages;
+using LiteGame.HotFramework.UI.Mvp;
+using LiteGame.HotFramework.UI.Widgets;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using LiteGame.App.UI;
-using LiteGame.Editor.Toolchain.Contracts;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -13,15 +12,44 @@ using UnityEngine.UI;
 
 namespace LiteGame.Editor.UI
 {
+    internal readonly struct UIControlRule
+    {
+        public readonly string Prefix;
+        public readonly Type ComponentType;
+        public readonly string TypeDisplayName;
+        public readonly string FieldSuffix;
+
+        public UIControlRule(string prefix, Type componentType, string typeDisplayName, string fieldSuffix)
+        {
+            Prefix = prefix;
+            ComponentType = componentType;
+            TypeDisplayName = typeDisplayName;
+            FieldSuffix = fieldSuffix;
+        }
+    }
+
     internal static class UIBindingGenerator
     {
         private const string MenuPath = "LiteGame/UI/生成 UI 绑定";
         private const string FailureTitle = "UI 绑定生成失败";
 
+        internal static readonly UIControlRule[] ControlRules =
+        {
+            new UIControlRule("Btn_", typeof(Button), "Button", "Button"),
+            new UIControlRule("Txt_", typeof(TMP_Text), "TMP_Text", "Text"),
+            new UIControlRule("Img_", typeof(Image), "Image", "Image"),
+            new UIControlRule("Cot_", typeof(RectTransform), "RectTransform", "Container"),
+            new UIControlRule("Sld_", typeof(Slider), "Slider", "Slider"),
+            new UIControlRule("Tgl_", typeof(Toggle), "Toggle", "Toggle"),
+            new UIControlRule("Ddl_", typeof(Dropdown), "Dropdown", "Dropdown"),
+            new UIControlRule("Inp_", typeof(TMP_InputField), "TMP_InputField", "InputField"),
+            new UIControlRule("Lst_", typeof(SimpleListView), "SimpleListView", "List"),
+        };
+
         [MenuItem(MenuPath)]
         private static void GenerateFromMenu()
         {
-            ToolResult result = Generate(GetSelectedPrefabPath());
+            UiToolResult result = Generate(GetSelectedPrefabPath());
             EditorUtility.DisplayDialog(result.Summary, result.Details, "确定");
         }
 
@@ -29,7 +57,7 @@ namespace LiteGame.Editor.UI
         private static bool CanGenerateFromMenu() =>
             !EditorApplication.isPlayingOrWillChangePlaymode && GetSelectedPrefabPath() != null;
 
-        private static string GetSelectedPrefabPath()
+        internal static string GetSelectedPrefabPath()
         {
             if (Selection.objects.Length != 1 || !(Selection.activeObject is GameObject asset) ||
                 !AssetDatabase.IsMainAsset(asset) || PrefabUtility.GetPrefabAssetType(asset) != PrefabAssetType.Regular)
@@ -38,30 +66,30 @@ namespace LiteGame.Editor.UI
             return AssetDatabase.GetAssetPath(asset);
         }
 
-        internal static ToolResult Generate(string prefabPath)
+        internal static UiToolResult Generate(string prefabPath, Type attachViewTypeIfMissing = null)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
-                return ToolResult.Failed(FailureTitle, "请在编辑态运行。");
+                return UiToolResult.Failed(FailureTitle, "请在编辑态运行。");
 
             GameObject asset = string.IsNullOrEmpty(prefabPath)
                 ? null
                 : AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
             if (asset == null || PrefabUtility.GetPrefabAssetType(asset) != PrefabAssetType.Regular ||
                 PrefabUtility.IsPartOfImmutablePrefab(asset))
-                return ToolResult.Failed(FailureTitle, "请在 Project 面板选择单个已保存的普通页面 Prefab。");
+                return UiToolResult.Failed(FailureTitle, "请在 Project 面板选择单个已保存的普通页面 Prefab。");
 
             prefabPath = AssetDatabase.GetAssetPath(asset);
             PrefabStage stage = PrefabStageUtility.GetCurrentPrefabStage();
             if (stage != null && stage.assetPath == prefabPath && stage.scene.isDirty)
-                return ToolResult.Failed(FailureTitle, "请先保存 Prefab Mode 中的修改。");
+                return UiToolResult.Failed(FailureTitle, "请先保存 Prefab Mode 中的修改。");
 
             GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
             if (root == null)
-                return ToolResult.Failed(FailureTitle, $"无法加载 {prefabPath}。");
+                return UiToolResult.Failed(FailureTitle, $"无法加载 {prefabPath}。");
 
             try
             {
-                return BindAndSave(root, prefabPath);
+                return BindAndSave(root, prefabPath, attachViewTypeIfMissing);
             }
             finally
             {
@@ -69,22 +97,29 @@ namespace LiteGame.Editor.UI
             }
         }
 
-        private static ToolResult BindAndSave(GameObject root, string prefabPath)
+        private static UiToolResult BindAndSave(GameObject root, string prefabPath, Type attachViewTypeIfMissing)
         {
             if (root.GetComponent<Canvas>() == null || root.GetComponent<CanvasGroup>() == null)
-                return ToolResult.Failed(FailureTitle, "页面根节点必须有 Canvas 和 CanvasGroup。");
+                return UiToolResult.Failed(FailureTitle, "页面根节点必须有 Canvas 和 CanvasGroup。");
 
-            PageLogicBase[] logic = root.GetComponentsInChildren<PageLogicBase>(true);
+            PageViewBase[] views = root.GetComponentsInChildren<PageViewBase>(true);
             GameObject[] ownNodes = EnumerateOwnNodes(root.transform).ToArray();
-            if (logic.Length != 1 || !ownNodes.Contains(logic[0].gameObject))
-                return ToolResult.Failed(FailureTitle, "页面必须有且仅有一个自有的 PageLogicBase 组件。");
+            bool attachedNew = false;
+            if (views.Length == 0 && attachViewTypeIfMissing != null && typeof(PageViewBase).IsAssignableFrom(attachViewTypeIfMissing))
+            {
+                PageViewBase added = (PageViewBase)root.AddComponent(attachViewTypeIfMissing);
+                views = new[] { added };
+                attachedNew = true;
+            }
+            if (views.Length != 1 || !ownNodes.Contains(views[0].gameObject))
+                return UiToolResult.Failed(FailureTitle, "页面必须有且仅有一个自有的 PageViewBase 组件。");
 
             var unresolved = new List<string>();
             var ambiguities = new List<string>();
-            PageLogicBase pageLogic = logic[0];
-            using var serialized = new SerializedObject(pageLogic);
+            PageViewBase pageView = views[0];
+            using var serialized = new SerializedObject(pageView);
             int bound = 0;
-            foreach (FieldInfo field in BindingFields(pageLogic.GetType()))
+            foreach (FieldInfo field in BindingFields(pageView.GetType()))
             {
                 SerializedProperty property = serialized.FindProperty(field.Name);
                 if (property == null || property.propertyType != SerializedPropertyType.ObjectReference ||
@@ -98,7 +133,9 @@ namespace LiteGame.Editor.UI
                     continue;
                 }
 
-                GameObject[] nodes = ownNodes.Where(node => string.Equals(node.name, targetName, StringComparison.Ordinal)).ToArray();
+                GameObject[] nodes = ownNodes.Where(node =>
+                    string.Equals(node.name, targetName, StringComparison.Ordinal) ||
+                    string.Equals(node.name, targetName + "_Opt", StringComparison.Ordinal)).ToArray();
                 if (nodes.Length > 1)
                 {
                     ambiguities.Add($"{field.Name} 找到 {nodes.Length} 个同名节点「{targetName}」。");
@@ -119,40 +156,106 @@ namespace LiteGame.Editor.UI
 
             string unboundDetails = unresolved.Count == 0 ? string.Empty : "\n仍为空的字段：\n" + string.Join("\n", unresolved);
             if (ambiguities.Count > 0)
-                return ToolResult.Failed(FailureTitle, "存在歧义，未保存。\n" + string.Join("\n", ambiguities) + unboundDetails);
+                return UiToolResult.Failed(FailureTitle, "存在歧义，未保存。\n" + string.Join("\n", ambiguities) + unboundDetails);
 
-            if (bound > 0)
+            if (bound > 0 || attachedNew)
             {
                 if (!serialized.ApplyModifiedPropertiesWithoutUndo())
-                    return ToolResult.Failed(FailureTitle, "无法应用绑定，未保存。");
+                    return UiToolResult.Failed(FailureTitle, "无法应用绑定，未保存。");
 
                 PrefabUtility.SaveAsPrefabAsset(root, prefabPath, out bool saved);
                 if (!saved)
-                    return ToolResult.Failed(FailureTitle, $"无法保存 {prefabPath}。");
+                    return UiToolResult.Failed(FailureTitle, $"无法保存 {prefabPath}。");
             }
 
-            string summary = bound == 0 ? "未新增 UI 绑定" : $"已生成 {bound} 项 UI 绑定";
+            string summary = bound == 0 && !attachedNew
+                ? "未新增 UI 绑定"
+                : $"已生成 {bound} 项 UI 绑定" + (attachedNew ? $"（已挂载 {pageView.GetType().Name}）" : string.Empty);
             string details = prefabPath + unboundDetails;
-            return unresolved.Count == 0 ? ToolResult.Success(summary, details) : ToolResult.Warning(summary, details);
+            return unresolved.Count == 0 ? UiToolResult.Success(summary, details) : UiToolResult.Warning(summary, details);
         }
 
-        private static IEnumerable<GameObject> EnumerateOwnNodes(Transform node)
+        internal static IEnumerable<GameObject> EnumerateOwnNodes(Transform root)
+        {
+            var templateRoots = new HashSet<Transform>();
+            SimpleListView[] lists = root.GetComponentsInChildren<SimpleListView>(true);
+            for (int i = 0; i < lists.Length; i++)
+                if (lists[i].Template != null) templateRoots.Add(lists[i].Template);
+
+            return WalkOwnNodes(root, root, templateRoots);
+        }
+
+        private static IEnumerable<GameObject> WalkOwnNodes(Transform root, Transform node, HashSet<Transform> templateRoots)
         {
             yield return node.gameObject;
             foreach (Transform child in node)
             {
                 if (PrefabUtility.IsAnyPrefabInstanceRoot(child.gameObject))
                     continue;
+                if (templateRoots.Contains(child))
+                    continue;
+                if (child != root && (child.name.StartsWith("Clone_", StringComparison.Ordinal) ||
+                    child.name.StartsWith("Tmp_", StringComparison.Ordinal)))
+                    continue;
 
-                foreach (GameObject descendant in EnumerateOwnNodes(child))
+                foreach (GameObject descendant in WalkOwnNodes(root, child, templateRoots))
                     yield return descendant;
             }
+        }
+
+        internal static bool TryMatchRule(string nodeName, out UIControlRule rule, out string fieldName, out bool optional)
+        {
+            optional = false;
+            fieldName = null;
+            rule = default;
+            if (string.IsNullOrEmpty(nodeName)) return false;
+
+            for (int i = 0; i < ControlRules.Length; i++)
+            {
+                UIControlRule candidate = ControlRules[i];
+                if (!nodeName.StartsWith(candidate.Prefix, StringComparison.Ordinal)) continue;
+                string raw = nodeName.Substring(candidate.Prefix.Length);
+                if (raw.EndsWith("_Opt", StringComparison.Ordinal))
+                {
+                    optional = true;
+                    raw = raw.Substring(0, raw.Length - 4);
+                }
+                string pascal = ToPascalIdentifier(raw);
+                if (string.IsNullOrEmpty(pascal)) return false;
+                string camel = char.ToLowerInvariant(pascal[0]) + pascal.Substring(1);
+                fieldName = "_" + camel + candidate.FieldSuffix;
+                rule = candidate;
+                return true;
+            }
+            return false;
+        }
+
+        private static string ToPascalIdentifier(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return string.Empty;
+            var chars = new List<char>(raw.Length);
+            bool capNext = true;
+            for (int i = 0; i < raw.Length; i++)
+            {
+                char c = raw[i];
+                if (char.IsLetterOrDigit(c))
+                {
+                    chars.Add(capNext ? char.ToUpperInvariant(c) : c);
+                    capNext = false;
+                }
+                else
+                {
+                    capNext = true;
+                }
+            }
+            if (chars.Count == 0 || char.IsDigit(chars[0])) return string.Empty;
+            return new string(chars.ToArray());
         }
 
         private static IEnumerable<FieldInfo> BindingFields(Type type)
         {
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
-            for (; typeof(PageLogicBase).IsAssignableFrom(type); type = type.BaseType)
+            for (; typeof(PageViewBase).IsAssignableFrom(type); type = type.BaseType)
             {
                 foreach (FieldInfo field in type.GetFields(flags))
                 {
@@ -166,25 +269,32 @@ namespace LiteGame.Editor.UI
         private static string GetTargetName(FieldInfo field)
         {
             Type type = field.FieldType;
-            string role;
-            string suffix = type.Name;
-            if (type == typeof(Button)) role = "Btn";
-            else if (type == typeof(TMP_Text) || type == typeof(TextMeshProUGUI) || type == typeof(Text))
+            string prefix = null;
+            string suffix = null;
+            if (type == typeof(TMP_Text) || type == typeof(TextMeshProUGUI) || type == typeof(Text))
             {
-                role = "Txt";
+                prefix = "Txt_";
                 suffix = "Text";
             }
-            else if (type == typeof(Dropdown)) role = "Ddl";
-            else if (type == typeof(Slider)) role = "Sld";
-            else if (type == typeof(Toggle)) role = "Tgl";
-            else if (type == typeof(Image)) role = "Img";
-            else return null;
+            else
+            {
+                for (int i = 0; i < ControlRules.Length; i++)
+                {
+                    if (ControlRules[i].ComponentType == type)
+                    {
+                        prefix = ControlRules[i].Prefix;
+                        suffix = ControlRules[i].FieldSuffix;
+                        break;
+                    }
+                }
+            }
+            if (prefix == null) return null;
 
             string semantic = field.Name[0] == '_' ? field.Name.Substring(1) : field.Name;
             if (semantic.EndsWith(suffix, StringComparison.Ordinal))
                 semantic = semantic.Substring(0, semantic.Length - suffix.Length);
 
-            return semantic.Length == 0 ? null : $"{role}_{char.ToUpperInvariant(semantic[0])}{semantic.Substring(1)}";
+            return semantic.Length == 0 ? null : $"{prefix}{char.ToUpperInvariant(semantic[0])}{semantic.Substring(1)}";
         }
     }
 }

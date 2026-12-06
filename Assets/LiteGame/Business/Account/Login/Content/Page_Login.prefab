@@ -829,6 +829,7 @@ GameObject:
   - component: {fileID: 3620367791251515268}
   - component: {fileID: 8117177946263628474}
   - component: {fileID: 8576885085029611395}
+  - component: {fileID: 2591450808158801402}
   m_Layer: 0
   m_Name: Btn_Offline
   m_TagString: Untagged
@@ -956,6 +957,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _pressPreset: {fileID: 11400000, guid: d721b83a6a384234d9aa882c76efbe08, type: 2}
   _targetRect: {fileID: 0}
+--- !u!114 &2591450808158801402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1567320671542517600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c08b05b2ed945e418c696855c15b6f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _clickSound: 1
+  _hoverSound: 0
+  _disabledSound: 7
+  _overridePreset: {fileID: 0}
 --- !u!1 &2050011178342601886
 GameObject:
   m_ObjectHideFlags: 0
@@ -1235,7 +1252,7 @@ MonoBehaviour:
   m_BlockingObjects: 0
   m_BlockingMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 55
 --- !u!225 &93090681335869087
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -1593,6 +1610,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _preset: {fileID: 11400000, guid: 4c3a4ea9e9895184e84de1bb4a5f2b9b, type: 2}
   _trigger: 1
+  _cueKey: 
   _extraDelay: 0
   _targetRect: {fileID: 6471643326985098790}
   _targetCanvasGroup: {fileID: 2518696679065741577}
@@ -2922,6 +2940,7 @@ GameObject:
   - component: {fileID: 4783227215672019852}
   - component: {fileID: 4320336606124780898}
   - component: {fileID: 7441863187513923535}
+  - component: {fileID: 1144976826485360609}
   m_Layer: 0
   m_Name: Btn_GuestLogin
   m_TagString: Untagged
@@ -3048,6 +3067,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _pressPreset: {fileID: 11400000, guid: d721b83a6a384234d9aa882c76efbe08, type: 2}
   _targetRect: {fileID: 0}
+--- !u!114 &1144976826485360609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7620559856674967741}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c08b05b2ed945e418c696855c15b6f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _clickSound: 2
+  _hoverSound: 0
+  _disabledSound: 7
+  _overridePreset: {fileID: 0}
 --- !u!1 &7738550778874343277
 GameObject:
   m_ObjectHideFlags: 0
@@ -3061,6 +3096,7 @@ GameObject:
   - component: {fileID: 3567104295786315408}
   - component: {fileID: 906480165052118266}
   - component: {fileID: 4733584455300906337}
+  - component: {fileID: 4068043050905097913}
   m_Layer: 0
   m_Name: Btn_Settings
   m_TagString: Untagged
@@ -3186,6 +3222,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _pressPreset: {fileID: 11400000, guid: d721b83a6a384234d9aa882c76efbe08, type: 2}
   _targetRect: {fileID: 0}
+--- !u!114 &4068043050905097913
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7738550778874343277}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c08b05b2ed945e418c696855c15b6f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _clickSound: 1
+  _hoverSound: 0
+  _disabledSound: 7
+  _overridePreset: {fileID: 0}
 --- !u!1 &8191660546753303080
 GameObject:
   m_ObjectHideFlags: 0

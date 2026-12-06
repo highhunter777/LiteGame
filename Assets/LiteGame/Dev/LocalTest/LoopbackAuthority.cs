@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Google.Protobuf;
 using LiteCodec.Input;
-using LiteCodec.Snapshot;
+using LiteSync.Snapshot;
 using LiteGame.App.Contracts.BattleLifecycle;
 using LiteProtocol.Proto;
 using LiteSim.Combat.Config;

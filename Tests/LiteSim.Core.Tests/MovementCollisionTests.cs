@@ -1,3 +1,4 @@
+using LiteMath;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
 using LiteSim.Weapon;
@@ -7,7 +8,8 @@ using LiteSim.Movement;
 using LiteSim.Determinism;
 using LiteSim.Map;
 using System;
-using Xunit;
+using Xunit;
+
 using LiteSim.World;
 
 

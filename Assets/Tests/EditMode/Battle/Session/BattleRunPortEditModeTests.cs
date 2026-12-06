@@ -1,3 +1,4 @@
+using LiteMath;
 using LiteGame.Battle.Session.Logic.Contracts;
 using LiteGame.Battle.Session.Online.Logic;
 using LiteGame.Battle.Session.Online.Logic.Contracts;
@@ -6,7 +7,6 @@ using LiteGame.Battle.Session.Online.Logic.Network;
 using LiteCodec;
 using LiteSim.Combat.Config;
 using LiteSim.Combat;
-using LiteSim.Determinism;
 using LiteSim.Map;
 using System;
 using System.Collections.Generic;
@@ -103,7 +103,7 @@ namespace LiteGame.Tests.EditMode
                 Account.Register(Battle);        // 传输/客户端随 Account Scope 释放（测试不靠 GC）
                 Context = new BattleContext(Battle, Account, new BattleLogContext(), map: GreyboxMap());
                 var events = new EventBus();
-                var match = new BattleDomain(Context, events);
+                var match = new BattleSessionHost(Context, events);
                 Run = new BattleSession(match);
             }
 

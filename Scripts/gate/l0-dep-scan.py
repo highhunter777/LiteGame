@@ -111,16 +111,6 @@ def check_secrets(project, violations):
                 )
 
 
-def check_toolchain(project, violations):
-    cli = project / "Scripts" / "toolchain.py"
-    if not cli.is_file():
-        violations.append("toolchain CLI missing: scripts/toolchain.py")
-        return
-    result = subprocess.run([sys.executable, str(cli), "check"], cwd=str(project))
-    if result.returncode != 0:
-        violations.append("toolchain check failed: manifest/docs/surfaces are inconsistent (see output above)")
-
-
 def check_gm_contract_file(project, violations):
     violations.extend(check_gm_contract(project))
 
@@ -167,7 +157,6 @@ def main(argv=None):
     check_dependency_files(project, violations)
     check_vendored_licenses(project, violations)
     check_secrets(project, violations)
-    check_toolchain(project, violations)
     check_gm_contract_file(project, violations)
     check_server_packages(project, violations)
 
